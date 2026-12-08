@@ -135,14 +135,14 @@ ok("prompt: a reminder is built without starting another program", rc == 0 and o
 GATE = [("add a verbose flag to the cli", False), ("run the tests", False), ("add a --dry-run option that lists the files without uploading", False),
         ("what does fetch_all do when a page comes back empty?", False), ("write a test for uploading an empty file list", False), ("pr description pls", False),
         ("commit msg for what's staged? for this one skip the type prefix, it's getting squashed", False), ("summarize docs/ops-notes.md for me", False),
-        ("clean up my notes", False), ("fix the failing test", False),
+        ("fix the failing test", False),
         ("this should never throw, make upload return 0 on an empty list instead", False), ("our tests don't cover fetch_all with an empty first page, add one", False),
         ("actually, can you also log the attempt number in upload?", False), ("the data comes from the api, parse it lazily instead", False),
         ("actually we use pnpm, not npm", True), ("we always squash-merge", True), ("by convention flags are lower case", True),
         ("fyi all our llm calls go through portkey", True), ("heads up: requests need the trace header", True), ("-V not -v, -v is version everywhere", True),
         ("no, use pnpm not npm", True), ("base url for the gateway is in PORTKEY_BASE_URL", True), ("one more thing: virtual keys are named <team>-<env>", True),
         ("we deploy on tuesdays", True), ("the staging db is called stg-main-2", True), ("remember that we tag releases as pkg-v1", True),
-        ("undo that", True), ("/self-improve:home", True), ("switch self-improve to ask mode", True), ("release alpha 0.3.0", False), ("do the same for beta", True)]
+        ("undo that", True), ("/self-improve:home", True), ("save automatically", True), ("keep asking", True), ("clean up my notes", True), ("what have you saved?", True), ("resume saving", True), ("switch self-improve to ask mode", True), ("release alpha 0.3.0", False), ("do the same for beta", True)]
 for i, (words, want) in enumerate(GATE):
     rc, out, err = b.hook("prompt", prompt=words, session_id=f"gate-{i}")
     ok(f"prompt: {'specific reminder' if want else 'quiet line'} for '{words}'", (not out.startswith(QUIET) if want else out.startswith(QUIET)) and out.startswith("self-improve:") and rc == 0, out)
