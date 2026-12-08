@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.6"
+  version: "0.2.7"
 ---
 
 # Capture knowledge
@@ -32,7 +32,7 @@ Name the file after the tool's common name, lowercase with hyphens. Start a new 
 # <Tool>: how we use it
 ```
 
-Only files in `~/.claude/rules/` that start with that first line are notes files of this plugin. `self-improve-state.md` in the same folder is the plugin's bookkeeping, not a notes file: never put facts in it. If it does not exist yet, create it from the template in the standing rules when you make the first save. If `<tool>.md` or `conventions.md` already exists without that `<!-- managed by self-improve -->` first line, it is the user's own file: never change it, and use `<tool>-notes.md` or `conventions-notes.md` instead.
+Only files in `~/.claude/rules/` that start with that first line are notes files of this plugin. `self-improve-state.md` in the same folder is the plugin's bookkeeping, not a notes file: never put facts in it. If `<tool>.md` or `conventions.md` already exists without that `<!-- managed by self-improve -->` first line, it is the user's own file: never change it, and use `<tool>-notes.md` or `conventions-notes.md` instead.
 
 Before the first write to `CLAUDE.local.md` in a repo, make sure git ignores it without touching tracked files: add the line `CLAUDE.local.md` to `.git/info/exclude` if it is not already ignored. If the folder is not a git repository, skip that step and write the file in the current folder anyway. If git already tracks `CLAUDE.local.md` (`git ls-files CLAUDE.local.md` prints it), it is a repo file: show the line and wait for the user's OK. The file may hold the user's own text; add, replace or drop only lines in the fact format below and leave the rest as it is.
 

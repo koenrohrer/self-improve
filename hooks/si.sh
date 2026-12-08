@@ -1,0 +1,455 @@
+#!/usr/bin/env bash
+# self-improve helper: the plugin's deterministic bookkeeping, so Claude does not have to do it.
+#
+#   si.sh session-start          SessionStart hook (JSON on stdin): first-run welcome, state file, upkeep
+#   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
+#   si.sh status [session] [dir] one-screen status for the home skill
+#   si.sh pause|resume <session> pause or resume saving for one session
+#   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
+#   si.sh --self-test            check the helpers
+#
+# The two hook modes always exit 0, print only text meant for Claude, and never block anything.
+# Needs bash only (Git Bash on Windows); starts no other program on an ordinary prompt.
+CR_CHECK=
+[ -z "$CR_CHECK" ] || { echo "si.sh: this script has Windows line endings and is not running" >&2; exit 3; } # keep this comment: it absorbs the stray CR
+
+H="${HOME:-${USERPROFILE:-}}"
+H="${H//\\//}"
+D="$H/.claude"
+SI="$D/self-improve"
+RULES="$D/rules"
+SETTINGS="$SI/settings.md"
+STATE="$RULES/self-improve-state.md"
+LOG="$SI/log.md"
+SRC="${BASH_SOURCE[0]}"
+case "$SRC" in */*) ;; *) SRC="./$SRC" ;; esac
+ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"
+ROOT="${ROOT//\\//}"
+MARK='managed by self-improve'
+STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
+
+# ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
+today() {  # sets T
+  if [ -n "${SELF_IMPROVE_TODAY:-}" ]; then T="$SELF_IMPROVE_TODAY"; return; fi
+  T=""
+  printf -v T '%(%Y-%m-%d)T' -1 2>/dev/null
+  case "$T" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) T="$(date +%Y-%m-%d 2>/dev/null)" ;; esac
+}
+is_date() { case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) return 0 ;; *) return 1 ;; esac; }
+add_days() {  # add_days YYYY-MM-DD N -> sets OUT
+  local y=$((10#${1:0:4})) m=$((10#${1:5:2})) d=$((10#${1:8:2})) n=$2
+  [ "$m" -le 2 ] && y=$((y - 1))
+  local era=$(( (y >= 0 ? y : y - 399) / 400 ))
+  local yoe=$(( y - era * 400 )) mp=$(( (m + 9) % 12 ))
+  local doy=$(( (153 * mp + 2) / 5 + d - 1 ))
+  local z=$(( era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy + n ))
+  era=$(( (z >= 0 ? z : z - 146096) / 146097 ))
+  local doe=$(( z - era * 146097 ))
+  yoe=$(( (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365 ))
+  y=$(( yoe + era * 400 ))
+  doy=$(( doe - (365 * yoe + yoe / 4 - yoe / 100) ))
+  mp=$(( (5 * doy + 2) / 153 ))
+  d=$(( doy - (153 * mp + 2) / 5 + 1 ))
+  m=$(( mp < 10 ? mp + 3 : mp - 9 ))
+  [ "$m" -le 2 ] && y=$((y + 1))
+  printf -v OUT '%04d-%02d-%02d' "$y" "$m" "$d"
+}
+
+# ---------- small helpers ----------
+jfield() {  # jfield NAME -> sets V to the raw JSON string value in $INPUT (still escaped), or ""
+  V=""
+  local re="\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\""
+  [[ $INPUT =~ $re ]] && V="${BASH_REMATCH[1]}"
+}
+norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no trailing slash
+  N="${1//\\//}"
+  while [[ $N == *//* ]]; do N="${N//\/\///}"; done
+  if (( BASH_VERSINFO[0] >= 4 )); then N="${N,,}"; else N="$(printf '%s' "$N" | tr '[:upper:]' '[:lower:]')"; fi
+  [[ $N =~ ^([a-z]):(/.*)?$ ]] && N="/${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+  while [[ $N == */ && ${#N} -gt 1 ]]; do N="${N%/}"; done
+}
+read_lines() {  # read_lines FILE -> fills array L (CR stripped); empty when the file is missing
+  L=()
+  [ -f "$1" ] || return 0
+  local line
+  while IFS= read -r line || [ -n "$line" ]; do L+=("${line%$'\r'}"); done < "$1"
+}
+setting() {  # setting KEY DEFAULT -> sets V from settings.md (last matching line wins)
+  V="$2"
+  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*[^[:space:]])[[:space:]]*$"
+  for line in "${SET[@]}"; do [[ $line =~ $re ]] && V="${BASH_REMATCH[1]}"; done
+}
+load_settings() { read_lines "$SETTINGS"; SET=("${L[@]}"); }
+state_get() {  # state_get KEY -> sets V ("" when absent)
+  V=""
+  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*([^[:space:]]+)"
+  for line in "${ST[@]}"; do [[ $line =~ $re ]] && { V="${BASH_REMATCH[1]}"; return; }; done
+}
+load_state() {
+  read_lines "$STATE"; ST=("${L[@]}")
+  ONCE=()
+  local line in_once=0
+  for line in "${ST[@]}"; do
+    case "$line" in
+      "## Done once"*) in_once=1 ;;
+      "## "*) in_once=0 ;;
+      "- "*) [ "$in_once" = 1 ] && ONCE+=("$line") ;;
+    esac
+  done
+}
+state_set() {  # state_set KEY VALUE NOTE: rewrite one line of the state file, keep everything else
+  [ -f "$STATE" ] || return 0
+  local line re="^[[:space:]]*-?[[:space:]]*$1:" tmp="$STATE.tmp.$$" done_it=0
+  {
+    for line in "${ST[@]}"; do
+      if [ "$done_it" = 0 ] && [[ $line =~ $re ]]; then printf -- '- %s: %s (%s)\n' "$1" "$2" "$3"; done_it=1
+      else printf '%s\n' "$line"; fi
+    done
+  } > "$tmp" 2>/dev/null && mv -f "$tmp" "$STATE" 2>/dev/null
+  rm -f "$tmp" 2>/dev/null
+  read_lines "$STATE"; ST=("${L[@]}")
+}
+CLEANUP_NOTE='next notes-check reminder; the plugin hook handles this date'
+DIGEST_NOTE='next weekly digest; the plugin hook handles this date'
+write_state() {  # create the state file if it is missing
+  [ -f "$STATE" ] && return 0
+  mkdir -p "$RULES" 2>/dev/null || return 0
+  local c g
+  add_days "$T" 30; c="$OUT"
+  add_days "$T" 7; g="$OUT"
+  printf '%s\n# self-improve state\n- cleanup_due: %s (%s)\n- digest_due: %s (%s)\n\n## Done once\nWorkflows done once with no skill yet. If the user asks for one again, do it, then make it a skill and remove its line.\n' \
+    "$STATE_MARK" "$c" "$CLEANUP_NOTE" "$g" "$DIGEST_NOTE" > "$STATE" 2>/dev/null
+}
+has_notes() {  # true when at least one managed notes file exists
+  local f first
+  for f in "$RULES"/*.md; do
+    [ -f "$f" ] || continue
+    IFS= read -r first < "$f" || true
+    [[ $first == *"$MARK"* ]] && return 0
+  done
+  return 1
+}
+paused() { # paused SESSION
+  [ -n "$1" ] && [ -f "$SI/paused/$1" ] || return 1
+  local first=""
+  IFS= read -r first < "$SI/paused/$1" || true
+  [[ $first == paused* ]]
+}
+repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save; sets OFF_REPO
+  OFF_REPO=""
+  [ -n "$1" ] || return 1
+  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' here
+  norm "$1"; here="$N"
+  for line in "${SET[@]}"; do
+    if [[ $line =~ $re ]]; then
+      norm "${BASH_REMATCH[1]}"
+      if [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="${BASH_REMATCH[1]}"; return 0; fi
+    fi
+  done
+  return 1
+}
+clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
+
+FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
+FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
+SILENCE=' If none happened, your reply must not mention these rules or this reminder at all.'
+QUIET='self-improve: nothing in this request calls for the plugin. Your reply must not mention the plugin, its instructions or this reminder at all.'
+WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome text you were given at session start.'
+
+# ---------- UserPromptSubmit ----------
+mode_prompt() {
+  IFS= read -r -d '' INPUT || true
+  local sid cwd prompt extra="" once_clause=""
+  jfield session_id; clean_id "$V"; sid="$ID"
+  jfield cwd; cwd="${V//\\\\//}"
+  jfield prompt; prompt="$V"
+  today
+  load_settings
+
+  shopt -s nocasematch
+  local idnote=""
+  if [ -n "$sid" ] && [[ $prompt =~ paus|resume|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
+    idnote=" Session id for the pause skill: $sid."
+  fi
+  if paused "$sid"; then
+    shopt -u nocasematch
+    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and say nothing about saving or the pause, also when the user tells you a fact. One exception: if the user explicitly asks you to remember something, save that one thing and add the line \`Saving is otherwise paused.\`$idnote"
+    return 0
+  fi
+  if repo_off "$cwd"; then
+    shopt -u nocasematch
+    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. While working here, work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and say nothing about saving, also when the user tells you a fact. One exception: if the user explicitly asks you to remember something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$idnote"
+    return 0
+  fi
+
+  load_state
+  [ "${#ONCE[@]}" -gt 0 ] && once_clause=' or that is on your done-once list'
+
+  # The full reminder is only sent when something in the request calls for it. An ordinary
+  # coding request gets one short line instead: a list of things to check tempts Claude to
+  # report that nothing was saved, and so does no line at all (both measured).
+  local want=0 proc=0
+  shopt -u nocasematch
+  [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && want=1        # an ENV_STYLE name: often a fact about the setup
+  shopt -s nocasematch
+  [[ $prompt =~ ^[[:space:]]*(no|nope)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && want=1   # a correction
+  [[ $INPUT == *'"prompt"'* ]] || want=1                                   # could not read the request: play safe
+  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo ]] && want=1   # a skill runs, or the plugin is addressed
+  # the user states a fact, a convention or a correction
+  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|always|never|actually|convention|standard|policy|instead|wrong|incorrect|correction|save[[:space:]](that|this|it)|we[[:space:]](use|don.?t|do[[:space:]]not|only|prefer|tag|name|call|keep|run|deploy|ship|store|route|have[[:space:]]to|need[[:space:]]to|must|should)|our[[:space:]]|(is|are)[[:space:]](named|called|kept|stored)|(has|have|needs?|must)[[:space:]]to[[:space:]]be|must[[:space:]]be|goes?[[:space:]]through|comes?[[:space:]]from|lives?[[:space:]]in|,[[:space:]]not[[:space:]]) ]]; then
+    want=1
+  fi
+  # a named procedure: note it the first time, and remember that this session ran one
+  if [[ $prompt =~ (^|[^a-z])(releas|deploy|ship[[:space:]]|publish|roll[[:space:]]?back|roll[[:space:]]?out|hotfix|migrat|bump|cut[[:space:]]+(a|the|v[0-9])|tag[[:space:]]+v?[0-9]|backport|cherry.?pick|rotat|provision|onboard|upgrad|promot|backfill|restor|fail.?over|cut.?over|runbook|sync[[:space:]]) ]]; then
+    want=1; proc=1
+    extra+=' If this turn carries out a named procedure (a release, a deploy, a migration or the like) for the first time and no skill covers it, add it to the done-once list the way the skill-upkeep skill says, without mentioning it.'
+    if [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid" ]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid" 2>/dev/null; fi
+  fi
+  # a possible repeat: a short follow-up in a session that already ran a procedure, or the request says "again"
+  if [ "$proc" = 0 ] && [ -n "$sid" ] && [ -f "$SI/sessions/$sid" ]; then
+    local words=()
+    read -r -a words <<< "$prompt"
+    [ "${#words[@]}" -le 6 ] && want=1      # "beta 1.1.0 too", "now the other package"
+  fi
+  [[ $prompt =~ (^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$) || $prompt =~ [[:space:]]too[[:space:].!]*$ ]] && want=1
+  shopt -u nocasematch
+
+  # Due dates: the hook moves them, Claude only writes the text.
+  if [ -f "$STATE" ] && is_date "$T"; then
+    local due first digest_on have=0 line d
+    setting digest on; digest_on="$V"
+    state_get digest_due; due="$V"
+    if [ "$digest_on" != off ] && is_date "$due" && [[ ! $T < $due ]]; then
+      add_days "$T" -6; first="$OUT"
+      read_lines "$LOG"
+      for line in "${L[@]}"; do
+        d="${line:2:10}"
+        if [[ $line == "- "* ]] && is_date "$d" && [[ ! $d < $first && ! $d > $T ]]; then have=1; break; fi
+      done
+      add_days "$T" 7; state_set digest_due "$OUT" "$DIGEST_NOTE"
+      [ "$have" = 1 ] && extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
+    fi
+    state_get cleanup_due; due="$V"
+    if is_date "$due" && [[ ! $T < $due ]]; then
+      if has_notes; then
+        add_days "$T" 7; state_set cleanup_due "$OUT" "$CLEANUP_NOTE"
+        extra+=' The notes check is due: end your reply with the line `Notes check due: say "clean up my notes".` Its date has already been moved.'
+      else
+        add_days "$T" 30; state_set cleanup_due "$OUT" "$CLEANUP_NOTE"
+      fi
+    fi
+  fi
+
+  [ -n "$extra$idnote" ] && want=1
+  # The welcome is owed on the first reply after install; say so once, then clear the marker.
+  local welcome=0
+  if [ -s "$SI/welcome-pending" ]; then welcome=1; : > "$SI/welcome-pending" 2>/dev/null; fi
+  if [ "$want" = 1 ]; then
+    [ "$welcome" = 1 ] && extra+=" $WELCOME_NOTE"
+    printf '%s\n' "$FALLBACK_HEAD$once_clause$FALLBACK_TAIL$SILENCE$extra$idnote"
+  elif [ "$welcome" = 1 ]; then printf '%s\n' "self-improve: $WELCOME_NOTE Apart from that, nothing in this request calls for the plugin."
+  else printf '%s\n' "$QUIET"; fi
+  return 0
+}
+
+# ---------- SessionStart ----------
+mode_session_start() {
+  IFS= read -r -d '' INPUT || true
+  [[ $INPUT == *'"agent_id"'* ]] && return 0      # subagents: nothing to do
+  today
+  is_date "$T" || return 0
+  local first_run=0
+  if [ ! -f "$SETTINGS" ] && [ ! -f "$LOG" ] && [ ! -f "$STATE" ] && ! has_notes; then first_run=1; fi
+
+  mkdir -p "$SI" "$RULES" 2>/dev/null
+  write_state
+  load_settings
+  load_state
+
+  # 0.2.6 and earlier kept "digest off" in the state file and told Claude to act on the dates.
+  state_get digest_due
+  if [ "$V" = off ]; then
+    setting digest ""
+    [ -z "$V" ] && printf 'digest: off\n' >> "$SETTINGS" 2>/dev/null
+    add_days "$T" 7; state_set digest_due "$OUT" "$DIGEST_NOTE"
+  fi
+  local line
+  for line in "${ST[@]}"; do
+    if [[ $line == *"see check 4"* ]]; then
+      state_get cleanup_due; is_date "$V" && state_set cleanup_due "$V" "$CLEANUP_NOTE"
+      state_get digest_due; is_date "$V" && state_set digest_due "$V" "$DIGEST_NOTE"
+      break
+    fi
+  done
+
+  # Pause markers from sessions that ended long ago.
+  [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null
+  [ -d "$SI/sessions" ] && find "$SI/sessions" -type f -mtime +7 -delete 2>/dev/null
+
+  [ "$first_run" = 1 ] || return 0
+
+  local fails=()
+  [ -d "$SI" ] && [ -d "$RULES" ] || fails+=("Check failed: could not create the notes folders under ~/.claude. Run /self-improve:doctor.")
+  if ! printf 'mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n' > "$SETTINGS" 2>/dev/null; then
+    fails+=("Check failed: could not write the settings file. Run /self-improve:doctor.")
+  fi
+  [ -s "$ROOT/context/standing-rules.md" ] || fails+=("Check failed: the plugin's rules file is missing. Reinstall the plugin.")
+  if [ -f "$ROOT/hooks/secret-guard.sh" ]; then
+    case "$(bash "$ROOT/hooks/secret-guard.sh" --self-test 2>&1)" in
+      *"self-test: ok"*) ;;
+      *) fails+=("Check failed: the secret guard did not pass its self-test. Run /self-improve:doctor.") ;;
+    esac
+  fi
+  if [ -f "$D/skills/self-improve/.claude-plugin/plugin.json" ]; then
+    norm "$ROOT/"; local a="$N"; norm "$D/skills/self-improve"
+    [[ $a == "$N" || $a == "$N"/* ]] || fails+=("Check failed: an older copy is in ~/.claude/skills/self-improve. Delete that folder so the plugin does not load twice.")
+  fi
+
+  printf 'welcome owed %s\n' "$T" > "$SI/welcome-pending" 2>/dev/null
+  printf '%s\n' 'self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.'
+  printf '\n%s\n' 'self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
+  local n=0
+  for line in "${fails[@]}"; do [ "$n" -lt 3 ] && printf '%s\n' "$line"; n=$((n + 1)); done
+  printf '%s\n' 'For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
+  printf '%s\n\n' '/self-improve:home shows what it has saved and what you can say.'
+  printf '%s\n' 'The setting is already `mode: ask` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
+  return 0
+}
+
+# ---------- status (home skill) ----------
+mode_status() {
+  local sid="" dir="${2:-$PWD}" version="" saving="on" mode cap line f first facts=0 files=0 skills=0 n
+  clean_id "${1:-}"; sid="$ID"
+  today; load_settings; load_state
+  read_lines "$ROOT/.claude-plugin/plugin.json"
+  for line in "${L[@]}"; do [[ $line =~ \"version\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]] && version=" ${BASH_REMATCH[1]}"; done
+  setting mode auto; mode="$V"
+  setting cap 30; cap="$V"
+  if paused "$sid"; then saving="paused for this session"
+  elif repo_off "$dir"; then saving="off in this repo"; fi
+  printf 'self-improve%s | mode: %s | saving: %s\n' "$version" "$mode" "$saving"
+
+  for f in "$RULES"/*.md; do
+    [ -f "$f" ] || continue
+    read_lines "$f"
+    [[ ${L[0]:-} == *"$MARK"* ]] || continue
+    files=$((files + 1))
+    for line in "${L[@]}"; do [[ $line == "- "* ]] && facts=$((facts + 1)); done
+  done
+  for f in "$D"/skills/*/SKILL.md; do
+    [ -f "$f" ] || continue
+    [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
+    skills=$((skills + 1))
+  done
+  if [ "$facts" = 0 ]; then printf 'Notes: none yet | personal skills: %s\n' "$skills"
+  else printf 'Notes: %s in %s file%s (cap %s per file) | personal skills: %s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$skills"; fi
+
+  local c g
+  state_get cleanup_due; c="${V:-not set}"
+  state_get digest_due; g="${V:-not set}"
+  setting digest on; [ "$V" = off ] && g="off"
+  printf 'Next notes check: %s | next weekly digest: %s\n' "$c" "$g"
+
+  if [ "${#ONCE[@]}" -gt 0 ]; then
+    printf 'Waiting: %s workflow%s done once, a skill the next time you ask\n' "${#ONCE[@]}" "$([ "${#ONCE[@]}" = 1 ] || echo s)"
+  else
+    printf 'Waiting: nothing\n'
+  fi
+
+  local re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' offs=""
+  for line in "${SET[@]}"; do [[ $line =~ $re ]] && offs+="${offs:+, }${BASH_REMATCH[1]}"; done
+  [ -n "$offs" ] && printf 'Saving is off in: %s\n' "$offs"
+
+  read_lines "$LOG"
+  local saves=()
+  for line in "${L[@]}"; do [[ $line == "- "* ]] && saves+=("$line"); done
+  n=${#saves[@]}
+  if [ "$n" = 0 ]; then printf 'Last saves: none yet\n'
+  else
+    printf 'Last saves:\n'
+    local i start=$(( n > 3 ? n - 3 : 0 ))
+    for (( i = n - 1; i >= start; i-- )); do
+      line="${saves[$i]}"
+      [ "${#line}" -gt 110 ] && line="${line:0:107}..."
+      printf '%s\n' "$line"
+    done
+  fi
+  local other=ask; [ "$mode" = ask ] && other=auto
+  printf 'You can say: "what have you saved" | "what did you learn this week" | "clean up my notes" | "don'"'"'t save anything this session" | "switch to %s mode"\n' "$other"
+  printf '%s\n' 'Check the install: /self-improve:doctor'
+}
+
+# ---------- pause / resume / repo switches ----------
+mode_pause() {  # mode_pause paused|resumed SESSION
+  clean_id "${2:-}"
+  if [ -z "$ID" ]; then echo "self-improve: no session id given, nothing written"; return 1; fi
+  today
+  mkdir -p "$SI/paused" 2>/dev/null
+  if printf '%s %s\n' "$1" "$T" > "$SI/paused/$ID" 2>/dev/null; then
+    if [ "$1" = paused ]; then echo 'Saving paused for this session. Say "resume saving" to turn it back on.'
+    else echo 'Saving resumed.'; fi
+  else
+    echo "self-improve: could not write the pause marker"; return 1
+  fi
+}
+repo_root() {  # sets R to the repo root of DIR (or DIR itself outside git), forward slashes
+  local dir="${1:-$PWD}" top
+  top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)"
+  R="${top:-$dir}"
+  R="${R//\\//}"
+  while [[ $R == */ && ${#R} -gt 1 ]]; do R="${R%/}"; done
+}
+mode_repo() {  # mode_repo off|on [DIR]
+  repo_root "${2:-}"
+  load_settings
+  norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$'
+  for line in "${SET[@]}"; do
+    if [[ $line =~ $re ]]; then
+      norm "${BASH_REMATCH[1]}"
+      if [ "$N" = "$want" ]; then found=1; [ "$1" = on ] && continue; fi
+    fi
+    keep+=("$line")
+  done
+  [ "$1" = off ] && [ "$found" = 0 ] && keep+=("no_save: $R")
+  mkdir -p "$SI" 2>/dev/null
+  if { for line in "${keep[@]}"; do printf '%s\n' "$line"; done; } > "$SETTINGS.tmp.$$" 2>/dev/null && mv -f "$SETTINGS.tmp.$$" "$SETTINGS" 2>/dev/null; then
+    if [ "$1" = off ]; then echo "Saving is off in this repo ($R). Say \"save in this repo again\" to undo."
+    elif [ "$found" = 1 ]; then echo "Saving is back on in this repo ($R)."
+    else echo "Saving was not off in this repo ($R)."; fi
+  else
+    rm -f "$SETTINGS.tmp.$$" 2>/dev/null
+    echo "self-improve: could not write the settings file"; return 1
+  fi
+}
+
+# ---------- self-test ----------
+self_test() {
+  local bad=0 n=0
+  t() { n=$((n + 1)); [ "$2" = "$3" ] || { echo "si self-test FAILED: $1: got '$2', want '$3'"; bad=1; }; }
+  add_days 2026-12-08 7;  t "add 7"            "$OUT" 2026-12-15
+  add_days 2026-12-28 7;  t "year end"         "$OUT" 2027-01-04
+  add_days 2028-02-25 7;  t "leap year"        "$OUT" 2028-03-03
+  add_days 2026-03-01 -6; t "back over Feb"    "$OUT" 2026-02-23
+  add_days 2026-12-08 30; t "add 30"           "$OUT" 2027-01-07
+  norm 'C:\Users\Kr\Proj\';      t "windows path"   "$N" /c/users/kr/proj
+  norm 'C:\\Users\\Kr\\Proj';    t "escaped path"   "$N" /c/users/kr/proj
+  norm '/c/Users/kr/proj/';      t "git bash path"  "$N" /c/users/kr/proj
+  INPUT='{"session_id":"abc-123","cwd":"C:\\Users\\kr\\proj","prompt":"say \"hi\" now"}'
+  jfield session_id; t "json id"     "$V" abc-123
+  jfield prompt;     t "json quotes" "$V" 'say \"hi\" now'
+  clean_id '../x y;z'; t "clean id"  "$ID" xyz
+  [ "$bad" = 0 ] && echo "si self-test: ok ($n cases)"
+  return "$bad"
+}
+
+case "${1:-}" in
+  prompt)        mode_prompt; exit 0 ;;
+  session-start) mode_session_start; exit 0 ;;
+  status)        mode_status "${2:-}" "${3:-}" ;;
+  pause)         mode_pause paused "${2:-}" ;;
+  resume)        mode_pause resumed "${2:-}" ;;
+  repo-off)      mode_repo off "${2:-}" ;;
+  repo-on)       mode_repo on "${2:-}" ;;
+  --self-test)   self_test ;;
+  *) echo "usage: si.sh session-start|prompt|status|pause|resume|repo-off|repo-on|--self-test" >&2; exit 64 ;;
+esac

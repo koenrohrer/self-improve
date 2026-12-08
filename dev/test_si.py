@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Tests for hooks/si.sh, the plugin's bookkeeping script. Run: python3 dev/test_si.py"""
+import json, os, shutil, subprocess, sys, tempfile, time
+from pathlib import Path
+
+PLUGIN = Path(__file__).resolve().parent.parent
+SI = PLUGIN / "hooks" / "si.sh"
+TODAY = "2026-12-08"
+results = []
+
+
+def ok(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+
+
+class Box:
+    """A throwaway home folder and repo."""
+    def __init__(self):
+        self.root = Path(tempfile.mkdtemp(prefix="si-"))
+        self.home = self.root / "home"; self.proj = self.root / "proj"
+        self.home.mkdir(); self.proj.mkdir()
+        self.c = self.home / ".claude"
+
+    def run(self, mode, *args, stdin="", env=None, script=SI, plugin=PLUGIN, path=None):
+        e = {"HOME": str(self.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": path if path is not None else os.environ["PATH"]}
+        e.update(env or {})
+        p = subprocess.run(["/bin/bash", str(script), mode, *args], input=stdin, capture_output=True, text=True, env=e, cwd=self.proj)
+        return p.returncode, p.stdout, p.stderr
+
+    def hook(self, mode, **fields):
+        fields.setdefault("session_id", "sess-1"); fields.setdefault("cwd", str(self.proj))
+        return self.run(mode, stdin=json.dumps(fields))
+
+    def write(self, rel, text):
+        p = self.c / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text); return p
+
+    def read(self, rel):
+        p = self.c / rel
+        return p.read_text() if p.exists() else None
+
+    def state(self, cleanup, digest, once=(), old=False):
+        cn = "(on or after this date: give the notes-check line, see check 4)" if old else "(next notes-check reminder; the plugin hook handles this date)"
+        dn = "(on or after this date: run the digest skill, see check 4)" if old else "(next weekly digest; the plugin hook handles this date)"
+        body = ["<!-- self-improve state: bookkeeping, not notes -->", "# self-improve state", f"- cleanup_due: {cleanup} {cn}", f"- digest_due: {digest} {dn}", "", "## Done once", "Workflows done once with no skill yet."] + list(once)
+        self.write("rules/self-improve-state.md", "\n".join(body) + "\n")
+
+    def notes(self, n=3):
+        self.write("rules/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n" + "".join(f"- fact {i} (2026-11, told by user)\n" for i in range(n)))
+
+
+NORMAL = "self-improve: before ending this turn"
+QUIET = "self-improve: nothing in this request calls for the plugin."
+ONCE = "- 2026-11-30 release a package: bump VERSION, move changelog, run check (repo: proj)"
+LOG_OLD = "- 2026-11-12 portkey.md: created with 2 lines\n- 2026-11-27 portkey.md: added virtual key naming rule\n"
+LOG_NEW = "- 2026-12-02 portkey.md: added trace header rule\n- 2026-12-04 new skill release-package: version bump\n- 2026-12-07 n8n.md: removed a line (check failed)\n"
+
+# ---- self-test and syntax
+b = Box()
+rc, out, err = b.run("--self-test")
+ok("self-test passes", rc == 0 and "si self-test: ok" in out, out + err)
+
+# ---- first run
+b = Box()
+rc, out, err = b.hook("session-start", source="startup")
+ok("first run: exit 0 and welcome", rc == 0 and "first session since the plugin was installed" in out and "self-improve is installed." in out)
+welcome = [l for l in out.split("\n\n")[1].splitlines() if l.strip()] if out.count("\n\n") >= 2 else []
+ok("first run: welcome is at most six lines", 0 < len(welcome) <= 6, str(welcome))
+ok("first run: no failed checks on a healthy install", "Check failed" not in out, out)
+ok("first run: settings written with mode ask", (b.read("self-improve/settings.md") or "").startswith("mode: ask\n"))
+st = b.read("rules/self-improve-state.md") or ""
+ok("first run: state file created with both dates", "cleanup_due: 2027-01-07" in st and "digest_due: 2026-12-15" in st and "## Done once" in st, st)
+rc, out, err = b.hook("prompt", prompt="add a verbose flag to the cli")
+ok("first prompt after install: the line asks for the welcome instead of silence", "end it with the welcome text" in out and "must not mention" not in out, out)
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("second prompt: the welcome is not asked for again", out.startswith(QUIET) and "welcome" not in out, out)
+rc, out, err = b.hook("session-start", source="startup", session_id="sess-2")
+ok("second session: no welcome, no output", rc == 0 and out == "", out)
+rc, out, err = b.hook("session-start", source="compact")
+ok("after compaction: no welcome", out == "")
+
+b = Box(); b.hook("session-start")
+rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
+ok("first prompt after install, with a fact: full reminder plus the welcome note", out.startswith(NORMAL) and "end it with the welcome text" in out, out)
+b = Box(); b.write("self-improve/log.md", LOG_OLD); b.notes()
+rc, out, err = b.hook("session-start")
+ok("existing user without settings: no welcome", out == "" and rc == 0, out)
+ok("existing user without settings: settings not created", b.read("self-improve/settings.md") is None)
+ok("existing user: state file created", b.read("rules/self-improve-state.md") is not None)
+
+b = Box(); b.write("self-improve/settings.md", "mode: auto\n")
+rc, out, err = b.hook("session-start")
+ok("existing settings: no welcome, mode kept", out == "" and b.read("self-improve/settings.md") == "mode: auto\n")
+
+b = Box()
+rc, out, err = b.run("session-start", stdin=json.dumps({"session_id": "x", "agent_id": "a1", "agent_type": "general"}))
+ok("subagent session start: nothing written, nothing said", out == "" and not b.c.exists())
+
+b = Box(); (b.c / "skills/self-improve/.claude-plugin").mkdir(parents=True); (b.c / "skills/self-improve/.claude-plugin/plugin.json").write_text("{}")
+rc, out, err = b.hook("session-start")
+ok("first run: old skills-folder copy is reported", "older copy is in ~/.claude/skills/self-improve" in out, out)
+
+b = Box(); broken = b.root / "plugin"; shutil.copytree(PLUGIN, broken, ignore=shutil.ignore_patterns(".git", "node_modules")); (broken / "hooks/secret-guard.sh").write_text("#!/usr/bin/env bash\necho nope\n")
+rc, out, err = b.run("session-start", stdin="{}", plugin=broken, script=broken / "hooks/si.sh")
+ok("first run: failed guard self-test is reported in one line", out.count("Check failed") == 1 and "secret guard" in out, out)
+
+# ---- legacy state from 0.2.6
+b = Box(); b.state("2027-01-05", "off", old=True); b.write("self-improve/log.md", LOG_OLD)
+b.hook("session-start")
+st = b.read("rules/self-improve-state.md")
+ok("legacy: digest off moves to settings", "digest: off" in (b.read("self-improve/settings.md") or "") and "digest_due: 2026-12-15" in st, st)
+ok("legacy: old instructions removed from state lines", "see check 4" not in st and "cleanup_due: 2027-01-05" in st, st)
+b = Box(); b.state("2027-01-05", "2026-12-12", once=[ONCE], old=True); b.write("self-improve/settings.md", "mode: auto\n")
+b.hook("session-start")
+st = b.read("rules/self-improve-state.md")
+ok("legacy: dates and done-once list survive the rewrite", "cleanup_due: 2027-01-05" in st and "digest_due: 2026-12-12" in st and ONCE in st and "see check 4" not in st, st)
+
+# ---- prompt: ordinary
+b = Box(); b.hook("session-start"); b.hook("prompt", prompt="hello")     # the first prompt carries the welcome note
+rc, out, err = b.hook("prompt", prompt="add a verbose flag to the cli")
+ok("prompt: an ordinary coding request gets only the short quiet line", rc == 0 and out.startswith(QUIET) and out.count("\n") == 1 and err == "", out + err)
+base_len = len(out)
+rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
+ok("prompt: a stated fact gets the standard reminder, one line", rc == 0 and out.startswith(NORMAL) and "done-once" not in out and "digest" not in out and "procedure" not in out and out.count("\n") == 1, out)
+old = "self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious; today is on or after cleanup_due or digest_due in your self-improve state. If none happened, your reply must not mention these rules or this reminder at all."
+ok("prompt: the ordinary line is under half the length of the 0.2.6 reminder", 0 < base_len < len(old) / 2, f"{base_len} vs {len(old)}")
+rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": "run the tests"}), path="/nonexistent")
+ok("prompt: ordinary turn starts no other program", rc == 0 and out2.startswith(QUIET) and err == "", out2 + err)
+rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": "heads up: we never call providers directly"}), path="/nonexistent")
+ok("prompt: a reminder is built without starting another program", rc == 0 and out2.startswith(NORMAL) and err == "", out2 + err)
+GATE = [("add a verbose flag to the cli", False), ("run the tests", False), ("add a --dry-run option that lists the files without uploading", False),
+        ("what does fetch_all do when a page comes back empty?", False), ("write a test for uploading an empty file list", False), ("pr description pls", False),
+        ("commit msg for what's staged? for this one skip the type prefix, it's getting squashed", False), ("summarize docs/ops-notes.md for me", False),
+        ("clean up my notes", False), ("fix the failing test", False),
+        ("fyi all our llm calls go through portkey", True), ("heads up: requests need the trace header", True), ("-V not -v, -v is version everywhere", True),
+        ("no, use pnpm not npm", True), ("base url for the gateway is in PORTKEY_BASE_URL", True), ("one more thing: virtual keys are named <team>-<env>", True),
+        ("we deploy on tuesdays", True), ("the staging db is called stg-main-2", True), ("remember that we tag releases as pkg-v1", True),
+        ("undo that", True), ("/self-improve:home", True), ("switch self-improve to ask mode", True), ("release alpha 0.3.0", True), ("do the same for beta", True)]
+for i, (words, want) in enumerate(GATE):
+    rc, out, err = b.hook("prompt", prompt=words, session_id=f"gate-{i}")
+    ok(f"prompt: {'full reminder' if want else 'quiet line'} for '{words}'", out.startswith(NORMAL if want else QUIET) and rc == 0, out)
+b.hook("prompt", prompt="release alpha 0.3.0", session_id="rel-1")
+rc, out, err = b.hook("prompt", prompt="beta 1.1.0 too", session_id="rel-1")
+ok("prompt: short follow-up after a procedure in the same session gets the reminder", out.startswith(NORMAL) and "already did once this session" in out, out)
+rc, out, err = b.hook("prompt", prompt="now the gamma package", session_id="rel-1")
+ok("prompt: ... also without the word 'too'", out.startswith(NORMAL), out)
+rc, out, err = b.hook("prompt", prompt="add a --dry-run option that lists the files without uploading", session_id="rel-1")
+ok("prompt: a longer unrelated request in that session gets the quiet line", out.startswith(QUIET), out)
+rc, out, err = b.hook("prompt", prompt="now the gamma package", session_id="other")
+ok("prompt: the same words in a session without a procedure get the quiet line", out.startswith(QUIET), out)
+for words, want in [("release alpha 0.3.0", True), ("Deploy the staging stack", True), ("migrate the users table", True), ("bump the version", True),
+                    ("fix the relationship mapping bug", False), ("add a verbose flag to the cli", False), ("why is the test flaky?", False), ("summarize docs/ops-notes.md for me", False)]:
+    rc, out, err = b.hook("prompt", prompt=words)
+    ok(f"prompt: procedure hint {'on' if want else 'off'} for '{words}'", ("for the first time" in out) == want, out)
+b.state("2027-01-05", "2026-12-12", once=[ONCE])
+rc, out, err = b.hook("prompt", prompt="release beta 1.1.0", session_id="once-1")
+ok("prompt: done-once clause only when the list has entries", "or that is on your done-once list" in out)
+
+# ---- prompt: robustness
+b = Box()
+for name, stdin in [("empty input", ""), ("not JSON", "hello"), ("truncated JSON", '{"session_id":"a","prompt":"rel')]:
+    rc, out, err = b.run("prompt", stdin=stdin)
+    ok(f"prompt: {name} is survived, exit 0, no error text", rc == 0 and err == "" and (out.startswith(QUIET) or out.startswith(NORMAL)), out + err)
+    if name != "truncated JSON":
+        ok(f"prompt: {name} plays safe and sends the reminder", out.startswith(NORMAL), out)
+b = Box(); b.write("rules/self-improve-state.md", "\x00\x01 garbage \n- cleanup_due: soon\n- digest_due: \n"); b.write("self-improve/settings.md", "::::\nmode\n")
+rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
+ok("prompt: damaged state and settings files are survived", rc == 0 and out.startswith(NORMAL) and err == "", out + err)
+ok("prompt: damaged state file is left alone", "garbage" in b.read("rules/self-improve-state.md"))
+b = Box()
+rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
+ok("prompt: no state file, nothing created by the prompt hook", rc == 0 and out.startswith(NORMAL) and not (b.c / "rules").exists())
+rc, out, err = b.run("prompt", stdin="{}", env={"HOME": "/proc/nonexistent-home"})
+ok("prompt: unusable home folder is survived", rc == 0 and out.startswith(NORMAL), out + err)
+
+# ---- prompt: digest and notes check
+b = Box(); b.notes(); b.state("2027-01-05", "2026-12-07"); b.write("self-improve/log.md", LOG_OLD + LOG_NEW)
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("digest due with entries: reminder asks for it and names the week", "weekly digest is due" in out and "2026-12-02 to 2026-12-08" in out, out)
+ok("digest due: date moved a week on by the hook", "digest_due: 2026-12-15" in b.read("rules/self-improve-state.md"))
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("digest: not asked for twice", "weekly digest" not in out)
+b = Box(); b.notes(); b.state("2027-01-05", "2026-12-07"); b.write("self-improve/log.md", LOG_OLD)
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("digest due, empty week: silent, date still moved", "digest" not in out and "digest_due: 2026-12-15" in b.read("rules/self-improve-state.md"), out)
+b = Box(); b.notes(); b.state("2027-01-05", "2026-12-07"); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\ndigest: off\n")
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("digest switched off: nothing asked, date untouched", "digest" not in out and "digest_due: 2026-12-07" in b.read("rules/self-improve-state.md"), out)
+b = Box(); b.notes(); b.state("2026-11-28", "2026-12-12"); b.write("self-improve/log.md", LOG_OLD)
+rc, out, err = b.hook("prompt", prompt="run the tests")
+st = b.read("rules/self-improve-state.md")
+ok("notes check overdue: line requested and date snoozed a week", 'Notes check due: say "clean up my notes".' in out and "cleanup_due: 2026-12-15" in st and "digest_due: 2026-12-12" in st, out + st)
+b = Box(); b.state("2026-11-28", "2026-12-12")
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("notes check overdue but no notes: silent, pushed 30 days", "Notes check" not in out and "cleanup_due: 2027-01-07" in b.read("rules/self-improve-state.md"), out)
+b = Box(); b.notes(); b.state("2026-12-08", "2026-12-08", once=[ONCE]); b.write("self-improve/log.md", LOG_NEW)
+rc, out, err = b.hook("prompt", prompt="run the tests")
+st = b.read("rules/self-improve-state.md")
+ok("both due on the same day: both asked, list kept", "weekly digest is due" in out and "Notes check due" in out and ONCE in st and "## Done once" in st, out + st)
+b = Box(); b.notes(); b.c.joinpath("rules/self-improve-state.md").write_bytes(b"<!-- self-improve state: bookkeeping, not notes -->\r\n- cleanup_due: 2026-11-28 (x)\r\n- digest_due: 2026-12-12 (y)\r\n\r\n## Done once\r\n" + ONCE.encode() + b"\r\n")
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("state file with Windows line endings is read", "Notes check due" in out and "or that is on your done-once list" in out, out)
+
+# ---- pause and repo switch
+b = Box(); b.hook("session-start"); b.write("self-improve/settings.md", "mode: auto\n")
+rc, out, err = b.hook("prompt", prompt="don't save anything this session")
+ok("pause request: reminder carries the session id", "Session id for the pause skill: sess-1." in out, out)
+rc, out, err = b.run("pause", "sess-1")
+ok("pause: confirmed in one line", rc == 0 and out.strip() == 'Saving paused for this session. Say "resume saving" to turn it back on.', out)
+rc, out, err = b.hook("prompt", prompt="release alpha 0.3.0")
+ok("paused: reminder says save nothing, no other asks", out.startswith("self-improve: saving is paused for this session") and "before ending this turn" not in out and "procedure" not in out, out)
+rc, out, err = b.hook("prompt", prompt="run the tests", session_id="other-session")
+ok("paused: another session is not affected", not out.startswith("self-improve: saving is paused"), out)
+b.notes(); b.state("2026-11-28", "2026-12-07"); b.write("self-improve/log.md", LOG_NEW)
+rc, out, err = b.hook("prompt", prompt="run the tests")
+ok("paused: due dates wait, nothing asked", out.startswith("self-improve: saving is paused") and "digest_due: 2026-12-07" in b.read("rules/self-improve-state.md"))
+rc, out, err = b.run("status", "sess-1")
+ok("paused: status shows it", "saving: paused for this session" in out.splitlines()[0], out)
+rc, out, err = b.run("resume", "sess-1")
+ok("resume: confirmed", out.strip() == "Saving resumed.")
+rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
+ok("resumed: normal reminder is back", out.startswith(NORMAL))
+rc, out, err = b.run("pause", "../../etc/x y")
+ok("pause: session id is cleaned before use as a file name", (b.c / "self-improve/paused/etcxy").exists() and not (b.root / "etc").exists())
+rc, out, err = b.run("pause", "")
+ok("pause without a session id writes nothing", rc != 0 and "nothing written" in out)
+
+b = Box(); b.hook("session-start"); b.hook("prompt", prompt="hello"); b.write("self-improve/settings.md", "mode: auto\ncap: 30\n")
+subprocess.run(["git", "init", "-q", str(b.proj)], check=True); (b.proj / "src").mkdir()
+rc, out, err = b.run("repo-off")
+s = b.read("self-improve/settings.md")
+ok("repo off: confirmed, stored in personal settings", rc == 0 and out.startswith("Saving is off in this repo") and f"no_save: {b.proj}" in s and "mode: auto" in s, out + s)
+ok("repo off: nothing created in the repo", sorted(p.name for p in b.proj.iterdir()) == [".git", "src"] and subprocess.run(["git", "status", "--porcelain"], cwd=b.proj, capture_output=True, text=True).stdout == "")
+rc, out, err = b.hook("prompt", prompt="release alpha 0.3.0", cwd=str(b.proj / "src"))
+ok("repo off: reminder says save nothing, also in a subfolder", out.startswith("self-improve: saving is switched off for this repo"), out)
+rc, out, err = b.hook("prompt", prompt="run the tests", cwd=str(b.root / "proj2"))
+ok("repo off: a sibling folder with a longer name is not affected", out.startswith(QUIET), out)
+rc, out, err = b.run("status", "sess-1", str(b.proj))
+ok("repo off: status shows it and lists the repo", "saving: off in this repo" in out and f"Saving is off in: {b.proj}" in out, out)
+rc, out, err = b.run("repo-off")
+ok("repo off twice: one line only", b.read("self-improve/settings.md").count("no_save:") == 1)
+rc, out, err = b.run("repo-on")
+ok("repo on: confirmed, line removed, other settings kept", out.startswith("Saving is back on") and "no_save" not in b.read("self-improve/settings.md") and "cap: 30" in b.read("self-improve/settings.md"), out)
+rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
+ok("repo on: normal reminder is back", out.startswith(NORMAL))
+b = Box(); b.write("self-improve/settings.md", "mode: auto\nno_save: C:\\Users\\kr\\code\\Client-X\n")
+for cwd, want in [("C:\\Users\\kr\\code\\client-x", True), ("C:\\Users\\kr\\code\\client-x\\src\\api", True), ("c:/users/kr/code/client-x/", True), ("/c/Users/kr/code/client-x", True),
+                  ("C:\\Users\\kr\\code\\client-xy", False), ("C:\\Users\\kr\\code", False), ("D:\\Users\\kr\\code\\client-x", False)]:
+    rc, out, err = b.hook("prompt", prompt="run the tests", cwd=cwd)
+    ok(f"repo off on Windows paths: {cwd} -> {'off' if want else 'on'}", out.startswith("self-improve: saving is switched off") == want, out)
+
+# ---- status numbers
+b = Box(); b.notes(5); b.write("rules/n8n.md", "<!-- managed by self-improve -->\n# n8n\n- a (2026-11, told by user)\n- b (2026-11, told by user)\n"); b.write("rules/mine.md", "# my own file\n- not counted\n")
+b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: ask\ncap: 12\n")
+b.write("skills/pr-description/SKILL.md", "---\nname: pr-description\n---\n"); b.write("skills/release-package/SKILL.md", "---\nname: x\n---\n"); b.write("skills/someplugin/SKILL.md", "x"); (b.c / "skills/someplugin/.claude-plugin").mkdir()
+rc, out, err = b.run("status", "sess-1")
+lines = out.splitlines()
+version = json.load(open(PLUGIN / ".claude-plugin/plugin.json"))["version"]
+ok("status: at most 12 lines", 0 < len(lines) <= 12, out)
+ok("status: header has version, mode and saving state", lines[0] == f"self-improve {version} | mode: ask | saving: on", lines[0])
+ok("status: counts match the files (7 notes, 2 files, cap 12, 2 skills)", lines[1] == "Notes: 7 in 2 files (cap 12 per file) | personal skills: 2", lines[1])
+ok("status: dates match the state file", lines[2] == "Next notes check: 2027-01-05 | next weekly digest: 2026-12-12", lines[2])
+ok("status: waiting line counts done-once workflows", lines[3].startswith("Waiting: 1 workflow done once"), lines[3])
+ok("status: last three saves, newest first", lines[4] == "Last saves:" and lines[5].startswith("- 2026-12-07") and lines[6].startswith("- 2026-12-04") and lines[7].startswith("- 2026-12-02"), out)
+before = {p: p.read_bytes() for p in b.c.rglob("*") if p.is_file()}
+b.run("status", "sess-1")
+ok("status: writes nothing", before == {p: p.read_bytes() for p in b.c.rglob("*") if p.is_file()})
+b = Box()
+rc, out, err = b.run("status")
+ok("status: fresh install shows an empty state", rc == 0 and "Notes: none yet | personal skills: 0" in out and "Waiting: nothing" in out and "Last saves: none yet" in out and not b.c.exists(), out)
+b = Box(); b.write("self-improve/settings.md", "digest: off\n"); b.state("2027-01-05", "2026-12-12")
+rc, out, err = b.run("status")
+ok("status: digest off is shown", "next weekly digest: off" in out, out)
+
+# ---- the hook commands as registered
+hooks = json.load(open(PLUGIN / "hooks/hooks.json"))["hooks"]
+cmd = hooks["UserPromptSubmit"][0]["hooks"][0]["command"]
+b = Box(); crlf = b.root / "crlf"; shutil.copytree(PLUGIN, crlf, ignore=shutil.ignore_patterns(".git", "node_modules"))
+(crlf / "hooks/si.sh").write_bytes((crlf / "hooks/si.sh").read_bytes().replace(b"\n", b"\r\n"))
+def run_cmd(c, root, stdin):
+    e = {"HOME": str(b.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(root), "PATH": os.environ["PATH"]}
+    p = subprocess.run(["/bin/bash", "-c", c], input=stdin, capture_output=True, text=True, env=e, cwd=b.proj)
+    return p.returncode, p.stdout, p.stderr
+rc, out, err = run_cmd(cmd, crlf, '{"prompt":"run the tests"}')
+ok("registered prompt hook: a copy with Windows line endings falls back to the fixed text, exit 0", rc == 0 and out.startswith(NORMAL) and "done-once list" in out, f"{rc} {out} {err}")
+rc, out, err = run_cmd(cmd, b.root / "missing", '{"prompt":"run the tests"}')
+ok("registered prompt hook: a missing script falls back to the fixed text, exit 0", rc == 0 and out.startswith(NORMAL), f"{rc} {out}")
+rc, out, err = run_cmd(cmd, PLUGIN, '{"session_id":"z","prompt":"fyi we use pnpm here"}')
+ok("registered prompt hook: normal run", rc == 0 and out.startswith(NORMAL))
+rc, out, err = run_cmd(cmd, PLUGIN, '{"session_id":"z","prompt":"run the tests"}')
+ok("registered prompt hook: ordinary request gets the quiet line", rc == 0 and out.startswith(QUIET) and err == "", out + err)
+cmd2 = hooks["SessionStart"][0]["hooks"][1]["command"]
+rc, out, err = run_cmd(cmd2, crlf, "{}")
+ok("registered session-start hook: a broken copy says nothing, exit 0", rc == 0 and out == "", f"{rc} {out}")
+ok("rules hook is still a plain cat", hooks["SessionStart"][0]["hooks"][0]["command"].startswith("cat "))
+
+# ---- speed
+b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
+t = time.time()
+for _ in range(20):
+    b.hook("prompt", prompt="add a verbose flag to the cli")
+ms = (time.time() - t) / 20 * 1000
+
+bad = [r for r in results if not r[1]]
+for name, good, detail in bad:
+    print("FAIL", name, "\n    ", detail.strip()[:600])
+print(f"{len(results) - len(bad)}/{len(results)} passed, prompt hook about {ms:.0f} ms per call")
+sys.exit(1 if bad else 0)

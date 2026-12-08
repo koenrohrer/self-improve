@@ -1,5 +1,5 @@
 {
-  "description": "Loads the standing self-improvement rules at session start, adds a short reminder to each prompt, and blocks secrets from being written into notes",
+  "description": "Loads the standing self-improvement rules at session start, runs the first-run welcome and the plugin's bookkeeping, adds a short reminder to each prompt, and blocks secrets from being written into notes",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,12 @@
             "type": "command",
             "command": "cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\" session-start || true",
+            "timeout": 10,
+            "onFailure": "continue"
           }
         ]
       }
@@ -18,8 +24,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious; today is on or after cleanup_due or digest_due in your self-improve state. If none happened, your reply must not mention these rules or this reminder at all.'",
-            "timeout": 5
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\" prompt || echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none happened, your reply must not mention these rules or this reminder at all.'",
+            "timeout": 5,
+            "onFailure": "continue"
           }
         ]
       }

@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.6"
+  version: "0.2.7"
 ---
 
 # Skill upkeep
@@ -38,7 +38,7 @@ A one-off exception from the user ("this one", "just once") changes nothing in t
 
 A workflow is a named procedure with several steps that the user is likely to ask for again: a release, a deploy, a version bump, a report, a migration. Ordinary coding, a question or a one-off fix is not one. A single run is not enough for a skill, because most workflows never recur, so the first run is only noted.
 
-**First time, no skill covers it.** Add one line under `## Done once` in the state file `~/.claude/rules/self-improve-state.md` (create the file from the template in the standing rules if it is missing):
+**First time, no skill covers it.** The reminder on the prompt asks for this when the request reads like a procedure. Add one line under `## Done once` in the state file `~/.claude/rules/self-improve-state.md` (if the file is missing, create it with the first line `<!-- self-improve state: bookkeeping, not notes -->` and a `## Done once` heading):
 
 ```
 - <YYYY-MM-DD> <workflow name>: <the steps and exact commands that worked, in one line> (repo: <repo folder name>)

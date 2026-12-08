@@ -2,13 +2,14 @@
 name: settings
 description: >
   This skill should be used when the user asks to "switch self-improve to ask mode",
-  "go back to auto mode", "set the notes cap to 40", "turn off the page refresh",
+  "go back to auto mode", "save automatically", "keep asking before you save", "set the notes cap to 40", "turn off the page refresh",
   "turn off the weekly digest", "turn the secret guard off", "show self-improve
   settings", "reset self-improve settings", or runs /self-improve:settings. It shows or
   changes the self-improve settings (mode, cap, page_refresh, secret_guard, weekly
-  digest), which live in the user's personal folder.
+  digest), which live in the user's personal folder. To pause saving for a session or switch
+  it off for one repo, use the pause skill.
 metadata:
-  version: "0.2.6"
+  version: "0.2.7"
 ---
 
 # Settings
@@ -21,11 +22,12 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 | `cap` | whole number, 5 or more | `30` | Most fact lines allowed in one notes file. |
 | `page_refresh` | `on`, `off` | `on` | Rebuild an existing notes page quietly after each save. |
 | `secret_guard` | `on`, `off` | `on` | The hook that blocks secrets from being written into notes, skills and the log. |
-| `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. Kept in the state file, not here (see below). |
+| `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. A digest on request works either way. |
+| `no_save` | a repo path, one line per repo | none | Repos where nothing is saved. The pause skill adds and removes these lines; show them, do not edit them here. |
 
 ## Show
 
-Read the file if it exists and print the values on one line, marking each one that is a default. For `digest`, look at `digest_due` in `~/.claude/rules/self-improve-state.md`: `off` means off, anything else or no file means on. If there is no file, say "defaults" and list them. Change nothing.
+Read the file if it exists and print the values on one line, marking each one that is a default, then one line per `no_save` repo if there are any. If there is no file, say "defaults" and list them. Change nothing.
 
 ## Change
 
@@ -43,9 +45,9 @@ secret_guard: on
 4. If the file exists, change only the line for that key, or add the line if the key is absent. Leave every other line as it is.
 5. Confirm in one line: `Settings: <key> <new value> (was <old value>) -> <file>`.
 
-A settings request is a direct instruction, so write it straight away in either mode. "Reset" means writing the four default lines and turning the digest back on; do not delete the file.
+A settings request is a direct instruction, so write it straight away in either mode. "Reset" means setting the four keys above to their defaults and removing a `digest: off` line; keep any `no_save` lines and do not delete the file.
 
-`digest` is the one setting that lives elsewhere, because it has to be in context at the start of every session. To turn it off, set the line to `- digest_due: off` in `~/.claude/rules/self-improve-state.md` (create the file from the template in the standing rules if it is missing). To turn it on, set `digest_due` to 7 days from today. Confirm the same way: `Settings: digest off (was on) -> <state file>`.
+`digest` is an ordinary line in the same file: `digest: off` or `digest: on`. Do not touch the dates in the state file; the plugin's hook looks after them.
 
 ## Notes
 

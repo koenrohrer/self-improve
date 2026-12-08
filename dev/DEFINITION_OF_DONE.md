@@ -108,3 +108,42 @@ Not covered: the update commands (they need a later version to exist) and everyt
 
 
 Result (Linux, Claude Code 2.1.339, commit 44e0788): J1 to J5 pass. The one-step install from GitHub put the plugin in `~/.claude/plugins/cache/koenrohrer/self-improve/0.2.6`; from that copy the guard self-test passed, the files had LF endings, the session-start hook printed the rules and the guard refused a test secret. Guard tests: 91 of 91.
+
+## 0.2.7: welcome, quieter replies, pause, home screen
+
+Each line is checked from files on disk or from the reply text, with the stand-in sessions described above. In 0.2.7 the sessions get the output of the real hook scripts, run against the sandbox profile.
+
+K. First-run welcome
+- K1. In a fresh profile, the first reply does the user's task, then ends with a welcome of at most six lines.
+- K2. The welcome says what the plugin does in one line and asks one question: save automatically or keep asking.
+- K3. The install checks run silently; only failures are shown, one line each with the fix.
+- K4. Until the question is answered the mode is ask. The answer is written to settings, and the welcome does not appear again in that session or a later one.
+- K5. A profile that already has settings, notes, a log or a state file gets no welcome and keeps its mode.
+
+L. Quieter replies
+- L1. Coding replies that mention the plugin although nothing was saved: at most 1 in 30 on Sonnet. No-op turns: 0 in 10.
+- L2. The hook script checks the due dates and moves them; the reminder mentions the digest or the notes check only on a day one is due.
+- L3. The reminder on an ordinary prompt is shorter than the 0.2.6 one.
+- L4. If the script cannot run (damaged files, no state file, wrong line endings, missing script), the reminder falls back to fixed text, exits 0 and prints no error.
+- L5. No regressions: cases 1 to 26 pass, including digest, notes check and repeat detection within and across sessions.
+
+M. Pause and repo switch
+- M1. After "don't save anything this session", nothing is written to notes, skills, log or state for the rest of the session, also many turns later.
+- M2. The pause is confirmed in one line, belongs to one session, and "resume saving" lifts it. Nothing from the paused stretch is saved afterwards.
+- M3. After "never save in this repo", nothing learned there is saved, in that session or a later one; other folders are not affected.
+- M4. The switch is stored in personal settings; no file in the repo is created or changed by it.
+- M5. The home screen, "what have you saved" and the doctor show a pause and list switched-off repos; "save in this repo again" reverses it.
+- M6. An explicit "remember this" still saves that one thing, with a line saying saving is otherwise off.
+
+N. Home screen
+- N1. `/self-improve:home` and plain phrases such as "what can self-improve do" show one screen of at most 12 lines.
+- N2. It shows mode, saving state, note and skill counts, the due dates, what is waiting, the last three saves and what to say next; every number matches the files.
+- N3. It writes nothing.
+- N4. A fresh install shows a sensible empty state.
+- N5. Ten test phrases still reach the right skill.
+
+O. Release
+- O1. `dev/test_si.py` and `dev/test_secret_guard.py` pass; `claude plugin validate` passes; the plugin installs from the marketplace in an empty profile.
+- O2. README, changelog and doctor describe the new behavior.
+- O3. An independent review is done and every blocking finding is fixed.
+- O4. What stays unverified is written down.

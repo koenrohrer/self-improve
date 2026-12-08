@@ -7,7 +7,7 @@ description: >
   has written and the most recent changes, without modifying anything. For what changed
   over a period (this week, since a date), use the digest skill.
 metadata:
-  version: "0.2.6"
+  version: "0.2.7"
 ---
 
 # Show what is saved
@@ -21,7 +21,8 @@ If the user asked about a period of time ("this week", "since November", "lately
 3. List the skills this plugin created or fixed, from `~/.claude/self-improve/log.md`.
 4. Show the last 10 lines of the log.
 5. From the state file `~/.claude/rules/self-improve-state.md`, if it exists: the workflows under "Done once" (each becomes a skill the next time it is asked for), and when the next notes check and weekly digest are due.
+6. Whether saving is on: say so if the reminder on this prompt says saving is paused for this session or switched off for this repo, and list every `no_save` repo from the settings file.
 
-Close with two lines: the current settings (mode, cap, page refresh, secret guard, weekly digest; "defaults" if there is no settings file), and how to change things: say "undo that" right after a save, name a line to remove, ask for a cleanup, or use the settings skill.
+Close with two lines: the current settings (mode, cap, page refresh, secret guard, weekly digest; "defaults" if there is no settings file), and how to change things: say "undo that" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version of all this.
 
 If nothing has been saved yet, say so and mention that the learn-repo skill can write the first notes from the current repository.
