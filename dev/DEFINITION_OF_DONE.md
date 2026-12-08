@@ -161,7 +161,7 @@ K. First-run welcome: met.
 L. Quieter replies: L1 met for ordinary requests, not for look-alikes.
 - L1. Ordinary coding and no-op requests on the final quiet line: 0 mentions in 30 replies (23 before the last rule edit, 7 after) and 0 in 2 on Opus. Requests that only sound like a fact or a repeat still drew a sentence in about 1 of 3 cases; the signal words were narrowed, the rate for those was not measured again.
 - L2. Met: digest, empty week, digest on request, digest off and the notes-check line all behaved with dates moved by the hook.
-- L3. Met: 277 characters against 428.
+- L3. Met: the line on an ordinary prompt is 275 characters; the 0.2.6 reminder was about 500.
 - L4. Met (script): wrong line endings, missing script, unreadable input, no home folder.
 - L5. Met: cases 1 to 26 pass on disk. Repeat detection within a session and across two sessions created the skill from the hook's note.
 - Extra: a fact stated without any signal word was saved in 4 of 4 runs with the final rules (1 of 2 before); a fact worked out mid-task was saved in 2 of 2.
