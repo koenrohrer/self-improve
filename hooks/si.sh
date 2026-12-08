@@ -169,7 +169,7 @@ mode_prompt() {
   shopt -s nocasematch
   local idnote=""
   if [ -n "$sid" ] && [[ $prompt =~ paus|resume|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
-    idnote=" Session id for the pause skill: $sid."
+    idnote=" If this request asks to stop or resume saving, use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
   fi
   if paused "$sid"; then
     shopt -u nocasematch
