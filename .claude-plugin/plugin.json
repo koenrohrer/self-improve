@@ -1,7 +1,16 @@
 {
   "name": "self-improve",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Makes Claude Code learn as it works: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current. Nothing it saves is tracked in the repo.",
-  "author": { "name": "Built with Claude" },
-  "keywords": ["memory", "skills", "self-improvement", "knowledge"]
+  "author": {
+    "name": "Built with Claude"
+  },
+  "keywords": [
+    "memory",
+    "skills",
+    "self-improvement",
+    "knowledge"
+  ],
+  "repository": "https://github.com/koenrohrer/self-improve",
+  "license": "MIT"
 }

@@ -8,7 +8,7 @@ description: >
   changes the self-improve settings (mode, cap, page_refresh, secret_guard, weekly
   digest), which live in the user's personal folder.
 metadata:
-  version: "0.2.5"
+  version: "0.2.6"
 ---
 
 # Settings

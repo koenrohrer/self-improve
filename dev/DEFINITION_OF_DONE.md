@@ -93,3 +93,16 @@ What the test rounds changed:
 5. The digest counted a line from the week before. Fix: work out the first day of the period before reading the log.
 
 Not verified here: the three hooks inside Claude Code on Windows, the PowerShell page script, and the plugin loaded in a real session. Run `/self-improve:doctor` after installing.
+
+## 0.2.6 addendum: one install route
+
+Goal: the repo installs as a plugin marketplace, and the instructions name no other route.
+
+- J1. `claude plugin validate` passes for the plugin and for `.claude-plugin/marketplace.json`.
+- J2. In an empty profile, the one-step install from the GitHub URL succeeds, `claude plugin list` shows `self-improve@koenrohrer` at the new version as enabled, and `claude plugin details self-improve` lists 9 skills and 3 hooks.
+- J3. The installed copy's guard passes its self-test and its `.sh` files have LF line endings.
+- J4. README, doctor and changelog mention no skills-folder install and no `.plugin` file, except to say an old copy must be deleted.
+- J5. Guard tests still pass.
+
+Not covered: the update commands (they need a later version to exist) and everything on Windows.
+

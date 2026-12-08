@@ -7,7 +7,7 @@ description: >
   machine (session rules, folders, notes page, settings, git ignore) and reports a short
   pass/fail list.
 metadata:
-  version: "0.2.5"
+  version: "0.2.6"
 ---
 
 # Doctor
@@ -51,7 +51,8 @@ INFO  state file: not created yet (it appears with the first save)
 This skill is running, so the skills loaded; the hook that prints the rules at session start did not. Likely causes, most likely first:
 
 - The session started before the install finished. Start a new session and run the doctor again.
-- The plugin did not load as a plugin. The folder `~/.claude/skills/self-improve/` must contain `.claude-plugin/plugin.json` directly, and `/plugin` should list self-improve. An administrator may block plugins in the skills folder or hooks from plugins.
+- The plugin is not installed or not enabled. `claude plugin list` (in a terminal) or the Installed tab of `/plugin` should show `self-improve@koenrohrer` as enabled. If it is missing, the install command is in the plugin's README. An administrator may block the marketplace or hooks from plugins.
+- Two copies are loaded. If `claude plugin list` also shows `self-improve@skills-dir`, an older copy sits in `~/.claude/skills/self-improve/`. Tell the user to delete that folder (do not delete it yourself) and start a new session.
 - The hook's shell could not run `cat`. `/hooks` shows whether the SessionStart hook is registered.
 
 Offer the fallback and wait for the user's OK; never do it unasked: append the contents of the plugin's `context/standing-rules.md` to the user's personal `~/.claude/CLAUDE.md` (create the file if missing; skip if the heading is already in it). Tell the user that this copy does not update with the plugin and should be removed once the hook works, so the rules do not load twice.
@@ -60,8 +61,8 @@ Offer the fallback and wait for the user's OK; never do it unasked: append the c
 
 The guard is a bash script, so on Windows it needs Git Bash, which comes with Git for Windows. It is built to fail open: whatever goes wrong, writes go through and only the safety net is missing. Say which part failed:
 
-- `bash` not found: Git Bash is missing or Claude Code cannot find it. The guard is not running. Installing Git for Windows fixes it. Until then Claude Code may show a "hook failed" notice on writes; to stop the notice, remove the `PreToolUse` block from the plugin's `hooks/hooks.json` (offer this and wait for the user's OK, and mention that a later `git pull` in the plugin folder will then stop until `git checkout -- hooks/hooks.json`).
-- The self-test printed `this script has Windows line endings`: the file was converted on the way in and is not running. Tell the user to get the plugin again from the `.plugin` file, or in the plugin folder to run `git config core.autocrlf input` and then `git checkout -- hooks/secret-guard.sh`.
+- `bash` not found: Git Bash is missing or Claude Code cannot find it. The guard is not running. Installing Git for Windows fixes it. Until then Claude Code may show a "hook failed" notice on writes. Do not edit the plugin's files to silence it: the plugin folder is Claude Code's own copy and is replaced on every update.
+- The self-test printed `this script has Windows line endings`: the file was converted on the way in and is not running. Tell the user to reinstall: `claude plugin uninstall self-improve@koenrohrer`, then the install command from the README. If it comes back, it is a packaging bug to report in the plugin's repo.
 - The self-test passed but the test write went through: the script works and the hook is not registered. `/hooks` shows whether a PreToolUse hook from self-improve is listed. Start a new session and try again; an administrator may also block hooks from plugins.
 - The self-test reported a failed case: show the line and offer to look into the script after the user's OK.
 

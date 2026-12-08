@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6
+- One way to install: the repo is now a plugin marketplace. `claude plugin install self-improve --marketplace https://github.com/koenrohrer/self-improve`.
+- The skills-folder install and the `.plugin` file are gone from the instructions. Delete an older copy in `~/.claude/skills/self-improve` before installing.
+- Doctor: points at `claude plugin list`, spots a second copy in the skills folder, and no longer suggests editing the plugin's own files.
+
 ## 0.2.5
 - Secret guard: a hook that refuses to write key-shaped text (API keys, tokens, private keys, passwords in URLs) into notes, skills or the log. Off switch: `secret_guard: off`.
 - Repeat detection across sessions: a workflow is noted the first time and becomes a skill the second time, in any later session.

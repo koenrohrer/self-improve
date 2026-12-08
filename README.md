@@ -2,30 +2,44 @@
 
 Makes Claude Code learn as it works. It saves what you tell it about your company's tools, keeps hard-won discoveries, fixes skills that fail, and turns repeated workflows into new skills. Everything is written to your personal folder, except notes about one repo, which go into a git-ignored `CLAUDE.local.md` there. Files tracked in the repo are never changed without your OK.
 
-## Install (Windows work laptop)
+## Install
 
-The plugin lives in one folder: `%USERPROFILE%\.claude\skills\self-improve`. Pick one option.
-
-**Option A, git.** The repo root is the plugin. In Command Prompt:
+There is one way to install: from this repo, as a plugin marketplace. It is the same for you and for teammates. Run this in Command Prompt, PowerShell or any terminal (git must be installed):
 
 ```
-git clone https://github.com/koenrohrer/self-improve "%USERPROFILE%\.claude\skills\self-improve"
+claude plugin install self-improve --marketplace https://github.com/koenrohrer/self-improve
 ```
 
-In PowerShell use `"$env:USERPROFILE\.claude\skills\self-improve"` as the target. Update later with `git pull` in that folder.
+That registers the marketplace `koenrohrer` and installs `self-improve@koenrohrer` for your user, in every project. On Claude Code older than 2.1.292, run the two steps separately:
 
-**Option B, the .plugin file.** It is a zip. Extract it into that folder (rename a copy to `.zip` if Windows will not open it) so that `%USERPROFILE%\.claude\skills\self-improve\.claude-plugin\plugin.json` exists.
+```
+claude plugin marketplace add https://github.com/koenrohrer/self-improve
+claude plugin install self-improve@koenrohrer
+```
+
+Claude Code keeps its own copy of the plugin under `~/.claude/plugins`. Do not put files there by hand.
 
 **Then:**
 
-1. Start a new Claude Code session. The plugin loads as `self-improve@skills-dir`.
+1. Start a new Claude Code session. `claude plugin list` shows `self-improve@koenrohrer` as enabled.
 2. Run `/self-improve:doctor`. It checks the session rules, the folders, the notes page script (building the page once), the settings, whether git ignores `CLAUDE.local.md`, the secret guard and the state file, and tells you what to do if something fails.
 
-An administrator may block plugins in the skills folder. In that case it has to be installed from a marketplace your organization allows.
+**If you had an earlier copy** in `%USERPROFILE%\.claude\skills\self-improve`, delete that folder first. Otherwise the plugin loads twice and every hook runs twice.
 
-To try it for one session without installing: `claude --plugin-dir <path-to-folder>`.
+**Update:** new versions do not arrive on their own. Run:
 
-**Uninstall:** delete the `self-improve` folder. Your notes stay in `~/.claude/rules` and keep loading; delete those files too if you do not want them. Settings, log, backups and the notes page stay in `~/.claude/self-improve`. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well. Also delete `~/.claude/rules/self-improve-state.md`; otherwise it keeps loading and points Claude at a digest skill that is gone.
+```
+claude plugin marketplace update koenrohrer
+claude plugin update self-improve@koenrohrer
+```
+
+Or turn on auto-update once: `/plugin`, Marketplaces tab, `koenrohrer`.
+
+**If the install is refused:** an administrator can limit which marketplaces are allowed. Ask them to allow this repo, or to require it for the team in managed settings.
+
+To try it for one session without installing: `claude --plugin-dir <path-to-a-clone>`.
+
+**Uninstall:** `claude plugin uninstall self-improve@koenrohrer`. Your notes stay in `~/.claude/rules` and keep loading; delete those files too if you do not want them. Settings, log, backups and the notes page stay in `~/.claude/self-improve`. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well. Also delete `~/.claude/rules/self-improve-state.md`; otherwise it keeps loading and points Claude at a digest skill that is gone.
 
 ## What it does
 
