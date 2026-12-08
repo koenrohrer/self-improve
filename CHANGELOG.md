@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.4
+- New settings skill: `mode` (auto or ask), `cap` and `page_refresh`, kept in `~/.claude/self-improve/settings.md`.
+- New doctor skill: checks the install after the first start and says what to do when a check fails.
+- A second hook adds a one-line reminder to every prompt, so the end-of-turn checks still run late in a session. Turns with nothing to save stay silent.
+- Conventions that are not about one tool now have a home, `~/.claude/rules/conventions.md`.
+- Your own files in `~/.claude/rules` are never touched: notes go to `<tool>-notes.md` when the name is taken.
+- A fix for a project skill is still only proposed, but the lesson is saved as a repo-only note in the same turn.
+- Notes page: lists personal skills, follows the configured cap, and is rebuilt after each save once it exists.
+- Notes page script: reads files more defensively and never fails the caller.
+- "undo that" reverts the last save, including restored skill backups; removed lines are kept in the log.
+- Tested end to end against the definition of done in `dev/DEFINITION_OF_DONE.md`.
+
 ## 0.2.3
 - Notes page: single light source, raised and sunken surfaces, dithered shadows, paper grain.
 - Notes page: isometric SVG trays drawn from the notes replace the flat slot strip.

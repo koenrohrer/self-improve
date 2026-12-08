@@ -1,5 +1,5 @@
 {
-  "description": "Loads the standing self-improvement rules at the start of every session",
+  "description": "Loads the standing self-improvement rules at session start and adds a one-line reminder to each prompt",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,17 @@
             "type": "command",
             "command": "cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'self-improve: before ending this turn, run the three end-of-turn checks from your self-improvement rules (skill, repeat, knowledge). If nothing gets saved or proposed, leave the checks out of your reply entirely: no line saying that nothing applied.'",
+            "timeout": 5
           }
         ]
       }

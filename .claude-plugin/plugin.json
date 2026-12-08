@@ -1,7 +1,7 @@
 {
   "name": "self-improve",
-  "version": "0.2.3",
-  "description": "Makes Claude Code learn as it works: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current. Everything stays outside the repo.",
+  "version": "0.2.4",
+  "description": "Makes Claude Code learn as it works: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current. Nothing it saves is tracked in the repo.",
   "author": { "name": "Built with Claude" },
   "keywords": ["memory", "skills", "self-improvement", "knowledge"]
 }

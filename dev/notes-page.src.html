@@ -126,6 +126,17 @@
   .proof-cmd { font-weight: 500; color: var(--text); }
   .acts { display: flex; flex-wrap: wrap; gap: .5rem; }
   .none { padding: 16px 12px; margin: 0; color: var(--mute); }
+
+  /* Skills: one more window. Blue is a skill you wrote; amber marks what the plugin created or fixed. */
+  .row-sk > .row-sum { grid-template-columns: 1.6rem 10px minmax(0, 1fr) calc(9.2rem + 12px); }
+  .g-fix { background: linear-gradient(90deg, var(--amber) 50%, var(--hole) 50%); box-shadow: inset 0 0 0 1px currentColor; }
+  .sk-body { min-width: 0; }
+  .sk-name { display: block; font-size: 15px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
+  .sk-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+  .row[open] .sk-desc { display: block; }
+  .sk-meta { flex-wrap: wrap; row-gap: 2px; }
+  .sk-tally { display: flex; gap: 16px; white-space: nowrap; }
+  .sk-tally .g { margin-right: .45rem; color: var(--text); }
   .hidden { display: none; }
 
   .toast.lab { color: var(--paper); }
@@ -149,10 +160,11 @@
   .cell-on { transition: transform .08s; }
   .cell-on:hover { transform: translate(-1px, -1px); outline: 0; }
   .cell-on:active { transform: translate(1px, 1px); }
-  .win { position: relative; box-shadow: inset 1px 1px 0 var(--hi); transition: transform .14s ease-out; }
+  .win { position: relative; top: 0; left: 0; box-shadow: inset 1px 1px 0 var(--hi); transition: top .14s ease-out, left .14s ease-out; }
   .win::after { content: ""; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: var(--cast);
     -webkit-mask: var(--m50) 0 0 / 8px 8px; mask: var(--m50) 0 0 / 8px 8px; transition: inset .14s ease-out; }
-  .win:hover, .win:focus-within { transform: translate(-2px, -2px); }
+  /* The lift moves with top and left, not transform: a transform would pull the shadow in front of the window. */
+  .win:hover, .win:focus-within { top: -2px; left: -2px; }
   .win:hover::after, .win:focus-within::after { inset: 12px -12px -12px 12px; }
   .win-bar { background: linear-gradient(var(--raise), var(--paper)); }
   .key { background: var(--raise); box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo), 2px 2px 0 var(--lo); transition: transform .06s; }
@@ -196,6 +208,7 @@
     .row-sum { grid-template-columns: 1.6rem 10px minmax(0, 1fr); row-gap: .25rem; }
     .row-src { grid-column: 3; }
     .row-date { grid-column: 3; display: none; }
+    .row-sk > .row-sum { grid-template-columns: 1.6rem 10px minmax(0, 1fr); }
     .row-more { padding-left: 12px; }
     .bar-snap { display: none; }
   }
@@ -203,7 +216,7 @@
     html { scroll-behavior: auto; }
     .cursor { animation: none; }
     .seal-ring, .toast, .win, .win::after, .key, .cell-on, .cube { transition: none; }
-    .win:hover, .win:focus-within { transform: none; }
+    .win:hover, .win:focus-within { top: 0; left: 0; }
   }
 </style>
 </head>
@@ -290,6 +303,86 @@
     });
     return { name: label || f.name, path: f.path, facts: facts };
   }
+  /* The description from a SKILL.md frontmatter: one line, or a folded block over several lines. */
+  function skillDesc(lines) {
+    var n = lines.length, i = 0, out = [], line, m;
+    function at(k) { return String(lines[k] == null ? '' : lines[k]).replace(/^\uFEFF/, ''); }
+    while (i < n && !at(i).trim()) i++;
+    if (i >= n || at(i).trim() !== '---') return '';
+    for (i = i + 1; i < n; i++) {
+      line = at(i);
+      if (/^(---|\.\.\.)\s*$/.test(line)) return '';
+      m = /^description\s*:\s*(.*)$/i.exec(line);
+      if (!m) continue;
+      var first = m[1].trim(), block = /^[>|][-+0-9]*\s*(#.*)?$/.test(first), cut = true;
+      if (!block && first) out.push(first);
+      for (i = i + 1; i < n; i++) {
+        line = at(i);
+        if (/^\S/.test(line)) { cut = false; break; }
+        if (line.trim()) out.push(line.trim());
+      }
+      var text = out.join(' ');
+      if (!block && text.length > 1) {
+        var q = text.charAt(0);
+        if (q === '"' && text.slice(-1) === '"') text = text.slice(1, -1).replace(/\\(["\\])/g, '$1');
+        else if (q === "'" && text.slice(-1) === "'") text = text.slice(1, -1).replace(/''/g, "'");
+      }
+      if (cut && n >= 25 && text) text += ' ...';
+      return text;
+    }
+    return '';
+  }
+  function parseSkill(s) {
+    try {
+      if (!s || typeof s !== 'object') return null;
+      var path = String(s.path || ''), name = String(s.name || '').trim();
+      if (!name) name = (/([^\\\/]+)[\\\/][^\\\/]+$/.exec(path) || [])[1] || 'unnamed';
+      var desc = '';
+      try { desc = skillDesc(Array.isArray(s.lines) ? s.lines : []); } catch (e) {}
+      return { name: name, path: path, desc: desc, mark: '', line: '' };
+    } catch (e) { return null; }
+  }
+  /* The log is free-form, so this is a best guess: a line counts for a skill when it names the skill
+     and reads like a new skill or a fix. Lines about a notes file (portkey.md: ...) are left out. */
+  var MADE = /\bnew\s+(?:personal\s+)?skill\b|\bskill\s+(?:was\s+)?(?:created|added)\b|\b(?:created|added|wrote|saved)\s+(?:(?:an?|the|new|personal)\s+)*skill\b/i;
+  var FIXED = /\b(?:fix(?:ed|es)?|patch(?:ed|es)?|correct(?:ed|s)?|repair(?:ed|s)?|updated?|changed?|replaced?)\b/i;
+  function markSkills(list, log) {
+    var res = [];
+    list.forEach(function (s) {
+      try {
+        var n = s.name.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&'), end = '(?![\\w-])';
+        res.push({ s: s,
+          has: new RegExp('(?:^|[^\\w-])' + n + '(?![\\w-]|\\.md\\b)', 'i'),
+          near: new RegExp('skills?[\\s:`\'"\\/\\\\]+' + n + end + '|(?:^|[^\\w-])' + n + '[`\'"]?\\s*[:,]?\\s+(?:(?:an?|the|new|personal)\\s+)*skill', 'i'),
+          made: new RegExp('\\b(?:(?:new|created)\\s+(?:(?:an?|the|new|personal)\\s+)*(?:skill\\s*:?\\s+)?|(?:added|wrote|saved)\\s+(?:(?:an?|the|new|personal)\\s+)*skill\\s*:?\\s+)[`\'"]?' + n + end +
+            '|(?:^|[^\\w-])' + n + '[`\'"]?\\s*[:,]?\\s+(?:(?:an?|the|was|is)\\s+)*(?:new\\s+(?:personal\\s+)?skill|created)\\b', 'i') });
+      } catch (e) {}
+    });
+    log.forEach(function (raw) {
+      try {
+        var l = String(raw == null ? '' : raw);
+        if (!l.trim() || /^\s*#/.test(l)) return;
+        var hits = res.filter(function (r) { return r.has.test(l); });
+        if (!hits.length) return;
+        if (/skill/i.test(l)) {
+          var near = hits.filter(function (r) { return r.near.test(l); });
+          if (near.length) hits = near;
+        } else if (/\.md\b/i.test(l)) return;
+        var named = hits.filter(function (r) { return r.made.test(l); });
+        var isNew = named.length > 0 || MADE.test(l), isFix = FIXED.test(l);
+        hits.forEach(function (r) {
+          if (isNew && (!named.length || named.indexOf(r) !== -1)) { r.s.created = true; r.s.line = l; }
+          else if (isFix) { r.s.fixed = true; r.s.line = l; }
+        });
+      } catch (e) {}
+    });
+    list.forEach(function (s) { s.mark = s.created ? 'created' : (s.fixed ? 'fixed' : ''); });
+  }
+  function logDate(l) {
+    var m = /^\s*(?:[-*]\s*)?(\d{4})-(\d{2})-(\d{2})[\s:]*(.*)$/.exec(l), mon = m && MONTHS[parseInt(m[2], 10) - 1];
+    if (!m || !mon) return { date: '', text: l.replace(/^\s*[-*]\s*/, '') };
+    return { date: pad(parseInt(m[3], 10)) + ' ' + mon + ' ' + m[1], text: m[4] };
+  }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -343,18 +436,27 @@
   if (data.repo) groups.push(parseFile(data.repo, 'this repo'));
   var total = 0;
   groups.forEach(function (g) { total += g.facts.length; });
+  /* Older data has no skills key: then the page says nothing about skills at all. */
+  var hasSkills = Array.isArray(data.skills);
+  var skills = hasSkills ? data.skills.map(parseSkill).filter(function (s) { return s; }) : [];
+  try { markSkills(skills, Array.isArray(data.log) ? data.log : []); } catch (e) {}
 
   if (data.generated) document.getElementById('snap').textContent = 'Snapshot ' + data.generated;
   document.getElementById('capnote').textContent = cap + ' per file';
   var lede = document.getElementById('lede');
-  if (!groups.length) {
+  var skillCount = !hasSkills ? '' : (skills.length ? plural(skills.length, 'skill') : 'no skills yet');
+  if (!groups.length && !skills.length) {
     lede.textContent = 'Nothing saved yet. Tell Claude how your company uses a tool, or ask it to learn this repo, and the notes appear here.';
+  } else if (!groups.length) {
+    lede.textContent = 'No notes yet and ' + skillCount + '. Open a skill to see where it is saved and what the plugin did to it.';
   } else {
-    lede.textContent = plural(total, 'note') + ' in ' + plural(groups.length, 'file') + '. Open a row to see where a note came from, or to remove it.';
+    lede.textContent = plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') +
+      '. Open a row to see where a note came from, or to remove it.';
   }
+  if (hasSkills) document.getElementById('nomatch').textContent = 'No notes or skills match that filter.';
 
   var map = document.getElementById('map'), files = document.getElementById('files'), cells = {};
-  if (!groups.length) { map.appendChild(el('p', 'help', 'No files yet.')); files.appendChild(el('p', 'none', 'Nothing to show yet.')); }
+  if (!groups.length) { map.appendChild(el('p', 'help', 'No files yet.')); files.appendChild(el('p', 'none', skills.length ? 'No notes yet.' : 'Nothing to show yet.')); }
 
   var trays = el('div', 'trays'); if (groups.length) map.appendChild(trays);
   var NS = 'http://www.w3.org/2000/svg';
@@ -440,6 +542,66 @@
     });
     files.appendChild(win);
   });
+  if (hasSkills) {
+    var made = 0, mended = 0;
+    skills.forEach(function (s) { if (s.mark === 'created') made++; else if (s.mark === 'fixed') mended++; });
+    var sw = el('section', 'win'); sw.id = 'wskills';
+    var sbar = el('div', 'win-bar');
+    sbar.appendChild(el('h2', 'win-name', 'skills')); sbar.appendChild(el('div', 'win-grip')); sbar.appendChild(el('span', 'lab', pad(skills.length) + ' personal'));
+    sw.appendChild(sbar);
+    if (skills.length) {
+      var smeta = el('div', 'win-meta sk-meta');
+      var dir = (/^(.*[^\\\/])[\\\/]+[^\\\/]+[\\\/]+[^\\\/]+$/.exec(skills[0].path) || [])[1];
+      smeta.appendChild(el('span', 'lab win-path', dir || 'Your own skills'));
+      if (made || mended) {
+        var tally = el('span', 'lab sk-tally');
+        [[made, 'g-claude', 'created'], [mended, 'g-fix', 'fixed']].forEach(function (k) {
+          if (!k[0]) return;
+          var t = el('span'); t.appendChild(el('span', 'g ' + k[1])); t.appendChild(document.createTextNode(pad(k[0]) + ' ' + k[2])); tally.appendChild(t);
+        });
+        smeta.appendChild(tally);
+      }
+      sw.appendChild(smeta);
+    } else {
+      sw.appendChild(el('p', 'none', 'No personal skills yet. Ask for the same workflow twice and Claude saves it as a skill; it then appears here.'));
+    }
+    skills.forEach(function (s, si) {
+      var label = s.mark === 'created' ? 'Created by plugin' : (s.mark === 'fixed' ? 'Fixed by plugin' : '');
+      var d = el('details', 'row row-sk'); d.id = 'sk' + si;
+      d.setAttribute('data-text', (s.name + ' ' + s.desc + ' ' + label + ' skill').toLowerCase());
+      var sum = el('summary', 'row-sum');
+      sum.appendChild(el('span', 'lab', pad(si + 1)));
+      sum.appendChild(el('span', 'g row-g ' + (s.mark === 'created' ? 'g-claude' : (s.mark === 'fixed' ? 'g-fix' : 'g-you'))));
+      var body = el('span', 'sk-body');
+      body.appendChild(el('span', 'sk-name', s.name));
+      body.appendChild(el('span', 'sk-desc', s.desc || 'No description found in its SKILL.md.'));
+      sum.appendChild(body);
+      if (label) sum.appendChild(el('span', 'lab row-src', label));
+      d.appendChild(sum);
+      var more = el('div', 'row-more');
+      if (s.path) {
+        var where = el('p', 'proof');
+        where.appendChild(document.createTextNode('Saved at  ')); where.appendChild(el('span', 'proof-cmd', s.path));
+        more.appendChild(where);
+      }
+      var why = el('p', 'proof');
+      if (s.line) {
+        var ld = logDate(s.line);
+        why.appendChild(document.createTextNode('Last change logged' + (ld.date ? ' ' + ld.date : '') + ':  '));
+        why.appendChild(el('span', 'proof-cmd', ld.text));
+      } else why.textContent = 'The change log does not show the plugin creating or fixing this skill.';
+      more.appendChild(why);
+      if (s.path) {
+        var sacts = el('div', 'acts');
+        var sc = el('button', 'key', 'Copy path'); sc.type = 'button';
+        sc.onclick = function () { copy(s.path, 'Skill path copied'); };
+        sacts.appendChild(sc); more.appendChild(sacts);
+      }
+      d.appendChild(more);
+      sw.appendChild(d);
+    });
+    files.appendChild(sw);
+  }
   if (groups.length) {
     var legend = el('div', 'legend lab');
     [['g-you', 'You said it'], ['g-claude', 'Claude proved it'], ['g-empty', 'Free slot']].forEach(function (k) {
@@ -455,7 +617,7 @@
   }
 
   var log = document.getElementById('log');
-  var entries = (data.log || []).filter(function (l) { return l.trim() && !/^\s*#/.test(l); })
+  var entries = (Array.isArray(data.log) ? data.log : []).filter(function (l) { return typeof l === 'string' && l.trim() && !/^\s*#/.test(l); })
     .map(function (l) { return l.replace(/^\s*-\s*/, ''); }).slice(-8).reverse();
   if (!entries.length) log.appendChild(el('li', null, 'Nothing has changed yet.'));
   entries.forEach(function (l) {

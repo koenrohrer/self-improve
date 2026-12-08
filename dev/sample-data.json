@@ -48,5 +48,88 @@
   "- 2026-12-05 changelog skill: fixed step 2, the script had moved",
   "- 2026-12-07 new skill release-package, from the alpha and beta releases",
   "- 2026-12-08 portkey.md: added the key naming rule"
+ ],
+ "skills": [
+  {
+   "name": "changelog",
+   "path": "C:\\Users\\you\\.claude\\skills\\changelog\\SKILL.md",
+   "lines": [
+    "---",
+    "name: changelog",
+    "description: >",
+    "  Updates CHANGELOG.md from the commits since the last tag. Use when the user asks to",
+    "  \"update the changelog\" or \"write the release notes\", or before a release is tagged.",
+    "---",
+    "",
+    "# Changelog",
+    "",
+    "Inputs: the version being released",
+    "",
+    "1. Find the last tag: `git describe --tags --abbrev=0`",
+    "2. Run `python tools/release/changelog.py --since <tag> --version <version>`",
+    "3. Check: the new section is at the top of CHANGELOG.md and lists every merged PR"
+   ]
+  },
+  {
+   "name": "commit-msg",
+   "path": "C:\\Users\\you\\.claude\\skills\\commit-msg\\SKILL.md",
+   "lines": [
+    "---",
+    "name: commit-msg",
+    "description: \"Writes a commit message in the team format: <area>: <what changed>, 72 characters at most. Use when the user asks to commit or to write a commit message.\"",
+    "---",
+    "",
+    "# Commit message",
+    "",
+    "1. Read the staged diff: `git diff --cached --stat` and `git diff --cached`",
+    "2. Pick the area from the top-level folder that changed most",
+    "3. Write one line: `<area>: <what changed>`, imperative, no full stop",
+    "4. Check: `git log -1 --format=%s | wc -c` prints 73 or less"
+   ]
+  },
+  {
+   "name": "db-migration",
+   "path": "C:\\Users\\you\\.claude\\skills\\db-migration\\SKILL.md",
+   "lines": [
+    "---",
+    "name: db-migration",
+    "description: >-",
+    "  Creates a database migration with Alembic, runs it against the local database and",
+    "  checks that it can be rolled back. Use when the user asks to \"add a migration\",",
+    "  \"change the schema\", \"add a column\" or \"rename a table\", or when a model in",
+    "  src/models/ changed and no migration covers it. Never runs against staging.",
+    "metadata:",
+    "  version: \"1.2.0\"",
+    "---",
+    "",
+    "# Database migration",
+    "",
+    "Inputs: a short name for the change",
+    "",
+    "1. Run `alembic revision --autogenerate -m \"<name>\"`",
+    "2. Read the new file in migrations/versions/ and remove anything unrelated",
+    "3. Run `alembic upgrade head`, then `alembic downgrade -1`, then `alembic upgrade head`",
+    "4. Check: `alembic current` prints the new revision"
+   ]
+  },
+  {
+   "name": "release-package",
+   "path": "C:\\Users\\you\\.claude\\skills\\release-package\\SKILL.md",
+   "lines": [
+    "---",
+    "name: release-package",
+    "description: Builds and publishes one package to the internal registry. Use when the user asks to \"cut a release\", \"publish the alpha\" or \"release <package> <version>\".",
+    "---",
+    "",
+    "# Release a package",
+    "",
+    "Inputs: package name, version, channel (alpha, beta or latest)",
+    "",
+    "1. Run `npm version <version> --no-git-tag-version --workspace <package>`",
+    "2. Run `npm run build --workspace <package>`",
+    "3. Run `npm publish --workspace <package> --tag <channel>`",
+    "4. Check: `npm view <package> dist-tags` shows <version> under <channel>"
+   ]
+  }
  ]
 }

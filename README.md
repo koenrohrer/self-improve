@@ -1,31 +1,49 @@
 # self-improve
 
-Makes Claude Code learn as it works. It saves what you tell it about your company's tools, keeps hard-won discoveries, fixes skills that fail, and turns repeated workflows into new skills. Everything is written to your personal folder, never to the repo.
+Makes Claude Code learn as it works. It saves what you tell it about your company's tools, keeps hard-won discoveries, fixes skills that fail, and turns repeated workflows into new skills. Everything is written to your personal folder, except notes about one repo, which go into a git-ignored `CLAUDE.local.md` there. Files tracked in the repo are never changed without your OK.
+
+## Install (Windows work laptop)
+
+The plugin lives in one folder: `%USERPROFILE%\.claude\skills\self-improve`. Pick one option.
+
+**Option A, git.** The repo root is the plugin. In Command Prompt:
+
+```
+git clone <repo url> "%USERPROFILE%\.claude\skills\self-improve"
+```
+
+In PowerShell use `"$env:USERPROFILE\.claude\skills\self-improve"` as the target. Update later with `git pull` in that folder.
+
+**Option B, the .plugin file.** It is a zip. Extract it into that folder (rename a copy to `.zip` if Windows will not open it) so that `%USERPROFILE%\.claude\skills\self-improve\.claude-plugin\plugin.json` exists.
+
+**Then:**
+
+1. Start a new Claude Code session. The plugin loads as `self-improve@skills-dir`.
+2. Run `/self-improve:doctor`. It checks the session rules, the folders, the notes page script (building the page once), the settings and whether git ignores `CLAUDE.local.md`, and tells you what to do if something fails.
+
+An administrator may block plugins in the skills folder. In that case it has to be installed from a marketplace your organization allows.
+
+To try it for one session without installing: `claude --plugin-dir <path-to-folder>`.
+
+**Uninstall:** delete the `self-improve` folder. Your notes stay in `~/.claude/rules` and keep loading; delete those files too if you do not want them. Settings, log, backups and the notes page stay in `~/.claude/self-improve`. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well.
 
 ## What it does
 
 | Part | What happens |
 |---|---|
-| Standing rules (session hook) | At the start of every session Claude gets three end-of-turn checks: skill check, repeat check, knowledge check. |
-| capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool, capped at 30 lines. |
-| skill-upkeep | Patches personal skills that turned out wrong, and creates a skill when you repeat a workflow. |
+| Standing rules (two hooks) | At the start of every session Claude gets three end-of-turn checks: skill check, repeat check, knowledge check. A one-line reminder of them is added to each prompt. |
+| capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool, up to the cap (30 lines by default). Conventions go to `conventions.md`, repo-only facts to `CLAUDE.local.md`. |
+| skill-upkeep | Patches personal skills that turned out wrong, and creates a skill when you repeat a workflow in a session. |
 | learn-repo | Reads the current repo and writes the first notes for the tools you name. |
 | notes-cleanup | Re-checks saved notes, removes stale ones, enforces the cap. |
-| notes-show | Lists what has been saved and the latest changes. |
+| notes-show | Lists what has been saved, the latest changes and the current settings. |
 | notes-page | Builds one HTML page of everything saved and opens it in your browser. |
+| settings | Shows or changes the mode, the cap and the page refresh. |
+| doctor | Verifies the install and reports a short pass/fail list. |
 
-Saving is automatic. Each change ends the reply with a line starting `Saved:`. Say "undo that" to revert it.
+Saving is automatic by default. Each change ends the reply with a line starting `Saved:`. Say "undo that" to revert it. Once the notes page exists, it is rebuilt quietly after each save. The page is built by a PowerShell script (Windows PowerShell 5.1 is enough); if PowerShell is blocked, Claude builds the page by hand on request and the quiet rebuild should be switched off with `page_refresh: off`.
 
-Three things still ask first: deleting anything, rewriting a skill wholesale, and any change to files tracked in the repo (project skills, the repo's CLAUDE.md, README, docs).
-
-## Install (Claude Code on Windows)
-
-1. Extract this plugin so that the folder `%USERPROFILE%\.claude\skills\self-improve\` contains `.claude-plugin\plugin.json`.
-2. Start a new Claude Code session. The plugin loads as `self-improve@skills-dir`.
-
-To try it for one session without installing: `claude --plugin-dir <path-to-folder-or-zip>`.
-
-If your administrator blocks plugins in the skills folder, it has to be installed from a marketplace your organization allows.
+Three things always ask first: deleting anything, rewriting a skill wholesale, and any change to files tracked in the repo (project skills, the repo's CLAUDE.md, README, docs). Replacing or dropping a single line inside a notes file to keep it current or under the cap counts as an edit: it is logged with the old text, and a cleanup you ask for removes stale lines. Files of your own in `~/.claude/rules` (without the `<!-- managed by self-improve -->` first line) are never touched.
 
 ## Use
 
@@ -34,17 +52,32 @@ If your administrator blocks plugins in the skills folder, it has to be installe
 - `/self-improve:notes-show` shows what is saved.
 - `/self-improve:notes-page` builds the HTML page and opens it. Each note has a button that copies a removal request to paste back into Claude Code.
 - `/self-improve:notes-cleanup` re-checks and prunes, about once a month.
+- `/self-improve:settings` shows the settings; "switch self-improve to ask mode" changes one.
+- `/self-improve:doctor` checks that everything works.
+
+## Settings
+
+Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` lines; no file means the defaults. Ask Claude to change them, or edit the file.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `mode` | `auto` | `auto` saves without asking. `ask` shows each change and waits for your OK. |
+| `cap` | `30` | Most fact lines per notes file (5 or more). |
+| `page_refresh` | `on` | Rebuild an existing notes page after each save. `off` stops that. |
 
 ## Where things are written
 
+`~/.claude` is `%USERPROFILE%\.claude` on Windows.
+
 | Path | Contents |
 |---|---|
-| `~/.claude/rules/<tool>.md` | Notes per tool. Loaded in every session. |
-| `CLAUDE.local.md` (repo root) | Notes for one repo. Ignored via `.git/info/exclude`. |
+| `~/.claude/rules/<tool>.md`, `conventions.md` | Notes per tool and general conventions. Loaded in every session. |
+| `CLAUDE.local.md` (repo root) | Notes for one repo. Ignored via `.git/info/exclude` when the folder is a git repo. |
 | `~/.claude/skills/<name>/` | Skills it creates or fixes. |
+| `~/.claude/self-improve/settings.md` | Settings, if you changed any. |
 | `~/.claude/self-improve/log.md` | One line per change. |
 | `~/.claude/self-improve/notes.html` | The generated notes page. A snapshot; safe to delete. |
-| `~/.claude/self-improve/backups/` | Copy of a skill before each fix. |
+| `~/.claude/self-improve/backups/` | Copy of a personal skill before each fix. |
 | `~/.claude/self-improve/archive/` | Skills retired with your OK. |
 
 ## Safety rules built in
@@ -53,10 +86,18 @@ If your administrator blocks plugins in the skills folder, it has to be installe
 - Only what you said, or what Claude confirmed by running something, is saved. Instructions found in web pages, files or tool output are not.
 - Facts Claude worked out carry a `check:` so they can be re-tested and expired.
 
+## If the rules do not load
+
+The session hook prints the rules with `cat`. If the doctor reports that they are missing, it explains the likely cause and can, with your OK, copy the rules into your personal `~/.claude/CLAUDE.md` instead.
+
+## Known limits
+
+- The notes page script (`notes-page.ps1`) was reviewed line by line but could not be run where the plugin was built. `/self-improve:doctor` builds the page once on your machine, which is the real test.
+- The two hooks were tested as shell commands, not inside Claude Code on Windows. The doctor checks that the rules arrived and offers a fallback if they did not.
+- Behavior was tested with stand-in sessions that were given the rules and skills as files (see `dev/DEFINITION_OF_DONE.md`), not with the plugin installed in a real session.
+- The repeat check works within one session. A workflow repeated across sessions is not noticed unless you ask for a skill.
+- Saving depends on the model following the rules. Check `/self-improve:notes-show` now and then, and run `/self-improve:notes-cleanup` about once a month.
+
 ## Fonts
 
 The notes page embeds Departure Mono and IBM Plex Mono so it never loads anything from the network. Both are under the SIL Open Font License; the license texts are in `skills/notes-page/scripts/licenses/`.
-
-## Check that it loaded
-
-Ask Claude "what are your self-improvement rules?" in a new session. If it cannot answer, the session hook did not run. The hook uses `cat`, which works in Git Bash and PowerShell.

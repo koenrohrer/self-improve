@@ -6,7 +6,7 @@ description: >
   /self-improve:learn-repo. It reads the current repository and writes the first
   personal notes for the tools the user names, so the user does not have to explain them.
 metadata:
-  version: "0.1.0"
+  version: "0.2.4"
 ---
 
 # Learn from this repo
@@ -32,7 +32,7 @@ Skip anything that only describes this one repo's internals. The goal is knowled
 
 ## How to save
 
-Follow the capture-knowledge skill for file location, format and the 30-line cap. Every line from this skill is a "found by Claude" fact, so each needs a check: the `file:line` or a read-only search command that shows it.
+Follow the capture-knowledge skill for file location (including its rule for files the user already owns), format, the cap (30 lines unless settings say otherwise), the log (one line per file written) and the notes page refresh. Every line from this skill is a "found by Claude" fact, so each needs a check: the `file:line` or a read-only search command that shows it.
 
 ```
 - Client is always built via make_gateway_client(); no direct provider SDK calls (2026-12, found by Claude, check: `grep -rn "make_gateway_client" src/`)
@@ -42,4 +42,4 @@ Aim for 5 to 10 lines per tool. Fewer good lines beat a long file, because these
 
 ## Report
 
-End with a short list: each file written, the facts saved in a few words each, and anything that looked important but could not be confirmed from the code. Do not ask for approval; the user can say "undo that" or ask for changes.
+End with a short list: each file written, the facts saved in a few words each, and anything that looked important but could not be confirmed from the code. In auto mode, do not ask for approval; the user can say "undo that" or ask for changes. In ask mode, show the proposed lines per file first and write only after the user's OK.
