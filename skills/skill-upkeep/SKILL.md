@@ -38,15 +38,15 @@ A one-off exception from the user ("this one", "just once") changes nothing in t
 
 A workflow is a named procedure with several steps that the user is likely to ask for again: a release, a deploy, a version bump, a report, a migration. Ordinary coding, a question or a one-off fix is not one. A single run is not enough for a skill, because most workflows never recur, so the first run is only noted.
 
-**First time, no skill covers it.** The reminder on the prompt asks for this when the request reads like a procedure. Add one line under `## Done once` in the state file `~/.claude/rules/self-improve-state.md` (if the file is missing, create it with the first line `<!-- self-improve state: bookkeeping, not notes -->` and a `## Done once` heading):
+**First time.** Nothing to do. When a request reads like a procedure ("release alpha 0.3.0", "deploy staging"), the plugin's hook notes it by itself under `## Done once` in the state file `~/.claude/rules/self-improve-state.md`:
 
 ```
-- <YYYY-MM-DD> <workflow name>: <the steps and exact commands that worked, in one line> (repo: <repo folder name>)
+- <YYYY-MM-DD> asked: "<the request as typed>" (repo: <folder name>)
 ```
 
-Name the workflow, not this run: "release a package", not "release alpha 0.3.0". This is bookkeeping: do it in either mode and say nothing about it in the reply. Keep at most 15 lines; drop the oldest when a new one would not fit.
+Do not add, reword or mention these lines. If the user asks you to note a workflow for later ("remember how we did this release"), add a line in the same form yourself, with the steps after the request text.
 
-**Second time.** The request matches a workflow done earlier in this session, or a done-once line from an earlier session (same procedure, different arguments). Do the task first, using the noted steps as a starting point and checking that they still work. Then:
+**Second time.** The request matches a workflow done earlier in this session, or a done-once line from an earlier session (same procedure, different arguments: "release alpha 0.3.0" then "release beta 1.1.0"). A line that only shares a word with the request is not a match. Do the task first. Then:
 
 1. Write down the steps exactly as they worked, including the real commands. Leave out the detours.
 2. Replace the parts that changed between runs (a package name, a version) with named inputs.

@@ -159,7 +159,7 @@ WELCOME_NOTE='This is the first reply since the plugin was installed: end it wit
 # ---------- UserPromptSubmit ----------
 mode_prompt() {
   IFS= read -r -d '' INPUT || true
-  local sid cwd prompt extra="" hint="" once_clause=""
+  local sid cwd prompt extra="" once_clause=""
   jfield session_id; clean_id "$V"; sid="$ID"
   jfield cwd; cwd="${V//\\\\//}"
   jfield prompt; prompt="$V"
@@ -196,20 +196,44 @@ mode_prompt() {
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo ]] && direct=1   # a skill runs, or the plugin is addressed
   # the user states a fact, a convention or a correction
-  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|always|never|actually|convention|standard|policy|instead|wrong|incorrect|correction|save[[:space:]](that|this|it)|we[[:space:]](use|don.?t|do[[:space:]]not|only|prefer|tag|name|call|keep|run|deploy|ship|store|route|have[[:space:]]to|need[[:space:]]to|must|should)|our[[:space:]]|(is|are)[[:space:]](named|called|kept|stored)|(has|have|needs?|must)[[:space:]]to[[:space:]]be|must[[:space:]]be|goes?[[:space:]]through|comes?[[:space:]]from|lives?[[:space:]]in|,[[:space:]]not[[:space:]]) ]]; then
+  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]) ]]; then
     fact=1
   fi
-  # a named procedure: note it the first time, and remember that this session ran one
-  if [[ $prompt =~ (^|[^a-z])(releas|deploy|ship[[:space:]]|publish|roll[[:space:]]?back|roll[[:space:]]?out|hotfix|migrat|bump|cut[[:space:]]+(a|the|v[0-9])|tag[[:space:]]+v?[0-9]|backport|cherry.?pick|rotat|provision|onboard|upgrad[a-z]*[[:space:]]+(to[[:space:]]|from[[:space:]])?(v?[0-9]|node|python|java)|upgrad[a-z]*[[:space:]].{0,30}(dependenc|package|librar|version|cluster|database)|promot[a-z]*[[:space:]]+(to|the[[:space:]]+build|the[[:space:]]+release)|backfill|fail.?over|cut.?over|runbook) ]]; then
+  # A named procedure, asked for tersely ("release alpha 0.3.0", "deploy staging"). The hook
+  # notes it itself, so Claude has nothing to do the first time; a second request then finds
+  # the line and becomes a skill.
+  local words=() stem="" line2 f covered=0 known=0
+  read -r -a words <<< "$prompt"
+  if [ "${#words[@]}" -le 6 ] && [[ $prompt =~ ^[[:space:]]*([^[:space:]]+[[:space:]]+){0,3}(releas|deploy|ship[[:space:]]|publish|roll[[:space:]]?back|roll[[:space:]]?out|hotfix|migrat|bump|backport|cherry.?pick|rotat|provision|onboard|upgrad|promot|backfill|fail.?over|cut.?over) ]]; then
     proc=1
+    stem="${BASH_REMATCH[2]}"; stem="${stem%% }"
     if [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid" ]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid" 2>/dev/null; fi
+    for line2 in "${ONCE[@]}"; do [[ $line2 == *"$stem"* ]] && known=1; done
+    if [ "$known" = 0 ]; then
+      for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
+        [ -f "$f" ] || continue
+        local n=0
+        while IFS= read -r line2 && [ "$n" -lt 12 ]; do
+          n=$((n + 1)); [[ $line2 == *"$stem"* ]] && { covered=1; break; }
+        done < "$f"
+        [ "$covered" = 1 ] && break
+      done
+      if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
+        local has_head=0 repo="${cwd%/}"; repo="${repo##*/}"
+        for line2 in "${ST[@]}"; do [[ $line2 == "## Done once"* ]] && has_head=1; done
+        local text="${prompt//\\\"/\"}"; text="${text//\\n/ }"; text="${text:0:120}"
+        if [ "$has_head" = 1 ] && is_date "$T"; then
+          printf -- '- %s asked: "%s" (repo: %s)\n' "$T" "$text" "${repo:-unknown}" >> "$STATE" 2>/dev/null
+        fi
+      fi
+    fi
   fi
   # a possible repeat: a short follow-up in a session that already ran a procedure, or the request says "again"
   if [ "$proc" = 0 ] && [ -n "$sid" ] && [ -f "$SI/sessions/$sid" ]; then
-    local words=()
-    read -r -a words <<< "$prompt"
-    [ "${#words[@]}" -le 6 ] && again=1     # "beta 1.1.0 too", "now the other package"
+    # "beta 1.1.0 too", "now the gamma package", "gamma 2.0.0": short, and it points back or names a version
+    if [ "${#words[@]}" -le 6 ] && [[ $prompt =~ (^|[[:space:]])(too|also|now|next|and|then|same|other|another)([[:space:],.!?]|$) || $prompt =~ [0-9]+\.[0-9]+ ]]; then again=1; fi
   fi
+  [ "$known" = 1 ] && again=1               # the same kind of procedure is already on the done-once list
   [[ $prompt =~ (^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$) || $prompt =~ [[:space:]]too[[:space:].!]*$ ]] && again=1
   shopt -u nocasematch
 
@@ -245,16 +269,13 @@ mode_prompt() {
   # Build one line. It names only what this request might be, so there is no list to report on.
   local maybe="" line
   [ "$fact" = 1 ] && maybe="state a fact about how the user's company works, or correct you"
-  if [ "$again" = 1 ] || { [ "$proc" = 1 ] && [ "${#ONCE[@]}" -gt 0 ]; }; then
+  if [ "$again" = 1 ]; then
     maybe+="${maybe:+, or }repeat a workflow you already did once this session$once_clause"
   fi
-  [ "$proc" = 1 ] && hint=' If this turn carries out a named procedure (a release, a deploy, a migration or the like) for the first time and no skill covers it, add it to the done-once list the way the skill-upkeep skill says, without mentioning it.'
   if [ "$unread" = 1 ]; then
     line="$FALLBACK_HEAD$once_clause$FALLBACK_TAIL$SILENCE"
   elif [ -n "$maybe" ]; then
-    line="self-improve: this request may $maybe. If it does, act on it after the task as your standing instructions say.$hint If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
-  elif [ "$proc" = 1 ]; then
-    line="self-improve:$hint Otherwise your reply must not mention the plugin, its instructions or this reminder at all."
+    line="self-improve: this request may $maybe. If it does, act on it after the task as your standing instructions say. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ "$direct" = 1 ]; then
     line="self-improve: this request is addressed to the plugin or runs a skill. Handle it as asked; your standing instructions apply as usual."
   elif [ -n "$extra$idnote" ]; then

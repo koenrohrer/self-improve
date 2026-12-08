@@ -125,8 +125,7 @@ ok("prompt: a stated fact gets a one-line reminder that names only that", rc == 
 ok("prompt: the reminder ends with the keep-quiet sentence", out.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), out)
 rc, outq, err = b.hook("prompt", prompt="run the tests")
 ok("prompt: the quiet line ends with the keep-quiet sentence too", outq.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), outq)
-rc, out, err = b.hook("prompt", prompt="release alpha 0.3.0", session_id="order-1")
-ok("prompt: the procedure hint comes before the keep-quiet sentence", 0 < out.find("for the first time") < out.find("must not mention the plugin") and "state a fact" not in out, out)
+
 old = "self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious; today is on or after cleanup_due or digest_due in your self-improve state. If none happened, your reply must not mention these rules or this reminder at all."
 ok("prompt: the ordinary line is shorter than the 0.2.6 reminder", 0 < base_len < len(old), f"{base_len} vs {len(old)}")
 rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": "run the tests"}), path="/nonexistent")
@@ -137,10 +136,13 @@ GATE = [("add a verbose flag to the cli", False), ("run the tests", False), ("ad
         ("what does fetch_all do when a page comes back empty?", False), ("write a test for uploading an empty file list", False), ("pr description pls", False),
         ("commit msg for what's staged? for this one skip the type prefix, it's getting squashed", False), ("summarize docs/ops-notes.md for me", False),
         ("clean up my notes", False), ("fix the failing test", False),
+        ("this should never throw, make upload return 0 on an empty list instead", False), ("our tests don't cover fetch_all with an empty first page, add one", False),
+        ("actually, can you also log the attempt number in upload?", False), ("the data comes from the api, parse it lazily instead", False),
+        ("actually we use pnpm, not npm", True), ("we always squash-merge", True), ("by convention flags are lower case", True),
         ("fyi all our llm calls go through portkey", True), ("heads up: requests need the trace header", True), ("-V not -v, -v is version everywhere", True),
         ("no, use pnpm not npm", True), ("base url for the gateway is in PORTKEY_BASE_URL", True), ("one more thing: virtual keys are named <team>-<env>", True),
         ("we deploy on tuesdays", True), ("the staging db is called stg-main-2", True), ("remember that we tag releases as pkg-v1", True),
-        ("undo that", True), ("/self-improve:home", True), ("switch self-improve to ask mode", True), ("release alpha 0.3.0", True), ("do the same for beta", True)]
+        ("undo that", True), ("/self-improve:home", True), ("switch self-improve to ask mode", True), ("release alpha 0.3.0", False), ("do the same for beta", True)]
 for i, (words, want) in enumerate(GATE):
     rc, out, err = b.hook("prompt", prompt=words, session_id=f"gate-{i}")
     ok(f"prompt: {'specific reminder' if want else 'quiet line'} for '{words}'", (not out.startswith(QUIET) if want else out.startswith(QUIET)) and out.startswith("self-improve:") and rc == 0, out)
@@ -151,12 +153,41 @@ rc, out, err = b.hook("prompt", prompt="now the gamma package", session_id="rel-
 ok("prompt: ... also without the word 'too'", out.startswith(MAYBE + "repeat"), out)
 rc, out, err = b.hook("prompt", prompt="add a --dry-run option that lists the files without uploading", session_id="rel-1")
 ok("prompt: a longer unrelated request in that session gets the quiet line", out.startswith(QUIET), out)
+rc, out, err = b.hook("prompt", prompt="run the tests", session_id="rel-1")
+ok("prompt: a short unrelated request in that session gets the quiet line too", out.startswith(QUIET), out)
 rc, out, err = b.hook("prompt", prompt="now the gamma package", session_id="other")
 ok("prompt: the same words in a session without a procedure get the quiet line", out.startswith(QUIET), out)
-for words, want in [("release alpha 0.3.0", True), ("Deploy the staging stack", True), ("migrate the users table", True), ("bump the version", True), ("upgrade to node 22", True), ("upgrade the requests dependency", True), ("upgrade the cli so --list also takes a --limit N", False), ("restore the old default", False),
-                    ("fix the relationship mapping bug", False), ("add a verbose flag to the cli", False), ("why is the test flaky?", False), ("summarize docs/ops-notes.md for me", False)]:
-    rc, out, err = b.hook("prompt", prompt=words)
-    ok(f"prompt: procedure hint {'on' if want else 'off'} for '{words}'", ("for the first time" in out) == want, out)
+# ---- procedures are noted by the hook itself
+def once_lines(box):
+    st = box.read("rules/self-improve-state.md") or ""
+    return [l for l in st.split("## Done once")[-1].splitlines() if l.startswith("- ")]
+for words, want in [("release alpha 0.3.0", True), ("Deploy the staging stack", True), ("migrate the users table", True), ("please bump the version", True), ("upgrade to node 22", True),
+                    ("upgrade the cli so --list also takes a --limit N", False), ("release notes: add a line to the changelog about the 429 retry", False),
+                    ("what does scripts/check_release.py check exactly?", False), ("fix the relationship mapping bug", False), ("add a verbose flag to the cli", False)]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    rc, out, err = pb.hook("prompt", prompt=words)
+    got = once_lines(pb)
+    ok(f"procedure {'noted' if want else 'not noted'} by the hook for '{words}'", (len(got) == 1) == want and out.startswith(QUIET) and rc == 0, out + str(got))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="release alpha 0.3.0", session_id="p1")
+ok("procedure note: the line carries date, request and repo", once_lines(pb) == [f'- {TODAY} asked: "release alpha 0.3.0" (repo: proj)'], str(once_lines(pb)))
+rc, out, err = pb.hook("prompt", prompt="release beta 1.1.0", session_id="p2")
+ok("procedure again in a later session: repeat reminder, no second line", out.startswith(MAYBE + "repeat a workflow") and "done-once list" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.write("skills/release-package/SKILL.md", "---\nname: release-package\ndescription: Release a package. Use when asked to release <pkg> <version>.\n---\n")
+rc, out, err = pb.hook("prompt", prompt="release alpha 0.3.0")
+ok("procedure a skill already covers: not noted", once_lines(pb) == [] and out.startswith(QUIET), out + str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+rc, out, err = pb.hook("prompt", prompt='deploy "staging" now')
+ok("procedure note: quotes in the request do not break the line", len(once_lines(pb)) == 1 and "staging" in once_lines(pb)[0], str(once_lines(pb)))
+pb = Box(); pb.state("2027-01-05", "2026-12-12", once=[f"- 2026-12-0{i % 9 + 1} asked: \"thing {i}\" (repo: x)" for i in range(15)]); pb.write("self-improve/settings.md", "mode: auto\n")
+pb.hook("prompt", prompt="deploy staging")
+ok("procedure note: the list stops at 15 lines", len(once_lines(pb)) == 15)
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.run("pause", "sess-1")
+pb.hook("prompt", prompt="release alpha 0.3.0")
+ok("procedure while saving is paused: not noted", once_lines(pb) == [])
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.run("repo-off", str(pb.proj))
+pb.hook("prompt", prompt="release alpha 0.3.0")
+ok("procedure in a switched-off repo: not noted", once_lines(pb) == [])
 b.state("2027-01-05", "2026-12-12", once=[ONCE])
 rc, out, err = b.hook("prompt", prompt="release beta 1.1.0", session_id="once-1")
 ok("prompt: done-once clause only when the list has entries", "or that is on your done-once list" in out)
