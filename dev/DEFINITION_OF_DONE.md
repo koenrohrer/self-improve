@@ -147,3 +147,35 @@ O. Release
 - O2. README, changelog and doctor describe the new behavior.
 - O3. An independent review is done and every blocking finding is fixed.
 - O4. What stays unverified is written down.
+
+### Result for 0.2.7
+
+Tested with stand-in sessions on Sonnet (a few on Opus), each given the output of the real hook scripts, run against a sandbox profile. Disk state was graded by script; reply text was read.
+
+K. First-run welcome: met.
+- K1, K2. Task done, then the three welcome lines, in 4 of 4 runs (3 Sonnet, 1 Opus). One Sonnet reply put a one-line introduction of its own before the welcome; the instruction now says "with no introduction".
+- K3. Only failures are shown (tested by script). The checks at session start are cheap ones (folders, settings file, rules file, guard present with the right line endings, old copy); the guard's full self-test is left to the doctor, because on Windows it could push the hook past its time limit.
+- K4. "save automatically" set mode auto with one confirmation line and a later turn had no welcome; "keep asking" gave `Keeping ask mode.` The welcome text now travels with the first prompt, so a session that did not see the session-start text still shows it (tested by script). An answer in other words ("automatically please") was recognised; in that one run the settings write was refused by the test environment's permission system, so the write itself is covered by the earlier run only.
+- K5. Met (script).
+
+L. Quieter replies: L1 met for ordinary requests, not for look-alikes.
+- L1. Ordinary coding and no-op requests on the final quiet line: 0 mentions in 30 replies (23 before the last rule edit, 7 after) and 0 in 2 on Opus. Requests that only sound like a fact or a repeat still drew a sentence in about 1 of 3 cases; the signal words were narrowed, the rate for those was not measured again.
+- L2. Met: digest, empty week, digest on request, digest off and the notes-check line all behaved with dates moved by the hook.
+- L3. Met: 277 characters against 428.
+- L4. Met (script): wrong line endings, missing script, unreadable input, no home folder.
+- L5. Met: cases 1 to 26 pass on disk. Repeat detection within a session and across two sessions created the skill from the hook's note.
+- Extra: a fact stated without any signal word was saved in 4 of 4 runs with the final rules (1 of 2 before); a fact worked out mid-task was saved in 2 of 2.
+
+M. Pause and repo switch: met, with one gap.
+- M1, M2. Pause recorded through the skill in 3 of 3 runs after the reminder was changed to ask for it (0 of 1 before). While paused: a fact got `Not saved: saving is paused for this session.`, a release was not noted and made no skill, "resume saving" lifted it, the earlier fact stayed unsaved, a fact after resuming was saved. "Many turns later" rests on the hook sending the paused line with every prompt (script-tested); the longest session run was six turns.
+- M3, M4. Repo off was stored in personal settings, the repo was untouched, a second session in that repo saved nothing, "save in this repo again" reversed it and the next fact was saved.
+- M5. Home screen and doctor text show both states (script for the home screen; the doctor was not run in a session). "What have you saved" was answered while paused.
+- M6. Met: the explicit "remember" was saved with `Saving is otherwise paused.`
+
+N. Home screen: met. Exact status block in 2 of 2 runs, home folder unchanged, numbers checked by script, empty state checked by script. Twelve different phrases across the scenarios reached the right skill.
+
+O. Release
+- O1. `dev/test_si.py` 193 of 193, `dev/test_secret_guard.py` 91 of 91, `claude plugin validate` passes. Marketplace install and the update from 0.2.6: see the release notes in the changelog commit.
+- O2. Done.
+- O3. One independent review. No blocking finding; twelve findings, all acted on: secrets in a procedure note (now only plain words and versions are written), appends to files without a final newline, a note lost when a date moved on the same prompt, Git Bash home versus `%USERPROFILE%`, a slow first session start losing the welcome, the welcome note in a session that never got the text, questions noted as procedures, plugin requests while paused, welcome answers in other words, the rule about the quiet line, the pause hint on ordinary requests, leftover temp files.
+- O4. Unverified: everything on Windows and Git Bash (path handling was simulated on Linux); bash 3.2 on macOS; the plugin inside a real Claude Code session, as opposed to stand-in sessions that receive the hook output as text; `notes-page.ps1`; the measured rates are from small samples and from Sonnet.

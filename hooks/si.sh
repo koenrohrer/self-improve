@@ -13,7 +13,11 @@
 CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "si.sh: this script has Windows line endings and is not running" >&2; exit 3; } # keep this comment: it absorbs the stray CR
 
-H="${HOME:-${USERPROFILE:-}}"
+# Claude Code keeps ~/.claude under %USERPROFILE% on Windows; Git Bash's HOME can point elsewhere (a network share).
+case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
+  msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}" ;;
+  *) H="${HOME:-${USERPROFILE:-}}" ;;
+esac
 H="${H//\\//}"
 D="$H/.claude"
 SI="$D/self-improve"
@@ -97,17 +101,32 @@ load_state() {
     esac
   done
 }
-state_set() {  # state_set KEY VALUE NOTE: rewrite one line of the state file, keep everything else
-  [ -f "$STATE" ] || return 0
-  local line re="^[[:space:]]*-?[[:space:]]*$1:" tmp="$STATE.tmp.$$" done_it=0
-  {
-    for line in "${ST[@]}"; do
-      if [ "$done_it" = 0 ] && [[ $line =~ $re ]]; then printf -- '- %s: %s (%s)\n' "$1" "$2" "$3"; done_it=1
-      else printf '%s\n' "$line"; fi
-    done
-  } > "$tmp" 2>/dev/null && mv -f "$tmp" "$STATE" 2>/dev/null
-  rm -f "$tmp" 2>/dev/null
+write_file() {  # write_file FILE: replace FILE with the lines in array W, through a temp file in the plugin folder
+  local line tmp="$SI/write.tmp.$$" rc
+  [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
+  { { for line in "${W[@]}"; do printf '%s\n' "$line"; done; } > "$tmp"; } 2>/dev/null && mv -f "$tmp" "$1" 2>/dev/null
+  rc=$?
+  [ -e "$tmp" ] && rm -f "$tmp" 2>/dev/null
+  return $rc
+}
+state_set() {  # state_set KEY VALUE NOTE: rewrite one line of the state file, keep everything else; fails when not written
+  [ -f "$STATE" ] || return 1
+  local line re="^[[:space:]]*-?[[:space:]]*$1:" done_it=0 rc
+  read_lines "$STATE"          # read it again: another session, or this run, may have added a line
+  W=()
+  for line in "${L[@]}"; do
+    if [ "$done_it" = 0 ] && [[ $line =~ $re ]]; then W+=("- $1: $2 ($3)"); done_it=1
+    else W+=("$line"); fi
+  done
+  write_file "$STATE"; rc=$?
   read_lines "$STATE"; ST=("${L[@]}")
+  return $rc
+}
+add_line() {  # add_line FILE TEXT: add one line at the end, whether or not the file ends in a newline
+  [ -f "$1" ] || return 1
+  read_lines "$1"
+  W=("${L[@]}" "$2")
+  write_file "$1"
 }
 CLEANUP_NOTE='next notes-check reminder; the plugin hook handles this date'
 DIGEST_NOTE='next weekly digest; the plugin hook handles this date'
@@ -154,7 +173,11 @@ FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvemen
 FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
 SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
 QUIET='self-improve: nothing in this request calls for the plugin; only something that comes up while you work could (a skill failing as written, a non-obvious fact you had to work out and confirmed). Your reply must not mention the plugin, its instructions or this reminder at all.'
-WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome text you were given at session start.'
+WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
+W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
+W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
+W3='/self-improve:home shows what it has saved and what you can say.'
+WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
 
 # ---------- UserPromptSubmit ----------
 mode_prompt() {
@@ -167,18 +190,21 @@ mode_prompt() {
   load_settings
 
   shopt -s nocasematch
-  local idnote=""
-  if [ -n "$sid" ] && [[ $prompt =~ paus|resume|save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
-    idnote=" If this request asks to stop or resume saving, use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
+  local idnote="" pausenote="" direct=0 plug=""
+  if [ -n "$sid" ] && [[ $prompt =~ ^[[:space:]]*(pause|unpause|resume)[[:space:].!]*$ || $prompt =~ (pause|unpause|resume)[[:space:]]+(saving|self-improve|the[[:space:]]plugin|learning|remembering) || $prompt =~ paus.{0,24}(sav|self-improve|plugin|session|repo) || $prompt =~ save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
+    pausenote="use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
+    idnote=" If this request asks to stop or resume saving, $pausenote"
   fi
+  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard ]] && direct=1   # a skill runs, or the plugin is addressed
+  [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
   if paused "$sid"; then
     shopt -u nocasematch
-    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is paused for this session.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise paused.\`$idnote"
+    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is paused for this session.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise paused.\`$plug$idnote"
     return 0
   fi
   if repo_off "$cwd"; then
     shopt -u nocasematch
-    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. Until they say \"save in this repo again\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$idnote"
+    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. Until they say \"save in this repo again\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$plug$idnote"
     return 0
   fi
 
@@ -188,49 +214,54 @@ mode_prompt() {
   # The full reminder is only sent when something in the request calls for it. An ordinary
   # coding request gets one short line instead: a list of things to check tempts Claude to
   # report that nothing was saved, and so does no line at all (both measured).
-  local fact=0 proc=0 again=0 direct=0 unread=0
+  local fact=0 proc=0 again=0 unread=0
   shopt -u nocasematch
   [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && fact=1        # an ENV_STYLE name: often a fact about the setup
   shopt -s nocasematch
   [[ $prompt =~ ^[[:space:]]*(no|nope)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
-  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard ]] && direct=1   # a skill runs, or the plugin is addressed
   # the user states a fact, a convention or a correction
   if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]) ]]; then
     fact=1
   fi
-  # A named procedure, asked for tersely ("release alpha 0.3.0", "deploy staging"). The hook
-  # notes it itself, so Claude has nothing to do the first time; a second request then finds
-  # the line and becomes a skill.
-  local words=() stem="" line2 f covered=0 known=0
+  # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
+  # staging"). The hook notes it itself, so Claude has nothing to do the first time; a second
+  # request then finds the line and becomes a skill. Questions and statements are not noted.
+  local words=() stem="" line2 f covered=0 known=0 flat
   read -r -a words <<< "$prompt"
-  if [ "${#words[@]}" -le 6 ] && [[ $prompt =~ ^[[:space:]]*([^[:space:]]+[[:space:]]+){0,3}(releas|deploy|ship[[:space:]]|publish|roll[[:space:]]?back|roll[[:space:]]?out|hotfix|migrat|bump|backport|cherry.?pick|rotat|provision|onboard|upgrad|promot|backfill|fail.?over|cut.?over) ]]; then
+  if [ "${#words[@]}" -le 6 ] && [[ ! $prompt =~ [[:space:]](it|this|that|them)[[:space:].!?]*$ ]] && [[ $prompt =~ ^[[:space:]]*((please|pls|now|ok|okay|then|and|just|go|lets|let.?s|run|do|start|cut|make|create|prepare|a|an|the|new|another)[[:space:]]+){0,3}(release|deploy|deployment|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrate|migration|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over)([[:space:]]|$) ]]; then
     proc=1
-    stem="${BASH_REMATCH[2]}"; stem="${stem%% }"
+    stem="${BASH_REMATCH[3]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
     if [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid" ]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid" 2>/dev/null; fi
-    for line2 in "${ONCE[@]}"; do [[ $line2 == *"$stem"* ]] && known=1; done
+    for line2 in "${ONCE[@]}"; do
+      flat="${line2#*\"}"; flat="${flat%\"*}"; flat="${flat//[ -]/}"
+      [[ $flat == *"$stem"* ]] && known=1
+    done
     if [ "$known" = 0 ]; then
       for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
         [ -f "$f" ] || continue
         local n=0
         while IFS= read -r line2 && [ "$n" -lt 12 ]; do
-          n=$((n + 1)); [[ $line2 == *"$stem"* ]] && { covered=1; break; }
+          n=$((n + 1)); flat="${line2//[ -]/}"; [[ $flat == *"$stem"* ]] && { covered=1; break; }
         done < "$f"
         [ "$covered" = 1 ] && break
       done
       if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
         local has_head=0 repo="${cwd%/}"; repo="${repo##*/}"
         for line2 in "${ST[@]}"; do [[ $line2 == "## Done once"* ]] && has_head=1; done
-        local text="${prompt//\\\"/\"}"; text="${text//\\n/ }"; text="${text:0:120}"
-        # Never let a secret reach the state file this way: skip the note if the request has anything key-like.
-        local risky=0 w
-        [[ $text =~ password|passwd|secret|token|api.?key|bearer|credential|://[^[:space:]]*@ ]] && risky=1
+        # Never let a secret reach the state file this way. Only plain words and version numbers
+        # are written; anything else becomes "...", and a request that mentions a password, key
+        # or token is not noted at all.
+        local text="" risky=0 w
+        [[ $prompt =~ passw|secret|token|api.?key|bearer|credential|://[^[:space:]]*@ ]] && risky=1
         for w in "${words[@]}"; do
-          [ "${#w}" -gt 24 ] && risky=1
-          [[ $w =~ [A-Za-z] && $w =~ [0-9] && ${#w} -ge 12 && ! $w =~ ^v?[0-9]+(\.[0-9]+)+ ]] && risky=1
+          w="${w%[,.!;:]}"
+          [[ $w =~ ^(pw|pwd|pass|passphrase|pin|otp|auth|key|keys|login|cred|creds)$ ]] && risky=1
+          if [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ || $w =~ ^v?[0-9]{1,4}(\.[0-9]{1,4}){0,3}(-?[A-Za-z]{1,8}[0-9]{0,3})?$ ]]; then text+="${text:+ }$w"
+          else text+="${text:+ }..."; fi
         done
         if [ "$has_head" = 1 ] && [ "$risky" = 0 ] && is_date "$T"; then
-          printf -- '- %s asked: "%s" (repo: %s)\n' "$T" "$text" "${repo:-unknown}" >> "$STATE" 2>/dev/null
+          add_line "$STATE" "- $T asked: \"$text\" (repo: ${repo:-unknown})"
         fi
       fi
     fi
@@ -256,22 +287,39 @@ mode_prompt() {
         d="${line:2:10}"
         if [[ $line == "- "* ]] && is_date "$d" && [[ ! $d < $first && ! $d > $T ]]; then have=1; break; fi
       done
-      add_days "$T" 7; state_set digest_due "$OUT" "$DIGEST_NOTE"
-      [ "$have" = 1 ] && extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
+      add_days "$T" 7
+      state_set digest_due "$OUT" "$DIGEST_NOTE" && [ "$have" = 1 ] && extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
     fi
     state_get cleanup_due; due="$V"
     if is_date "$due" && [[ ! $T < $due ]]; then
       if has_notes; then
-        add_days "$T" 7; state_set cleanup_due "$OUT" "$CLEANUP_NOTE"
-        extra+=' The notes check is due: end your reply with the line `Notes check due: say "clean up my notes".` Its date has already been moved.'
+        add_days "$T" 7
+        state_set cleanup_due "$OUT" "$CLEANUP_NOTE" && extra+=' The notes check is due: end your reply with the line `Notes check due: say "clean up my notes".` Its date has already been moved.'
       else
         add_days "$T" 30; state_set cleanup_due "$OUT" "$CLEANUP_NOTE"
       fi
     fi
   fi
 
-  # The welcome is owed on the first reply after install; say so once, then clear the marker.
-  if [ -s "$SI/welcome-pending" ]; then extra+=" $WELCOME_NOTE"; : > "$SI/welcome-pending" 2>/dev/null; fi
+  # The welcome is owed on the first reply after install. The text travels with this prompt, so it
+  # arrives even when the session that got it at start is not the one that sends the first prompt.
+  local wblock="" wans=0 wl=() wstate="" i
+  if [ -s "$SI/welcome-pending" ]; then
+    read_lines "$SI/welcome-pending"; wl=("${L[@]}"); wstate="${wl[0]%% *}"
+    if [ "$wstate" = asked ]; then
+      # the prompt right after the welcome may be the answer, in the user's own words
+      : > "$SI/welcome-pending" 2>/dev/null
+      shopt -s nocasematch
+      [ "${#words[@]}" -le 8 ] && [[ $prompt =~ (^|[^a-z])(auto|automatic|automatically|ask|asking|yes|yep|yeah|ok|okay|sure|fine|first|second|former|latter|keep|own|yourself|go[[:space:]]ahead)([^a-z]|$) ]] && wans=1
+      shopt -u nocasematch
+    else
+      wblock=$'\n\n'"$W1"$'\n'
+      for (( i = 1; i < ${#wl[@]} && i <= 3; i++ )); do [[ ${wl[$i]} == "Check failed:"* ]] && wblock+="${wl[$i]}"$'\n'; done
+      wblock+="$W2"$'\n'"$W3"$'\n\n'"The setting is already \`mode: ask\`, so propose saves instead of writing them. $WELCOME_ANSWER"
+      extra+=" $WELCOME_NOTE"
+      printf 'asked %s\n' "$T" > "$SI/welcome-pending" 2>/dev/null
+    fi
+  fi
 
   # Build one line. It names only what this request might be, so there is no list to report on.
   local maybe="" line
@@ -283,14 +331,18 @@ mode_prompt() {
     line="$FALLBACK_HEAD$once_clause$FALLBACK_TAIL$SILENCE"
   elif [ -n "$maybe" ]; then
     line="self-improve: this request may $maybe. If it does, act on it after the task as your standing instructions say. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
+  elif [ "$wans" = 1 ]; then
+    line="self-improve: this request may answer the welcome question (save automatically, or keep asking). $WELCOME_ANSWER If it does not answer that question, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ "$direct" = 1 ]; then
     line="self-improve: this request is addressed to the plugin or runs a skill. Handle it as asked; your standing instructions apply as usual."
-  elif [ -n "$extra$idnote" ]; then
+  elif [ -n "$extra" ]; then
     line="self-improve:"; extra="${extra# }"; extra=" $extra"
+  elif [ -n "$pausenote" ]; then
+    line="self-improve: this request may ask to stop or resume saving. If it does, $pausenote If it does not, your reply must not mention the plugin, its instructions or this reminder at all."; idnote=""
   else
     line="$QUIET"
   fi
-  printf '%s\n' "$line$extra$idnote"
+  printf '%s\n' "$line$extra$idnote$wblock"
   return 0
 }
 
@@ -312,7 +364,9 @@ mode_session_start() {
   state_get digest_due
   if [ "$V" = off ]; then
     setting digest ""
-    [ -z "$V" ] && printf 'digest: off\n' >> "$SETTINGS" 2>/dev/null
+    if [ -z "$V" ]; then
+      if [ -f "$SETTINGS" ]; then add_line "$SETTINGS" "digest: off"; else printf 'digest: off\n' > "$SETTINGS" 2>/dev/null; fi
+    fi
     add_days "$T" 7; state_set digest_due "$OUT" "$DIGEST_NOTE"
   fi
   local line
@@ -327,34 +381,41 @@ mode_session_start() {
   # Pause markers from sessions that ended long ago.
   [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null
   [ -d "$SI/sessions" ] && find "$SI/sessions" -type f -mtime +7 -delete 2>/dev/null
+  for line in "$SI"/write.tmp.* "$RULES"/self-improve-state.md.tmp.*; do   # left behind when a hook was cut short
+    [ -f "$line" ] && find "$line" -mmin +10 -delete 2>/dev/null
+  done
 
   [ "$first_run" = 1 ] || return 0
 
-  local fails=()
+  local fails=() first=""
   [ -d "$SI" ] && [ -d "$RULES" ] || fails+=("Check failed: could not create the notes folders under ~/.claude. Run /self-improve:doctor.")
   if ! printf 'mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n' > "$SETTINGS" 2>/dev/null; then
     fails+=("Check failed: could not write the settings file. Run /self-improve:doctor.")
   fi
+  # The marker goes in before the checks: if this hook is cut short, the first prompt still brings the welcome.
+  printf 'owed %s\n' "$T" > "$SI/welcome-pending" 2>/dev/null
   [ -s "$ROOT/context/standing-rules.md" ] || fails+=("Check failed: the plugin's rules file is missing. Reinstall the plugin.")
+  # Cheap checks only (no other program is started here); /self-improve:doctor runs the guard's full self-test.
   if [ -f "$ROOT/hooks/secret-guard.sh" ]; then
-    case "$(bash "$ROOT/hooks/secret-guard.sh" --self-test 2>&1)" in
-      *"self-test: ok"*) ;;
-      *) fails+=("Check failed: the secret guard did not pass its self-test. Run /self-improve:doctor.") ;;
-    esac
+    IFS= read -r first < "$ROOT/hooks/secret-guard.sh" || true
+    [[ $first == *$'\r' ]] && fails+=("Check failed: the secret guard has Windows line endings and will not run. Run /self-improve:doctor.")
+  else
+    fails+=("Check failed: the secret guard script is missing. Reinstall the plugin.")
   fi
   if [ -f "$D/skills/self-improve/.claude-plugin/plugin.json" ]; then
     norm "$ROOT/"; local a="$N"; norm "$D/skills/self-improve"
     [[ $a == "$N" || $a == "$N"/* ]] || fails+=("Check failed: an older copy is in ~/.claude/skills/self-improve. Delete that folder so the plugin does not load twice.")
   fi
-
-  printf 'welcome owed %s\n' "$T" > "$SI/welcome-pending" 2>/dev/null
-  printf '%s\n' 'self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.'
-  printf '\n%s\n' 'self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
   local n=0
+  for line in "${fails[@]}"; do [ "$n" -lt 3 ] && printf '%s\n' "$line" >> "$SI/welcome-pending" 2>/dev/null; n=$((n + 1)); done
+
+  printf '%s\n' 'self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.'
+  printf '\n%s\n' "$W1"
+  n=0
   for line in "${fails[@]}"; do [ "$n" -lt 3 ] && printf '%s\n' "$line"; n=$((n + 1)); done
-  printf '%s\n' 'For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
-  printf '%s\n\n' '/self-improve:home shows what it has saved and what you can say.'
-  printf '%s\n' 'The setting is already `mode: ask` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
+  printf '%s\n' "$W2"
+  printf '%s\n\n' "$W3"
+  printf '%s\n' "The setting is already \`mode: ask\` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. $WELCOME_ANSWER"
   return 0
 }
 
@@ -484,6 +545,14 @@ self_test() {
   return "$bad"
 }
 
+if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
+  case "${1:-}" in
+    prompt) printf '%s\n' "$FALLBACK_HEAD$FALLBACK_TAIL$SILENCE"; exit 0 ;;
+    session-start) exit 0 ;;
+    --self-test) ;;
+    *) echo "self-improve: no home folder found (HOME and USERPROFILE are both empty)"; exit 1 ;;
+  esac
+fi
 case "${1:-}" in
   prompt)        mode_prompt; exit 0 ;;
   session-start) mode_session_start; exit 0 ;;

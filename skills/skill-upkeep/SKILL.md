@@ -41,8 +41,10 @@ A workflow is a named procedure with several steps that the user is likely to as
 **First time.** Nothing to do. When a request reads like a procedure ("release alpha 0.3.0", "deploy staging"), the plugin's hook notes it by itself under `## Done once` in the state file `~/.claude/rules/self-improve-state.md`:
 
 ```
-- <YYYY-MM-DD> asked: "<the request as typed>" (repo: <folder name>)
+- <YYYY-MM-DD> asked: "<the request>" (repo: <folder name>)
 ```
+
+The hook writes only plain words and version numbers; `...` stands for anything else in the request (a path, an id, a mixed string).
 
 Do not add, reword or mention these lines. If the user asks you to note a workflow for later ("remember how we did this release"), add a line in the same form yourself, with the steps after the request text.
 

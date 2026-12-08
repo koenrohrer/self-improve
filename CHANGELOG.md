@@ -3,8 +3,8 @@
 ## 0.2.7
 - First-run welcome: the first reply after install ends with three lines on what the plugin does and one question, save automatically or keep asking. Until answered, it asks before saving.
 - Quieter replies: the rules are now three "when this happens, do that" instructions instead of checks to run every turn, and an ordinary request gets one short line from the plugin instead of the full reminder.
-- New helper script (`hooks/si.sh`): it moves the due dates for the weekly digest and the notes check, notes a first-time procedure such as "release alpha 0.3.0" for later, and picks the line each prompt gets. Claude no longer does that bookkeeping.
-- New pause skill: "don't save anything this session" and "never save in this repo", each reversible. An explicit "remember this" still saves that one thing.
+- New helper script (`hooks/si.sh`): it moves the due dates for the weekly digest and the notes check, notes a first-time procedure such as "release alpha 0.3.0" for later, and picks the line each prompt gets. Claude no longer does that bookkeeping. The note holds only plain words and version numbers, never a request that mentions a password, key or token. On Windows the script uses `%USERPROFILE%\.claude`.
+- New pause skill: "don't save anything this session" and "never save in this repo", each reversible. An explicit "remember this" still saves that one thing, and a fact mentioned while saving is off gets the one line `Not saved: ...`.
 - New home skill: `/self-improve:home` shows mode, saving state, counts, due dates, the last saves and what you can say, on one screen.
 - `digest: off` now lives in the settings file. An older `digest_due: off` in the state file is moved over at the next session start.
 - Doctor: checks the helper script and reports pauses and switched-off repos.

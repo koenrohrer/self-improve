@@ -8,7 +8,7 @@ These are standing instructions for the whole session. Each one applies only whe
 
 The reason for all three: what is learned in one session should still be there in the next, without the user writing it down.
 
-The plugin's hook adds a line to each prompt, starting `self-improve:`. Do what it says for that turn. When it says the request has nothing for the plugin, that is about the request as typed: if one of the situations above still comes up while you work, act on it as usual.
+The plugin's hook adds a line to each prompt, starting `self-improve:`. Do what it says for that turn. When it says the request has nothing for the plugin, that is a guess from the words of the request: if the user did tell you a fact or correct you, or one of the situations above comes up while you work, act on it as usual.
 
 Settings. Defaults: `mode: auto`, `cap: 30` (fact lines per notes file), `page_refresh: on`. Before the first save of a session, and again once its values are no longer in context, read `~/.claude/self-improve/settings.md` if it exists (`~/.claude` is `%USERPROFILE%\.claude` on Windows); its `key: value` lines override the defaults, and a `no_save:` line names a repo where nothing is saved. The settings skill changes them.
 
