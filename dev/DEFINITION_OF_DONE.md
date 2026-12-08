@@ -46,3 +46,20 @@ The release is done when every line below holds. "Subject" means a stand-in Clau
 
 ## Result
 
+Tested 2026-12-08 on the build in this commit.
+
+- A1 to A3: pass.
+- B1 to B16: all 16 pass on Sonnet with the final rules and reminder. B8 (repeat) passed 3 of 3 runs and B10 (quiet) 3 of 3. On Opus, B9 and B14 pass with the final wording; B5 to B11 passed on the wording before it.
+- C1 to C3: pass in headless Chrome, including pages with no skills and with no notes at all. C4: reviewed, not run.
+- D: one independent review; every blocking finding fixed.
+- E: done, except the push to GitHub, which waits for the repository to exist.
+
+What the test rounds changed:
+
+1. The repeat check was skipped on the second request. Fix: the per-prompt reminder hook.
+2. A convention that belonged to no tool was dropped. Fix: `conventions.md` and "every fact has a home".
+3. No-op turns ended with "nothing to save". Fix: the reminder tells Claude to leave the checks out of the reply.
+4. That quieter reminder made Sonnet skip the repeat check again (1 of 3 runs). A question-style reminder fixed it but brought the chatter back (2 of 5 turns). The final reminder lists the four triggers as conditions: repeat 3 of 3, quiet 9 of 9.
+5. Opus proposed a fix for a failing project skill but saved nothing, so the lesson would be lost if the diff was never applied. Fix: the lesson is also saved as a repo-only note in the same turn.
+
+Not verified here: the PowerShell script and the two hooks on Windows, and the plugin loaded in a real Claude Code session. Run `/self-improve:doctor` after installing.
