@@ -9,7 +9,7 @@ The plugin lives in one folder: `%USERPROFILE%\.claude\skills\self-improve`. Pic
 **Option A, git.** The repo root is the plugin. In Command Prompt:
 
 ```
-git clone <repo url> "%USERPROFILE%\.claude\skills\self-improve"
+git clone https://github.com/koenrohrer/self-improve "%USERPROFILE%\.claude\skills\self-improve"
 ```
 
 In PowerShell use `"$env:USERPROFILE\.claude\skills\self-improve"` as the target. Update later with `git pull` in that folder.
