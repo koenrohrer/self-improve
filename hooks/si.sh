@@ -168,7 +168,7 @@ mode_prompt() {
 
   shopt -s nocasematch
   local idnote=""
-  if [ -n "$sid" ] && [[ $prompt =~ paus|resume|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
+  if [ -n "$sid" ] && [[ $prompt =~ paus|resume|save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
     idnote=" If this request asks to stop or resume saving, use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
   fi
   if paused "$sid"; then
@@ -178,7 +178,7 @@ mode_prompt() {
   fi
   if repo_off "$cwd"; then
     shopt -u nocasematch
-    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. While working here, work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$idnote"
+    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. Until they say \"save in this repo again\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$idnote"
     return 0
   fi
 

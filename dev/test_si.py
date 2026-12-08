@@ -272,6 +272,8 @@ ok("repo off: confirmed, stored in personal settings", rc == 0 and out.startswit
 ok("repo off: nothing created in the repo", sorted(p.name for p in b.proj.iterdir()) == [".git", "src"] and subprocess.run(["git", "status", "--porcelain"], cwd=b.proj, capture_output=True, text=True).stdout == "")
 rc, out, err = b.hook("prompt", prompt="release alpha 0.3.0", cwd=str(b.proj / "src"))
 ok("repo off: reminder says save nothing, also in a subfolder", out.startswith("self-improve: saving is switched off for this repo"), out)
+rc, out, err = b.hook("prompt", prompt="save in this repo again")
+ok("repo off: asking to switch it back on points at the pause skill", "use the pause skill" in out, out)
 rc, out, err = b.hook("prompt", prompt="run the tests", cwd=str(b.root / "proj2"))
 ok("repo off: a sibling folder with a longer name is not affected", out.startswith(QUIET), out)
 rc, out, err = b.run("status", "sess-1", str(b.proj))
