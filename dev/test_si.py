@@ -121,6 +121,9 @@ ok("prompt: an ordinary coding request gets only the short quiet line", rc == 0 
 base_len = len(out)
 rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
 ok("prompt: a stated fact gets the standard reminder, one line", rc == 0 and out.startswith(NORMAL) and "done-once" not in out and "digest" not in out and "procedure" not in out and out.count("\n") == 1, out)
+ok("prompt: the reminder ends with the keep-quiet sentence", out.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), out)
+rc, out, err = b.hook("prompt", prompt="release alpha 0.3.0", session_id="order-1")
+ok("prompt: the procedure hint comes before the keep-quiet sentence", 0 < out.find("for the first time") < out.find("must not mention the plugin"), out)
 old = "self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious; today is on or after cleanup_due or digest_due in your self-improve state. If none happened, your reply must not mention these rules or this reminder at all."
 ok("prompt: the ordinary line is under half the length of the 0.2.6 reminder", 0 < base_len < len(old) / 2, f"{base_len} vs {len(old)}")
 rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": "run the tests"}), path="/nonexistent")
@@ -147,7 +150,7 @@ rc, out, err = b.hook("prompt", prompt="add a --dry-run option that lists the fi
 ok("prompt: a longer unrelated request in that session gets the quiet line", out.startswith(QUIET), out)
 rc, out, err = b.hook("prompt", prompt="now the gamma package", session_id="other")
 ok("prompt: the same words in a session without a procedure get the quiet line", out.startswith(QUIET), out)
-for words, want in [("release alpha 0.3.0", True), ("Deploy the staging stack", True), ("migrate the users table", True), ("bump the version", True),
+for words, want in [("release alpha 0.3.0", True), ("Deploy the staging stack", True), ("migrate the users table", True), ("bump the version", True), ("upgrade to node 22", True), ("upgrade the requests dependency", True), ("upgrade the cli so --list also takes a --limit N", False), ("restore the old default", False),
                     ("fix the relationship mapping bug", False), ("add a verbose flag to the cli", False), ("why is the test flaky?", False), ("summarize docs/ops-notes.md for me", False)]:
     rc, out, err = b.hook("prompt", prompt=words)
     ok(f"prompt: procedure hint {'on' if want else 'off'} for '{words}'", ("for the first time" in out) == want, out)

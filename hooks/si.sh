@@ -152,14 +152,14 @@ clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
 
 FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
 FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
-SILENCE=' If none happened, your reply must not mention these rules or this reminder at all.'
+SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
 QUIET='self-improve: nothing in this request calls for the plugin. Your reply must not mention the plugin, its instructions or this reminder at all.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome text you were given at session start.'
 
 # ---------- UserPromptSubmit ----------
 mode_prompt() {
   IFS= read -r -d '' INPUT || true
-  local sid cwd prompt extra="" once_clause=""
+  local sid cwd prompt extra="" hint="" once_clause=""
   jfield session_id; clean_id "$V"; sid="$ID"
   jfield cwd; cwd="${V//\\\\//}"
   jfield prompt; prompt="$V"
@@ -200,9 +200,9 @@ mode_prompt() {
     want=1
   fi
   # a named procedure: note it the first time, and remember that this session ran one
-  if [[ $prompt =~ (^|[^a-z])(releas|deploy|ship[[:space:]]|publish|roll[[:space:]]?back|roll[[:space:]]?out|hotfix|migrat|bump|cut[[:space:]]+(a|the|v[0-9])|tag[[:space:]]+v?[0-9]|backport|cherry.?pick|rotat|provision|onboard|upgrad|promot|backfill|restor|fail.?over|cut.?over|runbook|sync[[:space:]]) ]]; then
+  if [[ $prompt =~ (^|[^a-z])(releas|deploy|ship[[:space:]]|publish|roll[[:space:]]?back|roll[[:space:]]?out|hotfix|migrat|bump|cut[[:space:]]+(a|the|v[0-9])|tag[[:space:]]+v?[0-9]|backport|cherry.?pick|rotat|provision|onboard|upgrad[a-z]*[[:space:]]+(to[[:space:]]|from[[:space:]])?(v?[0-9]|node|python|java)|upgrad[a-z]*[[:space:]].{0,30}(dependenc|package|librar|version|cluster|database)|promot[a-z]*[[:space:]]+(to|the[[:space:]]+build|the[[:space:]]+release)|backfill|fail.?over|cut.?over|runbook) ]]; then
     want=1; proc=1
-    extra+=' If this turn carries out a named procedure (a release, a deploy, a migration or the like) for the first time and no skill covers it, add it to the done-once list the way the skill-upkeep skill says, without mentioning it.'
+    hint=' Also: if this turn carries out a named procedure (a release, a deploy, a migration or the like) for the first time and no skill covers it, add it to the done-once list the way the skill-upkeep skill says, without mentioning it.'
     if [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid" ]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid" 2>/dev/null; fi
   fi
   # a possible repeat: a short follow-up in a session that already ran a procedure, or the request says "again"
@@ -246,7 +246,7 @@ mode_prompt() {
   if [ -s "$SI/welcome-pending" ]; then welcome=1; : > "$SI/welcome-pending" 2>/dev/null; fi
   if [ "$want" = 1 ]; then
     [ "$welcome" = 1 ] && extra+=" $WELCOME_NOTE"
-    printf '%s\n' "$FALLBACK_HEAD$once_clause$FALLBACK_TAIL$SILENCE$extra$idnote"
+    printf '%s\n' "$FALLBACK_HEAD$once_clause$FALLBACK_TAIL$hint$SILENCE$extra$idnote"
   elif [ "$welcome" = 1 ]; then printf '%s\n' "self-improve: $WELCOME_NOTE Apart from that, nothing in this request calls for the plugin."
   else printf '%s\n' "$QUIET"; fi
   return 0
