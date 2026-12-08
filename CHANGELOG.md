@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.5
+- Secret guard: a hook that refuses to write key-shaped text (API keys, tokens, private keys, passwords in URLs) into notes, skills or the log. Off switch: `secret_guard: off`.
+- Repeat detection across sessions: a workflow is noted the first time and becomes a skill the second time, in any later session.
+- Notes check reminder: one line at the end of a reply when 30 days have passed without a cleanup, at most once a week.
+- New digest skill: a weekly summary of what was saved, fixed and created, also on request. Off switch: "turn off the weekly digest".
+- New state file, `~/.claude/rules/self-improve-state.md`, for the due dates and the done-once list.
+- Doctor: checks the secret guard (self-test and a real test write) and the state file.
+
 ## 0.2.4
 - New settings skill: `mode` (auto or ask), `cap` and `page_refresh`, kept in `~/.claude/self-improve/settings.md`.
 - New doctor skill: checks the install after the first start and says what to do when a check fails.

@@ -3,12 +3,13 @@ name: skill-upkeep
 description: >
   This skill should be used at the end of a turn when a skill that was used turned out to
   be wrong, incomplete or outdated, when the user corrects something a skill covers, or
-  when the user has asked for the same multi-step workflow two or more times in a session
-  and no skill covers it. It patches the faulty skill or creates a new personal skill
+  when the user asks for a named multi-step workflow that no skill covers (noted the first
+  time, made into a skill the second time, in this or a later session). It patches the
+  faulty skill or creates a new personal skill
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
 ---
 
 # Skill upkeep
@@ -17,7 +18,7 @@ Keep skills correct and grow new ones from repeated work. Skills that are not ma
 
 Personal skills live in `~/.claude/skills/<name>/SKILL.md` (on Windows, `%USERPROFILE%\.claude\skills`). Project skills live in the repo at `.claude/skills/<name>/SKILL.md`. A skill that belongs to a plugin, this plugin's own skills included, is neither: do not write to it in either mode, because a plugin update overwrites the change or collides with it. Say in one line what is wrong and wait for the user's OK.
 
-Use the settings the standing rules describe: `mode` and `page_refresh` from `~/.claude/self-improve/settings.md`, read once per session. Without that file the mode is auto and page refresh is on. In ask mode, nothing is written until the user says OK: end the reply with `Proposed:` and the diff (for a fix) or the full text (for a new skill), and stop.
+Use the settings the standing rules describe: `mode` and `page_refresh` from `~/.claude/self-improve/settings.md`, read once per session. Without that file the mode is auto and page refresh is on. In ask mode, nothing is written until the user says OK: end the reply with `Proposed:` and the diff (for a fix) or the full text (for a new skill), and stop. The state file is the one exception: its done-once lines are bookkeeping and are written in either mode (see below).
 
 ## Fix a skill
 
@@ -35,13 +36,24 @@ A one-off exception from the user ("this one", "just once") changes nothing in t
 
 ## Create a skill from repeated work
 
-Create one when the user asks for the same multi-step workflow a second time in a session and no skill covers it. A single run is not enough; most workflows never recur.
+A workflow is a named procedure with several steps that the user is likely to ask for again: a release, a deploy, a version bump, a report, a migration. Ordinary coding, a question or a one-off fix is not one. A single run is not enough for a skill, because most workflows never recur, so the first run is only noted.
 
-1. Write down the steps exactly as they worked this session, including the real commands. Leave out the detours.
+**First time, no skill covers it.** Add one line under `## Done once` in the state file `~/.claude/rules/self-improve-state.md` (create the file from the template in the standing rules if it is missing):
+
+```
+- <YYYY-MM-DD> <workflow name>: <the steps and exact commands that worked, in one line> (repo: <repo folder name>)
+```
+
+Name the workflow, not this run: "release a package", not "release alpha 0.3.0". This is bookkeeping: do it in either mode and say nothing about it in the reply. Keep at most 15 lines; drop the oldest when a new one would not fit.
+
+**Second time.** The request matches a workflow done earlier in this session, or a done-once line from an earlier session (same procedure, different arguments). Do the task first, using the noted steps as a starting point and checking that they still work. Then:
+
+1. Write down the steps exactly as they worked, including the real commands. Leave out the detours.
 2. Replace the parts that changed between runs (a package name, a version) with named inputs.
 3. Write the description around when to use it, with the phrases the user actually typed. The description is the only part Claude sees when deciding whether to load the skill.
 4. Save it as a personal skill at `~/.claude/skills/<name>/SKILL.md`, with a short lowercase hyphenated name. In ask mode, get the user's OK first.
-5. Append a line to the log, `- <YYYY-MM-DD> new skill <name>: <the workflow in a few words>`, end the reply with `Saved: new skill <name> -> <path>`, then refresh the notes page (last section).
+5. Remove the workflow's line from the done-once list.
+6. Append a line to the log, `- <YYYY-MM-DD> new skill <name>: <the workflow in a few words>`, end the reply with `Saved: new skill <name> -> <path>`, then refresh the notes page (last section). If you add a reason, say "you have asked for this before"; the first time may have been in another session.
 
 Template:
 

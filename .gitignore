@@ -3,3 +3,4 @@ dev/sample/
 dev/package-lock.json
 *.plugin
 .DS_Store
+__pycache__/

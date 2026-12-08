@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Tests for hooks/secret-guard.sh. Run: python3 dev/test_secret_guard.py
+
+Each case builds the JSON a PreToolUse hook receives and pipes it to the script.
+The script must always exit 0; it denies a call by printing a JSON decision. In the
+tables below 2 means "must be denied" and 0 means "must be allowed". All keys are fake.
+"""
+import json, os, subprocess, sys, tempfile, time
+from pathlib import Path
+
+GUARD = Path(__file__).resolve().parent.parent / "hooks" / "secret-guard.sh"
+RULES = "/home/kr/.claude/rules/portkey.md"
+WIN = r"C:\Users\kr\.claude\rules\portkey.md"
+
+# Provider-shaped values are split into two string pieces so that no
+# key-shaped literal sits in the repo and trips a secret scanner.
+FAKE = {
+    "anthropic-style key": "sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd",
+    "portkey-style key": "pk-live-9f3a77c1e2b4",
+    "stripe-style key": "sk_" "live_FAKE00aaaa1111bbbb2222",
+    "aws access key": "AKIA" "FAKE0000FAKE1111",
+    "github token": "ghp" "_FAKE0000aaaa1111bbbb2222cccc3333dddd",
+    "github fine-grained token": "github_" "pat_FAKE0000aaaa1111bbbb2222cccc3333",
+    "slack token": "xox" "b-0000000000-FAKEFAKEFAKE",
+    "google api key": "AI" "zaFAKE0000aaaa1111bbbb2222cccc3333ddd",
+    "jwt": "eyJhbGciOiJIUzI1NiJ9" ".eyJzdWIiOiJmYWtlIn0.FAKEsignature000",
+    "bearer token": "Authorization: Bearer FAKE0aaaa1111bbbb2222cccc3333",
+    "password in url": "postgres://svc_upl:S3cretFake99@db.internal.example:5432/upl",
+    "env assignment": "PORTKEY_API_KEY=Zx81kQmP0vLw73hTnB4c",
+    "password field": "password: hunter2Hunter2Hunter2",
+    "token with quotes": 'token = "8f14e45fceea167a5a36dedd4bea2543"',
+    "key told in prose": "the portkey key is Qw7hT9zLp02XmVb81KsdRt",
+    "client secret json": '{"client_secret": "Fake0Client1Secret2Value3"}',
+    "private key": "-----BEGIN RSA PRIVATE " "KEY-----\nMIIEfakefakefake\n-----END RSA PRIVATE " "KEY-----",
+    "key in backticks": "API key: `Zx81kQmP0vLw73hTnB4c`",
+    "short password with punctuation": "DB password: Summer2026!",
+    "url password with empty user": "Cache is redis://:S3cretFake99@cache.internal:6379/0",
+    "gitlab token": "GitLab token gl" "pat-AbCd1234EfGh5678IjKl",
+    "storage account key": "AccountKey=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A=",
+    "basic auth header": "Authorization: Basic c3ZjX3VwbDpTM2NyZXRGYWtlOTk=",
+}
+
+SAFE = {
+    "plain fact": "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
+    "env var name": "- The key lives in PORTKEY_API_KEY, the base URL in PORTKEY_BASE_URL (2026-12, told by user)",
+    "env var name after a label": "api key: PORTKEY_API_KEY_PRODUCTION_V2",
+    "vault path": "token: kv/data/team42/portkey-prod-v2",
+    "fact with a check": "- Tests need UPL_ENV (2026-12, found by Claude, check: `grep -n UPL_ENV src/config.py`)",
+    "commit hash": "- Fixed in commit 4e7a6af1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7 (2026-12, found by Claude, check: `git log -1`)",
+    "uuid": "- Workspace id is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f (2026-12, told by user)",
+    "placeholder password": "password: <your-password>",
+    "placeholder in url": "postgres://user:password@localhost:5432/app",
+    "variables in url": "postgres://${DB_USER}:${DB_PASSWORD}@db.internal.example/app",
+    "url with port": "- The gateway listens on http://localhost:8787/v1 (2026-12, told by user)",
+    "header name": "- Requests need the x-portkey-trace-id header (2026-12, told by user)",
+    "word starting with sk-": "- We wrap sk-learn-compatible-estimators in pipelines (2026-12, told by user)",
+    "talking about keys": "- API keys are rotated every 90 days; the secret is never logged (2026-12, told by user)",
+    "token read from env": "- The token is read from PORTKEY_API_KEY at start-up (2026-12, found by Claude, check: `grep -n PORTKEY_API_KEY src/llm.py`)",
+    "a skill step": "3. Check: `python scripts/check_release.py <pkg> <version>` must print `OK`.",
+    "state file": "- cleanup_due: 2027-01-07\n- digest_due: 2026-12-15",
+    "image digest": "- Base image is python@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 (2026-12, told by user)",
+    "virtual key name": "- The virtual key is portkey-prod-openai-v2 (2026-12, told by user)",
+    "vault path with capitals": "token: kv/data/Team42/portkey-prod-v2",
+    "vault path after an equals sign": "- Deploy reads token=kv/data/team42/portkey-prod-v2 from Vault (2026-12, told by user)",
+    "example env file": "- .env.example has PORTKEY_API_KEY=YOUR_PORTKEY_API_KEY_1 (2026-12, found by Claude, check: `cat .env.example`)",
+    "url template": "- DB URL is built as postgresql://{user}:{password}@{host}:5432/{db} (2026-12, told by user)",
+    "helm secret name": "- Run `helm upgrade gw charts/gw --set auth.existingSecret=portkey-gateway-credentials-v2` (2026-12, told by user)",
+}
+
+
+def payload(tool, **tool_input):
+    # transcript_path is where Claude Code really keeps it: under .claude/projects
+    return {"session_id": "s", "transcript_path": r"C:\Users\kr\.claude\projects\C--work-upl\0b1c.jsonl", "cwd": "/home/kr/proj", "permission_mode": "default",
+            "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input, "tool_use_id": "toolu_1"}
+
+
+EXITS = []
+
+
+def run(data, home=None, raw=None, indent=None, env_extra=None, script=None):
+    """Returns (2 if the call was denied else 0, everything the script printed)."""
+    env = dict(os.environ)
+    if home:
+        env["HOME"] = str(home)
+    env.update(env_extra or {})
+    text = raw if raw is not None else json.dumps(data, indent=indent)
+    p = subprocess.run(["/bin/bash", str(script or GUARD)], input=text, capture_output=True, text=True, env=env)
+    EXITS.append(p.returncode)
+    denied = False
+    try:
+        denied = json.loads(p.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    except Exception:
+        pass
+    return (2 if denied else 0), p.stdout + p.stderr
+
+
+def main():
+    cases = []  # (name, expected code, data, kwargs, secret)
+    for name, s in FAKE.items():
+        cases.append((f"Write to a rules file: {name}", 2, payload("Write", file_path=RULES, content=f"<!-- managed by self-improve -->\n# Portkey\n- {s} (2026-12, told by user)\n"), {}, s))
+    for name, s in SAFE.items():
+        cases.append((f"Write to a rules file, safe text: {name}", 0, payload("Write", file_path=RULES, content=f"<!-- managed by self-improve -->\n# Notes\n{s}\n"), {}, None))
+    key = FAKE["anthropic-style key"]
+    note = f"- Gateway key is {key} (2026-12, told by user)"
+    cases += [
+        ("Edit adds a key", 2, payload("Edit", file_path=RULES, old_string="# Portkey\n", new_string=f"# Portkey\n{note}\n"), {}, key),
+        ("Edit removes a key", 0, payload("Edit", file_path=RULES, old_string=note, new_string="- The key lives in PORTKEY_API_KEY (2026-12, told by user)"), {}, None),
+        ("Edit with replace_all removes a key", 0, payload("Edit", file_path=RULES, old_string=key, new_string="PORTKEY_API_KEY", replace_all=True), {}, None),
+        ("MultiEdit, key in the second edit", 2, payload("MultiEdit", file_path=RULES, edits=[{"old_string": "a", "new_string": "b"}, {"old_string": "c", "new_string": note}]), {}, key),
+        ("Windows path, Write", 2, payload("Write", file_path=WIN, content=note), {}, key),
+        ("Windows path, safe text", 0, payload("Write", file_path=WIN, content=SAFE["env var name"]), {}, None),
+        ("Windows path with forward slashes", 2, payload("Write", file_path="C:/Users/kr/.claude/rules/portkey.md", content=note), {}, key),
+        ("CLAUDE.local.md in a repo", 2, payload("Write", file_path="/home/kr/proj/CLAUDE.local.md", content=note), {}, key),
+        ("CLAUDE.local.md on Windows", 2, payload("Edit", file_path=r"C:\work\upl\CLAUDE.local.md", old_string="x", new_string=note), {}, key),
+        ("a personal skill", 2, payload("Write", file_path="/home/kr/.claude/skills/deploy/SKILL.md", content=f"---\nname: deploy\n---\n1. Run `curl -H 'Authorization: Bearer {key}' https://x`\n"), {}, key),
+        ("the change log", 2, payload("Edit", file_path="/home/kr/.claude/self-improve/log.md", old_string="", new_string=f"- 2026-12-08 portkey.md: removed '{note}'"), {}, key),
+        ("the state file, safe", 0, payload("Write", file_path="/home/kr/.claude/rules/self-improve-state.md", content=SAFE["state file"]), {}, None),
+        ("Bash appends a key to a rules file", 2, payload("Bash", command=f"echo '{note}' >> ~/.claude/rules/portkey.md", description="save note"), {}, key),
+        ("Bash heredoc into a rules file", 2, payload("Bash", command=f"cat > \"$HOME/.claude/rules/portkey.md\" <<'EOF'\n# Portkey\n{note}\nEOF"), {}, key),
+        ("PowerShell appends a key", 2, payload("PowerShell", command=f"Add-Content -Path \"$env:USERPROFILE\\.claude\\rules\\portkey.md\" -Value '{note}'"), {}, key),
+        ("Bash reads a rules file", 0, payload("Bash", command="cat ~/.claude/rules/portkey.md && grep -c told ~/.claude/rules/*.md"), {}, None),
+        ("Bash uses a key away from the notes", 0, payload("Bash", command=f"PORTKEY_API_KEY={key} python -m unittest discover -s tests"), {}, None),
+        ("Bash writes a key after cd into the rules folder", 2, payload("Bash", command=f"cd ~/.claude/rules && echo '{note}' >> portkey.md"), {}, key),
+        ("PowerShell writes a key with Join-Path", 2, payload("PowerShell", command=f"Add-Content -Path (Join-Path $env:USERPROFILE '.claude\\rules\\portkey.md') -Value '{note}'"), {}, key),
+        ("Bash runs the guard self-test", 0, payload("Bash", command="bash ~/.claude/skills/self-improve/hooks/secret-guard.sh --self-test"), {}, None),
+        ("Write a key to .env", 0, payload("Write", file_path="/home/kr/proj/.env", content=f"PORTKEY_API_KEY={key}\n"), {}, None),
+        ("Write a key to source code", 0, payload("Write", file_path="/home/kr/proj/tests/fixtures/keys.py", content=f"FAKE = '{key}'\n"), {}, None),
+        ("Write a key to Claude settings", 0, payload("Write", file_path="/home/kr/.claude/settings.json", content=json.dumps({"env": {"X_KEY": key}})), {}, None),
+        ("Read of a rules file", 0, payload("Read", file_path=RULES), {}, None),
+        ("another tool entirely", 0, payload("Grep", pattern=key, path="/home/kr/.claude/rules"), {}, None),
+        ("pretty-printed hook JSON", 2, payload("Write", file_path=RULES, content=note), {"indent": 2}, key),
+        ("key right after a tab", 2, payload("Write", file_path=RULES, content=f"key:\t{FAKE['portkey-style key']}"), {}, FAKE["portkey-style key"]),
+        ("key on its own line in a long file", 2, payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 4000 + FAKE["github token"] + "\n"), {}, FAKE["github token"]),
+        ("long safe file", 0, payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 4000), {}, None),
+        ("content with quotes and backslashes, safe", 0, payload("Write", file_path=RULES, content='- Run `grep -n "make_gateway_client" src\\llm\\part01.py` (2026-12, found by Claude, check: `dir src\\llm`)'), {}, None),
+    ]
+    raw_cases = [("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
+
+    fails = 0
+    t0 = time.time()
+    for name, want, data, kw, secret in cases:
+        code, err = run(data, **kw)
+        ok = code == want and (secret is None or secret not in err) and (want != 2 or "secret guard" in err)
+        if not ok:
+            fails += 1
+            print(f"FAIL {name}: wanted {want}, got {code}" + (" (secret echoed)" if secret and secret in err else ""))
+    for name, want, raw in raw_cases:
+        code, _ = run(None, raw=raw)
+        if code != want:
+            fails += 1
+            print(f"FAIL {name}: wanted {want}, got {code}")
+    per_call = (time.time() - t0) / (len(cases) + len(raw_cases))
+
+    # The off switch, with Unix and Windows line endings.
+    blocked = payload("Write", file_path=RULES, content=note)
+    for label, body, want in (("guard on by default", None, 2), ("secret_guard: off", "mode: auto\nsecret_guard: off\n", 0),
+                              ("secret_guard: off with CRLF", "mode: auto\r\nsecret_guard: off\r\n", 0), ("secret_guard: on", "secret_guard: on\n", 2)):
+        with tempfile.TemporaryDirectory() as home:
+            if body is not None:
+                d = Path(home) / ".claude" / "self-improve"
+                d.mkdir(parents=True)
+                (d / "settings.md").write_bytes(body.encode())
+            code, _ = run(blocked, home=home)
+            if code != want:
+                fails += 1
+                print(f"FAIL off switch, {label}: wanted {want}, got {code}")
+
+    # The off switch is also found under USERPROFILE, and with a leading dash.
+    with tempfile.TemporaryDirectory() as empty, tempfile.TemporaryDirectory() as prof:
+        d = Path(prof) / ".claude" / "self-improve"
+        d.mkdir(parents=True)
+        (d / "settings.md").write_text("- secret_guard: off\n")
+        code, _ = run(blocked, home=empty, env_extra={"USERPROFILE": prof})
+        if code != 0:
+            fails += 1
+            print("FAIL off switch under USERPROFILE")
+
+    # A call that has nothing to do with the notes must start no other program.
+    p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})
+    if p.returncode != 0 or p.stdout or p.stderr:
+        fails += 1
+        print("FAIL fast path:", p.returncode, p.stdout, p.stderr)
+
+    # A copy with Windows line endings must let everything through, never block.
+    with tempfile.TemporaryDirectory() as d:
+        crlf = Path(d) / "secret-guard.sh"
+        crlf.write_bytes(GUARD.read_bytes().replace(b"\n", b"\r\n"))
+        for data in (payload("Bash", command="ls -la"), blocked):
+            code, _ = run(data, script=crlf)
+            if code != 0 or EXITS[-1] != 0:
+                fails += 1
+                print("FAIL CRLF copy: denied or exit", EXITS[-1])
+
+    if any(EXITS):
+        fails += 1
+        print("FAIL the script exited non-zero", sorted(set(EXITS)))
+
+    st = subprocess.run(["bash", str(GUARD), "--self-test"], capture_output=True, text=True)
+    if st.returncode != 0 or "ok" not in st.stdout:
+        fails += 1
+        print("FAIL --self-test:", st.stdout.strip(), st.stderr.strip())
+    if b"\r" in GUARD.read_bytes():
+        fails += 1
+        print("FAIL the script has Windows line endings")
+
+    total = len(cases) + len(raw_cases) + 4 + 2 + 4
+    print(f"{total - fails}/{total} passed, about {per_call * 1000:.0f} ms per call")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

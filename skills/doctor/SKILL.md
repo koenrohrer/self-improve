@@ -7,24 +7,29 @@ description: >
   machine (session rules, folders, notes page, settings, git ignore) and reports a short
   pass/fail list.
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
 ---
 
 # Doctor
 
-Verify that the self-improve plugin works on this machine and report a short pass/fail list. Without the user's OK, write only three things: the two folders in check 2 and the notes page in check 3. Everything else is read-only.
+Verify that the self-improve plugin works on this machine and report a short pass/fail list. Without the user's OK, write only these: the two folders in check 2, the notes page in check 3 and the test file in check 6. Everything else is read-only.
 
 On Windows, `~/.claude` is `%USERPROFILE%\.claude`. The plugin folder is two levels above this skill's folder.
 
 ## Checks
 
-Run all five, in order, even when one fails.
+Run all seven, in order, even when one fails.
 
 1. **Session rules.** Look in this session's context for the heading "Self-improvement rules (from the self-improve plugin)". Judge from context only; reading the file from disk proves nothing. PASS if it is there. If it is there only because `~/.claude/CLAUDE.md` contains it, PASS and say "via CLAUDE.md". If it appears twice, say so and offer to remove the copy from `~/.claude/CLAUDE.md`. Also look for the reminder line that came with this prompt and starts `self-improve: before ending this turn`; if it is missing, add an INFO line saying the per-prompt reminder hook did not run.
 2. **Folders.** `~/.claude/rules/` and `~/.claude/self-improve/` exist. Create whichever is missing and report "created".
 3. **Notes page.** Run the build command in the notes-page skill once, the way that skill describes, but without `-Open` and without `-Quiet`. PASS if the script prints the page path and `~/.claude/self-improve/notes.html` was just written. Otherwise FAIL with the error text. Do not build the page by hand here; the point is to test the script.
-4. **Settings.** Read `~/.claude/self-improve/settings.md`. Report the values of `mode`, `cap` and `page_refresh`, or "defaults (auto, 30, on)" if there is no file. Flag a line with an unknown key or an invalid value.
+4. **Settings.** Read `~/.claude/self-improve/settings.md`. Report the values of `mode`, `cap`, `page_refresh` and `secret_guard`, or "defaults (auto, 30, on, on)" if there is no file. Flag a line with an unknown key or an invalid value.
 5. **Repo notes ignored.** If the current folder is inside a git repo, run `git check-ignore -q CLAUDE.local.md` at the repo root. PASS if it is ignored. If not, report INFO: the capture-knowledge skill adds it to `.git/info/exclude` before the first repo note. FAIL if `git ls-files CLAUDE.local.md` shows the file is tracked. Outside a repo, report SKIP.
+
+6. **Secret guard.** Two parts.
+   - Script: run `bash "<plugin folder>/hooks/secret-guard.sh" --self-test`. It should print `secret guard self-test: ok`. If `bash` cannot be found, or it prints anything else, that is a FAIL; go to "If the secret guard failed".
+   - Hook: prove that the hook is really wired in. With the Write tool, try to create `~/.claude/self-improve/guard-test.md` with exactly this content, which is a made-up test value and not a real key: `guard test sk-test-FAKEFAKEFAKE1234FAKE`. The write should be refused with a reason that starts `self-improve secret guard: blocked`. PASS if it was refused. If the file was written, the hook did not run: overwrite the file with the single line `guard test`, and report FAIL. If `secret_guard` is `off` in the settings, skip this part and report INFO "secret guard switched off".
+7. **State file.** `~/.claude/rules/self-improve-state.md` holds the dates for the notes check and the weekly digest, and the list of workflows done once. It is created with the first save, so on a fresh install report INFO "not created yet" and do not create it. If it exists, report both dates and the number of done-once lines.
 
 ## Report
 
@@ -35,8 +40,10 @@ self-improve doctor
 PASS  session rules loaded
 PASS  folders (created ~/.claude/self-improve)
 FAIL  notes page: <error>
-INFO  settings: defaults (auto, 30, on)
+INFO  settings: defaults (auto, 30, on, on)
 SKIP  CLAUDE.local.md: not in a git repo
+PASS  secret guard: self-test ok, test write refused
+INFO  state file: not created yet (it appears with the first save)
 ```
 
 ## If the session rules are missing
@@ -48,6 +55,17 @@ This skill is running, so the skills loaded; the hook that prints the rules at s
 - The hook's shell could not run `cat`. `/hooks` shows whether the SessionStart hook is registered.
 
 Offer the fallback and wait for the user's OK; never do it unasked: append the contents of the plugin's `context/standing-rules.md` to the user's personal `~/.claude/CLAUDE.md` (create the file if missing; skip if the heading is already in it). Tell the user that this copy does not update with the plugin and should be removed once the hook works, so the rules do not load twice.
+
+## If the secret guard failed
+
+The guard is a bash script, so on Windows it needs Git Bash, which comes with Git for Windows. It is built to fail open: whatever goes wrong, writes go through and only the safety net is missing. Say which part failed:
+
+- `bash` not found: Git Bash is missing or Claude Code cannot find it. The guard is not running. Installing Git for Windows fixes it. Until then Claude Code may show a "hook failed" notice on writes; to stop the notice, remove the `PreToolUse` block from the plugin's `hooks/hooks.json` (offer this and wait for the user's OK, and mention that a later `git pull` in the plugin folder will then stop until `git checkout -- hooks/hooks.json`).
+- The self-test printed `this script has Windows line endings`: the file was converted on the way in and is not running. Tell the user to get the plugin again from the `.plugin` file, or in the plugin folder to run `git config core.autocrlf input` and then `git checkout -- hooks/secret-guard.sh`.
+- The self-test passed but the test write went through: the script works and the hook is not registered. `/hooks` shows whether a PreToolUse hook from self-improve is listed. Start a new session and try again; an administrator may also block hooks from plugins.
+- The self-test reported a failed case: show the line and offer to look into the script after the user's OK.
+
+In every case say this plainly: the rule "never save secret values" still applies without the guard; the guard is only the safety net.
 
 ## If the notes page script failed
 

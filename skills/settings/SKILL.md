@@ -3,11 +3,12 @@ name: settings
 description: >
   This skill should be used when the user asks to "switch self-improve to ask mode",
   "go back to auto mode", "set the notes cap to 40", "turn off the page refresh",
-  "show self-improve settings", "reset self-improve settings", or runs
-  /self-improve:settings. It shows or changes the three self-improve settings (mode,
-  cap, page_refresh) in one small file in the user's personal folder.
+  "turn off the weekly digest", "turn the secret guard off", "show self-improve
+  settings", "reset self-improve settings", or runs /self-improve:settings. It shows or
+  changes the self-improve settings (mode, cap, page_refresh, secret_guard, weekly
+  digest), which live in the user's personal folder.
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
 ---
 
 # Settings
@@ -19,31 +20,37 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 | `mode` | `auto`, `ask` | `auto` | `auto` saves without asking. `ask` shows each change and waits for the user's OK before writing. |
 | `cap` | whole number, 5 or more | `30` | Most fact lines allowed in one notes file. |
 | `page_refresh` | `on`, `off` | `on` | Rebuild an existing notes page quietly after each save. |
+| `secret_guard` | `on`, `off` | `on` | The hook that blocks secrets from being written into notes, skills and the log. |
+| `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. Kept in the state file, not here (see below). |
 
 ## Show
 
-Read the file if it exists and print the three values on one line, marking each one that is a default. If there is no file, say "defaults" and list them. Change nothing.
+Read the file if it exists and print the values on one line, marking each one that is a default. For `digest`, look at `digest_due` in `~/.claude/rules/self-improve-state.md`: `off` means off, anything else or no file means on. If there is no file, say "defaults" and list them. Change nothing.
 
 ## Change
 
 1. Check the value against the table. If it is not valid, write nothing and say what is allowed in one line.
 2. Create the `~/.claude/self-improve/` folder if it is missing.
-3. If the file does not exist, create it with all three keys, one per line, using the defaults for the keys the user did not mention:
+3. If the file does not exist, create it with these four keys, one per line, using the defaults for the keys the user did not mention:
 
 ```
 mode: auto
 cap: 30
 page_refresh: on
+secret_guard: on
 ```
 
 4. If the file exists, change only the line for that key, or add the line if the key is absent. Leave every other line as it is.
 5. Confirm in one line: `Settings: <key> <new value> (was <old value>) -> <file>`.
 
-A settings request is a direct instruction, so write it straight away in either mode. "Reset" means writing the three default lines; do not delete the file.
+A settings request is a direct instruction, so write it straight away in either mode. "Reset" means writing the four default lines and turning the digest back on; do not delete the file.
+
+`digest` is the one setting that lives elsewhere, because it has to be in context at the start of every session. To turn it off, set the line to `- digest_due: off` in `~/.claude/rules/self-improve-state.md` (create the file from the template in the standing rules if it is missing). To turn it on, set `digest_due` to 7 days from today. Confirm the same way: `Settings: digest off (was on) -> <state file>`.
 
 ## Notes
 
 - The new value applies at once, for the rest of this session and every later one.
 - Lowering `cap` removes nothing by itself. If a notes file is now over the cap, say so in the same line and mention the notes-cleanup skill.
 - A cap above 60 is allowed, but mention once that every notes file loads in every session.
+- Turning `secret_guard` off removes a safety net, not the rule: secret values are still never saved. Say that in the confirmation line. It exists for the case where the guard blocks something that is not a secret.
 - A line in the file with an unknown key or an invalid value is ignored and the default is used; point it out when showing settings.

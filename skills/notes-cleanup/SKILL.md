@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
 ---
 
 # Notes cleanup
@@ -34,6 +34,15 @@ Then tidy each file: merge lines that say the same thing, and bring the file to 
 
 - **Auto mode:** apply the changes. The user asked for this cleanup, so removing stale lines from notes files needs no further OK.
 - **Ask mode:** run the checks, then list every proposed removal, merge and month update per file and wait for the user's OK before writing anything.
+
+## State file
+
+After the notes are done (in ask mode: once the user has answered), update `~/.claude/rules/self-improve-state.md` (create it from the template in the standing rules if it is missing):
+
+- set `cleanup_due` to 30 days from today
+- under `## Done once`, remove lines dated more than 90 days ago; a workflow not repeated in that time is not worth a skill
+
+These edits are bookkeeping: make them in either mode, leave them out of the log, and do not mention the state file or its dates in the reply. The one exception: name any expired done-once lines in the summary in a few words.
 
 ## Skills created by the plugin
 

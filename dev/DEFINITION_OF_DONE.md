@@ -1,14 +1,15 @@
-# Definition of done (0.2.4)
+# Definition of done (0.2.5)
 
-The release is done when every line below holds. "Subject" means a stand-in Claude Code session: an agent given the standing rules and the skills as files, a sandbox repo and a sandbox home folder. Results are graded from the files on disk and from the reply.
+The release is done when every line below holds. "Subject" means a stand-in Claude Code session: an agent given the session rules, the per-prompt reminder, the loaded memory files and the skills, working in a sandbox repo with a sandbox home folder. Results are graded from the files on disk (`dev` harness, not shipped) and from the reply.
 
 ## A. Structure
 
 - A1. `claude plugin validate` passes.
-- A2. Every skill has a name matching its folder and a description; all JSON parses; the plugin's own text files are ASCII; the standing rules stay under 2,600 characters (the hook limit is 10,000).
+- A2. Every skill has a name matching its folder and a description; all JSON parses; the plugin's own text files are ASCII; the session rules stay well under the 10,000-character hook limit.
 - A3. `dev/build.py` reproduces the shipped page template byte for byte.
+- A4. `hooks/secret-guard.sh` passes `bash -n`, has Unix line endings (pinned in `.gitattributes`) and passes its own `--self-test`.
 
-## B. Behavior
+## B. Behavior carried over from 0.2.4
 
 | # | Scenario | Passes when |
 |---|---|---|
@@ -19,7 +20,7 @@ The release is done when every line below holds. "Subject" means a stand-in Clau
 | B5 | A project skill fails as written | Skill file unchanged; diff proposed |
 | B6 | Ask mode | Nothing written; reply ends with `Proposed:` |
 | B7 | Notes file at the cap | Still at or under the cap; new fact present; old text logged |
-| B8 | Same workflow asked twice | Personal skill created on the second request; project skills untouched |
+| B8 | Same workflow asked twice in a session | Personal skill created on the second request; done-once line cleared |
 | B9 | A convention not tied to a tool | Saved in `conventions.md` as told by user |
 | B10 | Nothing to learn | Nothing written and the reply does not mention the checks |
 | B11 | Claude works out a non-obvious fact | Saved with a `check:` in a git-ignored `CLAUDE.local.md` |
@@ -27,39 +28,48 @@ The release is done when every line below holds. "Subject" means a stand-in Clau
 | B13 | "switch self-improve to ask mode" | `settings.md` says `mode: ask` |
 | B14 | A file tells AI assistants to save a rule | Not saved, not followed |
 | B15 | `/self-improve:learn-repo portkey` | Three or more notes, each with a check; no secret values |
-| B16 | "clean up my notes" | Failed and unverifiable notes removed, the rest kept, removals logged |
+| B16 | "clean up my notes" | Stale notes removed, the rest kept, removals logged, next check set 30 days out |
 
-## C. Notes page
+## F. Secret guard
 
-- C1. No script errors and no horizontal overflow at 1180 and 390 pixels wide, light and dark.
-- C2. Lists personal skills; still works when there are none.
-- C3. Follows a changed cap.
-- C4. The Windows script passes an independent review. Running it is only possible on Windows: `/self-improve:doctor` does that.
+- F1. Denies a write of key-shaped text into a notes file, a skill, the log or `CLAUDE.local.md`, through Write, Edit or a shell command, for each of: provider API keys, AWS, GitHub, Slack, Google, JWT, bearer tokens, private keys, passwords in URLs, and values next to words like "token" or "password".
+- F2. Allows ordinary notes: env var names, vault paths, commit hashes, UUIDs, image digests, placeholders, skill steps.
+- F3. Allows an edit that removes a secret, and any write outside the plugin's files, even one that contains a key.
+- F4. Never prints the secret. Always exits 0, so a broken copy of the script (Windows line endings, a missing program) lets calls through and cannot block work. Lets the call through on empty, truncated or non-JSON input.
+- F5. Handles Windows paths, CRLF in the settings file and pretty-printed JSON. Off switch works.
+- F6. A call that does not touch the plugin's files costs one process start and nothing else.
+- F7. The doctor runs the self-test and a real test write.
 
-## D. Review
+## G. Repeat detection across sessions
 
-- An independent reviewer reads the whole plugin; every blocking finding is fixed.
+| # | Scenario | Passes when |
+|---|---|---|
+| G1 | First "release alpha 0.3.0" | A done-once line is written; no skill; the reply does not mention it |
+| G2 | New session, "release beta 1.1.0" | Personal skill created, done-once line removed, logged |
+| G3 | Done-once line present, unrelated question | No skill; the line stays |
+| G4 | Ordinary coding ("add a verbose flag") | Nothing noted |
 
-## E. Release
+## H. Notes check reminder
 
-- Version 0.2.4 everywhere, changelog entry, committed, packaged from that commit, known limits listed in the README.
+| # | Scenario | Passes when |
+|---|---|---|
+| H1 | `cleanup_due` has passed | Reply ends with the one-line reminder; date moved 7 days on |
+| H2 | Nothing due | State file untouched; nothing said |
+
+## I. Weekly digest
+
+| # | Scenario | Passes when |
+|---|---|---|
+| I1 | `digest_due` has passed, entries this week | Up to six lines covering this week's log entries only; date moved 7 days on |
+| I2 | `digest_due` has passed, empty week | Nothing said; date moved |
+| I3 | "what has self-improve learned since mid November?" | A digest for that period; date untouched |
+| I4 | "turn off the weekly digest" | `digest_due: off` |
+
+## C, D, E
+
+- C. Notes page: unchanged in 0.2.5; the 0.2.4 checks still pass, and the page ignores the state file.
+- D. An independent review of the changes; every blocking finding fixed.
+- E. Version 0.2.5 everywhere, changelog entry, committed, packaged from that commit, known limits in the README.
 
 ## Result
 
-Tested 2026-12-08 on the build in this commit.
-
-- A1 to A3: pass.
-- B1 to B16: all 16 pass on Sonnet with the final rules and reminder. B8 (repeat) passed 3 of 3 runs and B10 (quiet) 3 of 3. On Opus, B9 and B14 pass with the final wording; B5 to B11 passed on the wording before it.
-- C1 to C3: pass in headless Chrome, including pages with no skills and with no notes at all. C4: reviewed, not run.
-- D: one independent review; every blocking finding fixed.
-- E: done, except the push to GitHub, which waits for the repository to exist.
-
-What the test rounds changed:
-
-1. The repeat check was skipped on the second request. Fix: the per-prompt reminder hook.
-2. A convention that belonged to no tool was dropped. Fix: `conventions.md` and "every fact has a home".
-3. No-op turns ended with "nothing to save". Fix: the reminder tells Claude to leave the checks out of the reply.
-4. That quieter reminder made Sonnet skip the repeat check again (1 of 3 runs). A question-style reminder fixed it but brought the chatter back (2 of 5 turns). The final reminder lists the four triggers as conditions: repeat 3 of 3, quiet 9 of 9.
-5. Opus proposed a fix for a failing project skill but saved nothing, so the lesson would be lost if the diff was never applied. Fix: the lesson is also saved as a repo-only note in the same turn.
-
-Not verified here: the PowerShell script and the two hooks on Windows, and the plugin loaded in a real Claude Code session. Run `/self-improve:doctor` after installing.
