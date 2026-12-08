@@ -1,0 +1,17 @@
+{
+  "description": "Loads the standing self-improvement rules at the start of every session",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

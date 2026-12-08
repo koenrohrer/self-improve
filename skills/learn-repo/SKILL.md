@@ -1,0 +1,45 @@
+---
+name: learn-repo
+description: >
+  This skill should be used when the user asks to "learn this repo", "learn how we use
+  <tool>", "bootstrap my notes", "write down how we use Portkey/n8n here", or runs
+  /self-improve:learn-repo. It reads the current repository and writes the first
+  personal notes for the tools the user names, so the user does not have to explain them.
+metadata:
+  version: "0.1.0"
+---
+
+# Learn from this repo
+
+Read the current repository and write the first notes about how the company uses its tools. This is the bootstrap: it gets knowledge out of one codebase so it is available in every other one.
+
+## Which tools
+
+If the user named tools, use those. If not, look for candidates and pick the ones that are clearly company infrastructure rather than ordinary libraries: gateways, automation platforms, internal APIs, CI and deploy systems. Find them in dependency files, environment variable names, config files, CI definitions and import statements. List the ones chosen in the final report so the user can ask for more.
+
+## What to record
+
+Record only what the code shows. For each tool, look for:
+
+- How it is reached: base URL variable, client setup, required headers.
+- Conventions: naming patterns, wrappers everyone goes through, things the code never does directly.
+- Where things live: config paths, workflow folders, owning module.
+- Gotchas visible in code or comments: retries, required flags, known workarounds.
+
+Read variable names, never values. Do not open `.env` files or copy any key, token or password; record the name of the variable and where it is set.
+
+Skip anything that only describes this one repo's internals. The goal is knowledge that transfers to other repos.
+
+## How to save
+
+Follow the capture-knowledge skill for file location, format and the 30-line cap. Every line from this skill is a "found by Claude" fact, so each needs a check: the `file:line` or a read-only search command that shows it.
+
+```
+- Client is always built via make_gateway_client(); no direct provider SDK calls (2026-12, found by Claude, check: `grep -rn "make_gateway_client" src/`)
+```
+
+Aim for 5 to 10 lines per tool. Fewer good lines beat a long file, because these notes load in every session.
+
+## Report
+
+End with a short list: each file written, the facts saved in a few words each, and anything that looked important but could not be confirmed from the code. Do not ask for approval; the user can say "undo that" or ask for changes.

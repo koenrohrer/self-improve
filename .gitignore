@@ -1,0 +1,5 @@
+dev/node_modules/
+dev/sample/
+dev/package-lock.json
+*.plugin
+.DS_Store

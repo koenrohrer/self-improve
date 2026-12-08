@@ -1,0 +1,52 @@
+{
+ "generated": "2026-12-08 01:40",
+ "cap": 30,
+ "logPath": "C:\\Users\\you\\.claude\\self-improve\\log.md",
+ "files": [
+  {
+   "name": "n8n",
+   "path": "C:\\Users\\you\\.claude\\rules\\n8n.md",
+   "lines": [
+    "<!-- managed by self-improve -->",
+    "# n8n: how we use it",
+    "- Workflows are exported to automation/workflows/*.json and reviewed like code (2026-11, told by user)",
+    "- Webhook base URL comes from N8N_WEBHOOK_BASE (2026-11, told by user)",
+    "- Webhooks return 401 without the X-Team header (2026-12, found by Claude, check: `grep -rn \"X-Team\" automation/`)",
+    "- Production workflows are tagged prod- and only the platform team edits them (2026-12, told by user)",
+    "- Retries are set per node, never globally; the default is 3 with a 30 second wait (2026-12, found by Claude, check: `grep -rn \"maxTries\" automation/workflows/`)"
+   ]
+  },
+  {
+   "name": "portkey",
+   "path": "C:\\Users\\you\\.claude\\rules\\portkey.md",
+   "lines": [
+    "<!-- managed by self-improve -->",
+    "# Portkey: how we use it",
+    "- All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)",
+    "- Gateway base URL comes from PORTKEY_BASE_URL (2026-12, told by user)",
+    "- Client is always built via make_gateway_client() (2026-12, found by Claude, check: `grep -rn \"make_gateway_client\" src/`)",
+    "- Virtual keys are named <team>-<env>; the value lives in the PORTKEY_API_KEY secret (2026-12, told by user)",
+    "- Requests need the x-portkey-trace-id header or they are dropped from cost reports (2026-12, found by Claude, check: `grep -rn \"trace-id\" src/llm/`)",
+    "- Fallback order is set in the gateway config, not in code (2026-12, told by user)",
+    "- A line someone typed by hand"
+   ]
+  }
+ ],
+ "repo": {
+  "name": "this-repo",
+  "path": "C:\\work\\upl\\CLAUDE.local.md",
+  "lines": [
+   "# This repo only",
+   "- Never change the fixtures in tests/test_uploader.py without asking (2026-12, told by user)",
+   "- Tests need UPL_ENV=test or the uploader talks to staging (2026-12, found by Claude, check: `grep -n \"UPL_ENV\" tests/conftest.py`)"
+  ]
+ },
+ "log": [
+  "# self-improve log",
+  "- 2026-12-01 portkey.md: added the gateway rule",
+  "- 2026-12-03 n8n.md: added the X-Team header note",
+  "- 2026-12-05 changelog skill: fixed step 2, the script had moved",
+  "- 2026-12-07 new skill release-package, from the alpha and beta releases",
+  "- 2026-12-08 portkey.md: added the key naming rule"
+ ]
+}
