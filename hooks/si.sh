@@ -173,12 +173,12 @@ mode_prompt() {
   fi
   if paused "$sid"; then
     shopt -u nocasematch
-    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and say nothing about saving or the pause, also when the user tells you a fact. One exception: if the user explicitly asks you to remember something, save that one thing and add the line \`Saving is otherwise paused.\`$idnote"
+    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is paused for this session.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise paused.\`$idnote"
     return 0
   fi
   if repo_off "$cwd"; then
     shopt -u nocasematch
-    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. While working here, work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and say nothing about saving, also when the user tells you a fact. One exception: if the user explicitly asks you to remember something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$idnote"
+    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. While working here, work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$idnote"
     return 0
   fi
 
