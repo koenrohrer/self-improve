@@ -222,7 +222,14 @@ mode_prompt() {
         local has_head=0 repo="${cwd%/}"; repo="${repo##*/}"
         for line2 in "${ST[@]}"; do [[ $line2 == "## Done once"* ]] && has_head=1; done
         local text="${prompt//\\\"/\"}"; text="${text//\\n/ }"; text="${text:0:120}"
-        if [ "$has_head" = 1 ] && is_date "$T"; then
+        # Never let a secret reach the state file this way: skip the note if the request has anything key-like.
+        local risky=0 w
+        [[ $text =~ password|passwd|secret|token|api.?key|bearer|credential|://[^[:space:]]*@ ]] && risky=1
+        for w in "${words[@]}"; do
+          [ "${#w}" -gt 24 ] && risky=1
+          [[ $w =~ [A-Za-z] && $w =~ [0-9] && ${#w} -ge 12 && ! $w =~ ^v?[0-9]+(\.[0-9]+)+ ]] && risky=1
+        done
+        if [ "$has_head" = 1 ] && [ "$risky" = 0 ] && is_date "$T"; then
           printf -- '- %s asked: "%s" (repo: %s)\n' "$T" "$text" "${repo:-unknown}" >> "$STATE" 2>/dev/null
         fi
       fi

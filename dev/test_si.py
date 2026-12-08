@@ -179,6 +179,13 @@ ok("procedure a skill already covers: not noted", once_lines(pb) == [] and out.s
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 rc, out, err = pb.hook("prompt", prompt='deploy "staging" now')
 ok("procedure note: quotes in the request do not break the line", len(once_lines(pb)) == 1 and "staging" in once_lines(pb)[0], str(once_lines(pb)))
+for words in ["deploy with token abc", "deploy using sk-live-9f3a77c1e2b4", "release with password hunter2", "deploy https://bob:pw@host/x", "publish key Zx81kQmP0vLw73hTnB4c"]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb.hook("prompt", prompt=words)
+    ok(f"procedure note: nothing key-like is written ('{words}')", once_lines(pb) == [], str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="release beta 1.10.3-rc1")
+ok("procedure note: an ordinary version string is still noted", len(once_lines(pb)) == 1, str(once_lines(pb)))
 pb = Box(); pb.state("2027-01-05", "2026-12-12", once=[f"- 2026-12-0{i % 9 + 1} asked: \"thing {i}\" (repo: x)" for i in range(15)]); pb.write("self-improve/settings.md", "mode: auto\n")
 pb.hook("prompt", prompt="deploy staging")
 ok("procedure note: the list stops at 15 lines", len(once_lines(pb)) == 15)
