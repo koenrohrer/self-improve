@@ -175,7 +175,7 @@ M. Pause and repo switch: met, with one gap.
 N. Home screen: met. Exact status block in 2 of 2 runs, home folder unchanged, numbers checked by script, empty state checked by script. Twelve different phrases across the scenarios reached the right skill.
 
 O. Release
-- O1. `dev/test_si.py` 193 of 193, `dev/test_secret_guard.py` 91 of 91, `claude plugin validate` passes. Marketplace install and the update from 0.2.6: see the release notes in the changelog commit.
+- O1. `dev/test_si.py` 193 of 193, `dev/test_secret_guard.py` 91 of 91, `claude plugin validate` passes. After the push, on Linux: a fresh marketplace install in an empty profile gave 0.2.7 with eleven skills, LF line endings and both self-tests passing; a profile with 0.2.6 installed moved to 0.2.7 with the two update commands from the README.
 - O2. Done.
 - O3. One independent review. No blocking finding; twelve findings, all acted on: secrets in a procedure note (now only plain words and versions are written), appends to files without a final newline, a note lost when a date moved on the same prompt, Git Bash home versus `%USERPROFILE%`, a slow first session start losing the welcome, the welcome note in a session that never got the text, questions noted as procedures, plugin requests while paused, welcome answers in other words, the rule about the quiet line, the pause hint on ordinary requests, leftover temp files.
 - O4. Unverified: everything on Windows and Git Bash (path handling was simulated on Linux); bash 3.2 on macOS; the plugin inside a real Claude Code session, as opposed to stand-in sessions that receive the hook output as text; `notes-page.ps1`; the measured rates are from small samples and from Sonnet.
