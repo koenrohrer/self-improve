@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.7"
+  version: "0.2.8"
 ---
 
 # Skill upkeep
@@ -76,6 +76,6 @@ Inputs: <what varies between runs>
 
 Keep a new skill under about 40 lines. If it needs more, put detail in a `references/` file beside it and point to it in one line.
 
-## Refresh the notes page
+## The notes page
 
-After a save, if `~/.claude/self-improve/notes.html` already exists and `page_refresh` is not `off`, rebuild it with the build command in the notes-page skill (its script is `../notes-page/scripts/notes-page.ps1` from this skill's folder), using `-Quiet` in place of `-Open`. Say nothing when it works. If it fails, do not retry and do not build the page by hand; add one short line, `Notes page not refreshed: <reason>`, skip the refresh for the rest of the session, and if PowerShell is missing or blocked, suggest `page_refresh: off`. If the page does not exist, skip this.
+Leave it alone. If one exists, the plugin's hook rebuilds it after the turn; do not run its script and do not mention it.

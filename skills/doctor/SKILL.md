@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.7"
+  version: "0.2.8"
 ---
 
 # Doctor
@@ -22,7 +22,7 @@ Run all eight, in order, even when one fails.
 
 1. **Session rules.** Look in this session's context for the heading "Self-improvement rules (from the self-improve plugin)". Judge from context only; reading the file from disk proves nothing. PASS if it is there. If it is there only because `~/.claude/CLAUDE.md` contains it, PASS and say "via CLAUDE.md". If it appears twice, say so and offer to remove the copy from `~/.claude/CLAUDE.md`. Also look for the reminder line that came with this prompt and starts `self-improve:`; if it is missing, add an INFO line saying the per-prompt reminder hook did not run.
 2. **Folders.** `~/.claude/rules/` and `~/.claude/self-improve/` exist. Create whichever is missing and report "created".
-3. **Notes page.** Run the build command in the notes-page skill once, the way that skill describes, but without `-Open` and without `-Quiet`. PASS if the script prints the page path and `~/.claude/self-improve/notes.html` was just written. Otherwise FAIL with the error text. Do not build the page by hand here; the point is to test the script.
+3. **Notes page.** Run `bash "<plugin folder>/hooks/si.sh" page` from the repo root (no `--open`). PASS if it prints `Notes page: <path>` and `~/.claude/self-improve/notes.html` was just written. Otherwise FAIL with the error text. Do not build the page by hand here; the point is to test the script. From then on the plugin's hook keeps the page current after each turn that changed something.
 4. **Settings.** Read `~/.claude/self-improve/settings.md`. Report the values of `mode`, `cap`, `page_refresh`, `secret_guard` and `digest`, or "defaults (auto, 30, on, on, on)" if there is no file. List each `no_save` repo, and say so if the reminder on this prompt says saving is paused for this session or off for this repo. Flag a line with an unknown key or an invalid value.
 5. **Repo notes ignored.** If the current folder is inside a git repo, run `git check-ignore -q CLAUDE.local.md` at the repo root. PASS if it is ignored. If not, report INFO: the capture-knowledge skill adds it to `.git/info/exclude` before the first repo note. FAIL if `git ls-files CLAUDE.local.md` shows the file is tracked. Outside a repo, report SKIP.
 
@@ -72,6 +72,6 @@ In every case say this plainly: the rule "never save secret values" still applie
 
 ## If the notes page script failed
 
-Show the error. If PowerShell itself is missing or blocked by policy, the script cannot be fixed; say that the notes-page skill then builds the page by hand, and that automatic page refresh will not work, so `page_refresh: off` is the sensible setting.
+Show the error. If `bash` itself cannot be found, the helper script cannot run: say that the notes-page skill then falls back to its PowerShell script or builds the page by hand, and that the page will not update by itself.
 
-If the script ran and raised an error, offer to fix `scripts/notes-page.ps1` in the plugin's `skills/notes-page/` folder and wait for the user's OK. First copy the file to `~/.claude/self-improve/backups/notes-page.ps1-<YYYYMMDD-HHMM>.bak`, then make the smallest change, run the check again, and report the result. Mention that a plugin update may overwrite the fix.
+If the script ran and printed `Notes page could not be built: <reason>`, report the reason. A missing template means the plugin files are incomplete: tell the user to reinstall. Do not edit the plugin's files.

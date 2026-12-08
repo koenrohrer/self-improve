@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.7"
+  version: "0.2.8"
 ---
 
 # Capture knowledge
@@ -79,7 +79,7 @@ Use the settings the standing rules describe: `mode`, `cap` and `page_refresh` f
 6. In ask mode, write nothing yet. End the reply with `Proposed: <the exact line> -> <file>`, plus any line it would replace or drop, and stop. Continue from here once the user says OK.
 7. Write the change by editing only the lines involved; never rewrite the file from memory. Append one line to `~/.claude/self-improve/log.md` (create the folder and file if missing) in the form `- <YYYY-MM-DD> <file name>: <what changed>`, including the old text of a line that was replaced or dropped so "undo that" can restore it.
 8. End the reply with `Saved: <fact in a few words> -> <file>`, and name any line that was replaced or dropped.
-9. Refresh the notes page. If `~/.claude/self-improve/notes.html` already exists and `page_refresh` is not `off`, rebuild it with the build command in the notes-page skill (its script is `../notes-page/scripts/notes-page.ps1` from this skill's folder), using `-Quiet` in place of `-Open`. Say nothing when it works. If it fails, do not retry and do not build the page by hand; add one short line, `Notes page not refreshed: <reason>`, skip the refresh for the rest of the session, and if PowerShell is missing or blocked, suggest `page_refresh: off`. If the page does not exist, skip this step.
+9. Leave the notes page alone. If one exists, the plugin's hook rebuilds it after the turn; do not run its script and do not mention it.
 
 Replacing, merging or dropping a line inside a notes file this way is an edit, not a deletion, so it does not need the user's OK in auto mode.
 

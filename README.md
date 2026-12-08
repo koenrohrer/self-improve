@@ -22,7 +22,7 @@ Claude Code keeps its own copy of the plugin under `~/.claude/plugins`. Do not p
 **Then:**
 
 1. Start a new Claude Code session. `claude plugin list` shows `self-improve@koenrohrer` as enabled.
-2. Run `/self-improve:doctor`. It checks the session rules, the folders, the notes page script (building the page once), the settings, whether git ignores `CLAUDE.local.md`, the secret guard and the state file, and tells you what to do if something fails.
+2. Run `/self-improve:doctor`. It checks the session rules, the folders, the notes page (building it once), the settings, whether git ignores `CLAUDE.local.md`, the secret guard and the state file, and tells you what to do if something fails.
 
 **If you had an earlier copy** in `%USERPROFILE%\.claude\skills\self-improve`, delete that folder first. Otherwise the plugin loads twice and every hook runs twice.
 
@@ -46,7 +46,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
 | Part | What happens |
 |---|---|
 | Standing rules (hooks) | At the start of every session Claude gets three standing instructions: fix a skill that failed, turn a repeated workflow into a skill, save what you teach it. Each prompt gets one line from the plugin: a short "nothing here for the plugin" line on ordinary requests, a fuller line when the request seems to state a fact, correct Claude, repeat a workflow or address the plugin. |
-| Helper script (same hooks) | A small bash script does the bookkeeping so Claude does not have to: the first-run welcome, the due dates for the digest and the notes check, pause and repo switches, and which line each prompt gets. |
+| Helper script (same hooks) | A small bash script does the bookkeeping so Claude does not have to: the first-run welcome, the due dates for the digest and the notes check, pause and repo switches, which line each prompt gets, and building the notes page. |
 | Secret guard (one hook) | Before any write to the notes, the skills or the log, a script checks the text for key-shaped strings (API keys, tokens, private keys, passwords in URLs) and refuses the write if it finds one. |
 | capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool, up to the cap (30 lines by default). Conventions go to `conventions.md`, repo-only facts to `CLAUDE.local.md`. |
 | skill-upkeep | Patches personal skills that turned out wrong. Turns a workflow into a skill the second time you ask for it, even weeks later in another session; the first request is noted by the helper script. |
@@ -54,13 +54,13 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
 | notes-cleanup | Re-checks saved notes, removes stale ones, enforces the cap. If 30 days pass without one, a reply ends with a one-line reminder, at most once a week. |
 | digest | Once a week, up to six lines at the end of a reply on what was saved, fixed and created. Also on request. |
 | notes-show | Lists what has been saved, the latest changes and the current settings. |
-| notes-page | Builds one HTML page of everything saved and opens it in your browser. |
+| notes-page | Builds one HTML page of everything saved and opens it in your browser. Once the page exists, a hook rebuilds it at the end of any turn that changed a note, a skill or the log. |
 | settings | Shows or changes the mode, the cap, the page refresh, the secret guard and the weekly digest. |
 | pause | "Don't save anything this session" pauses saving until the session ends or you say "resume saving". "Never save in this repo" switches it off for one repo until you say "save in this repo again". While saving is off, a fact you mention gets the one line `Not saved: ...`, and an explicit "remember this" still saves that one thing. |
 | home | One short screen: mode, whether saving is on, counts, what is due, the latest saves and what you can say. |
 | doctor | Verifies the install and reports a short pass/fail list. |
 
-The first session after install ends its first reply with a short welcome and one question: save automatically, or keep asking. Until you answer, the plugin asks before each save. The welcome travels with your first prompt, so it also arrives when the session that was open during the install is not the one you type in. In automatic mode each change ends the reply with a line starting `Saved:`. Say "undo that" to revert it. Once the notes page exists, it is rebuilt quietly after each save. The page is built by a PowerShell script (Windows PowerShell 5.1 is enough); if PowerShell is blocked, Claude builds the page by hand on request and the quiet rebuild should be switched off with `page_refresh: off`.
+The first session after install ends its first reply with a short welcome and one question: save automatically, or keep asking. Until you answer, the plugin asks before each save. The welcome travels with your first prompt, so it also arrives when the session that was open during the install is not the one you type in. In automatic mode each change ends the reply with a line starting `Saved:`. Say "undo that" to revert it. Once the notes page exists, a hook rebuilds it at the end of any turn that changed a note, a skill or the log; reload the browser tab to see it. The page is built by the same bash helper script as the rest, so it needs Git Bash on Windows and nothing else.
 
 Three things always ask first: deleting anything, rewriting a skill wholesale, and any change to files tracked in the repo (project skills, the repo's CLAUDE.md, README, docs). Replacing or dropping a single line inside a notes file to keep it current or under the cap counts as an edit: it is logged with the old text, and a cleanup you ask for removes stale lines. Files of your own in `~/.claude/rules` (without the `<!-- managed by self-improve -->` first line) are never touched.
 
@@ -85,7 +85,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 |---|---|---|
 | `mode` | `auto` | `auto` saves without asking. `ask` shows each change and waits for your OK. A new install starts in `ask` until you answer the welcome. The state file (due dates, done-once list) is bookkeeping and is written in both modes. |
 | `cap` | `30` | Most fact lines per notes file (5 or more). |
-| `page_refresh` | `on` | Rebuild an existing notes page after each save. `off` stops that. |
+| `page_refresh` | `on` | A hook rebuilds an existing notes page at the end of a turn that changed something. `off` stops that. |
 | `secret_guard` | `on` | Block writes of key-shaped text into notes, skills and the log. `off` is for the case where it blocks something that is not a secret. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
 | `no_save` | none | One line per repo where nothing is saved. Written by "never save in this repo". |
@@ -120,11 +120,12 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 
 ## Known limits
 
-- The notes page script (`notes-page.ps1`) was reviewed line by line but could not be run where the plugin was built. `/self-improve:doctor` builds the page once on your machine, which is the real test.
+- The notes page is built by the bash helper script. That build was run and opened in a browser on Linux, not on Windows; `/self-improve:doctor` builds the page once on your machine, which is the real test. The older PowerShell builder (`notes-page.ps1`) is kept only for machines without bash and has never been run.
+- The page shows the repo notes of the folder it was last built in. It is rebuilt when you work in another repo that has a `CLAUDE.local.md`.
 - On Windows the helper script keeps its files under `%USERPROFILE%\.claude`, where Claude Code looks, even when Git Bash's own home folder points somewhere else. This was tested by simulation on Linux only.
 - The three hooks were tested as shell commands, not inside Claude Code on Windows. The doctor checks that the rules arrived and offers a fallback if they did not.
 - Behavior was tested with stand-in sessions that were given the rules and skills as files (see `dev/DEFINITION_OF_DONE.md`), not with the plugin installed in a real session.
-- The secret guard and the helper script are bash scripts. On Windows they run in Git Bash, which comes with Git for Windows. Without Git Bash the guard does not run, and the plugin falls back to a fixed reminder: saving still works, but the welcome, the weekly digest, the notes-check reminder, pausing by session and the noting of first-time procedures are off. Claude Code may also show a "hook failed" notice; the doctor explains what to do.
+- The secret guard and the helper script are bash scripts. On Windows they run in Git Bash, which comes with Git for Windows. Without Git Bash the guard does not run, and the plugin falls back to a fixed reminder: saving still works, but the welcome, the weekly digest, the notes-check reminder, pausing by session, the noting of first-time procedures and the automatic rebuild of the notes page are off. Claude Code may also show a "hook failed" notice; the doctor explains what to do.
 - The secret guard looks for known key formats and for values next to words like "token" or "password". A secret with no recognisable shape and no such label gets past it, and so does a file copied into the notes folder with `cp`. A passphrase made of ordinary words can pass too.
 - Repeat detection across sessions depends on the helper script noting a workflow the first time. It notes an instruction of six words or fewer that starts with a word such as release, deploy, migrate, bump, publish, roll back or upgrade ("release alpha 0.3.0", "now deploy staging"); questions and statements are left out. A procedure asked for in other words is not noted, and becomes a skill only if repeated within one session. Only plain words and version numbers are written to the note; anything else is replaced by `...`, and a request that mentions a password, key or token is not noted at all.
 - Which line a prompt gets is decided by word patterns in the request ("fyi", "we always", "remember", an ENV_STYLE name, a correction). A fact stated without any such word gets the short line. The standing instructions still cover it: in testing Claude saved such a fact in 4 of 4 runs with the final wording, and in 1 of 2 with the wording before it. Starting with "fyi" or "remember" makes it certain.

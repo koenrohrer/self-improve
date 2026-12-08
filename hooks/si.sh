@@ -3,12 +3,14 @@
 #
 #   si.sh session-start          SessionStart hook (JSON on stdin): first-run welcome, state file, upkeep
 #   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
+#   si.sh page-refresh          Stop hook (JSON on stdin): rebuild the notes page when what it shows has changed
+#   si.sh page [--open] [dir]    build the notes page now (notes-page skill)
 #   si.sh status [session] [dir] one-screen status for the home skill
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
 #   si.sh --self-test            check the helpers
 #
-# The two hook modes always exit 0, print only text meant for Claude, and never block anything.
+# The hook modes always exit 0, print only text meant for Claude, and never block anything.
 # Needs bash only (Git Bash on Windows); starts no other program on an ordinary prompt.
 CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "si.sh: this script has Windows line endings and is not running" >&2; exit 3; } # keep this comment: it absorbs the stray CR
@@ -25,11 +27,13 @@ RULES="$D/rules"
 SETTINGS="$SI/settings.md"
 STATE="$RULES/self-improve-state.md"
 LOG="$SI/log.md"
+PAGE="$SI/notes.html"
 SRC="${BASH_SOURCE[0]}"
 case "$SRC" in */*) ;; *) SRC="./$SRC" ;; esac
 ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"
 ROOT="${ROOT//\\//}"
 MARK='managed by self-improve'
+TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
 STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
 
 # ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
@@ -381,9 +385,12 @@ mode_session_start() {
   # Pause markers from sessions that ended long ago.
   [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null
   [ -d "$SI/sessions" ] && find "$SI/sessions" -type f -mtime +7 -delete 2>/dev/null
-  for line in "$SI"/write.tmp.* "$RULES"/self-improve-state.md.tmp.*; do   # left behind when a hook was cut short
+  for line in "$SI"/write.tmp.* "$SI"/page.tmp.* "$RULES"/self-improve-state.md.tmp.*; do   # left behind when a hook was cut short
     [ -f "$line" ] && find "$line" -mmin +10 -delete 2>/dev/null
   done
+
+  # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
+  hook_dir; refresh_page "$DIR"
 
   [ "$first_run" = 1 ] || return 0
 
@@ -482,6 +489,135 @@ mode_status() {
   printf '%s\n' 'Check the install: /self-improve:doctor'
 }
 
+# ---------- notes page ----------
+# One self-contained HTML file: the page template with the raw lines of the notes, the log and
+# the personal skills put in as JSON. All parsing happens in the page itself.
+jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert inside a script element
+  local v="$1" b='\\' q='\"' t='\t' lt='\'
+  lt+='u003c'        # the JSON escape for an angle bracket, so the data cannot close the script element
+  v="${v//\\/"$b"}"
+  v="${v//\"/"$q"}"
+  v="${v//$'\t'/"$t"}"
+  v="${v//[[:cntrl:]]/ }"
+  v="${v//\</"$lt"}"
+  J="\"$v\""
+}
+jlines() {  # jlines [MAX] -> sets JL to a JSON array of the lines in L
+  local i n=${#L[@]} out=""
+  [ -n "${1:-}" ] && [ "$n" -gt "$1" ] && n=$1
+  for (( i = 0; i < n; i++ )); do jstr "${L[$i]}"; out+="${out:+,}$J"; done
+  JL="[$out]"
+}
+build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR and returns 1
+  PAGE_ERR=""
+  local dir="${1%/}" f name nj files="" skills="" repo="null" cap=30 gen="" logj json tmp rc line found=0
+  [ -f "$TEMPLATE" ] || { PAGE_ERR="the page template is missing from the plugin"; return 1; }
+  load_settings
+  setting cap 30
+  [[ $V =~ ^[0-9]{1,4}$ ]] && [ "$((10#$V))" -ge 5 ] && cap=$((10#$V))
+
+  for f in "$RULES"/*.md; do
+    [ -f "$f" ] || continue
+    read_lines "$f"
+    [ "${#L[@]}" -gt 0 ] || continue
+    L[0]="${L[0]#$'\xEF\xBB\xBF'}"
+    [[ ${L[0]} == *"$MARK"* ]] || continue
+    name="${f##*/}"; name="${name%.md}"
+    jlines; jstr "$name"; nj="$J"; jstr "$f"
+    files+="${files:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
+  done
+  if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then
+    read_lines "$dir/CLAUDE.local.md"; [ "${#L[@]}" -gt 0 ] && L[0]="${L[0]#$'\xEF\xBB\xBF'}"
+    jlines; jstr "$dir/CLAUDE.local.md"
+    repo="{\"name\":\"this-repo\",\"path\":$J,\"lines\":$JL}"
+  fi
+  for f in "$D"/skills/*/SKILL.md; do     # personal skills; a folder with .claude-plugin inside is a plugin
+    [ -f "$f" ] || continue
+    [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
+    read_lines "$f"; [ "${#L[@]}" -gt 0 ] && L[0]="${L[0]#$'\xEF\xBB\xBF'}"
+    name="${f%/SKILL.md}"; name="${name##*/}"
+    jlines 25; jstr "$name"; nj="$J"; jstr "$f"
+    skills+="${skills:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
+  done
+  read_lines "$LOG"; jlines; logj="$JL"
+  printf -v gen '%(%Y-%m-%d %H:%M)T' -1 2>/dev/null
+  [[ $gen == [0-9][0-9][0-9][0-9]-* ]] || gen="$(date '+%Y-%m-%d %H:%M' 2>/dev/null)"
+  jstr "$gen"; nj="$J"; jstr "$LOG"
+  json="{\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"log\":$logj,\"logPath\":$J,\"skills\":[$skills]}"
+
+  [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
+  tmp="$SI/page.tmp.$$"
+  {
+    {   # copy the template line by line; the data goes into the one line that holds the placeholder
+      while IFS= read -r line || [ -n "$line" ]; do
+        if [ "$found" = 0 ] && [ "${#line}" -lt 400 ] && [[ $line == *__DATA__* ]]; then
+          found=1; printf '%s%s%s\n' "${line%%__DATA__*}" "$json" "${line#*__DATA__}"
+        else printf '%s\n' "$line"; fi
+      done < "$TEMPLATE"
+    } > "$tmp"
+  } 2>/dev/null
+  rc=$?
+  if [ "$rc" = 0 ] && [ "$found" = 1 ]; then mv -f "$tmp" "$PAGE" 2>/dev/null; rc=$?
+  elif [ "$rc" = 0 ]; then rc=2; fi
+  [ -e "$tmp" ] && rm -f "$tmp" 2>/dev/null
+  if [ "$rc" = 2 ]; then PAGE_ERR="the page template has no place for the data"; return 1; fi
+  if [ "$rc" != 0 ]; then PAGE_ERR="could not write $PAGE"; return 1; fi
+  printf '%s\n' "$dir" > "$SI/notes.dir" 2>/dev/null     # which folder's repo notes the page shows
+  return 0
+}
+page_stale() {  # page_stale DIR -> true when the page exists and something it shows is newer than it
+  [ -f "$PAGE" ] || return 1
+  local dir="${1%/}" f built=""
+  for f in "$RULES" "$D/skills" "$RULES"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE"; do
+    [ "$f" = "$STATE" ] && continue                                              # bookkeeping; not on the page
+    [[ $f == */SKILL.md ]] && [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue  # a plugin, not a personal skill
+    [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0
+  done
+  if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then      # the page shows another folder's repo notes
+    [ -f "$SI/notes.dir" ] && IFS= read -r built < "$SI/notes.dir"
+    [ "${built%$'\r'}" != "$dir" ] && return 0
+  fi
+  return 1
+}
+hook_dir() {  # sets DIR to the project folder of the session whose hook JSON is in $INPUT
+  DIR="${CLAUDE_PROJECT_DIR:-}"
+  if [ -z "$DIR" ]; then jfield cwd; DIR="${V//\\\\//}"; fi
+  DIR="${DIR//\\//}"
+}
+refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complains
+  [ -f "$PAGE" ] || return 0
+  load_settings
+  setting page_refresh on
+  [ "$V" = off ] && return 0
+  page_stale "$1" && build_page "$1"
+  return 0
+}
+mode_page_refresh() {
+  IFS= read -r -d '' INPUT || true
+  [[ $INPUT == *'"agent_id"'* ]] && return 0
+  hook_dir
+  refresh_page "$DIR"
+}
+mode_page() {  # mode_page [--open] [DIR]
+  local open=0 dir
+  if [ "${1:-}" = "--open" ]; then open=1; shift; fi
+  dir="${1:-$PWD}"; dir="${dir//\\//}"
+  if ! build_page "$dir"; then echo "Notes page could not be built: $PAGE_ERR"; return 0; fi
+  echo "Notes page: $PAGE"
+  [ "$open" = 1 ] || return 0
+  case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
+    msys*|cygwin*|win*)
+      local w="$PAGE"
+      command -v cygpath >/dev/null 2>&1 && w="$(cygpath -w "$PAGE" 2>/dev/null || printf '%s' "$PAGE")"
+      explorer.exe "$w" >/dev/null 2>&1      # its exit code says nothing, so nothing is reported
+      ;;
+    darwin*) open "$PAGE" >/dev/null 2>&1 || echo "Could not open it automatically." ;;
+    *) if command -v xdg-open >/dev/null 2>&1; then xdg-open "$PAGE" >/dev/null 2>&1 || echo "Could not open it automatically."
+       else echo "Could not open it automatically."; fi ;;
+  esac
+  return 0
+}
+
 # ---------- pause / resume / repo switches ----------
 mode_pause() {  # mode_pause paused|resumed SESSION
   clean_id "${2:-}"
@@ -541,6 +677,7 @@ self_test() {
   jfield session_id; t "json id"     "$V" abc-123
   jfield prompt;     t "json quotes" "$V" 'say \"hi\" now'
   clean_id '../x y;z'; t "clean id"  "$ID" xyz
+  jstr 'a "b" \ <i> & c'$'\t''d'; t "json string" "$J" '"a \"b\" \\ \u003ci> & c\td"'
   [ "$bad" = 0 ] && echo "si self-test: ok ($n cases)"
   return "$bad"
 }
@@ -548,7 +685,7 @@ self_test() {
 if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
   case "${1:-}" in
     prompt) printf '%s\n' "$FALLBACK_HEAD$FALLBACK_TAIL$SILENCE"; exit 0 ;;
-    session-start) exit 0 ;;
+    session-start|page-refresh) exit 0 ;;
     --self-test) ;;
     *) echo "self-improve: no home folder found (HOME and USERPROFILE are both empty)"; exit 1 ;;
   esac
@@ -556,11 +693,13 @@ fi
 case "${1:-}" in
   prompt)        mode_prompt; exit 0 ;;
   session-start) mode_session_start; exit 0 ;;
+  page-refresh)  mode_page_refresh; exit 0 ;;
+  page)          shift; mode_page "$@" ;;
   status)        mode_status "${2:-}" "${3:-}" ;;
   pause)         mode_pause paused "${2:-}" ;;
   resume)        mode_pause resumed "${2:-}" ;;
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
   --self-test)   self_test ;;
-  *) echo "usage: si.sh session-start|prompt|status|pause|resume|repo-off|repo-on|--self-test" >&2; exit 64 ;;
+  *) echo "usage: si.sh session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|--self-test" >&2; exit 64 ;;
 esac

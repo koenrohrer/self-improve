@@ -6,7 +6,7 @@ description: >
   /self-improve:learn-repo. It reads the current repository and writes the first
   personal notes for the tools the user names, so the user does not have to explain them.
 metadata:
-  version: "0.2.7"
+  version: "0.2.8"
 ---
 
 # Learn from this repo
@@ -32,7 +32,7 @@ Skip anything that only describes this one repo's internals. The goal is knowled
 
 ## How to save
 
-Follow the capture-knowledge skill for file location (including its rule for files the user already owns), format, the cap (30 lines unless settings say otherwise), the log (one line per file written) and the notes page refresh. Every line from this skill is a "found by Claude" fact, so each needs a check: the `file:line` or a read-only search command that shows it.
+Follow the capture-knowledge skill for file location (including its rule for files the user already owns), format, the cap (30 lines unless settings say otherwise) and the log (one line per file written). Every line from this skill is a "found by Claude" fact, so each needs a check: the `file:line` or a read-only search command that shows it.
 
 ```
 - Client is always built via make_gateway_client(); no direct provider SDK calls (2026-12, found by Claude, check: `grep -rn "make_gateway_client" src/`)

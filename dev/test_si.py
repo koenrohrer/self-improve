@@ -406,6 +406,119 @@ rc, out, err = run_cmd(cmd2, crlf, "{}")
 ok("registered session-start hook: a broken copy says nothing, exit 0", rc == 0 and out == "", f"{rc} {out}")
 ok("rules hook is still a plain cat", hooks["SessionStart"][0]["hooks"][0]["command"].startswith("cat "))
 
+cmd3 = hooks["Stop"][0]["hooks"][0]["command"]
+rc, out, err = run_cmd(cmd3, crlf, "{}")
+ok("registered stop hook: a broken copy says nothing, exit 0", rc == 0 and out == "", f"{rc} {out}")
+rc, out, err = run_cmd(cmd3, PLUGIN, '{"session_id":"z","cwd":"/nowhere"}')
+ok("registered stop hook: normal run says nothing, exit 0", rc == 0 and out == "" and err == "", f"{rc} {out} {err}")
+
+# ---- notes page: built by the script, kept current by the hooks
+import re
+
+
+def page_data(box):
+    s = (box.c / "self-improve/notes.html").read_text(encoding="utf-8")
+    m = re.search(r'<script type="application/json" id="data">(.*?)</script>', s, re.S)
+    return json.loads(m.group(1)), s
+
+
+def older(path, seconds=60):
+    st = path.stat(); os.utime(path, (st.st_atime - seconds, st.st_mtime - seconds))
+
+
+TEMPLATE = (PLUGIN / "skills/notes-page/scripts/notes-page.template.html").read_text(encoding="utf-8")
+NASTY = '- Path C:\\Users\\kr\\new & "quoted" </script><script>alert(1)</script> \ttab caf\u00e9 \u2192 (2026-12, told by user)'
+b = Box(); b.notes(); b.write("rules/own.md", "# my own rules file\n- not managed\n")
+b.write("rules/windows.md", "\ufeff<!-- managed by self-improve -->\r\n# Windows\r\n" + NASTY + "\r\n")
+b.state("2027-01-05", "2026-12-12"); b.write("self-improve/log.md", LOG_NEW); b.write("self-improve/settings.md", "mode: auto\ncap: 12\n")
+b.write("skills/release-package/SKILL.md", "---\nname: release-package\n---\n" + "".join(f"line {i}\n" for i in range(40)))
+b.write("skills/self-improve/SKILL.md", "---\nname: x\n---\n"); (b.c / "skills/self-improve/.claude-plugin").mkdir()
+(b.proj / "CLAUDE.local.md").write_text("# Repo notes\n- run check_release.py from the root (2026-12, told by user)\n")
+rc, out, err = b.run("page")
+d, html = page_data(b)
+ok("page: prints the path, exit 0", rc == 0 and out.strip() == f"Notes page: {b.c}/self-improve/notes.html" and err == "", out + err)
+ok("page: only managed notes files, sorted", [f["name"] for f in d["files"]] == ["portkey", "windows"], str([f["name"] for f in d["files"]]))
+ok("page: lines arrive exactly, without BOM or CR", d["files"][1]["lines"] == ["<!-- managed by self-improve -->", "# Windows", NASTY.replace("\t", "\t")], repr(d["files"][1]["lines"]))
+ok("page: the data cannot close its script element", html.count("</script>") == TEMPLATE.count("</script>") and "<script>alert" not in html)
+ok("page: template is copied byte for byte around the data", html.startswith(TEMPLATE[:TEMPLATE.index("__DATA__")]) and html.rstrip("\n").endswith(TEMPLATE[TEMPLATE.index("__DATA__") + 8:].rstrip("\n")) and "__DATA__" not in html)
+ok("page: cap, log and log path", d["cap"] == 12 and d["log"] == LOG_NEW.splitlines() and d["logPath"] == f"{b.c}/self-improve/log.md", str(d["cap"]))
+ok("page: repo notes of the current folder", d["repo"] and d["repo"]["name"] == "this-repo" and d["repo"]["path"] == f"{b.proj}/CLAUDE.local.md" and len(d["repo"]["lines"]) == 2)
+ok("page: personal skills only, first 25 lines", [k["name"] for k in d["skills"]] == ["release-package"] and len(d["skills"][0]["lines"]) == 25, str(d["skills"])[:200])
+ok("page: generated stamp", re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d", d["generated"]) is not None, d["generated"])
+ok("page: no temp file left", not list((b.c / "self-improve").glob("*.tmp.*")))
+b2 = Box(); rc, out, err = b2.run("page")
+d2, _ = page_data(b2)
+ok("page: empty profile gives an empty page", rc == 0 and d2["files"] == [] and d2["repo"] is None and d2["log"] == [] and d2["skills"] == [] and d2["cap"] == 30, out)
+b2 = Box(); broken = b2.root / "plugin"; shutil.copytree(PLUGIN, broken, ignore=shutil.ignore_patterns(".git")); (broken / "skills/notes-page/scripts/notes-page.template.html").unlink()
+rc, out, err = b2.run("page", plugin=broken, script=broken / "hooks/si.sh")
+ok("page: a missing template is reported in one line, exit 0", rc == 0 and out.startswith("Notes page could not be built:") and not (b2.c / "self-improve/notes.html").exists(), out)
+fake = b.root / "bin"; fake.mkdir(); (fake / "xdg-open").write_text('#!/bin/sh\necho "$1" > "%s"\n' % (b.root / "opened")); (fake / "xdg-open").chmod(0o755)
+rc, out, err = b.run("page", "--open", path=f"{fake}:{os.environ['PATH']}")
+ok("page --open: the opener gets the page path", (b.root / "opened").exists() and (b.root / "opened").read_text().strip() == f"{b.c}/self-improve/notes.html", out)
+
+page = b.c / "self-improve/notes.html"
+older(page, 120); before = page.stat().st_mtime
+for f in list((b.c / "rules").glob("*.md")) + [b.c / "self-improve/log.md", b.c / "self-improve/settings.md", b.c / "skills/release-package/SKILL.md", b.proj / "CLAUDE.local.md", b.c / "rules", b.c / "skills", b.c / "skills/release-package"]:
+    older(f, 600)
+rc, out, err = b.hook("page-refresh")
+ok("refresh: nothing changed, page untouched, silent", rc == 0 and out == "" and err == "" and page.stat().st_mtime == before, out + err)
+(b.c / "rules/portkey.md").write_text((b.c / "rules/portkey.md").read_text() + "- trace header is x-portkey-trace-id (2026-12, told by user)\n")
+rc, out, err = b.hook("page-refresh")
+d, _ = page_data(b)
+ok("refresh: a new note is on the page after the turn, silently", rc == 0 and out == "" and any("x-portkey-trace-id" in l for l in d["files"][0]["lines"]) and page.stat().st_mtime > before, out + err)
+older(page, 120); before = page.stat().st_mtime
+for f in [b.c / "rules/portkey.md", b.c / "rules"]:
+    older(f, 600)
+b.hook("prompt", prompt="release alpha 0.3.0")          # the state file changes; the page does not show it
+older(b.c / "rules", 600)
+rc, out, err = b.hook("page-refresh")
+ok("refresh: a change to the state file alone does not rebuild", page.stat().st_mtime == before)
+(b.c / "self-improve/log.md").write_text(LOG_NEW + "- 2026-12-08 portkey.md: added trace header rule\n")
+b.hook("page-refresh"); d, _ = page_data(b)
+ok("refresh: a new log line triggers a rebuild", len(d["log"]) == len(LOG_NEW.splitlines()) + 1)
+older(page, 120); before = page.stat().st_mtime
+(b.c / "skills/deploy-staging").mkdir(); (b.c / "skills/deploy-staging/SKILL.md").write_text("---\nname: deploy-staging\n---\n")
+b.hook("page-refresh"); d, _ = page_data(b)
+ok("refresh: a new personal skill triggers a rebuild", [k["name"] for k in d["skills"]] == ["deploy-staging", "release-package"])
+older(page, 120); older(b.c / "skills", 600); older(b.c / "skills/deploy-staging/SKILL.md", 600)
+(b.c / "rules/windows.md").unlink()
+b.hook("page-refresh"); d, _ = page_data(b)
+ok("refresh: a deleted notes file disappears from the page", [f["name"] for f in d["files"]] == ["portkey"])
+older(page, 120); older(b.c / "rules", 600); before = page.stat().st_mtime
+other = b.root / "other"; other.mkdir(); (other / "CLAUDE.local.md").write_text("# other repo\n- other fact\n"); older(other / "CLAUDE.local.md", 600)
+b.hook("page-refresh", cwd=str(other)); d, _ = page_data(b)
+ok("refresh: working in another repo with notes switches the repo section", d["repo"]["path"] == f"{other}/CLAUDE.local.md")
+older(page, 120); older(b.c / "self-improve/log.md", 600); before = page.stat().st_mtime
+b.hook("page-refresh", cwd=str(other))
+ok("refresh: the same repo again does not rebuild", page.stat().st_mtime == before)
+b.write("self-improve/settings.md", "mode: auto\npage_refresh: off\n")
+(b.c / "rules/portkey.md").write_text((b.c / "rules/portkey.md").read_text() + "- another fact\n")
+older(page, 120); before = page.stat().st_mtime
+b.hook("page-refresh", cwd=str(other))
+ok("refresh: page_refresh off leaves the page alone", page.stat().st_mtime == before)
+rc, out, err = b.run("page")
+d, _ = page_data(b)
+ok("page on request still builds when refresh is off", any("another fact" in l for l in d["files"][0]["lines"]))
+b3 = Box(); b3.notes(); b3.state("2027-01-05", "2026-12-12")
+rc, out, err = b3.hook("page-refresh")
+ok("refresh: no page yet, none is created", rc == 0 and out == "" and not (b3.c / "self-improve/notes.html").exists())
+rc, out, err = b3.run("page-refresh", stdin="not json at all")
+ok("refresh: garbage on stdin, exit 0 and silent", rc == 0 and out == "" and err == "")
+b3.run("page"); older(b3.c / "self-improve/notes.html", 120)
+(b3.c / "rules/portkey.md").write_text((b3.c / "rules/portkey.md").read_text() + "- edited outside a session\n")
+rc, out, err = b3.hook("session-start")
+d, _ = page_data(b3)
+ok("session start: catches an edit made outside a session", any("edited outside a session" in l for l in d["files"][0]["lines"]) and out == "", out)
+rc, out, err = b3.hook("page-refresh", agent_id="sub-1")
+ok("refresh: nothing happens for a subagent", rc == 0 and out == "")
+big = Box(); big.write("rules/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n" + "".join(f"- fact number {i} with some text to make the line longer (2026-11, told by user)\n" for i in range(30)))
+for i in range(8):
+    big.write(f"rules/tool{i}.md", "<!-- managed by self-improve -->\n# Tool\n" + "".join(f"- fact {j} (2026-11, told by user)\n" for j in range(30)))
+big.write("self-improve/log.md", "".join(f"- 2026-11-{i % 28 + 1:02d} portkey.md: change number {i}\n" for i in range(1500)))
+t0 = time.time(); rc, out, err = big.run("page"); page_ms = (time.time() - t0) * 1000
+d, _ = page_data(big)
+ok("page: nine full files and a 1,500-line log build in under a second", rc == 0 and len(d["log"]) == 1500 and len(d["files"]) == 9 and page_ms < 1000, f"{page_ms:.0f} ms")
+
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()
@@ -416,5 +529,5 @@ ms = (time.time() - t) / 20 * 1000
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])
-print(f"{len(results) - len(bad)}/{len(results)} passed, prompt hook about {ms:.0f} ms per call")
+print(f"{len(results) - len(bad)}/{len(results)} passed, prompt hook about {ms:.0f} ms per call, large page build {page_ms:.0f} ms")
 sys.exit(1 if bad else 0)

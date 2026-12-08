@@ -179,3 +179,26 @@ O. Release
 - O2. Done.
 - O3. One independent review. No blocking finding; twelve findings, all acted on: secrets in a procedure note (now only plain words and versions are written), appends to files without a final newline, a note lost when a date moved on the same prompt, Git Bash home versus `%USERPROFILE%`, a slow first session start losing the welcome, the welcome note in a session that never got the text, questions noted as procedures, plugin requests while paused, welcome answers in other words, the rule about the quiet line, the pause hint on ordinary requests, leftover temp files.
 - O4. Unverified: everything on Windows and Git Bash (path handling was simulated on Linux); bash 3.2 on macOS; the plugin inside a real Claude Code session, as opposed to stand-in sessions that receive the hook output as text; `notes-page.ps1`; the measured rates are from small samples and from Sonnet.
+
+## 0.2.8: the notes page is kept current by a hook
+
+Before 0.2.8 Claude was told to rerun the page script after each save. That depended on the model doing a step with no visible result. Now the hook does it.
+
+- P1. After a turn that saved a note, made or fixed a skill, or added a log line, the existing page shows the change. Claude takes no step for it and does not mention it.
+- P2. A turn that changed nothing leaves the page file untouched. The check adds no noticeable time (under 50 ms on Linux).
+- P3. The built page is the template, byte for byte, with the data in place; the data parses as JSON; text in a note cannot close the script element; the page opens in a browser with no errors and no network requests.
+- P4. The page needs no PowerShell. What is used without bash is documented.
+- P5. `page_refresh: off` is honoured; no page is created where none exists; the hook prints nothing and never fails, whatever it is given.
+- P6. No skill tells Claude to rebuild the page. In stand-in sessions Claude does not run a page script after a save.
+- P7. Tests pass, the plugin validates, 0.2.8 is pushed, and the update from 0.2.7 works with the documented commands.
+
+### Result for 0.2.8
+
+- P1. Met. In two stand-in sessions with an existing page, a saved fact and a newly created skill were on the page after the end-of-turn hook ran; Claude ran no page script and did not mention the page. The hook was run by the test harness after each turn, with the command registered in `hooks.json`.
+- P2. Met. An unchanged turn leaves the file's timestamp as it was; the check takes about 5 ms and a rebuild about 16 ms on Linux (174 ms for nine full files and a 1,500-line log). A change to the state file alone does not rebuild.
+- P3. Met. Checked by script, and three built pages were opened in Chrome: no console errors, no dialogs, no network requests, the notes visible, a `</script><script>alert(1)</script>` note shown as text.
+- P4. Met. The builder is part of `hooks/si.sh`. Without bash the notes-page skill falls back to the PowerShell script, which has still never been run, and the page does not update by itself.
+- P5. Met (script): setting off, no page, garbage input, subagent, broken copy of the script.
+- P6. Met. One stand-in session that asked for the page used `si.sh page --open`.
+- P7. `dev/test_si.py` 223 of 223, `dev/test_secret_guard.py` 91 of 91, validation passes. Update from 0.2.7 checked after the push.
+- Unverified: all of it on Windows and Git Bash, including opening the browser through `explorer.exe`; whether Claude Code runs the `Stop` hook with `async` as documented was not observed in a real session, which is why session start checks the page as well.

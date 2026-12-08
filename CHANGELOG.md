@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.8
+- The notes page is now kept current by a hook, not by Claude. At the end of each turn the helper script checks whether a note, a personal skill, the log or the settings is newer than the page, and rebuilds it only then. It also checks at session start.
+- The page builder moved into the bash helper script (`hooks/si.sh page`), so the page no longer needs PowerShell. The PowerShell script stays as a fallback for machines without bash.
+- The skills no longer tell Claude to rebuild the page after a save.
+
 ## 0.2.7
 - First-run welcome: the first reply after install ends with three lines on what the plugin does and one question, save automatically or keep asking. Until answered, it asks before saving.
 - Quieter replies: the rules are now three "when this happens, do that" instructions instead of checks to run every turn, and an ordinary request gets one short line from the plugin instead of the full reminder.

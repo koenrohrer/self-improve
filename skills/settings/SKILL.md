@@ -9,7 +9,7 @@ description: >
   digest), which live in the user's personal folder. To pause saving for a session or switch
   it off for one repo, use the pause skill.
 metadata:
-  version: "0.2.7"
+  version: "0.2.8"
 ---
 
 # Settings
@@ -20,7 +20,7 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 |---|---|---|---|
 | `mode` | `auto`, `ask` | `auto` | `auto` saves without asking. `ask` shows each change and waits for the user's OK before writing. |
 | `cap` | whole number, 5 or more | `30` | Most fact lines allowed in one notes file. |
-| `page_refresh` | `on`, `off` | `on` | Rebuild an existing notes page quietly after each save. |
+| `page_refresh` | `on`, `off` | `on` | The plugin's hook rebuilds an existing notes page after a turn that changed something. `off` stops that. |
 | `secret_guard` | `on`, `off` | `on` | The hook that blocks secrets from being written into notes, skills and the log. |
 | `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. A digest on request works either way. |
 | `no_save` | a repo path, one line per repo | none | Repos where nothing is saved. The pause skill adds and removes these lines; show them, do not edit them here. |
