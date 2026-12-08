@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'self-improve: before ending this turn, run the three end-of-turn checks from your self-improvement rules (skill, repeat, knowledge). If nothing gets saved or proposed, leave the checks out of your reply entirely: no line saying that nothing applied.'",
+            "command": "echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; this is the second time this session I asked for the same multi-step workflow (create a skill for it); I stated a fact or corrected you; you worked out something non-obvious. If none happened, your reply must not mention these rules or this reminder at all.'",
             "timeout": 5
           }
         ]

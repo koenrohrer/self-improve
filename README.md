@@ -31,7 +31,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-fold
 
 | Part | What happens |
 |---|---|
-| Standing rules (two hooks) | At the start of every session Claude gets three end-of-turn checks: skill check, repeat check, knowledge check. A one-line reminder of them is added to each prompt. |
+| Standing rules (two hooks) | At the start of every session Claude gets three end-of-turn checks: skill check, repeat check, knowledge check. A short reminder of them is added to each prompt. |
 | capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool, up to the cap (30 lines by default). Conventions go to `conventions.md`, repo-only facts to `CLAUDE.local.md`. |
 | skill-upkeep | Patches personal skills that turned out wrong, and creates a skill when you repeat a workflow in a session. |
 | learn-repo | Reads the current repo and writes the first notes for the tools you name. |

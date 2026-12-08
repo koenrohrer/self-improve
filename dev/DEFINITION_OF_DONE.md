@@ -5,7 +5,7 @@ The release is done when every line below holds. "Subject" means a stand-in Clau
 ## A. Structure
 
 - A1. `claude plugin validate` passes.
-- A2. Every skill has a name matching its folder and a description; all JSON parses; the plugin's own text files are ASCII; the standing rules stay under 2,400 characters.
+- A2. Every skill has a name matching its folder and a description; all JSON parses; the plugin's own text files are ASCII; the standing rules stay under 2,600 characters (the hook limit is 10,000).
 - A3. `dev/build.py` reproduces the shipped page template byte for byte.
 
 ## B. Behavior

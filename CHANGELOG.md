@@ -3,7 +3,7 @@
 ## 0.2.4
 - New settings skill: `mode` (auto or ask), `cap` and `page_refresh`, kept in `~/.claude/self-improve/settings.md`.
 - New doctor skill: checks the install after the first start and says what to do when a check fails.
-- A second hook adds a one-line reminder to every prompt, so the end-of-turn checks still run late in a session. Turns with nothing to save stay silent.
+- A second hook adds a short reminder to every prompt, so the end-of-turn checks still run late in a session. Turns with nothing to save stay silent.
 - Conventions that are not about one tool now have a home, `~/.claude/rules/conventions.md`.
 - Your own files in `~/.claude/rules` are never touched: notes go to `<tool>-notes.md` when the name is taken.
 - A fix for a project skill is still only proposed, but the lesson is saved as a repo-only note in the same turn.
