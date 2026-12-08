@@ -106,3 +106,5 @@ Goal: the repo installs as a plugin marketplace, and the instructions name no ot
 
 Not covered: the update commands (they need a later version to exist) and everything on Windows.
 
+
+Result (Linux, Claude Code 2.1.339, commit 44e0788): J1 to J5 pass. The one-step install from GitHub put the plugin in `~/.claude/plugins/cache/koenrohrer/self-improve/0.2.6`; from that copy the guard self-test passed, the files had LF endings, the session-start hook printed the rules and the guard refused a test secret. Guard tests: 91 of 91.
