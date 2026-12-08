@@ -73,3 +73,23 @@ The release is done when every line below holds. "Subject" means a stand-in Clau
 
 ## Result
 
+Tested 2026-12-08. The behavior runs were made on the commit before this one; this commit only adds these results and one line in the README.
+
+- A1 to A4: pass.
+- B1 to B16: all 16 pass on Sonnet.
+- F: `dev/test_secret_guard.py` passes 90 of 90, including a copy of the script with Windows line endings (lets everything through) and a run with no other programs on the PATH. The guard was not run inside Claude Code; the doctor's test write does that on the user's machine.
+- G1 to G4: pass on Sonnet; G1, G2 and G4 also on Opus. First-time noting happened in 11 of 11 runs and was mentioned in the reply in 2 of them (both before the final wording).
+- H1, H2: pass on Sonnet; H1 also on Opus.
+- I1 to I4: pass on Sonnet; I1 also on Opus. With the final wording the weekly digest fired in 6 of 6 runs.
+- Silence: in the final run all 10 turns with nothing to do stayed silent. Across the last two rounds, 1 coding turn in 8 added a sentence saying nothing was saved.
+- D: one independent review, 12 findings. Fixed: the guard could block every tool call if its file arrived with Windows line endings (it now denies by JSON and always exits 0); its fast path never fired on real hook input; false positives on names such as `portkey-prod-openai-v2`; missed formats (backticks, short passwords, GitLab and Hugging Face tokens, basic auth); the off switch under `%USERPROFILE%`; stale skill descriptions and README lines. Not taken: adding first-time noting to the per-prompt reminder, because tests showed the notes are written without it and replies get chattier with it.
+
+What the test rounds changed:
+
+1. The weekly digest did not fire when the reminder only said "a date has passed". Fix: a numbered date check, and state lines that say what to do when their date arrives.
+2. With the new rules, about one coding turn in three ended with "nothing was saved". Rewording the ban did not help. A run of the 0.2.4 rules in the same harness gave none in six, and adding the new pieces one at a time showed the cause: the first-time-noting clause in the reminder and a definition in the rules that made Claude classify every task. Fix: both removed; the rule now names concrete examples.
+3. The plugin's "ask before changing tracked files" limit leaked into ordinary work: Claude declined to edit a changelog it had been asked to work on. This was already present in 0.2.4. Fix: the limit now says it covers only what the plugin saves.
+4. "What has it learned since November" was answered by the wrong skill. Fix: clearer descriptions and a redirect.
+5. The digest counted a line from the week before. Fix: work out the first day of the period before reading the log.
+
+Not verified here: the three hooks inside Claude Code on Windows, the PowerShell page script, and the plugin loaded in a real session. Run `/self-improve:doctor` after installing.

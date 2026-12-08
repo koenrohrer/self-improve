@@ -104,6 +104,7 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 - The secret guard is a bash script. On Windows it runs in Git Bash, which comes with Git for Windows. Without Git Bash it does not run, and Claude Code may show a "hook failed" notice on writes; the doctor explains what to do.
 - The secret guard looks for known key formats and for values next to words like "token" or "password". A secret with no recognisable shape and no such label gets past it, and so does a file copied into the notes folder with `cp`. A passphrase made of ordinary words can pass too.
 - The repeat check across sessions depends on Claude noting a workflow the first time. It notes named procedures (a release, a deploy), not ordinary coding.
+- After a longer coding task Claude now and then adds a sentence saying that nothing was saved. In testing this happened in about one such reply in eight; it is harmless, and nothing is written.
 - Saving depends on the model following the rules. Check `/self-improve:notes-show` now and then, and run `/self-improve:notes-cleanup` about once a month.
 
 ## Fonts
