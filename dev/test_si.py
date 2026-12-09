@@ -138,6 +138,9 @@ rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(
 ok("prompt: ordinary turn starts no other program", rc == 0 and out2.startswith(QUIET) and err == "", out2 + err)
 rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": "heads up: we never call providers directly"}), path="/nonexistent")
 ok("prompt: a reminder is built without starting another program", rc == 0 and out2.startswith(MAYBE) and err == "", out2 + err)
+def forget(box):
+    f = box.c / "self-improve/seen.log"
+    if f.exists(): f.unlink()
 GATE = [("add a verbose flag to the cli", False), ("run the tests", False), ("add a --dry-run option that lists the files without uploading", False),
         ("what does fetch_all do when a page comes back empty?", False), ("write a test for uploading an empty file list", False), ("pr description pls", False),
         ("commit msg for what's staged? for this one skip the type prefix, it's getting squashed", False), ("summarize docs/ops-notes.md for me", False),
@@ -150,6 +153,7 @@ GATE = [("add a verbose flag to the cli", False), ("run the tests", False), ("ad
         ("we deploy on tuesdays", True), ("the staging db is called stg-main-2", True), ("remember that we tag releases as pkg-v1", True),
         ("undo that", True), ("/self-improve:home", True), ("save automatically", True), ("keep asking", True), ("clean up my notes", True), ("what have you saved?", True), ("resume saving", True), ("switch self-improve to ask mode", True), ("release alpha 0.3.0", False), ("do the same for beta", True)]
 for i, (words, want) in enumerate(GATE):
+    forget(b)
     rc, out, err = b.hook("prompt", prompt=words, session_id=f"gate-{i}")
     ok(f"prompt: {'specific reminder' if want else 'quiet line'} for '{words}'", (not out.startswith(QUIET) if want else out.startswith(QUIET)) and out.startswith("self-improve:") and rc == 0, out)
 b.hook("prompt", prompt="release alpha 0.3.0", session_id="rel-1")
@@ -157,6 +161,7 @@ rc, out, err = b.hook("prompt", prompt="beta 1.1.0 too", session_id="rel-1")
 ok("prompt: short follow-up after a procedure in the same session gets the repeat reminder", out.startswith(MAYBE + "repeat a workflow you already did once this session"), out)
 rc, out, err = b.hook("prompt", prompt="now the gamma package", session_id="rel-1")
 ok("prompt: ... also without the word 'too'", out.startswith(MAYBE + "repeat"), out)
+forget(b)
 rc, out, err = b.hook("prompt", prompt="add a --dry-run option that lists the files without uploading", session_id="rel-1")
 ok("prompt: a longer unrelated request in that session gets the quiet line", out.startswith(QUIET), out)
 rc, out, err = b.hook("prompt", prompt="run the tests", session_id="rel-1")
@@ -602,7 +607,49 @@ for words in ["restore that note", "archive the release skill", "rebuild the par
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("prompt", prompt="revoke the api token for the vendor, value Qm7Zk2Lp9XwRt4Yb")
 ok("more operations words: a revoke request keeps no secret", "Qm7Z" not in pb.read("rules/self-improve-state.md") and len(once_lines(pb)) == 1 and "revoke" in once_lines(pb)[0], str(once_lines(pb)))
-
+pb = Box(); pb.state("2027-01-05", "2026-12-12", once=['- 2026-12-07 asked: "set up the legal team on the gateway" (repo: gateway-config)'])
+rc, out, err = pb.hook("prompt", prompt="Set up the tax team on the gateway, 450 a month")
+ok("request memory: a request like a done-once line gets the repeat reminder", out.startswith(MAYBE + "repeat a workflow") and "done-once list" in out, out)
+ok("request memory: nothing is added to the list for it", len(once_lines(pb)) == 1, str(once_lines(pb)))
+# first sighting: quiet, remembered; second sighting in another session: on the list, with a reminder
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+rc, out, err = pb.hook("prompt", prompt="wire up alerts for the mobile team", session_id="s1")
+seen = (pb.c / "self-improve/seen.log").read_text()
+ok("request memory: first sighting is quiet and leaves no done-once line", out.startswith(QUIET) and once_lines(pb) == [] and "wire up alerts mobile team" in seen, out + seen)
+rc, out, err = pb.hook("prompt", prompt="wire up alerts for the mobile team again please", session_id="s1")
+ok("request memory: the same session does not count as an earlier one", once_lines(pb) == [], str(once_lines(pb)))
+rc, out, err = pb.hook("prompt", prompt="wire up alerts for the data team", session_id="s2")
+ok("request memory: a similar request in a later session puts the earlier one on the list", once_lines(pb) == [f'- {TODAY} asked: "wire up alerts mobile team" (repo: proj)'], str(once_lines(pb)))
+ok("request memory: ... and gets the repeat reminder with the way out", out.startswith(MAYBE + "repeat a workflow") and "was just put on the done-once list" in out and "remove that line and say nothing" in out, out)
+st = pb.c / "rules/self-improve-state.md"; st.write_text("\n".join(l for l in st.read_text().splitlines() if "wire up" not in l) + "\n")
+rc, out, err = pb.hook("prompt", prompt="wire up alerts for the ledger team", session_id="s3")
+ok("request memory: once dismissed, the same kind of request is not raised again", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="set up the legal team on the gateway, 300 a month", session_id="s1")
+pb.write("skills/gateway-team-setup/SKILL.md", "---\nname: gateway-team-setup\ndescription: Set up a team on the AI gateway (route, key, changelog, validate). Use when asked to \"set up the <team> team on the gateway\".\n---\n")
+rc, out, err = pb.hook("prompt", prompt="set up the tax team on the gateway, 450 a month", session_id="s2")
+ok("request memory: a request a personal skill covers is not put on the list", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
+for words in ["what is the status of billing on staging", "which route has the biggest budget", "show me the diff for search on prod", "run the tests", "plan staging", "why did the nightly job fail again?",
+              "use the staging password hunter2 for the verify step", "here is the api key for the promote job", "clean up my notes", "what have you saved about the gateway"]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb.hook("prompt", prompt=words, session_id="s1"); rc, out, err = pb.hook("prompt", prompt=words, session_id="s2")
+    f = pb.c / "self-improve/seen.log"
+    ok(f"request memory: '{words[:32]}' is not remembered", (not f.exists() or f.read_text() == "") and once_lines(pb) == [], (f.read_text() if f.exists() else "") + str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="add a verbose flag to the cli", session_id="s1")
+rc, out, err = pb.hook("prompt", prompt="add a retry option to the uploader", session_id="s2")
+ok("request memory: two different coding requests are not alike", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
+pb.hook("prompt", prompt="set up the legal team with Zx81kQmP0vLw73hTnB4c on the gateway", session_id="s3")
+ok("request memory: only plain words are kept", "Zx81" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
+pb.run("pause", "s4")
+before = (pb.c / "self-improve/seen.log").read_text()
+pb.hook("prompt", prompt="wire up alerts for the mobile team", session_id="s4")
+ok("request memory: nothing is remembered while saving is paused", (pb.c / "self-improve/seen.log").read_text() == before, before)
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+(pb.c / "self-improve/seen.log").write_text("2026-08-01\ts0\tproj\told request words here\n" + "".join(f"{TODAY}\ts{i}\tproj\tmake thing number{'x' * (i % 7)} here\n" for i in range(320)))
+pb.hook("session-start")
+kept = (pb.c / "self-improve/seen.log").read_text().splitlines()
+ok("request memory: trimmed to 300 recent lines at session start", len(kept) == 300 and "old request" not in kept[0] and kept[-1].startswith(TODAY), f"{len(kept)} {kept[:1]}")
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()

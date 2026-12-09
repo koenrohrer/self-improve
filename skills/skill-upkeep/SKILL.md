@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.12"
+  version: "0.2.13"
 ---
 
 # Skill upkeep
@@ -46,7 +46,7 @@ A workflow is a named procedure with several steps that the user is likely to as
 - <YYYY-MM-DD> asked: "<the request>" (repo: <folder name>)
 ```
 
-The hook writes only plain words and version numbers; `...` stands for anything else in the request (a path, an id, a mixed string).
+The hook writes only plain words and version numbers; `...` stands for anything else in the request (a path, an id, a mixed string). A request worded differently ("set up the legal team on the gateway") is not noted the first time; the hook remembers its plain words, and when a similar request comes in a later session it puts the earlier one on the list itself.
 
 Do not add, reword or mention these lines. If the user asks you to note a workflow for later ("remember how we did this release"), add a line in the same form yourself, with the steps after the request text.
 

@@ -93,6 +93,41 @@ state_get() {  # state_get KEY -> sets V ("" when absent)
   local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*([^[:space:]]+)"
   for line in "${ST[@]}"; do [[ $line =~ $re ]] && { V="${BASH_REMATCH[1]}"; return; }; done
 }
+plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words); N = how many
+  local w ws=()
+  OUT=""; N=0
+  read -r -a ws <<< "$1"
+  for w in "${ws[@]}"; do
+    w="${w%[,.!;:?]}"
+    [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ ]] || continue
+    [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|go|lets|a|an|the|new|another|can|could|would|will|you|we|i|me|my|our|it|this|that|to|for|on|in|of|with|from|at|by|as|into)$ ]] && continue
+    OUT+="${OUT:+ }$w"; N=$((N + 1))
+  done
+}
+alike() {  # alike WORDS_A N_A WORDS_B N_B: same first word, and most words of the shorter one are in the other
+  local a="$1" na="$2" b="$3" nb="$4" w n=0 min
+  [ "$na" -ge 3 ] && [ "$nb" -ge 3 ] || return 1
+  [[ ${a%% *} == "${b%% *}" ]] || return 1
+  min=$na; [ "$nb" -lt "$min" ] && min=$nb
+  for w in $a; do [[ " $b " == *" $w "* ]] && n=$((n + 1)); done
+  [ "$n" -ge $(( (min * 6 + 9) / 10 )) ]
+}
+
+prune_seen() {  # keep seen.log short: nothing older than 90 days, at most 300 lines
+  [ -f "$SI/seen.log" ] && is_date "$T" || return 0
+  local line cut n=0 skip changed=0
+  add_days "$T" -90; cut="$OUT"
+  read_lines "$SI/seen.log"
+  skip=$(( ${#L[@]} - 300 ))
+  W=()
+  for line in "${L[@]}"; do
+    n=$((n + 1))
+    if [ "$n" -le "$skip" ] || [[ ${line:0:10} < $cut ]]; then changed=1; continue; fi
+    W+=("$line")
+  done
+  [ "$changed" = 1 ] && write_file "$SI/seen.log"
+  return 0
+}
 prune_once() {  # drop done-once lines whose procedure a personal skill covers by now
   [ "${#ONCE[@]}" -gt 0 ] || return 0
   local line q stem f n l flat keep changed=0
@@ -102,7 +137,7 @@ prune_once() {  # drop done-once lines whose procedure a personal skill covers b
     keep=1
     if [[ $line == "- "*" asked: \""* ]]; then
       q="${line#*\"}"; q="${q%\"*}"
-      if [[ $q =~ (release|deploy|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrat|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over) ]]; then
+      if [[ $q =~ (release|deploy|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrat|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over|restore|back[[:space:]-]?up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear[[:space:]-]?down|spin[[:space:]-]?up|replay|reprocess|rebalance|uncordon|cordon) ]]; then
         stem="${BASH_REMATCH[1]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
         for f in "$D"/skills/*/SKILL.md; do
           [ -f "$f" ] || continue
@@ -160,6 +195,7 @@ add_line() {  # add_line FILE TEXT: add one line at the end, whether or not the 
   W=("${L[@]}" "$2")
   write_file "$1"
 }
+ONCE_HEAD='Workflows done once with no skill yet. If the user asks for one again, do it, then make it a skill and remove its line.'
 CLEANUP_NOTE='next notes-check reminder; the plugin hook handles this date'
 DIGEST_NOTE='next weekly digest; the plugin hook handles this date'
 write_state() {  # create the state file if it is missing
@@ -168,8 +204,8 @@ write_state() {  # create the state file if it is missing
   local c g
   add_days "$T" 30; c="$OUT"
   add_days "$T" 7; g="$OUT"
-  printf '%s\n# self-improve state\n- cleanup_due: %s (%s)\n- digest_due: %s (%s)\n\n## Done once\nWorkflows done once with no skill yet. If the user asks for one again, do it, then make it a skill and remove its line.\n' \
-    "$STATE_MARK" "$c" "$CLEANUP_NOTE" "$g" "$DIGEST_NOTE" > "$STATE" 2>/dev/null
+  printf '%s\n# self-improve state\n- cleanup_due: %s (%s)\n- digest_due: %s (%s)\n\n## Done once\n%s\n' \
+    "$STATE_MARK" "$c" "$CLEANUP_NOTE" "$g" "$DIGEST_NOTE" "$ONCE_HEAD" > "$STATE" 2>/dev/null
 }
 has_notes() {  # true when at least one managed notes file exists
   local f first
@@ -306,6 +342,59 @@ mode_prompt() {
     # "beta 1.1.0 too", "now the gamma package", "gamma 2.0.0": short, and it points back or names a version
     if [ "${#words[@]}" -le 6 ] && [[ $prompt =~ (^|[[:space:]])(too|also|now|next|and|then|same|other|another)([[:space:],.!?]|$) || $prompt =~ [0-9]+\.[0-9]+ ]]; then again=1; fi
   fi
+  # Requests the pattern above does not know ("set up the legal team on the gateway"). The hook
+  # keeps the plain words of recent requests in seen.log. When a request resembles one from an
+  # earlier session, the earlier one goes on the done-once list and this one counts as a repeat.
+  # Questions, requests to the plugin and anything that mentions a password or key are not kept.
+  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "${#words[@]}" -le 14 ] \
+     && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
+     && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
+     && [[ ! $prompt =~ passw|secret|token|api.?key|bearer|credential|:// && ! $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]]; then
+    local mine mn hit="" hd hs hr hw head cov
+    plain_words "$prompt"; mine="$OUT"; mn="$N"
+    if [ "$mn" -ge 3 ]; then
+      for line2 in "${ONCE[@]}"; do
+        flat="${line2#*\"}"; flat="${flat%\"*}"; plain_words "$flat"
+        alike "$mine" "$mn" "$OUT" "$N" && { known=1; break; }
+      done
+      if [ "$known" = 0 ] && [ -f "$SI/seen.log" ]; then
+        read_lines "$SI/seen.log"
+        for line2 in "${L[@]}"; do
+          IFS=$'\t' read -r hd hs hr hw <<< "$line2"
+          [ -n "$hw" ] && [ "$hs" != "${sid:-none}" ] || continue
+          plain_words "$hw"
+          if alike "$mine" "$mn" "$OUT" "$N"; then
+            # "!" marks a request that was put on the list once already: it is not raised a second time
+            if [ "$hs" = "!" ]; then hit=""; break; fi
+            [ -z "$hit" ] && hit="$line2"
+          fi
+        done
+      fi
+      if [ -n "$hit" ]; then
+        # a personal skill may cover it by now: most of the request's words are in the skill's head
+        for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
+          [ -f "$f" ] || continue
+          head=""; cov=0
+          local n=0
+          while IFS= read -r line2 && [ "$n" -lt 12 ]; do n=$((n + 1)); head+=" $line2"; done < "$f"
+          for w in $mine; do [[ $head == *"$w"* ]] && cov=$((cov + 1)); done
+          [ "$cov" -ge $(( (mn * 6 + 9) / 10 )) ] && { covered=1; break; }
+        done
+        if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
+          IFS=$'\t' read -r hd hs hr hw <<< "$hit"
+          if is_date "$hd" && add_line "$STATE" "- $hd asked: \"$hw\" (repo: ${hr:-unknown})"; then
+            known=1; once_clause=' or that is on your done-once list'
+            extra+=" A similar request from an earlier session (\"$hw\") was just put on the done-once list. If this is ordinary coding and not a routine with fixed steps, remove that line and say nothing about it."
+            printf '%s\t!\t%s\t%s\n' "$T" "${hr:-unknown}" "$hw" >> "$SI/seen.log" 2>/dev/null
+          fi
+        fi
+      fi
+      if is_date "$T" && [ -d "$SI" ]; then
+        local repo2="${cwd%/}"; repo2="${repo2##*/}"
+        printf '%s\t%s\t%s\t%s\n' "$T" "${sid:-none}" "${repo2:-unknown}" "$mine" >> "$SI/seen.log" 2>/dev/null
+      fi
+    fi
+  fi
   [ "$known" = 1 ] && again=1               # the same kind of procedure is already on the done-once list
   [[ $prompt =~ (^|[^a-z])(again|same[[:space:]](as|for|thing|way)|as[[:space:]]before|like[[:space:]](last|before)|once[[:space:]]more|another[[:space:]]one|as[[:space:]]well|also[[:space:]]for|ditto|likewise)([^a-z]|$) || $prompt =~ [[:space:]]too[[:space:].!]*$ ]] && again=1
   shopt -u nocasematch
@@ -421,7 +510,7 @@ mode_session_start() {
     fi
   done
 
-  load_state; prune_once
+  load_state; prune_once; prune_seen
 
   # Pause markers from sessions that ended long ago.
   [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null

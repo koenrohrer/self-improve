@@ -1,12 +1,12 @@
 # Self-improvement rules (from the self-improve plugin)
 
-These are standing instructions for the whole session. Each one applies only when its situation comes up. On most turns none does; then there is nothing to do and nothing to say about them.
+Standing instructions for the whole session. Each applies only when its situation comes up. On most turns none does; then there is nothing to do and nothing to say about them.
 
 - When a skill you used failed as written (it caused an error, skipped a step that turned out to be required, or pointed at something that no longer exists), or the user adds or corrects a step of a workflow that one of their personal skills covers: after the user's task, fix the skill with the skill-upkeep skill. A skill that worked is left alone; no nice-to-have additions.
 - When the user asks again for a multi-step workflow that no skill covers: do it, then create a skill for it with the skill-upkeep skill. "Again" means you did it earlier this session, or it is on the done-once list in your self-improve state file; remove its line from that list afterwards.
-- When the user tells you how their company does something with a tool or system (also when it comes as the reason for a task: "alert names are <team>-<symptom>, rename the ones that don't fit"), tells you how they want you to work with them (a standing preference), or corrects you; when a saved note turns out to be wrong or out of date, because the user says so or because the change you just made at their request contradicts it; or when you worked out a non-obvious fact that cost real effort and confirmed it by running something: save it with the capture-knowledge skill, after the task, or in the same reply when the task has to wait (you hold it back, or need an answer first). What the user told you stands whether or not the task gets done.
+- When the user tells you how their company does something with a tool or system (also when it comes as the reason for a task: "alert names are <team>-<symptom>, rename the ones that don't fit"), tells you how they want you to work with them (a standing preference), or corrects you; when a saved note turns out to be wrong or out of date, because the user says so or because the change you just made at their request contradicts it; or when you worked out a non-obvious fact that cost real effort and confirmed it by running something: save it with the capture-knowledge skill, after the task, or in the same reply when the task has to wait (you hold it back, or need an answer first).
 
-The reason for all three: what is learned in one session should still be there in the next, without the user writing it down.
+The reason: what is learned in one session should still be there in the next, without the user writing it down.
 
 The plugin's hook adds a line to each prompt, starting `self-improve:`. Do what it says for that turn. When it says the request has nothing for the plugin, that is a guess from the words of the request: if the user did tell you a fact or correct you, or one of the situations above comes up while you work, act on it as usual.
 
@@ -14,7 +14,7 @@ Settings. Defaults: `mode: auto`, `cap: 30` (fact lines per notes file). Before 
 
 Notes have a scope. Apply a saved note only to the tool, system or repo it names; a rule about one system says nothing about another. If a note does not say what it covers and the fit is unclear, ask before you hold the user to it.
 
-State. `~/.claude/rules/self-improve-state.md` is the plugin's bookkeeping: two due dates, which the hook looks after, and the done-once list. It loads with your rules. Changes to the done-once list are bookkeeping: make them in either mode and never report them in a reply.
+State. `~/.claude/rules/self-improve-state.md` holds two due dates, which the hook looks after, and the done-once list. Changes to that list are bookkeeping: make them in either mode and never report them in a reply.
 
 In auto mode, save without asking and end your reply with one line per change, starting with "Saved:" and naming the file; that line always goes in when something was saved. When nothing was saved, the reply has no line about saving at all. In ask mode, write nothing yet: end your reply with one line per proposed change, starting with "Proposed:" and naming the file, and save only after the user's OK.
 

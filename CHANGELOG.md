@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.13
+- A repeated workflow is also recognised when its request uses none of the operations words the hook knows ("set up the legal team on the gateway", then "set up the tax team on the gateway" in a later session). The hook keeps the plain words of recent short requests in `~/.claude/self-improve/seen.log`; when a similar one comes back in another session, the earlier request goes on the done-once list and Claude is reminded once. If it is ordinary coding, Claude drops the line and it is not raised again.
+
 ## 0.2.12
 - The hook recognises more operations requests as procedures that may become skills: restore, back up, renew, revoke, decommission, retire, archive, offboard, drain, scale, resync, reindex, rebuild, restart, redeploy, snapshot, purge, tear down, spin up, replay, reprocess, rebalance, cordon. Requests about notes or skills are left out.
 

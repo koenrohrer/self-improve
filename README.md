@@ -49,7 +49,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
 | Helper script (same hooks) | A small bash script does the bookkeeping so Claude does not have to: the first-run welcome, the due dates for the digest and the notes check, pause and repo switches, which line each prompt gets, and building the notes page. |
 | Secret guard (one hook) | Before any write to the notes, the skills or the log, a script checks the text for key-shaped strings (API keys, tokens, private keys, passwords in URLs) and refuses the write if it finds one. |
 | capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool or activity, up to the cap (30 lines by default). Each line names what it applies to ("Terraform prod applies in infra-live need ..."), so it is not applied to other work. Your own working preferences go to `working-style.md`, rules that hold everywhere to `conventions.md`, repo-only facts to `CLAUDE.local.md`. A note that your request has just made untrue is updated in the same turn. |
-| skill-upkeep | Patches personal skills that turned out wrong. Turns a workflow into a skill the second time you ask for it, even weeks later in another session; the first request is noted by the helper script. |
+| skill-upkeep | Patches personal skills that turned out wrong. Turns a workflow into a skill the second time you ask for it, even weeks later in another session; the helper script remembers the first request, by its operations word (release, deploy, restore, renew ...) or by its plain words when a similar request comes back in a later session. |
 | learn-repo | Reads the current repo and writes the first notes for the tools you name. |
 | notes-cleanup | Re-checks saved notes, removes stale ones, enforces the cap. If 30 days pass without one, a reply ends with a one-line reminder, at most once a week. |
 | digest | Once a week, up to six lines at the end of a reply on what was saved, fixed and created. Also on request. |
@@ -104,6 +104,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `~/.claude/self-improve/paused/`, `sessions/` | One small empty marker per paused session, and per session that ran a procedure. Cleared after a week. |
 | `~/.claude/self-improve/welcome-pending` | Marks that the welcome is still owed. Emptied once it was shown. |
 | `~/.claude/self-improve/log.md` | One line per change. |
+| `~/.claude/self-improve/seen.log` | The plain words of recent short requests (no numbers, paths or names with digits; nothing from a request that mentions a password, key or token; nothing while saving is off). Used only to notice that you asked for the same kind of thing in an earlier session. At most 300 lines, 90 days. Safe to delete. |
 | `~/.claude/self-improve/notes.html` | The generated notes page. A snapshot; safe to delete. |
 | `~/.claude/self-improve/backups/` | Copy of a personal skill before each fix. |
 | `~/.claude/self-improve/archive/` | Skills retired with your OK. |
