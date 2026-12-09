@@ -39,7 +39,8 @@
    "# This repo only",
    "- Never change the fixtures in tests/test_uploader.py without asking (2026-12, told by user)",
    "- Tests need UPL_ENV=test or the uploader talks to staging (2026-12, found by Claude, check: `grep -n \"UPL_ENV\" tests/conftest.py`)"
-  ]
+  ],
+  "folder": "upl"
  },
  "log": [
   "# self-improve log",
@@ -131,5 +132,22 @@
     "4. Check: `npm view <package> dist-tags` shows <version> under <channel>"
    ]
   }
+ ],
+ "repos": [
+  {
+   "name": "billing-jobs",
+   "path": "C:\\work\\billing-jobs\\CLAUDE.local.md",
+   "lines": [
+    "- Job modules never read the clock; the run date comes in through --date (2026-12, told by user)",
+    "- Dunning needs a ledger snapshot for the run date (2026-12, found by Claude, check: `dir tools\\snapshot.py`)"
+   ]
+  }
+ ],
+ "mode": "auto",
+ "digest": "on",
+ "cleanupDue": "2027-01-05",
+ "digestDue": "2026-12-15",
+ "once": [
+  "- 2026-12-06 asked: \"rotate the staging certs\" (repo: certs)"
  ]
 }

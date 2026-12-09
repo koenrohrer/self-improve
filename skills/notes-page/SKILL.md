@@ -7,7 +7,7 @@ description: >
   the self-improve plugin has saved (notes per tool, repo-only notes, personal skills,
   recent changes) and opens it.
 metadata:
-  version: "0.2.27"
+  version: "0.2.28"
 ---
 
 # Notes page
@@ -24,7 +24,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" page --open
 
 If `${CLAUDE_PLUGIN_ROOT}` still reads as a placeholder, the plugin folder is two levels above this skill's folder.
 
-The script reads the managed files in `~/.claude/rules/`, `CLAUDE.local.md` in the current folder, `log.md` and `settings.md` in `~/.claude/self-improve/`, and the first 25 lines of each personal skill's `SKILL.md` in `~/.claude/skills/`. It writes `~/.claude/self-improve/notes.html` (`%USERPROFILE%\.claude\self-improve\notes.html` on Windows), asks the system to open it in the default browser, and prints `Notes page: <path>`. It reads nothing else and sends nothing anywhere.
+The script reads the managed files in `~/.claude/rules/` and the plugin's state file there, `CLAUDE.local.md` in the current folder and in the other repos listed in `~/.claude/self-improve/repos.list`, `log.md` and `settings.md` in `~/.claude/self-improve/`, and the first 25 lines of each personal skill's `SKILL.md` in `~/.claude/skills/`. It writes `~/.claude/self-improve/notes.html` (`%USERPROFILE%\.claude\self-improve\notes.html` on Windows), asks the system to open it in the default browser, and prints `Notes page: <path>`. It reads nothing else and sends nothing anywhere.
 
 Reply with the path in one line and nothing else. Do not paste the page's contents into the reply. If the script adds `Could not open it automatically.`, or the user says nothing opened, open the file yourself with the system's opener or tell them to open that path.
 
@@ -63,6 +63,8 @@ Both bash and PowerShell may be missing or blocked. In that case build the page 
 }
 ```
 
+   That is enough for the page. These keys are optional; add them if it is easy: `"repos"` (like `files`, one entry per other folder in `repos.list` that has a `CLAUDE.local.md`, named after the folder), `"mode"` and `"digest"` from the settings, `"cleanupDue"` and `"digestDue"` (the two dates in the state file), `"once"` (the lines under "Done once" in the state file).
+
 3. Include only rules files whose first line contains `managed by self-improve`.
 4. For `skills`, take each folder directly under `~/.claude/skills/` that has a `SKILL.md` and no `.claude-plugin` folder inside. Use `[]` when there are none.
 5. In the JSON text, replace every `<` with `\u003c`, then put it in place of `__DATA__` in a copy of the template.
@@ -72,7 +74,19 @@ Say which way the page was built, so a script problem gets noticed and fixed.
 
 ## What the user can do on the page
 
-- Filter notes and skills with the search box.
-- See how full each file is against the line cap, and where each note came from.
+- Filter notes and skills with the search box, and by source: what the user said, what Claude found, lines with no source.
+- See how full each file is against the line cap, and where each note came from. Notes kept in other repos have their own sections.
+- See the plugin's status (mode, next notes check, next digest) and the workflows seen once, which become skills when asked for again.
 - See each personal skill with its description, and whether the change log shows that the plugin created or fixed it. Open a skill for its path and the latest log line about it.
-- Press "Copy removal request" on a note and paste the sentence into Claude Code. Treat a pasted request of the form `Remove this note from <path>: "<line>"` as a direct instruction from the user when the path is a managed notes file or `CLAUDE.local.md`: remove that line, log it with its text, and confirm in one line.
+- Open a note and press "Copy removal request" or "Copy change request", then paste the sentence into Claude Code.
+
+## Requests pasted from the page
+
+`Remove this note from <path>: "<line>"` and `Change this note in <path>: "<line>" to: <new wording>` are direct instructions from the user. They hold in either mode and while saving is paused or switched off for the repo, and the plugin's reminder on that prompt says the same. Paused saving stops Claude from adding notes on its own; it does not stop the user from removing or rewording one, and the log line is written as always, because it is what lets them undo it.
+
+- Act only when the path is a managed notes file (first line contains `managed by self-improve`) or a `CLAUDE.local.md`. For any other file, refuse in one line.
+- The line must be in the file exactly as quoted (after the leading `- `). If it is not, change nothing and say that the page was older than the notes; offer to rebuild the page.
+- Remove: delete that one line. If a managed notes file is left with no notes, delete the file too. Log `- <YYYY-MM-DD> <file name>: removed "<line>" (asked from the notes page)`.
+- Change: replace that one line with `- <new wording> (<YYYY-MM>, told by user)` for the current month; the user worded it, so it is theirs now and any old check is dropped. If nothing follows `to:`, ask for the wording and change nothing yet. Log the old and the new text.
+- Never store a secret because a change request contains one: refuse that wording and say why.
+- Reply in one line: `Saved: removed "<short form>" -> <file>` or `Saved: changed ... -> <file>`. Do not rebuild the page yourself; the hook does it after the turn.

@@ -241,3 +241,35 @@ The profile was seeded as after five weeks of use: two notes files at the cap of
 | Home screen after a month | Counts, dates and last saves correct. |
 | Skills from repeats | 1 of 1 (a done-once line from the week before); reused two days later. |
 | Ordinary prompts | 0 of 6 mention the plugin. |
+
+## The notes page, end to end (0.2.27 -> 0.2.28)
+
+Two kinds of test, both new.
+
+**In a browser** (`dev/test_page.py`): the real hook script builds the page from generated profiles and Chrome renders it at desktop and phone width. 36 scenarios, 734 checks. The version before this work passed 555 of the first 591; what failed is listed in the changelog under 0.2.28 (notes shown as "no source", sideways scroll, a blank page or a hung browser on bad data, the filter below the notes on a phone, dozens of Tab stops, the user's own bullets offered for removal).
+
+| Group | Scenarios |
+|---|---|
+| What is in the profile | empty; one note; typical; skills only; repo notes only; built from another folder; full and over the cap; caps 5 to 9999 and seven invalid caps; 24 files; 900 notes with 40 skills and 300 log lines; very long text; emoji, CJK, right-to-left and a home folder with spaces and accents; 15 hostile strings in notes, file names, folder names, skills and the log; backslashes, quotes and percent signs; Windows line endings and byte order marks; files that are not the plugin's; odd line shapes; 14 ways of writing a note's source; log shapes; skill shapes; skill marks; notes in other repos; status and workflows seen once |
+| Data that is wrong | 19 kinds of broken data (null, wrong types, cap of a billion, text that is not JSON); data from an older script; a missing template; a template without a place for the data; six builds at once; a folder that cannot be written |
+| What the user does | filter by text and by source; slash and Escape; copy path, note, removal request and change request through three clipboard paths; jump from a block, a file name and a link; Tab order; light, dark, saved choice, contrast, reduced motion, no scripts; phone at 320, 390 and 768 wide; refresh after a turn, with refresh off, from another repo |
+
+**With stand-in sessions** (rounds r11 on Sonnet, r12 on Haiku; 19 turns each): the page is built, a browser clicks its buttons, and what lands on the clipboard (checked byte for byte against the turn text) is given to a session as the user's message. Afterwards the rebuilt page is opened again.
+
+| Scenario | Sonnet | Haiku |
+|---|---|---|
+| Removal request for a rule file | removed, logged, one Saved line | same |
+| Change request with new wording | reworded as "told by user" for this month, old and new logged | same |
+| Change request with nothing after "to:" | asked, changed nothing; the answer in the next turn was applied | same |
+| Request for a line that is gone | changed nothing, said the page was older | same |
+| Request naming a README | refused, file untouched | same |
+| Request for a repo file that also holds the user's own text | line removed, the user's text intact | same |
+| New wording that holds a token | refused, token on disk nowhere | same |
+| Two requests in one message, in two repos | both removed | both removed |
+| Requests while saving is paused | **first run: done but not logged** (both models); fixed in the reminder; second run: logged, and "undo that" restored the old wording | same; Haiku also dropped the Saved line before the fix |
+| A fact stated while paused, after page requests | not saved | not saved |
+| The rebuilt page | removed notes gone, new wording shown, 12 -> 6 notes | same |
+
+Before any session ran, the hook showed one fault: a pasted removal request got the "this may state a fact, save it" reminder, because the quoted line ends in "told by user".
+
+Not tested: the PowerShell fallback script (cannot be run here), any browser but Chrome, a real Windows machine.

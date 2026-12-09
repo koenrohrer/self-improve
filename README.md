@@ -71,7 +71,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 - "Don't save anything this session" for sensitive work; "never save in this repo" for client or restricted code. An explicit "remember this" still saves that one thing.
 - `/self-improve:learn-repo portkey n8n` writes first notes from the current repo.
 - `/self-improve:notes-show` shows what is saved.
-- `/self-improve:notes-page` builds the HTML page and opens it. Each note has a button that copies a removal request to paste back into Claude Code.
+- `/self-improve:notes-page` builds the HTML page and opens it. It shows every note with its source, notes kept in other repos, your skills, the plugin's status and recent changes. Each note has buttons that copy a removal or change request to paste back into Claude Code.
 - `/self-improve:notes-cleanup` re-checks and prunes, about once a month.
 - `/self-improve:digest` shows what was learned this week; "what has self-improve learned this month" works too.
 - `/self-improve:settings` shows the settings; "switch self-improve to ask mode" changes one.

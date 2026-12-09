@@ -257,6 +257,9 @@ write_state() {  # create the state file if it is missing
   printf '%s\n# self-improve state\n- cleanup_due: %s (%s)\n- digest_due: %s (%s)\n\n## Done once\n%s\n' \
     "$STATE_MARK" "$c" "$CLEANUP_NOTE" "$g" "$DIGEST_NOTE" "$ONCE_HEAD" > "$STATE" 2>/dev/null
 }
+is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."
+  [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
+}
 has_notes() {  # true when at least one managed notes file exists
   local f first
   for f in "$RULES"/*.md; do
@@ -308,6 +311,15 @@ mode_prompt() {
   load_settings
 
   shopt -s nocasematch
+  # A request copied from the notes page. It is the user's own instruction about one saved line, so it
+  # holds in either mode and also while saving is paused; it is not a fact to save and not a routine.
+  if [[ $prompt =~ ^[[:space:]]*(Remove[[:space:]]this[[:space:]]note[[:space:]]from|Change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]] ]]; then
+    local what='the user wants one saved note removed. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, delete exactly that line and nothing else, add a line to the change log (~/.claude/self-improve/log.md) with the removed text, and reply in one line that starts with "Saved: removed"'
+    [[ $prompt =~ ^[[:space:]]*Change ]] && what='the user wants one saved note reworded. If the file named is a notes file (its first line says "managed by self-improve") or a CLAUDE.local.md, replace exactly that line with the wording after "to:", ending in "('"${T:0:7}"', told by user)", add a line to the change log (~/.claude/self-improve/log.md) with the old and the new text, and reply in one line that starts with "Saved: changed". If nothing follows "to:", ask for the new wording and change nothing yet'
+    shopt -u nocasematch
+    printf '%s\n' "self-improve: this request was copied from the notes page: $what. If that line is not in the file, say so and change nothing: the page was older than the notes. For any other kind of file, refuse. Do not save the quoted text as a new note. All of this holds while saving is paused or switched off too, the log line and the Saved: line included: the log is what lets the user undo it."
+    return 0
+  fi
   local idnote="" pausenote="" direct=0 plug=""
   if [ -n "$sid" ] && [[ $prompt =~ ^[[:space:]]*(pause|unpause|resume)[[:space:].!]*$ || $prompt =~ (pause|unpause|resume)[[:space:]]+(saving|self-improve|the[[:space:]]plugin|learning|remembering) || $prompt =~ paus.{0,24}(sav|self-improve|plugin|session|repo) || $prompt =~ save[[:space:]]in[[:space:]]this[[:space:]]repo|(start|turn|switch)[[:space:]].{0,16}saving|off[[:space:]]the[[:space:]]record|((don.?t|do[[:space:]]not|stop|no|nothing|without|never)[[:space:]].{0,24}(sav|remember|record|learn|note)) ]]; then
     pausenote="use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
@@ -652,7 +664,7 @@ mode_status() {
     read_lines "$f"
     [[ ${L[0]:-} == *"$MARK"* ]] || continue
     files=$((files + 1))
-    for line in "${L[@]}"; do [[ $line == "- "* ]] && facts=$((facts + 1)); done
+    for line in "${L[@]}"; do [[ $line == "- "*[![:space:]]* ]] && facts=$((facts + 1)); done
   done
   for f in "$D"/skills/*/SKILL.md; do
     [ -f "$f" ] || continue
@@ -662,7 +674,7 @@ mode_status() {
   local here=0 herenote=""
   if [ -f "${dir%/}/CLAUDE.local.md" ]; then
     read_lines "${dir%/}/CLAUDE.local.md"
-    for line in "${L[@]}"; do [[ $line == "- "*"(20"[0-9][0-9]-[0-9][0-9]", "* ]] && here=$((here + 1)); done
+    for line in "${L[@]}"; do is_fact "$line" && here=$((here + 1)); done
     [ "$here" -gt 0 ] && herenote=" | this repo only: $here"
   fi
   if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s\n' "$herenote" "$skills"
@@ -675,7 +687,7 @@ mode_status() {
       [ "$r" = "${dir%/}" ] && continue
       [ -f "$r/CLAUDE.local.md" ] || continue
       read_lines "$r/CLAUDE.local.md"; n2=0
-      for line in "${L[@]}"; do [[ $line == "- "*"(20"[0-9][0-9]-[0-9][0-9]", "* ]] && n2=$((n2 + 1)); done
+      for line in "${L[@]}"; do is_fact "$line" && n2=$((n2 + 1)); done
       [ "$n2" -gt 0 ] && other+="${other:+, }${r##*/} ($n2)"
     done
     [ -n "$other" ] && printf 'Notes kept in other repos: %s\n' "$other"
@@ -757,9 +769,32 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   done
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then
     read_lines "$dir/CLAUDE.local.md"; [ "${#L[@]}" -gt 0 ] && L[0]="${L[0]#$'\xEF\xBB\xBF'}"
-    jlines; jstr "$dir/CLAUDE.local.md"
-    repo="{\"name\":\"this-repo\",\"path\":$J,\"lines\":$JL}"
+    jlines; jstr "${dir##*/}"; nj="$J"; jstr "$dir/CLAUDE.local.md"
+    repo="{\"name\":\"this-repo\",\"folder\":$nj,\"path\":$J,\"lines\":$JL}"
   fi
+  # notes kept in other repos (the folders in repos.list), so one page shows everything; 20 at most
+  local others="" r nr=0 rl=()
+  if [ -f "$SI/repos.list" ]; then
+    read_lines "$SI/repos.list"; rl=("${L[@]}")
+    for r in "${rl[@]}"; do
+      r="${r%/}"
+      [ -n "$r" ] && [ "$r" != "$dir" ] && [ -f "$r/CLAUDE.local.md" ] || continue
+      read_lines "$r/CLAUDE.local.md"; [ "${#L[@]}" -gt 0 ] && L[0]="${L[0]#$'\xEF\xBB\xBF'}"
+      found=0; for line in "${L[@]}"; do is_fact "$line" && { found=1; break; }; done
+      [ "$found" = 1 ] || continue                       # only the user's own text in that file
+      nr=$((nr + 1)); [ "$nr" -gt 20 ] && break
+      jlines; jstr "${r##*/}"; nj="$J"; jstr "$r/CLAUDE.local.md"
+      others+="${others:+,}{\"name\":$nj,\"path\":$J,\"lines\":$JL}"
+    done
+  fi
+  # what the home screen shows: mode, the two dates, workflows seen once
+  local mode dig cdue ddue oncej
+  setting mode auto; jstr "$V"; mode="$J"
+  setting digest on; jstr "$V"; dig="$J"
+  load_state
+  state_get cleanup_due; jstr "$V"; cdue="$J"
+  state_get digest_due; jstr "$V"; ddue="$J"
+  L=("${ONCE[@]}"); jlines; oncej="$JL"
   for f in "$D"/skills/*/SKILL.md; do     # personal skills; a folder with .claude-plugin inside is a plugin
     [ -f "$f" ] || continue
     [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
@@ -772,8 +807,9 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   printf -v gen '%(%Y-%m-%d %H:%M)T' -1 2>/dev/null
   [[ $gen == [0-9][0-9][0-9][0-9]-* ]] || gen="$(date '+%Y-%m-%d %H:%M' 2>/dev/null)"
   jstr "$gen"; nj="$J"; jstr "$LOG"
-  json="{\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"log\":$logj,\"logPath\":$J,\"skills\":[$skills]}"
+  json="{\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"repos\":[$others],\"log\":$logj,\"logPath\":$J,\"skills\":[$skills],\"mode\":$mode,\"digest\":$dig,\"cleanupDue\":$cdue,\"digestDue\":$ddue,\"once\":$oncej}"
 
+  found=0
   [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
   tmp="$SI/page.tmp.$$"
   {
@@ -797,11 +833,14 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
 page_stale() {  # page_stale DIR -> true when the page exists and something it shows is newer than it
   [ -f "$PAGE" ] || return 1
   local dir="${1%/}" f built=""
-  for f in "$RULES" "$D/skills" "$RULES"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE"; do
-    [ "$f" = "$STATE" ] && continue                                              # bookkeeping; not on the page
+  for f in "$RULES" "$D/skills" "$RULES"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list"; do
     [[ $f == */SKILL.md ]] && [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue  # a plugin, not a personal skill
     [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0
   done
+  if [ -f "$SI/repos.list" ]; then                              # notes in the other repos the page lists
+    read_lines "$SI/repos.list"
+    for f in "${L[@]}"; do [ -f "${f%/}/CLAUDE.local.md" ] && [ "${f%/}/CLAUDE.local.md" -nt "$PAGE" ] && return 0; done
+  fi
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then      # the page shows another folder's repo notes
     [ -f "$SI/notes.dir" ] && IFS= read -r built < "$SI/notes.dir"
     [ "${built%$'\r'}" != "$dir" ] && return 0

@@ -18,12 +18,32 @@ try {
   $outFile = Join-Path $stateDir 'notes.html'
   $logFile = Join-Path $stateDir 'log.md'
 
-  # The line cap comes from the settings file when it has one; otherwise 30.
+  # The line cap, the mode and the digest switch come from the settings file when it has them.
   $cap = 30
+  $mode = 'auto'
+  $digest = 'on'
   $settingsFile = Join-Path $stateDir 'settings.md'
   if (Test-Path -LiteralPath $settingsFile -PathType Leaf) {
     foreach ($line in [System.IO.File]::ReadAllLines($settingsFile)) {
       if ($line -match '^\s*cap\s*:\s*(\d{1,4})\s*$' -and [int]$Matches[1] -ge 5) { $cap = [int]$Matches[1] }
+      if ($line -match '^\s*-?\s*mode\s*:\s*(\S+)') { $mode = $Matches[1] }
+      if ($line -match '^\s*-?\s*digest\s*:\s*(\S+)') { $digest = $Matches[1] }
+    }
+  }
+
+  # The two dates and the workflows seen once, from the state file.
+  $cleanupDue = ''
+  $digestDue = ''
+  $once = @()
+  $stateFile = Join-Path $rulesDir 'self-improve-state.md'
+  if (Test-Path -LiteralPath $stateFile -PathType Leaf) {
+    $inOnce = $false
+    foreach ($line in [System.IO.File]::ReadAllLines($stateFile)) {
+      if ($line -match '^\s*-?\s*cleanup_due:\s*(\S+)') { $cleanupDue = $Matches[1] }
+      elseif ($line -match '^\s*-?\s*digest_due:\s*(\S+)') { $digestDue = $Matches[1] }
+      elseif ($line -like '## Done once*') { $inOnce = $true }
+      elseif ($line -like '## *') { $inOnce = $false }
+      elseif ($inOnce -and $line -like '- *') { $once += $line }
     }
   }
   $template = Join-Path $PSScriptRoot 'notes-page.template.html'
@@ -42,9 +62,32 @@ try {
   }
 
   $repo = $null
-  $localFile = Join-Path (Get-Location).ProviderPath 'CLAUDE.local.md'
+  $hereDir = (Get-Location).ProviderPath
+  $localFile = Join-Path $hereDir 'CLAUDE.local.md'
   if (Test-Path -LiteralPath $localFile -PathType Leaf) {
-    $repo = [pscustomobject]@{ name = 'this-repo'; path = $localFile; lines = [System.IO.File]::ReadAllLines($localFile) }
+    $repo = [pscustomobject]@{ name = 'this-repo'; folder = (Split-Path -Leaf $hereDir); path = $localFile; lines = [System.IO.File]::ReadAllLines($localFile) }
+  }
+
+  # Notes kept in other repos: the folders listed in repos.list, 20 at most. The list holds
+  # forward slashes, so both spellings of the current folder are compared.
+  $repos = @()
+  $listFile = Join-Path $stateDir 'repos.list'
+  if (Test-Path -LiteralPath $listFile -PathType Leaf) {
+    $hereKey = $hereDir.Replace('\', '/').TrimEnd('/')
+    foreach ($entry in [System.IO.File]::ReadAllLines($listFile)) {
+      try {
+        $dir = $entry.Trim().TrimEnd('/', '\')
+        if (-not $dir) { continue }
+        if ($dir.Replace('\', '/') -ieq $hereKey) { continue }
+        $other = Join-Path $dir 'CLAUDE.local.md'
+        if (-not (Test-Path -LiteralPath $other -PathType Leaf)) { continue }
+        $otherLines = [System.IO.File]::ReadAllLines($other)
+        if (-not ($otherLines | Where-Object { $_ -match '^- .*\(.*20\d\d-\d\d.*, (told by user|found by Claude).*\)' })) { continue }
+        if ($repos.Count -ge 20) { break }
+        $repos += [pscustomobject]@{ name = (Split-Path -Leaf $dir); path = $other; lines = $otherLines }
+      }
+      catch { }
+    }
   }
 
   # Personal skills: each folder directly under <home>\.claude\skills that has a SKILL.md.
@@ -73,9 +116,15 @@ try {
     cap = $cap
     files = $files
     repo = $repo
+    repos = $repos
     log = $logLines
     logPath = $logFile
     skills = $skills
+    mode = $mode
+    digest = $digest
+    cleanupDue = $cleanupDue
+    digestDue = $digestDue
+    once = $once
   }
   $json = ConvertTo-Json -InputObject $data -Depth 6 -Compress
   # Keep the JSON inert inside the page's script element (PowerShell 7 does not escape '<').

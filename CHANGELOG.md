@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2.28
+The notes page, after a browser test suite (36 scenarios, 734 checks) and stand-in sessions on two models.
+
+New on the page
+- Notes kept in other repos have their own sections, so one page shows everything.
+- A status block (mode, next notes check, next digest) and the workflows seen once.
+- Filter by source: what you said, what Claude found, lines with no source. Escape clears the filter.
+- "Copy change request" next to "Copy removal request": paste it into Claude Code and type the new wording after it.
+- A snapshot older than a week says so. `notes.html#r2-4` opens that note. Text between backticks is shown as code.
+- On a phone the filter comes first and stays in view, and the trays sit two abreast (six files used to take six screens before the first note).
+
+Fixed
+- A note Claude wrote as "(since 2027-08, told by user)", with a full date, or with a remark after the source was shown as "no source, typed by hand". The page now reads those; the home screen counts them the same way.
+- A long word in a note or log line made the whole page scroll sideways.
+- Proposals, open questions and "nothing removed" lines filled "Recent changes", and a proposal could mark a skill as "fixed by plugin".
+- A file over the cap said "full"; it now says "over". A cap above 60 drew a tray hundreds of slots wide.
+- Every block was a Tab stop, so the filter was dozens of key presses away. Blocks are now a mouse shortcut and the keyboard goes through the list.
+- Bullets you typed yourself in a repo's CLAUDE.local.md were listed as notes with a removal button. Only lines in the note format are listed now, as the home screen already counted.
+- Data put together by hand that was not quite right (null, a string where a list belongs, a cap of a billion) left the page blank or hung the browser.
+
+Requests pasted from the page
+- The plugin's reminder treated a pasted removal request as "may state a fact, save it". It now says what the request is: remove or reword that one line, log it, reply with one Saved line, refuse any file that is not a notes file, and say so when the line is no longer there.
+- They work while saving is paused, and are logged then too, so "undo that" still works.
+
+The PowerShell fallback script collects the same new data. It could not be run here and is untested; the page works without the new keys.
+
 ## 0.2.27
 - The home screen's last saves skip logged proposals and questions however their ending is worded, and a notes check that changed nothing no longer logs "nothing removed" lines.
 

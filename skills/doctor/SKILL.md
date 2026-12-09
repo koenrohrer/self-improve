@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.27"
+  version: "0.2.28"
 ---
 
 # Doctor
@@ -70,7 +70,7 @@ The guard is a bash script, so on Windows it needs Git Bash, which comes with Gi
 
 - `bash` not found: Git Bash is missing or Claude Code cannot find it. The guard is not running. Installing Git for Windows fixes it. Until then Claude Code may show a "hook failed" notice on writes. Do not edit the plugin's files to silence it: the plugin folder is Claude Code's own copy and is replaced on every update.
 - The self-test printed `this script has Windows line endings`: the file was converted on the way in and is not running. Tell the user to reinstall: `claude plugin uninstall self-improve@koenrohrer`, then the install command from the README. If it comes back, it is a packaging bug to report in the plugin's repo.
-- The self-test passed but the test write went through: the script works and the hook is not registered. `/hooks` shows whether a PreToolUse hook from self-improve is listed. Start a new session and try again; an administrator may also block hooks from plugins. Since 0.2.27 the hook is also filtered to the plugin's own files (an `if` condition per handler in `hooks/hooks.json`); if a test write goes through on a current Claude Code, that filter did not match the path on this machine. Ask the user to report it in the plugin's repository together with the path that was written and the Claude Code version (`claude --version`).
+- The self-test passed but the test write went through: the script works and the hook is not registered. `/hooks` shows whether a PreToolUse hook from self-improve is listed. Start a new session and try again; an administrator may also block hooks from plugins. Since 0.2.28 the hook is also filtered to the plugin's own files (an `if` condition per handler in `hooks/hooks.json`); if a test write goes through on a current Claude Code, that filter did not match the path on this machine. Ask the user to report it in the plugin's repository together with the path that was written and the Claude Code version (`claude --version`).
 - The self-test reported a failed case: show the line and offer to look into the script after the user's OK.
 
 In every case say this plainly: the rule "never save secret values" still applies without the guard; the guard is only the safety net.

@@ -467,9 +467,12 @@ rc, out, err = b.run("page", "--open", path=f"{fake}:{os.environ['PATH']}")
 ok("page --open: the opener gets the page path", (b.root / "opened").exists() and (b.root / "opened").read_text().strip() == f"{b.c}/self-improve/notes.html", out)
 
 page = b.c / "self-improve/notes.html"
+_tpl = PLUGIN / "skills/notes-page/scripts/notes-page.template.html"
+if time.time() - _tpl.stat().st_mtime < 900:      # a template built a moment ago would look newer than the aged test page
+    os.utime(_tpl, (time.time() - 900, time.time() - 900))
 older(page, 120); before = page.stat().st_mtime
-for f in list((b.c / "rules").glob("*.md")) + [b.c / "self-improve/log.md", b.c / "self-improve/settings.md", b.c / "skills/release-package/SKILL.md", b.proj / "CLAUDE.local.md", b.c / "rules", b.c / "skills", b.c / "skills/release-package"]:
-    older(f, 600)
+for f in list((b.c / "rules").glob("*.md")) + [b.c / "self-improve/log.md", b.c / "self-improve/settings.md", b.c / "skills/release-package/SKILL.md", b.proj / "CLAUDE.local.md", b.c / "rules", b.c / "skills", b.c / "skills/release-package", b.c / "self-improve/repos.list"]:
+    if f.exists(): older(f, 600)
 rc, out, err = b.hook("page-refresh")
 ok("refresh: nothing changed, page untouched, silent", rc == 0 and out == "" and err == "" and page.stat().st_mtime == before, out + err)
 (b.c / "rules/portkey.md").write_text((b.c / "rules/portkey.md").read_text() + "- trace header is x-portkey-trace-id (2026-12, told by user)\n")
@@ -479,10 +482,11 @@ ok("refresh: a new note is on the page after the turn, silently", rc == 0 and ou
 older(page, 120); before = page.stat().st_mtime
 for f in [b.c / "rules/portkey.md", b.c / "rules"]:
     older(f, 600)
-b.hook("prompt", prompt="release alpha 0.3.0")          # the state file changes; the page does not show it
+b.hook("prompt", prompt="rotate the staging certs")     # the state file changes: the page lists workflows seen once
 older(b.c / "rules", 600)
 rc, out, err = b.hook("page-refresh")
-ok("refresh: a change to the state file alone does not rebuild", page.stat().st_mtime == before)
+d, _ = page_data(b)
+ok("refresh: a workflow seen once rebuilds the page and is on it", page.stat().st_mtime != before and any("rotate the staging certs" in l for l in d["once"]), str(d.get("once")))
 (b.c / "self-improve/log.md").write_text(LOG_NEW + "- 2026-12-08 portkey.md: added trace header rule\n")
 b.hook("page-refresh"); d, _ = page_data(b)
 ok("refresh: a new log line triggers a rebuild", len(d["log"]) == len(LOG_NEW.splitlines()) + 1)
@@ -499,6 +503,9 @@ other = b.root / "other"; other.mkdir(); (other / "CLAUDE.local.md").write_text(
 b.hook("page-refresh", cwd=str(other)); d, _ = page_data(b)
 ok("refresh: working in another repo with notes switches the repo section", d["repo"]["path"] == f"{other}/CLAUDE.local.md")
 older(page, 120); older(b.c / "self-improve/log.md", 600); before = page.stat().st_mtime
+for f in (b.c / "rules/self-improve-state.md", b.c / "self-improve/repos.list"):
+    if f.exists(): older(f, 600)
+older(b.c / "rules", 600)
 b.hook("page-refresh", cwd=str(other))
 ok("refresh: the same repo again does not rebuild", page.stat().st_mtime == before)
 b.write("self-improve/settings.md", "mode: auto\npage_refresh: off\n")
@@ -745,6 +752,20 @@ ok("round 6: the second rotation gets the repeat reminder", out.startswith(MAYBE
 pb.write("skills/rotate-key/SKILL.md", "---\nname: rotate-key\ndescription: Rotate a gateway virtual key.\n---\n")
 pb.hook("session-start")
 ok("round 6: once a skill for it exists, the line is pruned", once_lines(pb) == [], str(once_lines(pb)))
+# requests copied from the notes page
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+rc, out, err = pb.hook("prompt", prompt='Remove this note from /home/me/.claude/rules/portkey.md: "Gateway base URL comes from PORTKEY_BASE_URL (2026-11, told by user)"', session_id="s1")
+ok("page request: a removal request gets its own instruction", out.startswith("self-improve: this request was copied from the notes page: the user wants one saved note removed") and "Saved: removed" in out and "Do not save the quoted text as a new note" in out, out)
+ok("page request: ... and is not taken for a stated fact or kept in the request memory", "capture-knowledge" not in out and "Remove" not in ((pb.c / "self-improve/seen.log").read_text() if (pb.c / "self-improve/seen.log").exists() else ""), out)
+rc, out, err = pb.hook("prompt", prompt='Change this note in C:\\Users\\me\\.claude\\rules\\portkey.md: "Gateway base URL comes from X (2026-11, told by user)" to: the base URL comes from GATEWAY_URL', session_id="s1")
+ok("page request: a change request names the month to write and what to do without new wording", "one saved note reworded" in out and f'({TODAY[:7]}, told by user)' in out and 'If nothing follows "to:", ask' in out and "Saved: changed" in out, out)
+ok("page request: both refuse other files and a line that is gone", "the page was older than the notes" in out and "For any other kind of file, refuse" in out, out)
+pb.run("pause", "paused", "s1")
+rc, out, err = pb.hook("prompt", prompt='Remove this note from /home/me/.claude/rules/portkey.md: "A rule (2026-11, told by user)"', session_id="s1")
+ok("page request: it holds while saving is paused, log line included", "copied from the notes page" in out and "while saving is paused or switched off too, the log line and the Saved: line included" in out, out)
+for words in ("remove this note about fridays please", "Remove the note about the gateway", "change this note"):
+    rc, out, err = pb.hook("prompt", prompt=words, session_id="s2")
+    ok(f"page request: '{words}' is not one", "copied from the notes page" not in out, out)
 # round 10: a done-once line not repeated in 90 days goes away without a cleanup run
 pb = Box(); pb.state("2027-01-05", "2026-12-12", once=['- 2026-09-01 asked: "rotate the staging certs" (repo: certs)', '- 2026-09-10 asked: "set up the legal team on the gateway" (repo: gw)', '- 2026-11-30 asked: "decommission the old ingress" (repo: k8s)'])
 pb.hook("session-start")
