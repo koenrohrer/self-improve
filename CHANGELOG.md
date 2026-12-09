@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.20
+Speed on Windows, after measurements from a Windows laptop (guard 871 ms per call, prompt hook 462 ms): starting any program costs about a quarter of a second there.
+- The secret guard no longer starts for every file write and shell command. Its hook handlers carry an `if` condition and run only for writes under `.claude/rules`, `.claude/skills`, `.claude/self-improve` or to `CLAUDE.local.md`, and for shell commands that mention `.claude` or `CLAUDE.local.md`. Everything else skips the guard without starting a program.
+- On Windows the hook scripts are read into the Git Bash shell that Claude Code has already started for the hook, so no second bash is started. This applies to the prompt hook, the session start, the page refresh and the guard. Other systems start bash as before.
+- `/self-improve:doctor` tries a guarded write through the file tool and through the shell, so a filter that does not match on a machine shows up as a failed check. `secret-guard.sh --speed` also prints what one program start and reading 4,000 characters cost.
+
 ## 0.2.19
 - "What have you saved about <repo>" stays in scope. It used to add a note about another system when the names shared a word (a Kubernetes rule about the billing service, offered as "also relevant" to the billing-jobs repo).
 

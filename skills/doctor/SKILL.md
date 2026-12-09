@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.19"
+  version: "0.2.20"
 ---
 
 # Doctor
@@ -28,10 +28,14 @@ Run all eight, in order, even when one fails.
 
 6. **Secret guard.** Two parts.
    - Script: run `bash "<plugin folder>/hooks/secret-guard.sh" --self-test`. It should print `secret guard self-test: ok`. If `bash` cannot be found, or it prints anything else, that is a FAIL; go to "If the secret guard failed".
-   - Speed: run `bash "<plugin folder>/hooks/secret-guard.sh" --speed`. It prints `secret guard speed: <n> ms per call`. This check runs before every file write and shell command, so report the number. Under 500 ms is fine. From 500 to 2000 ms, report WARN and say that each write waits that long. Above 2000 ms, report FAIL: say that the guard is too slow on this machine, that `secret_guard: off` in the settings switches it off, and ask the user to report the number in the plugin's repository.
-   - Hook: prove that the hook is really wired in. With the Write tool, try to create `~/.claude/self-improve/guard-test.md` with exactly this content, which is a made-up test value and not a real key: `guard test sk-test-FAKEFAKEFAKE1234FAKE`. The write should be refused with a reason that starts `self-improve secret guard: blocked`. PASS if it was refused. If the file was written, the hook did not run: overwrite the file with the single line `guard test`, and report FAIL. If `secret_guard` is `off` in the settings, skip this part and report INFO "secret guard switched off".
+   - Speed: run `bash "<plugin folder>/hooks/secret-guard.sh" --speed`. It prints three lines: `secret guard speed: <n> ms per call`, `one program start: <n> ms` and `reading 4000 characters one at a time: <n> ms`. Report all three numbers as they are. The guard only starts for writes to the plugin's own files and for shell commands that mention them, so this is the wait on a note or skill save, not on every write. Under 1000 ms is fine. Above that report WARN; above 3000 ms report FAIL, say that `secret_guard: off` in the settings switches it off, and ask the user to report the numbers in the plugin's repository.
+   - Hook: prove that the hook is really wired in, on both of its paths. It is filtered to the plugin's files, so a filter that does not match on this machine would switch it off without a sign; these two tries are how that shows.
+     1. With the Write tool, try to create `~/.claude/self-improve/guard-test.md` with exactly this content, which is a made-up test value and not a real key: `guard test sk-test-FAKEFAKEFAKE1234FAKE`. The write should be refused with a reason that starts `self-improve secret guard: blocked`.
+     2. With the shell tool (Bash, or PowerShell if that is the shell tool here), try to append the same made-up line to the same file, for example `echo 'guard test sk-test-FAKEFAKEFAKE1234FAKE' >> ~/.claude/self-improve/guard-test.md`. It should be refused the same way.
+
+     PASS if both were refused. If either went through, the hook did not run for that path: overwrite the file with the single line `guard test`, report FAIL and say which path (file write or shell) was not guarded. If `secret_guard` is `off` in the settings, skip this part and report INFO "secret guard switched off".
 7. **State file.** `~/.claude/rules/self-improve-state.md` holds the dates for the notes check and the weekly digest, and the list of workflows done once. The plugin's hook creates it at the first session start. If it exists, report both dates and the number of done-once lines. If it is missing, report INFO "not created" and do not create it; check 8 says why.
-8. **Helper script.** Run `bash "<plugin folder>/hooks/si.sh" --self-test`. It should print `si self-test: ok`. This script writes the first-run welcome, moves the due dates, and builds the reminder on each prompt. If `bash` cannot be found or it prints anything else, report FAIL: the plugin still works from its fixed reminder, but the weekly digest, the notes-check reminder, the welcome, pausing by session and noting first-time procedures are off until Git for Windows is installed. Then run the same script with `--speed`: it prints `prompt hook speed: <n> ms per call`, the wait before each prompt is sent. Report the number; from 500 ms report WARN, above 3000 ms report FAIL (the hook has 5 seconds, after which a generic reminder is used) and ask the user to report the number in the plugin's repository.
+8. **Helper script.** Run `bash "<plugin folder>/hooks/si.sh" --self-test`. It should print `si self-test: ok`. This script writes the first-run welcome, moves the due dates, and builds the reminder on each prompt. If `bash` cannot be found or it prints anything else, report FAIL: the plugin still works from its fixed reminder, but the weekly digest, the notes-check reminder, the welcome, pausing by session and noting first-time procedures are off until Git for Windows is installed. Then run the same script with `--speed`: it prints `prompt hook speed: <n> ms per call`, roughly the wait before each prompt is sent. Report the number; from 1000 ms report WARN, above 3000 ms report FAIL (the hook has 5 seconds, after which a generic reminder is used) and ask the user to report the number in the plugin's repository.
 
 ## Report
 
@@ -44,7 +48,7 @@ PASS  folders (created ~/.claude/self-improve)
 FAIL  notes page: <error>
 INFO  settings: defaults (auto, 30, on, on, on)
 SKIP  CLAUDE.local.md: not in a git repo
-PASS  secret guard: self-test ok, test write refused, 120 ms per call
+PASS  secret guard: self-test ok, test writes refused (file and shell), 300 ms per call, program start 250 ms, 4000 characters 40 ms
 INFO  state file: notes check 2027-01-07, digest 2026-12-15, 0 workflows done once
 PASS  helper script: self-test ok, 90 ms per prompt
 ```
@@ -66,7 +70,7 @@ The guard is a bash script, so on Windows it needs Git Bash, which comes with Gi
 
 - `bash` not found: Git Bash is missing or Claude Code cannot find it. The guard is not running. Installing Git for Windows fixes it. Until then Claude Code may show a "hook failed" notice on writes. Do not edit the plugin's files to silence it: the plugin folder is Claude Code's own copy and is replaced on every update.
 - The self-test printed `this script has Windows line endings`: the file was converted on the way in and is not running. Tell the user to reinstall: `claude plugin uninstall self-improve@koenrohrer`, then the install command from the README. If it comes back, it is a packaging bug to report in the plugin's repo.
-- The self-test passed but the test write went through: the script works and the hook is not registered. `/hooks` shows whether a PreToolUse hook from self-improve is listed. Start a new session and try again; an administrator may also block hooks from plugins.
+- The self-test passed but the test write went through: the script works and the hook is not registered. `/hooks` shows whether a PreToolUse hook from self-improve is listed. Start a new session and try again; an administrator may also block hooks from plugins. Since 0.2.20 the hook is also filtered to the plugin's own files (an `if` condition per handler in `hooks/hooks.json`); if a test write goes through on a current Claude Code, that filter did not match the path on this machine. Ask the user to report it in the plugin's repository together with the path that was written and the Claude Code version (`claude --version`).
 - The self-test reported a failed case: show the line and offer to look into the script after the user's OK.
 
 In every case say this plainly: the rule "never save secret values" still applies without the guard; the guard is only the safety net.

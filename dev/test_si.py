@@ -750,6 +750,40 @@ ok("round 7: a long request is still recognised by its opening", "repeat a workf
 ok("round 7: only the opening words of a request are kept", all(len(l.split("\t")[3].split()) <= 8 for l in seen.splitlines()), seen)
 rc, out, err = pb.hook("prompt", prompt=" ".join(["word"] * 60), session_id="s3")
 ok("round 7: a very long prompt is not kept at all", "word word" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
+# ---- the hook commands themselves, as hooks.json has them, in the shells that may run them
+HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
+def hook_cmd(event, i=0, j=0):
+    return HOOKS[event][i]["hooks"][j]["command"]
+def run_cmd_in(shell, command, stdin, home, extra=None):
+    env = {"PATH": os.environ["PATH"], "HOME": str(home), "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "SELF_IMPROVE_TODAY": TODAY}
+    env.update(extra or {})
+    r = subprocess.run(shell + [command], input=stdin, capture_output=True, text=True, env=env)
+    return r.returncode, r.stdout, r.stderr
+SHELLS = [("bash", ["bash", "-c"], {}), ("sh", ["sh", "-c"], {}),
+          ("Git Bash stand-in", ["bash", "-c"], {"SELF_IMPROVE_OS": "msys"}), ("Git Bash stand-in, posix mode", ["bash", "--posix", "-c"], {"SELF_IMPROVE_OS": "msys"})]
+for label, shell, extra in SHELLS:
+    with tempfile.TemporaryDirectory() as home:
+        ex = dict(extra); ex["USERPROFILE"] = home
+        payload_ = json.dumps({"session_id": "h1", "cwd": home, "prompt": "by the way we always squash-merge"})
+        rc, out, err = run_cmd_in(shell, hook_cmd("SessionStart", 0, 1), json.dumps({"session_id": "h1", "cwd": home, "source": "startup"}), home, ex)
+        ok(f"hook command, {label}: session start runs and creates the state file", rc == 0 and (Path(home) / ".claude/rules/self-improve-state.md").exists(), out + err)
+        rc, out, err = run_cmd_in(shell, hook_cmd("UserPromptSubmit"), json.dumps({"session_id": "h1", "cwd": home, "prompt": "hello"}), home, ex)
+        rc, out, err = run_cmd_in(shell, hook_cmd("UserPromptSubmit"), payload_, home, ex)
+        ok(f"hook command, {label}: the prompt hook prints its line and nothing else", rc == 0 and out.startswith(MAYBE + "state a fact") and out.count("self-improve:") == 1 and err == "", out + err)
+        rc, out, err = run_cmd_in(shell, hook_cmd("Stop"), json.dumps({"session_id": "h1", "cwd": home}), home, ex)
+        ok(f"hook command, {label}: the stop hook runs quietly", rc == 0 and out == "" and err == "", out + err)
+        note = json.dumps({"tool_name": "Write", "tool_input": {"file_path": home + "/.claude/rules/x.md", "content": "- fact (2026-12, told by user)\n" * 60 + "token: 8f14e45fceea167a5a36dedd4bea2543"}})
+        rc, out, err = run_cmd_in(shell, HOOKS["PreToolUse"][0]["hooks"][0]["command"], note, home, ex)
+        ok(f"hook command, {label}: the guard denies a secret", rc == 0 and '"permissionDecision":"deny"' in out, out + err)
+        rc, out, err = run_cmd_in(shell, HOOKS["PreToolUse"][0]["hooks"][0]["command"], json.dumps({"tool_name": "Write", "tool_input": {"file_path": home + "/.claude/rules/x.md", "content": "- a plain fact"}}), home, ex)
+        ok(f"hook command, {label}: the guard lets a plain note through, silently", rc == 0 and out == "" and err == "", out + err)
+rc, out, err = run_cmd_in(["bash", "-c"], hook_cmd("UserPromptSubmit").replace("/hooks/si.sh", "/hooks/missing.sh"), "{}", tempfile.gettempdir(), {})
+ok("hook command: a missing script still yields the fallback reminder", "apply your self-improvement rules" in out, out + err)
+conds = [h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"]]
+ok("hook config: the guard is filtered to the plugin's files for Edit, Write, Bash and PowerShell",
+   all(f"{t}(//**/{q})" in conds for t in ("Edit", "Write") for q in (".claude/rules/**", ".claude/skills/**", ".claude/self-improve/**", "CLAUDE.local.md"))
+   and all(f"{t}({q})" in conds for t in ("Bash", "PowerShell") for q in ("*.claude*", "*CLAUDE.local.md*")), str(conds))
+ok("hook config: every guard handler keeps its timeout and never blocks on failure", all(h.get("timeout") == 10 and h.get("onFailure") == "continue" for g in HOOKS["PreToolUse"] for h in g["hooks"]), "")
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()

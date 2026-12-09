@@ -238,6 +238,17 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
   for ((i = 0; i < n; i++)); do printf '%s' "$json" | bash "$0" > /dev/null 2>&1; done
   now; t1=$OUT
   echo "secret guard speed: $(( (t1 - t0) / n )) ms per call"
+  # Two numbers that explain the first: what starting any program costs here, and what bash's
+  # one-character-at-a-time reading of a pipe costs. They decide how the input is best read.
+  now; t0=$OUT
+  for ((i = 0; i < n; i++)); do bash -c : > /dev/null 2>&1; done
+  now; t1=$OUT
+  echo "one program start: $(( (t1 - t0) / n )) ms"
+  local chunk=${json:0:4000} x
+  now; t0=$OUT
+  IFS= read -r -d '' -n 4000 x <<< "$chunk" || true
+  now; t1=$OUT
+  echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
 }
 
 if [ "${1:-}" = "--speed" ]; then

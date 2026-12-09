@@ -277,7 +277,7 @@ def main():
     sp = subprocess.run(["bash", str(GUARD), "--speed"], capture_output=True, text=True)
     extra += 1
     import re as _re
-    m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\n", sp.stdout)
+    m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\none program start: \d+ ms\nreading 4000 characters one at a time: \d+ ms\n", sp.stdout)
     if not m or int(m.group(1)) > 1000:
         fails += 1; print("FAIL --speed:", sp.stdout.strip(), sp.stderr.strip())
     total = len(cases) + len(raw_cases) + 4 + 2 + 4 + extra
