@@ -806,8 +806,13 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   read_lines "$LOG"; jlines; logj="$JL"
   printf -v gen '%(%Y-%m-%d %H:%M)T' -1 2>/dev/null
   [[ $gen == [0-9][0-9][0-9][0-9]-* ]] || gen="$(date '+%Y-%m-%d %H:%M' 2>/dev/null)"
+  # an id for this build; the stamp file beside the page carries the same id, and an open page asks for it
+  # every few seconds to learn that a newer page has been written
+  local bid=""
+  printf -v bid '%(%s)T' -1 2>/dev/null
+  bid="${bid:-0}-$RANDOM$RANDOM"
   jstr "$gen"; nj="$J"; jstr "$LOG"
-  json="{\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"repos\":[$others],\"log\":$logj,\"logPath\":$J,\"skills\":[$skills],\"mode\":$mode,\"digest\":$dig,\"cleanupDue\":$cdue,\"digestDue\":$ddue,\"once\":$oncej}"
+  json="{\"build\":\"$bid\",\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"repos\":[$others],\"log\":$logj,\"logPath\":$J,\"skills\":[$skills],\"mode\":$mode,\"digest\":$dig,\"cleanupDue\":$cdue,\"digestDue\":$ddue,\"once\":$oncej}"
 
   found=0
   [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
@@ -828,6 +833,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   if [ "$rc" = 2 ]; then PAGE_ERR="the page template has no place for the data"; return 1; fi
   if [ "$rc" != 0 ]; then PAGE_ERR="could not write $PAGE"; return 1; fi
   printf '%s\n' "$dir" > "$SI/notes.dir" 2>/dev/null     # which folder's repo notes the page shows
+  printf 'window.siStamp&&window.siStamp("%s");\n' "$bid" > "$SI/notes.stamp.js" 2>/dev/null
   return 0
 }
 page_stale() {  # page_stale DIR -> true when the page exists and something it shows is newer than it

@@ -106,7 +106,8 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `~/.claude/self-improve/log.md` | One line per change. |
 | `~/.claude/self-improve/seen.log` | The plain words of recent short requests (no numbers, paths or names with digits; nothing from a request that mentions a password, key or token; nothing while saving is off). Used only to notice that you asked for the same kind of thing in an earlier session. At most 300 lines, 90 days. Safe to delete. |
 | `~/.claude/self-improve/repos.list` | The folders whose `CLAUDE.local.md` holds repo-only notes, one per line, so they can be listed from anywhere. |
-| `~/.claude/self-improve/notes.html` | The generated notes page. A snapshot; safe to delete. |
+| `~/.claude/self-improve/notes.html` | The generated notes page. Rebuilt after a turn that changed something; an open tab reloads itself. Safe to delete. |
+| `~/.claude/self-improve/notes.stamp.js` | One line with the id of the latest page build. The open page reads it to know when to reload. Safe to delete. |
 | `~/.claude/self-improve/backups/` | Copy of a personal skill before each fix. |
 | `~/.claude/self-improve/archive/` | Skills retired with your OK. |
 

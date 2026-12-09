@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.29
+- An open notes page keeps itself current. The page was already rebuilt on disk after a turn that changed something, but a browser tab kept showing the old one until you pressed reload. Each build now writes its id into `notes.stamp.js` beside the page; an open tab reads that one-line file every few seconds while it is in view, and reloads when the id is not its own. The filter, the open notes and the scroll position come back, and a short message says the page was updated.
+
 ## 0.2.28
 The notes page, after a browser test suite (36 scenarios, 734 checks) and stand-in sessions on two models.
 

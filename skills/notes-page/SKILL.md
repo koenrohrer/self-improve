@@ -7,7 +7,7 @@ description: >
   the self-improve plugin has saved (notes per tool, repo-only notes, personal skills,
   recent changes) and opens it.
 metadata:
-  version: "0.2.28"
+  version: "0.2.29"
 ---
 
 # Notes page
@@ -71,6 +71,10 @@ Both bash and PowerShell may be missing or blocked. In that case build the page 
 6. Write the result to `~/.claude/self-improve/notes.html` as UTF-8 and open it.
 
 Say which way the page was built, so a script problem gets noticed and fixed.
+
+## Keeping an open page current
+
+The hook rebuilds the page after a turn that changed something, and writes the new build's id into `notes.stamp.js` beside it. A page that is open in a browser tab loads that one-line file every few seconds and reloads itself when the id is not its own, with the filter, the open notes and the scroll position put back. So after "open my notes page" once, the user does not need to press reload. It stops working only when `page_refresh` is `off` in the settings, or when the page was put together by hand without a `"build"` value.
 
 ## What the user can do on the page
 

@@ -280,7 +280,7 @@
         <h2 class="lab">Changing a note</h2>
         <p class="help">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
         <p class="help">Each file is plain text, so you can also edit it by hand.</p>
-        <p class="help">This page is a snapshot. It is rebuilt after a turn that changed something; ask Claude for "my notes page" to rebuild it yourself.</p>
+        <p class="help">This page keeps itself current: it is rebuilt after a turn that changed something, and an open tab reloads within a few seconds.</p>
         <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Kept by Claude, checked by you">
           <defs><path id="ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
           <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor"/>
@@ -319,7 +319,8 @@
   var data = {
     generated: str(d0.generated), files: arr(d0.files).filter(isObj).map(fileOf), repo: isObj(d0.repo) ? fileOf(d0.repo) : null,
     repos: arr(d0.repos).filter(isObj).map(fileOf), log: strs(d0.log), skills: Array.isArray(d0.skills) ? d0.skills : null,
-    mode: str(d0.mode), digest: str(d0.digest), cleanupDue: str(d0.cleanupDue), digestDue: str(d0.digestDue), once: strs(d0.once)
+    mode: str(d0.mode), digest: str(d0.digest), cleanupDue: str(d0.cleanupDue), digestDue: str(d0.digestDue), once: strs(d0.once),
+    build: str(d0.build)
   };
 
   /* "text (2026-12, told by user)" or "text (2026-12, found by Claude, check: `cmd`)". Claude does not always
@@ -766,6 +767,44 @@
     else if (e.key === 'Escape' && (q.value || source !== 'all')) { q.value = ''; source = 'all'; paintChips(); apply(); }
   });
   if (q.value) apply();     /* a browser may restore the box's text on reload */
+  /* Keeping an open page current. The plugin rewrites this file after a turn that changed something, and writes
+     the new build's id into notes.stamp.js beside it. A page cannot read a local file, but it can load a local
+     script, so every few seconds (while the tab is in view) it loads that one-line script; when the id is not
+     its own, it reloads and puts the filter, the open notes and the scroll position back. */
+  var KEEP = 'si-keep';
+  function store(v) { try { if (v == null) sessionStorage.removeItem(KEEP); else sessionStorage.setItem(KEEP, JSON.stringify(v)); } catch (e) {} }
+  function stored() { try { return JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (e) { return null; } }
+  var kept = stored(); store(null);
+  if (isObj(kept) && kept.to) {
+    if (kept.to === data.build) {
+      q.value = str(kept.q); source = /^(all|you|claude|none)$/.test(kept.source) ? kept.source : 'all'; paintChips(); apply();
+      var openText = strs(kept.open);
+      Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) { if (openText.indexOf(d.getAttribute('data-text')) !== -1) d.open = true; });
+      if (kept.focus) q.focus();
+      var keptY = Number(kept.y) || 0;
+      setTimeout(function () { window.scrollTo(0, keptY); toast('Page updated: your notes changed'); }, 0);
+    } else store({ skip: kept.to });      /* the stamp named a build this file is not: do not reload for it again */
+    kept = stored();
+  }
+  var skip = isObj(kept) && kept.skip ? kept.skip : '';
+  if (skip) store({ skip: skip });
+  if (data.build) {
+    window.siStamp = function (id) {
+      if (typeof id !== 'string' || !id || id === data.build || id === skip) return;
+      store({ to: id, q: q.value, source: source, focus: document.activeElement === q, y: window.scrollY,
+        open: Array.prototype.map.call(document.querySelectorAll('.row[open]'), function (d) { return d.getAttribute('data-text'); }) });
+      location.reload();
+    };
+    var ask = function () {
+      if (document.hidden) return;
+      var s = document.createElement('script');
+      s.setAttribute('data-stamp', ''); s.src = 'notes.stamp.js?' + Date.now();
+      s.onload = s.onerror = function () { if (s.parentNode) s.parentNode.removeChild(s); };
+      document.head.appendChild(s);
+    };
+    setInterval(ask, 4000);
+    document.addEventListener('visibilitychange', ask);
+  }
   /* A link to one note (notes.html#r2-4) opens it. */
   if (/^#r\d+-\d+$|^#sk\d+$/.test(location.hash)) setTimeout(function () { jump(location.hash.slice(1)); }, 0);
 })();

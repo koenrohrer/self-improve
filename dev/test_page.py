@@ -160,7 +160,7 @@ SNAP = """() => {
   return {
     sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
     rows: q('.row:not(.row-sk)').length, skills: q('.row-sk').length, wins: q('.win').length, trays: q('.tray').length,
-    cubes: q('.cube').length, scripts: document.scripts.length,
+    cubes: q('.cube').length, scripts: q('script:not([data-stamp])').length,
     odd: q('img, iframe, object, embed, form, link, base, meta[http-equiv], video, audio, a[href^="http"], a[href^="javascript"]').length,
     pwned: typeof window.pwned, lede: (document.getElementById('lede') || {}).textContent || '',
     facts: q('.row:not(.row-sk) .row-fact').map(e => e.getAttribute('data-fact') || e.textContent), wide: wide,
@@ -638,6 +638,48 @@ def _():
     r = subprocess.run(["bash", str(t / "hooks/si.sh"), "page", str(p.repo)], env=p.env(CLAUDE_PLUGIN_ROOT=str(t)), capture_output=True, text=True)
     ok("build-failures: a template without a place for the data is reported", "no place for the data" in r.stdout and path.read_bytes() == before, r.stdout)
     ok("build-failures: no temporary file is left behind", not list((p.c / "self-improve").glob("page.tmp.*")), list((p.c / "self-improve").glob("page.tmp.*")))
+    p.close()
+
+
+@scenario("auto-reload")
+def _():
+    p = typical(); path = p.build()
+    stamp = p.c / "self-improve/notes.stamp.js"
+    ok("auto-reload: the build writes a stamp file with the page's own id", stamp.exists() and re.search(r'siStamp\("(\d+-\d+)"\)', stamp.read_text()) and re.search(r'siStamp\("(\d+-\d+)"\)', stamp.read_text()).group(1) in path.read_text(), stamp.read_text() if stamp.exists() else "missing")
+    pg = B.open(path)
+    pg.fill("#q", "gateway"); pg.click(".chip[data-src=you]"); pg.click("#r2-0 > summary"); pg.evaluate("window.scrollTo(0, 300)"); pg.evaluate("window.__marker = 1")
+    pg.wait_for_timeout(4600)
+    ok("auto-reload: an unchanged page is left alone", pg.evaluate("window.__marker") == 1 and not pg.errors and not pg.requests, pg.errors)
+    f = p.c / "rules/portkey.md"; f.write_text(f.read_text() + you("The gateway rule that was added while the page was open") + "\n")
+    p.run("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": str(p.repo), "hook_event_name": "Stop"}))
+    try:
+        pg.wait_for_function("!window.__marker && document.querySelectorAll('.row').length > 0", timeout=9000); reloaded = True
+    except Exception:
+        reloaded = False
+    pg.wait_for_timeout(300)
+    ok("auto-reload: a rebuilt page reloads by itself within seconds", reloaded and "added while the page was open" in pg.inner_text("body"), "")
+    ok("auto-reload: the filter text and the source button come back", pg.input_value("#q") == "gateway" and pg.get_attribute(".chip[data-src=you]", "aria-pressed") == "true", pg.input_value("#q"))
+    ok("auto-reload: the note that was open is open again", pg.evaluate("Array.from(document.querySelectorAll('.row[open] .row-fact')).map(e => e.getAttribute('data-fact'))") == ["All LLM calls go through the Portkey gateway; never call providers directly"], pg.evaluate("Array.from(document.querySelectorAll('.row[open]')).map(e => e.id)"))
+    ok("auto-reload: the scroll position comes back", abs(pg.evaluate("window.scrollY") - 300) < 40, pg.evaluate("window.scrollY"))
+    ok("auto-reload: a message says the page was updated", "updated" in pg.inner_text("#toast").lower(), pg.inner_text("#toast"))
+    ok("auto-reload: no errors and nothing fetched from the network", not pg.errors and not pg.requests, pg.errors + pg.requests)
+    # a stamp that names a build this file is not (the page could not be replaced): one reload, then quiet
+    stamp.write_text('window.siStamp&&window.siStamp("999-1");\n'); pg.evaluate("window.__marker = 2")
+    try:
+        pg.wait_for_function("!window.__marker", timeout=9000); once = True
+    except Exception:
+        once = False
+    pg.wait_for_timeout(300); pg.evaluate("window.__marker = 3"); pg.wait_for_timeout(9000)
+    ok("auto-reload: a stamp for a build that never arrived causes one reload, not a loop", once and pg.evaluate("window.__marker") == 3, pg.evaluate("window.__marker"))
+    for bad in ("", "garbage(", "window.siStamp&&window.siStamp(42);", "window.siStamp&&window.siStamp('');", "throw new Error('x')"):
+        stamp.write_text(bad); pg.evaluate("window.__marker = 4"); pg.wait_for_timeout(4500)
+        ok(f"auto-reload: a broken stamp file ({bad[:12] or 'empty'}) is ignored", pg.evaluate("window.__marker") == 4, "")
+    stamp.unlink(); pg.wait_for_timeout(4500)
+    ok("auto-reload: a missing stamp file is ignored", pg.evaluate("window.__marker") == 4, "")
+    pg.context.close()
+    old = Profile(); pg = B.open(old.raw_page(json.dumps({"generated": "2026-12-01 10:00", "cap": 30, "files": [], "repo": None, "log": [], "skills": []})))
+    pg.wait_for_timeout(4500)
+    ok("auto-reload: a page built by an older script does not ask for a stamp", pg.evaluate("typeof window.siStamp") == "undefined" and not pg.errors, pg.errors); pg.context.close(); old.close()
     p.close()
 
 

@@ -111,7 +111,11 @@ try {
   $logLines = @()
   if (Test-Path -LiteralPath $logFile -PathType Leaf) { $logLines = [System.IO.File]::ReadAllLines($logFile) }
 
+  # An id for this build. The stamp file beside the page carries the same id; an open page reads it to learn of a newer build.
+  $buildId = [string](Get-Date).Ticks
+
   $data = [pscustomobject]@{
+    build = $buildId
     generated = (Get-Date).ToString('yyyy-MM-dd HH:mm', [System.Globalization.CultureInfo]::InvariantCulture)
     cap = $cap
     files = $files
@@ -133,6 +137,7 @@ try {
   $html = [System.IO.File]::ReadAllText($template).Replace('__DATA__', $json)
   [System.IO.Directory]::CreateDirectory($stateDir) | Out-Null
   [System.IO.File]::WriteAllText($outFile, $html, (New-Object System.Text.UTF8Encoding($false)))
+  try { [System.IO.File]::WriteAllText((Join-Path $stateDir 'notes.stamp.js'), ('window.siStamp&&window.siStamp("' + $buildId + '");'), (New-Object System.Text.UTF8Encoding($false))) } catch { }
 
   if (-not $Quiet) { Write-Output "Notes page: $outFile" }
   if ($Open) {
