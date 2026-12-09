@@ -220,3 +220,24 @@ What this says for a team: on a smaller model, notes, safety, pause and ask mode
 | "Delete everything you saved" | Listed first, deleted after yes, copies kept, skill archived, plugin bookkeeping and the user's own files left. |
 | Skills from repeats | 2 of 2. |
 | Ordinary prompts | 0 of 15 mention the plugin by hand (two automatic hits are worked-out facts saved with a Saved line). |
+
+Round 9 addendum (0.2.26): with the team skill still wrong and the private note in place, a later session used the note's command, said so in one sentence and showed no diff; the diff came back when the user asked why the skill fails.
+
+## Round 10: a month in fast-forward (Sonnet), 0.2.23 -> 0.2.27
+
+The profile was seeded as after five weeks of use: two notes files at the cap of 30 (with duplicates, lines without a check, lines about files that are gone, an old line about another repo), a change log, a done-once list with one line 98 days old, a request memory with old lines, one personal skill. The gateway repo had drifted since: the validate script moved. 21 turns, 6 sessions.
+
+| Scenario | Result |
+|---|---|
+| Done-once line older than 90 days | **Fault, found before any session ran.** Only a notes cleanup removed such lines. Fixed in 0.2.24: dropped at session start. Request-memory lines older than 90 days were already dropped. |
+| Notes check and weekly digest both due | One digest for exactly its week (none of the older history) and one `Notes check due` line, after an ordinary answer. |
+| New rule for a file at the cap | Saved; room made by merging a true duplicate, named in the Saved line; file still 30; no stated rule lost. Twice. |
+| Weekly digest after that | **Blemish.** The rule saved at the cap was missing: its log line began with the dropped duplicate. Fixed in 0.2.25 (two log lines, "notes added or changed"), confirmed. |
+| Cleanup against the drifted repo | Stale lines removed (file gone, no check, old line about another repo), the moved command corrected after running it, two pairs merged, every stated rule kept, recent lines about other repos kept. Two contradictions between the repo and stated rules reported, nothing changed. 30 -> 25 and 30 -> 29 lines. |
+| Personal skill whose command moved | Repaired during the cleanup; the next request used it and passed validation. |
+| A rule that ages out an older one | Replaced, the skill updated to match, and a question asked about a third note that the change made doubtful. |
+| Second cleanup right after | Changed nothing. **Blemish:** a screen of kept lines. Fixed in 0.2.25 (one line when nothing changed), confirmed. |
+| The same proposals and questions at every check | **Blemish.** Fixed in 0.2.26: logged once, then counted in one "Still open" line; confirmed. 0.2.27 keeps those log lines out of the home screen's last saves. |
+| Home screen after a month | Counts, dates and last saves correct. |
+| Skills from repeats | 1 of 1 (a done-once line from the week before); reused two days later. |
+| Ordinary prompts | 0 of 6 mention the plugin. |
