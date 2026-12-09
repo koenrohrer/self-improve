@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.11
+Changes after the second golden round, which did not pass (see `dev/GOLDEN.md`).
+- A rule you state is saved even when the task it came with has to wait. Before, Claude rightly held a change back because of an earlier note, and then never saved the new rule either.
+- The hook notes longer procedure requests ("roll back checkout on staging to 1.4.1", up to ten words), so a repeat in a later session becomes a skill. Requests that explain a code change ("bump the timeout so ...") are still left out.
+- More ways of stating a rule are recognised: "every route needs ...", "should be X, not Y", "goes in X now, not in Y".
+- When a notes file is full, a general rule is no longer folded into a line about a narrower case.
+
 ## 0.2.10
 Small changes after the first golden round (see `dev/GOLDEN.md`).
 - A convention that arrives as the reason for a task ("alert names are <team>-<symptom>, rename the ones that don't fit") is recognised and saved.

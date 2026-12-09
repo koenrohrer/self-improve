@@ -572,6 +572,26 @@ for words in ["yes add the retry to the uploader first", "ok now run the full te
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 4 prep: '{words[:24]}' is an ordinary request", out.startswith(QUIET), out)
 
+# ---- round 4 findings
+for words in ["roll back checkout on staging to 1.4.1", "deploy the payments service to staging with the new config", "provision a qa environment, cidr 10.40.0.0/16"]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 4: a longer procedure request is noted ('{words[:30]}')", len(once_lines(pb)) == 1 and out.startswith(QUIET), out + str(once_lines(pb)))
+for words in ["release the lock because the job is stuck in staging", "deploy script: add a --dry-run flag", "bump the timeout so the upload test stops flaking", "upgrade notes for the team wiki please",
+              "roll back prod node_count to what it was before the last commit and plan it"]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb.hook("prompt", prompt=words)
+    ok(f"round 4: not a procedure request ('{words[:30]}')", once_lines(pb) == [], str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+for words in ["every route needs an owner field with a team email. add it to the existing routes", "each service must have a readiness probe, add the missing ones",
+              "the owner field should be the team's slack channel, not an email. change them", "the incident number goes in INCIDENT now, not in REASON",
+              "all dashboards get a team tag, fix the ones without"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 4: a rule given with a task gets the reminder ('{words[:30]}')", out.startswith(MAYBE + "state a fact") and "also when the task itself has to wait" in out, out)
+for words in ["run all the tests", "list every route with a budget over 500", "show me each service and its replica count", "why is this not in the changelog"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 4: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)
+
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()
