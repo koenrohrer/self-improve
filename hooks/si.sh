@@ -9,6 +9,7 @@
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
 #   si.sh --self-test            check the helpers
+#   si.sh --speed                time one prompt hook call on this machine
 #
 # The hook modes always exit 0, print only text meant for Claude, and never block anything.
 # Needs bash only (Git Bash on Windows); starts no other program on an ordinary prompt.
@@ -357,8 +358,9 @@ mode_prompt() {
   # Requests the pattern above does not know ("set up the legal team on the gateway"). The hook
   # keeps the plain words of recent requests in seen.log. When a request resembles one from an
   # earlier session, the earlier one goes on the done-once list and this one counts as a repeat.
-  # Questions, requests to the plugin and anything that mentions a password or key are not kept.
-  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "${#words[@]}" -le 14 ] \
+  # Questions, statements of fact, requests to the plugin and anything that mentions a password or
+  # key are not kept.
+  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$fact" = 0 ] && [ "${#words[@]}" -le 14 ] \
      && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
      && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
      && [[ ! $prompt =~ passw|secret|token|api.?key|bearer|credential|:// && ! $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]]; then
@@ -373,8 +375,13 @@ mode_prompt() {
         read_lines "$SI/seen.log"
         for line2 in "${L[@]}"; do
           IFS=$'\t' read -r hd hs hr hw <<< "$line2"
-          [ -n "$hw" ] && [ "$hs" != "${sid:-none}" ] || continue
+          [ -n "$hw" ] || continue
           plain_words "$hw"
+          if [ "$hs" = "${sid:-none}" ]; then
+            # the same kind of request earlier in this session: a possible repeat, nothing to write down
+            [ -n "$sid" ] && alike "$mine" "$mn" "$OUT" "$N" && again=1
+            continue
+          fi
           if alike "$mine" "$mn" "$OUT" "$N"; then
             # "!" marks a request that was put on the list once already: it is not raised a second time
             if [ "$hs" = "!" ]; then hit=""; break; fi
@@ -383,14 +390,25 @@ mode_prompt() {
         done
       fi
       if [ -n "$hit" ]; then
-        # a personal skill may cover it by now: most of the request's words are in the skill's head
+        # A skill may cover it by now: most of the request's words are in the skill's head, and at
+        # least one of them is in its name ("add-gateway-team" for "set up the tax team on the
+        # gateway"). The name test keeps an unrelated skill that happens to share two common words
+        # ("fix", "test" in a commit-message skill) from hiding the request for good.
+        local nm nmhit
         for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
           [ -f "$f" ] || continue
-          head=""; cov=0
+          head=""; cov=0; nm=""; nmhit=0
           local n=0
-          while IFS= read -r line2 && [ "$n" -lt 12 ]; do n=$((n + 1)); head+=" $line2"; done < "$f"
-          for w in $mine; do [[ $head == *"$w"* ]] && cov=$((cov + 1)); done
-          [ "$cov" -ge $(( (mn * 6 + 9) / 10 )) ] && { covered=1; break; }
+          while IFS= read -r line2 && [ "$n" -lt 12 ]; do
+            n=$((n + 1)); head+=" $line2"
+            [ -z "$nm" ] && [[ $line2 == name:* ]] && nm=${line2#name:}
+          done < "$f"
+          head=" ${head//[^A-Za-z_-]/ }"; nm=" ${nm//[^A-Za-z_]/ }"
+          for w in $mine; do
+            [[ $head == *" $w"* ]] && cov=$((cov + 1))      # a word, or the start of one ("month", "monthly")
+            [[ $nm == *" $w"* ]] && nmhit=1
+          done
+          [ "$nmhit" = 1 ] && [ "$cov" -ge $(( (mn * 6 + 9) / 10 )) ] && { covered=1; break; }
         done
         if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
           IFS=$'\t' read -r hd hs hr hw <<< "$hit"
@@ -830,11 +848,23 @@ self_test() {
   return "$bad"
 }
 
+speed_test() { # how long one prompt hook call takes on this machine: a new bash, the input through a pipe, an empty profile
+  local tmp="${TMPDIR:-/tmp}/si-speed.$$" i t0 t1 n=5 json
+  mkdir -p "$tmp" 2>/dev/null || { echo "prompt hook speed: could not measure (no temporary folder)"; return 0; }
+  json='{"session_id":"speed","cwd":"'"$tmp"'","prompt":"what does this function do?"}'
+  now() { if [ -n "${EPOCHREALTIME:-}" ]; then OUT=${EPOCHREALTIME//[!0-9]/}; OUT=$((10#$OUT / 1000)); else OUT=$((SECONDS * 1000)); fi; }
+  now; t0=$OUT
+  for ((i = 0; i < n; i++)); do printf '%s' "$json" | HOME="$tmp" USERPROFILE="$tmp" bash "$0" prompt > /dev/null 2>&1; done
+  now; t1=$OUT
+  case "$tmp" in */si-speed.*) rm -rf "$tmp" 2>/dev/null ;; esac
+  echo "prompt hook speed: $(( (t1 - t0) / n )) ms per call"
+}
+
 if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
   case "${1:-}" in
     prompt) printf '%s\n' "$FALLBACK_HEAD$FALLBACK_TAIL$SILENCE"; exit 0 ;;
     session-start|page-refresh) exit 0 ;;
-    --self-test) ;;
+    --self-test|--speed) ;;
     *) echo "self-improve: no home folder found (HOME and USERPROFILE are both empty)"; exit 1 ;;
   esac
 fi
@@ -849,5 +879,6 @@ case "${1:-}" in
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
   --self-test)   self_test ;;
+  --speed)       speed_test ;;
   *) echo "usage: si.sh session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|--self-test" >&2; exit 64 ;;
 esac

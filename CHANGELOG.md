@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.15
+Refinements to the request memory after a coding-heavy probe (three days, five sessions, 16 turns).
+- A skill only counts as covering a request when one of the request's words is in the skill's name. Before, a commit-message skill that mentions "fix" and "test" hid "fix the failing test" from the memory for good.
+- A similar request earlier in the same session now gets the repeat reminder too, also when it uses no operations word.
+- Statements of fact ("we don't change routes on fridays") are no longer kept in `seen.log`.
+- `bash si.sh --speed` prints the time per prompt hook call, and the doctor reports it.
+
+In the probe, three ordinary coding requests that came back in a later session ("fix the failing test", "add a test for ...", "write a pr description") were each raised once and dismissed without a word; none became a skill, and none was raised again. "Add a route for the X team" became a skill on its second request and was used quietly the next day.
+
 ## 0.2.14
 The secret guard was slow on Windows: a file write could wait more than ten seconds for it.
 - It no longer starts grep or sed. A write to a notes file used to start about 50 small programs, each of which is slow to start under Git Bash; now the whole check runs inside bash.
