@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.24
+- A workflow on the done-once list that was not repeated in 90 days is dropped at session start. Before, only a notes cleanup removed such lines, so without a cleanup they stayed loaded in every session and could fill the list (15 lines), after which no new workflow was recorded.
+
 ## 0.2.23
 - A routine that was dismissed once gets one more chance. When a third session asks for the same kind of thing, the earlier request goes back on the done-once list with "this is at least the third session". After a second dismissal it is never raised again. Before, one wrong dismissal (seen with Haiku on "add a job called ...") silenced the routine for 90 days.
 

@@ -740,6 +740,11 @@ ok("round 6: the second rotation gets the repeat reminder", out.startswith(MAYBE
 pb.write("skills/rotate-key/SKILL.md", "---\nname: rotate-key\ndescription: Rotate a gateway virtual key.\n---\n")
 pb.hook("session-start")
 ok("round 6: once a skill for it exists, the line is pruned", once_lines(pb) == [], str(once_lines(pb)))
+# round 10: a done-once line not repeated in 90 days goes away without a cleanup run
+pb = Box(); pb.state("2027-01-05", "2026-12-12", once=['- 2026-09-01 asked: "rotate the staging certs" (repo: certs)', '- 2026-09-10 asked: "set up the legal team on the gateway" (repo: gw)', '- 2026-11-30 asked: "decommission the old ingress" (repo: k8s)'])
+pb.hook("session-start")
+ok("round 10: a done-once line older than 90 days is dropped at session start", once_lines(pb) == ['- 2026-09-10 asked: "set up the legal team on the gateway" (repo: gw)', '- 2026-11-30 asked: "decommission the old ingress" (repo: k8s)'], str(once_lines(pb)))
+ok("round 10: ... and the dates in the state file are untouched", "cleanup_due: 2027-01-05" in pb.read("rules/self-improve-state.md"), pb.read("rules/self-improve-state.md"))
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("prompt", prompt="add a job called credit_notes that lists customers with a negative balance", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a job called refunds_export that writes refunds per customer", session_id="s2")

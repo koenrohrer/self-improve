@@ -178,14 +178,17 @@ prune_seen() {  # keep seen.log short: nothing older than 90 days, at most 300 l
   [ "$changed" = 1 ] && write_file "$SI/seen.log"
   return 0
 }
-prune_once() {  # drop done-once lines whose procedure a personal skill covers by now
+prune_once() {  # drop done-once lines a personal skill covers by now, and lines older than 90 days
   [ "${#ONCE[@]}" -gt 0 ] || return 0
-  local line q stem f n l flat keep changed=0
+  local line q stem f n l flat keep changed=0 cut=""
+  is_date "$T" && { add_days "$T" -90; cut="$OUT"; }
   shopt -s nocasematch
   W=()
   for line in "${ST[@]}"; do
     keep=1
     if [[ $line == "- "*" asked: \""* ]]; then
+      # not repeated in 90 days: not worth a skill, and the list has room for 15 lines only
+      [ -n "$cut" ] && is_date "${line:2:10}" && [[ ${line:2:10} < $cut ]] && keep=0
       q="${line#*\"}"; q="${q%\"*}"
       if [[ $q =~ (release|deploy|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrat|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over|restore|back[[:space:]-]?up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear[[:space:]-]?down|spin[[:space:]-]?up|replay|reprocess|rebalance|uncordon|cordon) ]]; then
         stem="${BASH_REMATCH[1]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
