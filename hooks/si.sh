@@ -119,9 +119,14 @@ plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths
   done
 }
 alike() {  # alike WORDS_A N_A WORDS_B N_B: same first word, and most words of the shorter one are in the other
-  local a="$1" na="$2" b="$3" nb="$4" w n=0 min
+  local a="$1" na="$2" b="$3" nb="$4" w n=0 min r
   [ "$na" -ge 3 ] && [ "$nb" -ge 3 ] || return 1
   [[ ${a%% *} == "${b%% *}" ]] || return 1
+  # the same three opening words are enough, whatever follows ("add job called X that ...")
+  if [ "$na" -ge 4 ] && [ "$nb" -ge 4 ]; then
+    r=${a#* }; r=${r#* }; r=${r#* }
+    [[ "$b " == "${a%"$r"}"* ]] && return 0
+  fi
   min=$na; [ "$nb" -lt "$min" ] && min=$nb
   for w in $a; do [[ " $b " == *" $w "* ]] && n=$((n + 1)); done
   [ "$n" -ge $(( (min * 6 + 9) / 10 )) ]

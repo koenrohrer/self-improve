@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.17
+- Two requests that open with the same three words count as the same kind of request, whatever follows ("add a job called credit_notes that ..." and "add a job called refunds_export that ..."). Before, a long and different tail hid the repeat.
+
 ## 0.2.16
 Changes from a simulated developer week (round 6 in `dev/GOLDEN.md`: 17 sessions, 79 turns, a small order service with planted gotchas and a gateway repo).
 - Whether `CLAUDE.local.md` may be written is now decided by the helper script: `si.sh repo-notes` answers `OK to write` or `TRACKED` and makes git ignore the file. Left to git commands of its own, Claude once ran two of them on one line, misread the output and took an ignored file for a tracked one.
