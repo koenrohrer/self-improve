@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.23
+- A routine that was dismissed once gets one more chance. When a third session asks for the same kind of thing, the earlier request goes back on the done-once list with "this is at least the third session". After a second dismissal it is never raised again. Before, one wrong dismissal (seen with Haiku on "add a job called ...") silenced the routine for 90 days.
+
 ## 0.2.22
 More from the week run by a smaller model.
 - The reminder names the action, not only the case: "save it with the capture-knowledge skill" for a likely fact, "do the task and then make it a personal skill with the skill-upkeep skill" for a likely repeat. Haiku followed "act on it as your standing instructions say" for facts but skipped or delayed the skill.

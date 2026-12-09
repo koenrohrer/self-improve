@@ -395,7 +395,7 @@ mode_prompt() {
      && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
      && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
      && [[ ! $prompt =~ passw|secret|token|api.?key|bearer|credential|:// && ! $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]]; then
-    local mine mn hit="" hd hs hr hw head cov
+    local mine mn hit="" hd hs hr hw head cov bang=0 nprev=0 mark="!" lead
     plain_words "$prompt"; mine="$OUT"; mn="$N"
     if [ "$mn" -ge 3 ]; then
       for line2 in "${ONCE[@]}"; do
@@ -414,11 +414,15 @@ mode_prompt() {
             continue
           fi
           if alike "$mine" "$mn" "$OUT" "$N"; then
-            # "!" marks a request that was put on the list once already: it is not raised a second time
-            if [ "$hs" = "!" ]; then hit=""; break; fi
-            [ -z "$hit" ] && hit="$line2"
+            # "!" marks a request that was put on the list once already, "!!" one that was put there
+            # twice. It is raised a second time only when a third session asks, and never again.
+            if [ "$hs" = "!!" ]; then bang=2
+            elif [ "$hs" = "!" ]; then [ "$bang" -lt 1 ] && bang=1
+            else nprev=$((nprev + 1)); [ -z "$hit" ] && hit="$line2"; fi
           fi
         done
+        [ "$bang" = 2 ] && hit=""
+        [ "$bang" = 1 ] && [ "$nprev" -lt 2 ] && hit=""
       fi
       if [ -n "$hit" ]; then
         # A skill may cover it by now: most of the request's words are in the skill's head, and at
@@ -441,8 +445,10 @@ mode_prompt() {
           IFS=$'\t' read -r hd hs hr hw <<< "$hit"
           if is_date "$hd" && add_line "$STATE" "- $hd asked: \"$hw\" (repo: ${hr:-unknown})"; then
             known=1; once_clause=' or that is on your done-once list'
-            extra+=" A similar request from an earlier session (\"$hw\") was just put on the done-once list. It is a routine, and becomes a skill, when the same list of places or commands applies every time with another name (a new job: module, registry entry, docs row, test). It is not one when the work differs each time (fix a test, add a function), when it is a question, or when it is a single command: then remove that line and say nothing about it. What is non-obvious about a single command is a note, not a skill."
-            printf '%s\t!\t%s\t%s\n' "$T" "${hr:-unknown}" "$hw" >> "$SI/seen.log" 2>/dev/null
+            lead="A similar request from an earlier session (\"$hw\") was just put on the done-once list."
+            [ "$bang" = 1 ] && { mark="!!"; lead="This is at least the third session with a request like \"$hw\"; its done-once line was removed before and is back now. Look again."; }
+            extra+=" $lead It is a routine, and becomes a skill, when the same list of places or commands applies every time with another name (a new job: module, registry entry, docs row, test). It is not one when the work differs each time (fix a test, add a function), when it is a question, or when it is a single command: then remove that line and say nothing about it. What is non-obvious about a single command is a note, not a skill."
+            printf '%s\t%s\t%s\t%s\n' "$T" "$mark" "${hr:-unknown}" "$hw" >> "$SI/seen.log" 2>/dev/null
           fi
         fi
       fi
