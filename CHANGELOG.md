@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.10
+Small changes after the first golden round (see `dev/GOLDEN.md`).
+- A convention that arrives as the reason for a task ("alert names are <team>-<symptom>, rename the ones that don't fit") is recognised and saved.
+- A bare "yes" or "no" is treated as a possible answer to a proposal, so an approval in ask mode is not ignored.
+- Skills hold steps only: notes and general conventions are not copied into them, and a one-off exception leaves no sentence behind.
+- A replaced note states only the new value.
+- The done-once list drops a workflow once a personal skill covers it.
+
 ## 0.2.9
 Changes that came out of a simulated week of platform-engineering work (19 sessions, 58 turns, four repos, one persistent profile), then checked in a second, shorter week.
 - Notes say what they apply to. Each line names its tool, system or repo, files are named after the tool or activity, and `conventions.md` is only for rules that hold everywhere. Claude applies a note only within that scope. Before, a rule saved as "Prod applies need a change ticket" was copied into an unrelated skill and blocked a prod promotion in another repo.

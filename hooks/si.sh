@@ -93,6 +93,34 @@ state_get() {  # state_get KEY -> sets V ("" when absent)
   local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*([^[:space:]]+)"
   for line in "${ST[@]}"; do [[ $line =~ $re ]] && { V="${BASH_REMATCH[1]}"; return; }; done
 }
+prune_once() {  # drop done-once lines whose procedure a personal skill covers by now
+  [ "${#ONCE[@]}" -gt 0 ] || return 0
+  local line q stem f n l flat keep changed=0
+  shopt -s nocasematch
+  W=()
+  for line in "${ST[@]}"; do
+    keep=1
+    if [[ $line == "- "*" asked: \""* ]]; then
+      q="${line#*\"}"; q="${q%\"*}"
+      if [[ $q =~ (release|deploy|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrat|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over) ]]; then
+        stem="${BASH_REMATCH[1]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
+        for f in "$D"/skills/*/SKILL.md; do
+          [ -f "$f" ] || continue
+          [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
+          n=0
+          while IFS= read -r l && [ "$n" -lt 12 ]; do
+            n=$((n + 1)); flat="${l//[ -]/}"; [[ $flat == *"$stem"* ]] && { keep=0; break; }
+          done < "$f"
+          [ "$keep" = 0 ] && break
+        done
+      fi
+    fi
+    if [ "$keep" = 1 ]; then W+=("$line"); else changed=1; fi
+  done
+  shopt -u nocasematch
+  if [ "$changed" = 1 ]; then write_file "$STATE"; load_state; fi
+  return 0
+}
 load_state() {
   read_lines "$STATE"; ST=("${L[@]}")
   ONCE=()
@@ -225,7 +253,7 @@ mode_prompt() {
   [[ $prompt =~ ^[[:space:]]*(no|nope)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
-  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be) ]]; then
+  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
     fact=1
   fi
   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
@@ -328,6 +356,12 @@ mode_prompt() {
     fi
   fi
 
+  # A bare yes or no may be the answer to a proposal; the quiet line would tell Claude to ignore it.
+  local answer=0
+  shopt -s nocasematch
+  [ "${#words[@]}" -le 4 ] && [[ $prompt =~ ^[[:space:]]*(yes|yep|yeah|yup|y|ok|okay|sure|fine|please[[:space:]]do|do[[:space:]]it|go[[:space:]]ahead|go[[:space:]]for[[:space:]]it|sounds[[:space:]]good|no|nope|nah|n|don.?t|not[[:space:]]now|skip[[:space:]]it|leave[[:space:]]it)([[:space:],.!]|$) ]] && answer=1
+  shopt -u nocasematch
+
   # Build one line. It names only what this request might be, so there is no list to report on.
   local maybe="" line
   [ "$fact" = 1 ] && maybe="state a fact about how the user's company works, or correct you"
@@ -342,6 +376,8 @@ mode_prompt() {
     line="self-improve: this request may answer the welcome question (save automatically, or keep asking). $WELCOME_ANSWER If it does not answer that question, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ "$direct" = 1 ]; then
     line="self-improve: this request is addressed to the plugin or runs a skill. Handle it as asked; your standing instructions apply as usual."
+  elif [ "$answer" = 1 ]; then
+    line="self-improve: this may answer something you proposed in your last reply (a save in ask mode, a skill change, a cleanup). If it does, act on the answer as your standing instructions say. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ -n "$extra" ]; then
     line="self-improve:"; extra="${extra# }"; extra=" $extra"
   elif [ -n "$pausenote" ]; then
@@ -384,6 +420,8 @@ mode_session_start() {
       break
     fi
   done
+
+  load_state; prune_once
 
   # Pause markers from sessions that ended long ago.
   [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null

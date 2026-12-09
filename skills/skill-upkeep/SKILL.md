@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.9"
+  version: "0.2.10"
 ---
 
 # Skill upkeep
@@ -52,7 +52,7 @@ Do not add, reword or mention these lines. If the user asks you to note a workfl
 
 **Second time.** The request matches a workflow done earlier in this session, or a done-once line from an earlier session (same procedure, different arguments: "release alpha 0.3.0" then "release beta 1.1.0"). A line that only shares a word with the request is not a match. Do the task first. Then:
 
-1. Write down the steps exactly as they worked, including the real commands. Leave out the detours. Put in only what this workflow needed in the runs you did, plus what the user said about this workflow. Do not import rules from notes about another tool or system: a rule for Terraform applies does not belong in a skill that promotes n8n workflows, however similar the word "prod" looks.
+1. Write down the steps exactly as they worked, including the real commands. Leave out the detours. Put in only what this workflow needed in the runs you did, plus what the user said about this workflow. Do not import rules from notes about another tool or system: a rule for Terraform applies does not belong in a skill that promotes n8n workflows, however similar the word "prod" looks. Do not copy notes into the skill at all unless the user gave them as a step of this workflow: notes load in every session anyway, and a second copy goes stale. That covers general conventions such as the commit message format. A one-off exception ("skip verify just this once") leaves no sentence in the skill.
 2. Replace the parts that changed between runs (a package name, a version) with named inputs.
 3. Write the description around when to use it, with the phrases the user actually typed. The description is the only part Claude sees when deciding whether to load the skill.
 4. Save it as a personal skill at `~/.claude/skills/<name>/SKILL.md`, with a short lowercase hyphenated name. In ask mode, get the user's OK first.

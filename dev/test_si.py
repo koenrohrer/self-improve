@@ -549,6 +549,29 @@ pb = Box(); pb.notes(); pb.state("2027-01-05", "2026-12-12")
 rc, out, err = pb.run("status", "s1", str(pb.proj))
 ok("week: the home screen counts this repo's notes", "| this repo only: 2 |" in out, out)
 
+# ---- findings from golden round 3
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+for words in ["alert names are <team>-<symptom> in kebab case, like payments-latency-high. rename the ones that don't fit", "branch names follow <ticket>/<short-title>, fix mine", "bucket naming is acme-<env>-<purpose>, rename this one", "config keys are in snake case here, convert the file"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 3: a convention given as the reason for a task gets the fuller line ('{words[:36]}')", out.startswith(MAYBE), out)
+for words in ["rename the function to fetch_pages", "roll out <svc> please", "what are the file names in src"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 3: '{words}' is not taken for a convention", not out.startswith(MAYBE) or "repeat a workflow" in out, out)
+pb = Box(); pb.state("2027-01-05", "2026-12-12", once=['- 2026-12-07 asked: "promote lead-router to staging" (repo: n8n-workflows)', '- 2026-12-07 asked: "rotate staging ... password to ..." (repo: infra-live)'])
+pb.write("skills/promote-workflow/SKILL.md", "---\nname: promote-workflow\ndescription: Promote an n8n workflow (lint, promote, verify).\n---\n# Promote\n")
+pb.hook("session-start")
+ok("round 3: a done-once line is dropped once a personal skill covers the procedure", [l for l in once_lines(pb)] == ['- 2026-12-07 asked: "rotate staging ... password to ..." (repo: infra-live)'], str(once_lines(pb)))
+st_text = pb.read("rules/self-improve-state.md")
+ok("round 3: pruning keeps the rest of the state file", "cleanup_due: 2027-01-05" in st_text and "## Done once" in st_text and "Workflows done once" in st_text, st_text)
+
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.hook("prompt", prompt="hello again")
+for words in ["yes", "ok", "sure, do it", "no", "nope", "go ahead", "don't"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 4 prep: a bare '{words}' may answer a proposal", "may answer something you proposed" in out and "must not mention the plugin" in out, out)
+for words in ["yes add the retry to the uploader first", "ok now run the full test suite please"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 4 prep: '{words[:24]}' is an ordinary request", out.startswith(QUIET), out)
+
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()

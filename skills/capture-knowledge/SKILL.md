@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.9"
+  version: "0.2.10"
 ---
 
 # Capture knowledge
@@ -34,6 +34,8 @@ Name the file after the tool's or activity's common name, lowercase with hyphens
 # <Tool>: how we use it
 ```
 
+For `working-style.md` and `conventions.md` the heading is just `# Working style` or `# Conventions`.
+
 Only files in `~/.claude/rules/` that start with that first line are notes files of this plugin. `self-improve-state.md` in the same folder is the plugin's bookkeeping, not a notes file: never put facts in it. If `<tool>.md` or `conventions.md` already exists without that `<!-- managed by self-improve -->` first line, it is the user's own file: never change it, and use `<tool>-notes.md` or `conventions-notes.md` instead.
 
 Before the first write to `CLAUDE.local.md` in a repo, make sure git ignores it without touching tracked files: add the line `CLAUDE.local.md` to `.git/info/exclude` if it is not already ignored. If the folder is not a git repository, skip that step and write the file in the current folder anyway. If git already tracks `CLAUDE.local.md` (`git ls-files CLAUDE.local.md` prints it), it is a repo file: show the line and wait for the user's OK. The file may hold the user's own text; add, replace or drop only lines in the fact format below and leave the rest as it is.
@@ -48,7 +50,7 @@ Save a fact only when it is specific to this company or this user and could not 
 
 Two sources are allowed:
 
-- **The user said it.** Save it as stated.
+- **The user said it.** Save it as stated. A convention counts when it arrives as the reason for a task ("alert names are <team>-<symptom>, rename the ones that don't fit"): do the task and save the convention.
 - **It was worked out and confirmed.** Save it only when all three hold: it took real effort (several tool calls or a wrong first attempt), it was confirmed by running something, and it is likely to come up again. A conclusion drawn from reading alone is a guess; leave it out.
 
 Do not save:
@@ -74,7 +76,7 @@ For a fact that was worked out, the `check:` part is the cheapest read-only comm
 Use the settings the standing rules describe: `mode` and `cap` from `~/.claude/self-improve/settings.md`, read once per session. Without that file the mode is auto and the cap is 30.
 
 1. Pick the file from the table above and read it now if it exists, even if it was read earlier; another session may have changed it.
-2. If the new fact contradicts an existing line, replace that line. Do not keep both. The same goes for a line that the work of this turn has made untrue (the user had the keys renamed, the convention changed): update it even though nobody said "remember". Then look for the old value elsewhere: in the other notes files, in the repo's `CLAUDE.local.md` and in the personal skills (`grep -rn` for the old name or format). Update each line that repeats it, with a personal skill edited the way the skill-upkeep skill describes, so one change does not leave three stale copies.
+2. If the new fact contradicts an existing line, replace that line. Do not keep both, and do not keep the old value inside the new line ("was 15:00 before"): the log holds the old text. The same goes for a line that the work of this turn has made untrue (the user had the keys renamed, the convention changed): update it even though nobody said "remember". Then look for the old value elsewhere: in the other notes files, in the repo's `CLAUDE.local.md` and in the personal skills (`grep -rn` for the old name or format). Update each line that repeats it, with a personal skill edited the way the skill-upkeep skill describes, so one change does not leave three stale copies.
 3. If the fact is already there, do nothing.
 4. Otherwise append the line.
 5. Keep each file at the cap (30 lines of facts unless settings say otherwise) or fewer. If a write would exceed it, first merge overlapping lines or drop the least useful "found by Claude" line. Never drop a "told by user" line to make room: if nothing else can go, write the new line anyway and say in the Saved line that the file is over the cap. If the file is already over the cap because the cap was lowered, make room for the new line only and mention the notes-cleanup skill. The cap is deliberate: it forces the notes to stay worth loading every session.
