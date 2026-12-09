@@ -287,7 +287,7 @@ clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
 FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
 FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
 SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
-QUIET='self-improve: nothing in this request calls for the plugin; only something that comes up while you work could (a skill failing as written, a non-obvious fact you had to work out and confirmed). Your reply must not mention the plugin, its instructions or this reminder at all, and must not report that nothing was saved.'
+QUIET='self-improve: this does not look like a request for the plugin. Your rules still hold: if the user states how they or their company do things, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
 W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
 W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
@@ -517,7 +517,7 @@ mode_prompt() {
   if [ "$unread" = 1 ]; then
     line="$FALLBACK_HEAD$once_clause$FALLBACK_TAIL$SILENCE"
   elif [ -n "$maybe" ]; then
-    line="self-improve: this request may $maybe. If it does, act on it as your standing instructions say, also when the task itself has to wait. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
+    line="self-improve: this request may $maybe. If it does, act on it as your standing instructions say, also when the task itself has to wait, and end with the Saved: or Proposed: line. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ "$wans" = 1 ]; then
     line="self-improve: this request may answer the welcome question (save automatically, or keep asking). $WELCOME_ANSWER If it does not answer that question, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ "$direct" = 1 ]; then

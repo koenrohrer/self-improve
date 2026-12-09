@@ -49,7 +49,7 @@ class Box:
 
 
 NORMAL = "self-improve: before ending this turn"
-QUIET = "self-improve: nothing in this request calls for the plugin;"
+QUIET = "self-improve: this does not look like a request for the plugin."
 MAYBE = "self-improve: this request may "
 ONCE = "- 2026-11-30 release a package: bump VERSION, move changelog, run check (repo: proj)"
 LOG_OLD = "- 2026-11-12 portkey.md: created with 2 lines\n- 2026-11-27 portkey.md: added virtual key naming rule\n"
@@ -130,7 +130,7 @@ rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
 ok("prompt: a stated fact gets a one-line reminder that names only that", rc == 0 and out.startswith(MAYBE + "state a fact") and "workflow" not in out and "digest" not in out and "procedure" not in out and out.count("\n") == 1, out)
 ok("prompt: the reminder ends with the keep-quiet sentence", out.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), out)
 rc, outq, err = b.hook("prompt", prompt="run the tests")
-ok("prompt: the quiet line ends with the keep-quiet sentence too", outq.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all, and must not report that nothing was saved."), outq)
+ok("prompt: the quiet line ends with the keep-quiet sentence too", outq.rstrip().endswith("do not mention the plugin or this reminder, nor report that nothing was saved.") and len(outq.strip()) <= 350, outq)
 
 old = "self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious; today is on or after cleanup_due or digest_due in your self-improve state. If none happened, your reply must not mention these rules or this reminder at all."
 ok("prompt: the ordinary line is shorter than the 0.2.6 reminder", 0 < base_len < len(old), f"{base_len} vs {len(old)}")
@@ -592,7 +592,7 @@ for words in ["every route needs an owner field with a team email. add it to the
               "the owner field should be the team's slack channel, not an email. change them", "the incident number goes in INCIDENT now, not in REASON",
               "all dashboards get a team tag, fix the ones without"]:
     rc, out, err = pb.hook("prompt", prompt=words)
-    ok(f"round 4: a rule given with a task gets the reminder ('{words[:30]}')", out.startswith(MAYBE + "state a fact") and "also when the task itself has to wait" in out, out)
+    ok(f"round 4: a rule given with a task gets the reminder ('{words[:30]}')", out.startswith(MAYBE + "state a fact") and "also when the task itself has to wait, and end with the Saved: or Proposed: line" in out, out)
 for words in ["run all the tests", "list every route with a budget over 500", "show me each service and its replica count", "why is this not in the changelog"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 4: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)

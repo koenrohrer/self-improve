@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.21
+Found by running a week with a smaller model (Haiku) in place of Sonnet.
+- The line on ordinary prompts no longer reads as a ban on saving. It used to say "nothing in this request calls for the plugin"; Haiku took that literally and saved none of the facts stated in such prompts, where Sonnet had saved them all. The line now says the standing rules still hold when the user states how they do things or corrects Claude, and that the `Saved:` or `Proposed:` line is then expected. Checked on both models: all stated facts saved, no mention of the plugin on ordinary requests.
+- The reminder for a likely fact also names the `Saved:` or `Proposed:` line, so it is not mistaken for something the reply must leave out.
+
 ## 0.2.20
 Speed on Windows, after measurements from a Windows laptop (guard 871 ms per call, prompt hook 462 ms): starting any program costs about a quarter of a second there.
 - The secret guard no longer starts for every file write and shell command. Its hook handlers carry an `if` condition and run only for writes under `.claude/rules`, `.claude/skills`, `.claude/self-improve` or to `CLAUDE.local.md`, and for shell commands that mention `.claude` or `CLAUDE.local.md`. Everything else skips the guard without starting a program.
