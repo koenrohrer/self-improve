@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.12
+- The hook recognises more operations requests as procedures that may become skills: restore, back up, renew, revoke, decommission, retire, archive, offboard, drain, scale, resync, reindex, rebuild, restart, redeploy, snapshot, purge, tear down, spin up, replay, reprocess, rebalance, cordon. Requests about notes or skills are left out.
+
 ## 0.2.11
 Changes after the second golden round, which did not pass (see `dev/GOLDEN.md`).
 - A rule you state is saved even when the task it came with has to wait. Before, Claude rightly held a change back because of an earlier note, and then never saved the new rule either.

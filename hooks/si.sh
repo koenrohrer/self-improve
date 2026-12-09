@@ -261,7 +261,7 @@ mode_prompt() {
   # request then finds the line and becomes a skill. Questions and statements are not noted.
   local words=() stem="" line2 f covered=0 known=0 flat
   read -r -a words <<< "$prompt"
-  if [ "${#words[@]}" -le 10 ] && [[ ! $prompt =~ \?[[:space:]]*$ && ! $prompt =~ (^|[[:space:]])(so|because|notes?:?)[[:space:]] && ! $prompt =~ (^|[[:space:]])--[a-z] ]] && [[ ! $prompt =~ [[:space:]](it|this|that|them)[[:space:].!?]*$ ]] && [[ $prompt =~ ^[[:space:]]*((please|pls|now|ok|okay|then|and|just|go|lets|let.?s|run|do|start|cut|make|create|prepare|a|an|the|new|another)[[:space:]]+){0,3}(release|deploy|deployment|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrate|migration|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over)([[:space:]]|$) ]]; then
+  if [ "${#words[@]}" -le 10 ] && [[ ! $prompt =~ \?[[:space:]]*$ && ! $prompt =~ (^|[[:space:]])(so|because|notes?|skills?)([[:space:]:,.!]|$) && ! $prompt =~ (^|[[:space:]])--[a-z] ]] && [[ ! $prompt =~ [[:space:]](it|this|that|them)[[:space:].!?]*$ ]] && [[ $prompt =~ ^[[:space:]]*((please|pls|now|ok|okay|then|and|just|go|lets|let.?s|run|do|start|cut|make|create|prepare|a|an|the|new|another)[[:space:]]+){0,3}(release|deploy|deployment|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrate|migration|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over|restore|back[[:space:]-]?up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear[[:space:]-]?down|spin[[:space:]-]?up|replay|reprocess|rebalance|cordon|uncordon)([[:space:]]|$) ]]; then
     proc=1
     stem="${BASH_REMATCH[3]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
     if [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid" ]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid" 2>/dev/null; fi
@@ -290,7 +290,7 @@ mode_prompt() {
         for w in "${words[@]}"; do
           w="${w%[,.!;:]}"; keep="..."
           if [ "$risky" = 1 ]; then
-            [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|go|lets|run|do|start|cut|make|create|prepare|a|an|the|new|another|our|my|for|to|in|on|of|all|every|with|prod|production|staging|stage|dev|test|qa|sandbox|keys?|tokens?|secrets?|passwords?|credentials?|api|release|deploy|deployment|ship|publish|roll|back|out|rollback|rollout|hotfix|migrate|migration|bump|backport|cherry-pick|rotate|provision|onboard|upgrade|promote|backfill|failover|cutover)$ ]] && keep="$w"
+            [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|go|lets|run|do|start|cut|make|create|prepare|a|an|the|new|another|our|my|for|to|in|on|of|all|every|with|prod|production|staging|stage|dev|test|qa|sandbox|keys?|tokens?|secrets?|passwords?|credentials?|api|release|deploy|deployment|ship|publish|roll|back|out|rollback|rollout|hotfix|migrate|migration|bump|backport|cherry-pick|rotate|provision|onboard|upgrade|promote|backfill|failover|cutover|restore|backup|up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear|down|teardown|spin|replay|reprocess|rebalance|cordon|uncordon)$ ]] && keep="$w"
           elif [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ || $w =~ ^v?[0-9]{1,4}(\.[0-9]{1,4}){0,3}(-?[A-Za-z]{1,8}[0-9]{0,3})?$ ]]; then keep="$w"; fi
           [ "$keep" = "..." ] && [[ $text == *"..." ]] && continue        # one "..." for a run of hidden words
           text+="${text:+ }$keep"

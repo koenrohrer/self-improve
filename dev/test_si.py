@@ -591,6 +591,17 @@ for words in ["every route needs an owner field with a team email. add it to the
 for words in ["run all the tests", "list every route with a budget over 500", "show me each service and its replica count", "why is this not in the changelog"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 4: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)
+for words in ["restore the orders snapshot to staging", "renew the cert for api.acme.example", "decommission the perf environment", "offboard the growth team", "drain node pool b on prod", "tear down the qa stack", "scale checkout to 8 on prod"]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"more operations words: '{words[:30]}' is noted", len(once_lines(pb)) == 1 and out.startswith(QUIET), out + str(once_lines(pb)))
+for words in ["restore that note", "archive the release skill", "rebuild the parser so comments survive", "what does restart do here?"]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb.hook("prompt", prompt=words)
+    ok(f"more operations words: '{words[:30]}' is not noted", once_lines(pb) == [], str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="revoke the api token for the vendor, value Qm7Zk2Lp9XwRt4Yb")
+ok("more operations words: a revoke request keeps no secret", "Qm7Z" not in pb.read("rules/self-improve-state.md") and len(once_lines(pb)) == 1 and "revoke" in once_lines(pb)[0], str(once_lines(pb)))
 
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
