@@ -379,6 +379,11 @@ ok("status: counts match the files (7 notes, 2 files, cap 12, 2 skills)", lines[
 ok("status: dates match the state file", lines[2] == "Next notes check: 2027-01-05 | next weekly digest: 2026-12-12", lines[2])
 ok("status: waiting line counts done-once workflows", lines[3].startswith("Waiting: 1 workflow done once"), lines[3])
 ok("status: last three saves, newest first", lines[4] == "Last saves:" and lines[5].startswith("- 2026-12-07") and lines[6].startswith("- 2026-12-04") and lines[7].startswith("- 2026-12-02"), out)
+lg = b.c / "self-improve/log.md"; keep_log = lg.read_text()
+lg.write_text(keep_log.rstrip("\n") + '\n- 2026-12-08 add-gateway-route skill: proposed "Open a pull request" (not applied)\n- 2026-12-08 gateway.md: asked about "A new team starts at 250 USD a month" (unanswered)\n')
+rc, out2, err = b.run("status", "sess-1")
+ok("status: a logged proposal or open question is not listed as a save", "(not applied)" not in out2 and "(unanswered)" not in out2 and "- 2026-12-07" in out2, out2)
+lg.write_text(keep_log)
 before = {p: p.read_bytes() for p in b.c.rglob("*") if p.is_file()}
 b.run("status", "sess-1")
 ok("status: writes nothing", before == {p: p.read_bytes() for p in b.c.rglob("*") if p.is_file()})

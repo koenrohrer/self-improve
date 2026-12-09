@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.25"
+  version: "0.2.26"
 ---
 
 # Notes cleanup
@@ -21,7 +21,7 @@ Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `ca
 
 ## For each line
 
-- **"told by user" lines:** keep them. If the current repo plainly contradicts one, do not delete it; list it in the report so the user can decide.
+- **"told by user" lines:** keep them. If the current repo plainly contradicts one, do not delete it; list it in the report so the user can decide, and log the question as one line (`- <YYYY-MM-DD> <file name>: asked about "<the line>" (unanswered)`).
 - **Lines that do not say what they apply to** ("Prod applies need a change ticket": which tool, which repo?), and lines about one system that sit in `conventions.md`: these get applied to the wrong work. Propose a rewording that names the tool, system or repo, and a move to that tool's or activity's file. If you cannot tell what a line applies to, ask. Rewording and moving keep the fact, so in auto mode apply them and report them; in ask mode list them.
 - **"found by Claude" lines with a check:** re-run the check only if it is read-only (a search, reading a file, listing something). Never re-run a check that writes, deploys, sends anything or calls the network; mark those "not re-checked".
   - Check passes: keep the line and update its month.
@@ -56,7 +56,7 @@ Also read each of these skills against the notes, which needs no repo:
 - A note describes a step of the workflow the skill covers (a tag format, a message to post afterwards) and the skill lacks it: propose adding the step.
 - The skill contains a requirement that a note states for a different tool or system (a Terraform rule inside an n8n skill): propose removing it.
 
-List these as proposals with the exact line; apply them only after the user's OK.
+List these as proposals with the exact line; apply them only after the user's OK. Log each proposal as one line (`- <YYYY-MM-DD> <skill name> skill: proposed "<the line>" (not applied)`). A proposal the log shows was already made in an earlier check and not taken up is not spelled out again: count it in one line (`Still open: 2 proposals for add-gateway-route, a question about the 250 USD line`). The same goes for a question to the user that an earlier check already asked.
 
 ## Report
 

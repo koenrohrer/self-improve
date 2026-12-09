@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.25"
+  version: "0.2.26"
 ---
 
 # Skill upkeep
@@ -29,7 +29,7 @@ A step the user adds counts as a correction. If they follow a workflow that a pe
 1. Work out the smallest change that makes the skill correct: usually one line replaced or one step added.
 2. Prefer the general fix over the local one. If a personal skill hard-codes something that varies by repo (a branch name, a path), make the step find the value instead of swapping in this repo's value.
 3. For a **personal skill**: in ask mode, get the user's OK first. Then copy the current `SKILL.md` to `~/.claude/self-improve/backups/<skill>-<YYYYMMDD-HHMM>.md`, apply the change, and append a line to `~/.claude/self-improve/log.md` (create it if missing): `- <YYYY-MM-DD> <skill> skill: fixed <what changed>`.
-4. For a **project skill** (inside the repo): do not write, in either mode. It is shared with the team and shows up in their diffs. Show the diff, give the reason in one line, and wait for the user's OK. The diff may never be applied, so do not let the lesson depend on it: in the same turn, save what you learned (the working command, the missing step) as a repo-only note with the capture-knowledge skill, as mode allows.
+4. For a **project skill** (inside the repo): do not write, in either mode. It is shared with the team and shows up in their diffs. Show the diff, give the reason in one line, and wait for the user's OK. The diff may never be applied, so do not let the lesson depend on it: in the same turn, save what you learned (the working command, the missing step) as a repo-only note with the capture-knowledge skill, as mode allows. Offer the diff once. If a note for this repo already says the skill's step is wrong, the offer was made in an earlier session: use what the note says and leave the diff out, unless the user asks about the skill.
 5. End the reply with `Saved: fixed <skill> (<what changed>) -> <path>`.
 
 Change only the lines that need it. A wholesale rewrite or a deletion needs the user's OK first, even for a personal skill. When a skill is no longer needed and the user agrees, move its folder to `~/.claude/self-improve/archive/` so it can be restored.

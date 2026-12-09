@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.26
+Less repeating.
+- A fix offered for a team file (a project skill, the repo's CLAUDE.md) is offered once. When a private note already holds the lesson, later sessions use it and do not show the diff again unless asked.
+- A notes check logs its proposals and open questions, and a later check counts them in one line ("Still open: ...") instead of spelling them out again. These log lines are left out of the home screen's last saves and of the digest.
+
 ## 0.2.25
 From a simulated fifth week of use (notes files at their cap, a repo that changed since the notes were written).
 - A rule saved into a full notes file no longer disappears from the weekly digest. Making room now writes two change-log lines, the added rule first, and the digest's first line is "notes added or changed": a rule the user gave or corrected that week is named there.

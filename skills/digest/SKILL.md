@@ -8,7 +8,7 @@ description: >
   or runs /self-improve:digest. It turns the plugin's change log into a few lines on what was
   saved, fixed and created in that period. For what is saved right now, use notes-show.
 metadata:
-  version: "0.2.25"
+  version: "0.2.26"
 ---
 
 # Digest
@@ -35,7 +35,7 @@ A short account of what the plugin changed, so the user can see it learning with
    - skills created: which, and what they do
    - waiting: the number of workflows on the done-once list in the state file, if there are any, and `notes check due` if `cleanup_due` has passed
 
-   Each log line counts once, under one kind: a line about a skill is never also a note. A line that adds a note or replaces one with a new value counts as added or changed, also when the same line drops or merges another to make room: the new rule is what the user wants to see. Plain words, no table, no headings. Six lines in all is the limit, however much happened. Never repeat a secret or a full note; the log may hold old text of removed lines.
+   Each log line counts once, under one kind: a line about a skill is never also a note. A line ending in `(not applied)` or `(unanswered)` records a proposal or a question, not a change: leave it out. A line that adds a note or replaces one with a new value counts as added or changed, also when the same line drops or merges another to make room: the new rule is what the user wants to see. Plain words, no table, no headings. Six lines in all is the limit, however much happened. Never repeat a secret or a full note; the log may hold old text of removed lines.
 
 The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.
 
