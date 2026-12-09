@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.26"
+  version: "0.2.27"
 ---
 
 # Notes cleanup
@@ -60,4 +60,4 @@ List these as proposals with the exact line; apply them only after the user's OK
 
 ## Report
 
-Append one line per change to `~/.claude/self-improve/log.md` in the form the capture-knowledge skill uses (`- <YYYY-MM-DD> <file name>: <what changed>`), including the text of each removed line so it can be restored. End with a short summary: what was removed, merged or corrected and why, lines that need the user's decision, and skills that were fixed or look broken. Say what was kept in one line with counts ("kept 48 lines, 41 of them yours"), not line by line: the user wants to know what changed and what needs them. When nothing changed, the summary is one line (`Notes check done: nothing to change, <n> notes in <m> files.`) followed only by what needs the user's decision, if anything does. Leave the notes page alone; the plugin's hook rebuilds it.
+Append one line per change to `~/.claude/self-improve/log.md` in the form the capture-knowledge skill uses (`- <YYYY-MM-DD> <file name>: <what changed>`), including the text of each removed line so it can be restored. Lines that were only looked at get no log line: a check that changed nothing logs nothing but its proposals and questions. End with a short summary: what was removed, merged or corrected and why, lines that need the user's decision, and skills that were fixed or look broken. Say what was kept in one line with counts ("kept 48 lines, 41 of them yours"), not line by line: the user wants to know what changed and what needs them. When nothing changed, the summary is one line (`Notes check done: nothing to change, <n> notes in <m> files.`) followed only by what needs the user's decision, if anything does. Leave the notes page alone; the plugin's hook rebuilds it.

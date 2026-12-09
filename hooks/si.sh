@@ -700,7 +700,7 @@ mode_status() {
   read_lines "$LOG"
   local saves=()
   for line in "${L[@]}"; do   # a logged proposal or open question is not a save
-    [[ $line == "- "* && $line != *"(not applied)"* && $line != *"(unanswered)"* ]] && saves+=("$line")
+    [[ $line == "- "* && $line != *"(not applied"* && $line != *"(unanswered"* && $line != *": asked about "* && $line != *": proposed "* ]] && saves+=("$line")
   done
   n=${#saves[@]}
   if [ "$n" = 0 ]; then printf 'Last saves: none yet\n'

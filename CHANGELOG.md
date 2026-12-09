@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.27
+- The home screen's last saves skip logged proposals and questions however their ending is worded, and a notes check that changed nothing no longer logs "nothing removed" lines.
+
 ## 0.2.26
 Less repeating.
 - A fix offered for a team file (a project skill, the repo's CLAUDE.md) is offered once. When a private note already holds the lesson, later sessions use it and do not show the diff again unless asked.
