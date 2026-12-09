@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.29"
+  version: "0.2.30"
 ---
 
 # Capture knowledge
@@ -24,6 +24,14 @@ Save what was learned about how the user's company works into personal notes, so
 | How the user wants Claude to work with them ("I prefer small PRs", "tell me when something should be split") | `~/.claude/rules/working-style.md` |
 | A convention that holds in every repo and for every tool (commit message format, naming of branches) | `~/.claude/rules/conventions.md` |
 | True only for the current repo | `CLAUDE.local.md` in the repo root |
+
+Several repos often share a tool (two repos both use Terraform and Dynatrace). The scope of the fact decides the file, not the tool it mentions:
+
+- "We always ...", "company rule", "everywhere": the tool's file. It then holds in every repo that uses the tool.
+- "In this repo ...", "here ...", "this repo is the exception": this repo's `CLAUDE.local.md`, even though it is about a tool that has its own file. An exception does not change the general line in the tool's file; write the exception so that it says it is one.
+- No scope stated: if the fact names something that exists only in this repo (a file, a pipeline stage, a workspace), it is this repo's; otherwise it is the tool's.
+- A correction that narrows a general rule to the current repo ("that only holds here"): remove the line from the tool's file and write it to this repo's `CLAUDE.local.md`. Leaving it in the tool's file makes it load in every other repo for nothing.
+- A fact about a repo other than the current one ("the n8n repo keeps its state in Terraform Cloud"): the tool's file, with that repo named in the line. Do not write into another repo's `CLAUDE.local.md` from here, and do not put it in this repo's.
 
 On Windows, `~/.claude` is `%USERPROFILE%\.claude`. Files in `~/.claude/rules/` load at the start of every session in every project, which is why notes go there: a note that exists but never loads is useless.
 

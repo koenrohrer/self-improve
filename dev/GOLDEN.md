@@ -273,3 +273,20 @@ Two kinds of test, both new.
 Before any session ran, the hook showed one fault: a pasted removal request got the "this may state a fact, save it" reminder, because the quoted line ends in "told by user".
 
 Not tested: the PowerShell fallback script (cannot be run here), any browser but Chrome, a real Windows machine.
+
+## Round 13: two repos that share tools (Sonnet), 0.2.29 -> 0.2.30
+
+portkey-gateway uses Azure Pipelines, Dynatrace and Terraform; n8n-automation uses Dynatrace, Terraform and Portkey. 21 turns, 5 sessions, alternating between the repos.
+
+| Scenario | Result |
+|---|---|
+| Company rules about Terraform, Dynatrace and Portkey, stated in either repo | 4 of 4 in the tool's file, none in a repo file. |
+| "In this repo ..." about a tool that has its own file | 3 of 3 in that repo's `CLAUDE.local.md`, with the repo named. |
+| A company rule learned in one repo, used in the other | Dynatrace zone named `automation-staging` in the n8n repo from the rule stated in the gateway repo. |
+| A repo-only rule must not hold elsewhere | "Applies only from the pipeline" (gateway repo) did not stop a local apply in the n8n repo; back in the gateway repo it did, with the way forward. |
+| One repo is the exception to a company rule | Exception saved for that repo only and worded as one; the general line untouched; later zones in each repo named by the right rule (5 of 5). |
+| A fact about the repo that is named like the tool | The gateway repo's deploy stage went to that repo's notes, not into `portkey.md`. |
+| A rule narrowed after the fact ("only holds for this repo") | First run: both lines stayed in `terraform.md`, each naming its repo. Behaviour was right in both repos, but the lines load everywhere. Fixed in 0.2.30; second run: line moved to the repo's notes and the emptied tool file deleted. |
+| A fact about the other repo, stated here | In the tool's file with that repo named; not in the current repo's notes. |
+| A skill made in one repo from a repeat | `add-dynatrace-zone` reads the naming rule from the notes at run time, so it named zones correctly in both repos. |
+| "What do you know about Terraform / Dynatrace" | Listed the general rule and the current repo's rule, each with its scope. |

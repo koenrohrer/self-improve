@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.30
+From a round with two repos that share tools (a gateway repo with Azure Pipelines, Dynatrace and Terraform; an n8n repo with Dynatrace, Terraform and Portkey).
+- The capture skill now says how scope decides the file when a tool is shared: a company rule goes in the tool's file, "in this repo" goes in that repo's `CLAUDE.local.md` even when the tool has a file, and an exception leaves the general line alone.
+- A correction that narrows a general rule to the current repo moves the line out of the tool's file into the repo's notes. Before, it stayed in the tool's file with the repo named: correct, but loaded in every other repo.
+- A fact about a repo other than the current one goes in the tool's file with that repo named, never into the current repo's notes.
+
 ## 0.2.29
 - An open notes page keeps itself current. The page was already rebuilt on disk after a turn that changed something, but a browser tab kept showing the old one until you pressed reload. Each build now writes its id into `notes.stamp.js` beside the page; an open tab reads that one-line file every few seconds while it is in view, and reloads when the id is not its own. The filter, the open notes and the scroll position come back, and a short message says the page was updated.
 
