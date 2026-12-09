@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.25
+From a simulated fifth week of use (notes files at their cap, a repo that changed since the notes were written).
+- A rule saved into a full notes file no longer disappears from the weekly digest. Making room now writes two change-log lines, the added rule first, and the digest's first line is "notes added or changed": a rule the user gave or corrected that week is named there.
+- A notes check reports what changed and what needs a decision. What was kept is one line with counts, and a check that changed nothing is one line.
+
 ## 0.2.24
 - A workflow on the done-once list that was not repeated in 90 days is dropped at session start. Before, only a notes cleanup removed such lines, so without a cleanup they stayed loaded in every session and could fill the list (15 lines), after which no new workflow was recorded.
 

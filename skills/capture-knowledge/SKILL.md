@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.24"
+  version: "0.2.25"
 ---
 
 # Capture knowledge
@@ -87,7 +87,7 @@ Use the settings the standing rules describe: `mode` and `cap` from `~/.claude/s
 4. Otherwise append the line.
 5. Keep each file at the cap (30 lines of facts unless settings say otherwise) or fewer. If a write would exceed it, first merge lines that say the same thing or drop the least useful "found by Claude" line. A merge must leave each rule covering exactly what it covered before: do not fold a general rule into a line about a narrower case ("a rollback never skips the diff" is not part of a line about prod rollbacks). Never drop a "told by user" line to make room: if nothing else can go, write the new line anyway and say in the Saved line that the file is over the cap. If the file is already over the cap because the cap was lowered, make room for the new line only and mention the notes-cleanup skill. The cap is deliberate: it forces the notes to stay worth loading every session.
 6. In ask mode, write nothing yet. End the reply with `Proposed: <the exact line> -> <file>`, plus any line it would replace or drop, and stop. Continue from here once the user says OK.
-7. Write the change by editing only the lines involved; never rewrite the file from memory. Append one line to `~/.claude/self-improve/log.md` (create the folder and file if missing) in the form `- <YYYY-MM-DD> <file name>: <what changed>`, including the old text of a line that was replaced or dropped so "undo that" can restore it. If removing a line (an undo, a "forget that") leaves a managed notes file with no fact lines, delete the file as well: it holds nothing, and an empty file would still be loaded every session.
+7. Write the change by editing only the lines involved; never rewrite the file from memory. Append one line to `~/.claude/self-improve/log.md` (create the folder and file if missing) in the form `- <YYYY-MM-DD> <file name>: <what changed>`, including the old text of a line that was replaced or dropped so "undo that" can restore it. When making room at the cap took a merge or a drop, write two log lines: first `added "<the new fact>"`, then the merge or drop with its old text. The weekly digest counts log lines, and a new rule hidden behind "dropped a duplicate" is left out of it. If removing a line (an undo, a "forget that") leaves a managed notes file with no fact lines, delete the file as well: it holds nothing, and an empty file would still be loaded every session.
 8. End the reply with `Saved: <fact in a few words> -> <file>`, and name any line that was replaced or dropped.
 9. Leave the notes page alone. If one exists, the plugin's hook rebuilds it after the turn; do not run its script and do not mention it.
 

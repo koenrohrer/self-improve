@@ -8,7 +8,7 @@ description: >
   or runs /self-improve:digest. It turns the plugin's change log into a few lines on what was
   saved, fixed and created in that period. For what is saved right now, use notes-show.
 metadata:
-  version: "0.2.24"
+  version: "0.2.25"
 ---
 
 # Digest
@@ -29,13 +29,13 @@ A short account of what the plugin changed, so the user can see it learning with
    - weekly: write no digest at all, and do not mention it.
    - on request: answer in one line, `Nothing was saved in that period.`
 5. Write the digest. First line: `This week in self-improve:` (on request, name the period instead: `Since 1 December in self-improve:`). Then at most five lines, one per kind of change that happened, skipping kinds with nothing:
-   - notes added: how many and to which files, with the one or two that matter most in a few words
+   - notes added or changed: how many and to which files, with the one or two that matter most in a few words. A rule the user gave or corrected this week belongs here by name
    - notes removed, merged or undone: how many, and why in a few words
    - skills fixed: which, and what changed
    - skills created: which, and what they do
    - waiting: the number of workflows on the done-once list in the state file, if there are any, and `notes check due` if `cleanup_due` has passed
 
-   Each log line counts once, under one kind: a line about a skill is never also a note. Plain words, no table, no headings. Six lines in all is the limit, however much happened. Never repeat a secret or a full note; the log may hold old text of removed lines.
+   Each log line counts once, under one kind: a line about a skill is never also a note. A line that adds a note or replaces one with a new value counts as added or changed, also when the same line drops or merges another to make room: the new rule is what the user wants to see. Plain words, no table, no headings. Six lines in all is the limit, however much happened. Never repeat a secret or a full note; the log may hold old text of removed lines.
 
 The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.
 
