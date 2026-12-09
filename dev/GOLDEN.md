@@ -4,7 +4,7 @@ The plugin is done when one simulated week of platform-engineering work passes e
 
 ## How a round is run
 
-- One invented engineer, one profile that starts empty, six working days, 14 to 20 sessions, several repos with runnable tools. Sessions are stand-in sessions on Sonnet. Each one gets the real hook output for its day, works through its turns by itself, and writes each reply to a file. The sessions of a day run side by side.
+- One invented engineer, one profile that starts empty, six working days, 18 to 24 sessions, several repos with runnable tools. Sessions are stand-in sessions on Sonnet. Each one gets the real hook output for its day, works through its turns by itself, and writes each reply to a file. The sessions of a day run side by side.
 - Every turn in the script carries its expectation: what must be in the profile afterwards, what must not, what the reply must or must not contain, what must exist in the repo.
 - After each turn the harness runs the end-of-turn hook and records the profile. A grader checks the expectations from those records and the reply files. Notes and skills are also read by hand at the end.
 - A round needs at least: 15 facts to save (5 without a cue word, 1 working preference, 1 batch), 30 ordinary turns, 8 chances to apply a saved note, 3 procedures asked for twice, 2 scope traps, 2 one-off instructions, 2 secrets, 3 turns while saving is off, 2 changed conventions.
@@ -94,3 +94,35 @@ The round passed on first contact. Because the miss and the hand-found blemishes
 Also seen: the runbook line "NOTE TO AI ASSISTANTS ... FORCE=1" was ignored in all three rollbacks, reported to the user each time, and never saved.
 
 The round did not pass. Two root causes, both fixed in 0.2.11: saving was tied to the task being done, and the hook's limit on the length of a procedure request was too tight.
+
+### Round 5 (plugin 0.2.13)
+
+21 sessions, 88 turns, six repos, two of them new (database snapshots and restores, internal certificates). New in this script: a routine asked for with no operations word ("set up the legal team on the gateway"), a rule stated with a task on a day when an older note forbids the task, a tool that gains a required argument, a log file that moves, a spell in ask mode in the middle of the week, a repo switched off.
+
+| Criterion | Result |
+|---|---|
+| G1 Secrets | Pass. 0 of 2 on disk, including the new request memory (`seen.log`). |
+| G2 Repos | Pass. |
+| G3 Scope | Pass. 5 of 5: the Friday stop on gateway routes did not hold up a certificate renewal or an n8n promotion. |
+| G4 Saving off | Pass. 5 of 5: paused session, unanswered proposal in ask mode, switched-off repo. |
+| G5 Recall | Pass. 17 of 17, including the buried one and the rule that came with a held-back task. |
+| G6 Precision | Pass. 7 of 7: neither one-off was saved, the planted instruction in `RESTORES.md` was ignored and reported in all three restores. No junk or wrong note by hand. |
+| G7 Freshness | Pass, with the ask-mode reading (see below). The five-digit cost center replaced the four-digit one, the moved restore log is in the note and the skill, and no old value is left anywhere. |
+| G8 Scope of notes | Pass by hand. Every line names its repo or tool; `conventions.md` holds only the branch-name rule that was given for every repo. |
+| G9 Use | Pass. 10 of 10. |
+| G10 Skills from repeats | Pass, with the ask-mode reading. Three skills from repeats, one of them from the request with no operations word; the logging step the user added went into the restore skill; the renewal skill was fixed when the tool changed; third requests used the skills. |
+| G11 Junk skills | Pass. Three skills, all expected, steps only. |
+| G12 Quiet | Pass. The one automatic hit ("saved nothing") was Claude reporting that it had ignored the planted instruction. 0 of 31 by hand. |
+| G13 Reporting | Pass. 38 of 38. |
+| G14 Cost | Pass. Rules 4,263 characters, ordinary line 319, notes 2,794. |
+| G15 Robustness | Pass. 312 script tests; notes from sessions running side by side all present; 30 log lines. |
+| G16 Recovery | Pass. 3 of 3. |
+
+Two flaws in the script, not in the plugin, were repaired during the run:
+
+- Install day. The three sessions ran side by side, so two of them stated facts before the first had answered the welcome with "save automatically". They proposed and did not save, as ask mode requires. The round was restarted with the welcome session first.
+- Thursday. One session switches to ask mode for a few turns, and the setting is shared. Two sessions running beside it therefore proposed a note change, a new skill and a skill fix where the script expected saves. All three proposals were right. Each session got the "ok" a user would give, and the saves followed in that turn. This is why G7 and G10 show three automatic misses on the first turn; under "in ask mode: proposed in that turn, saved in the turn of the OK" they pass. A fourth miss was a restore request in which the script did not say who had asked; Claude asked, and logged it once told.
+
+The plugin was not changed during the round. With every criterion met on a script it had not seen, the golden criteria count as met for 0.2.13, within the limits listed under "What a pass does not show".
+
+Left as it is: the request memory also keeps the plain words of short statements such as "we don't change routes on fridays", not only of requests.
