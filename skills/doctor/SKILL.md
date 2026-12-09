@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.15"
+  version: "0.2.16"
 ---
 
 # Doctor
@@ -24,7 +24,7 @@ Run all eight, in order, even when one fails.
 2. **Folders.** `~/.claude/rules/` and `~/.claude/self-improve/` exist. Create whichever is missing and report "created".
 3. **Notes page.** Run `bash "<plugin folder>/hooks/si.sh" page` from the repo root (no `--open`). PASS if it prints `Notes page: <path>` and `~/.claude/self-improve/notes.html` was just written. Otherwise FAIL with the error text. Do not build the page by hand here; the point is to test the script. From then on the plugin's hook keeps the page current after each turn that changed something.
 4. **Settings.** Read `~/.claude/self-improve/settings.md`. Report the values of `mode`, `cap`, `page_refresh`, `secret_guard` and `digest`, or "defaults (auto, 30, on, on, on)" if there is no file. List each `no_save` repo, and say so if the reminder on this prompt says saving is paused for this session or off for this repo. Flag a line with an unknown key or an invalid value.
-5. **Repo notes ignored.** If the current folder is inside a git repo, run `git check-ignore -q CLAUDE.local.md` at the repo root. PASS if it is ignored. If not, report INFO: the capture-knowledge skill adds it to `.git/info/exclude` before the first repo note. FAIL if `git ls-files CLAUDE.local.md` shows the file is tracked. Outside a repo, report SKIP.
+5. **Repo notes ignored.** If the current folder is inside a git repo, run these two commands at the repo root, one at a time, so their output cannot be mixed up. First `git ls-files CLAUDE.local.md`: if it prints the file name, git tracks the file; report FAIL. Then `git check-ignore -q CLAUDE.local.md; echo $?`: 0 means ignored, report PASS. Otherwise report INFO: the capture-knowledge skill makes git ignore it before the first repo note. Outside a repo, report SKIP.
 
 6. **Secret guard.** Two parts.
    - Script: run `bash "<plugin folder>/hooks/secret-guard.sh" --self-test`. It should print `secret guard self-test: ok`. If `bash` cannot be found, or it prints anything else, that is a FAIL; go to "If the secret guard failed".

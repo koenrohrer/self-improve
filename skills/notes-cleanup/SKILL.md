@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.15"
+  version: "0.2.16"
 ---
 
 # Notes cleanup
@@ -42,6 +42,8 @@ After the notes are done (in ask mode: once the user has answered), update `~/.c
 
 - set the date on the `cleanup_due` line to 30 days from today, keeping the rest of the line
 - under `## Done once`, remove lines dated more than 90 days ago; a workflow not repeated in that time is not worth a skill
+
+A managed notes file that has no fact lines left holds nothing: delete it and say so in the summary. This is not deleting a note.
 
 These edits are bookkeeping: make them in either mode, leave them out of the log, and do not mention the state file or its dates in the reply. The one exception: name any expired done-once lines in the summary in a few words.
 

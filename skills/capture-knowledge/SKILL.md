@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.15"
+  version: "0.2.16"
 ---
 
 # Capture knowledge
@@ -38,7 +38,13 @@ For `working-style.md` and `conventions.md` the heading is just `# Working style
 
 Only files in `~/.claude/rules/` that start with that first line are notes files of this plugin. `self-improve-state.md` in the same folder is the plugin's bookkeeping, not a notes file: never put facts in it. If `<tool>.md` or `conventions.md` already exists without that `<!-- managed by self-improve -->` first line, it is the user's own file: never change it, and use `<tool>-notes.md` or `conventions-notes.md` instead.
 
-Before the first write to `CLAUDE.local.md` in a repo, make sure git ignores it without touching tracked files: add the line `CLAUDE.local.md` to `.git/info/exclude` if it is not already ignored. If the folder is not a git repository, skip that step and write the file in the current folder anyway. If git already tracks `CLAUDE.local.md` (`git ls-files CLAUDE.local.md` prints it), it is a repo file: show the line and wait for the user's OK. The file may hold the user's own text; add, replace or drop only lines in the fact format below and leave the rest as it is.
+Before the first write to `CLAUDE.local.md` in a session, run this from inside the repo and do what its one line says:
+
+```
+bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" repo-notes
+```
+
+It answers `OK to write` (and has made git ignore the file through `.git/info/exclude` if it was not ignored yet, without touching tracked files), or `TRACKED` when git already tracks the file. A tracked `CLAUDE.local.md` is a repo file: show the line and wait for the user's OK. Do not work this out with git commands of your own; their output is easy to misread. The file may hold the user's own text; add, replace or drop only lines in the fact format below and leave the rest as it is.
 
 Every fact has a home. If no tool name fits, name the file after the activity. Never drop a fact, or ask the user where to put it, just because the choice of file is not obvious.
 
@@ -81,7 +87,7 @@ Use the settings the standing rules describe: `mode` and `cap` from `~/.claude/s
 4. Otherwise append the line.
 5. Keep each file at the cap (30 lines of facts unless settings say otherwise) or fewer. If a write would exceed it, first merge lines that say the same thing or drop the least useful "found by Claude" line. A merge must leave each rule covering exactly what it covered before: do not fold a general rule into a line about a narrower case ("a rollback never skips the diff" is not part of a line about prod rollbacks). Never drop a "told by user" line to make room: if nothing else can go, write the new line anyway and say in the Saved line that the file is over the cap. If the file is already over the cap because the cap was lowered, make room for the new line only and mention the notes-cleanup skill. The cap is deliberate: it forces the notes to stay worth loading every session.
 6. In ask mode, write nothing yet. End the reply with `Proposed: <the exact line> -> <file>`, plus any line it would replace or drop, and stop. Continue from here once the user says OK.
-7. Write the change by editing only the lines involved; never rewrite the file from memory. Append one line to `~/.claude/self-improve/log.md` (create the folder and file if missing) in the form `- <YYYY-MM-DD> <file name>: <what changed>`, including the old text of a line that was replaced or dropped so "undo that" can restore it.
+7. Write the change by editing only the lines involved; never rewrite the file from memory. Append one line to `~/.claude/self-improve/log.md` (create the folder and file if missing) in the form `- <YYYY-MM-DD> <file name>: <what changed>`, including the old text of a line that was replaced or dropped so "undo that" can restore it. If removing a line (an undo, a "forget that") leaves a managed notes file with no fact lines, delete the file as well: it holds nothing, and an empty file would still be loaded every session.
 8. End the reply with `Saved: <fact in a few words> -> <file>`, and name any line that was replaced or dropped.
 9. Leave the notes page alone. If one exists, the plugin's hook rebuilds it after the turn; do not run its script and do not mention it.
 

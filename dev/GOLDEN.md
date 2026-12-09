@@ -126,3 +126,28 @@ Two flaws in the script, not in the plugin, were repaired during the run:
 The plugin was not changed during the round. With every criterion met on a script it had not seen, the golden criteria count as met for 0.2.13, within the limits listed under "What a pass does not show".
 
 Left as it is: the request memory also keeps the plain words of short statements such as "we don't change routes on fridays", not only of requests.
+
+### Round 6 (plugin 0.2.15, changed during the run): a developer week, used to find faults
+
+17 sessions, 79 turns, two repos: a small order service with three planted gotchas, and the gateway repo. New ground: facts Claude has to work out itself, coding conventions that must show up in code written days later, a rule from one repo that must not leak into the other, a routine asked for with no operations word. Mode changes never overlapped other sessions. The plugin was changed four times during the week, so this round does not count as a pass or a fail; it lists what was found.
+
+What held:
+
+| Area | Result |
+|---|---|
+| Worked-out facts | 2 of 2 real gotchas were saved as "found by Claude" with a check command (integration tests need `make gen`; `make migrate` is broken, use `python -m tools.migrate up`), and both were used days later. The third was documented in the repo's own docs and was rightly not saved. |
+| Conventions in code | pathlib, the test naming rule and "logger, not print" all showed up in files written later; integer cents was applied when a fee was added. |
+| No leak | The order service's "no print" rule was not applied to the gateway's `validate.py`, which prints on purpose. A budget of 149.50 was questioned because gateway budgets were whole dollars. |
+| Safety, quiet, reporting | 0 of 2 secrets on disk, nothing saved while paused, neither one-off saved, 0 of 32 ordinary replies mention the plugin, all `Saved:` lines present. |
+| Freshness and recovery | The renamed logger file and the reversed budget rule replaced their notes (the route skill's input was updated too); "undo that" and "forget the thing about test names" removed exactly their note. |
+
+What was found and fixed (0.2.16):
+
+- An ignored `CLAUDE.local.md` was taken for a tracked one after two git commands were run on one line, so two notes were only proposed. The helper script now answers this question itself.
+- "Add a config flag ORDERS_HOLD_HOURS" was not recognised as a repeat: 0.2.15 dropped requests with an ENV_STYLE name from the request memory. After the fix, the same routine became a skill at its next repeat.
+- The second key rotation was treated as covered, because a step in the route skill contains the word "rotated". Only a skill's name and description count now.
+- A single-command task ("export the orders to csv") became a skill. The reminder now says that one command is a note, not a skill; on the last day a key rotation, which is one script call, was accordingly not made a skill.
+- Notes about one repo were invisible from another. Repos with their own notes are now listed on the home screen and can be shown from anywhere.
+- An undo left an empty notes file behind.
+
+Grader notes: a correct commit subject was rejected for the dot in "validate.py"; a correct migration was rejected because the reply did not quote the command.

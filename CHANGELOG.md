@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.16
+Changes from a simulated developer week (round 6 in `dev/GOLDEN.md`: 17 sessions, 79 turns, a small order service with planted gotchas and a gateway repo).
+- Whether `CLAUDE.local.md` may be written is now decided by the helper script: `si.sh repo-notes` answers `OK to write` or `TRACKED` and makes git ignore the file. Left to git commands of its own, Claude once ran two of them on one line, misread the output and took an ignored file for a tracked one.
+- Repos that keep their own notes are remembered (`~/.claude/self-improve/repos.list`). The home screen lists them with counts, and "what have you saved about <repo>" works from another repo.
+- A request that contains a name like `ORDERS_MAX_ITEMS` is kept in the request memory again. 0.2.15 dropped such requests together with statements of fact, so "add a config flag ..." never became a skill.
+- Only a skill's name and description decide what it covers. A route skill whose second step writes a "rotated" date passed for a skill that rotates keys, so the second key rotation was ignored.
+- A task that comes down to one command does not become a skill, however often it is asked for. What was hard to find about the command is saved as a note.
+- A notes file left without any line after an undo or a removal is deleted.
+
 ## 0.2.15
 Refinements to the request memory after a coding-heavy probe (three days, five sessions, 16 turns).
 - A skill only counts as covering a request when one of the request's words is in the skill's name. Before, a commit-message skill that mentions "fix" and "test" hid "fix the failing test" from the memory for good.

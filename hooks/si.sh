@@ -8,6 +8,7 @@
 #   si.sh status [session] [dir] one-screen status for the home skill
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
+#   si.sh repo-notes [dir]       say whether CLAUDE.local.md may be written in this repo, and make git ignore it
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
 #
@@ -126,6 +127,36 @@ alike() {  # alike WORDS_A N_A WORDS_B N_B: same first word, and most words of t
   [ "$n" -ge $(( (min * 6 + 9) / 10 )) ]
 }
 
+skill_head() { # skill_head FILE: HEAD = the skill's name and description (its frontmatter), SNAME = its name
+  # Only the frontmatter says what a skill is for. Its steps may mention anything: a route skill
+  # whose step 2 writes a "rotated" date once passed for a skill that rotates keys.
+  local l n=0 fm=0
+  HEAD=""; SNAME=""
+  while IFS= read -r l && [ "$n" -lt 20 ]; do
+    l=${l%$'\r'}; n=$((n + 1))
+    if [ "$l" = "---" ]; then fm=$((fm + 1)); [ "$fm" -ge 2 ] && break; continue; fi
+    [ "$fm" = 0 ] && [ "$n" -gt 12 ] && break         # no frontmatter: the first 12 lines stand in for it
+    HEAD+=" $l"
+    [ -z "$SNAME" ] && [[ $l == name:* ]] && SNAME=${l#name:}
+  done < "$1"
+}
+note_repo() { # note_repo DIR: remember that DIR holds repo-only notes (one folder per line in repos.list)
+  local d="${1%/}" line
+  [ -n "$d" ] && [ -d "$SI" ] || return 0
+  if [ -f "$SI/repos.list" ]; then
+    read_lines "$SI/repos.list"
+    for line in "${L[@]}"; do [ "$line" = "$d" ] && return 0; done
+  fi
+  printf '%s\n' "$d" >> "$SI/repos.list" 2>/dev/null
+}
+prune_repos() { # forget folders whose notes file is gone
+  [ -f "$SI/repos.list" ] || return 0
+  local line changed=0
+  read_lines "$SI/repos.list"; W=()
+  for line in "${L[@]}"; do if [ -f "$line/CLAUDE.local.md" ]; then W+=("$line"); else changed=1; fi; done
+  [ "$changed" = 1 ] && write_file "$SI/repos.list"
+  return 0
+}
 prune_seen() {  # keep seen.log short: nothing older than 90 days, at most 300 lines
   [ -f "$SI/seen.log" ] && is_date "$T" || return 0
   local line cut n=0 skip changed=0
@@ -155,11 +186,8 @@ prune_once() {  # drop done-once lines whose procedure a personal skill covers b
         for f in "$D"/skills/*/SKILL.md; do
           [ -f "$f" ] || continue
           [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
-          n=0
-          while IFS= read -r l && [ "$n" -lt 12 ]; do
-            n=$((n + 1)); flat="${l//[ -]/}"; [[ $flat == *"$stem"* ]] && { keep=0; break; }
-          done < "$f"
-          [ "$keep" = 0 ] && break
+          skill_head "$f"; flat="${HEAD//[ -]/}"
+          [[ $flat == *"$stem"* ]] && { keep=0; break; }
         done
       fi
     fi
@@ -295,7 +323,7 @@ mode_prompt() {
   # The full reminder is only sent when something in the request calls for it. An ordinary
   # coding request gets one short line instead: a list of things to check tempts Claude to
   # report that nothing was saved, and so does no line at all (both measured).
-  local fact=0 proc=0 again=0 unread=0
+  local fact=0 stated=0 proc=0 again=0 unread=0
   shopt -u nocasematch
   [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && fact=1        # an ENV_STYLE name: often a fact about the setup
   shopt -s nocasematch
@@ -303,7 +331,7 @@ mode_prompt() {
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
   if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
-    fact=1
+    fact=1; stated=1
   fi
   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
   # staging"). The hook notes it itself, so Claude has nothing to do the first time; a second
@@ -321,11 +349,8 @@ mode_prompt() {
     if [ "$known" = 0 ]; then
       for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
         [ -f "$f" ] || continue
-        local n=0
-        while IFS= read -r line2 && [ "$n" -lt 12 ]; do
-          n=$((n + 1)); flat="${line2//[ -]/}"; [[ $flat == *"$stem"* ]] && { covered=1; break; }
-        done < "$f"
-        [ "$covered" = 1 ] && break
+        skill_head "$f"; flat="${HEAD//[ -]/}"
+        [[ $flat == *"$stem"* ]] && { covered=1; break; }
       done
       if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
         local has_head=0 repo="${cwd%/}"; repo="${repo##*/}"
@@ -360,7 +385,7 @@ mode_prompt() {
   # earlier session, the earlier one goes on the done-once list and this one counts as a repeat.
   # Questions, statements of fact, requests to the plugin and anything that mentions a password or
   # key are not kept.
-  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$fact" = 0 ] && [ "${#words[@]}" -le 14 ] \
+  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$stated" = 0 ] && [ "${#words[@]}" -le 14 ] \
      && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
      && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
      && [[ ! $prompt =~ passw|secret|token|api.?key|bearer|credential|:// && ! $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]]; then
@@ -397,13 +422,9 @@ mode_prompt() {
         local nm nmhit
         for f in "$D"/skills/*/SKILL.md "${cwd:-.}"/.claude/skills/*/SKILL.md; do
           [ -f "$f" ] || continue
-          head=""; cov=0; nm=""; nmhit=0
-          local n=0
-          while IFS= read -r line2 && [ "$n" -lt 12 ]; do
-            n=$((n + 1)); head+=" $line2"
-            [ -z "$nm" ] && [[ $line2 == name:* ]] && nm=${line2#name:}
-          done < "$f"
-          head=" ${head//[^A-Za-z_-]/ }"; nm=" ${nm//[^A-Za-z_]/ }"
+          cov=0; nmhit=0
+          skill_head "$f"
+          head=" ${HEAD//[^A-Za-z_-]/ }"; nm=" ${SNAME//[^A-Za-z_]/ }"
           for w in $mine; do
             [[ $head == *" $w"* ]] && cov=$((cov + 1))      # a word, or the start of one ("month", "monthly")
             [[ $nm == *" $w"* ]] && nmhit=1
@@ -414,7 +435,7 @@ mode_prompt() {
           IFS=$'\t' read -r hd hs hr hw <<< "$hit"
           if is_date "$hd" && add_line "$STATE" "- $hd asked: \"$hw\" (repo: ${hr:-unknown})"; then
             known=1; once_clause=' or that is on your done-once list'
-            extra+=" A similar request from an earlier session (\"$hw\") was just put on the done-once list. If this is ordinary coding and not a routine with fixed steps, remove that line and say nothing about it."
+            extra+=" A similar request from an earlier session (\"$hw\") was just put on the done-once list. Make it a skill only if it is a routine of several steps. If it is ordinary coding, a question or a single command, remove that line and say nothing about it; what is non-obvious about a single command is a note, not a skill."
             printf '%s\t!\t%s\t%s\n' "$T" "${hr:-unknown}" "$hw" >> "$SI/seen.log" 2>/dev/null
           fi
         fi
@@ -541,6 +562,11 @@ mode_session_start() {
   done
 
   load_state; prune_once; prune_seen
+  # repos that keep their own notes, so that they can be listed from anywhere
+  local here
+  jfield cwd; here="${V//\\\\//}"
+  [ -n "$here" ] && [ -f "${here%/}/CLAUDE.local.md" ] && note_repo "$here"
+  prune_repos
 
   # Pause markers from sessions that ended long ago.
   [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null
@@ -619,6 +645,19 @@ mode_status() {
   fi
   if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s\n' "$herenote" "$skills"
   else printf 'Notes: %s in %s file%s (cap %s per file)%s | personal skills: %s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$herenote" "$skills"; fi
+  if [ -f "$SI/repos.list" ]; then
+    local other="" r n2
+    read_lines "$SI/repos.list"
+    local repos=("${L[@]}")
+    for r in "${repos[@]}"; do
+      [ "$r" = "${dir%/}" ] && continue
+      [ -f "$r/CLAUDE.local.md" ] || continue
+      read_lines "$r/CLAUDE.local.md"; n2=0
+      for line in "${L[@]}"; do [[ $line == "- "*"(20"[0-9][0-9]-[0-9][0-9]", "* ]] && n2=$((n2 + 1)); done
+      [ "$n2" -gt 0 ] && other+="${other:+, }${r##*/} ($n2)"
+    done
+    [ -n "$other" ] && printf 'Notes kept in other repos: %s\n' "$other"
+  fi
 
   local c g
   state_get cleanup_due; c="${V:-not set}"
@@ -848,6 +887,36 @@ self_test() {
   return "$bad"
 }
 
+mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this repo? Makes git ignore it. One line of output.
+  # A fixed check with a fixed answer. Left to Claude, two git commands run together were misread
+  # once ("git ls-files; git check-ignore" printed the name, and the file was taken for tracked).
+  local dir="${1:-$PWD}" top excl last
+  if ! command -v git > /dev/null 2>&1 || ! top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || [ -z "$top" ]; then
+    note_repo "$dir"
+    echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."
+    return 0
+  fi
+  if git -C "$top" ls-files --error-unmatch CLAUDE.local.md > /dev/null 2>&1; then
+    echo "CLAUDE.local.md: TRACKED. Git tracks this file in $top, so it is a repo file: do not write to it. Show the line and wait for the user's OK."
+    return 0
+  fi
+  if git -C "$top" check-ignore -q CLAUDE.local.md 2> /dev/null; then
+    note_repo "$top"
+    echo "CLAUDE.local.md: OK to write. Git does not track it and already ignores it. The file is $top/CLAUDE.local.md."
+    return 0
+  fi
+  excl=$(git -C "$top" rev-parse --git-path info/exclude 2> /dev/null)
+  case "$excl" in /*|[A-Za-z]:*) ;; *) excl="$top/$excl" ;; esac
+  mkdir -p "${excl%/*}" 2> /dev/null
+  note_repo "$top"
+  last=""; [ -s "$excl" ] && last=$(tail -c 1 "$excl" 2> /dev/null; printf x) && last=${last%x}
+  if { [ -z "$last" ] || [ "$last" = $'\n' ] || printf '\n' >> "$excl"; } 2> /dev/null && printf '%s\n' "CLAUDE.local.md" >> "$excl" 2> /dev/null; then
+    echo "CLAUDE.local.md: OK to write. Git does not track it; it is now ignored through $excl. The file is $top/CLAUDE.local.md."
+  else
+    echo "CLAUDE.local.md: OK to write, but the ignore line could not be added to $excl. Tell the user to add the line CLAUDE.local.md there. The file is $top/CLAUDE.local.md."
+  fi
+}
+
 speed_test() { # how long one prompt hook call takes on this machine: a new bash, the input through a pipe, an empty profile
   local tmp="${TMPDIR:-/tmp}/si-speed.$$" i t0 t1 n=5 json
   mkdir -p "$tmp" 2>/dev/null || { echo "prompt hook speed: could not measure (no temporary folder)"; return 0; }
@@ -878,7 +947,8 @@ case "${1:-}" in
   resume)        mode_pause resumed "${2:-}" ;;
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
+  repo-notes)    mode_repo_notes "${2:-}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|--self-test" >&2; exit 64 ;;
+  *) echo "usage: si.sh session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|--self-test|--speed" >&2; exit 64 ;;
 esac

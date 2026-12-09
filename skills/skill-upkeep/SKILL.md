@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.15"
+  version: "0.2.16"
 ---
 
 # Skill upkeep
@@ -38,7 +38,7 @@ A one-off exception from the user ("this one", "just once") changes nothing in t
 
 ## Create a skill from repeated work
 
-A workflow is a named procedure with several steps that the user is likely to ask for again: a release, a deploy, a version bump, a report, a migration. Ordinary coding, a question or a one-off fix is not one. A single run is not enough for a skill, because most workflows never recur, so the first run is only noted.
+A workflow is a named procedure with several steps that the user is likely to ask for again: a release, a deploy, a version bump, a report, a migration. Ordinary coding, a question or a one-off fix is not one. Neither is a task that comes down to a single command, however often it is asked for ("export the orders to csv" is one command with a flag): if something about that command was hard to find, save it as a note with the capture-knowledge skill, and remove its done-once line. A single run is not enough for a skill, because most workflows never recur, so the first run is only noted.
 
 **First time.** Nothing to do. When a request reads like a procedure ("release alpha 0.3.0", "deploy staging"), the plugin's hook notes it by itself under `## Done once` in the state file `~/.claude/rules/self-improve-state.md`:
 
