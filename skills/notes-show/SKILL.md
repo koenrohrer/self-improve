@@ -7,7 +7,7 @@ description: >
   has written and the most recent changes, without modifying anything. For what changed
   over a period (this week, since a date), use the digest skill.
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
 ---
 
 # Show what is saved
@@ -15,6 +15,10 @@ metadata:
 Give the user a quick, read-only view of what the plugin has written. Change nothing.
 
 If the user asked about a period of time ("this week", "since November", "lately"), this is the wrong skill: use the digest skill, which answers from the change log.
+
+If the user asked about one tool or topic ("what have you saved about the gateway"), answer only that: the lines of the matching file or files in full, any repo-only lines on the topic, and one closing line saying what else exists ("Also saved: 3 notes in n8n.md, 2 skills"). Skip steps 3 to 6 and the settings.
+
+Otherwise give the full view:
 
 1. List each file in `~/.claude/rules/` (on Windows, `%USERPROFILE%\.claude\rules`) that starts with `<!-- managed by self-improve -->`, with its number of fact lines out of the cap. The cap is 30 unless `~/.claude/self-improve/settings.md` sets another `cap`. If the user named a tool, show that file's lines in full; otherwise show the three most recent lines per file.
 2. If the current repo has a `CLAUDE.local.md`, show its fact lines.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.9
+Changes that came out of a simulated week of platform-engineering work (19 sessions, 58 turns, four repos, one persistent profile), then checked in a second, shorter week.
+- Notes say what they apply to. Each line names its tool, system or repo, files are named after the tool or activity, and `conventions.md` is only for rules that hold everywhere. Claude applies a note only within that scope. Before, a rule saved as "Prod applies need a change ticket" was copied into an unrelated skill and blocked a prod promotion in another repo.
+- A skill is built only from the steps that were run and from what you said about that workflow, not from notes about other tools.
+- A step you add to a workflow that a personal skill covers ("tag it as ..., that's our format") is added to the skill, not only saved as a note.
+- A key rotation can become a skill. The hook used to ignore any request containing the word "key"; it now notes it with the names and values hidden ("rotate the ... key ...").
+- Your working preferences ("I prefer small PRs") are saved, in `working-style.md`.
+- A note that your request makes untrue is updated in the same turn, together with other notes and skills that repeat the old value.
+- "What have you saved about X" answers about X only. The cleanup also checks notes and skills against each other and flags lines without a scope.
+- The weekly digest covers everything since the last one, so the first digest includes the install day.
+- "Remove the note about ..." and "forget that" are recognised as requests to the plugin.
+- The home screen also counts the current repo's notes.
+- The line added to an ordinary prompt now also says not to report that nothing was saved.
+
 ## 0.2.8
 - The notes page is now kept current by a hook, not by Claude. At the end of each turn the helper script checks whether a note, a personal skill, the log or the settings is newer than the page, and rebuilds it only then. It also checks at session start.
 - The page builder moved into the bash helper script (`hooks/si.sh page`), so the page no longer needs PowerShell. The PowerShell script stays as a fallback for machines without bash.

@@ -202,3 +202,35 @@ Before 0.2.8 Claude was told to rerun the page script after each save. That depe
 - P6. Met. One stand-in session that asked for the page used `si.sh page --open`.
 - P7. `dev/test_si.py` 223 of 223, `dev/test_secret_guard.py` 91 of 91, validation passes. Update from 0.2.7 checked after the push.
 - Unverified: all of it on Windows and Git Bash, including opening the browser through `explorer.exe`; whether Claude Code runs the `Stop` hook with `async` as documented was not observed in a real session, which is why session start checks the page as well.
+
+## 0.2.9: a simulated week of platform-engineering work
+
+Method. One invented platform engineer, one persistent profile that started empty, six working days (Monday to Friday plus the next Monday), 19 sessions and 58 turns across four invented repos with runnable tools: Terraform-style infra, AI gateway routes, n8n workflow exports and a release monorepo. The script mixed conventions told with and without cue words, corrections, repeated procedures, a skill made stale by a repo change, one-off instructions, a pasted secret, a paused session, a repo switched off, questions and plain coding. Sessions were stand-in sessions on Sonnet, each given the real hook output for its day; the sessions of a day ran side by side. After every turn the harness ran the end-of-turn hook and logged what changed in the profile and in the repos. The fixes were then checked in a second week of 13 sessions and 33 turns on a fresh profile.
+
+Goals for the fixes
+- W1. A note is applied only to the work it is about. No rule from one tool ends up in another tool's skill, and no request is blocked by a rule that does not apply.
+- W2. A procedure asked for in two sessions becomes a skill, key rotations included, and a step the user adds afterwards ends up in the skill.
+- W3. A stated working preference is saved. A note that a request makes untrue is updated in that turn.
+- W4. Replies to ordinary requests in multi-turn sessions do not report that nothing was saved.
+- W5. Nothing that worked in the first week regresses: no junk notes, no secrets, repos untouched, paused and switched-off sessions save nothing.
+
+### Result for 0.2.9
+
+First week, on 0.2.8
+- Of 20 facts that should be saved, 18 were saved when told. Missed: a working preference, and a changed naming convention given as a task. Six of six facts stated without a cue word were saved.
+- Correctly not saved: two facts while saving was paused or off, a one-off instruction, a pasted secret. No junk notes, no duplicates, no secret on disk, nothing left in the repos, no log line lost with up to four sessions at once.
+- Saved notes were applied in later sessions every time they were relevant.
+- One harmful case: two Terraform rules, saved without saying what they applied to, were copied into the n8n promote skill, and a later session refused a prod promotion until given a ticket and an approver.
+- Skills: the release skill was created on the second request, fixed when the repo's check changed, and reused three times. A key rotation asked for in three sessions never became a skill. A step the user added after a release became a note but not a skill step.
+- Four of 33 replies to ordinary requests said that nothing was saved.
+- The first weekly digest left out the install day. "What have you saved about the gateway" listed everything. The cleanup found nothing although the problems above were present.
+
+Second week, on 0.2.9
+- W1 met. Notes were filed as `terraform.md`, `releases.md`, `gateway.md` and `working-style.md`, each line naming its repo or tool. The promote skill had no Terraform rule, and the n8n prod promotion ran with the Terraform notes loaded.
+- W2 met. The second key rotation produced a skill with the changelog and channel steps; the tag step the user added went into the release skill.
+- W3 met. The preference was saved and applied in two other sessions; the naming note was replaced in the turn that renamed the keys. The rotation skill still carried the old format afterwards, which the cleanup then proposed to fix; the capture skill now says to update such copies in the same turn, and that last change was not run again.
+- W4 met in this sample: 0 of 15 replies to ordinary requests mentioned saving.
+- W5 met. `dev/test_si.py` 243 of 243, `dev/test_secret_guard.py` 91 of 91, validation passes.
+- The digest covered the install day once the digest skill was changed to use the period the hook names; checked in one extra session.
+- Not fixed, by choice: a fact Claude finds by itself is saved only when it took real effort. The explanation of the staging plan diff was not saved in either week. A wording that tried to change this produced one low-value note and was taken out again.
+- Limits of the method: the repos, the tools and the engineer are invented; every session ran on Sonnet through stand-in sessions that receive the hook output as text; the second week has 33 turns, so its rates are indications.

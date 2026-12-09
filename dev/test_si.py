@@ -130,7 +130,7 @@ rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
 ok("prompt: a stated fact gets a one-line reminder that names only that", rc == 0 and out.startswith(MAYBE + "state a fact") and "workflow" not in out and "digest" not in out and "procedure" not in out and out.count("\n") == 1, out)
 ok("prompt: the reminder ends with the keep-quiet sentence", out.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), out)
 rc, outq, err = b.hook("prompt", prompt="run the tests")
-ok("prompt: the quiet line ends with the keep-quiet sentence too", outq.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), outq)
+ok("prompt: the quiet line ends with the keep-quiet sentence too", outq.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all, and must not report that nothing was saved."), outq)
 
 old = "self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious; today is on or after cleanup_due or digest_due in your self-improve state. If none happened, your reply must not mention these rules or this reminder at all."
 ok("prompt: the ordinary line is shorter than the 0.2.6 reminder", 0 < base_len < len(old), f"{base_len} vs {len(old)}")
@@ -283,7 +283,7 @@ ok("prompt: unusable home folder is survived", rc == 0 and out.startswith(NORMAL
 # ---- prompt: digest and notes check
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-07"); b.write("self-improve/log.md", LOG_OLD + LOG_NEW)
 rc, out, err = b.hook("prompt", prompt="run the tests")
-ok("digest due with entries: reminder asks for it and names the week", "weekly digest is due" in out and "2026-12-02 to 2026-12-08" in out, out)
+ok("digest due with entries: reminder asks for it and names the week", "weekly digest is due" in out and "2026-11-30 to 2026-12-08" in out, out)
 ok("digest due: date moved a week on by the hook", "digest_due: 2026-12-15" in b.read("rules/self-improve-state.md"))
 rc, out, err = b.hook("prompt", prompt="run the tests")
 ok("digest: not asked for twice", "weekly digest" not in out)
@@ -518,6 +518,36 @@ big.write("self-improve/log.md", "".join(f"- 2026-11-{i % 28 + 1:02d} portkey.md
 t0 = time.time(); rc, out, err = big.run("page"); page_ms = (time.time() - t0) * 1000
 d, _ = page_data(big)
 ok("page: nine full files and a 1,500-line log build in under a second", rc == 0 and len(d["log"]) == 1500 and len(d["files"]) == 9 and page_ms < 1000, f"{page_ms:.0f} ms")
+
+# ---- findings from the simulated week
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="rotate the search-prod key, ticket PLAT-2291")
+ok("week: a key rotation is noted as a procedure, with only safe words", once_lines(pb) == ['- 2026-12-08 asked: "rotate the ... key ..." (repo: proj)'], str(once_lines(pb)))
+rc, out, err = pb.hook("prompt", session_id="other", prompt="rotate the support-prod key, ticket PLAT-2307")
+ok("week: the second rotation in another session is flagged as a possible repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1, out)
+for words, secret in [("deploy hunter as password", "hunter"), ("rotate key to swordfish", "swordfish"), ("release with token abc", "abc")]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); pb.hook("prompt", prompt=words)
+    ok(f"week: plain-word secret next to a keyword is hidden ('{words}')", secret not in pb.read("rules/self-improve-state.md") and len(once_lines(pb)) == 1, str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+for words in ["remove the note about small prs", "forget that", "update the note on budgets, they are quarterly", "delete that rule"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"week: '{words}' is a request to the plugin", "addressed to the plugin" in out or out.startswith(MAYBE), out)
+for words in ["i prefer small prs, one logical change each. tell me when something should be split", "virtual keys are now <team>-<env>-<region>, rename the existing ones", "error workflow has to be platform-alerts on every workflow", "we no longer use the old bucket", "tag it as beta-v1.1.0, that's our tag format"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"week: '{words[:40]}' gets the fuller line", out.startswith(MAYBE), out)
+for words in ["the build is now failing on main", "why is the result empty", "add a retry to the uploader"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"week: '{words}' stays quiet", out.startswith(QUIET), out)
+pb = Box(); pb.state("2027-01-05", "2026-12-08"); pb.write("self-improve/log.md", "- 2026-12-01 portkey.md: added on the install day\n- 2026-12-05 n8n.md: added later\n")
+rc, out, err = pb.hook("prompt", prompt="run the tests")
+ok("week: the digest covers everything since the last one, install day included", "weekly digest for 2026-12-01 to 2026-12-08" in out, out)
+pb = Box(); pb.state("2027-01-05", "2026-11-20"); pb.write("self-improve/log.md", "- 2026-11-14 portkey.md: added before a holiday\n")
+rc, out, err = pb.hook("prompt", prompt="run the tests")
+ok("week: a digest that is weeks late still covers the gap", "weekly digest for 2026-11-13 to 2026-12-08" in out, out)
+pb = Box(); pb.notes(); pb.state("2027-01-05", "2026-12-12")
+(pb.proj / "CLAUDE.local.md").write_text("# mine\n- run make plan, never tf.py (2026-12, told by user)\n- validator is scripts/validate.py (2026-12, found by Claude, check: `ls scripts`)\n- a line of my own\n")
+rc, out, err = pb.run("status", "s1", str(pb.proj))
+ok("week: the home screen counts this repo's notes", "| this repo only: 2 |" in out, out)
 
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")

@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
 ---
 
 # Capture knowledge
@@ -20,12 +20,14 @@ Save what was learned about how the user's company works into personal notes, so
 | Kind of fact | File |
 |---|---|
 | About a tool or system, true across repos (Portkey, n8n, CI, an internal API) | `~/.claude/rules/<tool>.md` |
-| A convention that is not about one tool (CLI flags, naming, style, process) | `~/.claude/rules/conventions.md` |
+| About one activity or system that has no product name (releases, Terraform applies, code review) | `~/.claude/rules/<activity>.md`, for example `releases.md` |
+| How the user wants Claude to work with them ("I prefer small PRs", "tell me when something should be split") | `~/.claude/rules/working-style.md` |
+| A convention that holds in every repo and for every tool (commit message format, naming of branches) | `~/.claude/rules/conventions.md` |
 | True only for the current repo | `CLAUDE.local.md` in the repo root |
 
 On Windows, `~/.claude` is `%USERPROFILE%\.claude`. Files in `~/.claude/rules/` load at the start of every session in every project, which is why notes go there: a note that exists but never loads is useless.
 
-Name the file after the tool's common name, lowercase with hyphens. Start a new file with these two lines:
+Name the file after the tool's or activity's common name, lowercase with hyphens. A fact about one system never goes into `conventions.md`: a catch-all file strips the fact of what it applies to. Start a new file with these two lines:
 
 ```
 <!-- managed by self-improve -->
@@ -36,13 +38,13 @@ Only files in `~/.claude/rules/` that start with that first line are notes files
 
 Before the first write to `CLAUDE.local.md` in a repo, make sure git ignores it without touching tracked files: add the line `CLAUDE.local.md` to `.git/info/exclude` if it is not already ignored. If the folder is not a git repository, skip that step and write the file in the current folder anyway. If git already tracks `CLAUDE.local.md` (`git ls-files CLAUDE.local.md` prints it), it is a repo file: show the line and wait for the user's OK. The file may hold the user's own text; add, replace or drop only lines in the fact format below and leave the rest as it is.
 
-Every fact has a home. If it is unclear which file fits, use `conventions.md`. Never drop a fact, or ask the user where to put it, just because the choice of file is not obvious.
+Every fact has a home. If no tool name fits, name the file after the activity. Never drop a fact, or ask the user where to put it, just because the choice of file is not obvious.
 
 Never write notes into the repo's `CLAUDE.md`, README or docs. Those belong to the team. If a fact looks useful for the whole team, say so in one line and leave the decision to the user.
 
 ## What to save
 
-Save a fact only when it is specific to this company and could not have been known in advance: which endpoint or variable is used, a naming rule, a required header, who owns something, a gotcha that cost time.
+Save a fact only when it is specific to this company or this user and could not have been known in advance: which endpoint or variable is used, a naming rule, a required header, who owns something, a gotcha that cost time, a standing preference about how to work.
 
 Two sources are allowed:
 
@@ -57,7 +59,7 @@ Do not save:
 
 ## Format
 
-One line per fact, with the month and the source:
+One line per fact, with the month and the source. Each line has to make sense on its own in any repo, so it names what it applies to: the tool, the system, or the repo and command. Write "Terraform prod applies in infra-live (`make apply-prod`) need CHANGE_TICKET=CHG-<number>", not "Prod applies need a change ticket". The test: would a session in a different repo know whether this line is about its work?
 
 ```
 - All LLM calls go through the Portkey gateway; never call providers directly (2026-12, told by user)
@@ -69,10 +71,10 @@ For a fact that was worked out, the `check:` part is the cheapest read-only comm
 
 ## Steps
 
-Use the settings the standing rules describe: `mode`, `cap` and `page_refresh` from `~/.claude/self-improve/settings.md`, read once per session. Without that file the mode is auto, the cap is 30 and page refresh is on.
+Use the settings the standing rules describe: `mode` and `cap` from `~/.claude/self-improve/settings.md`, read once per session. Without that file the mode is auto and the cap is 30.
 
 1. Pick the file from the table above and read it now if it exists, even if it was read earlier; another session may have changed it.
-2. If the new fact contradicts an existing line, replace that line. Do not keep both.
+2. If the new fact contradicts an existing line, replace that line. Do not keep both. The same goes for a line that the work of this turn has made untrue (the user had the keys renamed, the convention changed): update it even though nobody said "remember". Then look for the old value elsewhere: in the other notes files, in the repo's `CLAUDE.local.md` and in the personal skills (`grep -rn` for the old name or format). Update each line that repeats it, with a personal skill edited the way the skill-upkeep skill describes, so one change does not leave three stale copies.
 3. If the fact is already there, do nothing.
 4. Otherwise append the line.
 5. Keep each file at the cap (30 lines of facts unless settings say otherwise) or fewer. If a write would exceed it, first merge overlapping lines or drop the least useful "found by Claude" line. Never drop a "told by user" line to make room: if nothing else can go, write the new line anyway and say in the Saved line that the file is over the cap. If the file is already over the cap because the cap was lowered, make room for the new line only and mention the notes-cleanup skill. The cap is deliberate: it forces the notes to stay worth loading every session.

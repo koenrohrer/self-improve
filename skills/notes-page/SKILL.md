@@ -7,7 +7,7 @@ description: >
   the self-improve plugin has saved (notes per tool, repo-only notes, personal skills,
   recent changes) and opens it.
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
 ---
 
 # Notes page
@@ -26,7 +26,7 @@ If `${CLAUDE_PLUGIN_ROOT}` still reads as a placeholder, the plugin folder is tw
 
 The script reads the managed files in `~/.claude/rules/`, `CLAUDE.local.md` in the current folder, `log.md` and `settings.md` in `~/.claude/self-improve/`, and the first 25 lines of each personal skill's `SKILL.md` in `~/.claude/skills/`. It writes `~/.claude/self-improve/notes.html` (`%USERPROFILE%\.claude\self-improve\notes.html` on Windows), asks the system to open it in the default browser, and prints `Notes page: <path>`. It reads nothing else and sends nothing anywhere.
 
-Tell the user the path in one line and stop there: building the page saves nothing, so there is nothing else to report. Do not paste the page's contents into the reply. If the script adds `Could not open it automatically.`, or the user says nothing opened, open the file yourself with the system's opener or tell them to open that path.
+Reply with the path in one line and nothing else. Do not paste the page's contents into the reply. If the script adds `Could not open it automatically.`, or the user says nothing opened, open the file yourself with the system's opener or tell them to open that path.
 
 ## Keeping it current
 

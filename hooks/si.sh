@@ -176,7 +176,7 @@ clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
 FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
 FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
 SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
-QUIET='self-improve: nothing in this request calls for the plugin; only something that comes up while you work could (a skill failing as written, a non-obvious fact you had to work out and confirmed). Your reply must not mention the plugin, its instructions or this reminder at all.'
+QUIET='self-improve: nothing in this request calls for the plugin; only something that comes up while you work could (a skill failing as written, a non-obvious fact you had to work out and confirmed). Your reply must not mention the plugin, its instructions or this reminder at all, and must not report that nothing was saved.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
 W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
 W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
@@ -199,7 +199,7 @@ mode_prompt() {
     pausenote="use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
     idnote=" If this request asks to stop or resume saving, $pausenote"
   fi
-  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard ]] && direct=1   # a skill runs, or the plugin is addressed
+  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that ]] && direct=1   # a skill runs, or the plugin is addressed
   [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
   if paused "$sid"; then
     shopt -u nocasematch
@@ -225,7 +225,7 @@ mode_prompt() {
   [[ $prompt =~ ^[[:space:]]*(no|nope)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
-  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]) ]]; then
+  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be) ]]; then
     fact=1
   fi
   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
@@ -254,17 +254,20 @@ mode_prompt() {
         local has_head=0 repo="${cwd%/}"; repo="${repo##*/}"
         for line2 in "${ST[@]}"; do [[ $line2 == "## Done once"* ]] && has_head=1; done
         # Never let a secret reach the state file this way. Only plain words and version numbers
-        # are written; anything else becomes "...", and a request that mentions a password, key
-        # or token is not noted at all.
-        local text="" risky=0 w
-        [[ $prompt =~ passw|secret|token|api.?key|bearer|credential|://[^[:space:]]*@ ]] && risky=1
+        # are written; anything else becomes "...". When the request mentions a password, key or
+        # token, only the procedure word, small words and environment names are kept, so that
+        # "rotate the search-prod key" is still remembered as a procedure.
+        local text="" risky=0 w keep
+        [[ $prompt =~ passw|secret|token|api.?key|bearer|credential|:// || $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]] && risky=1
         for w in "${words[@]}"; do
-          w="${w%[,.!;:]}"
-          [[ $w =~ ^(pw|pwd|pass|passphrase|pin|otp|auth|key|keys|login|cred|creds)$ ]] && risky=1
-          if [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ || $w =~ ^v?[0-9]{1,4}(\.[0-9]{1,4}){0,3}(-?[A-Za-z]{1,8}[0-9]{0,3})?$ ]]; then text+="${text:+ }$w"
-          else text+="${text:+ }..."; fi
+          w="${w%[,.!;:]}"; keep="..."
+          if [ "$risky" = 1 ]; then
+            [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|go|lets|run|do|start|cut|make|create|prepare|a|an|the|new|another|our|my|for|to|in|on|of|all|every|with|prod|production|staging|stage|dev|test|qa|sandbox|keys?|tokens?|secrets?|passwords?|credentials?|api|release|deploy|deployment|ship|publish|roll|back|out|rollback|rollout|hotfix|migrate|migration|bump|backport|cherry-pick|rotate|provision|onboard|upgrade|promote|backfill|failover|cutover)$ ]] && keep="$w"
+          elif [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ || $w =~ ^v?[0-9]{1,4}(\.[0-9]{1,4}){0,3}(-?[A-Za-z]{1,8}[0-9]{0,3})?$ ]]; then keep="$w"; fi
+          [ "$keep" = "..." ] && [[ $text == *"..." ]] && continue        # one "..." for a run of hidden words
+          text+="${text:+ }$keep"
         done
-        if [ "$has_head" = 1 ] && [ "$risky" = 0 ] && is_date "$T"; then
+        if [ "$has_head" = 1 ] && is_date "$T"; then
           add_line "$STATE" "- $T asked: \"$text\" (repo: ${repo:-unknown})"
         fi
       fi
@@ -285,7 +288,7 @@ mode_prompt() {
     setting digest on; digest_on="$V"
     state_get digest_due; due="$V"
     if [ "$digest_on" != off ] && is_date "$due" && [[ ! $T < $due ]]; then
-      add_days "$T" -6; first="$OUT"
+      add_days "$due" -7; first="$OUT"      # the day the last digest was due, or the install day
       read_lines "$LOG"
       for line in "${L[@]}"; do
         d="${line:2:10}"
@@ -451,8 +454,14 @@ mode_status() {
     [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
     skills=$((skills + 1))
   done
-  if [ "$facts" = 0 ]; then printf 'Notes: none yet | personal skills: %s\n' "$skills"
-  else printf 'Notes: %s in %s file%s (cap %s per file) | personal skills: %s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$skills"; fi
+  local here=0 herenote=""
+  if [ -f "${dir%/}/CLAUDE.local.md" ]; then
+    read_lines "${dir%/}/CLAUDE.local.md"
+    for line in "${L[@]}"; do [[ $line == "- "*"(20"[0-9][0-9]-[0-9][0-9]", "* ]] && here=$((here + 1)); done
+    [ "$here" -gt 0 ] && herenote=" | this repo only: $here"
+  fi
+  if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s\n' "$herenote" "$skills"
+  else printf 'Notes: %s in %s file%s (cap %s per file)%s | personal skills: %s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$herenote" "$skills"; fi
 
   local c g
   state_get cleanup_due; c="${V:-not set}"

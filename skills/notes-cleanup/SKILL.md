@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
 ---
 
 # Notes cleanup
@@ -22,6 +22,7 @@ Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `ca
 ## For each line
 
 - **"told by user" lines:** keep them. If the current repo plainly contradicts one, do not delete it; list it in the report so the user can decide.
+- **Lines that do not say what they apply to** ("Prod applies need a change ticket": which tool, which repo?), and lines about one system that sit in `conventions.md`: these get applied to the wrong work. Propose a rewording that names the tool, system or repo, and a move to that tool's or activity's file. If you cannot tell what a line applies to, ask. Rewording and moving keep the fact, so in auto mode apply them and report them; in ask mode list them.
 - **"found by Claude" lines with a check:** re-run the check only if it is read-only (a search, reading a file, listing something). Never re-run a check that writes, deploys, sends anything or calls the network; mark those "not re-checked".
   - Check passes: keep the line and update its month.
   - Check fails: remove the line.
@@ -48,6 +49,13 @@ These edits are bookkeeping: make them in either mode, leave them out of the log
 
 Read `~/.claude/self-improve/log.md`, if it exists, for skills this plugin created. For each one, confirm the commands and paths it names still exist in the current repo where that can be checked. Fix small problems with the skill-upkeep skill. Do not delete or archive any skill without the user's OK; list the candidates instead.
 
+Also read each of these skills against the notes, which needs no repo:
+
+- A note describes a step of the workflow the skill covers (a tag format, a message to post afterwards) and the skill lacks it: propose adding the step.
+- The skill contains a requirement that a note states for a different tool or system (a Terraform rule inside an n8n skill): propose removing it.
+
+List these as proposals with the exact line; apply them only after the user's OK.
+
 ## Report
 
-Append one line per change to `~/.claude/self-improve/log.md` in the form the capture-knowledge skill uses (`- <YYYY-MM-DD> <file name>: <what changed>`), including the text of each removed line so it can be restored. End with a short summary: lines kept, lines removed and why, lines that need the user's decision, and skills that look unused or broken. If anything was written, refresh the notes page as the last step of the capture-knowledge skill describes.
+Append one line per change to `~/.claude/self-improve/log.md` in the form the capture-knowledge skill uses (`- <YYYY-MM-DD> <file name>: <what changed>`), including the text of each removed line so it can be restored. End with a short summary: lines kept, lines removed and why, lines that need the user's decision, and skills that look unused or broken. Leave the notes page alone; the plugin's hook rebuilds it.

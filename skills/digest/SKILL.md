@@ -8,7 +8,7 @@ description: >
   or runs /self-improve:digest. It turns the plugin's change log into a few lines on what was
   saved, fixed and created in that period. For what is saved right now, use notes-show.
 metadata:
-  version: "0.2.8"
+  version: "0.2.9"
 ---
 
 # Digest
@@ -17,13 +17,13 @@ A short account of what the plugin changed, so the user can see it learning with
 
 ## When it runs
 
-- **Weekly, by itself.** The reminder on a prompt sends you here when the digest is due and names the period, the 7 days ending today. The plugin's hook has already moved the due date; do not touch it.
+- **Weekly, by itself.** The reminder on a prompt sends you here when the digest is due and names the period: from the day the last digest was due (or the day the plugin was installed) to today. That is usually eight days, and more if the user was away. The plugin's hook has already moved the due date; leave it alone.
 - **On request.** The period is what the user asked for ("this month", "since Monday"); 7 days if they named none.
 
 ## Steps
 
 1. Do the user's task first. The digest goes at the end of the reply.
-2. Work out the first day of the period before reading anything. For the weekly digest the reminder gives both days; it is 6 days before today, so if today is 2026-12-08 the period is 2026-12-02 to 2026-12-08.
+2. Fix the period before reading anything. For the weekly digest, use exactly the two days the reminder names, even though that is more than seven days. On request with no period named, it is the 7 days ending today: if today is 2026-12-08, that is 2026-12-02 to 2026-12-08.
 3. Read `~/.claude/self-improve/log.md` (on Windows, `%USERPROFILE%\.claude\self-improve\log.md`). Every line starts with `- <YYYY-MM-DD>`. Keep a line only if its date is on or after the first day and not after today; a line from the week before does not belong, however relevant it looks. Read nothing else, and report what the log says without checking it against the notes files or the skills; the notes-cleanup skill does that job.
 4. If no line falls in the period:
    - weekly: write no digest at all, and do not mention it.
@@ -37,7 +37,7 @@ A short account of what the plugin changed, so the user can see it learning with
 
    Each log line counts once, under one kind: a line about a skill is never also a note. Plain words, no table, no headings. Six lines in all is the limit, however much happened. Never repeat a secret or a full note; the log may hold old text of removed lines.
 
-Never change `digest_due` yourself, weekly or on request.
+The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.
 
 ## Turning it off
 
