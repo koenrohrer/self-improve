@@ -10,23 +10,74 @@
 # wrong inside the guard (a bad copy of this file, a missing program) can stop real
 # work: the call just goes through. It never prints the secret.
 #
-# Needs only bash, grep and sed (Git Bash on Windows has all three). No jq.
+# Speed matters: this runs before every file write and shell command. Starting a
+# program is slow on Windows (Git Bash), and so is reading a pipe with bash's own
+# `read`, which takes one byte per system call. So the input is read with one `cat`,
+# and everything after that is done inside bash: no grep, no sed, no subshell.
 # Off switch: a line "secret_guard: off" in <home>/.claude/self-improve/settings.md
 # Self-test:  bash secret-guard.sh --self-test
+# Speed:      bash secret-guard.sh --speed   (time per call on this machine)
 
 CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "secret guard: this script has Windows line endings and is not running" >&2; exit 0; } # keep this comment: it absorbs the stray CR
 
 SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md'
-STR='"(\\.|[^"\\])*"'
-SQ="'"
+Q="[\"'\`*]"       # the quoting characters that may surround a value
+NQ="[^[:space:]\"'\`*]"
+VAL='[A-Za-z0-9/+_.=-]{16,}'
 
-field() { # field <names-regex>: every "name":"value" pair for those names
-  printf '%s' "$INPUT" | grep -oE "\"($1)\"[[:space:]]*:[[:space:]]*$STR"
+parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD and TEXT (new content), JSON-escaped.
+  # The input is cut at every double quote, in memory, and the pieces are walked once: a piece that
+  # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
+  # time in proportion to the input. (A regular expression for a whole JSON string, or cutting the
+  # input again at each quote, takes time that grows with the square of its length.)
+  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val
+  TOOL=""; TARGET=""; CMD=""; TEXT=""
+  set -f; P=($INPUT); set +f
+  for p in "${P[@]}"; do
+    idx=$((idx + 1))
+    if [ "$mode" = out ]; then
+      # p is the text between two strings; str is the string before it, P[a..idx-1]
+      if [ "$idx" -gt 0 ]; then
+        if [ -n "$want" ]; then
+          if [ "$simple" = 1 ]; then val=$str; else val="${P[*]:$a:$((idx - a))}"; fi
+          case $want in
+            tool_name) [ -n "$TOOL" ] || TOOL=$val ;;
+            file_path|notebook_path)
+              [ -n "$TARGET" ] || TARGET=$val
+              # a file tool writing somewhere else: nothing to check, and no need to walk the content
+              if [ -n "$TOOL" ] && [ "$TOOL" != Bash ] && [ "$TOOL" != PowerShell ] && [[ ! $TARGET =~ $SCOPE ]]; then return 0; fi ;;
+            command) CMD+="${CMD:+$'\n'}$val" ;;
+            *) TEXT+="${TEXT:+$'\n'}$val" ;;
+          esac
+          want=""
+        elif [ "$simple" = 1 ]; then
+          case $str in
+            tool_name|file_path|notebook_path|command|content|new_string|new_source)
+              o=${p//[$' \t\r\n']/}
+              [ "$o" = ":" ] && want=$str ;;
+          esac
+        fi
+      fi
+      mode=in; a=$((idx + 1)); simple=1
+      continue
+    fi
+    # inside a string
+    if [[ $p == *\\ ]]; then
+      t=$p; k=0
+      while [[ $t == *\\ ]]; do t=${t%\\}; k=$((k + 1)); done
+      if (( k % 2 )); then simple=0; continue; fi          # an escaped quote: the string goes on
+    fi
+    str=$p; mode=out
+  done
 }
 
 placeholder() { # values that stand in for a secret without being one
-  printf '%s' "$1" | grep -Eiq '^(pass(word|wd)?|pwd|secret|token|changeme|redacted|example|x+|\*+|\.+|<[^>]*>|\{+[^}]*\}+|(your|my)[-_a-z]*|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|%[A-Za-z_]+%)$'
+  local rc=1
+  shopt -s nocasematch
+  [[ $1 =~ ^(pass(word|wd)?|pwd|secret|token|changeme|redacted|example|x+|\*+|\.+|\<[^\>]*\>|\{+[^}]*\}+|(your|my)[-_a-z]*|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|%[A-Za-z_]+%)$ ]] && rc=0
+  shopt -u nocasematch
+  return $rc
 }
 
 random_looking() { # long enough, letters and digits mixed, not a NAME_LIKE_THIS, not a path
@@ -34,88 +85,107 @@ random_looking() { # long enough, letters and digits mixed, not a NAME_LIKE_THIS
   [ "${#v}" -ge "${2:-16}" ] || return 1
   case $v in *[0-9]*) ;; *) return 1 ;; esac
   case $v in *[A-Za-z]*) ;; *) return 1 ;; esac
-  if printf '%s' "$v" | grep -Eq '^[A-Z0-9_]+$'; then return 1; fi
-  if printf '%s' "$v" | grep -Eq '^[a-z0-9_.-]*/[a-z0-9_./-]*$'; then return 1; fi
+  [[ $v =~ ^[A-Z0-9_]+$ ]] && return 1
+  [[ $v =~ ^[a-z0-9_.-]*/[a-z0-9_./-]*$ ]] && return 1
   # a name, not a value: words (each may end in a short number) joined by - _ . / :
-  if printf '%s' "$v" | grep -Eq '^[-_./]?([A-Za-z]+[0-9]{0,4}|[0-9]{1,4})([-_./:]([A-Za-z]+[0-9]{0,4}|[0-9]{1,4}))+$'; then return 1; fi
+  [[ $v =~ ^[-_./]?([A-Za-z]+[0-9]{0,4}|[0-9]{1,4})([-_./:]([A-Za-z]+[0-9]{0,4}|[0-9]{1,4}))+$ ]] && return 1
   return 0
 }
 
-find_secret() { # find_secret <text>: prints the kind of secret found, or nothing
-  local t=$1 m v
-  if printf '%s' "$t" | grep -Eq -e '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then echo "a private key"; return; fi
-  if printf '%s' "$t" | grep -Eq '(^|[^A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|$)'; then echo "an AWS access key"; return; fi
-  if printf '%s' "$t" | grep -Eq '(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'; then echo "a GitHub token"; return; fi
-  if printf '%s' "$t" | grep -Eq '(^|[^A-Za-z0-9])xox[abeprs]-[A-Za-z0-9-]{10,}'; then echo "a Slack token"; return; fi
-  if printf '%s' "$t" | grep -Eq '(^|[^A-Za-z0-9])AIza[0-9A-Za-z_-]{30,}'; then echo "a Google API key"; return; fi
-  if printf '%s' "$t" | grep -Eq '(^|[^A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'; then echo "a signed token (JWT)"; return; fi
-  if printf '%s' "$t" | grep -Eq '(^|[^A-Za-z0-9])(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}'; then echo "an API key"; return; fi
-  if printf '%s' "$t" | grep -Eq '(^|[^A-Za-z0-9])(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'; then echo "an access token"; return; fi
-  while IFS= read -r m; do
-    [ -n "$m" ] || continue
-    v=$(printf '%s' "$m" | sed -E 's/^[^A-Za-z0-9]?(sk|pk|rk)-//')
-    case $v in *[0-9]*) echo "an API key"; return ;; esac
-  done <<EOF
-$(printf '%s' "$t" | grep -oE '(^|[^A-Za-z0-9])(sk|pk|rk)-[A-Za-z0-9_-]{12,}')
-EOF
-  while IFS= read -r m; do
-    [ -n "$m" ] || continue
-    v=$(printf '%s' "$m" | sed -E 's/^[A-Za-z]+[[:space:]]+//')
-    if random_looking "$v" && ! placeholder "$v"; then echo "a bearer token"; return; fi
-  done <<EOF
-$(printf '%s' "$t" | grep -oE '([Bb]earer|[Bb]asic)[[:space:]]+[A-Za-z0-9._~+/=-]{20,}')
-EOF
-  while IFS= read -r m; do
-    [ -n "$m" ] || continue
-    v=$(printf '%s' "$m" | sed -E 's/^[^:]*:\/\/[^:]*:(.*)@$/\1/')
-    if ! placeholder "$v"; then echo "a password inside a URL"; return; fi
-  done <<EOF
-$(printf '%s' "$t" | grep -oE '[A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@"]*:[^/[:space:]@"]{6,}@')
-EOF
-  while IFS= read -r m; do
-    [ -n "$m" ] || continue
-    v=$(printf '%s' "$m" | sed -E "s/^[^:=]*[:=][[:space:]]*[\"$SQ\`*]*//")
-    if random_looking "$v" 8 && ! placeholder "$v"; then echo "a password"; return; fi
-  done <<EOF
-$(printf '%s' "$t" | grep -oiE "passw(or)?d[\"$SQ\`*]*[[:space:]]*[:=][[:space:]]*[\"$SQ\`*]*[^[:space:]\"$SQ\`*]{8,}")
-EOF
-  while IFS= read -r m; do
-    [ -n "$m" ] || continue
-    v=$(printf '%s' "$m" | sed -E "s/^.*(:|=|[[:space:]]is[[:space:]])[[:space:]]*[\"$SQ\`*]*([A-Za-z0-9\/+_.=-]{16,})\$/\2/")
-    if random_looking "$v" && ! placeholder "$v"; then echo "a key, token or password value"; return; fi
-  done <<EOF
-$(printf '%s' "$t" | grep -oiE "((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|pwd|credentials?)[\"$SQ\`*]*[[:space:]]*(:|=|[[:space:]]is[[:space:]])[[:space:]]*[\"$SQ\`*]*[A-Za-z0-9/+_.=-]{16,}")
-$(printf '%s' "$t" | grep -oiE "[[:space:]]key[[:space:]]+is[[:space:]]+[\"$SQ\`*]*[A-Za-z0-9/+_.=-]{16,}")
-EOF
+find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
+  local t=$1 rest m v re
+  KIND=""
+  re='-----BEGIN [A-Z ]*PRIVATE KEY-----';                                          [[ $t =~ $re ]] && { KIND="a private key"; return; }
+  re='(^|[^A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|$)';                     [[ $t =~ $re ]] && { KIND="an AWS access key"; return; }
+  re='(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})';   [[ $t =~ $re ]] && { KIND="a GitHub token"; return; }
+  re='(^|[^A-Za-z0-9])xox[abeprs]-[A-Za-z0-9-]{10,}';                               [[ $t =~ $re ]] && { KIND="a Slack token"; return; }
+  re='(^|[^A-Za-z0-9])AIza[0-9A-Za-z_-]{30,}';                                      [[ $t =~ $re ]] && { KIND="a Google API key"; return; }
+  re='(^|[^A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'; [[ $t =~ $re ]] && { KIND="a signed token (JWT)"; return; }
+  re='(^|[^A-Za-z0-9])(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}';                [[ $t =~ $re ]] && { KIND="an API key"; return; }
+  re='(^|[^A-Za-z0-9])(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'; [[ $t =~ $re ]] && { KIND="an access token"; return; }
+
+  rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
+  while [[ $rest =~ $re ]]; do
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[3]}
+    case $v in *[0-9]*) KIND="an API key"; return ;; esac
+    rest=${rest#*"$m"}
+  done
+
+  rest=$t; re='([Bb]earer|[Bb]asic)[[:space:]]+([A-Za-z0-9._~+/=-]{20,})'
+  while [[ $rest =~ $re ]]; do
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
+    if random_looking "$v" && ! placeholder "$v"; then KIND="a bearer token"; return; fi
+    rest=${rest#*"$m"}
+  done
+
+  rest=$t; re='[A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@"]*:([^/[:space:]@"]{6,})@'
+  while [[ $rest =~ $re ]]; do
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[1]}
+    if ! placeholder "$v"; then KIND="a password inside a URL"; return; fi
+    rest=${rest#*"$m"}
+  done
+
+  rest=$t; re="passw(or)?d$Q*[[:space:]]*[:=][[:space:]]*$Q*($NQ{8,})"
+  while :; do
+    shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+    [ "$hit" = 0 ] || break
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
+    if random_looking "$v" 8 && ! placeholder "$v"; then KIND="a password"; return; fi
+    rest=${rest#*"$m"}
+  done
+
+  # "<name of a secret> : <value>", "<name> = <value>", "<name> is <value>", and "key is <value>".
+  # The value is what follows the last separator in the match, as before.
+  local last="^.*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*($VAL)\$"
+  for re in "((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|pwd|credentials?)$Q*[[:space:]]*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*$VAL" \
+            "[[:space:]]key[[:space:]]+is[[:space:]]+$Q*$VAL"; do
+    rest=$t
+    while :; do
+      shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+      [ "$hit" = 0 ] || break
+      m=${BASH_REMATCH[0]}
+      v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[2]}
+      if random_looking "$v" && ! placeholder "$v"; then KIND="a key, token or password value"; return; fi
+      rest=${rest#*"$m"}
+    done
+  done
+}
+
+guard_off() { # true when the user switched the guard off in settings.md
+  local home settings line
+  [ -z "${SECRET_GUARD_IGNORE_SETTINGS:-}" ] || return 1
+  for home in "${HOME:-}" "${USERPROFILE:-}"; do
+    settings="$home/.claude/self-improve/settings.md"
+    [ -n "$home" ] && [ -f "$settings" ] || continue
+    while IFS= read -r line || [ -n "$line" ]; do
+      line=${line%$'\r'}
+      shopt -s nocasematch
+      if [[ $line =~ ^[^A-Za-z]*secret_guard[[:space:]]*:[[:space:]]*off[[:space:]]*$ ]]; then shopt -u nocasematch; return 0; fi
+      shopt -u nocasematch
+    done < "$settings"
+  done
+  return 1
 }
 
 guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
-  local home settings tool target text kind
+  local target text
   REASON=""
   [ -n "$INPUT" ] || return 0
-  for home in "${HOME:-}" "${USERPROFILE:-}"; do
-    settings="$home/.claude/self-improve/settings.md"
-    if [ -z "${SECRET_GUARD_IGNORE_SETTINGS:-}" ] && [ -n "$home" ] && [ -f "$settings" ] &&
-       grep -Eiq '^[^A-Za-z]*secret_guard[[:space:]]*:[[:space:]]*off[[:space:]]*$' "$settings"; then
-      return 0
-    fi
-  done
-  tool=$(field 'tool_name' | head -n 1 | sed -E 's/.*:[[:space:]]*"(.*)"$/\1/')
-  case $tool in
-    Bash|PowerShell)
-      target=$(field 'command')
-      text=$target ;;
-    *)
-      target=$(field 'file_path|notebook_path' | head -n 1)
-      text=$(field 'content|new_string|new_source') ;;
+  guard_off && return 0
+  parse
+  case $TOOL in
+    Bash|PowerShell) target=$CMD; text=$CMD ;;
+    *) target=$TARGET; text=$TEXT ;;
   esac
-  printf '%s' "$target" | grep -Eq "$SCOPE" || return 0
+  [[ $target =~ $SCOPE ]] || return 0
   [ -n "$text" ] || return 0
   # The text is still JSON-escaped: turn \n \r \t into spaces and drop the other escapes.
-  text=$(printf '%s' "$text" | sed -e 's/\\[nrt]/ /g' -e 's/\\"/"/g' -e 's/\\\\/\\/g')
-  kind=$(find_secret "$text")
-  [ -n "$kind" ] || return 0
-  REASON="self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $kind. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If this is not a secret, tell the user what was blocked; they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
+  text=${text//\\n/ }; text=${text//\\r/ }; text=${text//\\t/ }
+  text=${text//\\\"/\"}
+  text=${text//\\\\/\\}
+  find_secret "$text"
+  [ -n "$KIND" ] || return 0
+  REASON="self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $KIND. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If this is not a secret, tell the user what was blocked; they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
   return 2
 }
 
@@ -140,13 +210,47 @@ EOF
   return 1
 }
 
+read_input() { # INPUT = all of stdin
+  # bash's own `read` takes a pipe one byte per system call, which made a large file write wait many
+  # seconds on Windows. So it only takes the first 1024 characters, enough for most calls without
+  # starting a program; if there is more, one `cat` reads the rest in large blocks.
+  local more
+  INPUT=""
+  IFS= read -r -d '' -n 1024 INPUT || true
+  if [ "${#INPUT}" -ge 1024 ]; then
+    more=$(cat 2>/dev/null; printf x) || true
+    INPUT+=${more%x}
+  fi
+}
+
+if [ "${1:-}" = "--parse" ]; then   # for the tests: show what the parser took from the input
+  read_input; parse
+  printf 'TOOL\n%s\nTARGET\n%s\nCMD\n%s\nTEXT\n%s\n' "$TOOL" "$TARGET" "$CMD" "$TEXT"
+  exit 0
+fi
+speed_test() { # how long one real call takes on this machine: a new bash, the input through a pipe, a note to check
+  local json i t0 t1 n=5
+  json='{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/x.md","content":"'
+  for ((i = 0; i < 40; i++)); do json+='- a fact line about a tool, long enough to look like a real note (2026-01, told by user)\n'; done
+  json+='"}}'
+  now() { if [ -n "${EPOCHREALTIME:-}" ]; then OUT=${EPOCHREALTIME//[!0-9]/}; OUT=$((10#$OUT / 1000)); else OUT=$((SECONDS * 1000)); fi; }
+  now; t0=$OUT
+  for ((i = 0; i < n; i++)); do printf '%s' "$json" | bash "$0" > /dev/null 2>&1; done
+  now; t1=$OUT
+  echo "secret guard speed: $(( (t1 - t0) / n )) ms per call"
+}
+
+if [ "${1:-}" = "--speed" ]; then
+  speed_test
+  exit 0
+fi
 if [ "${1:-}" = "--self-test" ]; then
   self_test
   exit $?
 fi
 
-IFS= read -r -d '' INPUT || true
-# Fast path, no other program started: most calls never mention these files.
+read_input
+# Fast path: most calls never mention these files.
 [[ $INPUT =~ $SCOPE ]] || exit 0
 guard
 if [ $? -eq 2 ]; then

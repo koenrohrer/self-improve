@@ -93,6 +93,18 @@ state_get() {  # state_get KEY -> sets V ("" when absent)
   local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*([^[:space:]]+)"
   for line in "${ST[@]}"; do [[ $line =~ $re ]] && { V="${BASH_REMATCH[1]}"; return; }; done
 }
+read_input() { # INPUT = all of stdin
+  # bash's own `read` takes a pipe one byte per system call, which is slow on Windows when a prompt
+  # carries a large paste. It only takes the first 1024 characters, enough for most prompts without
+  # starting a program; if there is more, one `cat` reads the rest in large blocks.
+  local more
+  INPUT=""
+  IFS= read -r -d '' -n 1024 INPUT || true
+  if [ "${#INPUT}" -ge 1024 ]; then
+    more=$(cat 2>/dev/null; printf x) || true
+    INPUT+=${more%x}
+  fi
+}
 plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words); N = how many
   local w ws=()
   OUT=""; N=0
@@ -249,7 +261,7 @@ WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with 
 
 # ---------- UserPromptSubmit ----------
 mode_prompt() {
-  IFS= read -r -d '' INPUT || true
+  read_input
   local sid cwd prompt extra="" once_clause=""
   jfield session_id; clean_id "$V"; sid="$ID"
   jfield cwd; cwd="${V//\\\\//}"
@@ -480,7 +492,7 @@ mode_prompt() {
 
 # ---------- SessionStart ----------
 mode_session_start() {
-  IFS= read -r -d '' INPUT || true
+  read_input
   [[ $INPUT == *'"agent_id"'* ]] && return 0      # subagents: nothing to do
   today
   is_date "$T" || return 0
@@ -729,7 +741,7 @@ refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complai
   return 0
 }
 mode_page_refresh() {
-  IFS= read -r -d '' INPUT || true
+  read_input
   [[ $INPUT == *'"agent_id"'* ]] && return 0
   hook_dir
   refresh_page "$DIR"

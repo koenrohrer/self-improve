@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.14
+The secret guard was slow on Windows: a file write could wait more than ten seconds for it.
+- It no longer starts grep or sed. A write to a notes file used to start about 50 small programs, each of which is slow to start under Git Bash; now the whole check runs inside bash.
+- The hook input is no longer read one byte per system call. bash reads a pipe that way, so a large file write (a few hundred KB) meant hundreds of thousands of calls. Now the first 1,024 characters are read that way and one `cat` reads the rest in blocks. The prompt hook got the same change, for prompts with a large paste.
+- Long inputs are parsed in one pass. The time grows in step with the size of the input, not with its square.
+- `bash secret-guard.sh --speed` prints the time per call on this machine, and `/self-improve:doctor` reports it.
+
 ## 0.2.13
 - A repeated workflow is also recognised when its request uses none of the operations words the hook knows ("set up the legal team on the gateway", then "set up the tax team on the gateway" in a later session). The hook keeps the plain words of recent short requests in `~/.claude/self-improve/seen.log`; when a similar one comes back in another session, the earlier request goes on the done-once list and Claude is reminded once. If it is ordinary coding, Claude drops the line and it is not raised again.
 

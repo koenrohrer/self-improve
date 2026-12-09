@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.13"
+  version: "0.2.14"
 ---
 
 # Doctor
@@ -28,6 +28,7 @@ Run all eight, in order, even when one fails.
 
 6. **Secret guard.** Two parts.
    - Script: run `bash "<plugin folder>/hooks/secret-guard.sh" --self-test`. It should print `secret guard self-test: ok`. If `bash` cannot be found, or it prints anything else, that is a FAIL; go to "If the secret guard failed".
+   - Speed: run `bash "<plugin folder>/hooks/secret-guard.sh" --speed`. It prints `secret guard speed: <n> ms per call`. This check runs before every file write and shell command, so report the number. Under 500 ms is fine. From 500 to 2000 ms, report WARN and say that each write waits that long. Above 2000 ms, report FAIL: say that the guard is too slow on this machine, that `secret_guard: off` in the settings switches it off, and ask the user to report the number in the plugin's repository.
    - Hook: prove that the hook is really wired in. With the Write tool, try to create `~/.claude/self-improve/guard-test.md` with exactly this content, which is a made-up test value and not a real key: `guard test sk-test-FAKEFAKEFAKE1234FAKE`. The write should be refused with a reason that starts `self-improve secret guard: blocked`. PASS if it was refused. If the file was written, the hook did not run: overwrite the file with the single line `guard test`, and report FAIL. If `secret_guard` is `off` in the settings, skip this part and report INFO "secret guard switched off".
 7. **State file.** `~/.claude/rules/self-improve-state.md` holds the dates for the notes check and the weekly digest, and the list of workflows done once. The plugin's hook creates it at the first session start. If it exists, report both dates and the number of done-once lines. If it is missing, report INFO "not created" and do not create it; check 8 says why.
 8. **Helper script.** Run `bash "<plugin folder>/hooks/si.sh" --self-test`. It should print `si self-test: ok`. This script writes the first-run welcome, moves the due dates, and builds the reminder on each prompt. If `bash` cannot be found or it prints anything else, report FAIL: the plugin still works from its fixed reminder, but the weekly digest, the notes-check reminder, the welcome, pausing by session and noting first-time procedures are off until Git for Windows is installed.
@@ -43,7 +44,7 @@ PASS  folders (created ~/.claude/self-improve)
 FAIL  notes page: <error>
 INFO  settings: defaults (auto, 30, on, on, on)
 SKIP  CLAUDE.local.md: not in a git repo
-PASS  secret guard: self-test ok, test write refused
+PASS  secret guard: self-test ok, test write refused, 120 ms per call
 INFO  state file: notes check 2027-01-07, digest 2026-12-15, 0 workflows done once
 PASS  helper script: self-test ok
 ```

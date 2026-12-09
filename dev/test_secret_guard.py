@@ -204,7 +204,83 @@ def main():
         fails += 1
         print("FAIL the script has Windows line endings")
 
-    total = len(cases) + len(raw_cases) + 4 + 2 + 4
+    # ---- speed and independence (0.2.14): the guard must not start grep or sed, and must stay linear
+    extra = 0
+    with tempfile.TemporaryDirectory() as d:
+        os.symlink("/bin/cat", Path(d) / "cat")              # the only program it may use
+        p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(blocked), capture_output=True, text=True, env={"PATH": d, "HOME": d})
+        extra += 1
+        if "permissionDecision" not in p.stdout or p.stderr:
+            fails += 1; print("FAIL blocks a secret with only cat on the PATH:", p.stdout[:80], p.stderr[:200])
+        long_note = payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 60 + note)
+        p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(long_note), capture_output=True, text=True, env={"PATH": "/nonexistent", "HOME": d})
+        extra += 1
+        if p.returncode != 0 or "permissionDecision" in p.stdout:
+            fails += 1; print("FAIL without cat a long input is let through, not blocked or crashed:", p.returncode, p.stdout[:80])
+    big = [("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
+           ("250 KB skill full of escaped quotes", 0, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}))),
+           ("200 KB heredoc into a notes file", 0, payload("Bash", command="cat > ~/.claude/rules/big.md <<'EOF'\n" + '- a line with a "quoted" word and a path C:\\Users\\x (2026-12)\n' * 3000 + "EOF")),
+           ("key at the end of a 250 KB skill", 2, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + FAKE["github token"])),
+           ("400 KB file outside the notes", 0, payload("Write", file_path="/home/kr/proj/src/big.py", content="x = 1  # some line of code here\n" * 12000))]
+    for name, want, data in big:
+        t1 = time.time(); code, _ = run(data); dt = time.time() - t1
+        extra += 1
+        if code != want or dt > 5:
+            fails += 1; print(f"FAIL large input, {name}: wanted {want}, got {code} in {dt:.1f}s")
+
+    # the parser must take the same strings from the input as a JSON parser does
+    import random
+    rnd = random.Random(7)
+    bits = ['"', "\\", "\\\\", '\\"', "\n", "\t", " ", "a", "content", '"content":', '":"', "{", "}", ",", ":", "é", "\u2028", "'", "`", "x" * 30, '"file_path": "/x"', "\\n"]
+    def junk(n):
+        return "".join(rnd.choice(bits) for _ in range(rnd.randint(0, n)))
+    bad = 0
+    for i in range(300):
+        asc = rnd.random() < 0.5
+        def raw(v):
+            return json.dumps(v, ensure_ascii=asc)[1:-1]
+        tool = rnd.choice(["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "PowerShell"])
+        path = rnd.choice([RULES, WIN, "/home/kr/.claude/skills/a/SKILL.md", "/home/kr/CLAUDE.local.md"]) if rnd.random() < 0.7 else "/home/kr/proj/" + junk(3).replace("\n", "")
+        want_cmd = want_text = want_path = ""
+        if tool in ("Bash", "PowerShell"):
+            ti = {"command": junk(12), "description": junk(4)}
+            want_cmd = raw(ti["command"])
+        elif tool == "MultiEdit":
+            ti = {"file_path": path, "edits": [{"old_string": junk(6), "new_string": junk(8)} for _ in range(rnd.randint(1, 3))]}
+            want_path, want_text = raw(path), "\n".join(raw(e["new_string"]) for e in ti["edits"])
+        elif tool == "Edit":
+            ti = {"file_path": path, "old_string": junk(6), "new_string": junk(8)}
+            want_path, want_text = raw(path), raw(ti["new_string"])
+        elif tool == "NotebookEdit":
+            ti = {"notebook_path": path, "new_source": junk(8)}
+            want_path, want_text = raw(path), raw(ti["new_source"])
+        else:
+            ti = {"file_path": path, "content": junk(12)} if rnd.random() < 0.5 else {"content": junk(12), "file_path": path}
+            want_path, want_text = raw(path), raw(ti["content"])
+        doc = json.dumps({"session_id": "s", "cwd": junk(2), "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": ti}, indent=rnd.choice([None, None, 2]), ensure_ascii=asc)
+        out = subprocess.run(["bash", str(GUARD), "--parse"], input=doc, capture_output=True, text=True).stdout
+        try:
+            a = out.index("TOOL\n") + 5; b = out.index("\nTARGET\n", a); c = out.index("\nCMD\n", b + 8); d2 = out.rindex("\nTEXT\n")
+            g_tool, g_path, g_cmd, g_text = out[a:b], out[b + 8:c], out[c + 5:d2], out[d2 + 6:-1]
+        except ValueError:
+            bad += 1; print("FAIL parser output shape:", repr(out[:200])); continue
+        notes_file = any(k in path for k in (".claude", "CLAUDE.local"))
+        ok = g_tool == tool and g_path == want_path and g_cmd == want_cmd
+        # the text of a file outside the notes may be skipped; inside the notes it must be exact
+        ok = ok and (g_text == want_text or (not notes_file and g_text == "" and tool not in ("Bash", "PowerShell")))
+        if not ok:
+            bad += 1; print("FAIL parser:", repr(doc[:240]), "->", repr((g_tool, g_path, g_cmd[:60], g_text[:80])))
+    extra += 1
+    if bad:
+        fails += 1; print(f"FAIL parser disagrees with a JSON parser on {bad} of 300 random inputs")
+
+    sp = subprocess.run(["bash", str(GUARD), "--speed"], capture_output=True, text=True)
+    extra += 1
+    import re as _re
+    m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\n", sp.stdout)
+    if not m or int(m.group(1)) > 1000:
+        fails += 1; print("FAIL --speed:", sp.stdout.strip(), sp.stderr.strip())
+    total = len(cases) + len(raw_cases) + 4 + 2 + 4 + extra
     print(f"{total - fails}/{total} passed, about {per_call * 1000:.0f} ms per call")
     sys.exit(1 if fails else 0)
 
