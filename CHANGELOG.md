@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.18
+- A long request is recognised by its opening. The request memory used to skip anything over 14 words, so "add a job called refunds_export that writes one line per customer with a negative balance" was not seen as a repeat of the earlier "add a job called credit_notes ...". Requests of up to 40 words are now kept, by their first eight plain words only.
+
 ## 0.2.17
 - Two requests that open with the same three words count as the same kind of request, whatever follows ("add a job called credit_notes that ..." and "add a job called refunds_export that ..."). Before, a long and different tail hid the repeat.
 

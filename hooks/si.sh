@@ -107,11 +107,12 @@ read_input() { # INPUT = all of stdin
     INPUT+=${more%x}
   fi
 }
-plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words); N = how many
+plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words), at most 8; N = how many
   local w ws=()
   OUT=""; N=0
   read -r -a ws <<< "$1"
   for w in "${ws[@]}"; do
+    [ "$N" -ge 8 ] && break                      # the opening says what kind of request it is
     w="${w%[,.!;:?]}"
     [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ ]] || continue
     [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|go|lets|a|an|the|new|another|can|could|would|will|you|we|i|me|my|our|it|this|that|to|for|on|in|of|with|from|at|by|as|into)$ ]] && continue
@@ -390,7 +391,7 @@ mode_prompt() {
   # earlier session, the earlier one goes on the done-once list and this one counts as a repeat.
   # Questions, statements of fact, requests to the plugin and anything that mentions a password or
   # key are not kept.
-  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$stated" = 0 ] && [ "${#words[@]}" -le 14 ] \
+  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$stated" = 0 ] && [ "${#words[@]}" -le 40 ] \
      && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
      && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
      && [[ ! $prompt =~ passw|secret|token|api.?key|bearer|credential|:// && ! $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]]; then
