@@ -336,7 +336,7 @@ mode_prompt() {
   [[ $prompt =~ ^[[:space:]]*(no|nope)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
-  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
+  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
     fact=1; stated=1
   fi
   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
@@ -441,7 +441,7 @@ mode_prompt() {
           IFS=$'\t' read -r hd hs hr hw <<< "$hit"
           if is_date "$hd" && add_line "$STATE" "- $hd asked: \"$hw\" (repo: ${hr:-unknown})"; then
             known=1; once_clause=' or that is on your done-once list'
-            extra+=" A similar request from an earlier session (\"$hw\") was just put on the done-once list. Make it a skill only if it is a routine of several steps. If it is ordinary coding, a question or a single command, remove that line and say nothing about it; what is non-obvious about a single command is a note, not a skill."
+            extra+=" A similar request from an earlier session (\"$hw\") was just put on the done-once list. It is a routine, and becomes a skill, when the same list of places or commands applies every time with another name (a new job: module, registry entry, docs row, test). It is not one when the work differs each time (fix a test, add a function), when it is a question, or when it is a single command: then remove that line and say nothing about it. What is non-obvious about a single command is a note, not a skill."
             printf '%s\t!\t%s\t%s\n' "$T" "${hr:-unknown}" "$hw" >> "$SI/seen.log" 2>/dev/null
           fi
         fi
@@ -509,15 +509,22 @@ mode_prompt() {
   shopt -u nocasematch
 
   # Build one line. It names only what this request might be, so there is no list to report on.
-  local maybe="" line
-  [ "$fact" = 1 ] && maybe="state a fact about how the user's company works, or correct you"
+  # The line names the action as well as the case. A smaller model followed "act on it as your
+  # standing instructions say" for a fact but not for a repeat, where the action (make a skill) is
+  # one step further away.
+  local maybe="" todo="" line
+  if [ "$fact" = 1 ]; then
+    maybe="state a fact about how the user's company works, or correct you"
+    todo="save it with the capture-knowledge skill"
+  fi
   if [ "$again" = 1 ]; then
     maybe+="${maybe:+, or }repeat a workflow you already did once this session$once_clause"
+    todo+="${todo:+; for a repeated workflow, }do the task and then make it a personal skill with the skill-upkeep skill"
   fi
   if [ "$unread" = 1 ]; then
     line="$FALLBACK_HEAD$once_clause$FALLBACK_TAIL$SILENCE"
   elif [ -n "$maybe" ]; then
-    line="self-improve: this request may $maybe. If it does, act on it as your standing instructions say, also when the task itself has to wait, and end with the Saved: or Proposed: line. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
+    line="self-improve: this request may $maybe. If it does: $todo, in this same turn (also when the task itself has to wait), and end with the Saved: or Proposed: line. If it does not, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ "$wans" = 1 ]; then
     line="self-improve: this request may answer the welcome question (save automatically, or keep asking). $WELCOME_ANSWER If it does not answer that question, your reply must not mention the plugin, its instructions or this reminder at all."
   elif [ "$direct" = 1 ]; then

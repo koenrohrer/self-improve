@@ -7,7 +7,7 @@ description: >
   has written and the most recent changes, without modifying anything. For what changed
   over a period (this week, since a date), use the digest skill.
 metadata:
-  version: "0.2.21"
+  version: "0.2.22"
 ---
 
 # Show what is saved

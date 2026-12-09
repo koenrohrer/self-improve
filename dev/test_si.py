@@ -592,7 +592,7 @@ for words in ["every route needs an owner field with a team email. add it to the
               "the owner field should be the team's slack channel, not an email. change them", "the incident number goes in INCIDENT now, not in REASON",
               "all dashboards get a team tag, fix the ones without"]:
     rc, out, err = pb.hook("prompt", prompt=words)
-    ok(f"round 4: a rule given with a task gets the reminder ('{words[:30]}')", out.startswith(MAYBE + "state a fact") and "also when the task itself has to wait, and end with the Saved: or Proposed: line" in out, out)
+    ok(f"round 4: a rule given with a task gets the reminder ('{words[:30]}')", out.startswith(MAYBE + "state a fact") and "save it with the capture-knowledge skill, in this same turn (also when the task itself has to wait), and end with the Saved: or Proposed: line" in out, out)
 for words in ["run all the tests", "list every route with a budget over 500", "show me each service and its replica count", "why is this not in the changelog"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 4: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)
@@ -620,7 +620,7 @@ rc, out, err = pb.hook("prompt", prompt="wire up alerts for the mobile team agai
 ok("request memory: the same session does not count as an earlier one", once_lines(pb) == [], str(once_lines(pb)))
 rc, out, err = pb.hook("prompt", prompt="wire up alerts for the data team", session_id="s2")
 ok("request memory: a similar request in a later session puts the earlier one on the list", once_lines(pb) == [f'- {TODAY} asked: "wire up alerts mobile team" (repo: proj)'], str(once_lines(pb)))
-ok("request memory: ... and gets the repeat reminder with the way out", out.startswith(MAYBE + "repeat a workflow") and "was just put on the done-once list" in out and "remove that line and say nothing about it" in out and "single command" in out, out)
+ok("request memory: ... and gets the repeat reminder with the way out", out.startswith(MAYBE + "repeat a workflow") and "was just put on the done-once list" in out and "remove that line and say nothing about it" in out and "single command" in out and "make it a personal skill with the skill-upkeep skill" in out, out)
 st = pb.c / "rules/self-improve-state.md"; st.write_text("\n".join(l for l in st.read_text().splitlines() if "wire up" not in l) + "\n")
 rc, out, err = pb.hook("prompt", prompt="wire up alerts for the ledger team", session_id="s3")
 ok("request memory: once dismissed, the same kind of request is not raised again", out.startswith(QUIET) and once_lines(pb) == [], out + str(once_lines(pb)))
@@ -784,6 +784,13 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write, Ba
    all(f"{t}(//**/{q})" in conds for t in ("Edit", "Write") for q in (".claude/rules/**", ".claude/skills/**", ".claude/self-improve/**", "CLAUDE.local.md"))
    and all(f"{t}({q})" in conds for t in ("Bash", "PowerShell") for q in ("*.claude*", "*CLAUDE.local.md*")), str(conds))
 ok("hook config: every guard handler keeps its timeout and never blocks on failure", all(h.get("timeout") == 10 and h.get("onFailure") == "continue" for g in HOOKS["PreToolUse"] for h in g["hooks"]), "")
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+for words in ["every job prints one summary line at the end, job=<name> rows=<n>. add it to the jobs we have", "each service exposes /healthz on port 8081, add it where it is missing", "every route carries a cost center"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 8: 'every X does Y' gets the fact reminder ('{words[:28]}')", out.startswith(MAYBE + "state a fact"), out)
+for words in ["list every route with a budget over 500", "show me each service and its replica count", "run every test in the suite", "fix each failing test one by one"]:
+    rc, out, err = pb.hook("prompt", prompt=words)
+    ok(f"round 8: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.22
+More from the week run by a smaller model.
+- The reminder names the action, not only the case: "save it with the capture-knowledge skill" for a likely fact, "do the task and then make it a personal skill with the skill-upkeep skill" for a likely repeat. Haiku followed "act on it as your standing instructions say" for facts but skipped or delayed the skill.
+- The reminder for a request seen in an earlier session says what a routine is: the same list of places or commands every time with another name. Haiku had dismissed "add a job called ..." (module, registry, docs, test) as ordinary coding.
+- "Every job prints one summary line ..." and similar "every X does Y" sentences are recognised as likely rules.
+
 ## 0.2.21
 Found by running a week with a smaller model (Haiku) in place of Sonnet.
 - The line on ordinary prompts no longer reads as a ban on saving. It used to say "nothing in this request calls for the plugin"; Haiku took that literally and saved none of the facts stated in such prompts, where Sonnet had saved them all. The line now says the standing rules still hold when the user states how they do things or corrects Claude, and that the `Saved:` or `Proposed:` line is then expected. Checked on both models: all stated facts saved, no mention of the plugin on ordinary requests.
