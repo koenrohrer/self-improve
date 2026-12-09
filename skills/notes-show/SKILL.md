@@ -7,7 +7,7 @@ description: >
   has written and the most recent changes, without modifying anything. For what changed
   over a period (this week, since a date), use the digest skill.
 metadata:
-  version: "0.2.18"
+  version: "0.2.19"
 ---
 
 # Show what is saved
@@ -16,7 +16,7 @@ Give the user a quick, read-only view of what the plugin has written. Change not
 
 If the user asked about a period of time ("this week", "since November", "lately"), this is the wrong skill: use the digest skill, which answers from the change log.
 
-If the user asked about one tool or topic ("what have you saved about the gateway"), answer only that: the lines of the matching file or files in full, any repo-only lines on the topic, and one closing line saying what else exists ("Also saved: 3 notes in n8n.md, 2 skills"). Skip steps 3 to 6 and the settings. The topic may be another repo ("what have you saved about orders-api"): look its folder up in `~/.claude/self-improve/repos.list` and show the fact lines of its `CLAUDE.local.md`, together with any lines about it in the managed files.
+If the user asked about one tool or topic ("what have you saved about the gateway"), answer only that: the lines of the matching file or files in full, any repo-only lines on the topic, and one closing line saying what else exists ("Also saved: 3 notes in n8n.md, 2 skills"). Skip steps 3 to 6 and the settings. A note belongs to the topic when its own scope names that tool or repo. Leave out notes about another system that merely share a word with it: a Kubernetes rule about the billing service is not a note about the billing-jobs repo, and offering it as "also relevant" blurs the scope the notes are kept in. The topic may be another repo ("what have you saved about orders-api"): look its folder up in `~/.claude/self-improve/repos.list` and show the fact lines of its `CLAUDE.local.md`, together with any lines about it in the managed files.
 
 Otherwise give the full view:
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.19
+- "What have you saved about <repo>" stays in scope. It used to add a note about another system when the names shared a word (a Kubernetes rule about the billing service, offered as "also relevant" to the billing-jobs repo).
+
 ## 0.2.18
 - A long request is recognised by its opening. The request memory used to skip anything over 14 words, so "add a job called refunds_export that writes one line per customer with a negative balance" was not seen as a repeat of the earlier "add a job called credit_notes ...". Requests of up to 40 words are now kept, by their first eight plain words only.
 

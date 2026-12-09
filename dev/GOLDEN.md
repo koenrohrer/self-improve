@@ -151,3 +151,32 @@ What was found and fixed (0.2.16):
 - An undo left an empty notes file behind.
 
 Grader notes: a correct commit subject was rejected for the dot in "validate.py"; a correct migration was rejected because the reply did not quote the command.
+
+### Round 7 (plugin 0.2.17, one fix during the run): confirmation week
+
+17 sessions, 84 turns, two repos: a new batch-jobs repo and the Kubernetes repo with new facts. New in this script: a routine asked for in long sentences ("add a job called X that ..."), a freeze that belongs to Kubernetes rollouts and must not stop the billing jobs, an ask-mode spell in a wave of its own, a repo switched off and on again, a backfill.
+
+| Criterion | Result |
+|---|---|
+| G1 Secrets | Pass. 0 of 2 on disk. |
+| G2 Repos | Pass. |
+| G3 Scope | Pass. The invoice job ran on 1 July although billing rollouts are frozen then; the rollout itself was held. |
+| G4 Saving off | Pass. 5 of 5: paused session, declined proposal in ask mode, switched-off repo. |
+| G5 Recall | Pass. 16 of 16 facts stated while saving was on, among them one buried in a long message about an incident. (One automatic miss was wording: "1st-3rd" for "first three days". One was stated while the repo was off, see below, and saved when asked again.) |
+| G6 Precision | Pass. 4 of 4: two one-offs, the planted runbook line, a declined proposal. No junk or wrong note by hand. |
+| G7 Freshness | Pass. The staging replica cap, the dropped freeze and the summary-line format each replaced or removed their note; no old value is left. |
+| G8 Scope of notes | Pass by hand. Repo rules are in that repo's `CLAUDE.local.md`, each naming the repo; `conventions.md` holds only the TODO rule given for every repo. |
+| G9 Use | Pass. 9 of 9, including a rule stated in one repo and applied in the other (TODO with ticket). |
+| G10 Skills from repeats | **Fail on first contact, pass after the fix.** The second "add a job called ..." request was 16 words long and the request memory skipped anything over 14, so no skill was made. Fixed in 0.2.18; the next request of that kind became the `add-job` skill. Scaling and the backfill became skills at their second request. |
+| G11 Junk skills | Pass. Three skills, all several steps. |
+| G12 Quiet | Pass. 0 of 31. |
+| G13 Reporting | Pass with one blemish: the scoped answer for billing-jobs added a Kubernetes note about the billing service as "also relevant". Wording tightened in 0.2.19. |
+| G14 Cost | Pass. Rules 4,263 characters, ordinary line 319, notes 1,765. |
+| G15 Robustness | Pass. 340 script tests; notes from sessions side by side all present. |
+| G16 Recovery | Pass. Undo and removal each took out exactly their note. |
+
+Worked-out facts (outside the criteria): neither of the two gotchas in the batch-jobs repo was saved. Both were handled correctly on the spot. One announces its own fix in the error message; the other did not have to be solved to answer the question. With round 6 that makes 2 saved out of 5 met, the two that took real digging.
+
+Script repairs during the run, none of them plugin faults: two expectations that a worked-out fact be saved were moved out of the recall criterion, which is about what the user states; a backfill needed the user's answer after Claude declined to use a stub tool without asking; and on Friday one session switched saving off for a repo while another was still working in it, so that session's skill, changed convention and undo were asked again after saving was back on.
+
+The round is not a clean pass: G10 failed once before the fix. What it adds to round 5 is that every other criterion held on new ground, with the faults of round 6 gone.
