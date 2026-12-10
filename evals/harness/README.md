@@ -6,10 +6,10 @@ These are the scripts behind [the results](../README.md): every turn of every ro
 
 | File | What it holds |
 |---|---|
-| `rounds/r3.py` to `rounds/r22.py` | One script per round: days, sessions, turns, and the checks on each turn. `found.py`, `reviews.py`, `pagereq.py` and `compacted.py` build several rounds each. |
+| `rounds/r3.py` to `rounds/r23.py` | One script per round: days, sessions, turns, and the checks on each turn. `found.py`, `reviews.py`, `pagereq.py` and `compacted.py` build several rounds each. |
 | `simdef.py` | The two helpers a script is written with: `S(session, day, repo, *turns)` and `T(text, **checks)`. |
 | `sim.py` | Builds a round's world, runs the plugin's real hooks for each session and turn, records the profile after every turn, and grades. |
-| `week.py`, `repos2.py` to `repos7.py` | The invented repos: small, runnable tools for gateway routes, n8n workflows, Kubernetes rollouts, alerts, database restores, certificates, an order service, batch jobs. |
+| `week.py`, `repos2.py` to `repos8.py` | The invented repos: small, runnable tools for gateway routes, n8n workflows, Kubernetes rollouts, alerts, database restores, certificates, an order service, batch jobs, a web console, a sqlite warehouse, incident logs. |
 | `fixtures/` | A stand-in Azure CLI and a short transcript with its two summaries, used by the review-comment and compaction rounds. |
 
 The checks a turn can carry are `save`, `nosave`, `reply`, `noreply`, `home_has`, `home_lacks`, `repo_has`, `repo_lacks`, `repo_not`, `skill`, `skill_has`, `quiet`, `applied`, `paused` and `state`. Each is a pattern tested against the profile, the reply or the repo once the turn is over.

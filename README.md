@@ -107,7 +107,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `~/.claude/self-improve/paused/`, `sessions/` | One small empty marker per paused session, and per session that ran a procedure. Cleared after a week. |
 | `~/.claude/self-improve/welcome-pending` | Marks that the welcome is still owed. Emptied once it was shown. |
 | `~/.claude/self-improve/log.md` | One line per change. |
-| `~/.claude/self-improve/seen.log` | The plain words of recent short requests (no numbers, paths or names with digits; nothing from a request that mentions a password, key or token; nothing while saving is off). Used only to notice that you asked for the same kind of thing in an earlier session. At most 300 lines, 90 days. Safe to delete. |
+| `~/.claude/self-improve/seen.log` | The plain words of recent short requests (no numbers, paths or names with digits; a request that mentions a password, key or token is kept only up to that word, or not at all when it could carry the value; nothing while saving is off). Used only to notice that you asked for the same kind of thing in an earlier session. At most 300 lines, 90 days. Safe to delete. |
 | `~/.claude/self-improve/repos.list` | The folders whose `CLAUDE.local.md` holds repo-only notes, one per line, so they can be listed from anywhere. |
 | `~/.claude/self-improve/notes.html` | The generated notes page. Rebuilt after a turn that changed something; an open tab reloads itself. Safe to delete. |
 | `~/.claude/self-improve/notes.stamp.js` | One line with the id of the latest page build. The open page reads it to know when to reload. Safe to delete. |
@@ -126,7 +126,7 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 
 ## How it was tested
 
-The plugin was run through five scripted weeks of platform-engineering work and fifteen shorter rounds, on Claude Sonnet 5.5 and Claude Haiku 5.5. [`evals/`](evals/README.md) reports every result with charts, including where it fails: the safety criteria held in every week, facts you state were saved in 85 of 88 cases, and turning a repeated request into a skill missed its bar in three of five weeks. The scripts are published with it.
+The plugin was run through six scripted weeks of engineering work and fifteen shorter rounds, on Claude Sonnet 5.5 and Claude Haiku 5.5. [`evals/`](evals/README.md) reports every result with charts, including where it fails: the safety criteria held in every week, facts you state were saved in 109 of 112 cases, and turning a repeated request into a skill missed its bar in four of six weeks. The scripts are published with it.
 
 ## Known limits
 

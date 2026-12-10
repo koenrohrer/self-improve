@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.32
+Found in a week of wider work (frontend, data analysis, incident response, code review, dependency upgrades).
+
+- A routine whose request names a key, token or password was never recognised as a repeat: the request memory skipped every request with such a word, so "add a page called api-keys ..." after "add a page called audit-log ..." got no skill. Such a request is now kept up to that word ("add page called api-keys"), and only when the verb is followed by "a", "the" or the like. Requests that read as if they carry the value ("use X as the token", "make X the new key", "the key is X") are still not kept at all.
+- The check on Claude's reply now also recognises a stale-cache finding ("rather than the cache", "answers from the cache"). In the test week Claude passed `--refresh` to a report runner that silently answers from an old cache, and saved nothing about it.
+- The evals page has the week: `evals/README.md`.
+
 ## 0.2.31
 Learning from more than what the user says.
 

@@ -784,7 +784,8 @@ def stop(box, msg, **kw):
     return box.hook("page-refresh", hook_event_name="Stop", last_assistant_message=msg, stop_hook_active=False, **kw)
 said = pb.c / "self-improve/fails/sess-1.said"
 for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set, so I set it and ran it again.", "`make itest` fails until `make gen` has been run.", "The job printed done and wrote no file; out/ has to exist first.",
-            "The Makefile target is broken, I ran the module directly.", "It silently skips rows without a date.", "The export is off by default, so I ran it with ORDERS_EXPORT=1."):
+            "The Makefile target is broken, I ran the module directly.", "It silently skips rows without a date.", "The export is off by default, so I ran it with ORDERS_EXPORT=1.",
+            "Revenue by month, refreshed from the warehouse rather than the cache.", "The report runner answers from the cache when one exists; I passed --refresh."):
     if said.exists(): said.write_text("")
     stop(pb, msg)
     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
@@ -852,6 +853,23 @@ ok("round 7: a long request is still recognised by its opening", "repeat a workf
 ok("round 7: only the opening words of a request are kept", all(len(l.split("\t")[3].split()) <= 8 for l in seen.splitlines()), seen)
 rc, out, err = pb.hook("prompt", prompt=" ".join(["word"] * 60), session_id="s3")
 ok("round 7: a very long prompt is not kept at all", "word word" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
+# ---- round 23: a routine whose request names a key or token is still recognised, without keeping any value
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="add a page called audit-log that lists the last 20 admin actions", session_id="s1")
+rc, out, err = pb.hook("prompt", prompt="add a page called api-keys that shows the keys of the current team", session_id="s2")
+ok("round 23: a request that names keys is recognised as a repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
+ok("round 23: ... and is kept only up to that word", "add page called api-keys\n" in (pb.c / "self-improve/seen.log").read_text() and "current team" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="create a virtual key for the growth team with a budget of 300", session_id="s1")
+rc, out, err = pb.hook("prompt", prompt="create a virtual key for the legal team with a budget of 450", session_id="s2")
+ok("round 23: 'create a virtual key for ...' twice is a repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
+for words in ["add hunter as the admin password on staging", "create the deploy user with hunter as password", "rotate the key, the new value is Sommerregen",
+              "set the staging password to hunter", "log in with hunter as the pin", "add key=Sommerregen to the env file", "my token is Sommerregen, add it to the config",
+              "make Sommerregen the new api key for staging"]:
+    pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+    pb.hook("prompt", prompt=words, session_id="s1"); pb.hook("prompt", prompt=words, session_id="s2")
+    f = pb.c / "self-improve/seen.log"; txt = (f.read_text() if f.exists() else "") + (pb.c / "rules/self-improve-state.md").read_text()
+    ok(f"round 23: no value kept from '{words[:36]}'", "hunter" not in txt and "ommerregen" not in txt, txt[-300:])
 # ---- the hook commands themselves, as hooks.json has them, in the shells that may run them
 HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
 def hook_cmd(event, i=0, j=0):

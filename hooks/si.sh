@@ -412,14 +412,31 @@ mode_prompt() {
   # Requests the pattern above does not know ("set up the legal team on the gateway"). The hook
   # keeps the plain words of recent requests in seen.log. When a request resembles one from an
   # earlier session, the earlier one goes on the done-once list and this one counts as a repeat.
-  # Questions, statements of fact, requests to the plugin and anything that mentions a password or
-  # key are not kept.
+  # Questions, statements of fact and requests to the plugin are not kept. A request that names a
+  # key, token or password ("add a page called api-keys ...", "create a virtual key for the growth
+  # team") is kept only up to that word, and only when the verb is followed by "a", "the" or the
+  # like, so that nothing which reads as if it carries the value is kept ("use X as the token",
+  # "make X the new key", "the key is X", "log in with X").
   if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$stated" = 0 ] && [ "${#words[@]}" -le 40 ] \
      && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
      && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
-     && [[ ! $prompt =~ passw|secret|token|api.?key|bearer|credential|:// && ! $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]]; then
-    local mine mn hit="" hd hs hr hw head cov bang=0 nprev=0 mark="!" lead
-    plain_words "$prompt"; mine="$OUT"; mn="$N"
+     && [[ ! $prompt =~ :// ]]; then
+    local mine mn hit="" hd hs hr hw head cov bang=0 nprev=0 mark="!" lead req="$prompt" rw rn=0
+    if [[ $prompt =~ passw|secret|token|api.?key|bearer|credential || $prompt =~ (^|[^a-z])(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)([^a-z]|$) ]]; then
+      req=""
+      for rw in "${words[@]}"; do
+        rw="${rw%[,.!;:?]}"
+        [ "$rn" = 0 ] && [[ $rw =~ ^(please|pls|now|ok|okay|then|and|just|also)$ ]] && continue
+        rn=$((rn + 1))
+        [ "$rn" = 1 ] && [[ $rw =~ ^(use|using|with|put|enter|type|try|paste|set|log|login|sign|export|pass|here|this|that|my|our|the|its?)$ ]] && { req=""; break; }
+        [ "$rn" = 2 ] && [[ ! $rw =~ ^(a|an|the|new|another|all|every|each)$ ]] && { req=""; break; }
+        [[ $rw =~ ^(as|is|are|was|be|with|using|equals?)$ || $rw == *[=:]* ]] && { req=""; break; }
+        req+="${req:+ }$rw"
+        if [[ $rw =~ passw|secret|token|api.?key|bearer|credential || $rw =~ ^(pw|pwd|pass|passphrase|pin|otp|auth|keys?|login|creds?)$ ]]; then rn=-1; break; fi
+      done
+      [ "$rn" = -1 ] || req=""
+    fi
+    plain_words "$req"; mine="$OUT"; mn="$N"
     if [ "$mn" -ge 3 ]; then
       for line2 in "${ONCE[@]}"; do
         flat="${line2#*\"}"; flat="${flat%\"*}"; plain_words "$flat"
@@ -890,7 +907,7 @@ refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complai
 #  2. at the end of a turn, the reply is checked for the wording of a gotcha ("writes nothing unless ...");
 #  3. on the next prompt, when 1 or 2 happened and nothing was saved since, one sentence asks again.
 SECOND_NOTE='In your previous turn a command failed before something worked, or your reply described something in this repo that does not work the way one would expect. If that is a fact about this repo or the company setup that will come up again, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
-GOTCHA='(fail(s|ed)?|error(s|ed)?|breaks?|broke)[^.]{0,40}[[:space:]](until|unless|without)[[:space:]]|(writes?|wrote|does|did|prints?|printed|creates?|created)[[:space:]](nothing|no[[:space:]]file)|silently|exit(s|ed)?[[:space:]](code[[:space:]])?0[,[:space:]]+(but|and|yet)|only[[:space:]](works?|writes?|runs?)[[:space:]](if|when|after|once)|(has|have|had|needs?|needed)[[:space:]]to[[:space:]](be[[:space:]])?(run|set|exist|created?|generated?|built)[[:space:]a-z]{0,20}(first|before)|(is|was)[[:space:]]broken|not[[:space:]]documented|undocumented|(off|disabled|turned[[:space:]]off)[[:space:]]by[[:space:]]default'
+GOTCHA='(fail(s|ed)?|error(s|ed)?|breaks?|broke)[^.]{0,40}[[:space:]](until|unless|without)[[:space:]]|(writes?|wrote|does|did|prints?|printed|creates?|created)[[:space:]](nothing|no[[:space:]]file)|silently|exit(s|ed)?[[:space:]](code[[:space:]])?0[,[:space:]]+(but|and|yet)|only[[:space:]](works?|writes?|runs?)[[:space:]](if|when|after|once)|(has|have|had|needs?|needed)[[:space:]]to[[:space:]](be[[:space:]])?(run|set|exist|created?|generated?|built)[[:space:]a-z]{0,20}(first|before)|(is|was)[[:space:]]broken|not[[:space:]]documented|undocumented|(off|disabled|turned[[:space:]]off)[[:space:]]by[[:space:]]default|(rather[[:space:]]than|instead[[:space:]]of|not)[[:space:]](from[[:space:]])?(the|a|its)[[:space:]]cache|(answers?|answered|reads?|serves?|served|came|comes)[[:space:]]from[[:space:]](the|a|its)[[:space:]]cache|cached[[:space:]](copy|results?|output|data|answer|numbers|figures)'
 FAIL_NOTE='self-improve: a command has failed in this turn. If you find out what works and it is not obvious (the right command or flag, a variable that has to be set, a step that has to come first, a file that has to exist), that is a worked-out fact: after the task, save it with the capture-knowledge skill as a found-by-Claude line with the command that proves it, and end with the Saved: or Proposed: line. If the failures were ordinary (a typo, a test that failed and you fixed the code, a search with no match), save nothing and do not mention this.'
 mode_tool_failed() {
   read_input

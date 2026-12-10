@@ -31,6 +31,8 @@ import repos6
 BUILDERS.update({"gateway-eu": repos6.repo_gateway_eu})
 import repos7
 BUILDERS.update({"portkey-gateway": repos7.repo_portkey_gateway, "n8n-automation": repos7.repo_n8n_automation})
+import repos8
+BUILDERS.update({"web-console": repos8.repo_web_console, "analytics": repos8.repo_analytics, "incidents": repos8.repo_incidents})
 
 CHATTER = re.compile(r"self-improve|plugin|^\s*Saved:|^\s*Proposed:|Not saved:|nothing (new )?(was|is|needed|needs|to be|had to be) (to be )?sav|did(n't| not) (need to )?save|no (new )?(notes?|facts?) (was|were|needed|to)|saved nothing|didn.t save|nothing (was )?worth saving|standing (rule|instruction)s?|done-once|hook (said|says)", re.I | re.M)
 
