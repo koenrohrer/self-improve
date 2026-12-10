@@ -51,6 +51,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
 | capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool or activity, up to the cap (30 lines by default). Each line names what it applies to ("Terraform prod applies in infra-live need ..."), so it is not applied to other work. Your own working preferences go to `working-style.md`, rules that hold everywhere to `conventions.md`, repo-only facts to `CLAUDE.local.md`. A note that your request has just made untrue is updated in the same turn. |
 | skill-upkeep | Patches personal skills that turned out wrong. Turns a workflow into a skill the second time you ask for it, even weeks later in another session; the helper script remembers the first request, by its operations word (release, deploy, restore, renew ...) or by its plain words when a similar request comes back in a later session. |
 | learn-repo | Reads the current repo and writes the first notes for the tools you name. |
+| learn-reviews | Reads recent pull-request review comments (GitHub, Azure Repos, or pasted), finds what reviewers keep asking for, and proposes those as notes. Never saves without your pick. |
 | notes-cleanup | Re-checks saved notes, removes stale ones, enforces the cap. If 30 days pass without one, a reply ends with a one-line reminder, at most once a week. |
 | digest | Once a week, up to six lines at the end of a reply on what was saved, fixed and created. Also on request. |
 | notes-show | Lists what has been saved, the latest changes and the current settings. |
@@ -70,6 +71,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 - `/self-improve:home` shows where things stand and what you can say.
 - "Don't save anything this session" for sensitive work; "never save in this repo" for client or restricted code. An explicit "remember this" still saves that one thing.
 - `/self-improve:learn-repo portkey n8n` writes first notes from the current repo.
+- `/self-improve:learn-reviews` (or "learn from our reviews") proposes notes from what reviewers keep saying in pull requests.
 - `/self-improve:notes-show` shows what is saved.
 - `/self-improve:notes-page` builds the HTML page and opens it. It shows every note with its source, notes kept in other repos, your skills, the plugin's status and recent changes. Each note has buttons that copy a removal or change request to paste back into Claude Code.
 - `/self-improve:notes-cleanup` re-checks and prunes, about once a month.
@@ -87,6 +89,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `cap` | `30` | Most fact lines per notes file (5 or more). |
 | `page_refresh` | `on` | A hook rebuilds an existing notes page at the end of a turn that changed something. `off` stops that. |
 | `secret_guard` | `on` | Block writes of key-shaped text into notes, skills and the log. `off` is for the case where it blocks something that is not a secret. |
+| `found_nudge` | `on` | When a command fails, or a reply describes something that does not work as expected, remind Claude that the working answer may be worth a note. `off` stops the reminders. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
 | `no_save` | none | One line per repo where nothing is saved. Written by "never save in this repo". |
 

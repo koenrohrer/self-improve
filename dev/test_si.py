@@ -77,7 +77,7 @@ ok("second prompt: the welcome is not asked for again", out.startswith(QUIET) an
 rc, out, err = b.hook("session-start", source="startup", session_id="sess-2")
 ok("second session: no welcome, no output", rc == 0 and out == "", out)
 rc, out, err = b.hook("session-start", source="compact")
-ok("after compaction: no welcome", out == "")
+ok("after compaction: no welcome", "welcome" not in out.lower() and "installed" not in out, out)
 
 b = Box(); b.hook("session-start")
 rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
@@ -752,6 +752,71 @@ ok("round 6: the second rotation gets the repeat reminder", out.startswith(MAYBE
 pb.write("skills/rotate-key/SKILL.md", "---\nname: rotate-key\ndescription: Rotate a gateway virtual key.\n---\n")
 pb.hook("session-start")
 ok("round 6: once a skill for it exists, the line is pruned", once_lines(pb) == [], str(once_lines(pb)))
+# failed commands in a turn: the nudge to save what ends up working
+pb = Box(); pb.hook("session-start"); pb.write("self-improve/welcome-pending", ""); pb.hook("prompt", prompt="run the migration")
+def failed(box, err="Exit code 2\nmake: *** No rule to make target 'migrate'", **kw):
+    return box.hook("tool-failed", hook_event_name="PostToolUseFailure", tool_name="Bash", tool_input={"command": "make migrate"}, error=err, **kw)
+def ctx(out):
+    try: return json.loads(out)["hookSpecificOutput"]["additionalContext"]
+    except Exception: return ""
+rc, out, err = failed(pb, "Exit code 1")
+ok("found: a bare exit code (a search with no match) is not counted", out == "" and not (pb.c / "self-improve/fails/sess-1").exists(), out)
+rc, out, err = failed(pb)
+ok("found: the first failed command tells Claude that what ends up working may be worth a note", json.loads(out)["hookSpecificOutput"]["hookEventName"] == "PostToolUseFailure" and "a command has failed in this turn" in ctx(out) and "capture-knowledge" in ctx(out) and "do not mention this" in ctx(out), out)
+rc, out, err = failed(pb, "Exit code 1\nError: DATABASE_URL is not set"); rc, out2, err = failed(pb, "Exit code 1\nboom")
+ok("found: it is said once per turn", out == "" and out2 == "" and pb.read("self-improve/fails/sess-1").strip() == "3", out + out2)
+rc, out, err = pb.hook("prompt", prompt="now run the tests")
+ok("found: the next prompt asks once more when nothing was saved", "In your previous turn a command failed" in out and "ignore this sentence" in out, out)
+rc, out, err = pb.hook("prompt", prompt="and the linter")
+ok("found: ... and only once", "previous turn" not in out, out)
+rc, out, err = failed(pb)
+ok("found: a new prompt starts the count again", "a command has failed" in ctx(out), out)
+import time as _t; _t.sleep(1.1); pb.write("self-improve/log.md", pb.read("self-improve/log.md") if (pb.c / "self-improve/log.md").exists() else "" + "- 2026-12-08 x.md: added a line\n")
+rc, out, err = pb.hook("prompt", prompt="thanks, next thing")
+ok("found: no second ask when something was saved after the failure", "previous turn" not in out, out)
+rc, out, err = failed(pb, is_interrupt=True); rc, out2, err = failed(pb, agent_id="a1", agent_type="Explore")
+ok("found: an interrupted command and a subagent's failure are not counted", out == "" and out2 == "" and pb.read("self-improve/fails/sess-1").strip() == "", pb.read("self-improve/fails/sess-1"))
+rc, out, err = failed(pb, 'Exit code 1\nit said "no" and C:\\path\\x <tag>')
+ok("found: an error with quotes and backslashes still yields valid JSON", ctx(out).startswith("self-improve:"), out)
+pb.hook("prompt", prompt="x")
+# the reply at the end of a turn
+def stop(box, msg, **kw):
+    return box.hook("page-refresh", hook_event_name="Stop", last_assistant_message=msg, stop_hook_active=False, **kw)
+said = pb.c / "self-improve/fails/sess-1.said"
+for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set, so I set it and ran it again.", "`make itest` fails until `make gen` has been run.", "The job printed done and wrote no file; out/ has to exist first.",
+            "The Makefile target is broken, I ran the module directly.", "It silently skips rows without a date.", "The export is off by default, so I ran it with ORDERS_EXPORT=1."):
+    if said.exists(): said.write_text("")
+    stop(pb, msg)
+    ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
+rc, out, err = pb.hook("prompt", prompt="ok, what next")
+ok("found: the flag becomes one sentence on the next prompt", "your reply described something in this repo that does not work the way one would expect" in out, out)
+for msg in ("The tests pass: 14 passed in 0.3s.", "apply_discount raises ValueError for values over 100.", "I added the header to the Classify node.", "The server listens on port 8080 by default.",
+            "The export writes nothing unless ORDERS_EXPORT=1 is set.\n\nSaved: export needs ORDERS_EXPORT=1 -> CLAUDE.local.md", "Proposed: orders-api export needs ORDERS_EXPORT=1"):
+    said.write_text(""); stop(pb, msg)
+    ok(f"found: a reply like '{msg[:38]}...' is not flagged", said.read_text().strip() == "", said.read_text())
+said.write_text(""); stop(pb, "It writes nothing unless out/ exists.", agent_id="a1")
+ok("found: a subagent's reply is not flagged", said.read_text().strip() == "", "")
+pb2 = Box(); pb2.hook("session-start"); pb2.write("self-improve/welcome-pending", ""); pb2.hook("prompt", prompt="x"); pb2.run("pause", "sess-1")
+rc, out, err = failed(pb2); stop(pb2, "It writes nothing unless out/ exists.")
+ok("found: nothing is said or flagged while saving is paused", out == "" and not (pb2.c / "self-improve/fails/sess-1.said").exists(), out)
+pb3 = Box(); pb3.hook("session-start"); pb3.write("self-improve/welcome-pending", ""); pb3.write("self-improve/settings.md", "mode: auto\ncap: 30\nfound_nudge: off\n")
+rc, out, err = failed(pb3); rc, out2, err = pb3.hook("prompt", prompt="next")
+ok("found: found_nudge: off in the settings switches both reminders off", out == "" and "previous turn" not in out2, out + out2)
+rc, out, err = pb.run("tool-failed", stdin="not json at all")
+ok("found: input that is not JSON is ignored", rc == 0 and out == "" and err == "", out + err)
+# compaction
+rc, out, err = pb.hook("pre-compact", trigger="auto", custom_instructions=None)
+ok("compact: before compaction the summary is told what to keep", rc == 0 and "Keep these in the summary" in out and "Proposed:" in out and "paused saving" in out and len(out) < 2000, out)
+rc, out, err = pb.hook("session-start", source="compact")
+ok("compact: afterwards Claude is told to save what the summary shows as unsaved", out.startswith("self-improve: this conversation was just compacted") and "capture-knowledge" in out, out)
+for src in ("startup", "resume", "clear"):
+    rc, out, err = pb.hook("session-start", source=src)
+    ok(f"compact: nothing extra on {src}", out == "", out)
+pb.run("pause", "sess-1"); rc, out, err = pb.hook("session-start", source="compact")
+ok("compact: nothing is said after compaction while saving is paused", out == "", out)
+hooks = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
+ok("hooks: failed Bash and PowerShell calls and compaction are wired", hooks["PostToolUseFailure"][0]["matcher"] == "Bash|PowerShell" and "tool-failed" in hooks["PostToolUseFailure"][0]["hooks"][0]["command"] and "pre-compact" in hooks["PreCompact"][0]["hooks"][0]["command"], "")
+
 # requests copied from the notes page
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 rc, out, err = pb.hook("prompt", prompt='Remove this note from /home/me/.claude/rules/portkey.md: "Gateway base URL comes from PORTKEY_BASE_URL (2026-11, told by user)"', session_id="s1")

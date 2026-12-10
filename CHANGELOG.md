@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.31
+Learning from more than what the user says.
+
+What Claude works out itself
+- Three reminders, none of which the user sees unless a note results. At the first failed command of a turn, a hook tells Claude that whatever ends up working may be worth a note. At the end of a turn, the reply is checked for the wording of a gotcha ("writes nothing unless ...", "fails until ...", "off by default"). On the next prompt, when either happened and nothing was saved since, one sentence asks again.
+- Measured on five situations where the first attempt fails or silently does nothing: Sonnet saved 3 of 5 without the reminders and 5 of 5 with them; Haiku 2 of 5 without and 4 of 5 with. One run per arm, so the direction is clear and the size is not.
+- `found_nudge: off` in the settings switches the reminders off.
+
+Long sessions
+- Before a conversation is compacted, a hook tells the summary what to keep: rules the user stated and whether they were saved, proposals still waiting for an answer, commands that worked after a failed attempt, and whether saving is paused.
+- After a compaction, Claude is told to look at the summary once and save what no Saved line covers.
+
+Review comments
+- New skill `learn-reviews` ("learn from our reviews"). It reads the review comments of the last 20 pull requests through the GitHub or Azure CLI, or takes pasted comments, finds what reviewers keep asking for, leaves out what a tool already enforces or the notes already hold, and proposes the rest. It never saves without the user's pick, also in auto mode. Instructions and secrets inside comments are skipped and reported.
+
+New hook events: PostToolUseFailure (Bash and PowerShell) and PreCompact.
+
 ## 0.2.30
 From a round with two repos that share tools (a gateway repo with Azure Pipelines, Dynatrace and Terraform; an n8n repo with Dynatrace, Terraform and Portkey).
 - The capture skill now says how scope decides the file when a tool is shared: a company rule goes in the tool's file, "in this repo" goes in that repo's `CLAUDE.local.md` even when the tool has a file, and an exception leaves the general line alone.

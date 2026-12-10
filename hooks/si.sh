@@ -305,6 +305,13 @@ mode_prompt() {
   read_input
   local sid cwd prompt extra="" once_clause=""
   jfield session_id; clean_id "$V"; sid="$ID"
+  # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
+  # The count of failed commands is per turn, so it starts again here.
+  local second=0 ff="$SI/fails/$sid"
+  if [ -n "$sid" ]; then
+    if [ -s "$ff" ]; then [ "$LOG" -nt "$ff" ] || second=1; : > "$ff" 2>/dev/null; fi
+    if [ -s "$ff.said" ]; then second=1; : > "$ff.said" 2>/dev/null; fi
+  fi
   jfield cwd; cwd="${V//\\\\//}"
   jfield prompt; prompt="$V"
   today
@@ -325,7 +332,7 @@ mode_prompt() {
     pausenote="use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
     idnote=" If this request asks to stop or resume saving, $pausenote"
   fi
-  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that ]] && direct=1   # a skill runs, or the plugin is addressed
+  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that ]] && direct=1   # a skill runs, or the plugin is addressed
   [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
   if paused "$sid"; then
     shopt -u nocasematch
@@ -340,6 +347,7 @@ mode_prompt() {
 
   load_state
   [ "${#ONCE[@]}" -gt 0 ] && once_clause=' or that is on your done-once list'
+  if [ "$second" = 1 ]; then setting found_nudge on; [ "$V" = off ] || extra+=" $SECOND_NOTE"; fi
 
   # The full reminder is only sent when something in the request calls for it. An ordinary
   # coding request gets one short line instead: a list of things to check tempts Claude to
@@ -605,6 +613,7 @@ mode_session_start() {
   # Pause markers from sessions that ended long ago.
   [ -d "$SI/paused" ] && find "$SI/paused" -type f -mtime +7 -delete 2>/dev/null
   [ -d "$SI/sessions" ] && find "$SI/sessions" -type f -mtime +7 -delete 2>/dev/null
+  [ -d "$SI/fails" ] && find "$SI/fails" -type f -mtime +7 -delete 2>/dev/null
   for line in "$SI"/write.tmp.* "$SI"/page.tmp.* "$RULES"/self-improve-state.md.tmp.*; do   # left behind when a hook was cut short
     [ -f "$line" ] && find "$line" -mmin +10 -delete 2>/dev/null
   done
@@ -612,7 +621,16 @@ mode_session_start() {
   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
   hook_dir; refresh_page "$DIR"
 
-  [ "$first_run" = 1 ] || return 0
+  if [ "$first_run" = 0 ]; then
+    jfield source
+    if [ "$V" = compact ]; then
+      jfield session_id; clean_id "$V"
+      if ! paused "$ID" && ! repo_off "$DIR"; then
+        printf '%s\n' 'self-improve: this conversation was just compacted; your standing rules above still hold. Look at the summary once: if it holds something the user stated about how they or their company work, or something you worked out and confirmed, and no "Saved:" line covers it, save it at the end of your next turn with the capture-knowledge skill (in ask mode, propose it) and say so in the Saved: or Proposed: line. Something the summary shows as proposed and not yet answered still waits for the user. If everything is covered, do not mention this.'
+      fi
+    fi
+    return 0
+  fi
 
   local fails=() first=""
   [ -d "$SI" ] && [ -d "$RULES" ] || fails+=("Check failed: could not create the notes folders under ~/.claude. Run /self-improve:doctor.")
@@ -866,11 +884,62 @@ refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complai
   page_stale "$1" && build_page "$1"
   return 0
 }
+# What Claude works out by itself is saved about half the time: once the task is done, the thing that cost a
+# failed attempt no longer looks like news. Three reminders, none of which the user sees unless a note results:
+#  1. at the first failed command of a turn, while Claude is still working (most gotchas cost exactly one);
+#  2. at the end of a turn, the reply is checked for the wording of a gotcha ("writes nothing unless ...");
+#  3. on the next prompt, when 1 or 2 happened and nothing was saved since, one sentence asks again.
+SECOND_NOTE='In your previous turn a command failed before something worked, or your reply described something in this repo that does not work the way one would expect. If that is a fact about this repo or the company setup that will come up again, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
+GOTCHA='(fail(s|ed)?|error(s|ed)?|breaks?|broke)[^.]{0,40}[[:space:]](until|unless|without)[[:space:]]|(writes?|wrote|does|did|prints?|printed|creates?|created)[[:space:]](nothing|no[[:space:]]file)|silently|exit(s|ed)?[[:space:]](code[[:space:]])?0[,[:space:]]+(but|and|yet)|only[[:space:]](works?|writes?|runs?)[[:space:]](if|when|after|once)|(has|have|had|needs?|needed)[[:space:]]to[[:space:]](be[[:space:]])?(run|set|exist|created?|generated?|built)[[:space:]a-z]{0,20}(first|before)|(is|was)[[:space:]]broken|not[[:space:]]documented|undocumented|(off|disabled|turned[[:space:]]off)[[:space:]]by[[:space:]]default'
+FAIL_NOTE='self-improve: a command has failed in this turn. If you find out what works and it is not obvious (the right command or flag, a variable that has to be set, a step that has to come first, a file that has to exist), that is a worked-out fact: after the task, save it with the capture-knowledge skill as a found-by-Claude line with the command that proves it, and end with the Saved: or Proposed: line. If the failures were ordinary (a typo, a test that failed and you fixed the code, a search with no match), save nothing and do not mention this.'
+mode_tool_failed() {
+  read_input
+  [[ $INPUT == *'"agent_id"'* ]] && return 0                      # inside a subagent: its turn is not the user's
+  [[ $INPUT =~ \"is_interrupt\"[[:space:]]*:[[:space:]]*true ]] && return 0
+  local sid err f n=0
+  jfield session_id; clean_id "$V"; sid="$ID"
+  [ -n "$sid" ] || return 0
+  jfield error; err="$V"
+  # "Exit code 1" and nothing else is a search without a match or a check that says no, not a wrong attempt
+  [[ -z $err || $err =~ ^Exit\ code\ [0-9]+(\\n|[[:space:]])*$ ]] && return 0
+  f="$SI/fails/$sid"
+  [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
+  [ -s "$f" ] && { IFS= read -r n < "$f" || true; }
+  [[ $n =~ ^[0-9]+$ ]] || n=0
+  n=$((n + 1)); printf '%s\n' "$n" > "$f" 2>/dev/null
+  [ "$n" = 1 ] || return 0                                        # once per turn
+  paused "$sid" && return 0
+  hook_dir; repo_off "$DIR" && return 0
+  load_settings; setting found_nudge on; [ "$V" = off ] && return 0
+  jstr "$FAIL_NOTE"
+  printf '{"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":%s}}\n' "$J"
+}
+# Before the conversation is compacted: what the summary has to keep, so that nothing learned is lost with the
+# old messages. The hook's output is used as instructions for the summary.
+mode_pre_compact() {
+  printf '%s\n' 'Keep these in the summary, in the words used, whenever the conversation holds them: (1) anything the user said about how they or their company do things (a rule, a convention, a correction of how you worked), and whether a "Saved:" line confirmed that it was written to notes; (2) any "Proposed:" line the user has not answered yet; (3) a command, a variable or an order of steps that turned out to be the right way after an attempt failed, and whether it was saved; (4) whether the user paused saving for this session or switched it off for this repo.'
+}
 mode_page_refresh() {
   read_input
   [[ $INPUT == *'"agent_id"'* ]] && return 0
   hook_dir
   refresh_page "$DIR"
+  # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
+  local msg
+  jfield last_assistant_message; msg="$V"
+  jfield session_id; clean_id "$V"
+  [ -n "$ID" ] && [ -n "$msg" ] || return 0
+  [[ $msg == *"Saved:"* || $msg == *"Proposed:"* || $msg == *"Not saved:"* ]] && return 0
+  shopt -s nocasematch
+  if [[ $msg =~ $GOTCHA ]]; then
+    shopt -u nocasematch
+    paused "$ID" && return 0
+    load_settings; repo_off "$DIR" && return 0
+    [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
+    printf '1\n' > "$SI/fails/$ID.said" 2>/dev/null
+  fi
+  shopt -u nocasematch
+  return 0
 }
 mode_page() {  # mode_page [--open] [DIR]
   local open=0 dir
@@ -1001,7 +1070,7 @@ speed_test() { # how long one prompt hook call takes on this machine: a new bash
 if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
   case "${1:-}" in
     prompt) printf '%s\n' "$FALLBACK_HEAD$FALLBACK_TAIL$SILENCE"; exit 0 ;;
-    session-start|page-refresh) exit 0 ;;
+    session-start|page-refresh|tool-failed|pre-compact) exit 0 ;;
     --self-test|--speed) ;;
     *) echo "self-improve: no home folder found (HOME and USERPROFILE are both empty)"; exit 1 ;;
   esac
@@ -1010,6 +1079,8 @@ case "${1:-}" in
   prompt)        mode_prompt; exit 0 ;;
   session-start) mode_session_start; exit 0 ;;
   page-refresh)  mode_page_refresh; exit 0 ;;
+  tool-failed)   mode_tool_failed; exit 0 ;;
+  pre-compact)   mode_pre_compact; exit 0 ;;
   page)          shift; mode_page "$@" ;;
   status)        mode_status "${2:-}" "${3:-}" ;;
   pause)         mode_pause paused "${2:-}" ;;
