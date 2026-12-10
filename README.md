@@ -126,7 +126,7 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 
 ## How it was tested
 
-The plugin was run through five scripted weeks of platform-engineering work and fifteen shorter rounds, on Sonnet and on Haiku. [`evals/`](evals/README.md) reports every result with charts, including where it fails: the safety criteria held in every week, facts you state were saved in 85 of 88 cases, and turning a repeated request into a skill missed its bar in three of five weeks. The scripts are published with it.
+The plugin was run through five scripted weeks of platform-engineering work and fifteen shorter rounds, on Claude Sonnet 5.5 and Claude Haiku 5.5. [`evals/`](evals/README.md) reports every result with charts, including where it fails: the safety criteria held in every week, facts you state were saved in 85 of 88 cases, and turning a repeated request into a skill missed its bar in three of five weeks. The scripts are published with it.
 
 ## Known limits
 

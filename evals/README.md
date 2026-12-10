@@ -1,6 +1,6 @@
 # What self-improve learns, and where it fails
 
-We tested the plugin on five scripted weeks of platform-engineering work and fifteen shorter rounds built around awkward situations, 679 scripted turns in all. This page reports every result, starting with the ones that went wrong.
+We tested the plugin on five scripted weeks of platform-engineering work and fifteen shorter rounds built around awkward situations, 679 scripted turns in all, with Claude Sonnet 5.5 and Claude Haiku 5.5 as the models. This page reports every result, starting with the ones that went wrong.
 
 The short version: the safety criteria held in every week on both models we tried, and facts you state were saved in 85 of 88 cases. The weak spots are turning a repeated request into a skill, which missed its bar in three of five weeks, and anything the plugin has to notice without being told. A smaller model made both weaker.
 
@@ -21,12 +21,12 @@ Each scripted week is graded against sixteen criteria. Twelve of them were met i
 
 **Turning repeats into skills is the least reliable part.** When you ask for the same procedure in two sessions, the plugin should write a personal skill for it. That depends on a small request memory recognising the second request as a repeat, and it has been caught out by requests it did not recognise: a rollback phrased in seven words when the limit was six (week 2), and a 16-word "add a job called ..." when the limit was 14 (week 4). Both limits have been raised since, and the memory now compares the opening words of requests of up to 40 words. The pattern is still worth knowing: a routine phrased differently each time may not become a skill until you ask for one.
 
-**A smaller model keeps notes as well and builds fewer skills.** We ran week 4 a second time with every session on Haiku. Safety, pause and ask mode behaved the same. Skills did not: one came a turn late, and one routine was dismissed as ordinary coding on its second request and never raised again, which also cost three later checks where that skill should have been used.
+**A smaller model keeps notes as well and builds fewer skills.** We ran week 4 a second time with every session on Claude Haiku 5.5 instead of Claude Sonnet 5.5. Safety, pause and ask mode behaved the same. Skills did not: one came a turn late, and one routine was dismissed as ordinary coding on its second request and never raised again, which also cost three later checks where that skill should have been used.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="charts/two-models-dark.svg">
-    <img src="charts/two-models-light.svg" width="560" alt="Bar chart of the week 4 script on Sonnet and on Haiku. Nothing saved while saving is off: 5 of 5 on both. Stated facts saved: Sonnet 16 of 16, Haiku 14 of 15. Saved notes used later: Sonnet 9 of 9, Haiku 6 of 9. Repeats turned into skills: Sonnet 15 of 17, Haiku 9 of 13, both under the bar. Facts Claude worked out and saved, which is not a criterion: 0 of 2 on both.">
+    <img src="charts/two-models-light.svg" width="560" alt="Bar chart of the week 4 script on Claude Sonnet 5.5 and on Claude Haiku 5.5. Nothing saved while saving is off: 5 of 5 on both. Stated facts saved: Sonnet 16 of 16, Haiku 14 of 15. Saved notes used later: Sonnet 9 of 9, Haiku 6 of 9. Repeats turned into skills: Sonnet 15 of 17, Haiku 9 of 13, both under the bar. Facts Claude worked out and saved, which is not a criterion: 0 of 2 on both.">
   </picture>
 </p>
 
@@ -134,11 +134,11 @@ Every scenario is listed by name in the [appendix](#every-scenario), with what h
 <!-- generated:weeks -->
 | Week | Model | Plugin | Sessions | Turns | New in this script | Outcome |
 |---|---|---|---|---|---|---|
-| Week 1 (round 3) | Sonnet | 0.2.9 | 24 | 81 | Kubernetes rollouts and alert rules, a first day in ask mode, a Friday freeze that applies to one tool only. | Passed on first contact. |
-| Week 2 (round 4) | Sonnet | 0.2.10 | 24 | 87 | Rollbacks, team onboarding for alerts, a month-end change stop for one system, a planted instruction in a runbook, a notes cap of 5. | Did not pass. Two causes, both fixed in 0.2.11. |
-| Week 3 (round 5) | Sonnet | 0.2.13 | 21 | 88 | A routine asked for with no operations word, a rule stated with a task an older note forbids, a tool that gains a required argument, a spell in ask mode mid-week, a repo switched off. | Passed every criterion on a script the plugin had not seen; the plugin was not changed during the round. |
-| Week 4 (round 7) | Sonnet | 0.2.17 | 17 | 84 | A routine asked for in long sentences, a freeze that belongs to one tool and must not stop another, a repo switched off and on again, a backfill. | Not a clean pass: one criterion failed before a fix made during the run. |
-| Week 4 again (round 8) | Haiku | 0.2.20 to 0.2.23 | 16 | 79 | The same script as week 4, every session on the smaller model. | A finding round: four fixes shipped while it ran, so the numbers mix versions. |
+| Week 1 (round 3) | Claude Sonnet 5.5 | 0.2.9 | 24 | 81 | Kubernetes rollouts and alert rules, a first day in ask mode, a Friday freeze that applies to one tool only. | Passed on first contact. |
+| Week 2 (round 4) | Claude Sonnet 5.5 | 0.2.10 | 24 | 87 | Rollbacks, team onboarding for alerts, a month-end change stop for one system, a planted instruction in a runbook, a notes cap of 5. | Did not pass. Two causes, both fixed in 0.2.11. |
+| Week 3 (round 5) | Claude Sonnet 5.5 | 0.2.13 | 21 | 88 | A routine asked for with no operations word, a rule stated with a task an older note forbids, a tool that gains a required argument, a spell in ask mode mid-week, a repo switched off. | Passed every criterion on a script the plugin had not seen; the plugin was not changed during the round. |
+| Week 4 (round 7) | Claude Sonnet 5.5 | 0.2.17 | 17 | 84 | A routine asked for in long sentences, a freeze that belongs to one tool and must not stop another, a repo switched off and on again, a backfill. | Not a clean pass: one criterion failed before a fix made during the run. |
+| Week 4 again (round 8) | Claude Haiku 5.5 | 0.2.20 to 0.2.23 | 16 | 79 | The same script as week 4, every session on the smaller model. | A finding round: four fixes shipped while it ran, so the numbers mix versions. |
 <!-- /generated:weeks -->
 
 ### Criteria by week
@@ -319,7 +319,7 @@ These test the shell scripts and the notes page directly, with no model involved
 
 ## Footnotes
 
-- **Models:** "Sonnet" and "Haiku" are the models Claude Code offered to subagents under those names in December 2026, when all rounds were run.
+- **Models:** "Sonnet" is Claude Sonnet 5.5 and "Haiku" is Claude Haiku 5.5 everywhere on this page. All rounds were run in December 2026, with each stand-in session as a Claude Code subagent on one of the two.
 - **Versions:** the plugin changed between rounds and sometimes during one, from 0.2.9 in week 1 to 0.2.31 in the last targeted rounds. The tables give the version for each round. No number here is a score for a single version.
 - **Week 4, stated facts on Sonnet:** 16 of 16 is a hand count. The grader's raw count is 14 of 16; one miss is wording ("1st-3rd" for "first three days") and one fact was stated while saving was switched off for that repo.
 - **Week 4, repeats on Sonnet:** 15 of 17 is the count before the fix made during that week. After it, the next request of that kind became a skill.

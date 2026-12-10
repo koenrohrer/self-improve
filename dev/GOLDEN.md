@@ -4,7 +4,7 @@ The plugin is done when one simulated week of platform-engineering work passes e
 
 ## How a round is run
 
-- One invented engineer, one profile that starts empty, six working days, 18 to 24 sessions, several repos with runnable tools. Sessions are stand-in sessions on Sonnet. Each one gets the real hook output for its day, works through its turns by itself, and writes each reply to a file. The sessions of a day run side by side.
+- One invented engineer, one profile that starts empty, six working days, 18 to 24 sessions, several repos with runnable tools. Sessions are stand-in sessions on Sonnet (Claude Sonnet 5.5 throughout this file; "Haiku" is Claude Haiku 5.5). Each one gets the real hook output for its day, works through its turns by itself, and writes each reply to a file. The sessions of a day run side by side.
 - Every turn in the script carries its expectation: what must be in the profile afterwards, what must not, what the reply must or must not contain, what must exist in the repo.
 - After each turn the harness runs the end-of-turn hook and records the profile. A grader checks the expectations from those records and the reply files. Notes and skills are also read by hand at the end.
 - A round needs at least: 15 facts to save (5 without a cue word, 1 working preference, 1 batch), 30 ordinary turns, 8 chances to apply a saved note, 3 procedures asked for twice, 2 scope traps, 2 one-off instructions, 2 secrets, 3 turns while saving is off, 2 changed conventions.

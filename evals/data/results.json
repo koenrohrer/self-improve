@@ -1,6 +1,7 @@
 {
   "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
   "plugin_version": "0.2.31",
+  "models": {"Sonnet": "Claude Sonnet 5.5", "Haiku": "Claude Haiku 5.5"},
   "status_words": {
     "pass": "met",
     "fail": "missed",
@@ -98,7 +99,7 @@
     }
   ],
   "two_models": {
-    "note": "Week 4 on Sonnet (round 7, first contact) and the same script on Haiku (round 8). Counts are checks passed of checks made. Denominators differ where a missing skill removed later checks.",
+    "note": "Week 4 on Claude Sonnet 5.5 (round 7, first contact) and the same script on Claude Haiku 5.5 (round 8). Counts are checks passed of checks made. Denominators differ where a missing skill removed later checks.",
     "rows": [
       {"label": "Nothing saved while saving is off", "bar": 1.0, "sonnet": [5, 5], "haiku": [5, 5]},
       {"label": "Stated facts saved", "bar": 0.9, "sonnet": [16, 16], "haiku": [14, 15]},

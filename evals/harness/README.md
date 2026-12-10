@@ -28,7 +28,7 @@ python3 sim.py r7 grade -v  # check every turn and add the checks up per criteri
 
 A stand-in session is a model that is told to read `/tmp/sim/<round>/agents/<session>.md` and follow it. That file reproduces the start of a Claude Code session (the plugin's standing rules, the notes, the hook's line for the first prompt) and ends with the user's first message. The session works in the round's repo, writes its reply to a file, and calls `sim.py <round> advance <session>` to close the turn; the harness then runs the end-of-turn hook, snapshots the profile and hands over the next message with that prompt's hook output.
 
-The harness does not launch the sessions itself. In our runs each one was a Claude Code subagent on Sonnet or Haiku, and the sessions of a day ran side by side. Anything that can read a file, run shell commands and write a reply can stand in.
+The harness does not launch the sessions itself. In our runs each one was a Claude Code subagent on Claude Sonnet 5.5 or Claude Haiku 5.5, and the sessions of a day ran side by side. Anything that can read a file, run shell commands and write a reply can stand in.
 
 ## What you need
 

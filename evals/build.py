@@ -122,7 +122,7 @@ def chart_criteria(theme, png):
             groups.append((c["group"], []))
         groups[-1][1].append(c)
     row, gap, top = 24, 26, 132
-    height = top + len(crit) * row + len(groups) * gap + 62
+    height = top + len(crit) * row + len(groups) * gap + 76
     cv = Canvas(height, theme); t = cv.t
     cv.head("Golden criteria, week by week",
             ["Five scripted weeks of platform-engineering work, 79 to 88 turns each.",
@@ -163,7 +163,8 @@ def chart_criteria(theme, png):
     cv.text(102, ly, "Missed at first, fixed during the week", size=9.5, color=t["muted"])
     cv.rect(318, ly - 12, 22, 16, 4, fill=t["clay"], stroke=t["clay"], lw=1.5); cv.cross(329, ly - 4, 3, t["on_clay"])
     cv.text(346, ly, "Missed", size=9.5, color=t["muted"])
-    cv.foot(["One run per week. A pass means no failure was seen in this sample."])
+    cv.foot(["Sonnet is Claude Sonnet 5.5 and Haiku is Claude Haiku 5.5. One run per week;",
+             "a pass means no failure was seen in this sample."])
     cv.save("criteria-by-week", theme, png)
 
 
@@ -174,7 +175,7 @@ def chart_models(theme, png):
     height = top + len(rows) * rh + 66
     cv = Canvas(height, theme); t = cv.t
     cv.head("The same week on two models",
-            ["The week 4 script, run once on Sonnet (84 turns) and once on Haiku (79).",
+            ["The week 4 script, run once on Sonnet 5.5 (84 turns) and once on Haiku 5.5 (79).",
              "Share of checks passed, before any fix made during the week."])
     bx, bw = 76, 268
     for p in (0, 0.5, 1):
@@ -208,7 +209,7 @@ def chart_models(theme, png):
 def chart_worked_out(theme, png):
     d = DATA["worked_out_facts"]
     top, rh = 96, 58
-    height = top + len(d["arms"]) * rh + 64
+    height = top + len(d["arms"]) * rh + 78
     cv = Canvas(height, theme); t = cv.t
     cv.head("Facts Claude worked out itself, saved as notes",
             ["Five situations where a command fails, or does nothing, until the cause",
@@ -230,10 +231,11 @@ def chart_worked_out(theme, png):
                 cv.rect(bx + 0.75, by + 0.75, w - 1.5, 10.5, 3.5, ends="right", stroke=t["blue"], lw=1.5)
             cv.text(bx + w + 7, by + 10, f"{a[k]} of {d['of']}", size=9.5)
         y += rh
-    ly = height - 34
+    ly = height - 48
     cv.rect(22.75, ly - 8.25, 13, 9, 3, ends="right", stroke=t["blue"], lw=1.5); cv.text(42, ly, "No reminder", size=9.5, color=t["muted"])
     cv.rect(130, ly - 9, 14, 10, 3, ends="right", fill=t["blue"]); cv.text(150, ly, "With the reminders in 0.2.31", size=9.5, color=t["muted"])
-    cv.foot(["One run per bar, so the direction is shown and the size of the effect is not."])
+    cv.foot(["Claude Sonnet 5.5 and Claude Haiku 5.5. One run per bar, so the direction",
+             "is shown and the size of the effect is not."])
     cv.save("worked-out-facts", theme, png)
 
 
@@ -255,8 +257,8 @@ def chart_scenarios(theme, png):
     height = top + len(rows) * rh + 40
     cv = Canvas(height, theme); t = cv.t
     cv.head("Scenario rounds: what held on the first run",
-            ["Each square is one scenario, in the order of the tables below.",
-             "Every scenario that went wrong was fixed and run again."])
+            ["Each square is one scenario, in the order of the tables below, run on",
+             "Sonnet 5.5 or Haiku 5.5. Every scenario that went wrong was fixed and rerun."])
     y = top
     for title, model, ss in rows:
         cv.text(22, y + 8, title, size=10.5, weight="medium")
@@ -307,7 +309,7 @@ def table_criteria():
 def table_weeks():
     out = ["| Week | Model | Plugin | Sessions | Turns | New in this script | Outcome |", "|---|---|---|---|---|---|---|"]
     for w in DATA["weeks"]:
-        out.append(f"| {w['label']} ({w['round'].lower()}) | {w['model']} | {w['plugin']} | {w['sessions']} | {w['turns']} | {w['new_ground']} | {w['verdict']} |")
+        out.append(f"| {w['label']} ({w['round'].lower()}) | {DATA['models'][w['model']]} | {w['plugin']} | {w['sessions']} | {w['turns']} | {w['new_ground']} | {w['verdict']} |")
     return "\n".join(out)
 
 
