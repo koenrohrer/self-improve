@@ -14,3 +14,8 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
     python3 test_page.py           # the notes page in a real browser
 
 `test_page.py` builds the page with the real hook script from generated profiles (empty, full, over the cap, 900 notes, odd characters, hostile text, Windows line endings, broken data and more) and opens each one in Chrome at desktop and phone width. It needs `pip install playwright` and a Chrome or Chromium; without them it says so and exits. `--shots DIR` saves screenshots, `-k word` runs the scenarios whose name contains the word.
+
+## Pictures in the README
+
+- `python3 dev/mock_shots.py` builds the notes page from an invented profile and writes the screenshots in `assets/`. Nothing in that profile is real.
+- `python3 dev/diagram.py` draws `assets/how-it-learns-*.svg` in the style of the eval charts.

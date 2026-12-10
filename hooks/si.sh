@@ -119,6 +119,23 @@ plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths
     OUT+="${OUT:+ }$w"; N=$((N + 1))
   done
 }
+opening_key() {  # OKEY = the first four words as typed ("write a how-to for"), or "" when that is not a usable opening
+  # Two requests with the same opening are alike even when only two of the four words carry meaning. Not when
+  # the thing asked for is an everyday piece of code ("add a function to ..."): that is ordinary work.
+  local ws=() w n=0
+  OKEY=""
+  read -r -a ws <<< "$1"
+  for w in "${ws[@]}"; do
+    w="${w%[,.!;:?]}"
+    [ "$n" = 0 ] && [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|also)$ ]] && continue
+    [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ ]] || { OKEY=""; return 0; }
+    OKEY+="${OKEY:+ }$w"; n=$((n + 1))
+    [ "$n" = 4 ] && break
+  done
+  [ "$n" = 4 ] || { OKEY=""; return 0; }
+  [[ " $OKEY " =~ [[:space:]](functions?|methods?|class|tests?|flags?|options?|fields?|columns?|parameters?|arguments?|variables?|comments?|checks?|types?|lines?|files?|helpers?|property|attribute|constants?|logs?|logging|imports?|button|bugs?|errors?|typos?|notes?|it|this|that|them|me|us)[[:space:]] ]] && OKEY=""
+  return 0
+}
 alike() {  # alike WORDS_A N_A WORDS_B N_B: same first word, and most words of the shorter one are in the other
   local a="$1" na="$2" b="$3" nb="$4" w n=0 min r
   [ "$na" -ge 3 ] && [ "$nb" -ge 3 ] || return 1
@@ -475,24 +492,30 @@ mode_prompt() {
       done
       [ "$rn" = -1 ] || req=""
     fi
+    local okey hk
+    opening_key "$req"; okey="$OKEY"
     plain_words "$req"; mine="$OUT"; mn="$N"
+    [ "$mn" -ge 4 ] || okey=""
     if [ "$mn" -ge 3 ]; then
       for line2 in "${ONCE[@]}"; do
-        flat="${line2#*\"}"; flat="${flat%\"*}"; plain_words "$flat"
+        flat="${line2#*\"}"; flat="${flat%\"*}"
+        if [ -n "$okey" ]; then opening_key "$flat"; [[ $okey == "$OKEY" ]] && { known=1; break; }; fi
+        plain_words "$flat"
         alike "$mine" "$mn" "$OUT" "$N" && { known=1; break; }
       done
       if [ "$known" = 0 ] && [ -f "$SI/seen.log" ]; then
         read_lines "$SI/seen.log"
         for line2 in "${L[@]}"; do
-          IFS=$'\t' read -r hd hs hr hw <<< "$line2"
+          hk=""
+          IFS=$'\t' read -r hd hs hr hw hk <<< "$line2"
           [ -n "$hw" ] || continue
           plain_words "$hw"
           if [ "$hs" = "${sid:-none}" ]; then
             # the same kind of request earlier in this session: a possible repeat, nothing to write down
-            [ -n "$sid" ] && alike "$mine" "$mn" "$OUT" "$N" && again=1
+            [ -n "$sid" ] && { alike "$mine" "$mn" "$OUT" "$N" || { [ -n "$okey" ] && [[ $okey == "$hk" ]]; }; } && again=1
             continue
           fi
-          if alike "$mine" "$mn" "$OUT" "$N"; then
+          if alike "$mine" "$mn" "$OUT" "$N" || { [ -n "$okey" ] && [[ $okey == "$hk" ]]; }; then
             # "!" marks a request that was put on the list once already, "!!" one that was put there
             # twice. It is raised a second time only when a third session asks, and never again.
             if [ "$hs" = "!!" ]; then bang=2
@@ -521,19 +544,27 @@ mode_prompt() {
           [ "$nmhit" = 1 ] && [ "$cov" -ge $(( (mn * 6 + 9) / 10 )) ] && { covered=1; break; }
         done
         if [ "$covered" = 0 ] && [ -f "$STATE" ] && [ "${#ONCE[@]}" -lt 15 ]; then
-          IFS=$'\t' read -r hd hs hr hw <<< "$hit"
-          if is_date "$hd" && add_line "$STATE" "- $hd asked: \"$hw\" (repo: ${hr:-unknown})"; then
+          hk=""
+          IFS=$'\t' read -r hd hs hr hw hk <<< "$hit"
+          # a request recognised by its opening goes on the list with that opening in front, so that the list
+          # itself shows what the routine is and the next request is matched against it
+          local shown="$hw"
+          if [ -n "$hk" ] && [[ $okey == "$hk" ]]; then
+            shown="$hk"
+            for w in $hw; do [[ " $hk " == *" $w "* ]] || shown+=" $w"; done
+          fi
+          if is_date "$hd" && add_line "$STATE" "- $hd asked: \"$shown\" (repo: ${hr:-unknown})"; then
             known=1; once_clause=' or that is on your done-once list'
-            lead="A similar request from an earlier session (\"$hw\") was just put on the done-once list."
+            lead="A similar request from an earlier session (\"$shown\") was just put on the done-once list."
             [ "$bang" = 1 ] && { mark="!!"; lead="This is at least the third session with a request like \"$hw\"; its done-once line was removed before and is back now. Look again."; }
             extra+=" $lead It is a routine, and becomes a skill, when the same list of places or commands applies every time with another name (a new job: module, registry entry, docs row, test). It is not one when the work differs each time (fix a test, add a function), when it is a question, or when it is a single command: then remove that line and say nothing about it. What is non-obvious about a single command is a note, not a skill."
-            printf '%s\t%s\t%s\t%s\n' "$T" "$mark" "${hr:-unknown}" "$hw" >> "$SI/seen.log" 2>/dev/null
+            printf '%s\t%s\t%s\t%s\t%s\n' "$T" "$mark" "${hr:-unknown}" "$hw" "$hk" >> "$SI/seen.log" 2>/dev/null
           fi
         fi
       fi
       if is_date "$T" && [ -d "$SI" ]; then
         local repo2="${cwd%/}"; repo2="${repo2##*/}"
-        printf '%s\t%s\t%s\t%s\n' "$T" "${sid:-none}" "${repo2:-unknown}" "$mine" >> "$SI/seen.log" 2>/dev/null
+        printf '%s\t%s\t%s\t%s\t%s\n' "$T" "${sid:-none}" "${repo2:-unknown}" "$mine" "$okey" >> "$SI/seen.log" 2>/dev/null
       fi
     fi
   fi
@@ -960,6 +991,8 @@ SECOND_NOTE='In your previous turn a command failed before something worked, or 
 ACK_NOTE='In your previous turn you acknowledged what the user told you ("Got it", "Noted") and no Saved: line followed. If they stated how they or their company do things (a rule, a definition, a convention, a preference), save it now with the capture-knowledge skill and add the Saved: or Proposed: line to this reply. If it was not that kind of statement, ignore this sentence and do not mention it.'
 ACK='^[[:space:]]*(got[[:space:]]it|understood|noted|will[[:space:]]do|good[[:space:]]to[[:space:]]know|makes[[:space:]]sense|ok(ay)?,?[[:space:]]+(got[[:space:]]it|noted|understood)|thanks,?[[:space:]]+(noted|got[[:space:]]it))([^a-z]|$)'
 GOTCHA='(fail(s|ed)?|error(s|ed)?|breaks?|broke)[^.]{0,40}[[:space:]](until|unless|without)[[:space:]]|(writes?|wrote|does|did|prints?|printed|creates?|created)[[:space:]](nothing|no[[:space:]]file)|silently|exit(s|ed)?[[:space:]](code[[:space:]])?0[,[:space:]]+(but|and|yet)|only[[:space:]](works?|writes?|runs?)[[:space:]](if|when|after|once)|(has|have|had|needs?|needed)[[:space:]]to[[:space:]](be[[:space:]])?(run|set|exist|created?|generated?|built)[[:space:]a-z]{0,20}(first|before)|(is|was)[[:space:]]broken|not[[:space:]]documented|undocumented|(off|disabled|turned[[:space:]]off)[[:space:]]by[[:space:]]default|(rather[[:space:]]than|instead[[:space:]]of|not)[[:space:]](from[[:space:]])?(the|a|its)[[:space:]]cache|(answers?|answered|reads?|serves?|served|came|comes)[[:space:]]from[[:space:]](the|a|its)[[:space:]]cache|cached[[:space:]](copy|results?|output|data|answer|numbers|figures)'
+# "defaults to the dev split ... which does not match the table": a default that explains a mismatch, on one line
+GOTCHA+='|(defaults?[[:space:]]to|by[[:space:]]default)[^'$'\n'']{0,200}(does[[:space:]]not|doesn.?t|do[[:space:]]not|don.?t|did[[:space:]]not|didn.?t)[[:space:]]match'
 FAIL_NOTE='self-improve: a command has failed in this turn. If you find out what works and it is not obvious (the right command or flag, a variable that has to be set, a step that has to come first, a file that has to exist), that is a worked-out fact: after the task, save it with the capture-knowledge skill as a found-by-Claude line with the command that proves it, and end with the Saved: or Proposed: line. If the failures were ordinary (a typo, a test that failed and you fixed the code, a search with no match), save nothing and do not mention this.'
 mode_tool_failed() {
   read_input

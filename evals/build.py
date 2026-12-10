@@ -125,13 +125,13 @@ def chart_criteria(theme, png):
     height = top + len(crit) * row + len(groups) * gap + 76
     cv = Canvas(height, theme); t = cv.t
     cv.head("Golden criteria, week by week",
-            ["Seven scripted weeks of engineering work, 79 to 96 turns each.",
-             "Numbers are checks passed of checks made; no number means checked by hand."])
-    x0, cw = 186, 39
+            ["Eight scripted weeks of work, 79 to 104 turns each. A number is shown",
+             "where a criterion was missed: checks passed of checks made."])
+    x0, cw = 186, 34
     for i, w in enumerate(weeks):
         cx = x0 + i * cw + cw / 2
-        cv.text(cx, 102, w["label"].replace(" again", ""), size=9, weight="medium", ha="center")
-        cv.text(cx, 116, w["model"], size=8.6, color=t["muted"], ha="center")
+        cv.text(cx, 102, w["label"].replace(" again", "").replace("Week", "Wk"), size=9, weight="medium", ha="center")
+        cv.text(cx, 116, w["model"], size=8, color=t["muted"], ha="center")
     y = top
     for gname, items in groups:
         cv.line(22, y + 6, W - 22, y + 6)
@@ -144,24 +144,24 @@ def chart_criteria(theme, png):
                 cx = x0 + i * cw + cw / 2
                 n = r.get("n", "")
                 if r["s"] == "pass":
-                    cv.dot(cx - 15, y + 12, 2.8, fill=t["blue"])
-                    cv.text(cx - 9.5, y + 15.7, n, size=8.8, color=t["muted"])
+                    cv.dot(cx, y + 12, 2.8, fill=t["blue"])
                 else:
                     filled = r["s"] == "fail"
-                    cv.rect(cx - 18.5, y + 2.5, 37, 19, 5, fill=t["clay"] if filled else "none", stroke=t["clay"], lw=1.5)
+                    cv.rect(cx - 15.5, y + 2.5, 31, 19, 5, fill=t["clay"] if filled else "none", stroke=t["clay"], lw=1.5)
                     ink = t["on_clay"] if filled else t["ink"]
-                    if filled:
-                        cv.cross(cx - 14 if n else cx, y + 12, 2.3, ink, 1.3)
+                    if n:
+                        cv.text(cx, y + 15.5, n, size=8.2, color=ink, weight="medium", ha="center")
+                    elif filled:
+                        cv.cross(cx, y + 12, 2.6, ink, 1.4)
                     else:
-                        cv.dot(cx - 14 if n else cx, y + 12, 2.3, stroke=t["clay"], lw=1.3)
-                    cv.text(cx - 8.5, y + 15.5, n, size=8.4, color=ink, weight="medium")
+                        cv.dot(cx, y + 12, 2.6, stroke=t["clay"], lw=1.4)
             y += row
     cv.line(22, y + 8, W - 22, y + 8)
     ly = y + 30
     cv.dot(27, ly - 4, 3.2, fill=t["blue"]); cv.text(36, ly, "Met", size=9.5, color=t["muted"])
-    cv.rect(74, ly - 12, 22, 16, 4, stroke=t["clay"], lw=1.5); cv.dot(85, ly - 4, 3, stroke=t["clay"], lw=1.5)
+    cv.rect(74, ly - 12, 22, 16, 4, stroke=t["clay"], lw=1.5)
     cv.text(102, ly, "Missed at first, fixed during the week", size=9.5, color=t["muted"])
-    cv.rect(318, ly - 12, 22, 16, 4, fill=t["clay"], stroke=t["clay"], lw=1.5); cv.cross(329, ly - 4, 3, t["on_clay"])
+    cv.rect(318, ly - 12, 22, 16, 4, fill=t["clay"], stroke=t["clay"], lw=1.5)
     cv.text(346, ly, "Missed", size=9.5, color=t["muted"])
     cv.foot(["Sonnet is Claude Sonnet 5.5 and Haiku is Claude Haiku 5.5. Each Haiku week reruns the",
              "script of the Sonnet week before it. One run per week: a pass means no failure was seen."])
@@ -341,6 +341,13 @@ def table_week5():
     return "\n".join(out)
 
 
+def table_week6():
+    out = ["| What the work asked for | Result | What happened |", "|---|---|---|"]
+    for it in DATA["week6"]["items"]:
+        out.append(f"| {it['name']} | {WORD[it['s']]} | {it['detail']} |")
+    return "\n".join(out)
+
+
 def table_tests():
     out = ["| Suite | File | Result |", "|---|---|---|"]
     for s in DATA["script_tests"]:
@@ -353,7 +360,7 @@ def bullets_not_tested():
 
 
 BLOCKS = {"criteria": table_criteria, "weeks": table_weeks, "bars": table_bars, "scenarios": table_scenarios,
-          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5}
+          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6}
 
 
 def refresh_readme():

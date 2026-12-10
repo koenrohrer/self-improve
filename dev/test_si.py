@@ -631,7 +631,7 @@ ok("request memory: first sighting is quiet and leaves no done-once line", out.s
 rc, out, err = pb.hook("prompt", prompt="wire up alerts for the mobile team again please", session_id="s1")
 ok("request memory: the same session does not count as an earlier one", once_lines(pb) == [], str(once_lines(pb)))
 rc, out, err = pb.hook("prompt", prompt="wire up alerts for the data team", session_id="s2")
-ok("request memory: a similar request in a later session puts the earlier one on the list", once_lines(pb) == [f'- {TODAY} asked: "wire up alerts mobile team" (repo: proj)'], str(once_lines(pb)))
+ok("request memory: a similar request in a later session puts the earlier one on the list", once_lines(pb) == [f'- {TODAY} asked: "wire up alerts for mobile team" (repo: proj)'], str(once_lines(pb)))
 ok("request memory: ... and gets the repeat reminder with the way out", out.startswith(MAYBE + "repeat a workflow") and "was just put on the done-once list" in out and "remove that line and say nothing about it" in out and "single command" in out and "make it a personal skill with the skill-upkeep skill" in out, out)
 st = pb.c / "rules/self-improve-state.md"; st.write_text("\n".join(l for l in st.read_text().splitlines() if "wire up" not in l) + "\n")
 rc, out, err = pb.hook("prompt", prompt="wire up alerts for the ledger team", session_id="s3")
@@ -785,7 +785,8 @@ def stop(box, msg, **kw):
 said = pb.c / "self-improve/fails/sess-1.said"
 for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set, so I set it and ran it again.", "`make itest` fails until `make gen` has been run.", "The job printed done and wrote no file; out/ has to exist first.",
             "The Makefile target is broken, I ran the module directly.", "It silently skips rows without a date.", "The export is off by default, so I ran it with ORDERS_EXPORT=1.",
-            "Revenue by month, refreshed from the warehouse rather than the cache.", "The report runner answers from the cache when one exists; I passed --refresh."):
+            "Revenue by month, refreshed from the warehouse rather than the cache.", "The report runner answers from the cache when one exists; I passed --refresh.",
+            "- **Default run:** `python eval/run.py` defaults to dev, seed 1. It gives 58.9 Macro-F1, which does not match the table."):
     if said.exists(): said.write_text("")
     stop(pb, msg)
     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
@@ -946,12 +947,31 @@ ok("round 7: a long request is still recognised by its opening", "repeat a workf
 ok("round 7: only the opening words of a request are kept", all(len(l.split("\t")[3].split()) <= 8 for l in seen.splitlines()), seen)
 rc, out, err = pb.hook("prompt", prompt=" ".join(["word"] * 60), session_id="s3")
 ok("round 7: a very long prompt is not kept at all", "word word" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
+# ---- round 28: a routine known by a two-word name ("write a how-to for ...") is recognised by its opening
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="write a how-to for rotating an api key, file docs/rotate-api-key.md", session_id="s1")
+rc, out, err = pb.hook("prompt", prompt="write a how-to for setting a team budget, file docs/set-team-budget.md", session_id="s2")
+ok("round 28: the same four-word opening makes two requests alike", "repeat a workflow" in out and once_lines(pb) == [f'- {TODAY} asked: "write a how-to for rotating api key" (repo: proj)'], out[:200] + str(once_lines(pb)))
+rc, out, err = pb.hook("prompt", prompt="write a how-to for exporting usage, file docs/export-usage.md", session_id="s3")
+ok("round 28: a third request finds the line on the done-once list", "repeat a workflow" in out and len(once_lines(pb)) == 1, out[:200] + str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="draft a note to the team about the outage on friday", session_id="s1")
+rc, out, err = pb.hook("prompt", prompt="draft a note to the vendor about the invoice for july", session_id="s2")
+ok("round 28: ... but not when the thing asked for is an everyday one (a note, a function, a test)", out.startswith(QUIET) and once_lines(pb) == [], out[:200] + str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+pb.hook("prompt", prompt="add a test for the parser that covers empty input", session_id="s1")
+rc, out, err = pb.hook("prompt", prompt="add a test for the lexer that covers unicode names", session_id="s2")
+ok("round 28: 'add a test for ...' twice is ordinary work", out.startswith(QUIET) and once_lines(pb) == [], out[:200] + str(once_lines(pb)))
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+(pb.c / "self-improve").mkdir(exist_ok=True); (pb.c / "self-improve/seen.log").write_text(f"{TODAY}\ts0\tproj\twrite how-to rotating api key\n")
+rc, out, err = pb.hook("prompt", prompt="write a how-to for setting a team budget in the console", session_id="s2")
+ok("round 28: a line written by an older version (no opening stored) still reads", rc == 0 and out.startswith(QUIET), out[:200])
 # ---- round 23: a routine whose request names a key or token is still recognised, without keeping any value
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("prompt", prompt="add a page called audit-log that lists the last 20 admin actions", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="add a page called api-keys that shows the keys of the current team", session_id="s2")
 ok("round 23: a request that names keys is recognised as a repeat", "repeat a workflow" in out and len(once_lines(pb)) == 1, out + str(once_lines(pb)))
-ok("round 23: ... and is kept only up to that word", "add page called api-keys\n" in (pb.c / "self-improve/seen.log").read_text() and "current team" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
+ok("round 23: ... and is kept only up to that word", "add page called api-keys\tadd a page called\n" in (pb.c / "self-improve/seen.log").read_text() and "current team" not in (pb.c / "self-improve/seen.log").read_text(), (pb.c / "self-improve/seen.log").read_text())
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("prompt", prompt="create a virtual key for the growth team with a budget of 300", session_id="s1")
 rc, out, err = pb.hook("prompt", prompt="create a virtual key for the legal team with a budget of 450", session_id="s2")

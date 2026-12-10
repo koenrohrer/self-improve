@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.34"
+  version: "0.2.35"
 ---
 
 # Notes cleanup
@@ -57,6 +57,17 @@ Also read each of these skills against the notes, which needs no repo:
 - The skill contains a requirement that a note states for a different tool or system (a Terraform rule inside an n8n skill): propose removing it.
 
 List these as proposals with the exact line; apply them only after the user's OK. Log each proposal as one line (`- <YYYY-MM-DD> <skill name> skill: proposed "<the line>" (not applied)`). A proposal the log shows was already made in an earlier check and not taken up is not spelled out again: count it in one line (`Still open: 2 proposals for add-gateway-route, a question about the 250 USD line`). The same goes for a question to the user that an earlier check already asked.
+
+## Size
+
+Notes cost context in every session, so check how much is loaded here: add up the characters of the managed files in `~/.claude/rules` (not the state file) and of this repo's `CLAUDE.local.md` (`wc -c` on those files). Up to 4,000 characters is fine and gets no mention. Over that, say so in the summary in one line with the number, and propose the smallest change that brings it back under, without applying it:
+
+- lines that say the same thing, merged into one;
+- a line that carries an example or a reason the rule does not need, shortened;
+- a topic file in `~/.claude/rules` whose lines all concern one repo, moved into that repo's `CLAUDE.local.md`, where it loads only when you work there;
+- lines in `working-style.md` that are about a tool or a kind of work and not about how to work with the user, moved to the topic file they belong to.
+
+Log each proposal as one line ending in `(not applied)`, as above, and do not repeat one the log already shows.
 
 ## Report
 

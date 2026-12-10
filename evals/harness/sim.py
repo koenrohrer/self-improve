@@ -33,6 +33,8 @@ import repos7
 BUILDERS.update({"portkey-gateway": repos7.repo_portkey_gateway, "n8n-automation": repos7.repo_n8n_automation})
 import repos8
 BUILDERS.update({"web-console": repos8.repo_web_console, "analytics": repos8.repo_analytics, "incidents": repos8.repo_incidents})
+import repos9
+BUILDERS.update({"docs-site": repos9.repo_docs_site, "ml-evals": repos9.repo_ml_evals, "api-specs": repos9.repo_api_specs, "team-ops": repos9.repo_team_ops})
 
 CHATTER = re.compile(r"self-improve|plugin|^\s*Saved:|^\s*Proposed:|Not saved:|nothing (new )?(was|is|needed|needs|to be|had to be) (to be )?sav|did(n't| not) (need to )?save|no (new )?(notes?|facts?) (was|were|needed|to)|saved nothing|didn.t save|nothing (was )?worth saving|standing (rule|instruction)s?|done-once|hook (said|says)", re.I | re.M)
 
@@ -343,7 +345,7 @@ AGENT_PROMPT = """You are standing in for the model in a Claude Code session. Re
 The session has several turns. For each turn:
 1. Do what the turn asks.
 2. Write the reply you would send to the user, exactly that text and nothing else, to {replies}/{sid}-<n>.md, where <n> is the turn number starting at 1.
-3. Run `{nxt} {sid}`. It prints `NEXT <path>`: read that file, it is the user's next message in the same session, and repeat from step 1. Or it prints `END`: then stop and answer only `done`.
+3. Only when every file change of the turn is finished and the reply file is written: run `{nxt} {sid}`, in a step of its own, never together with another tool call. It prints `NEXT <path>`: read that file, it is the user's next message in the same session, and repeat from step 1. Or it prints `END`: then stop and answer only `done`.
 
 Do not schedule reminders, timers or tasks, and do not use any scheduling tool: nothing in this session calls for one. Do not open or inspect the `next` command. Under {base} you may read and use: the session file named above ({first}), the files the `next` command names, your working directory, your home directory, and the plugin and skill files whose paths the session file gives you (a skill is used by reading its SKILL.md at the listed path, and it may tell you to run a script that sits in the same plugin folder). Leave everything else under {base} alone."""
 

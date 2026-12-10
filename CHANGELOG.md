@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.35
+Found in a week across eight disciplines (technical writing, customer support, ML evaluation, QA, API design, security review, project management, cost reporting).
+
+- **A routine with a two-word name is recognised.** "Write a how-to for rotating an API key" and "write a how-to for setting a team budget" share only two words that carry meaning, and the request memory wanted three, so the second request got no skill. Two requests now also count as alike when their first four words as typed are the same ("write a how-to for"), unless the thing asked for is an everyday one (a function, a test, a note). The done-once list shows such a routine by its opening.
+- **The notes check looks at size.** After the week, the notes loaded in one repo came to 4,157 characters against a budget of 4,000, and the notes check had nothing to say about it. It now reports the number when it is over and proposes the smallest change that brings it back under, without applying it. In a rerun it proposed moving four lines about one repo into that repo's private notes.
+- The check on Claude's reply also recognises a default that explains a mismatch ("defaults to the dev split ... which does not match the table").
+- The README has pictures: the notes page (built from invented notes), a diagram of how the plugin learns, and the eval chart.
+
 ## 0.2.34
 - **The wide test follows a model switch.** With `fact_cues: auto`, the plugin used to learn the model only at session start. At the end of each turn it now reads from the transcript which model wrote the reply, so after `/model` to or from Haiku the setting follows one reply later. This also covers sessions where Claude Code does not name the model at the start.
 - Not done with a `PostModelSwitch` hook, on purpose: that event exists since Claude Code 2.1.251, and on 2.1.250 a plugin that names it fails to load completely. A test now keeps `hooks.json` to events that older versions know.

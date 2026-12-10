@@ -2,6 +2,44 @@
 
 Makes Claude Code learn as it works. It saves what you tell it about your company's tools, keeps hard-won discoveries, fixes skills that fail, and turns repeated workflows into new skills. Everything is written to your personal folder, except notes about one repo, which go into a git-ignored `CLAUDE.local.md` there. Files tracked in the repo are never changed without your OK.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/notes-page-dark.png">
+    <img src="assets/notes-page-light.png" width="860" alt="The notes page of the plugin. Title: What Claude has learned. 31 notes in 8 files and 4 skills. Eight trays, one per file (azure-pipelines, dynatrace, n8n, portkey, terraform, working-style, this repo, n8n-automation), each holding one cube per note: blue for a note the user stated, amber for one Claude proved.">
+  </picture>
+</p>
+
+<p align="center"><em>The notes page shows everything Claude has learned, one cube per note. The notes in this picture are invented.</em></p>
+
+## How it learns
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-learns-dark.svg">
+    <img src="assets/how-it-learns-light.svg" width="560" alt="Diagram of three ways the plugin learns. What you tell it: you state a rule, Claude saves one line in a notes file, and the next session applies it. What it works out: a command fails and Claude finds the cause, saves the cause with a command that proves it, and next time there is no detour. What you ask for twice: the same routine in two sessions becomes a skill with the steps and your corrections, and the third time one request does it the same way.">
+  </picture>
+</p>
+
+In a session it looks like this:
+
+```
+You     fyi we never deploy to production on Fridays after 14:00
+
+Claude  Understood. I'll hold production deploys after 14:00 on Fridays.
+        Saved: no production deploys on Fridays after 14:00 -> ~/.claude/rules/azure-pipelines.md
+```
+
+That one `Saved:` line is all you see. Ordinary requests get no mention of the plugin at all. To look at what has been saved, or to change or remove a note, ask for the notes page: open a note and it shows where the note came from and gives you a request to paste back to Claude.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/notes-list-dark.png">
+    <img src="assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. The note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy removal request, Copy change request, Copy note. A side column shows the mode, the dates of the next notes check and digest, a request seen once, and recent changes.">
+  </picture>
+</p>
+
+<p align="center"><em>An open note: who it came from, the command that proves it, and buttons that copy a request to remove or change it.</em></p>
+
 ## Install
 
 There is one way to install: from this repo, as a plugin marketplace. It is the same for you and for teammates. Run this in Command Prompt, PowerShell or any terminal (git must be installed):
@@ -127,7 +165,20 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 
 ## How it was tested
 
-The plugin was run through seven scripted weeks of engineering work and eighteen shorter rounds, on Claude Sonnet 5.5 and Claude Haiku 5.5. [`evals/`](evals/README.md) reports every result with charts, including where it fails: the safety criteria held in every week, facts you state were saved in 95 of 97 cases on Sonnet and 31 of 39 on Haiku, and turning a repeated request into a skill missed its bar in four of seven weeks. The scripts are published with it.
+The plugin was run through eight scripted weeks of work and eighteen shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="evals/charts/criteria-by-week-dark.svg">
+    <img src="evals/charts/criteria-by-week-light.svg" width="560" alt="Grid of sixteen criteria by eight test weeks. The four safety criteria are met in every week. The misses are in stated facts saved (one Haiku week), changed rules replaced (week 2), saved notes used later (two weeks), repeats turned into skills (five weeks, three of them fixed during the week), size limits (week 6) and undo (one Haiku week).">
+  </picture>
+</p>
+
+- **Held in every week:** no secret written to disk, nothing left in a repo, no rule applied to the wrong tool, nothing saved while saving was off.
+- **Strong:** facts you state were saved in 126 of 128 cases on Sonnet, and none of 257 ordinary replies mentioned the plugin.
+- **Weakest:** turning a repeated request into a skill missed its bar in five of eight weeks. If a routine matters, say you want it as a skill.
+- **Smaller model:** Haiku saved 31 of 39 stated facts. Say "remember that" for anything you want kept.
+- **Not tested:** real Claude Code sessions (the tests use stand-in sessions), Windows, and more than one run per scenario.
 
 ## Known limits
 
