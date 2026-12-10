@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.34
+- **The wide test follows a model switch.** With `fact_cues: auto`, the plugin used to learn the model only at session start. At the end of each turn it now reads from the transcript which model wrote the reply, so after `/model` to or from Haiku the setting follows one reply later. This also covers sessions where Claude Code does not name the model at the start.
+- Not done with a `PostModelSwitch` hook, on purpose: that event exists since Claude Code 2.1.251, and on 2.1.250 a plugin that names it fails to load completely. A test now keeps `hooks.json` to events that older versions know.
+
 ## 0.2.33
 Found by running the week of wider work a second time on Claude Haiku 5.5.
 

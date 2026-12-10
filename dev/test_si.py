@@ -839,6 +839,35 @@ for words in WIDE_NO:
     b24 = Box(); b24.hook("session-start", session_id="h1", model="claude-haiku-5-5"); b24.hook("prompt", prompt="hello", session_id="h1")
     rc, out, err = b24.hook("prompt", prompt=words, session_id="h1")
     ok(f"wide cues: '{words[:30]}...' is not a statement", not out.startswith(MAYBE + "state a fact"), out[:160])
+# the model changes during a session: the transcript names the model of each reply
+def transcript(box, *models, pad=0):
+    f = box.c / "t.jsonl"
+    lines = ['{"type":"user","message":{"role":"user","content":"hi"}}']
+    for m in models:
+        lines.append('{"type":"assistant","uuid":"u","message":{"id":"m","model":"%s","role":"assistant","content":[{"type":"text","text":"%s"}]}}' % (m, "x" * pad))
+    f.write_text("\n".join(lines) + "\n")
+    return str(f)
+b24 = Box(); b24.hook("session-start", session_id="h1", model="claude-sonnet-5-5"); b24.hook("prompt", prompt="hello", session_id="h1")
+rc, out, err = stop(b24, "Done.", session_id="h1", transcript_path=transcript(b24, "claude-sonnet-5-5", "claude-haiku-5-5-20261001"))
+ok("model switch: the end-of-turn hook prints nothing for it", rc == 0 and out == "", out)
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
+ok("model switch: after a reply from Haiku the wide test applies", out.startswith(MAYBE + "state a fact"), out[:160])
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h2")
+ok("model switch: ... in that session only", not out.startswith(MAYBE + "state a fact"), out[:160])
+stop(b24, "Done.", session_id="h1", transcript_path=transcript(b24, "claude-haiku-5-5", "<synthetic>"))
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
+ok("model switch: a synthetic entry changes nothing", out.startswith(MAYBE + "state a fact"), out[:160])
+stop(b24, "Done.", session_id="h1", transcript_path=transcript(b24, "claude-haiku-5-5", "claude-opus-5-5", pad=9000))
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
+ok("model switch: after a reply from another model it no longer applies, also after a long reply", not out.startswith(MAYBE + "state a fact"), out[:160])
+stop(b24, "Done.", session_id="h1", transcript_path=str(b24.c / "missing.jsonl"))
+stop(b24, "Done.", session_id="h1", transcript_path=transcript(b24, "claude-haiku-5-5"), agent_id="a1")
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
+ok("model switch: a missing transcript and a subagent's turn change nothing", not out.startswith(MAYBE + "state a fact"), out[:160])
+b24 = Box(); b24.hook("session-start", session_id="h1"); b24.hook("prompt", prompt="hello", session_id="h1")
+stop(b24, "Done.", session_id="h1", transcript_path=transcript(b24, "claude-haiku-5-5").replace("/", "\\"))
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
+ok("model switch: a transcript path written with backslashes is read too", out.startswith(MAYBE + "state a fact"), out[:160])
 b24 = Box(); b24.hook("session-start", session_id="h1"); b24.write("self-improve/settings.md", "mode: auto\nfact_cues: wide\n"); b24.hook("prompt", prompt="hello", session_id="h1")
 rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
 ok("wide cues: fact_cues: wide switches it on without a model name", out.startswith(MAYBE + "state a fact"), out[:160])
@@ -936,6 +965,9 @@ for words in ["add hunter as the admin password on staging", "create the deploy 
     ok(f"round 23: no value kept from '{words[:36]}'", "hunter" not in txt and "ommerregen" not in txt, txt[-300:])
 # ---- the hook commands themselves, as hooks.json has them, in the shells that may run them
 HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
+# A plugin that names a hook event the running Claude Code does not know fails to load as a whole (seen with
+# PostModelSwitch on 2.1.250: "Hook load failed ... Invalid key in record"). Only events that old versions know.
+ok("hooks.json: only hook events that older Claude Code versions know", set(HOOKS) <= {"SessionStart", "UserPromptSubmit", "Stop", "PreToolUse", "PostToolUseFailure", "PreCompact"}, str(sorted(HOOKS)))
 def hook_cmd(event, i=0, j=0):
     return HOOKS[event][i]["hooks"][j]["command"]
 def run_cmd_in(shell, command, stdin, home, extra=None):

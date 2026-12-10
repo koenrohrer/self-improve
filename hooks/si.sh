@@ -988,9 +988,29 @@ mode_tool_failed() {
 mode_pre_compact() {
   printf '%s\n' 'Keep these in the summary, in the words used, whenever the conversation holds them: (1) anything the user said about how they or their company do things (a rule, a convention, a correction of how you worked), and whether a "Saved:" line confirmed that it was written to notes; (2) any "Proposed:" line the user has not answered yet; (3) a command, a variable or an order of steps that turned out to be the right way after an attempt failed, and whether it was saved; (4) whether the user paused saving for this session or switched it off for this repo.'
 }
+follow_model() {
+  # Which model wrote the reply that just ended? The transcript names it, so a switch with /model is
+  # noticed here, one reply later, without a hook event of its own (PostModelSwitch exists only since
+  # Claude Code 2.1.251, and a plugin that names an event the running version does not know fails to load).
+  local tp buf name
+  jfield session_id; clean_id "$V"
+  [ -n "$ID" ] && [ -d "$SI" ] || return 0
+  jfield transcript_path; tp="${V//\\//}"
+  [ -n "$tp" ] && [ -f "$tp" ] || return 0
+  buf="$(tail -c 32000 "$tp" 2>/dev/null)" || return 0
+  [[ $buf == *'"model":"'* ]] || return 0
+  name="${buf##*\"model\":\"}"; name="${name%%\"*}"
+  [ -n "$name" ] && [[ $name != \<* ]] || return 0
+  shopt -s nocasematch
+  if [[ $name == *haiku* ]]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$ID.small" 2>/dev/null
+  else rm -f "$SI/sessions/$ID.small" 2>/dev/null; fi
+  shopt -u nocasematch
+  return 0
+}
 mode_page_refresh() {
   read_input
   [[ $INPUT == *'"agent_id"'* ]] && return 0
+  follow_model
   hook_dir
   refresh_page "$DIR"
   # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
