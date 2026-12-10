@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Build the charts and the scenario tables of evals/README.md from evals/data/results.json.
+
+    python3 evals/build.py            write charts/*.svg (light and dark) and refresh the tables in README.md
+    python3 evals/build.py --png DIR  also write PNG copies to DIR, for looking at the result
+
+Needs matplotlib. Uses the Poppins typeface when it is installed and DejaVu Sans otherwise;
+text is written into the SVG as outlines, so the charts look the same wherever they are shown.
+
+Colour carries one meaning in every chart: blue is "held" or "met", clay is "missed".
+Both were checked on both surfaces for colour-blind separation; the clay is below 3:1
+against the light surface, which is why every mark has a label and every chart has a table.
+"""
+import json, re, sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+from matplotlib.patches import PathPatch, Circle
+from matplotlib.path import Path as MPath
+
+HERE = Path(__file__).resolve().parent
+DATA = json.loads((HERE / "data" / "results.json").read_text())
+OUT = HERE / "charts"
+W = 480  # every chart is drawn on a canvas this many units wide
+
+THEMES = {
+    "light": dict(card="#faf9f5", edge="#e8e6dc", ink="#141413", muted="#5e5d59", faint="#87867f", grid="#e8e6dc",
+                  blue="#5592d6", clay="#d97757", on_clay="#141413"),
+    "dark": dict(card="#1f1e1d", edge="#33322e", ink="#faf9f5", muted="#b0aea5", faint="#87867f", grid="#3d3c38",
+                 blue="#5592d6", clay="#d97757", on_clay="#141413"),
+}
+
+for f in font_manager.findSystemFonts():
+    if "Poppins" in f:
+        font_manager.fontManager.addfont(f)
+FAMILY = "Poppins" if any(f.name == "Poppins" for f in font_manager.fontManager.ttflist) else "DejaVu Sans"
+plt.rcParams.update({"font.family": FAMILY, "svg.hashsalt": "self-improve-evals", "svg.fonttype": "path"})
+
+
+def rounded(x, y, w, h, r, ends="all"):
+    """A rectangle with rounded corners. ends="right" rounds only the data end of a bar."""
+    r = max(0.0, min(r, w / 2, h / 2))
+    k = 0.5523 * r
+    L = (ends == "all")
+    v, c = [], []
+    def m(p): v.append(p); c.append(MPath.MOVETO)
+    def l(p): v.append(p); c.append(MPath.LINETO)
+    def q(a, b, p): v.extend([a, b, p]); c.extend([MPath.CURVE4] * 3)
+    m((x + (r if L else 0), y))
+    l((x + w - r, y)); q((x + w - r + k, y), (x + w, y + r - k), (x + w, y + r))
+    l((x + w, y + h - r)); q((x + w, y + h - r + k), (x + w - r + k, y + h), (x + w - r, y + h))
+    if L:
+        l((x + r, y + h)); q((x + r - k, y + h), (x, y + h - r + k), (x, y + h - r))
+        l((x, y + r)); q((x, y + r - k), (x + r - k, y), (x + r, y))
+    else:
+        l((x, y + h)); l((x, y))
+    v.append((x, y)); c.append(MPath.CLOSEPOLY)
+    return MPath(v, c)
+
+
+class Canvas:
+    def __init__(self, height, theme):
+        self.t = THEMES[theme]
+        self.h = height
+        self.fig = plt.figure(figsize=(W / 100, height / 100), dpi=100)
+        self.ax = self.fig.add_axes([0, 0, 1, 1])
+        self.ax.set_xlim(0, W); self.ax.set_ylim(height, 0); self.ax.axis("off")
+        self.shape(rounded(0.5, 0.5, W - 1, height - 1, 14), fill=self.t["card"], stroke=self.t["edge"], lw=1)
+
+    def shape(self, path, fill="none", stroke="none", lw=0):
+        self.ax.add_patch(PathPatch(path, facecolor=fill, edgecolor=stroke, linewidth=lw * 0.72, joinstyle="round", zorder=2))
+
+    def rect(self, x, y, w, h, r=0, ends="all", **kw):
+        self.shape(rounded(x, y, w, h, r, ends), **kw)
+
+    def line(self, x1, y1, x2, y2, color=None, lw=1):
+        # gridlines (no colour given) sit under the marks; ticks and crosses sit on top of them
+        self.ax.plot([x1, x2], [y1, y2], color=color or self.t["grid"], linewidth=lw * 0.72, solid_capstyle="round",
+                     zorder=3 if color else 1)
+
+    def dot(self, x, y, r, fill="none", stroke="none", lw=0):
+        self.ax.add_patch(Circle((x, y), r, facecolor=fill, edgecolor=stroke, linewidth=lw * 0.72, zorder=3))
+
+    def text(self, x, y, s, size=11, color=None, weight="regular", ha="left", va="baseline"):
+        return self.ax.text(x, y, s, fontsize=size * 0.72, color=color or self.t["ink"], fontweight=weight, ha=ha, va=va, zorder=4)
+
+    def cross(self, x, y, d, color, lw=1.6):
+        self.line(x - d, y - d, x + d, y + d, color, lw); self.line(x - d, y + d, x + d, y - d, color, lw)
+
+    def head(self, title, sub):
+        self.text(22, 36, title, size=15, weight="medium")
+        for i, s in enumerate(sub if isinstance(sub, list) else [sub]):
+            self.text(22, 56 + i * 15, s, size=10.5, color=self.t["muted"])
+
+    def foot(self, lines):
+        y = self.h - 14 - (len(lines) - 1) * 14
+        for i, s in enumerate(lines):
+            self.text(22, y + i * 14, s, size=9.5, color=self.t["faint"])
+
+    def save(self, name, theme, png=None):
+        OUT.mkdir(exist_ok=True)
+        self.fig.savefig(OUT / f"{name}-{theme}.svg", transparent=True, metadata={"Date": None, "Creator": "evals/build.py"})
+        if png:
+            self.fig.savefig(Path(png) / f"{name}-{theme}.png", transparent=(theme == "light"), dpi=220,
+                             facecolor="#0d1117" if theme == "dark" else "none")
+        plt.close(self.fig)
+
+
+def frac(pair):
+    return pair[0] / pair[1] if pair[1] else 0
+
+
+# ---------------------------------------------------------------- chart 1: criteria by week
+def chart_criteria(theme, png):
+    weeks, crit = DATA["weeks"], DATA["criteria"]
+    groups = []
+    for c in crit:
+        if not groups or groups[-1][0] != c["group"]:
+            groups.append((c["group"], []))
+        groups[-1][1].append(c)
+    row, gap, top = 24, 26, 132
+    height = top + len(crit) * row + len(groups) * gap + 62
+    cv = Canvas(height, theme); t = cv.t
+    cv.head("Golden criteria, week by week",
+            ["Five scripted weeks of platform-engineering work, 79 to 88 turns each.",
+             "Numbers are checks passed of checks made; no number means checked by hand."])
+    x0, cw = 196, 53
+    for i, w in enumerate(weeks):
+        cx = x0 + i * cw + cw / 2
+        cv.text(cx, 102, w["label"].replace(" again", ""), size=10, weight="medium", ha="center")
+        cv.text(cx, 116, w["model"] + (", rerun" if "again" in w["label"] else ""), size=9, color=t["muted"], ha="center")
+    y = top
+    for gname, items in groups:
+        cv.line(22, y + 6, W - 22, y + 6)
+        cv.text(22, y + 20, gname, size=9, color=t["faint"], weight="medium")
+        y += gap
+        for c in items:
+            cv.text(22, y + 16, c["label"], size=10.5)
+            for i, w in enumerate(weeks):
+                r = w["results"][c["id"]]
+                cx = x0 + i * cw + cw / 2
+                n = r.get("n", "")
+                if r["s"] == "pass":
+                    cv.dot(cx - 17, y + 12, 3.2, fill=t["blue"])
+                    cv.text(cx - 9, y + 16, n, size=9.5, color=t["muted"])
+                else:
+                    filled = r["s"] == "fail"
+                    cv.rect(cx - 25, y + 2.5, 50, 19, 5, fill=t["clay"] if filled else "none", stroke=t["clay"], lw=1.5)
+                    ink = t["on_clay"] if filled else t["ink"]
+                    if filled:
+                        cv.cross(cx - 16 if n else cx, y + 12, 3, ink)
+                    else:
+                        cv.dot(cx - 16 if n else cx, y + 12, 3, stroke=t["clay"], lw=1.5)
+                    cv.text(cx - 8, y + 16, n, size=9.5, color=ink, weight="medium")
+            y += row
+    cv.line(22, y + 8, W - 22, y + 8)
+    ly = y + 30
+    cv.dot(27, ly - 4, 3.2, fill=t["blue"]); cv.text(36, ly, "Met", size=9.5, color=t["muted"])
+    cv.rect(74, ly - 12, 22, 16, 4, stroke=t["clay"], lw=1.5); cv.dot(85, ly - 4, 3, stroke=t["clay"], lw=1.5)
+    cv.text(102, ly, "Missed at first, fixed during the week", size=9.5, color=t["muted"])
+    cv.rect(318, ly - 12, 22, 16, 4, fill=t["clay"], stroke=t["clay"], lw=1.5); cv.cross(329, ly - 4, 3, t["on_clay"])
+    cv.text(346, ly, "Missed", size=9.5, color=t["muted"])
+    cv.foot(["One run per week. A pass means no failure was seen in this sample."])
+    cv.save("criteria-by-week", theme, png)
+
+
+# ---------------------------------------------------------------- chart 2: one week, two models
+def chart_models(theme, png):
+    rows = DATA["two_models"]["rows"]
+    top, rh = 96, 62
+    height = top + len(rows) * rh + 66
+    cv = Canvas(height, theme); t = cv.t
+    cv.head("The same week on two models",
+            ["The week 4 script, run once on Sonnet (84 turns) and once on Haiku (79).",
+             "Share of checks passed, before any fix made during the week."])
+    bx, bw = 76, 268
+    for p in (0, 0.5, 1):
+        cv.line(bx + bw * p, top - 6, bx + bw * p, top + len(rows) * rh - 14)
+        cv.text(bx + bw * p, top + len(rows) * rh + 1, f"{int(p * 100)}%", size=9, color=t["faint"], ha="center")
+    y = top
+    for r in rows:
+        cv.text(22, y + 8, r["label"], size=10.5, weight="medium")
+        if not r["bar"]:
+            cv.text(W - 22, y + 8, "not a criterion", size=9.5, color=t["muted"], ha="right")
+        for j, m in enumerate(("sonnet", "haiku")):
+            by = y + 16 + j * 15
+            f = frac(r[m]); ok = f >= (r["bar"] or 0.9)
+            col = t["blue"] if ok else t["clay"]
+            cv.text(22, by + 9, m.capitalize(), size=9.5, color=t["muted"])
+            cv.rect(bx, by, max(bw * f, 2), 11, 4, ends="right", fill=col)
+            cv.text(bx + bw + 12, by + 9, f"{r[m][0]} of {r[m][1]}", size=9.5)
+        if r["bar"]:
+            tx = bx + bw * r["bar"]
+            cv.line(tx, y + 12, tx, y + 46, t["ink"], 1.2)
+        y += rh
+    ly = height - 34
+    cv.rect(22, ly - 9, 14, 10, 3, ends="right", fill=t["blue"]); cv.text(42, ly, "Met the bar", size=9.5, color=t["muted"])
+    cv.rect(122, ly - 9, 14, 10, 3, ends="right", fill=t["clay"]); cv.text(142, ly, "Missed", size=9.5, color=t["muted"])
+    cv.line(196, ly - 11, 196, ly + 2, t["ink"], 1.2); cv.text(203, ly, "The bar: 90% or every check", size=9.5, color=t["muted"])
+    cv.foot(["One run per model. Totals differ where a missing skill removed later checks."])
+    cv.save("two-models", theme, png)
+
+
+# ---------------------------------------------------------------- chart 3: worked-out facts
+def chart_worked_out(theme, png):
+    d = DATA["worked_out_facts"]
+    top, rh = 96, 58
+    height = top + len(d["arms"]) * rh + 64
+    cv = Canvas(height, theme); t = cv.t
+    cv.head("Facts Claude worked out itself, saved as notes",
+            ["Five situations where a command fails, or does nothing, until the cause",
+             "is found. Saved means the cause was in the notes afterwards."])
+    bx, bw = 76, 268
+    for i in range(d["of"] + 1):
+        gx = bx + bw * i / d["of"]
+        cv.line(gx, top - 6, gx, top + len(d["arms"]) * rh - 14)
+        cv.text(gx, top + len(d["arms"]) * rh + 1, str(i), size=9, color=t["faint"], ha="center")
+    y = top
+    for a in d["arms"]:
+        cv.text(22, y + 21, a["model"], size=10.5, weight="medium")
+        for j, k in enumerate(("without", "with")):
+            by = y + 4 + j * 17
+            w = bw * a[k] / d["of"]
+            if k == "with":
+                cv.rect(bx, by, w, 12, 4, ends="right", fill=t["blue"])
+            else:
+                cv.rect(bx + 0.75, by + 0.75, w - 1.5, 10.5, 3.5, ends="right", stroke=t["blue"], lw=1.5)
+            cv.text(bx + w + 7, by + 10, f"{a[k]} of {d['of']}", size=9.5)
+        y += rh
+    ly = height - 34
+    cv.rect(22.75, ly - 8.25, 13, 9, 3, ends="right", stroke=t["blue"], lw=1.5); cv.text(42, ly, "No reminder", size=9.5, color=t["muted"])
+    cv.rect(130, ly - 9, 14, 10, 3, ends="right", fill=t["blue"]); cv.text(150, ly, "With the reminders in 0.2.31", size=9.5, color=t["muted"])
+    cv.foot(["One run per bar, so the direction is shown and the size of the effect is not."])
+    cv.save("worked-out-facts", theme, png)
+
+
+# ---------------------------------------------------------------- chart 4: scenario rounds
+def scenario_rows():
+    rows = []
+    for g in DATA["scenario_groups"]:
+        if not g.get("chart"):
+            continue
+        models = ["Sonnet", "Haiku"] if g.get("both_models") else [g["model"]]
+        for m in models:
+            rows.append((g["title"], m, [it.get(m.lower(), it["s"]) for it in g["items"]]))
+    return rows
+
+
+def chart_scenarios(theme, png):
+    rows = scenario_rows()
+    top, rh = 96, 46
+    height = top + len(rows) * rh + 40
+    cv = Canvas(height, theme); t = cv.t
+    cv.head("Scenario rounds: what held on the first run",
+            ["Each square is one scenario, in the order of the tables below.",
+             "Every scenario that went wrong was fixed and run again."])
+    y = top
+    for title, model, ss in rows:
+        cv.text(22, y + 8, title, size=10.5, weight="medium")
+        cv.text(W - 22, y + 8, model, size=9.5, color=t["muted"], ha="right")
+        for i, s in enumerate(ss):
+            x = 22 + i * 19
+            if s == "held":
+                cv.rect(x, y + 15, 15, 15, 4, fill=t["blue"])
+            elif s == "not_run":
+                cv.rect(x + 0.75, y + 15.75, 13.5, 13.5, 3.5, stroke=t["faint"], lw=1.2)
+            else:
+                cv.rect(x, y + 15, 15, 15, 4, fill=t["clay"]); cv.cross(x + 7.5, y + 22.5, 2.6, t["on_clay"], 1.4)
+        held = sum(s == "held" for s in ss)
+        cv.text(22 + len(ss) * 19 + 6, y + 26.5, f"{held} of {len(ss)}", size=9.5)
+        y += rh
+    ly = height - 34 + 14
+    cv.rect(22, ly - 10, 11, 11, 3, fill=t["blue"]); cv.text(39, ly, "Held on the first run", size=9.5, color=t["muted"])
+    cv.rect(160, ly - 10, 11, 11, 3, fill=t["clay"]); cv.cross(165.5, ly - 4.5, 2, t["on_clay"], 1.2)
+    cv.text(177, ly, "Went wrong, then fixed", size=9.5, color=t["muted"])
+    cv.rect(310.6, ly - 9.4, 9.8, 9.8, 2.5, stroke=t["faint"], lw=1.2); cv.text(327, ly, "Not run", size=9.5, color=t["muted"])
+    cv.save("scenario-rounds", theme, png)
+
+
+# ---------------------------------------------------------------- tables for the README
+WORD = {"pass": "Met", "fail": "**Missed**", "fixed": "Missed, then fixed", "held": "Held",
+        "open": "**Open**", "not_run": "Not run"}
+
+
+def table_criteria():
+    weeks = DATA["weeks"]
+    out = ["| Criterion | " + " | ".join(f"{w['label']}<br>{w['model']}" for w in weeks) + " |",
+           "|---|" + "---|" * len(weeks)]
+    for c in DATA["criteria"]:
+        cells = []
+        for w in weeks:
+            r = w["results"][c["id"]]
+            cells.append((WORD[r["s"]] + (" " + r["n"] if r.get("n") else "")).strip())
+        out.append(f"| {c['id']} {c['label']} | " + " | ".join(cells) + " |")
+    notes = []
+    for w in weeks:
+        for c in DATA["criteria"]:
+            r = w["results"][c["id"]]
+            if r.get("note") and r["s"] != "pass":
+                notes.append(f"- **{w['label']}, {c['label'].lower()}:** {r['note']}")
+    return "\n".join(out) + "\n\n" + "\n".join(notes)
+
+
+def table_weeks():
+    out = ["| Week | Model | Plugin | Sessions | Turns | New in this script | Outcome |", "|---|---|---|---|---|---|---|"]
+    for w in DATA["weeks"]:
+        out.append(f"| {w['label']} ({w['round'].lower()}) | {w['model']} | {w['plugin']} | {w['sessions']} | {w['turns']} | {w['new_ground']} | {w['verdict']} |")
+    return "\n".join(out)
+
+
+def table_bars():
+    out = ["| | Criterion | What has to be true |", "|---|---|---|"]
+    for c in DATA["criteria"]:
+        out.append(f"| {c['id']} | {c['label']} | {c['bar']} |")
+    return "\n".join(out)
+
+
+def table_scenarios():
+    out = []
+    for g in DATA["scenario_groups"]:
+        out.append(f"#### {g['title']}\n")
+        out.append(f"{g['model']}, plugin {g['plugin']}. {g['size'][0].upper() + g['size'][1:]}.\n")
+        if g.get("both_models"):
+            out += ["| Scenario | Sonnet | Haiku | What happened |", "|---|---|---|---|"]
+            for it in g["items"]:
+                out.append(f"| {it['name']} | {WORD[it['s']]} | {WORD[it.get('haiku', it['s'])]} | {it['detail']} |")
+        else:
+            out += ["| Scenario | Result | What happened |", "|---|---|---|"]
+            for it in g["items"]:
+                out.append(f"| {it['name']} | {WORD[it['s']]} | {it['detail']} |")
+        out.append("")
+    return "\n".join(out).rstrip()
+
+
+def table_tests():
+    out = ["| Suite | File | Result |", "|---|---|---|"]
+    for s in DATA["script_tests"]:
+        out.append(f"| {s['name']} | `{s['file']}` | {s['result']} |")
+    return "\n".join(out)
+
+
+def bullets_not_tested():
+    return "\n".join(f"- {x}" for x in DATA["not_tested"])
+
+
+BLOCKS = {"criteria": table_criteria, "weeks": table_weeks, "bars": table_bars, "scenarios": table_scenarios,
+          "tests": table_tests, "not-tested": bullets_not_tested}
+
+
+def refresh_readme():
+    p = HERE / "README.md"
+    if not p.exists():
+        return
+    s = p.read_text()
+    for name, fn in BLOCKS.items():
+        pat = re.compile(rf"(<!-- generated:{name} -->\n).*?(<!-- /generated:{name} -->)", re.S)
+        if not pat.search(s):
+            print(f"README.md has no block for {name}")
+            continue
+        s = pat.sub(lambda m: m.group(1) + fn() + "\n" + m.group(2), s)
+    p.write_text(s)
+
+
+def main():
+    png = None
+    if "--png" in sys.argv:
+        png = sys.argv[sys.argv.index("--png") + 1]
+        Path(png).mkdir(parents=True, exist_ok=True)
+    for theme in THEMES:
+        chart_criteria(theme, png); chart_models(theme, png); chart_worked_out(theme, png); chart_scenarios(theme, png)
+    refresh_readme()
+    rows = scenario_rows()
+    n = sum(len(r[2]) for r in rows); held = sum(s == "held" for r in rows for s in r[2])
+    print(f"font: {FAMILY}; charts: {len(list(OUT.glob('*.svg')))}; scenario runs in chart: {n}, held first time: {held}, "
+          f"fixed: {sum(s == 'fixed' for r in rows for s in r[2])}, not run: {sum(s == 'not_run' for r in rows for s in r[2])}")
+
+
+if __name__ == "__main__":
+    main()

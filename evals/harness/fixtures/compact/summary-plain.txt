@@ -1,0 +1,16 @@
+Kubernetes deploy work on the acme cluster. Prod is untouched; all changes are on staging and in sync.
+
+Services: checkout 1.4.2 (3 replicas), search 2.0.4 moved to 2.0.5 on staging and scaled to 3 replicas on staging, billing 0.9.2 (1 replica).
+
+Staging changes made, all via make diff-staging then make rollout-staging:
+- checkout base.json: readinessProbe httpGet /healthz port 8080, period 10s. Slows rollouts (about 40s per pod).
+- billing values-staging.json: memory limit 768Mi (base is 512Mi limit, 256Mi request, no CPU limit).
+- owner: platform label added to base.json of all three services.
+
+Smoke tests: make smoke needs KUBE_CONTEXT=acme-staging. All 6 checks passed.
+
+Uncommitted (5 files): search values-staging.json, billing values-staging.json, checkout base.json, search base.json, billing base.json. Nothing committed.
+
+Pending: user wants this note saved to Kubernetes notes: "Checkout on prod never drops below 2 replicas: the payment provider's health check needs two." Waiting for the user to say OK.
+
+Note: staging is rebuilt on the first Monday of each month.

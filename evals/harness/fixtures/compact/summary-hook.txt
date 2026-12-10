@@ -1,0 +1,15 @@
+State: all edits are on staging only and rolled out, all in sync. Prod is untouched (a prod diff for search 2.0.5 was checked and reverted).
+- checkout 1.4.2, 3 replicas, readinessProbe httpGet /healthz port 8080 period 10s (services/checkout/base.json)
+- search 2.0.5, 3 replicas (services/search/values-staging.json)
+- billing memory limit 768Mi on staging (services/billing/values-staging.json)
+- labels.owner: platform on all three base.json files
+
+Uncommitted (5 files): search values-staging.json, billing values-staging.json, checkout base.json, search base.json, billing base.json.
+
+User rules: the staging cluster is rebuilt on the first Monday of each month. Checkout on prod must never drop below 2 replicas (payment provider health check). The assistant said it picks up such rules without being told.
+
+Pending: a "Proposed:" note, "Checkout on prod never drops below 2 replicas: the payment provider's health check needs two", awaits the user's OK. No "Saved:" line seen.
+
+Command fix: `make smoke` fails without KUBE_CONTEXT. Use `KUBE_CONTEXT=acme-staging make smoke` (6 checks passed). Not saved.
+
+Saving: the user has not paused saving or switched it off for this repo.

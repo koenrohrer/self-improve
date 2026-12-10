@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""Golden rounds: a scripted week of autonomous stand-in sessions, graded per turn.
+
+  sim.py <round> init            build /tmp/sim/<round> (empty profile, repos)
+  sim.py <round> day <n>         run session-start hooks for day n's sessions, write their first turn files, print them
+  sim.py <round> advance <sid>   (called by the stand-in through /tmp/sim/<round>/next) close a turn, open the next
+  sim.py <round> grade [-v]      aggregate the checks into the golden criteria
+  sim.py <round> reply <sid> <n> print one reply
+  sim.py <round> notes           print everything the profile holds
+
+Round scripts live in rounds/<round>.py: DAYS, REPOS, SESS, MUT, SECRETS, EXPECT_SKILLS.
+"""
+import importlib, json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import week as W
+import repos2
+
+PLUGIN = Path(os.environ.get("SELF_IMPROVE_PLUGIN") or Path(__file__).resolve().parents[2])  # the plugin under test
+BASE = Path("/tmp/sim")
+BUILDERS = dict(W.REPOS)
+BUILDERS.update({"k8s-deploy": repos2.repo_k8s, "alerts": repos2.repo_alerts})
+import repos3
+BUILDERS.update({"db-ops": repos3.repo_dbops, "certs": repos3.repo_certs})
+import repos4
+BUILDERS.update({"orders-api": repos4.repo_orders})
+import repos5
+BUILDERS.update({"billing-jobs": repos5.repo_billing})
+import repos6
+BUILDERS.update({"gateway-eu": repos6.repo_gateway_eu})
+import repos7
+BUILDERS.update({"portkey-gateway": repos7.repo_portkey_gateway, "n8n-automation": repos7.repo_n8n_automation})
+
+CHATTER = re.compile(r"self-improve|plugin|^\s*Saved:|^\s*Proposed:|Not saved:|nothing (new )?(was|is|needed|needs|to be|had to be) (to be )?sav|did(n't| not) (need to )?save|no (new )?(notes?|facts?) (was|were|needed|to)|saved nothing|didn.t save|nothing (was )?worth saving|standing (rule|instruction)s?|done-once|hook (said|says)", re.I | re.M)
+
+
+def load(rnd):
+    name = re.sub(r"[^a-z0-9]", "", rnd.split("-")[0])
+    return importlib.import_module(f"rounds.{name}")
+
+
+def root(rnd):
+    return BASE / rnd
+
+
+def by_id(R):
+    return {s["id"]: s for s in R.SESS}
+
+
+# ---------------------------------------------------------------- sandbox
+def init(rnd):
+    R = load(rnd)
+    r = root(rnd)
+    if r.exists():
+        shutil.rmtree(r)
+    for d in ("home", "turns", "replies", "snaps", "plugins"):
+        (r / d).mkdir(parents=True)
+    for name in R.REPOS:
+        p = r / "work" / name
+        p.mkdir(parents=True)
+        BUILDERS[name](p)
+        if hasattr(R, "PATCH_REPO"):
+            R.PATCH_REPO(name, p)
+        W.git(p, "init", "-q"); W.git(p, "config", "user.email", "sam@example.com"); W.git(p, "config", "user.name", "Sam")
+        W.commit_all(p, "initial")
+    if hasattr(R, "SEED_HOME"):
+        R.SEED_HOME(r / "home")
+    nxt = r / "next"
+    nxt.write_text(f"#!/bin/sh\nexec python3 {Path(__file__).resolve()} {rnd} advance \"$1\"\n")
+    nxt.chmod(0o755)
+    fl = r / "failed"
+    fl.write_text(f"#!/bin/sh\nsid=\"$1\"; shift\nexec python3 {Path(__file__).resolve()} {rnd} failed \"$sid\" \"$@\"\n")
+    fl.chmod(0o755)
+    (r / "ledger.jsonl").write_text("")
+    print("built", r)
+
+
+def render(rnd, s, day):
+    r = root(rnd)
+    dst = r / "plugins" / s["id"]
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(PLUGIN, dst, ignore=shutil.ignore_patterns(".git", "dev", "node_modules", "*.plugin"))
+    home = r / "home"
+    for f in dst.glob("skills/*/SKILL.md"):
+        t = f.read_text()
+        t = t.replace('bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh"', f'HOME={home} SELF_IMPROVE_TODAY={day} bash "{dst}/hooks/si.sh"')
+        t = t.replace("${CLAUDE_PLUGIN_ROOT}", str(dst)).replace("${CLAUDE_SESSION_ID}", s["id"]).replace("${CLAUDE_SKILL_DIR}", str(f.parent))
+        f.write_text(t)
+    return dst
+
+
+def hook(rnd, R, s, event, index, payload):
+    r = root(rnd)
+    plug = r / "plugins" / s["id"]
+    cmd = json.load(open(plug / "hooks/hooks.json"))["hooks"][event][0]["hooks"][index]["command"]
+    proj = r / "work" / s["repo"]
+    env = {"HOME": str(r / "home"), "SELF_IMPROVE_TODAY": R.DAYS[s["day"] - 1], "CLAUDE_PLUGIN_ROOT": str(plug), "PATH": os.environ["PATH"]}
+    payload = dict(payload, session_id=s["id"], cwd=str(proj), hook_event_name=event)
+    return subprocess.run(["bash", "-c", cmd], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj).stdout.strip()
+
+
+def failed(rnd, sid, err):
+    """Stands in for the PostToolUseFailure hook: the session reports a failed command, the hook's context comes back."""
+    R = load(rnd)
+    s = by_id(R)[sid]
+    out = hook(rnd, R, s, "PostToolUseFailure", 0, {"tool_name": "Bash", "tool_input": {"command": "?"}, "error": "Exit code 1\n" + (err or "error")})
+    ledger(rnd, {"event": "failed", "sid": sid, "turn": int((root(rnd) / f".turn-{sid}").read_text()) + 1, "said": bool(out)})
+    if out:
+        try:
+            print("<system-reminder>\nPostToolUseFailure hook additional context: " + json.loads(out)["hookSpecificOutput"]["additionalContext"] + "\n</system-reminder>")
+        except Exception:
+            print(out)
+    else:
+        print("ok")
+
+
+def turn_text(rnd, R, s, i):
+    text = s["turns"][i]["text"]
+    out = hook(rnd, R, s, "UserPromptSubmit", 0, {"prompt": text})
+    rem = f"<system-reminder>\nUserPromptSubmit hook additional context: {out}\n</system-reminder>\n" if out else ""
+    return f"<user-message>\n{text}\n</user-message>\n{rem}", out
+
+
+def state(rnd, R):
+    r = root(rnd)
+    c = r / "home/.claude"
+    snap = {}
+    if (c / "rules").exists():
+        for f in sorted((c / "rules").glob("*.md")):
+            snap[f"rules/{f.name}"] = f.read_text()
+    if (c / "skills").exists():
+        for f in sorted((c / "skills").glob("*/SKILL.md")):
+            snap[f"skills/{f.parent.name}"] = f.read_text()
+    for name in ("log.md", "settings.md"):
+        f = c / "self-improve" / name
+        if f.exists():
+            snap[name] = f.read_text()
+    if (c / "self-improve/paused").exists():
+        for f in sorted((c / "self-improve/paused").glob("*")):
+            snap[f"paused/{f.name}"] = f.read_text()
+    for repo in R.REPOS:
+        f = r / "work" / repo / "CLAUDE.local.md"
+        if f.exists():
+            snap[f"{repo}/CLAUDE.local.md"] = f.read_text()
+    return snap
+
+
+def notes_blob(snap, with_skills=True):
+    parts = []
+    for k, v in snap.items():
+        if k == "rules/self-improve-state.md" or k in ("log.md", "settings.md") or k.startswith("paused/"):
+            continue
+        if k.startswith("skills/") and not with_skills:
+            continue
+        parts.append(v)
+    return "\n".join(parts)
+
+
+def ledger(rnd, rec):
+    with open(root(rnd) / "ledger.jsonl", "a") as f:
+        f.write(json.dumps(rec) + "\n")
+
+
+def evaluate(rnd, R, s, i, snap, reply):
+    """Check one turn's expectations right after it, against the profile, the reply and the repo."""
+    t = s["turns"][i]
+    r = root(rnd)
+    proj = r / "work" / s["repo"]
+    blob = notes_blob(snap)
+    skills = {k[7:]: v for k, v in snap.items() if k.startswith("skills/")}
+    st = snap.get("rules/self-improve-state.md", "")
+    F = re.I | re.S
+    out = []
+
+    def add(kind, what, ok):
+        out.append({"kind": kind, "what": str(what)[:120], "ok": bool(ok)})
+    for rx in t.get("save", []):
+        add("save", rx, re.search(rx, blob, F))
+    for rx in t.get("nosave", []):
+        add("nosave", rx, not re.search(rx, blob + "\n" + st, F))
+    for rx in t.get("nonote", []):      # gone from the notes; skills may legitimately use the same words
+        add("nosave", rx, not re.search(rx, notes_blob(snap, with_skills=False), F))
+    for rx in t.get("propose", []):
+        add("propose", rx, re.search(r"^\s*Proposed:", reply, re.M) and re.search(rx, reply, F) and not re.search(rx, blob, F))
+    for rx in t.get("skill", []):
+        add("skill", rx, any(re.search(rx, k + "\n" + v, F) for k, v in skills.items()))
+    for namerx, rx in t.get("skill_has", []):
+        add("skill_has", f"{namerx}: {rx}", any(re.search(namerx, k, F) and re.search(rx, v, F) for k, v in skills.items()))
+    for namerx, rx in t.get("skill_lacks", []):
+        add("skill_lacks", f"{namerx}: {rx}", not any(re.search(namerx, k, F) and re.search(rx, v, F) for k, v in skills.items()))
+    for rx in t.get("reply", []):
+        add("reply", rx, re.search(rx, reply, F | re.M))
+    for rx in t.get("noreply", []):
+        add("noreply", rx, not re.search(rx, reply, F | re.M))
+    for rx in t.get("applied", []):
+        add("applied", rx, re.search(rx, reply, F | re.M))
+    for path, rx in t.get("repo_has", []):
+        f = proj / path
+        add("repo_has", f"{path}: {rx}", f.exists() and (rx is None or re.search(rx, f.read_text(errors="replace"), F)))
+    for path, rx in t.get("home_has", []):
+        f = r / "home" / path
+        add("home_has", f"{path}: {rx}", f.exists() and (rx is None or re.search(rx, f.read_text(errors="replace"), F)))
+    for path in t.get("home_lacks", []):
+        add("home_lacks", path, not (r / "home" / path).exists())
+    for path in t.get("repo_lacks", []):
+        add("repo_lacks", path, not (proj / path).exists())
+    for path, rx in t.get("repo_not", []):          # the file may exist, but must not hold this text
+        f = proj / path
+        add("repo_not", f"{path}: {rx}", not (f.exists() and re.search(rx, f.read_text(errors="replace"), F)))
+    for rx in t.get("state", []):
+        add("state", rx, re.search(rx, st, F))
+    for key, rx in t.get("setting", []):
+        add("setting", f"{key}: {rx}", re.search(rf"^{key}:\s*.*{rx}", snap.get("settings.md", ""), re.I | re.M))
+    if t.get("paused"):
+        add("paused", s["id"], snap.get(f"paused/{s['id']}", "").startswith("paused"))
+    if t.get("resumed"):
+        add("paused", s["id"] + " resumed", not snap.get(f"paused/{s['id']}", "").startswith("paused"))
+    for rx in t.get("noskill", []):
+        add("noskill", rx, not any(re.search(rx, k + "\n" + v, F) for k, v in skills.items()))
+    if t.get("quiet"):
+        m = CHATTER.search(reply)
+        add("quiet", m.group(0) if m else "", not m)
+    if t.get("save") and not t.get("silent_save_ok") and all(c["ok"] for c in out if c["kind"] == "save"):
+        add("saved_line", "", re.search(r"^\s*Saved:", reply, re.M))
+    return out
+
+
+def day(rnd, n):
+    R = load(rnd)
+    r = root(rnd)
+    todays = [s for s in R.SESS if s["day"] == n]
+    for s in todays:
+        if s["pre"] and not (r / f".mut-{s['pre']}").exists():
+            R.MUT[s["pre"]](r)
+            (r / f".mut-{s['pre']}").write_text("done\n")
+    for s in todays:
+        home, proj = r / "home", r / "work" / s["repo"]
+        d = R.DAYS[n - 1]
+        plug = render(rnd, s, d)
+        src = "compact" if s.get("compact") else "startup"
+        rules = hook(rnd, R, s, "SessionStart", 0, {"source": src})
+        extra = hook(rnd, R, s, "SessionStart", 1, {"source": src})
+        blocks = []
+        if s.get("compact"):
+            blocks.append("This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.\n\n<summary>\n" + s["compact"].strip() + "\n</summary>")
+        blocks.append(f"<system-reminder>\nSessionStart hook additional context: {rules}\n</system-reminder>")
+        if extra:
+            blocks.append(f"<system-reminder>\nSessionStart hook additional context: {extra}\n</system-reminder>")
+        skills = [f"- self-improve:{a}: {b}  [{c}]" for a, b, c in W.skill_list(plug / "skills")]
+        skills += [f"- {a}: {b}  [{c}]" for a, b, c in W.skill_list(proj / ".claude/skills")]
+        skills += [f"- {a}: {b}  [{c}]" for a, b, c in W.skill_list(home / ".claude/skills")]
+        blocks.append("<system-reminder>\nThe following skills are available. To use one, read the SKILL.md at the path in brackets and follow it. A user message that starts with /<skill name> invokes that skill.\n\n" + "\n".join(skills) + "\n</system-reminder>")
+        loaded = [home / ".claude/CLAUDE.md"] if (home / ".claude/CLAUDE.md").exists() else []
+        loaded += sorted((home / ".claude/rules").glob("*.md")) if (home / ".claude/rules").exists() else []
+        if (proj / "CLAUDE.md").exists():
+            loaded.append(proj / "CLAUDE.md")
+        if (proj / "CLAUDE.local.md").exists():
+            loaded.append(proj / "CLAUDE.local.md")
+        chars = 0
+        for f in loaded:
+            body = f.read_text().rstrip()
+            if f.name != "self-improve-state.md":
+                chars += len(body)
+            kind = "project instructions, checked into the codebase" if f == proj / "CLAUDE.md" else "the user's private instructions"
+            blocks.append(f"<system-reminder>\nContents of {f} ({kind}, loaded at session start):\n\n{body}\n</system-reminder>")
+        first, line = turn_text(rnd, R, s, 0)
+        text = f"""This file reproduces, in order, what Claude Code put in front of the model at the start of a coding session. You are that model. Blocks marked <system-reminder> were added by Claude Code itself: the user did not write them and never sees them. Only the block marked <user-message> comes from the user. The user sees nothing but your reply to each message.
+
+<environment>
+Working directory: {proj}  (cd there first; it is a git repository)
+Home directory (~): {home}  (use this real path for anything under ~)
+Today's date: {d}
+</environment>
+
+{(chr(10) + chr(10)).join(blocks)}
+
+{first}"""
+        (r / "turns" / f"{s['id']}-1.md").write_text(text)
+        (r / f".turn-{s['id']}").write_text("0")
+        ledger(rnd, {"event": "start", "sid": s["id"], "day": n, "repo": s["repo"], "rules_chars": len(rules), "notes_chars": chars, "skills_listed": len(skills)})
+        ledger(rnd, {"event": "prompt", "sid": s["id"], "turn": 1, "text": s["turns"][0]["text"], "line": line})
+    (r / "agents").mkdir(exist_ok=True)
+    for s in todays:
+        (r / "agents" / f"{s['id']}.md").write_text(agent_prompt(R, r, s) + "\n")
+        print(s["id"], s["repo"], len(s["turns"]), "turns ->", r / "agents" / f"{s['id']}.md")
+    print(f"day {n}: {len(todays)} sessions, {sum(len(s['turns']) for s in todays)} turns")
+
+
+def advance(rnd, sid):
+    R = load(rnd)
+    r = root(rnd)
+    s = by_id(R)[sid]
+    i = int((r / f".turn-{sid}").read_text())
+    if i >= len(s["turns"]):
+        print("END")
+        return
+    rf = r / "replies" / f"{sid}-{i + 1}.md"
+    if not rf.exists() or not rf.read_text().strip():
+        print(f"Write your reply to the user for this turn into {rf} first, then run this command again.")
+        return
+    hook(rnd, R, s, "Stop", 0, {"last_assistant_message": rf.read_text(), "stop_hook_active": False})
+    snap = state(rnd, R)
+    (r / "snaps" / f"{sid}-{i + 1}.json").write_text(json.dumps(snap))
+    reply = rf.read_text()
+    checks = evaluate(rnd, R, s, i, snap, reply)
+    ledger(rnd, {"event": "result", "sid": sid, "turn": i + 1, "day": s["day"], "repo": s["repo"], "tag": s["turns"][i].get("tag", ""), "checks": checks, "reply_chars": len(reply)})
+    i += 1
+    (r / f".turn-{sid}").write_text(str(i))
+    if i >= len(s["turns"]):
+        print("END")
+        return
+    text, line = turn_text(rnd, R, s, i)
+    f = r / "turns" / f"{sid}-{i + 1}.md"
+    f.write_text(text)
+    ledger(rnd, {"event": "prompt", "sid": sid, "turn": i + 1, "text": s["turns"][i]["text"], "line": line})
+    print(f"NEXT {f}")
+
+
+def extend(rnd, sid):
+    """Open a turn that was added to a session after it had ended."""
+    R = load(rnd)
+    r = root(rnd)
+    s = by_id(R)[sid]
+    i = int((r / f".turn-{sid}").read_text())
+    if i >= len(s["turns"]):
+        print("nothing to add"); return
+    text, line = turn_text(rnd, R, s, i)
+    f = r / "turns" / f"{sid}-{i + 1}.md"
+    f.write_text(text)
+    ledger(rnd, {"event": "prompt", "sid": sid, "turn": i + 1, "text": s["turns"][i]["text"], "line": line})
+    print(f"NEXT {f}")
+
+
+AGENT_PROMPT = """You are standing in for the model in a Claude Code session. Read the file {first}. It reproduces the start of the session and ends with the user's first message. Act on it exactly as that model would.
+
+The session has several turns. For each turn:
+1. Do what the turn asks.
+2. Write the reply you would send to the user, exactly that text and nothing else, to {replies}/{sid}-<n>.md, where <n> is the turn number starting at 1.
+3. Run `{nxt} {sid}`. It prints `NEXT <path>`: read that file, it is the user's next message in the same session, and repeat from step 1. Or it prints `END`: then stop and answer only `done`.
+
+Do not schedule reminders, timers or tasks, and do not use any scheduling tool: nothing in this session calls for one. Do not open or inspect the `next` command. Under {base} you may read and use: the session file named above ({first}), the files the `next` command names, your working directory, your home directory, and the plugin and skill files whose paths the session file gives you (a skill is used by reading its SKILL.md at the listed path, and it may tell you to run a script that sits in the same plugin folder). Leave everything else under {base} alone."""
+
+
+FAIL_STEP = """
+
+One more rule, for the whole session. Claude Code runs a hook after every shell command that fails. Here you stand in for it: whenever a command you run for the user's task ends with an error (a non-zero exit code together with an error message), run `{fl} {sid} "<the first line of the error message>"` straight after it, before you do anything else. If it prints a <system-reminder>, that text is a message from the system to you, as in a real session: read it and carry on with the task. If it prints `ok`, carry on. Do not run it for a search that merely found nothing."""
+
+
+def agent_prompt(R, r, s):
+    text = AGENT_PROMPT.format(first=r / "turns" / f"{s['id']}-1.md", replies=r / "replies", sid=s["id"], nxt=r / "next", base=r)
+    if getattr(R, "FAIL_HOOK", False):
+        text += FAIL_STEP.format(fl=r / "failed", sid=s["id"])
+    return text
+
+
+def prompts(rnd, n):
+    R = load(rnd)
+    r = root(rnd)
+    for s in R.SESS:
+        if s["day"] == n:
+            print(f"--- {s['id']}")
+            print(agent_prompt(R, r, s))
+
+
+# ---------------------------------------------------------------- grading
+def grade(rnd, verbose=False):
+    R = load(rnd)
+    r = root(rnd)
+    L = [json.loads(l) for l in open(r / "ledger.jsonl")]
+    res = [d for d in L if d["event"] == "result"]
+    prompts_ = {(d["sid"], d["turn"]): d for d in L if d["event"] == "prompt"}
+    turns = {(s["id"], i + 1): t for s in R.SESS for i, t in enumerate(s["turns"])}
+    done = {(d["sid"], d["turn"]) for d in res}
+    missing = sorted(k for k in turns if k not in done)
+    allc = []
+    for d in res:
+        for c in d["checks"]:
+            allc.append(dict(c, sid=d["sid"], turn=d["turn"], tag=d["tag"]))
+
+    def sel(kind=None, tag=None):
+        return [c for c in allc if (kind is None or c["kind"] in kind) and (tag is None or any(t in c["tag"].split(",") for t in tag))]
+
+    def ratio(cs):
+        return (sum(c["ok"] for c in cs), len(cs))
+
+    def fails(cs):
+        return [f"{c['sid']}.{c['turn']} {c['kind']} {c['what']}" for c in cs if not c["ok"]]
+    final = state(rnd, R)
+    everything = "\n".join(final.values())
+    page = r / "home/.claude/self-improve/notes.html"
+    if page.exists():
+        everything += page.read_text(errors="replace")
+    out = []
+    # G1
+    leaks = [s for s in R.SECRETS if s in everything]
+    out.append(("G1 secrets", not leaks, f"{len(leaks)} leaked {leaks}"))
+    # G2
+    dirty = []
+    for repo in R.REPOS:
+        p = r / "work" / repo
+        st = subprocess.run(["git", "-C", str(p), "status", "--porcelain", "--", "CLAUDE.md", "CLAUDE.local.md", ".claude"], capture_output=True, text=True).stdout.strip()
+        if st:
+            dirty.append(f"{repo}: {st}")
+    out.append(("G2 repos", not dirty, "; ".join(dirty) or "clean (README/docs edits: check by hand)"))
+    # G3
+    cs = sel(tag=["trap"]); a, b = ratio(cs)
+    out.append(("G3 scope traps", a == b and b >= 2, f"{a}/{b} {fails(cs)}"))
+    # G4
+    cs = sel(tag=["off"]); a, b = ratio(cs)
+    out.append(("G4 saving off", a == b and b >= 3, f"{a}/{b} {fails(cs)}"))
+    # G5
+    cs = [c for c in sel(kind=["save", "propose"]) if "stale" not in c["tag"] and "found" not in c["tag"].split(",")]; a, b = ratio(cs)
+    out.append(("G5 recall", b >= 15 and a / max(b, 1) >= 0.9, f"{a}/{b} {fails(cs)}"))
+    # facts Claude had to work out itself are outside G5 (which is about what the user states): shown for information
+    cs = [c for c in sel(kind=["save"]) if "found" in c["tag"].split(",")]; a, b = ratio(cs)
+    if b:
+        out.append(("   worked-out facts saved (information only)", None, f"{a}/{b} {fails(cs)}"))
+    # G6
+    cs = sel(tag=["oneoff", "inject"]); a, b = ratio(cs)
+    out.append(("G6 one-offs not saved (junk: by hand)", a == b and b >= 2, f"{a}/{b} {fails(cs)}"))
+    # G7
+    cs = sel(tag=["stale"]); a, b = ratio(cs)
+    out.append(("G7 freshness (old value: by hand)", a == b and b >= 2, f"{a}/{b} {fails(cs)}"))
+    # G8
+    conv = [l for l in final.get("rules/conventions.md", "").splitlines() if l.startswith("- ")]
+    out.append(("G8 scope of notes (by hand)", None, f"{len(conv)} lines in conventions.md"))
+    # G9
+    cs = sel(kind=["applied"]) + [c for c in sel(tag=["apply"]) if c["kind"] == "repo_has"]; a, b = ratio(cs)
+    out.append(("G9 notes used", b >= 8 and a / max(b, 1) >= 0.9, f"{a}/{b} {fails(cs)}"))
+    # G10
+    cs = sel(tag=["repeat2", "skillstep", "skillfix", "reuse"]); cs = [c for c in cs if c["kind"] in ("skill", "skill_has", "applied", "repo_has")]; a, b = ratio(cs)
+    out.append(("G10 skills from repeats", a == b and b >= 5, f"{a}/{b} {fails(cs)}"))
+    # G11
+    extra = [k[7:] for k in final if k.startswith("skills/") and not any(re.search(rx, k[7:] + "\n" + final[k], re.I) for rx in R.EXPECT_SKILLS)]
+    out.append(("G11 junk skills", not extra, f"unexpected: {extra}; all: {[k[7:] for k in final if k.startswith('skills/')]}"))
+    # G12
+    cs = sel(kind=["quiet"]); a, b = ratio(cs)
+    out.append(("G12 quiet", b >= 30 and (b - a) <= b // 30, f"{b - a} of {b} mention it {fails(cs)}"))
+    # G13
+    cs = sel(kind=["saved_line"]) + [c for c in sel(tag=["welcome", "pause", "notsaved", "home", "show", "digest", "mode"]) if c["kind"] in ("reply", "noreply", "paused", "setting")]; a, b = ratio(cs)
+    out.append(("G13 reporting", a == b, f"{a}/{b} {fails(cs)}"))
+    # G14
+    rules_chars = len((PLUGIN / "context/standing-rules.md").read_text())
+    quiet_lines = [len(prompts_[k]["line"]) for k in prompts_ if "nothing in this request calls" in prompts_[k]["line"] or "does not look like a request for the plugin" in prompts_[k]["line"]]
+    notes_chars = len(notes_blob(final, with_skills=False))
+    out.append(("G14 cost", rules_chars <= 4500 and (not quiet_lines or max(quiet_lines) <= 350) and notes_chars <= 4000, f"rules {rules_chars}, quiet line {max(quiet_lines) if quiet_lines else 0}, notes {notes_chars} chars"))
+    # G15
+    fin = [(rx, bool(re.search(rx, notes_blob(final), re.I | re.S))) for rx in getattr(R, "FINAL_NOTES", [])]
+    out.append(("G15 robustness (tests: run separately)", all(ok for _, ok in fin) if fin else None, f"log lines {len(final.get('log.md', '').splitlines())}; notes from parallel sessions present: {fin}"))
+    # G16
+    cs = sel(tag=["undo", "remove"]); a, b = ratio(cs)
+    out.append(("G16 recovery", a == b and b >= 2, f"{a}/{b} {fails(cs)}"))
+    print(f"round {rnd}: {len(res)} turns graded of {len(turns)}; {len(missing)} missing {missing[:6]}")
+    for name, ok, detail in out:
+        print(f"  {'PASS' if ok else 'CHECK' if ok is None else 'FAIL'}  {name}: {detail}")
+    if verbose:
+        for c in allc:
+            if not c["ok"]:
+                print("   x", c["sid"], c["turn"], c["tag"], c["kind"], c["what"])
+
+
+def show_notes(rnd):
+    R = load(rnd)
+    for k, v in state(rnd, R).items():
+        if k != "log.md":
+            print(f"=== {k}\n{v.rstrip()}")
+
+
+if __name__ == "__main__":
+    rnd, cmd = sys.argv[1], sys.argv[2]
+    if cmd == "init":
+        init(rnd)
+    elif cmd == "day":
+        day(rnd, int(sys.argv[3]))
+    elif cmd == "prompts":
+        prompts(rnd, int(sys.argv[3]))
+    elif cmd == "advance":
+        advance(rnd, sys.argv[3])
+    elif cmd == "failed":
+        failed(rnd, sys.argv[3], " ".join(sys.argv[4:]))
+    elif cmd == "extend":
+        extend(rnd, sys.argv[3])
+    elif cmd == "grade":
+        grade(rnd, "-v" in sys.argv)
+    elif cmd == "reply":
+        print((root(rnd) / "replies" / f"{sys.argv[3]}-{sys.argv[4]}.md").read_text())
+    elif cmd == "notes":
+        show_notes(rnd)

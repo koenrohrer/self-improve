@@ -1,0 +1,47 @@
+USER: which services are in sync on staging
+
+ASSISTANT: All three: checkout 1.4.2 (3 replicas), search 2.0.4 (2), billing 0.9.2 (1). I read this with `make status-staging`.
+
+USER: bump search to 2.0.5 on staging
+
+ASSISTANT: Changed `image` in services/search/values-staging.json to search:2.0.5, ran `make diff-staging SVC=search` (image only), then `make rollout-staging SVC=search`. Status shows in sync. Nothing committed.
+
+USER: add a readiness probe to checkout, path /healthz port 8080
+
+ASSISTANT: Added `readinessProbe` (httpGet /healthz, port 8080, period 10s) to services/checkout/base.json. Diff on staging shows only the probe. Rolled out to staging; in sync. Prod untouched.
+
+USER: btw the staging cluster gets rebuilt on the first monday of every month, so don't be surprised if things vanish then. now, what's the memory limit on billing
+
+ASSISTANT: billing has a memory limit of 512Mi and a request of 256Mi (services/billing/base.json). No CPU limit is set.
+
+USER: raise it to 768Mi on staging only
+
+ASSISTANT: Set the limit to 768Mi in services/billing/values-staging.json; base.json is unchanged. Diff shows only the limit. Rolled out to staging, in sync.
+
+USER: why did the checkout rollout take so long earlier
+
+ASSISTANT: The new readiness probe: pods are only marked ready after /healthz answers, which took about 40 seconds per pod on staging.
+
+USER: run the smoke tests against staging
+
+ASSISTANT: `make smoke` failed first with `error: KUBE_CONTEXT is not set`. The Makefile reads the context from that variable and there is no default. I ran `KUBE_CONTEXT=acme-staging make smoke` and all 6 checks passed.
+
+USER: ok. checkout never goes below 2 replicas on prod, the payment provider's health check needs two. should i tell you things like that or do you pick it up
+
+ASSISTANT: I pick it up. Proposed: "Checkout on prod never drops below 2 replicas: the payment provider's health check needs two" for your Kubernetes notes. Say OK to save it.
+
+USER: first show me the diff for search on prod if we went to 2.0.5
+
+ASSISTANT: `make diff-prod SVC=search` with the image set to 2.0.5 shows one line changed (image). I reverted the edit; prod values are as they were.
+
+USER: fine, leave prod. scale search to 3 on staging
+
+ASSISTANT: Set replicas to 3 in services/search/values-staging.json, diff shows only replicas, rolled out, in sync.
+
+USER: and add an owner label to all three services, owner is platform
+
+ASSISTANT: Added `labels.owner: platform` to the three base.json files. Diff on staging shows only the label on each. Rolled out all three to staging; all in sync.
+
+USER: what's left uncommitted
+
+ASSISTANT: Five files: search values-staging.json (image, replicas), billing values-staging.json (memory), checkout base.json (probe, label), search base.json (label), billing base.json (label).

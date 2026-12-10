@@ -1,0 +1,43 @@
+# The eval harness
+
+These are the scripts behind [the results](../README.md): every turn of every round with what is expected after it, the invented repos the sessions work in, and the grader. They are published so the scenarios can be read in full. Running them takes some setup, described below.
+
+## What is here
+
+| File | What it holds |
+|---|---|
+| `rounds/r3.py` to `rounds/r22.py` | One script per round: days, sessions, turns, and the checks on each turn. `found.py`, `reviews.py`, `pagereq.py` and `compacted.py` build several rounds each. |
+| `simdef.py` | The two helpers a script is written with: `S(session, day, repo, *turns)` and `T(text, **checks)`. |
+| `sim.py` | Builds a round's world, runs the plugin's real hooks for each session and turn, records the profile after every turn, and grades. |
+| `week.py`, `repos2.py` to `repos7.py` | The invented repos: small, runnable tools for gateway routes, n8n workflows, Kubernetes rollouts, alerts, database restores, certificates, an order service, batch jobs. |
+| `fixtures/` | A stand-in Azure CLI and a short transcript with its two summaries, used by the review-comment and compaction rounds. |
+
+The checks a turn can carry are `save`, `nosave`, `reply`, `noreply`, `home_has`, `home_lacks`, `repo_has`, `repo_lacks`, `repo_not`, `skill`, `skill_has`, `quiet`, `applied`, `paused` and `state`. Each is a pattern tested against the profile, the reply or the repo once the turn is over.
+
+Strings in these files that look like passwords or tokens are made up for the tests. They are the "secrets" the plugin must never write to disk.
+
+## How a round runs
+
+```
+python3 sim.py r7 init      # build /tmp/sim/r7: an empty profile and the repos
+python3 sim.py r7 day 1     # run the session-start hooks for day 1 and write each session's first turn
+python3 sim.py r7 prompts   # print the one-line prompt for each stand-in session of that day
+...                         # the stand-in sessions work through their turns
+python3 sim.py r7 grade -v  # check every turn and add the checks up per criterion
+```
+
+A stand-in session is a model that is told to read `/tmp/sim/<round>/agents/<session>.md` and follow it. That file reproduces the start of a Claude Code session (the plugin's standing rules, the notes, the hook's line for the first prompt) and ends with the user's first message. The session works in the round's repo, writes its reply to a file, and calls `sim.py <round> advance <session>` to close the turn; the harness then runs the end-of-turn hook, snapshots the profile and hands over the next message with that prompt's hook output.
+
+The harness does not launch the sessions itself. In our runs each one was a Claude Code subagent on Sonnet or Haiku, and the sessions of a day ran side by side. Anything that can read a file, run shell commands and write a reply can stand in.
+
+## What you need
+
+- Linux or macOS with bash, git and Python 3.
+- The plugin from this repo. `sim.py` uses the copy it sits in; set `SELF_IMPROVE_PLUGIN` to test another.
+- For `r17` and `r18`: `fixtures/fake_az.py` on the `PATH` as `az`. It finds the round's pull requests from the folder it is called in and records every call, so the test can see that nothing was written.
+- For `r21` and `r22`: the files of `fixtures/compact/` under `/tmp/np/compact/`.
+- For `r11` and `r12`: the turn texts are what the notes page puts on the clipboard. The browser half of that check is in `dev/test_page.py`.
+
+## Limits
+
+One run per round, graded by patterns and then read by hand. A pattern can reject a correct answer for its wording; where that happened the result page gives both counts. Worlds are built under `/tmp/sim` and are not cleaned up.
