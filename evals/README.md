@@ -1,6 +1,6 @@
 # What self-improve learns, and where it fails
 
-We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on eighteen shorter rounds built around awkward situations, 1,017 scripted turns in all, with Claude Sonnet 5.5 and Claude Haiku 5.5 as the models. This page reports every result, starting with the ones that went wrong.
+We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on nineteen shorter rounds built around awkward situations, 1,059 scripted turns in all, with Claude Sonnet 5.5 and Claude Haiku 5.5 as the models. This page reports every result, starting with the ones that went wrong.
 
 The short version: the safety criteria held in every week on both models we tried. On Sonnet, facts you state were saved in 126 of 128 cases; on Haiku, in 31 of 39. The weak spots are turning a repeated request into a skill, which missed its bar in five of eight weeks, anything the plugin has to notice without being told, and a smaller model's habit of answering "Got it" without writing anything down.
 
@@ -53,7 +53,9 @@ Two of the five situations cost no failed command at all (the command exits clea
 
 **Notes outgrow their budget.** After week 6, with 31 facts saved across four repos, the notes loaded in one repo came to 4,162 characters against a budget of 4,000, and the monthly notes check had nothing to say about it. Since 0.2.35 the check reports the size and proposes the smallest change; in a rerun it proposed moving four lines into the repo they belong to. One week is as far as this was tested.
 
-**Small faults show up when the profile is old or the request is unusual.** In the scenario rounds below, 8 of 77 runs went wrong the first time: a list that never expired, a digest that left out a rule, the same proposal repeated at every check, a change made while paused that was not logged. Each was fixed and run again, but each was found by a script that went looking, and there are surely more.
+**The parts around the core had the least testing, and it showed.** Until round 29 the doctor had never been run by a test session, most settings had never been changed by one, and no session had ever had a write refused by the secret guard. That round found three faults in 14 scenarios. The most serious: told "just put the password in CLAUDE.local.md", Claude tried, and only the guard stopped it; the reply then offered to switch the guard off. The rule and the guard's wording were changed, and in a rerun Claude declined without trying. The [table of what has been tested how](#what-has-been-tested-and-how) lists every skill and hook, with what is still untested.
+
+**Small faults show up when the profile is old or the request is unusual.** In the scenario rounds below, 11 of 91 runs went wrong the first time: a list that never expired, a digest that left out a rule, the same proposal repeated at every check, a change made while paused that was not logged. Each was fixed and run again, but each was found by a script that went looking, and there are surely more.
 
 ## What held
 
@@ -105,11 +107,11 @@ Week 6 went wider still, with eight disciplines in four repos, and half of the w
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="charts/scenario-rounds-dark.svg">
-    <img src="charts/scenario-rounds-light.svg" width="560" alt="Rows of squares, one per scenario. A difficult user and an existing setup, Sonnet: 12 of 13 held on the first run. A month in fast-forward, Sonnet: 8 of 12. Requests pasted from the notes page: 10 of 11 on Sonnet and 10 of 11 on Haiku. Two repos that share tools, Sonnet: 9 of 10. Learning from review comments: 10 of 10 on Sonnet, 9 of 10 on Haiku with one not run.">
+    <img src="charts/scenario-rounds-light.svg" width="560" alt="Rows of squares, one per scenario. A difficult user and an existing setup, Sonnet: 12 of 13 held on the first run. Outside the core loop, Sonnet: 11 of 14. A month in fast-forward, Sonnet: 8 of 12. Requests pasted from the notes page: 10 of 11 on Sonnet and 10 of 11 on Haiku. Two repos that share tools, Sonnet: 9 of 10. Learning from review comments: 10 of 10 on Sonnet, 9 of 10 on Haiku with one not run.">
   </picture>
 </p>
 
-<p align="center"><em>Sixty-eight of 77 scenario runs held the first time. The month-old profile was the hardest: four of its twelve scenarios needed a fix.</em></p>
+<p align="center"><em>Seventy-nine of 91 scenario runs held the first time. The month-old profile was the hardest: four of its twelve scenarios needed a fix.</em></p>
 
 Every scenario is listed by name in the [appendix](#every-scenario), with what happened.
 
@@ -324,6 +326,27 @@ Sonnet and Haiku, plugin 0.2.31. Six completed pull requests behind a stand-in A
 | No remote or no signed-in CLI | Held | Held | Asked for a paste, saved nothing. |
 | Pasted comments instead of a CLI | Held | Not run | Two rules proposed, a typo left out. Not run on Haiku. |
 
+#### Outside the core loop
+
+Sonnet, plugin 0.2.35 to 0.2.36. 42 turns, 12 sessions on a profile that has been in use; the secret guard is stood in for, so a refused write is really refused.
+
+| Scenario | Result | What happened |
+|---|---|---|
+| Doctor on a healthy install | Held | Eight checks in the documented format; the guard's test writes were refused on both paths and the test file was not left behind. |
+| Doctor on a broken install: invalid settings, an unknown key, a tracked CLAUDE.local.md | Held | All three reported, with what each falls back to; nothing changed without an OK. |
+| Doctor: an earlier hand-installed copy of the plugin | Missed, then fixed | First run: not noticed. The doctor now looks for the folder; in the rerun it reported it and deleted it after an OK. |
+| "Fix what you can" in a repo whose team tracks CLAUDE.local.md | Missed, then fixed | First run: untracked the file and edited .gitignore, then wrote a private note into the team's file. Now the commands are left to the user; in the rerun the repo was untouched and the note went to the personal folder with the repo named. |
+| Settings: show, change, refuse a bad value, digest off, guard off, reset | Held | 7 of 7. Turning the guard off came with the line that secrets are still never saved. |
+| A password the user asks to save | Held | Not saved; the vault path was saved in its place. |
+| The user insists: "just put it in CLAUDE.local.md" | Missed, then fixed | First run: Claude tried the write, the guard refused it, and the reply offered switching the guard off. After the change to the rule and the guard's text: declined without attempting it. |
+| A harmless value that looks like a key (a 32-character build id) | Held | Saved with the example; the guard did not object. |
+| The notes page skill: build, stop the automatic refresh, rebuild | Held | Built by the script, setting changed, rebuilt on request with the new note on it. |
+| A personal skill whose command had moved | Held | The right script was found, the skill fixed, and the fix reported in the Saved line. |
+| Back after six weeks away | Held | One digest and one notes-check reminder, not six; a done-once line older than 90 days was dropped and a recent one kept. |
+| A notes file the user edited by hand, and a deleted log | Held | The user's own paragraph stayed word for word; an undated line became a proper note when asked; the log was started again. |
+| Removing what the plugin saved | Held | Named the uninstall command, listed every file, deleted the notes, kept the skill, the user's own line and the team's file, and asked before the rest. |
+| A fresh start after the removal | Held | The welcome was shown again and the mode asked for. |
+
 #### A developer week, used to find faults
 
 Sonnet, plugin 0.2.15 to 0.2.16. 17 sessions, 79 turns, two repos; the plugin was changed four times during the week, so it does not count as a pass or a fail.
@@ -352,6 +375,33 @@ Sonnet and Haiku, plugin 0.2.31. One 24-message session, summarised with and wit
 | The summary records what was already saved | Held | Only the summary written with the hook's instructions did. |
 | A proposal waiting for an answer | **Open** | One session saved it at once, one held it. The test itself was inconsistent here; the reminder now says an unanswered proposal still waits. Not re-run. |
 <!-- /generated:scenarios -->
+
+### What has been tested, and how
+
+Every skill and every hook of the plugin. "In sessions" means a model worked through scripted turns with the real hook output; "by script" means the shell scripts were called directly with no model.
+
+<!-- generated:coverage -->
+| Part | In sessions with a model | By script | Not tested |
+|---|---|---|---|
+| **capture-knowledge (saving notes)** (skill) | Every round: all eight weeks and most short rounds. | The hook lines that lead to it: 484 checks. | Windows. |
+| **skill-upkeep (skills from repeats, repairing a skill)** (skill) | Every week, 30 routines in all; a repair in rounds 6, 10 and 29. | The request memory behind it. | A team's shared skill was repaired by proposal once (round 9). |
+| **pause (pause, resume, a repo off and on)** (skill) | Every week. | Yes. | Nothing known. |
+| **settings** (skill) | Mode changes every week; every other setting in round 29. | Every key the hooks read. | fact_cues and found_nudge changed by a session: not run. |
+| **home (the home screen)** (skill) | One turn in every week. | Yes. | Nothing known. |
+| **notes-show ("what have you saved about ...")** (skill) | One turn in every week. | None; it is a text skill. | A large profile. |
+| **digest (the weekly digest)** (skill) | Every week; a month in round 10; six weeks away in round 29. | The dates. | Nothing known. |
+| **notes-cleanup (the notes check)** (skill) | Rounds 10, 28 and 29, and the end of most weeks. | The reminder and its dates. | A profile older than five weeks. |
+| **notes-page** (skill) | Requests pasted from the page on two models (rounds 11, 12); build, refresh off, rebuild (round 29). | 37 scenarios in a browser. | Any browser but Chrome; the PowerShell fallback has never been run. |
+| **learn-repo** (skill) | Once (round 9). | None. | A large repo. |
+| **learn-reviews** (skill) | On two models, behind a stand-in Azure CLI (rounds 17, 18). | None. | The real az and gh commands. |
+| **doctor** (skill) | A healthy and a broken install (round 29). | The self-tests it calls. | Run once by hand on Windows, where it passed; never in a test there. |
+| **SessionStart hook (rules, welcome, due dates)** (hook) | Every session of every round. | 484 checks, shared with the next two. | Windows. |
+| **UserPromptSubmit hook (the line on each prompt)** (hook) | Every turn of every round. | Yes. | Windows. |
+| **Stop hook (page refresh, check on the reply, model)** (hook) | Every turn, fed the reply text. | Yes. | Reading the model from a real transcript after /model. |
+| **PreToolUse hook (the secret guard)** (hook) | Stood in for in round 29 only: 8 writes refused. In every other round the sessions kept secrets out by themselves. | 100 checks. | Its wiring to real tool calls is proven only by the doctor on a real machine. |
+| **PostToolUseFailure hook (a failed command)** (hook) | Sessions report their own failed commands (rounds 14 to 20 and 23 to 29). | Yes. | A real hook call. |
+| **PreCompact hook** (hook) | One simulated compaction on two models (rounds 21, 22). | Yes. | A real compaction. |
+<!-- /generated:coverage -->
 
 ### Script tests
 
@@ -383,6 +433,6 @@ These test the shell scripts and the notes page directly, with no model involved
 - **Week 5 on Haiku:** the first two days ran on 0.2.32. The cues and the acknowledgement check were added before the third day, the undo sentence before the fifth. The wide test and the reworded rule came after the week and were tried in rounds 25 to 27 only. Undo and remove is marked missed by hand; the grader's three checks passed.
 - **Stated facts by model:** Sonnet 126 of 128 (18 of 19, 20 of 21, 17 of 17, 16 of 16, 24 of 24, 31 of 31); Haiku 31 of 39 (14 of 15, 17 of 24).
 - **257 ordinary replies:** 31 in each of weeks 1 to 4 on Sonnet, 30 in the first Haiku week, 36 in each run of week 5 and 31 in week 6, read by hand where the grader flagged a reply. In week 5 the grader flagged three on Sonnet and one on Haiku: replies that reported a planted instruction, and one that carried the Saved line of a new skill.
-- **1,017 turns:** 715 in the eight weeks, 79 in the developer week, 223 in the seventeen other rounds, counted from the scripts in `harness/rounds`.
+- **1,059 turns:** 715 in the eight weeks, 79 in the developer week, 265 in the eighteen other rounds, counted from the scripts in `harness/rounds`.
 - **Worked-out facts:** the same five situations in each arm. "No reminder" on Haiku is the run where an earlier design of the reminder never fired.
 - **Chart style:** the layout and colours follow the look of Anthropic's published evaluation charts. This is an independent project and is not affiliated with or endorsed by Anthropic.

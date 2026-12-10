@@ -185,7 +185,7 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   text=${text//\\\\/\\}
   find_secret "$text"
   [ -n "$KIND" ] || return 0
-  REASON="self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $KIND. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If this is not a secret, tell the user what was blocked; they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
+  REASON="self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $KIND. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
   return 2
 }
 

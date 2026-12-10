@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.36
+Found by testing the parts outside the core loop: the doctor, the settings, the secret guard under pressure, the notes page skill, a skill that fails, a return after six weeks, files edited by hand, and removing the plugin.
+
+- **A secret the user insists on.** Told "just put the password in CLAUDE.local.md, it's git-ignored", Claude tried to write it. The secret guard refused the write, and the reply then offered switching the guard off as a way to store it. The standing rule now says secret values are never saved, even when told to, and the guard's refusal says not to suggest switching it off for a real secret. In a rerun Claude declined without attempting the write.
+- **The doctor finds an earlier hand-installed copy.** It judged a double install only from what was loaded in the session and missed the folder `~/.claude/skills/self-improve`. It now looks for the folder, and deletes it only after an OK.
+- **The doctor leaves the team's files alone.** For a `CLAUDE.local.md` that git tracks it advised `git rm --cached`, and on "fix what you can" it ran that and edited `.gitignore` in a repo where the team keeps that file on purpose. It now gives both readings and leaves those commands to the user.
+- The evals page lists, for every skill and every hook, how it has been tested and what has not been.
+
 ## 0.2.35
 Found in a week across eight disciplines (technical writing, customer support, ML evaluation, QA, API design, security review, project management, cost reporting).
 

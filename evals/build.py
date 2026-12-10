@@ -348,6 +348,13 @@ def table_week6():
     return "\n".join(out)
 
 
+def table_coverage():
+    out = ["| Part | In sessions with a model | By script | Not tested |", "|---|---|---|---|"]
+    for c in DATA["coverage"]:
+        out.append(f"| **{c['part']}** ({c['kind']}) | {c['sessions']} | {c['script']} | {c['gap'] or 'Nothing known.'} |")
+    return "\n".join(out)
+
+
 def table_tests():
     out = ["| Suite | File | Result |", "|---|---|---|"]
     for s in DATA["script_tests"]:
@@ -360,7 +367,7 @@ def bullets_not_tested():
 
 
 BLOCKS = {"criteria": table_criteria, "weeks": table_weeks, "bars": table_bars, "scenarios": table_scenarios,
-          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6}
+          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6, "coverage": table_coverage}
 
 
 def refresh_readme():

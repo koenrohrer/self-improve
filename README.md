@@ -165,7 +165,7 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and eighteen shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work and nineteen shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -178,6 +178,7 @@ The plugin was run through eight scripted weeks of work and eighteen shorter rou
 - **Strong:** facts you state were saved in 126 of 128 cases on Sonnet, and none of 257 ordinary replies mentioned the plugin.
 - **Weakest:** turning a repeated request into a skill missed its bar in five of eight weeks. If a routine matters, say you want it as a skill.
 - **Smaller model:** Haiku saved 31 of 39 stated facts. Say "remember that" for anything you want kept.
+- **Around the core:** the doctor, the settings, the secret guard and removing the plugin were tested in one round, which found three faults, now fixed. The evals page lists how each skill and hook has been tested.
 - **Not tested:** real Claude Code sessions (the tests use stand-in sessions), Windows, and more than one run per scenario.
 
 ## Known limits

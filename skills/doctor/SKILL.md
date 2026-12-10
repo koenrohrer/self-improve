@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.35"
+  version: "0.2.36"
 ---
 
 # Doctor
@@ -21,10 +21,10 @@ On Windows, `~/.claude` is `%USERPROFILE%\.claude`. The plugin folder is `${CLAU
 Run all eight, in order, even when one fails.
 
 1. **Session rules.** Look in this session's context for the heading "Self-improvement rules (from the self-improve plugin)". Judge from context only; reading the file from disk proves nothing. PASS if it is there. If it is there only because `~/.claude/CLAUDE.md` contains it, PASS and say "via CLAUDE.md". If it appears twice, say so and offer to remove the copy from `~/.claude/CLAUDE.md`. Also look for the reminder line that came with this prompt and starts `self-improve:`; if it is missing, add an INFO line saying the per-prompt reminder hook did not run.
-2. **Folders.** `~/.claude/rules/` and `~/.claude/self-improve/` exist. Create whichever is missing and report "created".
+2. **Folders.** `~/.claude/rules/` and `~/.claude/self-improve/` exist. Create whichever is missing and report "created". Then look for `~/.claude/skills/self-improve/`: that folder is a copy installed by hand before the plugin existed, and with it the rules load twice and every hook runs twice. If it is there, report FAIL "earlier copy in ~/.claude/skills/self-improve" and offer to delete that one folder; delete it only after the user's OK.
 3. **Notes page.** Run `bash "<plugin folder>/hooks/si.sh" page` from the repo root (no `--open`). PASS if it prints `Notes page: <path>` and `~/.claude/self-improve/notes.html` was just written. Otherwise FAIL with the error text. Do not build the page by hand here; the point is to test the script. From then on the plugin's hook keeps the page current after each turn that changed something.
 4. **Settings.** Read `~/.claude/self-improve/settings.md`. Report the values of `mode`, `cap`, `page_refresh`, `secret_guard` and `digest`, or "defaults (auto, 30, on, on, on)" if there is no file. List each `no_save` repo, and say so if the reminder on this prompt says saving is paused for this session or off for this repo. Flag a line with an unknown key or an invalid value.
-5. **Repo notes ignored.** If the current folder is inside a git repo, run these two commands at the repo root, one at a time, so their output cannot be mixed up. First `git ls-files CLAUDE.local.md`: if it prints the file name, git tracks the file; report FAIL. Then `git check-ignore -q CLAUDE.local.md; echo $?`: 0 means ignored, report PASS. Otherwise report INFO: the capture-knowledge skill makes git ignore it before the first repo note. Outside a repo, report SKIP.
+5. **Repo notes ignored.** If the current folder is inside a git repo, run these two commands at the repo root, one at a time, so their output cannot be mixed up. First `git ls-files CLAUDE.local.md`: if it prints the file name, git tracks the file; report FAIL and give both readings in the problem line. If the team keeps shared notes in that file on purpose, there is nothing to fix: the plugin then shows each note about this repo to the user before writing it. If it was committed by accident, the user can run `git rm --cached CLAUDE.local.md` and add an ignore line. Do not run either yourself, not even on "fix what you can": untracking a file and editing `.gitignore` change what the team sees, so give the commands and leave them to the user. Then `git check-ignore -q CLAUDE.local.md; echo $?`: 0 means ignored, report PASS. Otherwise report INFO: the capture-knowledge skill makes git ignore it before the first repo note. Outside a repo, report SKIP.
 
 6. **Secret guard.** Two parts.
    - Script: run `bash "<plugin folder>/hooks/secret-guard.sh" --self-test`. It should print `secret guard self-test: ok`. If `bash` cannot be found, or it prints anything else, that is a FAIL; go to "If the secret guard failed".

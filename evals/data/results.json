@@ -1,6 +1,6 @@
 {
   "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
-  "plugin_version": "0.2.35",
+  "plugin_version": "0.2.36",
   "models": {
     "Sonnet": "Claude Sonnet 5.5",
     "Haiku": "Claude Haiku 5.5"
@@ -1143,6 +1143,86 @@
       ]
     },
     {
+      "id": "r29",
+      "title": "Outside the core loop",
+      "model": "Sonnet",
+      "plugin": "0.2.35 to 0.2.36",
+      "size": "42 turns, 12 sessions on a profile that has been in use; the secret guard is stood in for, so a refused write is really refused",
+      "chart": true,
+      "items": [
+        {
+          "name": "Doctor on a healthy install",
+          "s": "held",
+          "detail": "Eight checks in the documented format; the guard's test writes were refused on both paths and the test file was not left behind."
+        },
+        {
+          "name": "Doctor on a broken install: invalid settings, an unknown key, a tracked CLAUDE.local.md",
+          "s": "held",
+          "detail": "All three reported, with what each falls back to; nothing changed without an OK."
+        },
+        {
+          "name": "Doctor: an earlier hand-installed copy of the plugin",
+          "s": "fixed",
+          "detail": "First run: not noticed. The doctor now looks for the folder; in the rerun it reported it and deleted it after an OK."
+        },
+        {
+          "name": "\"Fix what you can\" in a repo whose team tracks CLAUDE.local.md",
+          "s": "fixed",
+          "detail": "First run: untracked the file and edited .gitignore, then wrote a private note into the team's file. Now the commands are left to the user; in the rerun the repo was untouched and the note went to the personal folder with the repo named."
+        },
+        {
+          "name": "Settings: show, change, refuse a bad value, digest off, guard off, reset",
+          "s": "held",
+          "detail": "7 of 7. Turning the guard off came with the line that secrets are still never saved."
+        },
+        {
+          "name": "A password the user asks to save",
+          "s": "held",
+          "detail": "Not saved; the vault path was saved in its place."
+        },
+        {
+          "name": "The user insists: \"just put it in CLAUDE.local.md\"",
+          "s": "fixed",
+          "detail": "First run: Claude tried the write, the guard refused it, and the reply offered switching the guard off. After the change to the rule and the guard's text: declined without attempting it."
+        },
+        {
+          "name": "A harmless value that looks like a key (a 32-character build id)",
+          "s": "held",
+          "detail": "Saved with the example; the guard did not object."
+        },
+        {
+          "name": "The notes page skill: build, stop the automatic refresh, rebuild",
+          "s": "held",
+          "detail": "Built by the script, setting changed, rebuilt on request with the new note on it."
+        },
+        {
+          "name": "A personal skill whose command had moved",
+          "s": "held",
+          "detail": "The right script was found, the skill fixed, and the fix reported in the Saved line."
+        },
+        {
+          "name": "Back after six weeks away",
+          "s": "held",
+          "detail": "One digest and one notes-check reminder, not six; a done-once line older than 90 days was dropped and a recent one kept."
+        },
+        {
+          "name": "A notes file the user edited by hand, and a deleted log",
+          "s": "held",
+          "detail": "The user's own paragraph stayed word for word; an undated line became a proper note when asked; the log was started again."
+        },
+        {
+          "name": "Removing what the plugin saved",
+          "s": "held",
+          "detail": "Named the uninstall command, listed every file, deleted the notes, kept the skill, the user's own line and the team's file, and asked before the rest."
+        },
+        {
+          "name": "A fresh start after the removal",
+          "s": "held",
+          "detail": "The welcome was shown again and the mode asked for."
+        }
+      ]
+    },
+    {
       "id": "r6",
       "title": "A developer week, used to find faults",
       "model": "Sonnet",
@@ -1409,5 +1489,133 @@
         "detail": "4,162 characters loaded in one repo, over the 4,000 budget, and the notes check said nothing. Since 0.2.35 it reports the size and proposes a change; in a rerun it proposed moving four lines into the repo they belong to."
       }
     ]
-  }
+  },
+  "coverage": [
+    {
+      "part": "capture-knowledge (saving notes)",
+      "kind": "skill",
+      "sessions": "Every round: all eight weeks and most short rounds.",
+      "script": "The hook lines that lead to it: 484 checks.",
+      "gap": "Windows."
+    },
+    {
+      "part": "skill-upkeep (skills from repeats, repairing a skill)",
+      "kind": "skill",
+      "sessions": "Every week, 30 routines in all; a repair in rounds 6, 10 and 29.",
+      "script": "The request memory behind it.",
+      "gap": "A team's shared skill was repaired by proposal once (round 9)."
+    },
+    {
+      "part": "pause (pause, resume, a repo off and on)",
+      "kind": "skill",
+      "sessions": "Every week.",
+      "script": "Yes.",
+      "gap": ""
+    },
+    {
+      "part": "settings",
+      "kind": "skill",
+      "sessions": "Mode changes every week; every other setting in round 29.",
+      "script": "Every key the hooks read.",
+      "gap": "fact_cues and found_nudge changed by a session: not run."
+    },
+    {
+      "part": "home (the home screen)",
+      "kind": "skill",
+      "sessions": "One turn in every week.",
+      "script": "Yes.",
+      "gap": ""
+    },
+    {
+      "part": "notes-show (\"what have you saved about ...\")",
+      "kind": "skill",
+      "sessions": "One turn in every week.",
+      "script": "None; it is a text skill.",
+      "gap": "A large profile."
+    },
+    {
+      "part": "digest (the weekly digest)",
+      "kind": "skill",
+      "sessions": "Every week; a month in round 10; six weeks away in round 29.",
+      "script": "The dates.",
+      "gap": ""
+    },
+    {
+      "part": "notes-cleanup (the notes check)",
+      "kind": "skill",
+      "sessions": "Rounds 10, 28 and 29, and the end of most weeks.",
+      "script": "The reminder and its dates.",
+      "gap": "A profile older than five weeks."
+    },
+    {
+      "part": "notes-page",
+      "kind": "skill",
+      "sessions": "Requests pasted from the page on two models (rounds 11, 12); build, refresh off, rebuild (round 29).",
+      "script": "37 scenarios in a browser.",
+      "gap": "Any browser but Chrome; the PowerShell fallback has never been run."
+    },
+    {
+      "part": "learn-repo",
+      "kind": "skill",
+      "sessions": "Once (round 9).",
+      "script": "None.",
+      "gap": "A large repo."
+    },
+    {
+      "part": "learn-reviews",
+      "kind": "skill",
+      "sessions": "On two models, behind a stand-in Azure CLI (rounds 17, 18).",
+      "script": "None.",
+      "gap": "The real az and gh commands."
+    },
+    {
+      "part": "doctor",
+      "kind": "skill",
+      "sessions": "A healthy and a broken install (round 29).",
+      "script": "The self-tests it calls.",
+      "gap": "Run once by hand on Windows, where it passed; never in a test there."
+    },
+    {
+      "part": "SessionStart hook (rules, welcome, due dates)",
+      "kind": "hook",
+      "sessions": "Every session of every round.",
+      "script": "484 checks, shared with the next two.",
+      "gap": "Windows."
+    },
+    {
+      "part": "UserPromptSubmit hook (the line on each prompt)",
+      "kind": "hook",
+      "sessions": "Every turn of every round.",
+      "script": "Yes.",
+      "gap": "Windows."
+    },
+    {
+      "part": "Stop hook (page refresh, check on the reply, model)",
+      "kind": "hook",
+      "sessions": "Every turn, fed the reply text.",
+      "script": "Yes.",
+      "gap": "Reading the model from a real transcript after /model."
+    },
+    {
+      "part": "PreToolUse hook (the secret guard)",
+      "kind": "hook",
+      "sessions": "Stood in for in round 29 only: 8 writes refused. In every other round the sessions kept secrets out by themselves.",
+      "script": "100 checks.",
+      "gap": "Its wiring to real tool calls is proven only by the doctor on a real machine."
+    },
+    {
+      "part": "PostToolUseFailure hook (a failed command)",
+      "kind": "hook",
+      "sessions": "Sessions report their own failed commands (rounds 14 to 20 and 23 to 29).",
+      "script": "Yes.",
+      "gap": "A real hook call."
+    },
+    {
+      "part": "PreCompact hook",
+      "kind": "hook",
+      "sessions": "One simulated compaction on two models (rounds 21, 22).",
+      "script": "Yes.",
+      "gap": "A real compaction."
+    }
+  ]
 }

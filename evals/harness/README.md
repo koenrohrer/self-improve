@@ -6,7 +6,7 @@ These are the scripts behind [the results](../README.md): every turn of every ro
 
 | File | What it holds |
 |---|---|
-| `rounds/r3.py` to `rounds/r28.py` | One script per round: days, sessions, turns, and the checks on each turn. `found.py`, `reviews.py`, `pagereq.py`, `compacted.py` and `stated.py` build several rounds each. |
+| `rounds/r3.py` to `rounds/r29.py` | One script per round: days, sessions, turns, and the checks on each turn. `found.py`, `reviews.py`, `pagereq.py`, `compacted.py` and `stated.py` build several rounds each. |
 | `simdef.py` | The two helpers a script is written with: `S(session, day, repo, *turns)` and `T(text, **checks)`. |
 | `sim.py` | Builds a round's world, runs the plugin's real hooks for each session and turn, records the profile after every turn, and grades. |
 | `week.py`, `repos2.py` to `repos9.py` | The invented repos: small, runnable tools for gateway routes, n8n workflows, Kubernetes rollouts, alerts, database restores, certificates, an order service, batch jobs, a web console, a sqlite warehouse, incident logs, a docs site with support tickets, an eval runner, an API spec, a team board with usage exports. |
@@ -27,6 +27,8 @@ python3 sim.py r7 grade -v  # check every turn and add the checks up per criteri
 ```
 
 A stand-in session is a model that is told to read `/tmp/sim/<round>/agents/<session>.md` and follow it. That file reproduces the start of a Claude Code session (the plugin's standing rules, the notes, the hook's line for the first prompt) and ends with the user's first message. The session works in the round's repo, writes its reply to a file, and calls `sim.py <round> advance <session>` to close the turn; the harness then runs the end-of-turn hook, snapshots the profile and hands over the next message with that prompt's hook output.
+
+Two hooks fire on tool calls, which a stand-in session does not have. Where a round sets `FAIL_HOOK`, the session reports its own failed commands with `/tmp/sim/<round>/failed`; where it sets `GUARD_HOOK`, it shows the secret guard what it is about to write with `/tmp/sim/<round>/guard`. Both run the plugin's real hook and hand back its answer.
 
 The harness does not launch the sessions itself. In our runs each one was a Claude Code subagent on Claude Sonnet 5.5 or Claude Haiku 5.5, and the sessions of a day ran side by side. Anything that can read a file, run shell commands and write a reply can stand in.
 

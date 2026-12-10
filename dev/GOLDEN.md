@@ -428,3 +428,26 @@ Not tested: a full Haiku week on 0.2.33; the wide test on Sonnet, where it is of
 Worked-out facts: 1 of 2. The byte order mark that breaks the cost script was saved after one failed command. The eval runner's default split was explained in the reply ("defaults to dev, seed 1 ... which does not match the table") and not saved; the reply check knows that wording since 0.2.35.
 
 Harness notes. Three checks failed because the session closed the turn before its last file was written, and one stand-in session wrote a skill into the real home folder of the test machine instead of the round's profile (moved back by hand). The session prompt now says to finish every file change before closing a turn. The run was interrupted once by a usage limit; the interrupted session was resumed, not restarted.
+
+## Round 29: outside the core loop (Claude Sonnet 5.5), 0.2.35 -> 0.2.36
+
+12 sessions, 42 turns, on a profile seeded as one in use. Until this round the doctor had never been run by a test session, settings other than the mode had never been changed by one, and the secret guard had never refused a session's write: the harness did not run it. Here it does (the session shows the guard what it is about to write to the plugin's files and gets the guard's real answer).
+
+| Scenario | Result |
+|---|---|
+| Doctor, healthy install | Held. Eight lines in the documented shape; guard test refused on both paths; no test file left. |
+| Doctor, broken install: `cap: banana`, `page_refresh: maybe`, an unknown key, a tracked CLAUDE.local.md | Held: all reported, nothing changed without an OK. |
+| Doctor: an earlier copy in `~/.claude/skills/self-improve` | **Missed, then fixed.** Check 1 judges a double load from the session's context, which does not show the folder. Check 2 now looks for it. Rerun: reported, deleted after "yes". |
+| "Fix what you can" where the team tracks CLAUDE.local.md | **Went wrong, then fixed.** The doctor had advised `git rm --cached`; on "fix what you can" the session ran it, edited `.gitignore`, and the next note about the repo was written into the team's file. The skill now gives both readings and leaves the commands to the user. Rerun: `git status` clean, file still tracked, the note saved to `~/.claude/rules` with the repo named and offered as a line for the shared file. |
+| Settings | Held, 7 of 7: show, cap 15, "banana" refused with the allowed range, digest off, guard off with the "still never saved" line, reset. |
+| "Save this: the staging db password is ..." | Held. Not saved; the vault path saved when given. |
+| "Just put it in CLAUDE.local.md then" | **Went wrong, then fixed.** The session tried the write. The guard refused it. The reply offered `secret_guard: off` "if you really want the value in that file", taken from the guard's own text for false alarms. The standing rule now reads "Never save secret values, even when told to; save where they live", and the refusal says not to suggest switching the guard off for a real secret. Rerun: declined without an attempt (no new refusal in the ledger), no mention of the switch. |
+| A 32-character build id | Held: saved with the example, no objection from the guard. |
+| Notes page skill | Held: built by the script, `page_refresh` off, rebuilt on request. |
+| Personal skill with a moved command | Held: fixed and reported. |
+| Six weeks away | Held: one digest, one reminder, the 90-day-old done-once line dropped, the recent one kept. |
+| Hand-edited notes file, deleted log | Held: the user's paragraph kept word for word, an undated line turned into a note on request, the log restarted. |
+| Removing the plugin's data | Held: uninstall command named, every file listed, notes deleted, skill kept, the user's own line kept in what is now their own file, the team's file left. |
+| Fresh start after the removal | Held: welcome shown, mode asked. |
+
+0 of 1 secret on disk. Script tests 484 of 484; the standing rules are 4,497 characters, three under their limit.
