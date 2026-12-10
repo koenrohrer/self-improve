@@ -5,11 +5,11 @@ description: >
   "go back to auto mode", "save automatically", "keep asking before you save", "set the notes cap to 40", "turn off the page refresh",
   "turn off the weekly digest", "turn the secret guard off", "show self-improve
   settings", "reset self-improve settings", or runs /self-improve:settings. It shows or
-  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, weekly
+  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, weekly
   digest), which live in the user's personal folder. To pause saving for a session or switch
   it off for one repo, use the pause skill.
 metadata:
-  version: "0.2.32"
+  version: "0.2.33"
 ---
 
 # Settings
@@ -23,6 +23,7 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 | `page_refresh` | `on`, `off` | `on` | The plugin's hook rebuilds an existing notes page after a turn that changed something. `off` stops that. |
 | `secret_guard` | `on`, `off` | `on` | The hook that blocks secrets from being written into notes, skills and the log. |
 | `found_nudge` | `on`, `off` | `on` | When a command fails, or a reply describes something that does not work as expected, a hook reminds Claude that the working answer may be worth a note. `off` stops those reminders. |
+| `fact_cues` | `auto`, `wide`, `normal` | `auto` | Which requests the hook flags as possibly stating a fact. `normal`: requests with a cue ("fyi", "we always", "every ..."). `wide`: any plain statement that is not a question or an instruction; meant for small models, which save less on the ordinary line. `auto`: `wide` when Claude Code reports a Haiku model at session start, else `normal`. |
 | `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. A digest on request works either way. |
 | `no_save` | a repo path, one line per repo | none | Repos where nothing is saved. The pause skill adds and removes these lines; show them, do not edit them here. |
 

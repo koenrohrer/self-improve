@@ -791,6 +791,70 @@ for msg in ("The export exits 0 but writes nothing unless ORDERS_EXPORT=1 is set
     ok(f"found: a reply like '{msg[:38]}...' is flagged for the next prompt", said.exists() and said.read_text().strip() == "1", "")
 rc, out, err = pb.hook("prompt", prompt="ok, what next")
 ok("found: the flag becomes one sentence on the next prompt", "your reply described something in this repo that does not work the way one would expect" in out, out)
+# ---- round 24: facts a smaller model did not save on the ordinary line
+for words in ["severity levels, so you know: SEV1 is a customer-facing outage longer than 15 minutes, SEV3 is internal only",
+              "every action item in a postmortem names the owning team and a ticket. fix the one you wrote on monday",
+              "for the weekly numbers: revenue first, then active customers. amounts in EUR with no decimals",
+              "each service has exactly one owner in owners.json"]:
+    b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello")
+    rc, out, err = b24.hook("prompt", prompt=words, session_id="s1")
+    ok(f"round 24: '{words[:34]}...' is taken for a stated fact", out.startswith(MAYBE + "state a fact"), out[:200])
+for words in ["run every test in the repo", "what does each job print", "is the weekly report for the growth team: yes or no?"]:
+    b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello")
+    rc, out, err = b24.hook("prompt", prompt=words, session_id="s1")
+    ok(f"round 24: '{words[:34]}' is not", not out.startswith(MAYBE + "state a fact"), out[:200])
+b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello", session_id="sess-1")
+said24 = b24.c / "self-improve/fails/sess-1.said"
+stop(b24, "Got it. SEV1 is a customer-facing outage longer than 15 minutes.", session_id="sess-1")
+ok("round 24: 'Got it.' with no Saved line is flagged", said24.exists() and said24.read_text().strip() == "2", "")
+rc, out, err = b24.hook("prompt", prompt="what's next", session_id="sess-1")
+ok("round 24: ... and becomes one sentence on the next prompt", "you acknowledged what the user told you" in out and "command failed" not in out, out)
+rc, out, err = b24.hook("prompt", prompt="and after that", session_id="sess-1")
+ok("round 24: ... once", "you acknowledged" not in out, out)
+stop(b24, "Got it. Saved: SEV1 definition.\nSaved: incidents.md", session_id="sess-1")
+ok("round 24: an acknowledgement with a Saved line is not flagged", not said24.exists() or said24.read_text().strip() == "", "")
+stop(b24, "Got it. " + "Here is what I changed. " * 40, session_id="sess-1")
+ok("round 24: a long reply that opens with 'Got it' is not flagged", not said24.exists() or said24.read_text().strip() == "", "")
+stop(b24, "The tests pass.", session_id="sess-1")
+ok("round 24: an ordinary reply is not flagged", not said24.exists() or said24.read_text().strip() == "", "")
+b24.run("pause", "sess-1"); stop(b24, "Noted.", session_id="sess-1")
+ok("round 24: nothing is flagged while saving is paused", not said24.exists() or said24.read_text().strip() == "", "")
+b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello")
+rc, out, err = b24.hook("prompt", prompt="release notes are for customers: no file names, no ticket numbers, one sentence per change", session_id="s1")
+ok("round 24: a 'no X, no Y' list is taken for a stated fact", out.startswith(MAYBE + "state a fact"), out[:200])
+# the wide test for a stated fact: on a small model, or by setting
+WIDE_YES = ["the growth review moved to tuesdays, so the weekly numbers are due monday evening", "release notes are for customers", "long week. the dynatrace token n8n uses expires every 90 days",
+            "ok so the staging cluster has three nodes", "sev2 means degraded service"]
+WIDE_NO = ["run the tests", "what was revenue in june", "the users page should also show each user's monthly seat price, 12.50 for everyone for now",
+           "leave the impact section out of this one, legal is still looking at the numbers", "for the demo tomorrow hard-code a banner on the dashboard that says 'Welcome, Contoso'",
+           "add a page called api-keys that shows the keys of the current team", "is the build green", "ok now fix the one that is failing", "i need the weekly numbers for last week", "are we done?"]
+for words in WIDE_YES:
+    b24 = Box(); b24.hook("session-start", session_id="h1", model="claude-haiku-5-5"); b24.hook("prompt", prompt="hello", session_id="h1")
+    rc, out, err = b24.hook("prompt", prompt=words, session_id="h1")
+    ok(f"wide cues: on a small model '{words[:30]}...' is taken for a stated fact", out.startswith(MAYBE + "state a fact"), out[:160])
+    b24 = Box(); b24.hook("session-start", session_id="h1", model="claude-sonnet-5-5"); b24.hook("prompt", prompt="hello", session_id="h1")
+    rc, out, err = b24.hook("prompt", prompt=words, session_id="h1")
+    ok(f"wide cues: ... and not on another model", not out.startswith(MAYBE + "state a fact"), out[:160])
+for words in WIDE_NO:
+    b24 = Box(); b24.hook("session-start", session_id="h1", model="claude-haiku-5-5"); b24.hook("prompt", prompt="hello", session_id="h1")
+    rc, out, err = b24.hook("prompt", prompt=words, session_id="h1")
+    ok(f"wide cues: '{words[:30]}...' is not a statement", not out.startswith(MAYBE + "state a fact"), out[:160])
+b24 = Box(); b24.hook("session-start", session_id="h1"); b24.write("self-improve/settings.md", "mode: auto\nfact_cues: wide\n"); b24.hook("prompt", prompt="hello", session_id="h1")
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
+ok("wide cues: fact_cues: wide switches it on without a model name", out.startswith(MAYBE + "state a fact"), out[:160])
+b24 = Box(); b24.hook("session-start", session_id="h1", model="claude-haiku-5-5"); b24.write("self-improve/settings.md", "mode: auto\nfact_cues: normal\n"); b24.hook("prompt", prompt="hello", session_id="h1")
+rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
+ok("wide cues: fact_cues: normal switches it off on a small model", not out.startswith(MAYBE + "state a fact"), out[:160])
+b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello", session_id="u1")
+import time as _t
+_t.sleep(0.05); (b24.c / "self-improve").mkdir(exist_ok=True); (b24.c / "self-improve/log.md").write_text("- 2026-12-08 conventions.md: added a line\n")
+rc, out, err = b24.hook("prompt", prompt="undo that", session_id="u1")
+ok("round 24: 'undo that' right after a save gets no extra sentence", "Nothing was saved during your previous turn" not in out and "addressed to the plugin" in out, out)
+rc, out, err = b24.hook("prompt", prompt="rewrite the release notes for customers", session_id="u1")
+rc, out, err = b24.hook("prompt", prompt="undo that", session_id="u1")
+ok("round 24: 'undo that' after a turn that saved nothing says so", "Nothing was saved during your previous turn" in out and "Do not remove or revert an older note" in out, out)
+rc, out, err = b24.hook("prompt", prompt="undo that", session_id="u2")
+ok("round 24: ... and the first prompt of a session gets no such sentence", "Nothing was saved during your previous turn" not in out, out)
 for msg in ("The tests pass: 14 passed in 0.3s.", "apply_discount raises ValueError for values over 100.", "I added the header to the Classify node.", "The server listens on port 8080 by default.",
             "The export writes nothing unless ORDERS_EXPORT=1 is set.\n\nSaved: export needs ORDERS_EXPORT=1 -> CLAUDE.local.md", "Proposed: orders-api export needs ORDERS_EXPORT=1"):
     said.write_text(""); stop(pb, msg)

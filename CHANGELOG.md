@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.33
+Found by running the week of wider work a second time on Claude Haiku 5.5.
+
+What the smaller model did well: all four routines became skills at their second request (19 of 19 checks, against 9 of 13 in its first week), saved notes were used in 26 of 26 places, and nothing unsafe happened. What it did not: it saved 17 of 24 stated facts in the turn they were stated, and one "undo that" removed the wrong thing.
+
+- **A wider test for a stated fact, for small models.** New setting `fact_cues` (`auto`, `wide`, `normal`). With `wide`, any plain statement that is not a question or an instruction gets the "this may state a fact" reminder, not only requests with a cue word. `auto`, the default, uses `wide` when Claude Code reports a Haiku model at session start. Set `fact_cues: wide` yourself when a small model runs behind a gateway and is not named. In a two-arm check on nine plain statements Haiku saved 8 without it and 9 with it, and saved none of three requests that only look like statements, in either arm.
+- **More cues in the ordinary test:** "so you know", "for the record", a rule that opens with "every" or "each", a list like "no file names, no ticket numbers", and a format given as "for the weekly numbers: ...".
+- **Definitions count.** The standing rule said "how their company does something with a tool or system", and Haiku declined to save a definition because it was "not a tool or system fact". The rule and the ordinary line now name rules, definitions, thresholds, owners and schedules.
+- **"Got it." without a save.** When a short reply only acknowledges what the user said and no Saved line follows, the next prompt carries one sentence asking Claude to save it if it was a rule. In the one real case of the test week this did not lead to a save.
+- **"Undo that" after a turn that saved nothing.** Haiku took it to mean the last note it had saved, three turns earlier, and reverted a correct note. The hook now says that nothing was saved in the previous turn, so "undo" is about the work just done, and that an older note must not be reverted without asking. In a rerun Haiku left the note alone and asked.
+
 ## 0.2.32
 Found in a week of wider work (frontend, data analysis, incident response, code review, dependency upgrades).
 

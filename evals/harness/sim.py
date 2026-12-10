@@ -242,8 +242,11 @@ def day(rnd, n):
         d = R.DAYS[n - 1]
         plug = render(rnd, s, d)
         src = "compact" if s.get("compact") else "startup"
-        rules = hook(rnd, R, s, "SessionStart", 0, {"source": src})
-        extra = hook(rnd, R, s, "SessionStart", 1, {"source": src})
+        start = {"source": src}
+        if getattr(R, "MODEL", None):       # Claude Code sometimes names the model at session start
+            start["model"] = R.MODEL
+        rules = hook(rnd, R, s, "SessionStart", 0, start)
+        extra = hook(rnd, R, s, "SessionStart", 1, start)
         blocks = []
         if s.get("compact"):
             blocks.append("This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.\n\n<summary>\n" + s["compact"].strip() + "\n</summary>")

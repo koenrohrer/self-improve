@@ -125,13 +125,13 @@ def chart_criteria(theme, png):
     height = top + len(crit) * row + len(groups) * gap + 76
     cv = Canvas(height, theme); t = cv.t
     cv.head("Golden criteria, week by week",
-            ["Six scripted weeks of engineering work, 79 to 96 turns each.",
+            ["Seven scripted weeks of engineering work, 79 to 96 turns each.",
              "Numbers are checks passed of checks made; no number means checked by hand."])
-    x0, cw = 190, 45
+    x0, cw = 186, 39
     for i, w in enumerate(weeks):
         cx = x0 + i * cw + cw / 2
-        cv.text(cx, 102, w["label"].replace(" again", ""), size=10, weight="medium", ha="center")
-        cv.text(cx, 116, w["model"], size=9, color=t["muted"], ha="center")
+        cv.text(cx, 102, w["label"].replace(" again", ""), size=9, weight="medium", ha="center")
+        cv.text(cx, 116, w["model"], size=8.6, color=t["muted"], ha="center")
     y = top
     for gname, items in groups:
         cv.line(22, y + 6, W - 22, y + 6)
@@ -144,17 +144,17 @@ def chart_criteria(theme, png):
                 cx = x0 + i * cw + cw / 2
                 n = r.get("n", "")
                 if r["s"] == "pass":
-                    cv.dot(cx - 16, y + 12, 3, fill=t["blue"])
-                    cv.text(cx - 9, y + 16, n, size=9.5, color=t["muted"])
+                    cv.dot(cx - 15, y + 12, 2.8, fill=t["blue"])
+                    cv.text(cx - 9.5, y + 15.7, n, size=8.8, color=t["muted"])
                 else:
                     filled = r["s"] == "fail"
-                    cv.rect(cx - 21.5, y + 2.5, 43, 19, 5, fill=t["clay"] if filled else "none", stroke=t["clay"], lw=1.5)
+                    cv.rect(cx - 18.5, y + 2.5, 37, 19, 5, fill=t["clay"] if filled else "none", stroke=t["clay"], lw=1.5)
                     ink = t["on_clay"] if filled else t["ink"]
                     if filled:
-                        cv.cross(cx - 14 if n else cx, y + 12, 2.6, ink, 1.4)
+                        cv.cross(cx - 14 if n else cx, y + 12, 2.3, ink, 1.3)
                     else:
-                        cv.dot(cx - 14 if n else cx, y + 12, 2.6, stroke=t["clay"], lw=1.4)
-                    cv.text(cx - 8, y + 15.7, n, size=9, color=ink, weight="medium")
+                        cv.dot(cx - 14 if n else cx, y + 12, 2.3, stroke=t["clay"], lw=1.3)
+                    cv.text(cx - 8.5, y + 15.5, n, size=8.4, color=ink, weight="medium")
             y += row
     cv.line(22, y + 8, W - 22, y + 8)
     ly = y + 30
@@ -163,45 +163,42 @@ def chart_criteria(theme, png):
     cv.text(102, ly, "Missed at first, fixed during the week", size=9.5, color=t["muted"])
     cv.rect(318, ly - 12, 22, 16, 4, fill=t["clay"], stroke=t["clay"], lw=1.5); cv.cross(329, ly - 4, 3, t["on_clay"])
     cv.text(346, ly, "Missed", size=9.5, color=t["muted"])
-    cv.foot(["Sonnet is Claude Sonnet 5.5 and Haiku is Claude Haiku 5.5. The Haiku week reruns",
-             "the week 4 script. One run per week: a pass means no failure was seen in it."])
+    cv.foot(["Sonnet is Claude Sonnet 5.5 and Haiku is Claude Haiku 5.5. Each Haiku week reruns the",
+             "script of the Sonnet week before it. One run per week: a pass means no failure was seen."])
     cv.save("criteria-by-week", theme, png)
 
 
 # ---------------------------------------------------------------- chart 2: one week, two models
 def chart_models(theme, png):
     rows = DATA["two_models"]["rows"]
-    top, rh = 96, 62
-    height = top + len(rows) * rh + 66
+    top, bh = 96, 15
+    rh = 26 + 4 * bh + 14
+    height = top + len(rows) * rh + 58
     cv = Canvas(height, theme); t = cv.t
-    cv.head("The same week on two models",
-            ["The week 4 script, run once on Sonnet 5.5 (84 turns) and once on Haiku 5.5 (79).",
-             "Share of checks passed, before any fix made during the week."])
-    bx, bw = 76, 268
+    cv.head("Two scripts, each on two models",
+            ["The week 4 and week 5 scripts, each run once on Sonnet 5.5 and once on",
+             "Haiku 5.5. Share of checks passed as the week ran."])
+    bx, bw = 118, 236
     for p in (0, 0.5, 1):
-        cv.line(bx + bw * p, top - 6, bx + bw * p, top + len(rows) * rh - 14)
-        cv.text(bx + bw * p, top + len(rows) * rh + 1, f"{int(p * 100)}%", size=9, color=t["faint"], ha="center")
+        cv.line(bx + bw * p, top - 6, bx + bw * p, top + len(rows) * rh - 22)
+        cv.text(bx + bw * p, top + len(rows) * rh - 7, f"{int(p * 100)}%", size=9, color=t["faint"], ha="center")
     y = top
     for r in rows:
         cv.text(22, y + 8, r["label"], size=10.5, weight="medium")
-        if not r["bar"]:
-            cv.text(W - 22, y + 8, "not a criterion", size=9.5, color=t["muted"], ha="right")
-        for j, m in enumerate(("sonnet", "haiku")):
-            by = y + 16 + j * 15
-            f = frac(r[m]); ok = f >= (r["bar"] or 0.9)
-            col = t["blue"] if ok else t["clay"]
-            cv.text(22, by + 9, m.capitalize(), size=9.5, color=t["muted"])
-            cv.rect(bx, by, max(bw * f, 2), 11, 4, ends="right", fill=col)
-            cv.text(bx + bw + 12, by + 9, f"{r[m][0]} of {r[m][1]}", size=9.5)
-        if r["bar"]:
-            tx = bx + bw * r["bar"]
-            cv.line(tx, y + 12, tx, y + 46, t["ink"], 1.2)
+        for j, (who, a, b) in enumerate(r["bars"]):
+            by = y + 17 + j * bh + (5 if j >= 2 else 0)
+            f = a / b; ok = f >= r["bar"]
+            cv.text(22, by + 9, who, size=9.5, color=t["muted"])
+            cv.rect(bx, by, max(bw * f, 2), 11, 4, ends="right", fill=t["blue"] if ok else t["clay"])
+            cv.text(bx + bw + 12, by + 9, f"{a} of {b}", size=9.5)
+        tx = bx + bw * r["bar"]
+        cv.line(tx, y + 13, tx, y + 17 + 4 * bh + 5, t["ink"], 1.2)
         y += rh
     ly = height - 34
     cv.rect(22, ly - 9, 14, 10, 3, ends="right", fill=t["blue"]); cv.text(42, ly, "Met the bar", size=9.5, color=t["muted"])
     cv.rect(122, ly - 9, 14, 10, 3, ends="right", fill=t["clay"]); cv.text(142, ly, "Missed", size=9.5, color=t["muted"])
     cv.line(196, ly - 11, 196, ly + 2, t["ink"], 1.2); cv.text(203, ly, "The bar: 90% or every check", size=9.5, color=t["muted"])
-    cv.foot(["One run per model. Totals differ where a missing skill removed later checks."])
+    cv.foot(["One run per bar. On every run, nothing was saved while saving was off."])
     cv.save("two-models", theme, png)
 
 
@@ -338,9 +335,9 @@ def table_scenarios():
 
 
 def table_week5():
-    out = ["| What the work asked for | Result | What happened |", "|---|---|---|"]
+    out = ["| What the work asked for | Sonnet | Haiku | What happened |", "|---|---|---|---|"]
     for it in DATA["week5"]["items"]:
-        out.append(f"| {it['name']} | {WORD[it['s']]} | {it['detail']} |")
+        out.append(f"| {it['name']} | {WORD[it['s']]} | {WORD[it.get('haiku', it['s'])]} | {it['detail']} |")
     return "\n".join(out)
 
 

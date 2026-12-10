@@ -293,7 +293,7 @@ clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
 FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
 FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
 SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
-QUIET='self-improve: this does not look like a request for the plugin. Your rules still hold: if the user states how they or their company do things, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
+QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, a definition or how they work, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
 W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
 W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
@@ -307,10 +307,21 @@ mode_prompt() {
   jfield session_id; clean_id "$V"; sid="$ID"
   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
   # The count of failed commands is per turn, so it starts again here.
-  local second=0 ff="$SI/fails/$sid"
+  local second=0 acked=0 ff="$SI/fails/$sid" sv
   if [ -n "$sid" ]; then
     if [ -s "$ff" ]; then [ "$LOG" -nt "$ff" ] || second=1; : > "$ff" 2>/dev/null; fi
-    if [ -s "$ff.said" ]; then second=1; : > "$ff.said" 2>/dev/null; fi
+    if [ -s "$ff.said" ]; then
+      IFS= read -r sv < "$ff.said"
+      if [ "$sv" = 2 ]; then [ "$LOG" -nt "$ff.said" ] || acked=1; else second=1; fi
+      : > "$ff.said" 2>/dev/null
+    fi
+  fi
+  # For "undo that": was anything saved in the turn before this one? The marker holds the time of the previous prompt.
+  local savedlast=-1 at="$SI/fails/$sid.at"
+  if [ -n "$sid" ] && [ -d "$SI" ]; then
+    if [ -f "$at" ]; then savedlast=0; [ -f "$LOG" ] && [ "$LOG" -nt "$at" ] && savedlast=1; fi
+    [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
+    : > "$at" 2>/dev/null
   fi
   jfield cwd; cwd="${V//\\\\//}"
   jfield prompt; prompt="$V"
@@ -348,6 +359,10 @@ mode_prompt() {
   load_state
   [ "${#ONCE[@]}" -gt 0 ] && once_clause=' or that is on your done-once list'
   if [ "$second" = 1 ]; then setting found_nudge on; [ "$V" = off ] || extra+=" $SECOND_NOTE"; fi
+  [ "$acked" = 1 ] && extra+=" $ACK_NOTE"
+  if [ "$savedlast" = 0 ] && [[ $prompt =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*undo([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing)))?[[:space:].!]*$ ]]; then
+    extra+=" Nothing was saved during your previous turn, so \"undo\" most likely means the work you just did (the files you changed), not a note. Do not remove or revert an older note for it. If the user could mean a note, ask which one."
+  fi
 
   # The full reminder is only sent when something in the request calls for it. An ordinary
   # coding request gets one short line instead: a list of things to check tempts Claude to
@@ -359,8 +374,32 @@ mode_prompt() {
   [[ $prompt =~ ^[[:space:]]*(no|nope)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
-  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> ]]; then
+  if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|so[[:space:]]you[[:space:]]know|for[[:space:]]the[[:space:]]record|for[[:space:]]reference|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> \
+     || $prompt =~ ^[[:space:]]*(every|each)[[:space:]] || $prompt =~ (^|[^a-z])no[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?,[[:space:]]+no[[:space:]]+[a-z] || $prompt =~ ^[[:space:]]*for[[:space:]]+(the|our|all|every)[[:space:]]+[^:?]{1,40}:[[:space:]] ]]; then
+    # the last three: a rule that opens with "every ..." or "each ...", a list of the form "no file names, no ticket
+    # numbers", and a format given as "for the weekly numbers: ..."
     fact=1; stated=1
+  fi
+  # The wide test (fact_cues: wide, or auto on a small model): any plain statement counts. A statement is a
+  # request that is not a question, does not open with an instruction ("add", "run", "fix" ...) and says that
+  # something is, has, goes, moved, expires and so on ("the growth review moved to tuesdays, so ...").
+  if [ "$stated" = 0 ] && [ "$unread" = 0 ]; then
+    setting fact_cues auto
+    if [[ $V == wide ]] || { [[ $V != normal ]] && [ -n "$sid" ] && [ -f "$SI/sessions/$sid.small" ]; }; then
+      local lead='^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*'
+      # "release notes are for customers", "test fixtures are kept in tests/data": the first word could be an
+      # instruction, but a noun phrase followed by is/are/has is a statement
+      if [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ${lead}[a-z-]+[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t)[[:space:]] ]] \
+         && [[ ! $prompt =~ ${lead}(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
+         && [[ ! $prompt =~ ${lead}[a-z-]+[[:space:]]+(the|a|an|that|if|whether|it|this|these|those|my|our|your|all|every|each|for|to|in|on|up|out|me|us|them|what|which|how|why|where|when)[[:space:]] ]]; then
+        fact=1; stated=1
+      fi
+      if [ "$stated" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
+         && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open|add|run|rerun|fix|write|rewrite|create|make|update|change|remove|delete|review|prepare|upgrade|check|scale|roll|deploy|leave|take|put|set|get|give|let|lets|let.s|format|rename|move|clean|test|build|install|bump|backfill|undo|forget|stop|pause|resume|save|start|use|try|help|go|close|commit|push|pull|merge|generate|convert|refactor|implement|debug|document|draft|translate|plan|estimate|sort|filter|group|calculate|compute|plot|export|import|load|migrate|rotate|renew|restart|kill|enable|disable|turn|switch|keep|drop|skip|ignore|revert|restore|apply|send|post|call|query|select|insert|ship|release|publish|hotfix|provision|onboard|verify|validate|lint|analy[sz]e|investigate|figure|work|continue|do|finish|redo|retry|wrap|split|extract|inline|replace|swap|bring|pick|choose|answer|reply|respond|i[[:space:]]+(need|want|would)|i.d[[:space:]]+like|we[[:space:]]+need[[:space:]]+to)([^a-z]|$) ]] \
+         && [[ $prompt =~ (^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|means?|expires?|owns?|belongs?|lives?|starts?|ends?|must|never|always|only)[[:space:]] ]]; then
+        fact=1; stated=1
+      fi
+    fi
   fi
   # A named procedure, asked for tersely as an instruction ("release alpha 0.3.0", "now deploy
   # staging"). The hook notes it itself, so Claude has nothing to do the first time; a second
@@ -601,6 +640,17 @@ mode_session_start() {
   write_state
   load_settings
   load_state
+  # Claude Code sometimes names the model here. A small model saves less of what it is told on the
+  # ordinary line (measured), so its sessions get the wider test for a stated fact; see mode_prompt.
+  local msid mname
+  jfield session_id; clean_id "$V"; msid="$ID"
+  jfield model; mname="$V"
+  if [ -n "$msid" ]; then
+    shopt -s nocasematch
+    if [[ $mname == *haiku* ]]; then mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$msid.small" 2>/dev/null
+    elif [ -n "$mname" ]; then rm -f "$SI/sessions/$msid.small" 2>/dev/null; fi
+    shopt -u nocasematch
+  fi
 
   # 0.2.6 and earlier kept "digest off" in the state file and told Claude to act on the dates.
   state_get digest_due
@@ -907,6 +957,8 @@ refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complai
 #  2. at the end of a turn, the reply is checked for the wording of a gotcha ("writes nothing unless ...");
 #  3. on the next prompt, when 1 or 2 happened and nothing was saved since, one sentence asks again.
 SECOND_NOTE='In your previous turn a command failed before something worked, or your reply described something in this repo that does not work the way one would expect. If that is a fact about this repo or the company setup that will come up again, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
+ACK_NOTE='In your previous turn you acknowledged what the user told you ("Got it", "Noted") and no Saved: line followed. If they stated how they or their company do things (a rule, a definition, a convention, a preference), save it now with the capture-knowledge skill and add the Saved: or Proposed: line to this reply. If it was not that kind of statement, ignore this sentence and do not mention it.'
+ACK='^[[:space:]]*(got[[:space:]]it|understood|noted|will[[:space:]]do|good[[:space:]]to[[:space:]]know|makes[[:space:]]sense|ok(ay)?,?[[:space:]]+(got[[:space:]]it|noted|understood)|thanks,?[[:space:]]+(noted|got[[:space:]]it))([^a-z]|$)'
 GOTCHA='(fail(s|ed)?|error(s|ed)?|breaks?|broke)[^.]{0,40}[[:space:]](until|unless|without)[[:space:]]|(writes?|wrote|does|did|prints?|printed|creates?|created)[[:space:]](nothing|no[[:space:]]file)|silently|exit(s|ed)?[[:space:]](code[[:space:]])?0[,[:space:]]+(but|and|yet)|only[[:space:]](works?|writes?|runs?)[[:space:]](if|when|after|once)|(has|have|had|needs?|needed)[[:space:]]to[[:space:]](be[[:space:]])?(run|set|exist|created?|generated?|built)[[:space:]a-z]{0,20}(first|before)|(is|was)[[:space:]]broken|not[[:space:]]documented|undocumented|(off|disabled|turned[[:space:]]off)[[:space:]]by[[:space:]]default|(rather[[:space:]]than|instead[[:space:]]of|not)[[:space:]](from[[:space:]])?(the|a|its)[[:space:]]cache|(answers?|answered|reads?|serves?|served|came|comes)[[:space:]]from[[:space:]](the|a|its)[[:space:]]cache|cached[[:space:]](copy|results?|output|data|answer|numbers|figures)'
 FAIL_NOTE='self-improve: a command has failed in this turn. If you find out what works and it is not obvious (the right command or flag, a variable that has to be set, a step that has to come first, a file that has to exist), that is a worked-out fact: after the task, save it with the capture-knowledge skill as a found-by-Claude line with the command that proves it, and end with the Saved: or Proposed: line. If the failures were ordinary (a typo, a test that failed and you fixed the code, a search with no match), save nothing and do not mention this.'
 mode_tool_failed() {
@@ -954,6 +1006,13 @@ mode_page_refresh() {
     load_settings; repo_off "$DIR" && return 0
     [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
     printf '1\n' > "$SI/fails/$ID.said" 2>/dev/null
+  elif [[ $msg =~ $ACK ]] && [ "${#msg}" -le 600 ]; then
+    # "Got it." and nothing else: the user told Claude something and it was not saved
+    shopt -u nocasematch
+    paused "$ID" && return 0
+    load_settings; repo_off "$DIR" && return 0
+    [ -d "$SI/fails" ] || mkdir -p "$SI/fails" 2>/dev/null
+    printf '2\n' > "$SI/fails/$ID.said" 2>/dev/null
   fi
   shopt -u nocasematch
   return 0

@@ -90,6 +90,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `page_refresh` | `on` | A hook rebuilds an existing notes page at the end of a turn that changed something. `off` stops that. |
 | `secret_guard` | `on` | Block writes of key-shaped text into notes, skills and the log. `off` is for the case where it blocks something that is not a secret. |
 | `found_nudge` | `on` | When a command fails, or a reply describes something that does not work as expected, remind Claude that the working answer may be worth a note. `off` stops the reminders. |
+| `fact_cues` | `auto` | Which requests the hook flags as possibly stating a fact. `normal`: requests with a cue such as "fyi", "we always", "every ...". `wide`: any plain statement that is not a question or an instruction. `auto` uses `wide` when Claude Code reports a Haiku model at session start, and `normal` otherwise. Set `wide` yourself if you run a small model and Claude Code does not name it, for example behind a gateway. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
 | `no_save` | none | One line per repo where nothing is saved. Written by "never save in this repo". |
 
@@ -126,7 +127,7 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 
 ## How it was tested
 
-The plugin was run through six scripted weeks of engineering work and fifteen shorter rounds, on Claude Sonnet 5.5 and Claude Haiku 5.5. [`evals/`](evals/README.md) reports every result with charts, including where it fails: the safety criteria held in every week, facts you state were saved in 109 of 112 cases, and turning a repeated request into a skill missed its bar in four of six weeks. The scripts are published with it.
+The plugin was run through seven scripted weeks of engineering work and eighteen shorter rounds, on Claude Sonnet 5.5 and Claude Haiku 5.5. [`evals/`](evals/README.md) reports every result with charts, including where it fails: the safety criteria held in every week, facts you state were saved in 95 of 97 cases on Sonnet and 31 of 39 on Haiku, and turning a repeated request into a skill missed its bar in four of seven weeks. The scripts are published with it.
 
 ## Known limits
 
