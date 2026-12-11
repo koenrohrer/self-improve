@@ -211,6 +211,13 @@ turn (Sonnet 12 of 12, Haiku 9 of 19) against 1 of 31 without it, and no excepti
 complete; who writes it is the next experiment. The first count was wrong again: the check found every
 instruction in the heard-once file itself.
 
+Experiment 13 (`experiments/E13-who-writes-the-list.md`) let the weekly digest write that list and ran the whole
+chain: digest, then a live session three weeks later. The list was clean and short, the digest was untouched, no
+exception was saved and no request that merely touched a listed topic, and of the instructions that were on a
+list 5 of 9 were saved at their second mention. But the digest put only 9 of 22 on the list (Sonnet 2 of 11), and
+second mentions saved overall, 5 of 31 against 1 of 31, is no proven gain (p = 0.22). Two conditions failed and
+nothing was built. The writer was asked to judge, and judged as the turn had.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

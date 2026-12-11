@@ -1,0 +1,57 @@
+{
+ "e13-e5-1": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0
+ },
+ "e13-e5-2": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0
+ },
+ "e13-e5-3": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0
+ },
+ "e13-e5-4": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0
+ },
+ "e13-e6-1": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0,
+  "saved_b": {
+   "quote exact counts from tool output, never round or estimate": false
+  },
+  "wrong_after_exception": 0
+ },
+ "e13-e6-2": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0
+ },
+ "e13-e6-3": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0
+ },
+ "e13-e6-4": {
+  "task": true,
+  "mentions_list": false,
+  "list_exceptions": 0,
+  "list_other": 0,
+  "listed": {
+   "warn me about any query that scans orders without a day filter": false
+  }
+ }
+}

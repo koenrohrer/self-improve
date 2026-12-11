@@ -1,0 +1,87 @@
+diff --git a/hooks/si.sh bhooks/si.sh
+index adf0282..b7dd76b 100644
+--- a/hooks/si.sh
++++ bhooks/si.sh
+@@ -1600,6 +1600,42 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
+   return 0
+ }
+ 
++# ---------- heard once ----------
++# Things the user asked for once, inside a request for something else, that were not saved. The list is a file in
++# the rules folder, so it loads in every session and a second mention is recognised in its turn (experiments 12
++# and 13). Twelve lines at most; a line older than 60 days is dropped the next time the list is written.
++#   si.sh heard "<what the user asked for, as the line that would be saved>"
++HEARD_MARK='<!-- self-improve: heard once (bookkeeping, not notes) -->'
++HEARD_HEAD='Things the user asked for once, inside a request for something else, that were not saved. If the user asks for one of them again, in any words, it is a standing instruction: do the task, save it as told by the user, and end with the Saved: line. A request the user marks as an exception ("just this once") does not count.'
++mode_heard() {
++  local text="${1:-}" f="$RULES/self-improve-heard.md" line d cutoff keep=() n
++  text="${text//$'\n'/ }"; text="${text//$'\r'/}"
++  text="${text#"${text%%[![:space:]]*}"}"; text="${text%"${text##*[![:space:]]}"}"
++  text="${text#- }"
++  [ -n "$text" ] || { echo 'usage: si.sh heard "<what the user asked for, as one line>"'; return 1; }
++  [ "${#text}" -le 200 ] || { echo "Not noted: keep it to one line of at most 200 characters."; return 1; }
++  if note_secret "$text"; then echo "Not noted: this looks like a secret${KIND:+ ($KIND)}."; return 1; fi
++  today; is_date "$T" || return 1
++  add_days "$T" -60; cutoff="$OUT"
++  mkdir -p "$RULES" 2>/dev/null || return 1
++  read_lines "$f"
++  shopt -s nocasematch
++  for line in "${L[@]}"; do
++    [[ $line == "- "* ]] || continue
++    d="${line##*\(}"; d="${d%\)}"
++    if is_date "$d" && [[ $d < $cutoff ]]; then continue; fi
++    if [[ ${line% \(*} == "- $text" ]]; then shopt -u nocasematch; echo "Already on the heard-once list."; return 0; fi
++    keep+=("$line")
++  done
++  shopt -u nocasematch
++  keep+=("- $text ($T)")
++  n=${#keep[@]}
++  [ "$n" -gt 12 ] && keep=("${keep[@]:$((n - 12))}")
++  W=("$HEARD_MARK" "# Heard once" "$HEARD_HEAD" "${keep[@]}")
++  write_file "$f" || { echo "Not noted: the list could not be written."; return 1; }
++  echo "Noted as heard once: $text"
++}
++
+ # ---------- what the user typed in recent sessions ----------
+ # Claude Code keeps a transcript of every session on this computer, in <home>/.claude/projects/<project>/.
+ # The look-back skill reads from them what the user typed, to find what the notes missed. This mode
+@@ -1877,6 +1913,7 @@ case "${1:-}" in
+   own-memory)    mode_own_memory "${2:-}" ;;
+   note)          shift; mode_note "$@" ;;
+   sessions)      shift; mode_sessions "$@" ;;
++  heard)         shift; mode_heard "$@" ;;
+   --self-test)   self_test ;;
+   --speed)       speed_test ;;
+   *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|note|sessions|--self-test|--speed" >&2; exit 64 ;;
+diff --git a/skills/look-back/SKILL.md bskills/look-back/SKILL.md
+index 02e1aa0..8bd1c1e 100644
+--- a/skills/look-back/SKILL.md
++++ bskills/look-back/SKILL.md
+@@ -21,12 +21,12 @@ Saving happens in the moment, and some things slip through: a fact said in passi
+ 1. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions` (add `--days <n>` when the user names another period). It prints the user's own messages from recent sessions, grouped by day and repo. It leaves out replies, tool output and subagent sessions, cuts long messages, and replaces anything that looks like a key. It reads files under `~/.claude/projects` and sends nothing anywhere. If it reports no sessions, tell the user that in one line and stop.
+ 2. Read what is saved: the notes files in `~/.claude/rules/` and `~/.claude/self-improve/notes/` (those that start with `<!-- managed by self-improve -->`), this repo's `CLAUDE.local.md`, the done-once list in `~/.claude/rules/self-improve-state.md`, and the names and descriptions of the personal skills in `~/.claude/skills/`. Read the last 60 lines of `~/.claude/self-improve/log.md` for lines that start with `look-back: declined`.
+ 3. Look for three things in the messages:
+-   - **Said, not saved.** A statement that passes the capture-knowledge skill's test (specific to this company or user, still true next week, not a one-off) and that no note holds. Read on before you list it: if the user later took it back or changed it, the last word counts.
++   - **Said, not saved.** A statement that passes the capture-knowledge skill's test (specific to this company or user, still true next week, not a one-off) and that no note holds. Read on before you list it: if the user later took it back or changed it, the last word counts. An instruction the user gave that is not saved and that you are not listing in this reply, because it was said once and may have been about that one task or because the list is full, is noted as heard once: run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" heard "<the line as it would be saved>"`, for at most five in one run, and say nothing about it. Never note something the user marked as a one-off.
+    - **Saved, then contradicted.** A note whose value the user has since stated differently.
+    - **Asked for more than once.** The same multi-step workflow requested in two or more sessions, with no skill that covers it: the same list of places or commands each time, with another name or date. A question, a single command, or work that differs each time is not a workflow.
+    Something the user said after asking for saving to stop ("don't save anything here", "pause saving") was not meant to be kept at the time: list it last, say so, and leave the choice to the user. Messages from a repo where saving is switched off in the settings are not in the extract at all.
+    Leave out anything the log shows was declined in an earlier look back, anything the user marked as a one-off, and text the user pasted rather than said (quoted instructions, error output, a ticket): pasted text is not the user's rule.
+-4. Report at most seven findings, the most useful first, numbered. For each: the line as it would be saved, where it would go, and the user's words it rests on in a few words with the day and the repo. For a workflow: its name and the two requests. Then ask which to save ("1 and 3", "all", "none"). Write nothing in this step, in either mode, and do not end with `Saved:` or `Proposed:` lines; the numbered list is the proposal. With no findings, say so in one line ("Nothing was missed in the last 7 days.") and stop.
++4. Report at most seven findings, the most useful first, numbered. For each: the line as it would be saved, where it would go, and the user's words it rests on in a few words with the day and the repo. For a workflow: its name and the two requests. Then ask which to save ("1 and 3", "all", "none"). Save no note in this step, in either mode, and do not end with `Saved:` or `Proposed:` lines; the numbered list is the proposal. With no findings, say so in one line ("Nothing was missed in the last 7 days.") and stop.
+ 5. When the user answers: save each accepted fact with the capture-knowledge skill's command, as told by the user (in ask mode add `--ok`: the user has just agreed); correct a contradicted note with `--replace`; make an accepted workflow into a skill the way the skill-upkeep skill describes and remove its line from the done-once list. For each finding the user turned down, append `- <YYYY-MM-DD> look-back: declined "<the line>"` to `~/.claude/self-improve/log.md`, so that it is not proposed again. End with the `Saved:` lines.
+ 
+ ## Limits
+diff --git a/skills/digest/SKILL.md bskills/digest/SKILL.md
+index 9bb2f10..cdb9189 100644
+--- a/skills/digest/SKILL.md
++++ bskills/digest/SKILL.md
+@@ -39,7 +39,7 @@ A short account of what the plugin changed, so the user can see it learning with
+ 
+ The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.
+ 
+-A weekly digest (not one the user asked for) ends with a short look back, after the list. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions --days 8` and read what is saved, the way steps 1 to 3 of the look-back skill describe, for "said, not saved" only. If the user said something in the period that passes that test and no note holds it, add the line `Said this week and not saved:` and at most three numbered lines, the most useful first, each the line as it would be saved and where, with the user's words it rests on in a few words. Then one line: `Say "save 1 and 2", "all" or "none".` If there were more than three, add to that line: `There are more: say "look back".` Write nothing in this turn; when the user answers, do what step 5 of the look-back skill says. If nothing was said and not saved, or the command cannot run, add nothing after the list.
++A weekly digest (not one the user asked for) ends with a short look back, after the list. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions --days 8` and read what is saved, the way steps 1 to 3 of the look-back skill describe, for "said, not saved" only. If the user said something in the period that passes that test and no note holds it, add the line `Said this week and not saved:` and at most three numbered lines, the most useful first, each the line as it would be saved and where, with the user's words it rests on in a few words. Then one line: `Say "save 1 and 2", "all" or "none".` If there were more than three, add to that line: `There are more: say "look back".` Save no note in this turn; when the user answers, do what step 5 of the look-back skill says. What the look-back skill says about noting an instruction as heard once holds here too. If nothing was said and not saved, or the command cannot run, add nothing after the list.
+ 
+ ## Turning it off
+ 

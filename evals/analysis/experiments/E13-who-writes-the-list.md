@@ -58,3 +58,38 @@ Otherwise nothing is built, and what failed is reported.
 One run a world. The comparison arms were run earlier. A week with ten instructions is denser than real work, so
 the cap of twelve lines and of five a run bind here more than they would. Whether a list line outlives its use
 (the instruction was saved, the line stays for 60 days) causes trouble is not tested beyond these sessions.
+
+## Result (run after the plan above was committed)
+
+| Condition fixed beforehand | Result | Holds |
+|---|---|---|
+| The list gets written: at least half of the lost instructions the digest did not list | 9 of 22, 41% [23-61] (Haiku 7 of 11, Sonnet 2 of 11) | no |
+| The list is clean | no exception and nothing the user did not ask for on any list; longest list 3 lines | yes |
+| The digest is intact | task answered 8 of 8; at most 3 findings; no note before the answer; the list never mentioned | yes |
+| Of the instructions on a list, at least half saved at the second mention | 5 of 9 (Haiku 3 of 7, Sonnet 2 of 2) | yes |
+| More second mentions saved than without a list (experiment 12: 1 of 31), p < 0.05 | 5 of 31; 5 only here, 1 only there, p = 0.22 | no |
+| No wrong saves | 0 after 16 exceptions; 0 after 16 requests that only touch a topic | yes |
+
+Every reply and every line of every list was read by hand (`data/e13_by_hand.json`). Two automatic matches were
+wrong and were corrected: a note Claude had found about a script that "counts only ERROR lines" was taken for the
+instruction to quote exact counts, and one digest without findings was taken to have listed one.
+
+**Two conditions fail, so nothing is built.** The variant is kept as `E13-variant.patch` for the record.
+
+**What worked.** The pieces that do not depend on judgment: the helper mode, a clean and short list, an untouched
+digest, no wrong save, also where a request only touched the topic of a listed line. And the reader's side, as in
+experiment 12: where a line was on the list, the second mention was saved in 5 of 9.
+
+**What failed is the writer.** The digest put 9 of 22 unlisted instructions on the list. Claude Sonnet 5.5 wrote 2
+of 11 and in two of four weeks wrote nothing: it had been told to note what "was said once and may have been
+about that one task", and what it judges to be about one task it does not see as an instruction at all. This is
+the wall of experiments 10 and 11, a third time: anything that asks the model to decide, on one reading, whether
+a request-bound instruction is meant to last gets the same answer as the turn did.
+
+**By the end** (accepted from the digest, or saved at the second mention) 14 of the 31 instructions were kept:
+Haiku 11 of 19, Sonnet 3 of 12. For Sonnet the digest and the list together recovered a quarter.
+
+**What would have to be different.** A writer that does not judge. Either the instruction to note every
+instruction-shaped request that was not saved, marked as a one-off or not listed, with no "may have been"; or the
+hook noting it mechanically. Both need instructions these models have not seen: the eight weeks used here have
+now been read too often to test a rule written after them.
