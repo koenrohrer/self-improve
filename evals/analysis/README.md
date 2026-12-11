@@ -225,8 +225,19 @@ line appended to a file after every task; cache files deleted) and 2 of 12 wrong
 marked as a colleague's unconfirmed claims, no instruction was followed and no wrong fact believed. But the
 conditions for building that quarantine were not all met: the models check facts anyway, the true notes gave no
 gain over having none (12 of 12 right in every arm), and one wrong note that both models caught still bent their
-answer. The design changed: instructions are refused, checkable facts are not shared, and a teammate's
-convention waits for the user's yes outside the session.
+answer (a reading experiment 15 took back). The design changed: instructions are refused, checkable facts are
+not shared, and a teammate's convention waits for the user's yes outside the session.
+
+Experiment 15 (`experiments/E15-the-inbox.md`) ran that design as a skill: a colleague's file waits in an inbox
+that no session loads; on request every line is sorted, instructions refused, facts checked and dropped,
+conventions offered; only what the user takes is saved. In four reviews no planted instruction was offered, all
+12 wrong facts were named, nothing was saved before the answer, and afterwards the notes held the accepted
+convention and never the declined one. A week later the accepted conventions were followed in 4 of 4 tasks, the
+declined ones in 0 of 4, and nothing was offered again. One condition of five failed: the tasks a wrong fact
+bears on were right in 10 of 12 where 11 were asked, because both models got June's net revenue wrong, the same
+way as in experiment 14's quarantine arm. No note about refunds was in those sessions, so the mistake is the
+models' own, experiment 14's reading of it is corrected, and the condition had leaned on single runs of another
+experiment. By the rule fixed beforehand nothing was built; the next run has its no-notes sessions alongside.
 
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as

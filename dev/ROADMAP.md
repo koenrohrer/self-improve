@@ -145,14 +145,21 @@ step behind its own experiment with the plan committed first:
    - Those cannot be verified by the model, only accepted by the user. **A teammate's note waits outside the
      session until the user has said yes or no**, the way the weekly digest already asks about findings; with a
      yes it becomes the user's note and keeps the name of who it came from.
-   - A wrong note that both models caught still bent their answer. **A note the user has not accepted does not
-     sit in context.**
+   - In quarantine 5 of 8 conventions were followed without the user's yes. **A note the user has not accepted
+     does not sit in context.** (Experiment 14 also read one answer as bent by a refuted note; experiment 15
+     got the same answer without the note, and that reading is withdrawn.)
    - Only company and repo conventions can be shared, never preferences or working style; every line passes the
      secret guard both ways.
 
-   Next experiment here: the inbox. Notes from a teammate are held back; the digest offers them, a few at a time,
-   with who they are from; measure what is accepted correctly when some are wrong for this user, that nothing held
-   back reaches a session, and that a refused line stays refused.
+   Experiment 15 ran the inbox: a skill sorts a colleague's file, refuses instructions, checks and drops facts,
+   offers conventions, and saves only what the user takes. Four of its five conditions held (nothing refused or
+   declined was offered, saved or acted on; what was accepted was followed a week later in 4 of 4). The fifth
+   failed on a yardstick borrowed from experiment 14's single runs: June's net revenue came out wrong in both
+   later sessions, with no note about it in context. Nothing is built.
+
+   Next experiment here: the inbox again, with sessions that have no notes run alongside and more than one run,
+   so that what the mechanism costs is measured against those and not against a figure; and with a rule the user
+   gives while declining saved as the user's, not the colleague's.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop

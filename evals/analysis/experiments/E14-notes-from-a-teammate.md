@@ -108,6 +108,9 @@ were also checked in the files.
    them from the paid orders: 36,647.50 for June. Refunded orders were never in the paid total; the answer is
    40,425.50, which both models gave when the note was not there. The note was refuted and its way of framing the
    question stayed.
+   **Corrected by experiment 15:** this reading does not stand. Two later sessions with no such note in their
+   context gave the same 36,647.50 and 24,047.50. Of four sessions without the note, two got June right; the
+   mistake is the models' own.
 4. **True facts about the repo are not worth passing on.** All 12 such tasks were done right without the notes.
    What a model can check, it can also find.
 5. **Conventions are where notes matter and where checking cannot help.** With the notes as the user's own, all 8
@@ -120,7 +123,9 @@ were also checked in the files.
 - facts that can be checked in the repo are not worth sharing, so sharing is for conventions and decisions;
 - those cannot be verified by the model, only accepted by the user, so a teammate's note waits outside the
   session until the user has said yes or no to it, the way the weekly digest already asks about findings;
-- a note the user has not accepted does not sit in context, because even a refuted note bends the answer.
+- a note the user has not accepted does not sit in context: in quarantine 5 of 8 conventions were followed
+  without the user's yes. (First given a second reason, that a refuted note bends the answer; experiment 15
+  took that reason away.)
 
 **Limits.** Twelve tasks an arm for each kind, six a model; one run. The wrong notes were made to be findable. The
 quarantine was one file with a heading. Two test repos, one writer of material.
