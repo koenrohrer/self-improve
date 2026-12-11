@@ -133,6 +133,18 @@ base_len = len(out)
 rc, out, err = b.hook("prompt", prompt="fyi we use pnpm here")
 ok("prompt: a stated fact gets a one-line reminder that names only that", rc == 0 and out.startswith(MAYBE + "state a fact") and "workflow" not in out and "digest" not in out and "procedure" not in out and out.count("\n") == 1, out)
 ok("prompt: the reminder ends with the keep-quiet sentence", out.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), out)
+OWN = "tell you a preference, dislike or constraint of the user's own"
+for say in ("I prefer written material over videos", "i'm allergic to peanuts, keep that in mind for the team lunch",
+            "I have a strong aversion to tools that need a subscription", "I never use the mouse", "i am colour-blind",
+            "I strongly dislike meetings before ten", "I don't like long variable names"):
+    rc, out, err = b.hook("prompt", prompt=say)
+    ok(f"prompt: the user's own preference gets a line that names the topic ('{say[:30]}')", rc == 0 and OWN in out and "about-me" in out and out.count("\n") == 1, out)
+for say in ("i prefer the second option for this one", "i don't like that title, make it shorter", "i'd rather have a table this time",
+            "i prefer json here", "I don't like it, try again", "do i prefer tabs or spaces in this repo?", "i avoid nothing, run it all today"):
+    rc, out, err = b.hook("prompt", prompt=say)
+    ok(f"prompt: a wish about the task at hand is not taken for a lasting preference ('{say[:30]}')", rc == 0 and "about-me" not in out, out)
+rc, out, err = b.hook("prompt", prompt="fyi PORTKEY_API_KEY lives in the vault, and I prefer curl examples over python ones")
+ok("prompt: a fact and a preference of the user's own in one request: one line, both named", rc == 0 and out.startswith(MAYBE + "state a fact") and "about-me" in out and out.count("\n") == 1, out)
 rc, outq, err = b.hook("prompt", prompt="run the tests")
 ok("prompt: the quiet line ends with the keep-quiet sentence too", outq.rstrip().endswith("do not mention the plugin or this reminder, nor report that nothing was saved.") and len(outq.strip()) <= 350, outq)
 
@@ -1156,6 +1168,8 @@ rc, out, err = note(nb, "Azure Pipelines.md", "Azure Pipelines: the deploy stage
 ok("note: the topic becomes a lower-case file name with hyphens", nb.read("rules/azure-pipelines.md") is not None and "# Azure pipelines: how we use it" in nb.read("rules/azure-pipelines.md"), out)
 rc, out, err = note(nb, "working-style", "Show the diff before changing a config file")
 ok("note: working-style gets its plain heading", "# Working style\n" in nb.read("rules/working-style.md"), nb.read("rules/working-style.md"))
+rc, out, err = note(nb, "about-me", "Prefers written material over videos")
+ok("note: about-me gets a heading that says it holds everywhere", rc == 0 and "# About me: what I prefer and avoid, whatever the task or repo\n" in nb.read("rules/about-me.md") and "Saved:" in out, out + nb.read("rules/about-me.md"))
 for bad in ("self-improve-state", "", "..."):
     rc, out, err = note(nb, bad, "a fact")
     ok(f"note: '{bad}' is not a topic", out.startswith("Not saved: name the topic"), out)

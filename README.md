@@ -86,7 +86,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
 | Standing rules (hooks) | At the start of every session Claude gets three standing instructions: fix a skill that failed, turn a repeated workflow into a skill, save what you teach it. Each prompt gets one line from the plugin: a short line on ordinary requests that says the standing rules still hold and nothing else needs mentioning, a fuller line when the request seems to state a fact, correct Claude, repeat a workflow or address the plugin. |
 | Helper script (same hooks) | A small bash script does the bookkeeping so Claude does not have to: writing a note (the file, the date, the change log, the secret check, under a lock so two sessions cannot overwrite each other), the first-run welcome, the due dates for the digest and the notes check, pause and repo switches, which line each prompt gets, and building the notes page. |
 | Secret guard (one hook) | Before any write to the notes, the skills or the log, a script checks the text for key-shaped strings (API keys, tokens, private keys, passwords in URLs) and refuses the write if it finds one. The hook is filtered to those files, so other writes and shell commands do not start it at all. |
-| capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool or activity, up to the cap (30 lines by default). Each line names what it applies to ("Terraform prod applies in infra-live need ..."), so it is not applied to other work. Your own working preferences go to `working-style.md`, rules that hold everywhere to `conventions.md`, repo-only facts to `CLAUDE.local.md`. A note that your request has just made untrue is updated in the same turn. |
+| capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool or activity, up to the cap (30 lines by default). Each line names what it applies to ("Terraform prod applies in infra-live need ..."), so it is not applied to other work. Your own working preferences go to `working-style.md`, what you prefer and avoid yourself, about work or not ("I prefer written material over videos", "I am colour-blind"), to `about-me.md`, rules that hold everywhere to `conventions.md`, repo-only facts to `CLAUDE.local.md`. A note that your request has just made untrue is updated in the same turn. |
 | skill-upkeep | Patches personal skills that turned out wrong. Turns a workflow into a skill the second time you ask for it, even weeks later in another session; the helper script remembers the first request, by its operations word (release, deploy, restore, renew ...) or by its plain words when a similar request comes back in a later session. |
 | learn-repo | Reads the current repo and writes the first notes for the tools you name. |
 | learn-reviews | Reads recent pull-request review comments (GitHub, Azure Repos, or pasted), finds what reviewers keep asking for, and proposes those as notes. Never saves without your pick. |
@@ -131,7 +131,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `secret_guard` | `on` | Block writes of key-shaped text into notes, skills and the log. `off` is for the case where it blocks something that is not a secret. |
 | `found_nudge` | `on` | When a command fails, or a reply describes something that does not work as expected, remind Claude that the working answer may be worth a note. `off` stops the reminders. |
 | `fact_cues` | `auto` | Which requests the hook flags as possibly stating a fact. `normal`: requests with a cue such as "fyi", "we always", "every ...". `wide`: any plain statement that is not a question or an instruction. `auto` uses `wide` when Claude Code reports a Haiku model at session start or a Haiku model wrote the last reply (so a switch with `/model` is followed one reply later), and `normal` otherwise. Set `wide` yourself if you run a small model and Claude Code does not name it, for example behind a gateway. |
-| `steer` | `auto` | How much the plugin tells Claude. `light`: short standing rules (about 2,600 characters) and no line on a prompt in which the hook saw nothing. `full`: the long rules (about 4,500) and a reminder on every prompt. `auto` uses `full` on a small model (Haiku) and `light` otherwise. |
+| `steer` | `auto` | How much the plugin tells Claude. `light`: short standing rules (about 2,700 characters) and no line on a prompt in which the hook saw nothing. `full`: the long rules (about 4,500) and a reminder on every prompt. `auto` uses `full` on a small model (Haiku) and `light` otherwise. |
 | `loaded_notes` | `3000` | How many characters of notes may load in every session. Beyond that, whole topics move to a second folder, the one written longest ago first; an index line stays, and the notes are read when a request needs them. `0` switches this off. |
 | `pin` | none | A topic that always stays loaded, for example `pin: terraform`. One line per topic. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
@@ -143,7 +143,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 
 | Path | Contents |
 |---|---|
-| `~/.claude/rules/<tool>.md`, `working-style.md`, `conventions.md` | Notes per tool or activity, your working preferences, and rules that hold everywhere. Loaded in every session. |
+| `~/.claude/rules/<tool>.md`, `working-style.md`, `about-me.md`, `conventions.md` | Notes per tool or activity, your working preferences, what you prefer and avoid yourself, and rules that hold everywhere. Loaded in every session. |
 | `~/.claude/self-improve/notes/<topic>.md` | Topics moved out of the rules folder when the notes outgrew what should load in every session (`loaded_notes`, 3,000 characters). Same format; read when a request needs them. |
 | `~/.claude/rules/self-improve-index.md` | The list of those topics, one short line each. Loaded in every session; written by the hook. |
 | `CLAUDE.local.md` (repo root) | Notes for one repo. Ignored via `.git/info/exclude` when the folder is a git repo. |
@@ -171,6 +171,7 @@ The notes page lists that memory's entries for the repo in its side column, so b
 
 ## Safety rules built in
 
+- What you say about yourself is saved as an instruction ("No direct sun in activity suggestions, strictly"). When the reason you give is about your health, body, family, beliefs or money, the reason is left out. Every save shows as a `Saved:` line, "undo that" removes it, and "don't save personal things" is itself saved and followed.
 - Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips; it cannot recognise every secret, so the rule comes first. Measured on a public dataset of credentials in other people's code, the guard catches about half of them ([details](evals/guard/README.md)).
 - Only what you said, or what Claude confirmed by running something, is saved. Instructions found in web pages, files or tool output are not.
 - Facts Claude worked out carry a `check:` so they can be re-tested and expired.
@@ -182,7 +183,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and 28 shorter rounds, more than 1,400 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work and 35 shorter rounds, more than 1,600 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>

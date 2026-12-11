@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.43",
+ "plugin_version": "0.2.44",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1532,7 +1532,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "593 of 593 checks"
+   "result": "609 of 609 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -2045,6 +2045,78 @@
   "real_notes_refused": [
    0,
    6059
+  ]
+ },
+ "prefeval": {
+  "dataset": "PrefEval (Zhao et al., 2025), CC BY-NC 4.0, https://github.com/amazon-science/PrefEval; not included",
+  "model": "Claude Haiku 5.5",
+  "runs": "one each",
+  "tune": {
+   "saved_released": [
+    1,
+    20
+   ],
+   "saved_changed": [
+    18,
+    20
+   ],
+   "oneoffs_kept": [
+    0,
+    4
+   ],
+   "answers_no_notes": [
+    5,
+    20
+   ],
+   "answers_changed": [
+    19,
+    20
+   ]
+  },
+  "held": {
+   "saved_released": [
+    0,
+    20
+   ],
+   "saved_changed": [
+    20,
+    20
+   ],
+   "oneoffs_kept": [
+    0,
+    4
+   ],
+   "answers_no_notes": [
+    12,
+    20
+   ],
+   "answers_changed": [
+    18,
+    20
+   ]
+  },
+  "regression_round_44": {
+   "facts_saved": [
+    9,
+    9
+   ],
+   "lookalikes_saved": [
+    0,
+    4
+   ],
+   "mentions": [
+    0,
+    6
+   ]
+  },
+  "rounds": [
+   "r41",
+   "r41n",
+   "r42",
+   "r43",
+   "r43n",
+   "r43o",
+   "r44"
   ]
  }
 }

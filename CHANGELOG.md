@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.44
+What you tell Claude about yourself is now kept, not only what you tell it about your company.
+
+- **Found on a public dataset.** PrefEval pairs a stated preference ("I avoid ...", "I prefer ...") with a question that tests it. Twenty were said in one session and asked about the next day in another repository, on Claude Haiku 5.5. The released plugin saved 1 of 20 on the half used for tuning and 0 of 20 on the half held out. Its rules covered how a company works and how you want Claude to work with you; anything else got "Noted, I will take that into account", which was gone when the session ended.
+- **After the change:** 18 of 20 and 20 of 20 saved, none of eight one-off wishes kept ("I'd rather have a table this time"), and 18 of 20 held-out questions answered the way the preference asks, against 12 of 20 with no notes. Twenty pairs a half, one run each. The nine plain company facts of round 25 were run again: 9 of 9 saved, no look-alike saved.
+- **The rules** now name a standing preference of your own, about work or not. They did not get longer: the short rules are 2,687 characters and the long ones 4,497, inside the same bars.
+- **The hook** recognises such a statement ("I prefer ...", "I never use ...", "I am allergic to ...") and says where it goes. Words that tie it to the task at hand ("this time", "for now", "I don't like that title"), and questions, switch the cue off.
+- **A new topic, `about-me`,** holds these notes. It always loads, in every repository, like `working-style`.
+- **Sensitive reasons are left out.** When the reason you give is about health, body, family, beliefs or money, the note keeps the instruction and how strict it is ("No nuts in food suggestions, strictly") and not the reason.
+- **Both halves are kept.** One held-out miss came from a note that kept what the user avoids and dropped what they want instead. The capture skill now says to keep both; that wording has not been measured.
+- Still missed: a preference that comes as a need with its reason ("I have ..., so I need ...") can be taken for a request.
+- PrefEval is licensed CC BY-NC 4.0 (non-commercial). It is not in the repository, and none of its text is. `evals/prefs/` has the method and the misses.
+
 ## 0.2.43
 The secret guard, measured on a public dataset for the first time and improved against it.
 

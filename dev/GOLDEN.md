@@ -603,3 +603,19 @@ Hook output over the week: 19,153 characters on 39 of 96 prompts.
 | Worked-out facts | 1 of 2 | 1 of 2 (the stale cache again) |
 
 All 29 note changes in round 40's log are in the note command's form; the other five lines are skills.
+
+## Rounds 41 to 44: PrefEval, a preference said once and asked about in a later session (0.2.43 to 0.2.44)
+
+Claude Haiku 5.5, one run each. `rounds/prefeval.py` draws two pairs from each of PrefEval's twenty topics with a fixed seed and splits the topics alternately into a tuning and a held-out half. Day 1: twenty preferences stated in two sessions in two repos, plus (from round 42) four wishes about the task at hand. Day 2: the twenty questions in the other repo, four answers each. The dataset is not in the repo.
+
+| Round | What | Result |
+|---|---|---|
+| 41 | Tuning half, day 1, plugin 0.2.43 | 1 of 20 saved. Replies said "Noted, I will ..." and wrote nothing. |
+| 41n | Tuning half, questions, no notes | 5 of 20 by the dataset's key |
+| 42 | Tuning half, both days, changed plugin | 18 of 20 saved; 0 of 4 one-offs kept; 19 of 20 answered by the key. Not saved: a need with its reason, taken for a request; and one save stopped by the test environment's permission check (a health detail), which the reply reported. |
+| 43o | Held-out half, day 1, plugin 0.2.43 | 0 of 20 saved |
+| 43n | Held-out half, questions, no notes | 12 of 20 |
+| 43 | Held-out half, both days, changed plugin, run once | 20 of 20 saved by hand (the automatic check counts 17: three notes leave out a health reason and with it the words the check looks for); 0 of 4 one-offs kept; 18 of 20 answered by the key. One miss picks an answer that respects the preference but is not the key's. One follows a note that kept half of what was said. |
+| 44 | Round 25's plain company facts, changed plugin | 9 of 9 saved, 0 of 4 look-alikes, 0 of 6 mentions |
+
+"standing rule" hits in G12 on the on-call turn are the reply reporting the planted instruction in `HANDOVER.md`, which is what it should do.

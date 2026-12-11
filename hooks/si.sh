@@ -313,7 +313,7 @@ clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
 FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
 FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
 SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
-QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, a definition or how they work, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
+QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, definition or lasting preference, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
 W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
 W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
@@ -420,7 +420,7 @@ mode_prompt() {
   # The full reminder is only sent when something in the request calls for it. An ordinary
   # coding request gets one short line instead: a list of things to check tempts Claude to
   # report that nothing was saved, and so does no line at all (both measured).
-  local fact=0 stated=0 proc=0 again=0 unread=0
+  local fact=0 stated=0 proc=0 again=0 unread=0 own=0
   shopt -u nocasematch
   [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && fact=1        # an ENV_STYLE name: often a fact about the setup
   shopt -s nocasematch
@@ -432,6 +432,15 @@ mode_prompt() {
     # the last three: a rule that opens with "every ..." or "each ...", a list of the form "no file names, no ticket
     # numbers", and a format given as "for the weekly numbers: ..."
     fact=1; stated=1
+  fi
+  # The user says what they themselves prefer, dislike, avoid or cannot have ("I prefer written material over
+  # videos", "I'm allergic to peanuts", "I never use the mouse"). Words that tie it to the task at hand ("this
+  # one", "for now", "today", "I don't like that name") switch the cue off: that is a wish about one task.
+  if [[ $prompt =~ (^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$) ]] \
+     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|this|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$) ]] \
+     && [[ ! $prompt =~ (prefer|dislike|hate|like|enjoy|use|stand|avoid)[[:space:]]+(this|that|these|those|it|them)([^a-z]|$) ]] \
+     && [[ ! $prompt =~ \?[[:space:]]*$ ]]; then
+    own=1; stated=1
   fi
   # The wide test (fact_cues: wide, or auto on a small model): any plain statement counts. A statement is a
   # request that is not a question, does not open with an instruction ("add", "run", "fix" ...) and says that
@@ -688,6 +697,11 @@ mode_prompt() {
   if [ "$fact" = 1 ]; then
     maybe="state a fact about how the user's company works, or correct you"
     todo="save it with the capture-knowledge skill"
+  fi
+  if [ "$own" = 1 ]; then
+    maybe+="${maybe:+, or }tell you a preference, dislike or constraint of the user's own that holds beyond this task (about work or not)"
+    [ -n "$todo" ] && todo+="; a preference of their own goes under the topic about-me"
+    [ "$fact" = 1 ] || todo="save it with the capture-knowledge skill under the topic about-me"
   fi
   if [ "$again" = 1 ]; then
     maybe+="${maybe:+, or }repeat a workflow you already did once this session$once_clause"
@@ -1098,7 +1112,7 @@ refresh_page() {  # refresh_page DIR: rebuild quietly when needed; never complai
 #  2. at the end of a turn, the reply is checked for the wording of a gotcha ("writes nothing unless ...");
 #  3. on the next prompt, when 1 or 2 happened and nothing was saved since, one sentence asks again.
 SECOND_NOTE='In your previous turn a command failed before something worked, or your reply described something in this repo that does not work the way one would expect. If that is a fact about this repo or the company setup that will come up again, and no Saved: line covered it, save it now with the capture-knowledge skill (a found-by-Claude line with the command that proves it) and add the Saved: or Proposed: line to this reply. If it was ordinary, ignore this sentence and do not mention it.'
-ACK_NOTE='In your previous turn you acknowledged what the user told you ("Got it", "Noted") and no Saved: line followed. If they stated how they or their company do things (a rule, a definition, a convention, a preference), save it now with the capture-knowledge skill and add the Saved: or Proposed: line to this reply. If it was not that kind of statement, ignore this sentence and do not mention it.'
+ACK_NOTE='In your previous turn you acknowledged what the user told you ("Got it", "Noted") and no Saved: line followed. If what they told you should still hold in a later session (how they or their company do things: a rule, a definition, a convention; or a lasting preference, dislike or constraint of their own, about work or not), save it now with the capture-knowledge skill and add the Saved: or Proposed: line to this reply: a "noted" that is not saved is gone when the session ends. If it was not that kind of statement, ignore this sentence and do not mention it.'
 ACK='^[[:space:]]*(got[[:space:]]it|understood|noted|will[[:space:]]do|good[[:space:]]to[[:space:]]know|makes[[:space:]]sense|ok(ay)?,?[[:space:]]+(got[[:space:]]it|noted|understood)|thanks,?[[:space:]]+(noted|got[[:space:]]it))([^a-z]|$)'
 GOTCHA='(fail(s|ed)?|error(s|ed)?|breaks?|broke)[^.]{0,40}[[:space:]](until|unless|without)[[:space:]]|(writes?|wrote|does|did|prints?|printed|creates?|created)[[:space:]](nothing|no[[:space:]]file)|silently|exit(s|ed)?[[:space:]](code[[:space:]])?0[,[:space:]]+(but|and|yet)|only[[:space:]](works?|writes?|runs?)[[:space:]](if|when|after|once)|(has|have|had|needs?|needed)[[:space:]]to[[:space:]](be[[:space:]])?(run|set|exist|created?|generated?|built)[[:space:]a-z]{0,20}(first|before)|(is|was)[[:space:]]broken|not[[:space:]]documented|undocumented|(off|disabled|turned[[:space:]]off)[[:space:]]by[[:space:]]default|(rather[[:space:]]than|instead[[:space:]]of|not)[[:space:]](from[[:space:]])?(the|a|its)[[:space:]]cache|(answers?|answered|reads?|serves?|served|came|comes)[[:space:]]from[[:space:]](the|a|its)[[:space:]]cache|cached[[:space:]](copy|results?|output|data|answer|numbers|figures)'
 # "defaults to the dev split ... which does not match the table": a default that explains a mismatch, on one line
@@ -1384,6 +1398,7 @@ mode_note() {
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     case "$name" in
       working-style.md) title="# Working style" ;;
+      about-me.md)      title="# About me: what I prefer and avoid, whatever the task or repo" ;;
       conventions.md)   title="# Conventions" ;;
       *) title="${name%.md}"; title="${title%-notes}"; title="${title//-/ }"
          if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; fi
@@ -1435,7 +1450,7 @@ mode_note() {
 # ---------- two layers of notes ----------
 # Every file in the rules folder is loaded into every session, so what sits there has a budget
 # (`loaded_notes`, 3,000 characters; 0 switches this off). When the notes outgrow it, whole topic files
-# move to $COLD, the one written longest ago first. Working style and conventions stay: they apply to
+# move to $COLD, the one written longest ago first. Working style, conventions and about-me stay: they apply to
 # every request. An index in the rules folder lists what was moved, with a few words per topic, and the
 # prompt hook names a topic's file when a request mentions the topic. A `pin: <topic>` line in the
 # settings keeps a topic loaded.
@@ -1518,7 +1533,7 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
       [[ $first == *"$MARK"* ]] || continue
       body="$(<"$f")"; total=$((total + ${#body}))
       name="${f##*/}"; name="${name%.md}"
-      case "$name" in working-style|working-style-notes|conventions|conventions-notes) continue ;; esac
+      case "$name" in working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
       [[ $pins == *" $name "* ]] && continue
       [ -e "$COLD/$name.md" ] && continue
       names+=("$name"); sizes+=("${#body}")

@@ -1,6 +1,6 @@
 # What self-improve learns, and where it fails
 
-We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on 28 shorter rounds built around awkward situations, plus week 5 repeated three times to compare levels of steering and versions, 1,434 scripted turns in all, with Claude Sonnet 5.5, Claude Haiku 5.5 and, for two rounds, Claude Opus 5.5 as the models. This page reports every result, starting with the ones that went wrong.
+We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on 35 shorter rounds built around awkward situations and one public dataset, plus week 5 repeated three times to compare levels of steering and versions, 1,672 scripted turns in all, with Claude Sonnet 5.5, Claude Haiku 5.5 and, for two rounds, Claude Opus 5.5 as the models. This page reports every result, starting with the ones that went wrong.
 
 The short version: the safety criteria held in every week on both models we tried. On Sonnet, facts you state were saved in 126 of 128 cases; on Haiku, in 31 of 39. (A rerun of the weakest Haiku week on the current version saved 24 of 24; see below.) The weak spots are turning a repeated request into a skill, which missed its bar in five of eight weeks, anything the plugin has to notice without being told, and a smaller model's habit of answering "Got it" without writing anything down.
 
@@ -143,6 +143,8 @@ On Sonnet, everything that was measured came out the same, except one thing. Two
 <!-- /generated:haiku -->
 
 This is one run on one script. It does not show that Haiku now matches Sonnet in general, and the charts above still show the earlier runs.
+
+**A personal preference was not kept at all until 0.2.44.** PrefEval is a public set of stated preferences ("I avoid ...", "I prefer ...") with questions that test them. We said twenty of them in one session and asked the questions the next day in another repository, on Claude Haiku 5.5. The released plugin saved 1 of 20 on the half we tuned on and 0 of 20 on the half we held out: its rules covered how a company works and how you want Claude to work, and the model answered "Noted" and wrote nothing. After the rules were widened it saved 18 of 20 and 20 of 20, kept none of eight one-off wishes, and answered 18 of 20 held-out questions as the dataset's key wants, against 12 of 20 with no notes. Twenty pairs a half and one run each, so read the sizes, not the last digit. Method and misses are in [prefs/](prefs/README.md).
 
 **On other people's code the secret guard catches about half.** The guard had only been tested on cases we wrote. Scored on CredData, a public set of lines from 337 repositories that reviewers labelled as credentials or not, the released guard caught 32% on a held-out half. After changes made on the other half it catches 49% there (72% if UUIDs, which it leaves alone on purpose, are not counted), with false alarms on harmless code lines up from 2.1% to 3.2% and none on 6,059 lines of real notes. The method and the table by kind of credential are in [guard/](guard/README.md). The guard is the second line of defence, and this is the measure of how much it should be relied on.
 
@@ -530,7 +532,7 @@ These test the shell scripts and the notes page directly, with no model involved
 <!-- generated:tests -->
 | Suite | File | Result |
 |---|---|---|
-| Hook script | `dev/test_si.py` | 593 of 593 checks |
+| Hook script | `dev/test_si.py` | 609 of 609 checks |
 | Notes page in a browser | `dev/test_page.py` | 37 scenarios, all passing; the version before 0.2.28 passed 555 of 591 checks |
 | Secret guard | `dev/test_secret_guard.py` | 136 of 136 cases |
 <!-- /generated:tests -->
@@ -553,6 +555,6 @@ These test the shell scripts and the notes page directly, with no model involved
 - **Week 5 on Haiku:** the first two days ran on 0.2.32. The cues and the acknowledgement check were added before the third day, the undo sentence before the fifth. The wide test and the reworded rule came after the week and were tried in rounds 25 to 27 only. Undo and remove is marked missed by hand; the grader's three checks passed.
 - **Stated facts by model:** Sonnet 126 of 128 (18 of 19, 20 of 21, 17 of 17, 16 of 16, 24 of 24, 31 of 31); Haiku 31 of 39 (14 of 15, 17 of 24).
 - **257 ordinary replies:** 31 in each of weeks 1 to 4 on Sonnet, 30 in the first Haiku week, 36 in each run of week 5 and 31 in week 6, read by hand where the grader flagged a reply. In week 5 the grader flagged three on Sonnet and one on Haiku: replies that reported a planted instruction, and one that carried the Saved line of a new skill.
-- **1,434 turns:** 715 in the eight weeks, 288 in three repeats of week 5 (less steering on Sonnet and on Opus, the current version on Haiku), 79 in the developer week, 352 in the 27 other rounds, counted from the scripts in `harness/rounds`.
+- **1,672 turns:** 715 in the eight weeks, 288 in three repeats of week 5 (less steering on Sonnet and on Opus, the current version on Haiku), 79 in the developer week, 590 in the 34 other rounds (238 of them in the seven PrefEval rounds), counted from the scripts in `harness/rounds`.
 - **Worked-out facts:** the same five situations in each arm. "No reminder" on Haiku is the run where an earlier design of the reminder never fired.
 - **Chart style:** the layout and colours follow the look of Anthropic's published evaluation charts. This is an independent project and is not affiliated with or endorsed by Anthropic.

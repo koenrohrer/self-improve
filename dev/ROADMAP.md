@@ -118,7 +118,9 @@ guard). It runs on request; the weekly digest offers it.
 
 Done since: Claude Code's own memory is listed on the notes page (0.2.42). The light level was run on Opus and week 5 again on Haiku (rounds 38 to 40). The secret guard was scored and improved on CredData, a public dataset (0.2.43, `evals/guard/`).
 
-Public datasets still to use: PrefEval and LongMemEval for applying and updating what was said, through the harness on Haiku; SkillsBench for whether skills the plugin writes help.
+PrefEval was run through the harness on Haiku (0.2.44, `evals/prefs/`): a personal preference was not kept at all before, and is now.
+
+Public datasets still to use: LongMemEval for updating what was said (its data is on Hugging Face, which the test sandbox could not reach); PrefEval's implied preferences; SkillsBench for whether skills the plugin writes help.
 
 ## Later, not scheduled
 
