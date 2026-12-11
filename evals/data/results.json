@@ -2781,6 +2781,42 @@
    },
    "decision": "the sentence was not shown to add anything; the skill is unchanged",
    "plan_committed_before_run": "f8f8179"
+  },
+  "E12": {
+   "question": "does a list of what was heard once, loaded in every session, make a second mention weeks later get saved in the turn",
+   "pairs": 31,
+   "saved": {
+    "as_it_is": 1,
+    "with_the_list": 21
+   },
+   "by_model": {
+    "haiku": {
+     "of": 19,
+     "as_it_is": 0,
+     "with_the_list": 9
+    },
+    "sonnet": {
+     "of": 12,
+     "as_it_is": 1,
+     "with_the_list": 12
+    }
+   },
+   "mcnemar": {
+    "only_with_the_list": 20,
+    "only_as_it_is": 0,
+    "p": "below 0.0001"
+   },
+   "all_35": {
+    "as_it_is": 1,
+    "with_the_list": 22
+   },
+   "saves_after_16_exceptions": {
+    "as_it_is": 0,
+    "with_the_list": 0
+   },
+   "note": "the first automatic count (31 of 31) matched the heard-once file itself and was redone on notes the round added",
+   "decision": "the mechanism works when the list is right; next is who writes the list; nothing in the plugin changed",
+   "plan_committed_before_run": "2819f48"
   }
  }
 }

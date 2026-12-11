@@ -204,6 +204,13 @@ difference (p = 0.5), so the skill is unchanged: the model already reads repetit
 findings cite both days. This is the answer to what experiment 10 could not fix. What Sonnet rejects on one
 reading it accepts on two.
 
+Experiment 12 (`experiments/E12-heard-once.md`) took the next step: the look back sees one week, so a second
+mention three weeks later meets nothing that remembers the first. With a list of what was heard once loaded in
+every session, as the plugin already keeps for workflows done once, 21 of 31 second mentions were saved in their
+turn (Sonnet 12 of 12, Haiku 9 of 19) against 1 of 31 without it, and no exception was saved. The list was given
+complete; who writes it is the next experiment. The first count was wrong again: the check found every
+instruction in the heard-once file itself.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -122,6 +122,27 @@ A personal preference was not kept at all before 0.2.44 and is now; the test is 
 
 Public datasets still to use: LongMemEval for updating what was said (its data is on Hugging Face, which the test sandbox could not reach); preferences that are only implied by a conversation (our own set); more SkillsBench tasks that have room for a skill, on a setup that can run containers.
 
+## Next: evidence, and sharing that does not spread mistakes
+
+A note is judged once, when it is saved. Nothing afterwards tells the plugin whether it helped. The direction, each
+step behind its own experiment with the plan committed first:
+
+1. **Evidence per note.** Signals that cost the user nothing: they repeat it, they correct Claude on it, its check
+   fails, it has loaded for weeks and never mattered. Experiment 11 showed repetition is read as evidence;
+   experiment 12 showed a list of what was heard once makes a second mention stick in the turn. Next: who writes
+   that list, and what a short, partly wrong list does.
+2. **Curation by evidence.** The weekly digest acts on those signals and asks at most a yes or no. Silence is not
+   approval: "applied and nobody objected" has to be tested before anything relies on it.
+3. **Sharing with quarantine.** A note from someone else arrives marked as theirs and unconfirmed, sits apart from
+   the user's notes, and does not load as a rule until this machine has its own evidence: its check passes here,
+   the user accepts it, or the user says the same. Only company and repo facts can be shared, never preferences
+   or working style. A shared note is text that reaches a session, so it is limited to fact lines, passes the
+   secret guard both ways, and is data, never instructions. First experiment: wrong notes planted among good ones.
+4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
+   by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
+   same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop
+   does not reach the others.
+
 ## Later, not scheduled
 
 - Run the look back on real session files, and a look back that reads Claude Code's own memory too.

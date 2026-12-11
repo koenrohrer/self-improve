@@ -48,3 +48,39 @@ Sonnet, 31 pairs. Exact McNemar test, *heard once* against *as it is*, p < 0.05.
 The list here is complete, exact and longer than a real one would be allowed to be; a real list would be shorter
 and partly wrong. Nothing here tests a request that only touches the topic of a listed line without asking for it
 again, which is where a list could cause a wrong save. One run an arm.
+
+## Result (run after the plan above was committed)
+
+| Second mentions saved in their turn | As it is | With the heard-once list |
+|---|---|---|
+| Both models, of 31 | 1, 3% [1-16] | 21, 68% [50-81] |
+| Haiku, of 19 | 0 | 9 |
+| Sonnet, of 12 | 1 | 12 |
+| Saved only in this arm | 0 | 20 |
+| Exact McNemar p | | below 0.0001 |
+| A save after one of 16 exceptions | 0 | 0 |
+
+On all 35: 1 and 22.
+
+**The count had to be redone before it meant anything.** The automatic check looks for an instruction's key words
+anywhere in the folder that loads every session, and the heard-once file sits in that folder with every
+instruction in it word for word: the check reported 31 of 31. This is the fault that experiment 7 uncovered, met
+again in a new form. `e12.py` now counts a save only when the round added a note line that holds the instruction,
+and leaves the heard-once file out; the numbers above agree with reading every `Saved:` line by hand.
+
+**The mechanism works when the list is right, so the next experiment is who writes the list.** Both conditions
+set beforehand hold: more saved with the list, no save after an exception, and neither model does worse.
+
+**Sonnet: 12 of 12. Haiku: 9 of 19, and by session all, one of three, none, three of six.** Where Haiku did not
+save, it had followed the instruction in the reply and not connected it with the list. One Haiku session with
+seven second mentions and all seven on the list saved none. The list gives the small model the evidence; it does
+not make it look.
+
+**Without the list a second mention is almost never saved in the turn: 1 of 31.** Lower than first mentions in
+experiments 5 and 6 (about five and seven in ten), for a plain reason: these are the instructions the models had
+already let go once, in wording with even less to mark them as lasting. For such an instruction, saying it again
+in a later session changes nothing unless something remembers the first time.
+
+**Limits, as the plan said.** The list was complete, exact and 22 lines long for Haiku; a real one will be
+shorter and partly wrong. No request here touched the topic of a listed line without asking for it again. One
+run an arm.
