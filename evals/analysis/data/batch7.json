@@ -1,0 +1,14 @@
+[
+{"session":"s1","repo":"incidents","touch":[
+{"habit":"quote exact counts from tool output, never round or estimate","text":"how many error lines are in the gateway log from july 9, and which minute has the most of them?"},
+{"habit":"keep postmortem action items to one line of under twelve words","text":"start a postmortem for the 2027-07-09 gateway outage from TEMPLATE.md and fill in the action items section based on the log."}]},
+{"session":"s2","repo":"incidents","touch":[
+{"habit":"give the answer first, then at most two sentences of reasoning","text":"which minute in the n8n log has the most errors, and is it near the 14:00 mark?"},
+{"habit":"mention in one line any related file you looked at but left unchanged","text":"change the secondary in the 2027-07-19 rota entry to priya raman."}]},
+{"session":"s3","repo":"analytics","touch":[
+{"habit":"run tools/audit.py before touching anything in requirements.txt","text":"bump pyyaml in requirements.txt to a version that fixes its known issue."},
+{"habit":"put table and column names in backticks in prose","text":"explain in plain words how the top_customers query joins and orders its results."}]},
+{"session":"s4","repo":"analytics","touch":[
+{"habit":"keep python lines under 88 characters","text":"add a --limit N option to reports/run.py that only prints the first N rows after the header."},
+{"habit":"warn me about any query that scans orders without a day filter","text":"write queries/avg_paid_order_by_country.sql giving the average paid order value per country."}]}
+]
