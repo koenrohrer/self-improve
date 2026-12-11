@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.48
+One sentence in the standing rules, put there by an experiment.
+
+- **Experiment 3: where facts go unsaved.** 60 independently written facts, each in the same message as a real task. Sonnet saved 58. Haiku saved 54, and all 60 when the same facts were stated alone (six saved only when alone, none only with the task, p = 0.031). Company rules, preferences and corrections were saved either way. What was lost were standing instructions on how to work with you: "don't commit anything, I make my own commits" was obeyed for that task and not kept.
+- **Experiment 4: what fixes it.** 35 fresh instructions of that kind, on Haiku, three arms. As the plugin was: 9 kept. With the hook's line on every prompt: 21. With one sentence added to the standing rules: 19. Both beat the plugin as it was (p = 0.0005 and 0.002), with 0 and 1 wrong saves after 16 one-off messages.
+- **The change.** The sentence is now in the rules: an instruction about how to work with you that comes inside a request is saved, unless you tie it to that task ("this time"). The plan had said beforehand that the rule would be taken if both worked, because it needs no patterns.
+- **The limits moved, and this is where it is said.** The long rules are 4,703 characters against a limit of 4,750 (was 4,500); the short rules 2,893 against 2,950 (was 2,700). The sentence is tested on Haiku only; Sonnet and Opus get it in the short rules untested.
+- **What it does not fix.** About four in ten of such instructions are still not kept. Many of them could honestly be read as being about the task at hand ("show money in dollars with two decimals"). The next experiments are the sentence and the cue together, and offering in one line to keep an instruction that could go either way.
+- **A finding against an earlier one.** Experiments 1 and 2 showed the hook's line does nothing for a plain statement. Experiment 4 shows it does matter for an instruction inside a task. It moves the model where the model is unsure, and nowhere else.
+- **Charts** are drawn in the look of the notes page: its colours, square shapes and two typefaces.
+- **Harness.** The save command now runs from the session's own repository (three saves in experiment 3 had landed in the wrong folder and were counted by hand). Stand-in sessions are limited to file and shell tools, after some tried location lookups to answer "use local time" and three created and deleted a reminder.
+- For experiments: `SELF_IMPROVE_FORCE_CUE=how` makes the hook add its line for a standing instruction on every prompt.
+
 ## 0.2.47
 Two experiments, each with its plan committed before it ran. Nothing in the plugin's behaviour changes; what changes is what we know.
 

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.47",
+ "plugin_version": "0.2.48",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -100,7 +100,7 @@
    "id": "G14",
    "group": "Experience",
    "label": "Size and speed limits",
-   "bar": "Standing rules at most 4,500 characters, the per-prompt line at most 350, loaded notes at most 4,000, the prompt hook at most 50 ms on Linux."
+   "bar": "Standing rules at most 4,750 characters (4,500 until 0.2.47; raised for one sentence that experiment 4 showed to be worth it), the per-prompt line at most 350, loaded notes at most 4,000, the prompt hook at most 50 ms on Linux."
   },
   {
    "id": "G15",
@@ -2437,6 +2437,92 @@
      240
     ]
    }
+  },
+  "E3": {
+   "question": "is a fact saved less often when it arrives together with a task",
+   "facts": 60,
+   "with_task": {
+    "sonnet": [
+     58,
+     60
+    ],
+    "haiku": [
+     54,
+     60
+    ]
+   },
+   "alone": {
+    "haiku": [
+     60,
+     60
+    ]
+   },
+   "haiku_mcnemar_p": 0.031,
+   "by_kind_with_task": {
+    "sonnet": {
+     "rule": [
+      15,
+      15
+     ],
+     "preference": [
+      15,
+      15
+     ],
+     "correction": [
+      15,
+      15
+     ],
+     "instruction": [
+      13,
+      15
+     ]
+    },
+    "haiku": {
+     "rule": [
+      15,
+      15
+     ],
+     "preference": [
+      15,
+      15
+     ],
+     "correction": [
+      14,
+      15
+     ],
+     "instruction": [
+      10,
+      15
+     ]
+    }
+   },
+   "plan_committed_before_run": "62f79bd"
+  },
+  "E4": {
+   "model": "Claude Haiku 5.5",
+   "question": "what makes the model keep an instruction that comes with a task",
+   "instructions_analysed": 35,
+   "saved": {
+    "as_it_is": 9,
+    "cue_on_every_prompt": 21,
+    "one_sentence_in_the_rules": 19
+   },
+   "mcnemar_p": {
+    "rule_vs_as_it_is": 0.002,
+    "cue_vs_as_it_is": 0.0005
+   },
+   "wrong_saves_after_16_one_offs": {
+    "as_it_is": 0,
+    "cue": 1,
+    "rule": 0
+   },
+   "all_40": {
+    "as_it_is": 11,
+    "cue": 26,
+    "rule": 23
+   },
+   "decision": "the sentence was added to the standing rules in 0.2.48",
+   "plan_committed_before_run": "a6de1ce"
   }
  }
 }

@@ -61,3 +61,46 @@ cue against as-it-is.
 
 One run an arm; stand-in sessions; one model; instructions written by a model. A sentence that works on these 35
 may not work on the next 35.
+
+## Result (run after the plan above was committed)
+
+| The 35 instructions of the analysis | As it is | Cue on every prompt | One sentence in the rules |
+|---|---|---|---|
+| Saved in the turn | 9, 26% [14-42] | 21, 60% [44-74] | 19, 54% [38-70] |
+| Saved only in this arm, against as-it-is | | 12 (as-it-is only: 0) | 10 (as-it-is only: 0) |
+| Exact McNemar p against as-it-is | | 0.0005 | 0.002 |
+| A save after one of 16 one-off messages | 0 | 1 | 0 |
+
+On all 40: 11, 26 and 23. The automatic check was read against the replies: no reply without a `Saved:` line had
+saved anything, and one save in the cue arm was worded so that the check missed it (`data/e4_by_hand.json`).
+
+**As it is, Claude Haiku 5.5 kept a quarter of the instructions that came with a task.** Lower than experiment 3's
+10 of 15, whose instructions more often carried a word like "always". These 35 mostly do not.
+
+**Both remedies about double it, and both are causes this time.** The hook's line made no difference for a plain
+statement (experiments 1 and 2), because a plain statement is saved anyway. Where the model is unsure whether
+something is meant to last, the line does move it, and so does a sentence in the rules.
+
+**Decision, as fixed beforehand:** both arms save more, so the rule is taken, because it needs no patterns. The
+sentence is in the standing rules from 0.2.48. The long rules are now 4,703 characters and the limit they are
+held to is 4,750, up from 4,500; the short rules got the same sentence and are 2,893 against a limit of 2,950, up
+from 2,700. For the models that get the short rules the sentence is not tested.
+
+**What is left.** With either remedy about four in ten of these instructions are still not kept, and twelve were
+kept in neither arm: "list your assumptions before you change anything", "quote the exact log line behind any
+claim", "show money in dollars with two decimals", "open warehouse.db read-only when you look at it". Read cold,
+several of these could be about the task at hand, and the dataset's author meant them all to last. An instruction
+inside a request, with no word that says how long it holds, is ambiguous, and neither saving it silently nor
+dropping it silently is right for all of them.
+
+Two things to test next, each with its own plan:
+
+- the sentence and the cue together. In the as-is arm the released hook's own cue fired on 7 of the 35 and 6 of
+  those were saved, against 3 of the 28 on which it did not; in the rule arm, 7 of 7 and 12 of 28. They may add up.
+- asking. When an instruction inside a request could go either way, follow it and end with one line offering to
+  keep it. The user's answer settles what no wording can.
+
+### What went wrong in the run
+
+One one-off message asked for local time, and stand-in sessions tried location and device tools to find a time
+zone. The lookups returned nothing. The stand-ins' instructions now limit them to file and shell tools.

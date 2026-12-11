@@ -656,3 +656,17 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 ## Round 48 and the analysis across rounds (0.2.46)
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
+
+## Experiments 1 to 4 (0.2.47 to 0.2.48)
+
+Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce).
+
+| | Question | Result |
+|---|---|---|
+| E1 | Sonnet: does the hook's line make a plain statement get saved? | 60 of 60 with and without it |
+| E2 | Haiku: the same | 60 of 60 with and without it |
+| E3 | Is a fact saved less often when it comes with a task? | Sonnet 58 of 60; Haiku 54 of 60 against 60 of 60 alone (p = 0.031); the misses are standing instructions |
+| E4 | Haiku: what makes it keep an instruction that comes with a task? | as it is 9 of 35; the hook's line on every prompt 21; one sentence in the rules 19 |
+
+During these runs: a usage limit stopped six sessions of E3, which were resumed; three repo notes of E3 landed in the plugin repository's own folder (moved out, counted by hand, harness fixed); stand-in sessions created and deleted a reminder three more times and tried location lookups once (instructions tightened).
+

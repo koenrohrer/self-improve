@@ -119,12 +119,34 @@ What follows from it:
 - On the same fresh set the released hook's wide test saw 65% [57-72] of 160 statements and fired on 25% [20-30]
   of 240 messages with nothing to keep; the ordinary test saw 18%. Lower again than on the first independent set.
 
+### Where the misses are: an instruction that comes with a task
+
+Experiment 3 (`experiments/E3-statement-with-a-task.md`) gave each model 60 facts in the same message as a real
+task. Sonnet saved 58. Haiku saved 54, and the same 60 facts stated alone were all saved: six saved only when
+alone, none only with the task, p = 0.031. Rules of the company, preferences and corrections were saved either way.
+The misses were standing instructions about how to work with the user ("don't commit anything, I make my own
+commits"), which the model obeyed for that task and did not keep.
+
+Experiment 4 (`experiments/E4-instruction-with-a-task.md`) then tested two remedies on 35 fresh instructions of that
+kind, on Haiku:
+
+| | As it is | The hook's line on every prompt | One sentence more in the rules |
+|---|---|---|---|
+| Instructions kept | 9 of 35 | 21 of 35 | 19 of 35 |
+| Exact McNemar p against as-it-is | | 0.0005 | 0.002 |
+| Saves after 16 one-off messages | 0 | 1 | 0 |
+
+Both work, and here the hook's line is a cause: it matters where the model is unsure whether something is meant to
+last, and not where it is sure. By the rule fixed beforehand the sentence went into the standing rules (0.2.48).
+About four in ten are still not kept; many of those could honestly be read as being about the task at hand.
+
 ## 6. What a proper study would do next
 
 In the order of what it would change:
 
-1. **Statements that come with a task.** The one kind of message the experiments did not cover, and the likeliest
-   home of the misses. Measure the saving rate first, then test what moves it.
+1. **The rest of the instructions that come with a task.** The sentence and the cue together; and, for the ones that
+   could go either way, following the instruction and offering in one line to keep it. The same on Sonnet, where the
+   sentence is in the rules untested.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as
    files. Whether Claude Code on Windows behaves the same is the largest open question, and the only one the
    harness cannot answer.

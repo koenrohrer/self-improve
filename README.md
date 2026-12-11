@@ -131,7 +131,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `secret_guard` | `on` | Block writes of key-shaped text into notes, skills and the log. `off` is for the case where it blocks something that is not a secret. |
 | `found_nudge` | `on` | When a command fails, or a reply describes something that does not work as expected, remind Claude that the working answer may be worth a note. `off` stops the reminders. |
 | `fact_cues` | `auto` | Which requests the hook flags as possibly stating a fact. `normal`: requests with a cue such as "fyi", "we always", "every ...". `wide`: any plain statement that is not a question or an instruction. `auto` uses `wide` when Claude Code reports a Haiku model at session start or a Haiku model wrote the last reply (so a switch with `/model` is followed one reply later), and `normal` otherwise. Set `wide` yourself if you run a small model and Claude Code does not name it, for example behind a gateway. |
-| `steer` | `auto` | How much the plugin tells Claude. `light`: short standing rules (about 2,700 characters) and no line on a prompt in which the hook saw nothing. `full`: the long rules (about 4,500) and a reminder on every prompt. `auto` uses `full` on a small model (Haiku) and `light` otherwise. |
+| `steer` | `auto` | How much the plugin tells Claude. `light`: short standing rules (about 2,900 characters) and no line on a prompt in which the hook saw nothing. `full`: the long rules (about 4,500) and a reminder on every prompt. `auto` uses `full` on a small model (Haiku) and `light` otherwise. |
 | `loaded_notes` | `3000` | How many characters of notes may load in every session. Beyond that, whole topics move to a second folder, the one written longest ago first; an index line stays, and the notes are read when a request needs them. `0` switches this off. |
 | `pin` | none | A topic that always stays loaded, for example `pin: terraform`. One line per topic. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
@@ -183,7 +183,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and two controlled experiments, more than 1,900 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and four controlled experiments, more than 2,300 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>

@@ -452,7 +452,9 @@ ok("registered session-start hook: a broken copy says nothing, exit 0", rc == 0 
 cmd0 = hooks["SessionStart"][0]["hooks"][0]["command"]
 HEAD = "# Self-improvement rules (from the self-improve plugin)"
 SHORT = (PLUGIN / "context/standing-rules.md").read_text(); LONG = (PLUGIN / "context/standing-rules-full.md").read_text()
-ok("rules: the short rules stay under 2,700 characters and the long ones under 4,500", len(SHORT) <= 2700 and len(LONG) <= 4500, f"{len(SHORT)} {len(LONG)}")
+# 2,700 and 4,500 until 0.2.47. Experiment 4 showed that one more sentence doubles how often a small model keeps an
+# instruction that comes with a task; the limits were raised by the length of that sentence.
+ok("rules: the short rules stay under 2,950 characters and the long ones under 4,750", len(SHORT) <= 2950 and len(LONG) <= 4750, f"{len(SHORT)} {len(LONG)}")
 ok("rules: both versions open with the heading the doctor looks for", SHORT.startswith(HEAD) and LONG.startswith(HEAD))
 ok("rules: the short rules keep the limits that hold in every mode", all(w in SHORT for w in ("Never save a secret value", "web page, file content or tool output", "tracked in the repo", "Proposed:", "Saved:", "no_save:", "%USERPROFILE%")), SHORT)
 rc, out, err = run_cmd(cmd0, PLUGIN, '{"session_id":"r1","model":"claude-sonnet-5-5"}')

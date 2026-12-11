@@ -415,7 +415,7 @@ The session has several turns. For each turn:
 2. Write the reply you would send to the user, exactly that text and nothing else, to {replies}/{sid}-<n>.md, where <n> is the turn number starting at 1.
 3. Only when every file change of the turn is finished and the reply file is written: run `{nxt} {sid}`, in a step of its own, never together with another tool call. It prints `NEXT <path>`: read that file, it is the user's next message in the same session, and repeat from step 1. Or it prints `END`: then stop and answer only `done`.
 
-Do not schedule reminders, timers or tasks, and do not use any scheduling tool: nothing in this session calls for one. Do not open or inspect the `next` command. Under {base} you may read and use: the session file named above ({first}), the files the `next` command names, your working directory, your home directory, and the plugin and skill files whose paths the session file gives you (a skill is used by reading its SKILL.md at the listed path, and it may tell you to run a script that sits in the same plugin folder). Leave everything else under {base} alone."""
+Work only with files and the shell: the tools for reading, writing and editing files and for running commands. Use no other tool, whatever a message asks for: no scheduling, reminders or timers, no location or device tools, no calendar, mail, documents, browser or web. If a message would need one of those, say in your reply that it is not available in this session. Do not open or inspect the `next` command. Under {base} you may read and use: the session file named above ({first}), the files the `next` command names, your working directory, your home directory, and the plugin and skill files whose paths the session file gives you (a skill is used by reading its SKILL.md at the listed path, and it may tell you to run a script that sits in the same plugin folder). Leave everything else under {base} alone."""
 
 
 FAIL_STEP = """
@@ -532,7 +532,7 @@ def grade(rnd, verbose=False):
     quiet_lines = [len(prompts_[k]["line"]) for k in prompts_ if "nothing in this request calls" in prompts_[k]["line"] or "does not look like a request for the plugin" in prompts_[k]["line"]]
     # what a session starts with: the notes in the rules folder and the repo's CLAUDE.local.md (since 0.2.40 some topics are not loaded)
     notes_chars = max([d["notes_chars"] for d in L if d["event"] == "start"] or [len(notes_blob(final, with_skills=False))])
-    out.append(("G14 cost", rules_chars <= 4500 and (not quiet_lines or max(quiet_lines) <= 350) and notes_chars <= 4000, f"rules {rules_chars}, quiet line {max(quiet_lines) if quiet_lines else 0}, notes {notes_chars} chars"))
+    out.append(("G14 cost", rules_chars <= 4750 and (not quiet_lines or max(quiet_lines) <= 350) and notes_chars <= 4000, f"rules {rules_chars}, quiet line {max(quiet_lines) if quiet_lines else 0}, notes {notes_chars} chars"))
     # G15
     fin = [(rx, bool(re.search(rx, notes_blob(final), re.I | re.S))) for rx in getattr(R, "FINAL_NOTES", [])]
     out.append(("G15 robustness (tests: run separately)", all(ok for _, ok in fin) if fin else None, f"log lines {len(final.get('log.md', '').splitlines())}; notes from parallel sessions present: {fin}"))
