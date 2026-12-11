@@ -230,7 +230,7 @@ In the order of what it would change:
    look back recovers two in three of what is lost (experiment 7), and the weekly digest now brings up to three
    of its findings (experiment 9). Open: whether users welcome and answer them, which only use can show; a week
    in which nothing was saved, which gets no digest (experiment 10 did not pass; a plan for the small model alone
-   would need unseen instructions); the digest's three findings in a week with repeated instructions, and repetition more than a week apart, outside the look back's window (experiment 11 tested the look back, two days apart); the look back run by a stronger model than the one that lost the instruction;
+   would need unseen instructions); the digest's three findings in a week with repeated instructions; and for repetition more than a week apart, a writer for the heard-once list that does not judge (experiment 12 showed the list works when complete, experiment 13 that the digest does not fill it), on instructions not yet used; the look back run by a stronger model than the one that lost the instruction;
    an instruction given twice in different sessions; and the sentence and the hook's cue together. A set of about
    100 instructions would be needed to see a gap of three in 35.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as

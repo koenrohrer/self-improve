@@ -1,7 +1,7 @@
-diff --git a/hooks/si.sh bhooks/si.sh
+diff --git a/hooks/si.sh b/hooks/si.sh
 index adf0282..b7dd76b 100644
 --- a/hooks/si.sh
-+++ bhooks/si.sh
++++ b/hooks/si.sh
 @@ -1600,6 +1600,42 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
    return 0
  }
@@ -53,10 +53,10 @@ index adf0282..b7dd76b 100644
    --self-test)   self_test ;;
    --speed)       speed_test ;;
    *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|note|sessions|--self-test|--speed" >&2; exit 64 ;;
-diff --git a/skills/look-back/SKILL.md bskills/look-back/SKILL.md
+diff --git a/skills/look-back/SKILL.md b/skills/look-back/SKILL.md
 index 02e1aa0..8bd1c1e 100644
 --- a/skills/look-back/SKILL.md
-+++ bskills/look-back/SKILL.md
++++ b/skills/look-back/SKILL.md
 @@ -21,12 +21,12 @@ Saving happens in the moment, and some things slip through: a fact said in passi
  1. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions` (add `--days <n>` when the user names another period). It prints the user's own messages from recent sessions, grouped by day and repo. It leaves out replies, tool output and subagent sessions, cuts long messages, and replaces anything that looks like a key. It reads files under `~/.claude/projects` and sends nothing anywhere. If it reports no sessions, tell the user that in one line and stop.
  2. Read what is saved: the notes files in `~/.claude/rules/` and `~/.claude/self-improve/notes/` (those that start with `<!-- managed by self-improve -->`), this repo's `CLAUDE.local.md`, the done-once list in `~/.claude/rules/self-improve-state.md`, and the names and descriptions of the personal skills in `~/.claude/skills/`. Read the last 60 lines of `~/.claude/self-improve/log.md` for lines that start with `look-back: declined`.
@@ -72,10 +72,10 @@ index 02e1aa0..8bd1c1e 100644
  5. When the user answers: save each accepted fact with the capture-knowledge skill's command, as told by the user (in ask mode add `--ok`: the user has just agreed); correct a contradicted note with `--replace`; make an accepted workflow into a skill the way the skill-upkeep skill describes and remove its line from the done-once list. For each finding the user turned down, append `- <YYYY-MM-DD> look-back: declined "<the line>"` to `~/.claude/self-improve/log.md`, so that it is not proposed again. End with the `Saved:` lines.
  
  ## Limits
-diff --git a/skills/digest/SKILL.md bskills/digest/SKILL.md
+diff --git a/skills/digest/SKILL.md b/skills/digest/SKILL.md
 index 9bb2f10..cdb9189 100644
 --- a/skills/digest/SKILL.md
-+++ bskills/digest/SKILL.md
++++ b/skills/digest/SKILL.md
 @@ -39,7 +39,7 @@ A short account of what the plugin changed, so the user can see it learning with
  
  The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.

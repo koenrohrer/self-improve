@@ -657,9 +657,9 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 12 (0.2.47 to 0.2.51)
+## Experiments 1 to 13 (0.2.47 to 0.2.51)
 
-Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48).
+Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3).
 
 | | Question | Result |
 |---|---|---|
@@ -675,6 +675,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E10 | Should the hook ask for the short look back in a week with nothing saved? | useful in 8 of 12 worlds (Haiku 8 of 8, Sonnet 0 of 4), bar was 9; 0 of 64 one-offs; silent in 4 of 4 clean worlds; not adopted |
 | E11 | Does the look back find an instruction that was said in two sessions, and should the skill say so? | said twice 28 of 31 found against 17 of 31 said once (p = 0.001); with the sentence 30 of 31 (p = 0.5); 0 of 32 exceptions proposed; skill unchanged |
 | E12 | Does a loaded list of what was heard once make a second mention stick in the turn? | 21 of 31 saved with the list (Sonnet 12 of 12, Haiku 9 of 19) against 1 of 31; 0 of 16 exceptions saved; mechanism passes, no plugin change yet |
+| E13 | Can the weekly digest write the heard-once list, end to end? | list clean, digest intact, no wrong saves, 5 of 9 listed instructions saved at the second mention; but only 9 of 22 written to the list (Sonnet 2 of 11) and 5 of 31 second mentions saved against 1 (p = 0.22); not built |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

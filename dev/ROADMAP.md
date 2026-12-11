@@ -129,8 +129,10 @@ step behind its own experiment with the plan committed first:
 
 1. **Evidence per note.** Signals that cost the user nothing: they repeat it, they correct Claude on it, its check
    fails, it has loaded for weeks and never mattered. Experiment 11 showed repetition is read as evidence;
-   experiment 12 showed a list of what was heard once makes a second mention stick in the turn. Next: who writes
-   that list, and what a short, partly wrong list does.
+   experiment 12 showed a list of what was heard once makes a second mention stick in the turn; experiment 13
+   showed the weekly digest does not fill that list when it has to judge what belongs on it (9 of 22, Sonnet 2 of
+   11), though everything else in the chain held. Next: a writer that does not judge, on instructions not used
+   so far.
 2. **Curation by evidence.** The weekly digest acts on those signals and asks at most a yes or no. Silence is not
    approval: "applied and nobody objected" has to be tested before anything relies on it.
 3. **Sharing with quarantine.** A note from someone else arrives marked as theirs and unconfirmed, sits apart from
