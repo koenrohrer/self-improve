@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.46
+The first analysis across all recorded rounds, and the hook changes it led to.
+
+- **All 1,523 recorded turns as one dataset** (`evals/analysis/`), with intervals. When the hook's cue fired on a statement, it was saved 99% of the time on Sonnet and 100% on Haiku; when it did not, 85% and 76%. A false alarm was followed by a save or a mention 0 times in 31. Five runs of the same week agree on 87% of checks.
+- **Our own tests overstated the hook.** On 200 messages written by a separate session that had seen neither the plugin nor its tests, the wide test saw 62% of the statements, not 87%, and raised false alarms on 17% of the rest, not 3%. The ordinary test, which Sonnet and Opus get, saw 28%.
+- **New cue: a standing instruction** ("keep answers short", "if you're unsure ask me one question at a time", "don't touch files outside the repo without checking with me"). It gets its own line and goes to `working-style`.
+- **Wide test:** rules without "is" or "are" count ("workflows need the prefix ...", "change freeze starts on the 18th", "we track p95"), and a remark tied to the moment does not ("the build is red again", "the db is under maintenance this afternoon").
+- **The user's own habits** are recognised more often ("I use fish as my shell", "I work 8 to 4 UTC", "I like small PRs"), and "for this project" no longer switches that cue off.
+- A question that opens with a question word no longer counts as a statement.
+- **Measured on the half of the independent set the changes were not made on:** wide test 75% to 85% of statements seen, false alarms 17% to 10%; ordinary test 28% to 38%. On the half they were made on it reached 100%, which is why that half is not the number to quote.
+- **Round 48**, Haiku, 28 of those untouched messages: 14 of 14 instructions and preferences saved; one save after six false alarms, none after eight messages without one.
+- Not changed: which models get the wide test. The data says Sonnet would save more with it; that is a prediction, and the write-up says what experiment would settle it.
+
 ## 0.2.45
 Nothing in the repository needs a non-commercial dataset any more, and the skills the plugin writes were measured on a public benchmark.
 

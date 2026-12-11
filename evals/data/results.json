@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.45",
+ "plugin_version": "0.2.46",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1532,7 +1532,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "610 of 610 checks"
+   "result": "632 of 632 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -2243,6 +2243,147 @@
    "same_session_0_2_45": 40,
    "later_session_0_2_45": 41,
    "checks": 48
+  }
+ },
+ "analysis": {
+  "turns": 1523,
+  "rounds": 45,
+  "saved_by_cue": {
+   "sonnet": {
+    "cue": [
+     71,
+     72
+    ],
+    "ordinary_line": [
+     70,
+     82
+    ]
+   },
+   "haiku": {
+    "cue": [
+     55,
+     55
+    ],
+    "ordinary_line": [
+     31,
+     41
+    ]
+   }
+  },
+  "false_alarm_followed_by_save_or_mention": [
+   0,
+   31
+  ],
+  "five_runs_same_week_checks_agree": [
+   153,
+   176
+  ],
+  "cue_0_2_45": {
+   "own_rounds": {
+    "ordinary": {
+     "seen": [
+      70,
+      157
+     ],
+     "false": [
+      5,
+      244
+     ]
+    },
+    "wide": {
+     "seen": [
+      136,
+      157
+     ],
+     "false": [
+      8,
+      244
+     ]
+    }
+   },
+   "independent": {
+    "ordinary": {
+     "seen": [
+      22,
+      80
+     ],
+     "false": [
+      3,
+      120
+     ]
+    },
+    "wide": {
+     "seen": [
+      50,
+      80
+     ],
+     "false": [
+      20,
+      120
+     ]
+    }
+   }
+  },
+  "untouched_half": {
+   "0.2.45": {
+    "wide": {
+     "seen": [
+      30,
+      40
+     ],
+     "false": [
+      10,
+      60
+     ]
+    },
+    "ordinary": {
+     "seen": [
+      11,
+      40
+     ],
+     "false": [
+      1,
+      60
+     ]
+    }
+   },
+   "0.2.46": {
+    "wide": {
+     "seen": [
+      34,
+      40
+     ],
+     "false": [
+      6,
+      60
+     ]
+    },
+    "ordinary": {
+     "seen": [
+      15,
+      40
+     ],
+     "false": [
+      1,
+      60
+     ]
+    }
+   }
+  },
+  "round_48": {
+   "model": "Claude Haiku 5.5",
+   "kept": [
+    14,
+    14
+   ],
+   "saved_after_false_alarm": [
+    1,
+    6
+   ],
+   "saved_with_nothing_to_keep_no_cue": [
+    0,
+    8
+   ]
   }
  }
 }

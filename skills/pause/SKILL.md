@@ -7,7 +7,7 @@ description: >
   this repo again", or runs /self-improve:pause. It pauses saving for the current session,
   or switches it off for one repo, and turns either back on.
 metadata:
-  version: "0.2.45"
+  version: "0.2.46"
 ---
 
 # Pause saving

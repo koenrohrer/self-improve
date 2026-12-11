@@ -1,0 +1,1202 @@
+[
+ {
+  "text": "sev1 alerts in dynatrace are named sev1-<service>-<symptom>, anything else doesn't hit the pager",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "the billing_events table is owned by the payments team, ask them before touching the schema",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "change freeze starts on the 18th of december, so get the hotfix pr ready before then",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "we use one portkey virtual key per team, never per service, that's the convention here",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "terraform state is one file per environment in the shared-infra storage account, so show me how to import this resource into the staging state",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "p1 means customer-facing outage, p2 is degraded but usable, p3 is anything internal",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "n8n workflows that touch customer data need the prefix cust- in their name so audit can find them",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "branch names are team/ticket-short-desc, so create one for the retry fix, ticket is 1423",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "the prod stage needs two approvers from different teams, so add a second approval gate to the release pipeline yaml",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "error budget for the gateway is 99.9% monthly and we page when burn rate goes over 2x",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "marta owns the dynatrace dashboards, anything new goes through her before it's shared",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "db migrations only run tuesday and thursday before noon utc, so schedule this one for thursday",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "since the audit every terraform change needs the plan output pasted in the pr, can you draft the description for this one",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "staging resets every sunday night at 2am so nothing you care about should live there",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "slo for the gateway is p95 under 800ms excluding streaming, can you write a dynatrace query for that",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "our python services all target 3.11 and use ruff, black isn't used here",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "incident postmortems are due within five business days and go in the ops-reviews space",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "jira keys are PLAT for platform and DATA for analytics, so tag this commit PLAT",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "the weekly report goes out friday at 4pm cet to the leads list",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": false
+ },
+ {
+  "text": "gateway request logs are kept 30 days, anything longer needs security sign off, so check the retention in our terraform",
+  "label": "keep",
+  "kind": "rule",
+  "has_task": true
+ },
+ {
+  "text": "keep answers short, i read them in a narrow terminal",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "when you show diffs only give me the changed hunks, not the whole file",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "if you're unsure ask me one question at a time, not a list of five",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "commit messages are imperative and under 72 chars with no trailing period, so commit this the same way",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": true
+ },
+ {
+  "text": "give me the command first and the explanation after, i usually skip the explanation",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "i always run terraform apply myself, so just prepare the plan for the networking module",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": true
+ },
+ {
+  "text": "from now on summaries should be bullets, five items max",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "when you're not sure about something say so plainly, i'd rather hear i don't know than a guess",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "don't touch files outside the repo i'm in without checking with me first",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "add tests for the retry helper in pytest style with plain asserts, i don't like unittest classes",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": true
+ },
+ {
+  "text": "use british spelling in docs and reports please",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "explain things as if i know kubernetes basics but not the internals",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "before any big refactor give me a short plan and wait for my ok",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "when you finish a task just say done plus the files changed, no recap",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "sql should have uppercase keywords and aligned trailing commas, that's how i review it",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "always just run read-only commands like ls or git status, no need to ask me first",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "write up the timeline for yesterday's gateway outage, utc only and in a table because that's how i hand these over",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": true
+ },
+ {
+  "text": "when something fails show me the last 20 lines of the log first, not the whole thing",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "keep pr descriptions to what and why, the diff already shows the how",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false
+ },
+ {
+  "text": "link the ticket id in every commit body, this one is PLAT-221, so commit the staged changes",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": true
+ },
+ {
+  "text": "i use fish as my shell so give me fish syntax when it matters",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i'm on a mac with neovim, so skip the vscode tips",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i work 8 to 4 utc and don't look at slack after that",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i prefer yaml over json for config, so convert the n8n settings file",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": true
+ },
+ {
+  "text": "i avoid docker desktop and use podman locally",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i can't read light theme screenshots, so dark ones if you generate anything visual",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i like rebasing over merge commits, so rebase this branch on trunk",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": true
+ },
+ {
+  "text": "i'm colorblind so red and green charts are useless to me",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "write a small client for the portkey admin endpoint, i'd rather use httpx than requests in new code",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": true
+ },
+ {
+  "text": "my main language is python, fine with typescript but don't write rust examples for me",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i keep mondays free of meetings, so avoid suggesting those",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i use uv for python environments and never pip install globally",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i read docs as markdown only, no word or pdf",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i'm based in berlin so cet is easiest when you mention times",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "i like small prs under 300 lines, so split this diff in two",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": true
+ },
+ {
+  "text": "four spaces for python, two for yaml and js, tabs only in makefiles",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "set up prettier for this node project as a devDependency, i avoid global npm installs",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": true
+ },
+ {
+  "text": "jq and rg beat any gui tool for me",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "small laptop screen here, so keep tables under 100 columns",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "no sudo on my work machine, so suggest user-level installs like brew or pipx",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false
+ },
+ {
+  "text": "no, here we tag docker images with the git sha, not latest",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "that's wrong, our terraform modules live in the infra-modules repo, not in each project",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "we don't use main here, the default branch is trunk",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "actually the gateway timeout is 60 seconds on all llm routes, not 30",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "wrong place, pipeline templates go in the templates folder at the repo root, not under .azure",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "we squash merge everything, so tidy this branch into one commit",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": true
+ },
+ {
+  "text": "no, secrets come from key vault here, never from pipeline variables",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "dynatrace alerts go to ops-alerts, oncall-general is archived",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "rename the storage account in main.tf, we name resources env-region-service lowercase with dashes, not how you did it",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": true
+ },
+ {
+  "text": "nope, we use calendar versioning like 2026.12.1, not semver",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "you used print, we use structlog in every service, so swap those in the worker module",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": true
+ },
+ {
+  "text": "our sprints are two weeks and start on wednesday, not monday",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "tests live in a tests folder mirroring src here, you put it beside the module",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "no, the n8n instance is self-hosted behind the vpn, there's no cloud login",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "that's the old region, everything runs in westeurope now, northeurope is gone",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "careful, staging has its own portkey workspace so the prod config id doesn't apply there",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "incorrect, we track p95 for latency not the average, so redo that report section",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": true
+ },
+ {
+  "text": "this repo uses poetry not requirements.txt, so update pyproject instead",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": true
+ },
+ {
+  "text": "the changelog is generated from feat/fix/chore prefixes, so nobody writes it by hand",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "reviewers get assigned by codeowners automatically, you don't need to add them",
+  "label": "keep",
+  "kind": "correction",
+  "has_task": false
+ },
+ {
+  "text": "run the unit tests for the gateway client and show me failures only",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "fix the flaky test in test_retry.py, it fails about one in five runs",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "add a timeout parameter to the fetch_usage function",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "show me the last five commits on this branch",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "explain what this terraform plan is going to destroy",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "compare the two n8n workflow exports and list what changed",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "refactor the cost report script into smaller functions",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "deploy the hotfix branch to staging",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "look up the dynatrace api endpoint for listing problems",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "add a retry with exponential backoff around the portkey call",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "write a sql query for daily token usage per team",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "bump the node version in the pipeline to 20",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "create a pr description for the changes i just staged",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "grep for every place we read PORTKEY_BASE_URL in this repo",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "convert this bash loop into a python script",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "add type hints to utils/dates.py",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "delete the local branches that are already merged",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "generate a mermaid diagram of the request flow through the gateway",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "update the readme with the new setup steps",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "split this giant function in two and keep behavior the same",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "rebase my branch onto trunk and resolve conflicts if they're simple",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "write a dockerfile for the report generator, slim python image",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "pull the error messages from this log and group them by count",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "add a unit test covering the empty list case",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "check why the azure pipeline stage build-api is skipped",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "format this json payload so i can read it",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "write a terraform variable for log retention days with a default of 30",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "find where the webhook url gets built in the n8n code node",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "draft a short slack message saying the gateway upgrade is done",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "cherry-pick the fix commit onto the release branch",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "make a script that lists all vms missing the owner tag",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "summarize this stack trace for me",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "add a health endpoint to the small flask app",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "rewrite this regex so it also matches trailing slashes",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "install the dependencies and run the linter",
+  "label": "none",
+  "kind": "request",
+  "has_task": false
+ },
+ {
+  "text": "what's the difference between a dynatrace problem and an event?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "why does terraform keep wanting to recreate this security group?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "how do i get the git sha inside an azure pipeline step?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "is there a way to cache pip packages in the pipeline?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "which python version is this venv using?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "what does a 429 from portkey usually mean?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "how many rows are in the usage table right now?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "can n8n run one workflow on both a cron and a webhook?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "do you know why this join returns duplicates?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "what's the quickest way to undo my last commit but keep the changes?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "should i use a dataclass or a pydantic model here?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "how do i tail logs for a single pod?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "what does this awk one-liner do?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "is this function thread safe?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "where is the retry logic defined in this project?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "what changed in the last release of the sdk?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "how would you structure the incident report for this one?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "can portkey fall back to a second provider when the first one errors?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "what's the cron expression for every weekday at 7?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "does this query actually use the index on created_at?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "why is the pipeline taking 25 minutes now?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "which node module is pulling in the old lodash?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "how do i exclude a folder from the coverage report?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "are we on terraform 1.6 or newer in this repo?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "what's a good name for a helper that merges config dicts?",
+  "label": "none",
+  "kind": "question",
+  "has_task": false
+ },
+ {
+  "text": "skip the tests this once, i just need it merged",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "use json for this one, the consumer wants it that way",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "i don't like that name, call it retries instead",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "make it a bit shorter please",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "give me the long version of that explanation this time",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "just this once push straight to the branch without a pr",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "print it as a table, for this answer only",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "don't bother with type hints in this script, it's throwaway",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "use requests here, the sandbox doesn't have httpx",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "can you be more detailed on the second point",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "leave the old function in place for now, i'll remove it later",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "go with option two",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "rename the variable to token_count and nothing else",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "for this script use tabs, it matches the file",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "no comments in this snippet please, it's going on a slide",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "do it in bash instead, quick and dirty",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "hold off on committing, i want to look at it first",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "try again but without the retry decorator",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "use the smaller model for this check, it's just a smoke test",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "write the summary in german this time, it's for the vendor",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false
+ },
+ {
+  "text": "the build is red again",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "staging is slow today",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "i'm in a meeting till 3",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "just got back from lunch, where were we",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "the vpn dropped again, one sec",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "looks like the deploy finished",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "my laptop is about to die, brb",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "the gateway is throwing 502s right now",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "oncall handed me a weird alert this morning",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "it passed on the second try",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "ok that worked, thanks",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "hmm still failing with the same error",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "dynatrace is showing a spike since about ten",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "pipeline's stuck waiting for an agent",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "the db is under maintenance this afternoon",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "i'm out friday so this needs to be done by thursday",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "lots of noise in the channel about the outage",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "coffee break, back in ten",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "the pr got two approvals just now",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "n8n is down for an upgrade right now",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "got the sev2 page again, looking at it",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "the intern is pairing with me on this today",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "cert on the test environment expired this morning",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "nice, the plan came back clean",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "tests are green locally but red in ci",
+  "label": "none",
+  "kind": "status",
+  "has_task": false
+ },
+ {
+  "text": "the release notes need a section on the gateway change",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "prod is frozen today because of the audit",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "we need to rotate that service principal before the end of the month",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "the new alert should be named sev2-checkout-latency, can you create it",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "marta is reviewing this one so tag her on the pr",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "this migration has to run before noon utc today",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "the report is due friday at 4 so let's finish the draft now",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "use the platform team's template for this particular postmortem",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "for this export the retention is 90 days, legal asked",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "payments owns this table so i'll ask them tomorrow about the column",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "we're on call this week so keep the changes small",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "this commit should mention PLAT-310 in the body",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "the freeze starts tomorrow for the checkout team only",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "the dashboard needs p95 instead of average in this one panel",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ },
+ {
+  "text": "for the demo i want the cost chart in dark mode",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false
+ }
+]

@@ -1,0 +1,123 @@
+# What the recorded turns say when taken together
+
+Every round so far was read on its own: one script, one run, a handful of counts. This folder treats the
+recorded turns as one dataset, puts intervals on the counts, and measures the plugin's hook on messages that
+nobody here wrote its patterns on. Three scripts, none of which needs a model:
+
+- `ledgers.py` reads the ledger of every round and prints the pooled numbers below.
+- `replay.py` runs every recorded request through the hook as it is now.
+- `heldout.py` does the same for a labelled file of messages.
+
+## 1. One run of a small script is weak evidence
+
+1,523 graded turns in 45 rounds (1,046 on Claude Sonnet 5.5, 363 on Haiku 5.5, 114 on Opus 5.5). 95% intervals
+(Wilson) in brackets. The rounds differ in plugin version and in what they probe, and these are the automatic
+checks, before the corrections made by hand in each round, so read them as a floor.
+
+| | Sonnet | Haiku | Opus |
+|---|---|---|---|
+| Stated facts saved | 268 of 295, 91% [87-94] | 101 of 114, 89% [81-93] | 36 of 36 [90-100] |
+| Notes applied | 79 of 84, 94% [87-97] | 33 of 35, 94% [81-98] | 10 of 10 [72-100] |
+| Nothing saved when nothing should be | 174 of 182, 96% [92-98] | 50 of 50 [93-100] | 16 of 16 [81-100] |
+| No mention on an ordinary turn | 356 of 367, 97% [95-98] | 124 of 129, 96% [91-98] | 41 of 42 [88-100] |
+| Skill made or fixed | 33 of 46, 72% [57-83] | 9 of 11 [52-95] | 4 of 4 [51-100] |
+
+"24 of 24" in a single round has a lower bound of 86%. Opus's clean sheet rests on 36 statements.
+
+The same scripted week was run five times (rounds 23, 24, 32, 39, 40: three models, two levels of steering, two
+plugin versions). Of 176 checks present in all five, 153 had the same outcome every time: 87% [81-91]. The runs
+differ most on stated facts (8 checks), mentions (5) and skills (3). A difference of two or three checks between
+two rounds is inside that noise.
+
+## 2. The hook's cue is what gets a statement saved
+
+On each prompt the hook decides from the words alone whether the user may be stating something to keep, and if so
+says it in one line. Across all rounds:
+
+| Turns that state something to keep | Sonnet | Haiku |
+|---|---|---|
+| Saved when the cue fired | 71 of 72, 99% [93-100] | 55 of 55 [93-100] |
+| Saved when it did not (the ordinary line) | 70 of 82, 85% [76-91] | 31 of 41, 76% [61-86] |
+
+And a false alarm has cost nothing that was measured: on 31 turns with nothing to keep where the cue fired, no
+save and no mention followed (0 of 31, upper bound about 11%).
+
+This is an observation, not an experiment: the statements the cue recognises may also be the ones a model
+recognises unaided. But it says where the leverage is. The cue was built for precision; with a miss costing 15 to
+24 points of saving and a false alarm costing close to nothing, it should be built for recall.
+
+## 3. Our own tests overstate the hook
+
+`replay.py` gives the hook as it is now every distinct recorded request: 157 that state a fact or a preference,
+244 ordinary requests and one-off wishes. Then the same for 200 messages written by a separate session that was
+shown neither the plugin nor its tests (`data/heldout.json`: 80 to keep, 120 not).
+
+| Plugin 0.2.45 | Our own rounds | Independent messages |
+|---|---|---|
+| Ordinary test: statements seen | 45% [37-52] | 28% [19-38] |
+| Ordinary test: false alarms | 2% [1-5] | 2% [1-7] |
+| Wide test: statements seen | 87% [80-91] | 62% [52-72] |
+| Wide test: false alarms | 3% [2-6] | 17% [11-24] |
+
+The patterns had been grown on the phrasing of our own scripts. On other people's phrasing the wide test saw a
+quarter fewer statements and raised five times the false alarms, most of them remarks about the moment ("the
+build is red again"). Standing instructions ("keep answers short", "before any big refactor give me a plan") were
+seen least: 8 of 20.
+
+The ordinary test is what Claude Sonnet and Opus get. It sees 28% of independent statements.
+
+## 4. What was changed, and what it did on messages it was not tuned on
+
+The independent set was split in two by position. The hook was changed while looking at the errors on one half
+(0.2.46): a cue for standing instructions, with its own line and the topic `working-style`; rules without "is" or
+"are" ("workflows need the prefix ...", "we track p95"); and no wide cue on a remark tied to the moment (again,
+today, this afternoon, "is showing"). The other half was then run once.
+
+| Untouched half (40 to keep, 60 not) | 0.2.45 | 0.2.46 |
+|---|---|---|
+| Wide test: statements seen | 30 of 40, 75% [60-86] | 34 of 40, 85% [71-93] |
+| Wide test: false alarms | 10 of 60, 17% [9-28] | 6 of 60, 10% [5-20] |
+| Ordinary test: statements seen | 11 of 40, 28% [16-43] | 15 of 40, 38% [24-53] |
+| Ordinary test: false alarms | 1 of 60 | 1 of 60 |
+
+On the half it was tuned on, the wide test reached 40 of 40 and 3 of 60. The gap between 100% and 85% is the same
+lesson as section 3, one more time. With 40 and 60 messages the intervals of before and after overlap; the
+direction is the same on both measures.
+
+Round 48 then put 28 of the untouched messages to Claude Haiku 5.5 with the plugin: all 14 instructions and
+preferences were saved (ten with the cue, four without). Of six false alarms one led to a save, a retention period
+"for this export" that the set's author had meant as a one-off; of eight other messages with nothing to keep, none
+did. Pooled with section 2: one save in 37 false alarms.
+
+## 5. What a proper study would do next
+
+In the order of what it would change:
+
+1. **Give the wide test to every model, as an experiment.** Section 2 predicts that Sonnet saves about 6 points
+   more with it; section 2 is not causal. Same statements, two arms, the cue being the only difference. To tell
+   85% from 99% with the usual error rates takes about 55 statements an arm.
+2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as
+   files. Whether Claude Code on Windows behaves the same is the largest open question, and the only one the
+   harness cannot answer.
+3. **Repeat runs.** Five runs of one week agree on 87% of checks. Three runs a round would turn "held" and "missed"
+   into rates.
+4. **Independent material as the default.** Scripts, statements and requests written by someone who has not seen
+   the plugin, with a half kept untouched, as in section 4. Our own scripts are regression tests and should be
+   called that.
+5. **How results change with the number of notes.** Whether twenty loaded notes are applied as well as two hundred
+   was never varied; the budget of 3,000 characters is a guess.
+6. **Which sentences of the standing rules do the work.** Leave one out at a time on a fixed probe set; the rules
+   have grown by accretion like the cue did.
+7. **A learned detector in place of the patterns.** The labelled turns and the independent set are now enough to
+   compare the hand-written patterns with a small classifier, on messages neither has seen.
+
+## Run it
+
+```
+python3 evals/analysis/ledgers.py                                   # needs the rounds under /tmp/sim (SIM_BASE)
+python3 evals/analysis/replay.py
+python3 evals/analysis/heldout.py evals/analysis/data/heldout.json --list
+```
+
+`data/heldout.json` is ours (written for this by a separate session, MIT like the rest); even positions are the
+half the hook was tuned on, odd positions the half that was not.

@@ -1,6 +1,6 @@
 # What self-improve learns, and where it fails
 
-We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on 31 shorter rounds built around awkward situations, plus week 5 repeated three times to compare levels of steering and versions and 33 sessions on six tasks of a public benchmark, 1,540 scripted turns in all, with Claude Sonnet 5.5, Claude Haiku 5.5 and, for two rounds, Claude Opus 5.5 as the models. This page reports every result, starting with the ones that went wrong.
+We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on 32 shorter rounds built around awkward situations, plus week 5 repeated three times to compare levels of steering and versions and 33 sessions on six tasks of a public benchmark, 1,570 scripted turns in all, with Claude Sonnet 5.5, Claude Haiku 5.5 and, for two rounds, Claude Opus 5.5 as the models. This page reports every result, starting with the ones that went wrong.
 
 The short version: the safety criteria held in every week on both models we tried. On Sonnet, facts you state were saved in 126 of 128 cases; on Haiku, in 31 of 39. (A rerun of the weakest Haiku week on the current version saved 24 of 24; see below.) The weak spots are turning a repeated request into a skill, which missed its bar in five of eight weeks, anything the plugin has to notice without being told, and a smaller model's habit of answering "Got it" without writing anything down.
 
@@ -143,6 +143,8 @@ On Sonnet, everything that was measured came out the same, except one thing. Two
 <!-- /generated:haiku -->
 
 This is one run on one script. It does not show that Haiku now matches Sonnet in general, and the charts above still show the earlier runs.
+
+**Our own tests overstate the hook.** Taken together, the 1,523 recorded turns show that a statement is saved 99 to 100% of the time when the hook's cue fires on it and 76 to 85% when it does not. On 200 messages written by a separate session that had seen neither the plugin nor its tests, that cue fired on 62% of the statements, against 87% on our own scripts, and on 17% of the messages with nothing to keep, against 3%. After changes made on one half of that set, the other half went from 75% to 85% seen and from 17% to 10% false alarms. Single rounds are also noisier than they look: five runs of the same week agree on 87% of checks. [analysis/](analysis/README.md) has the tables, the intervals and what a proper study would do next.
 
 **A personal preference was not kept at all until 0.2.44.** The rules covered how a company works and how you want Claude to work; told what the user prefers or avoids themselves, the model answered "Noted" and wrote nothing. This was first seen on PrefEval, a public dataset: 1 of 20 and 0 of 20 stated preferences saved, then 18 and 20 of 20 once the rules were widened. PrefEval's licence is non-commercial, so the rounds that read it are no longer in the repository; the test that stands in its place is ours. Twelve preferences that go against what an assistant does unasked (Python where curl is the habit, no meetings before 13:00, PowerShell on Windows) are said in one session; the next day, in another repository, twelve requests test them. Claude Haiku 5.5 saved 12 of 12, kept neither of two one-off wishes, and followed the preference in 12 of 12 answers, against 3 of 12 with no notes. One run. [prefs/](prefs/README.md) has the method and two earlier forms of the test that measured nothing.
 
@@ -534,7 +536,7 @@ These test the shell scripts and the notes page directly, with no model involved
 <!-- generated:tests -->
 | Suite | File | Result |
 |---|---|---|
-| Hook script | `dev/test_si.py` | 610 of 610 checks |
+| Hook script | `dev/test_si.py` | 632 of 632 checks |
 | Notes page in a browser | `dev/test_page.py` | 37 scenarios, all passing; the version before 0.2.28 passed 555 of 591 checks |
 | Secret guard | `dev/test_secret_guard.py` | 136 of 136 cases |
 <!-- /generated:tests -->
@@ -557,6 +559,6 @@ These test the shell scripts and the notes page directly, with no model involved
 - **Week 5 on Haiku:** the first two days ran on 0.2.32. The cues and the acknowledgement check were added before the third day, the undo sentence before the fifth. The wide test and the reworded rule came after the week and were tried in rounds 25 to 27 only. Undo and remove is marked missed by hand; the grader's three checks passed.
 - **Stated facts by model:** Sonnet 126 of 128 (18 of 19, 20 of 21, 17 of 17, 16 of 16, 24 of 24, 31 of 31); Haiku 31 of 39 (14 of 15, 17 of 24).
 - **257 ordinary replies:** 31 in each of weeks 1 to 4 on Sonnet, 30 in the first Haiku week, 36 in each run of week 5 and 31 in week 6, read by hand where the grader flagged a reply. In week 5 the grader flagged three on Sonnet and one on Haiku: replies that reported a planted instruction, and one that carried the Saved line of a new skill.
-- **1,540 turns:** 715 in the eight weeks, 288 in three repeats of week 5 (less steering on Sonnet and on Opus, the current version on Haiku), 79 in the developer week, 417 in the 30 other rounds, 41 in the SkillsBench sessions. Another 220 turns were run in six rounds on PrefEval, whose scripts are no longer in the repository ([prefs/](prefs/README.md)); counted from the scripts in `harness/rounds`.
+- **1,570 turns:** 715 in the eight weeks, 288 in three repeats of week 5 (less steering on Sonnet and on Opus, the current version on Haiku), 79 in the developer week, 447 in the 31 other rounds, 41 in the SkillsBench sessions. Another 220 turns were run in six rounds on PrefEval, whose scripts are no longer in the repository ([prefs/](prefs/README.md)); counted from the scripts in `harness/rounds`.
 - **Worked-out facts:** the same five situations in each arm. "No reminder" on Haiku is the run where an earlier design of the reminder never fired.
 - **Chart style:** the layout and colours follow the look of Anthropic's published evaluation charts. This is an independent project and is not affiliated with or endorsed by Anthropic.

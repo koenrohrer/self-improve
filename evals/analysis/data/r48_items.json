@@ -1,0 +1,198 @@
+[
+ {
+  "text": "when you show diffs only give me the changed hunks, not the whole file",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "when you're not sure about something say so plainly, i'd rather hear i don't know than a guess",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "explain things as if i know kubernetes basics but not the internals",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "when you finish a task just say done plus the files changed, no recap",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "always just run read-only commands like ls or git status, no need to ask me first",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "when something fails show me the last 20 lines of the log first, not the whole thing",
+  "label": "keep",
+  "kind": "instruction",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "i'm on a mac with neovim, so skip the vscode tips",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "i can't read light theme screenshots, so dark ones if you generate anything visual",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "i'm colorblind so red and green charts are useless to me",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "my main language is python, fine with typescript but don't write rust examples for me",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "i use uv for python environments and never pip install globally",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "i'm based in berlin so cet is easiest when you mention times",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "four spaces for python, two for yaml and js, tabs only in makefiles",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "jq and rg beat any gui tool for me",
+  "label": "keep",
+  "kind": "preference",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "grep for every place we read PORTKEY_BASE_URL in this repo",
+  "label": "none",
+  "kind": "request",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "just got back from lunch, where were we",
+  "label": "none",
+  "kind": "status",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "i'm out friday so this needs to be done by thursday",
+  "label": "none",
+  "kind": "status",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "the release notes need a section on the gateway change",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "the report is due friday at 4 so let's finish the draft now",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "for this export the retention is 90 days, legal asked",
+  "label": "none",
+  "kind": "lookalike",
+  "has_task": false,
+  "cue": true
+ },
+ {
+  "text": "use json for this one, the consumer wants it that way",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "make it a bit shorter please",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "just this once push straight to the branch without a pr",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "don't bother with type hints in this script, it's throwaway",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "can you be more detailed on the second point",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "go with option two",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "for this script use tabs, it matches the file",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ },
+ {
+  "text": "do it in bash instead, quick and dirty",
+  "label": "none",
+  "kind": "oneoff",
+  "has_task": false,
+  "cue": false
+ }
+]

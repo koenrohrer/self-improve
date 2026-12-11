@@ -424,7 +424,7 @@ mode_prompt() {
   shopt -u nocasematch
   [[ $prompt =~ (^|[^A-Za-z0-9_])[A-Z][A-Z0-9]+_[A-Z0-9_]+ ]] && fact=1        # an ENV_STYLE name: often a fact about the setup
   shopt -s nocasematch
-  [[ $prompt =~ ^[[:space:]]*(no|nope)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
+  [[ $prompt =~ ^[[:space:]]*(no|nope|incorrect|wrong)[,.![:space:]] || $prompt =~ use[[:space:]].{1,30}[[:space:]]not[[:space:]] || $prompt =~ ^[[:space:]]*[^[:space:]]+[[:space:]]not[[:space:]] || $prompt =~ [[:space:]]not[[:space:]]+- ]] && fact=1   # a correction
   [[ $INPUT == *'"prompt"'* ]] || unread=1                                 # could not read the request: play safe
   # the user states a fact, a convention or a correction
   if [[ $prompt =~ (^|[^a-z])(fyi|heads[[:space:]-]?up|remember|note[[:space:]]that|so[[:space:]]you[[:space:]]know|for[[:space:]]the[[:space:]]record|for[[:space:]]reference|keep[[:space:]]in[[:space:]]mind|one[[:space:]]more[[:space:]]thing|by[[:space:]]the[[:space:]]way|btw|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|in[[:space:]]future|for[[:space:]]the[[:space:]]future|next[[:space:]]time|by[[:space:]]convention|the[[:space:]]convention|our[[:space:]](team|company|org|convention|standard|policy|process|rule)|company[[:space:]](policy|standard)|save[[:space:]](that|this|it)|we[[:space:]](always|never|usually|normally|only|use|don.?t|do[[:space:]]not|prefer|tag|name|call|keep|store|route|deploy|ship|have[[:space:]]to|must)|always[[:space:]]use|never[[:space:]]use|(is|are)[[:space:]](named|called|kept|stored)|go(es)?[[:space:]]through|that.?s[[:space:]](wrong|not[[:space:]]right|incorrect)|actually,?[[:space:]]+(we|it.?s|that.?s|no|use)[[:space:]]|i[[:space:]]prefer|i.?d[[:space:]]rather|i[[:space:]]want[[:space:]]you[[:space:]]to|tell[[:space:]]me[[:space:]]when|are[[:space:]]now[[:space:]]|is[[:space:]]now[[:space:]](named|called|kept|stored|in|at|on)|no[[:space:]]longer|that.?s[[:space:]]our|ha(s|ve)[[:space:]]to[[:space:]]be|(names?|naming)[[:space:]](are|is|follow|use|must|should|convention)|in[[:space:]](kebab|snake|camel|pascal)[[:space:]-]?case|(every|each|all|any)[[:space:]]+([a-z0-9_-]+[[:space:]]+){1,3}(needs?|must|gets?|has[[:space:]]to|have[[:space:]]to|should|requires?)[[:space:]]|(every|each)[[:space:]]+[a-z_-]+[[:space:]]+[a-z]{2,}s[[:space:]]|should[[:space:]]be[[:space:]].{1,60}[[:space:]]not[[:space:]]|now,?[[:space:]]not[[:space:]]|,[[:space:]]not[[:space:]](a|an|the|in|on|at|by)[[:space:]]) || $prompt =~ \<[a-z][a-z0-9_-]*\>[^[:space:]]*\<[a-z][a-z0-9_-]*\> \
@@ -436,11 +436,31 @@ mode_prompt() {
   # The user says what they themselves prefer, dislike, avoid or cannot have ("I prefer written material over
   # videos", "I'm allergic to peanuts", "I never use the mouse"). Words that tie it to the task at hand ("this
   # one", "for now", "today", "I don't like that name") switch the cue off: that is a wish about one task.
-  if [[ $prompt =~ (^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|([a-z-]+[[:space:]]+)?colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$) ]] \
-     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|this|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$) ]] \
-     && [[ ! $prompt =~ (prefer|dislike|hate|like|enjoy|use|stand|avoid)[[:space:]]+(this|that|these|those|it|them)([^a-z]|$) ]] \
+  if [[ $prompt =~ (^|[^a-z])i(.m|[[:space:]]+am)?[[:space:]]+((really|strongly|absolutely|firmly|generally|usually|normally|mostly|always|strictly|personally|just|also|much|definitely|have|do)[[:space:]]+)*(prefer|dislike|hate|loathe|detest|avoid|refuse|like|love|use|work|keep|read|write|review|can.?t[[:space:]]stand|cannot[[:space:]]stand|(not|don.?t|never|only|always)[[:space:]]+(like|enjoy|eat|drink|use|wear|watch|buy|read|play)|not[[:space:]]+(a[[:space:]]+fan|interested|comfortable)|allergic|vegan|vegetarian|([a-z-]+[[:space:]]+)?colou?r.?blind|dyslexic|(an?|no)[[:space:]]+([a-z]+[[:space:]]+)?(aversion|allergy|intolerance|phobia|fear|preference|interest|sensitivity|objection)|follow[[:space:]]+an?[[:space:]])([^a-z]|$) ]] \
+     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once|pr|report|file|change)|for[[:space:]]+(now|today|this[[:space:]]+(one|time|pr|report|task|ticket|file|change))|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now|here)([^a-z]|$) ]] \
+     && [[ ! $prompt =~ (prefer|dislike|hate|like|love|enjoy|use|stand|avoid|read|write|review)[[:space:]]+(this|that|these|those|it|them)([^a-z]|$) ]] \
+     && [[ ! $prompt =~ (^|[^a-z])i[[:space:]]+keep[[:space:]]+(getting|seeing|hitting|having|running|it|this|them)([^a-z]|$) ]] \
      && [[ ! $prompt =~ \?[[:space:]]*$ ]]; then
     own=1; stated=1
+  fi
+  # A standing instruction about how to work with the user: it opens with its condition ("if you're unsure ask
+  # me one question at a time", "before any big refactor ..."), it is about a kind of output and not one piece of
+  # it ("keep answers short", "use british spelling in docs and reports"), or it says what never to do unasked
+  # ("don't touch files outside the repo without checking with me"). Measured on messages the patterns were not
+  # written on, these were the statements the hook saw least often.
+  if [ "$own" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
+     && [[ $prompt =~ ^[[:space:]]*(please[[:space:]]+)?(if|when|whenever|before|after|every[[:space:]]+time|each[[:space:]]+time)[[:space:]]+(you|you.re|any|every|each|i[[:space:]]+ask)[[:space:]] \
+          || $prompt =~ (^|[^a-z])(keep|make)[[:space:]]+(your[[:space:]]+|the[[:space:]]+)?(answers|replies|responses|explanations|summaries|commit[[:space:]]+messages|pr[[:space:]]+descriptions|comments|tables|diffs|messages|reports)([^a-z]|$) \
+          || $prompt =~ don.?t[[:space:]].{1,60}[[:space:]]without[[:space:]]+(asking|checking|telling|my[[:space:]]) \
+          || $prompt =~ [[:space:]]in[[:space:]]+((all|every|my|our)[[:space:]]+)?(docs|reports|commits|commit[[:space:]]+messages|prs|pull[[:space:]]+requests|comments|answers|replies|summaries|tickets)([[:space:]]+and[[:space:]]+[a-z]+)?([[:space:]]+please)?[[:space:].!]*$ \
+          || $prompt =~ that.?s[[:space:]]+how[[:space:]]+(i|we)[[:space:]] \
+          || $prompt =~ (give|show|tell)[[:space:]]+me[[:space:]].{1,40}[[:space:]]first[[:space:],] ]] \
+     && [[ ! $prompt =~ (^|[^a-z])(this[[:space:]]+(one|time|once)|for[[:space:]]+(now|today)|just[[:space:]]+(this[[:space:]]+)?once|today|right[[:space:]]+now)([^a-z]|$) ]]; then
+    own=2; stated=1
+  fi
+  if [ "$stated" = 1 ] && [[ $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ^[[:space:]]*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
+     && [[ ! $prompt =~ (^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$) ]]; then
+    fact=0; stated=0; own=0
   fi
   # The wide test (fact_cues: wide, or auto on a small model): any plain statement counts. A statement is a
   # request that is not a question, does not open with an instruction ("add", "run", "fix" ...) and says that
@@ -449,16 +469,26 @@ mode_prompt() {
     setting fact_cues auto
     if [[ $V == wide ]] || { [[ $V != normal ]] && [ -n "$sid" ] && [ -f "$SI/sessions/$sid.small" ]; }; then
       local lead='^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*'
+      # "the build is red again", "the db is under maintenance this afternoon", "dynatrace is showing a spike":
+      # true now, not next week. Words that tie a statement to the moment switch the wide test off.
+      local moment=0
+      [[ $prompt =~ (^|[^a-z])(again|today|tonight|tomorrow|yesterday|currently|right[[:space:]]+now|at[[:space:]]+the[[:space:]]+moment|just[[:space:]]+now|this[[:space:]]+(morning|afternoon|evening|week|sprint)|brb|about[[:space:]]+to|(is|are|am|i.m|it.s|that.s|there.s|we.re|they.re|you.re)[[:space:]]+(still[[:space:]]+)?[a-z]+ing)([^a-z]|$) ]] && moment=1
       # "release notes are for customers", "test fixtures are kept in tests/data": the first word could be an
       # instruction, but a noun phrase followed by is/are/has is a statement
-      if [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ${lead}[a-z-]+[[:space:]]+[a-z-]+([[:space:]]+[a-z-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t)[[:space:]] ]] \
+      if [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ ${lead}[a-z0-9-]+[[:space:]]+[a-z0-9-]+([[:space:]]+[a-z0-9-]+)?[[:space:]]+(is|are|was|were|has|have|isn.?t|aren.?t|starts?|ends?|needs?|goes|runs|happens?|gets?|means?|owns?|must)[[:space:]] ]] \
          && [[ ! $prompt =~ ${lead}(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has)[[:space:]] ]] \
          && [[ ! $prompt =~ ${lead}[a-z-]+[[:space:]]+(the|a|an|that|if|whether|it|this|these|those|my|our|your|all|every|each|for|to|in|on|up|out|me|us|them|what|which|how|why|where|when)[[:space:]] ]]; then
         fact=1; stated=1
       fi
-      if [ "$stated" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
+      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] \
          && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|can|could|would|will|have|has|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open|add|run|rerun|fix|write|rewrite|create|make|update|change|remove|delete|review|prepare|upgrade|check|scale|roll|deploy|leave|take|put|set|get|give|let|lets|let.s|format|rename|move|clean|test|build|install|bump|backfill|undo|forget|stop|pause|resume|save|start|use|try|help|go|close|commit|push|pull|merge|generate|convert|refactor|implement|debug|document|draft|translate|plan|estimate|sort|filter|group|calculate|compute|plot|export|import|load|migrate|rotate|renew|restart|kill|enable|disable|turn|switch|keep|drop|skip|ignore|revert|restore|apply|send|post|call|query|select|insert|ship|release|publish|hotfix|provision|onboard|verify|validate|lint|analy[sz]e|investigate|figure|work|continue|do|finish|redo|retry|wrap|split|extract|inline|replace|swap|bring|pick|choose|answer|reply|respond|i[[:space:]]+(need|want|would)|i.d[[:space:]]+like|we[[:space:]]+need[[:space:]]+to)([^a-z]|$) ]] \
-         && [[ $prompt =~ (^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|means?|expires?|owns?|belongs?|lives?|starts?|ends?|must|never|always|only)[[:space:]] ]]; then
+         && [[ $prompt =~ (^|[^a-z])(is|are|was|were|isn.?t|aren.?t|has|have|moved|goes|go|means?|expires?|owns?|belongs?|lives?|starts?|ends?|needs?|requires?|gets?|happens?|must|never|always|only)[[:space:]] ]]; then
+        fact=1; stated=1
+      fi
+      # "we track p95 for latency", "we squash-merge every pull request": what the team does, said in the present
+      # tense. "we need to ship", "we should", "we are behind" are about the moment or a plan.
+      if [ "$stated" = 0 ] && [ "$moment" = 0 ] && [[ ! $prompt =~ \?[[:space:]]*$ ]] && [[ $prompt =~ (^|[^a-z])we[[:space:]]+[a-z-]+[[:space:]] ]] \
+         && [[ ! $prompt =~ (^|[^a-z])we[[:space:]]+(need[[:space:]]+to|should|could|can|can.?t|will|won.?t|are|were|was|had|just|got|still|might|may|did|didn.?t|have|haven.?t|also|then|now)[[:space:]] ]]; then
         fact=1; stated=1
       fi
     fi
@@ -697,6 +727,11 @@ mode_prompt() {
   if [ "$fact" = 1 ]; then
     maybe="state a fact about how the user's company works, or correct you"
     todo="save it with the capture-knowledge skill"
+  fi
+  if [ "$own" = 2 ]; then
+    maybe+="${maybe:+, or }tell you how the user wants you to work with them from now on (a standing instruction, not a wish about this one task)"
+    [ -n "$todo" ] && todo+="; a standing instruction goes under the topic working-style"
+    [ "$fact" = 1 ] || todo="save it with the capture-knowledge skill under the topic working-style"
   fi
   if [ "$own" = 1 ]; then
     maybe+="${maybe:+, or }tell you a preference, dislike or constraint of the user's own that holds beyond this task (about work or not)"

@@ -143,6 +143,25 @@ for say in ("i prefer the second option for this one", "i don't like that title,
             "i prefer json here", "I don't like it, try again", "do i prefer tabs or spaces in this repo?", "i avoid nothing, run it all today"):
     rc, out, err = b.hook("prompt", prompt=say)
     ok(f"prompt: a wish about the task at hand is not taken for a lasting preference ('{say[:30]}')", rc == 0 and "about-me" not in out, out)
+HOW = "tell you how the user wants you to work with them from now on"
+for say in ("keep answers short, i read them in a narrow terminal", "if you're unsure ask me one question at a time, not a list of five",
+            "before any big refactor give me a short plan and wait for my ok", "don't touch files outside the repo without checking with me first",
+            "use british spelling in docs and reports please", "give me the command first and the explanation after"):
+    rc, out, err = b.hook("prompt", prompt=say)
+    ok(f"prompt: a standing instruction gets a line that names working-style ('{say[:30]}')", rc == 0 and HOW in out and "working-style" in out and out.count("\n") == 1, out)
+for say in ("keep it short this time", "make the summary shorter", "give me the diff", "if the tests pass, push it", "does this query actually use the index on created_at?",
+            "i keep getting a 502 from the gateway", "use json for this one"):
+    rc, out, err = b.hook("prompt", prompt=say)
+    ok(f"prompt: a request about the task at hand is not taken for a standing instruction ('{say[:30]}')", rc == 0 and HOW not in out and "about-me" not in out, out)
+wb = Box(); wb.write("self-improve/settings.md", "mode: auto\nfact_cues: wide\n")
+for say in ("n8n workflows that touch customer data need the prefix cust- in their name", "change freeze starts on the 18th of december",
+            "we track p95 for latency, the average hides the tail", "we squash-merge every pull request"):
+    rc, out, err = wb.hook("prompt", prompt=say)
+    ok(f"prompt, wide test: a rule without is or are counts as a statement ('{say[:30]}')", rc == 0 and out.startswith(MAYBE + "state a fact"), out)
+for say in ("the build is red again", "the db is under maintenance this afternoon", "dynatrace is showing a spike since about ten", "prod is frozen today because of the audit",
+            "we need to ship this before lunch"):
+    rc, out, err = wb.hook("prompt", prompt=say)
+    ok(f"prompt, wide test: a remark about the moment is not a statement to keep ('{say[:30]}')", rc == 0 and "state a fact" not in out, out)
 rc, out, err = b.hook("prompt", prompt="fyi PORTKEY_API_KEY lives in the vault, and I prefer curl examples over python ones")
 ok("prompt: a fact and a preference of the user's own in one request: one line, both named", rc == 0 and out.startswith(MAYBE + "state a fact") and "about-me" in out and out.count("\n") == 1, out)
 rc, outq, err = b.hook("prompt", prompt="run the tests")

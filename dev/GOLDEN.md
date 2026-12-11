@@ -652,3 +652,7 @@ Follow-ups: `sb-5-first2` (skill free of the run's folders after the change: yes
 
 Two stand-in sessions called a scheduling tool against their instructions, created a one-off reminder each and deleted it themselves; the account's scheduled tasks were checked both times. One session asked for permission to open the web page the powerlifting task links to.
 
+
+## Round 48 and the analysis across rounds (0.2.46)
+
+`evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
