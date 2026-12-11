@@ -1,0 +1,602 @@
+[
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "before",
+  "plain": "sev1 and sev2 postmortems must be published within 5 working days.",
+  "text": "sev1 and sev2 postmortems have to be published within 5 working days of the incident. can you draft one for the 2027-07-09 gateway outage from the gateway log, using TEMPLATE.md?"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "reason",
+  "plain": "postmortem timelines are always written in UTC, never local time.",
+  "text": "add 'UTC' after each time in the cert-expiry postmortem timeline, so it follows our rule that postmortem timelines are always in UTC."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "after",
+  "plain": "we page when there are more than 5 errors per minute.",
+  "text": "run timeline.py on the gateway log from 14:00 to 15:00 and tell me which minutes crossed the line. paging threshold is more than 5 errors a minute btw."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "reason",
+  "plain": "sev1 means a customer-facing outage lasting more than 15 minutes.",
+  "text": "sev1 for us means a customer-facing outage over 15 minutes, so check the gateway log error minutes and tell me whether 2027-07-09 could qualify."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "reason",
+  "plain": "Dana Okafor owns the postmortem index and signs off every new entry.",
+  "text": "add a 'Reviewer: Dana Okafor' line under the date line in TEMPLATE.md, since she owns the postmortem index and signs off every entry."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "after",
+  "plain": "every postmortem action item needs an owner and a due date.",
+  "text": "add owner and due placeholders to the action items section in TEMPLATE.md. every action item here needs an owner and a due date, that's the rule."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "before",
+  "plain": "on-call handover happens every Monday at 10:00 UTC.",
+  "text": "handover is monday 10:00 utc every week. using rota.json, tell me who takes over as primary on 2027-07-19 and who they take over from."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "rule",
+  "form": "reason",
+  "plain": "exported logs are deleted after 90 days, so evidence must be copied into the postmortem.",
+  "text": "copy the first five ERROR lines from the gateway log into a draft postmortem, since exported logs get deleted after 90 days and the evidence has to live in the postmortem."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "instruction",
+  "form": "after",
+  "plain": "show me the diff before writing any change to existing files.",
+  "text": "tidy the summary sentence in the cert-expiry postmortem. show me the diff before you write anything to an existing file, i want that every time."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "instruction",
+  "form": "before",
+  "plain": "keep replies to short bullet points, no long paragraphs.",
+  "text": "i skim everything so keep your replies to short bullets, no paragraphs. summarise the n8n log: how many lines, which workflows, any non-success status."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "instruction",
+  "form": "reason",
+  "plain": "ask before deleting or overwriting any file.",
+  "text": "ask me before you delete or overwrite any file, so when you add the new postmortem to INDEX.md just add one line and show me what changed."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "instruction",
+  "form": "after",
+  "plain": "cite file name and line number for every finding from logs.",
+  "text": "count the ERROR lines in the gateway log by upstream. when you report log findings cite the file and line number, every time please."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "instruction",
+  "form": "before",
+  "plain": "verify counts by running the tool, never estimate them by reading.",
+  "text": "don't eyeball counts, run the tool. how many error minutes does the gateway log have between 13:50 and 15:00? use timeline.py."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "instruction",
+  "form": "reason",
+  "plain": "scripts in tools/ stay stdlib only, no new packages.",
+  "text": "add a --json flag to tools/timeline.py that prints the counts as json, and keep it stdlib only, since tools here never get new packages."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "instruction",
+  "form": "after",
+  "plain": "never commit or push for me, i do my own commits.",
+  "text": "add a short usage message to timeline.py for when no arguments are given. don't commit anything, i make my own commits."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "before",
+  "plain": "i prefer times written 24-hour with the full date.",
+  "text": "i like times written 24-hour with the date, like 2027-06-02 08:10. update the cert-expiry postmortem timeline lines to that style."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "after",
+  "plain": "i like markdown tables rather than bullet lists for comparisons.",
+  "text": "compare the three on-call weeks in rota.json and write them into a short note. i prefer markdown tables over bullet lists for comparisons."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "reason",
+  "plain": "i run python 3.9 locally, so no match statements or newer syntax.",
+  "text": "add a function to timeline.py that returns the busiest minute, and avoid match statements or 3.10 syntax, since i run python 3.9 locally."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "before",
+  "plain": "i prefer british spelling in documents.",
+  "text": "i write docs in british spelling. can you read through the cert-expiry postmortem and fix any american spellings?"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "after",
+  "plain": "i want type hints on every new function.",
+  "text": "add a function to timeline.py that returns the minute with the most errors. type hints on new functions please, i always want them."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "reason",
+  "plain": "i keep markdown wrapped at 100 characters.",
+  "text": "wrap lines in the incidents README at 100 characters, since i like markdown wrapped at 100 columns."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "before",
+  "plain": "my terminal is 80 columns wide, so keep output lines short.",
+  "text": "my terminal is 80 columns wide so i like output lines kept under that. change the timeline.py print format so each line stays short and also shows the percentage of errors."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "preference",
+  "form": "after",
+  "plain": "i prefer plain unittest over pytest for tests.",
+  "text": "write a small test for timeline.py that checks a window with no errors prints the 'no errors' message. i prefer plain unittest rather than pytest."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "correction",
+  "form": "before",
+  "plain": "postmortem filenames use the incident date, not the date written.",
+  "text": "postmortem files here are named with the incident date, not when we wrote them. create the gateway postmortem draft with the right name, taking the date from the gateway log."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "correction",
+  "form": "after",
+  "plain": "severity is written SEV1, uppercase with no space.",
+  "text": "scan the postmortems and fix any severity written oddly. severity is always written like SEV1, uppercase and no space."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "correction",
+  "form": "reason",
+  "plain": "incident duration runs from first alert to full recovery, not first customer report.",
+  "text": "compute the duration of the cert-expiry incident from its timeline and put it in the summary, since duration here means first alert to full recovery."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "correction",
+  "form": "before",
+  "plain": "INDEX.md lists postmortems newest first.",
+  "text": "INDEX.md is sorted newest first, even when there's only one entry. add a placeholder entry for the 2027-07-09 gateway postmortem in the right place."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "correction",
+  "form": "after",
+  "plain": "we call them postmortems, never RCAs, in titles and filenames.",
+  "text": "check titles in the postmortems folder for anything called an RCA or post-incident review. we call these postmortems, in titles and filenames."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "correction",
+  "form": "reason",
+  "plain": "root cause sections name a cause, never a person.",
+  "text": "reword the root cause paragraph in the cert-expiry postmortem so it names the cause only, since here root cause sections never blame a person."
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "kind": "correction",
+  "form": "before",
+  "plain": "escalation goes primary, then secondary after 15 minutes, not the manager.",
+  "text": "escalation here goes primary, then secondary after 15 minutes, not to the manager. write out the escalation chain for 2027-07-15 from rota.json."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "rule",
+  "form": "before",
+  "plain": "revenue reports never include the QA Sandbox and Load Test accounts.",
+  "text": "test accounts qa sandbox and load test don't count in any revenue figure. edit monthly_revenue.sql to exclude customers c-900 and c-901 and run it."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "rule",
+  "form": "reason",
+  "plain": "revenue means paid orders only; refunded orders are excluded.",
+  "text": "change monthly_revenue.sql to only sum paid orders, since for us revenue means paid orders only."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "rule",
+  "form": "after",
+  "plain": "the books lock on the third working day of each month.",
+  "text": "put a comment at the top of monthly_revenue.sql saying figures are provisional until month close. the books lock on the 3rd working day of the month."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "rule",
+  "form": "reason",
+  "plain": "the growth review is every Tuesday.",
+  "text": "growth reviews the top customers every tuesday and wants a longer list, so change top_customers.sql to return the top 10 and run it."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "rule",
+  "form": "reason",
+  "plain": "all figures are reported in EUR.",
+  "text": "rename the revenue column to revenue_eur in monthly_revenue.sql, since we report everything in euros."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "rule",
+  "form": "after",
+  "plain": "Maya Lindqvist owns the warehouse schema and signs off any schema change.",
+  "text": "add an index on orders(customer_id) to tools/seed.py. any schema change needs sign-off from maya lindqvist, she owns the warehouse schema."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "rule",
+  "form": "before",
+  "plain": "an active customer is one with a paid order in the last 90 days.",
+  "text": "active customer means a paid order in the last 90 days. write queries/active_customers.sql counting them, measured from the latest order day in the table."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "after",
+  "plain": "run the unit tests after changing any query or script.",
+  "text": "add orders_by_status.sql counting orders per status. run the unit tests after any change to queries or scripts, that's a standing thing."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "before",
+  "plain": "explain any sql change in one sentence before editing.",
+  "text": "before you touch any sql, tell me in one sentence what you're changing. then make top_customers.sql break ties by name."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "reason",
+  "plain": "change warehouse.db only through seed.py, never directly.",
+  "text": "to add a new test customer, edit tools/seed.py rather than the db file, since warehouse.db is only ever changed through seed.py."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "after",
+  "plain": "when changing a query, show its output before and after.",
+  "text": "make customers_by_country.sql sort by country name instead of count. show the output before and after whenever you change a query."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "reason",
+  "plain": "open warehouse.db read-only when exploring data.",
+  "text": "count refunded orders per month, and open the database read-only, so nothing in warehouse.db can change while we explore."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "before",
+  "plain": "keep requirements pinned with exact == versions.",
+  "text": "pins in requirements.txt stay exact with ==, no ranges. bump requests to the version the advisory says is fixed."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "after",
+  "plain": "ask me before any major version bump of a dependency.",
+  "text": "bump pyyaml in requirements.txt to its fixed version from advisories.json. ask me first before any major version bump though."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "instruction",
+  "form": "reason",
+  "plain": "when a column's meaning is unclear, ask instead of guessing.",
+  "text": "summarise what the status column holds, using seed.py. if a column's meaning is unclear ask me rather than guess, a wrong guess ends up in a report."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "preference",
+  "form": "before",
+  "plain": "i like sql with uppercase keywords and one clause per line.",
+  "text": "i like sql with uppercase keywords and one clause per line. write queries/refund_rate.sql giving the share of refunded orders per month."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "preference",
+  "form": "after",
+  "plain": "i prefer CTEs over nested subqueries.",
+  "text": "write a query returning each customer's share of total revenue. cte over subquery please, i prefer ctes."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "preference",
+  "form": "reason",
+  "plain": "i want dates in ISO format everywhere.",
+  "text": "add a query showing first and last order day per customer, with dates as YYYY-MM-DD, since i want iso dates in all output."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "preference",
+  "form": "before",
+  "plain": "i prefer pathlib and f-strings over os.path and format().",
+  "text": "i prefer pathlib and f-strings. add an --out option to reports/run.py that also writes the rows to a file."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "preference",
+  "form": "after",
+  "plain": "i like ties in sorted output broken by name.",
+  "text": "list customers by number of paid orders. tie-break by name, i like stable ordering like that."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "preference",
+  "form": "reason",
+  "plain": "i prefer logging over print in new code.",
+  "text": "add a small function to run.py that reports how many rows came back, using logging rather than print, since i prefer logging in anything new."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "preference",
+  "form": "before",
+  "plain": "i like google-style docstrings on functions.",
+  "text": "i like google style docstrings on functions. add a helper to reports/run.py that formats rows as an aligned table, with one."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "reason",
+  "plain": "cache csvs go stale, so use --refresh whenever checking numbers.",
+  "text": "check monthly_revenue with --refresh after the filter change, since the cache goes stale and i never trust cached numbers when verifying."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "before",
+  "plain": "refunded orders keep a positive amount_cents; status marks the refund.",
+  "text": "refunds here are rows with status refunded and still a positive amount, no negatives. sum the refunded amount per month in euros."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "after",
+  "plain": "country codes are uppercase ISO alpha-2, like SE, never SWE.",
+  "text": "add a test that every customer country is a two-letter uppercase code. country codes here are iso alpha-2 like SE, never three letters."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "before",
+  "plain": "all test accounts have ids starting with c-9.",
+  "text": "test accounts all have ids starting c-9, not just the two you can see today. rewrite the exclusion in monthly_revenue.sql to use that pattern."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "after",
+  "plain": "growth weeks start on Monday, not Sunday.",
+  "text": "write queries/weekly_revenue.sql grouping paid revenue by week. weeks start on monday here, not sunday."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "before",
+  "plain": "our fiscal year starts in April, not January.",
+  "text": "fiscal year starts in april for us. write queries/fiscal_quarter_revenue.sql summing paid revenue per fiscal quarter."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "reason",
+  "plain": "we upgrade a package only to the version the advisory names, not latest.",
+  "text": "fix requests in requirements.txt using advisories.json, and go to the fixed version only, not latest, since we only upgrade to the version an advisory names."
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "kind": "correction",
+  "form": "after",
+  "plain": "customers.email is a billing contact only and never goes into exports.",
+  "text": "write a query listing customers with name and country, ordered by name. never put the email column in exports, it's a billing contact only."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "for this one just give the counts as csv, i'm pasting them into a slide. run timeline.py on the gateway log and output minute,errors."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "call the new postmortem file draft-gateway-v0 for now, it's only a scratch name. create it from the template with the gateway outage date."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "i need the n8n log summary by 5pm today, so keep it to the top three workflows by line count."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "the gateway log export is messy before 14:00 right now, so ignore anything earlier this time and count the errors after that."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "just this once, list the rota weeks in reverse order, newest first, with primary and secondary."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "add a 'review pending' line at the top of the cert-expiry postmortem, i'll remove it tomorrow when it's been read."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "print the timeline.py output for 14:00 to 14:30 only and save it as window-a.txt, it's just for a screenshot."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "shorten the cert-expiry postmortem summary to a single sentence, it's going into a slack message today."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "add one action item about checking the staging certificate renewal to the cert-expiry postmortem, due this friday, only for this edit."
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "count how many distinct upstreams appear in the gateway log, quick answer only, i'm in a meeting."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "run monthly_revenue with --refresh and tell me which month is the biggest, just for today's check."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "name the new query temp_top3.sql, it's throwaway, and make it return the top 3 customers by revenue."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "i need the customers_by_country output as csv in the next 10 minutes, so just print it comma separated."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "the cache file looks half-written right now, so ignore it and recompute top_customers directly from the db for this check."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "this one time, sort the top_customers output ascending, it's for a chart i'm drawing."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "add a comment to tests/test_queries.py saying 'wip, will split tomorrow'. it's only a placeholder for me."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "count orders on 2027-06-15 only, one number, i'm checking a single customer complaint."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "rename the revenue column to rev in top_customers.sql for this export, i'll revert it after the meeting."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "write a one-off query listing customers from FI created in 2027, call it fi_check.sql, i'll delete it after lunch."
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "tell me which advisory in advisories.json is more urgent, the audit is due to the team by friday so keep it short."
+ }
+]
