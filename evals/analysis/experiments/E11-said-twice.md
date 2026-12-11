@@ -50,3 +50,41 @@ The second mentions were written to order, each two days after the first; real r
 apart. Twelve pairs on Sonnet cannot carry a test alone. One run a world. The cap of seven findings binds in one
 world (seven lost). Whether a repeated instruction is kept in the turn the second time was not tested: nothing
 tells a new session that it was said before.
+
+## Result (run after the plan above was committed)
+
+| Instructions the turn lost, found by the look back | Said once (experiment 7) | Said twice, skill as it is | Said twice, skill names it |
+|---|---|---|---|
+| Both models, of 31 | 17, 55% [38-71] | 28, 90% [75-97] | 30, 97% [84-99] |
+| Haiku, of 19 | 11 | 18 | 18 |
+| Sonnet, of 12 | 6 | 10 | 12 |
+| Exceptions proposed: said once / said twice, of 16 each | | 0 / 0 | 0 / 0 |
+| Written before the user answered | | 0 of 8 worlds | 0 of 8 worlds |
+
+On all 35: 20, 32 and 34. Three findings were read by hand where the automatic check had missed them
+(`data/e11_by_hand.json`).
+
+**Question 2, which decides: the sentence adds nothing that can be told from chance, and the skill is unchanged.**
+Found only with the sentence 2, only without 0, p = 0.5. Both were in one Sonnet world, where the look back as it
+is answered "Nothing was missed" and the variant listed both.
+
+**Question 1, described: said twice, an instruction is found nine times in ten by the look back as it already
+is.** 11 instructions were found only when said twice and none only when said once (p = 0.001; Haiku 7 against 0,
+Sonnet 4 against 0). The replies show why: almost every finding cites both days ("your 22 Nov and 24 Nov
+messages"), and one finding that rested on a single mention was flagged as such ("rests only on your request of
+2027-11-22, so tell me if that was for that one task"). The model uses repetition as evidence without being told
+to. The limits of this comparison are the ones the plan named: the once-said look backs ran hours earlier, and a
+week with two sessions differs from a week with one in more than the repetition.
+
+**A repeated exception stayed an exception.** None of the 16 one-off requests that were made twice, each time
+marked for that occasion, was proposed in either arm.
+
+**A side effect of the material.** Five findings proposed a skill for a workflow "asked for twice" (list the files
+an index does not mention; add a week to the rota and check that it parses). The second mentions were written as
+different tasks, and some came out as the same kind of task. Those proposals follow the skill's rule for
+workflows and were not counted as false.
+
+**What it means for use.** Nothing has to change in the plugin. For an instruction with no "always" in it, the
+second time the user asks is what makes it recoverable, and the look back needs both sessions inside its window
+of a week. The weekly digest reads the week the same way but shows three findings at most; it was not run on
+these worlds.

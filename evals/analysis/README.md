@@ -195,6 +195,15 @@ for 9. Nothing was changed. Sonnet had rejected those instructions in the turn a
 and rejects them again when it reads them back: a second reading recovers what was lost by inattention, not what
 was rejected on judgment.
 
+Experiment 11 (`experiments/E11-said-twice.md`) asked what repetition does. Each lost instruction got a second
+mention, written independently: another task two days later, the same habit in other words, no "always" and no
+"again". The look back then found 28 of 31, against 17 of 31 for the same instructions said once (11 found only
+when said twice, none only when said once, p = 0.001), and proposed none of 16 exceptions that had also been made
+twice. A sentence in the skill saying that being asked twice makes an instruction lasting found 30, no real
+difference (p = 0.5), so the skill is unchanged: the model already reads repetition as evidence, and most
+findings cite both days. This is the answer to what experiment 10 could not fix. What Sonnet rejects on one
+reading it accepts on two.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
@@ -207,7 +216,7 @@ In the order of what it would change:
    look back recovers two in three of what is lost (experiment 7), and the weekly digest now brings up to three
    of its findings (experiment 9). Open: whether users welcome and answer them, which only use can show; a week
    in which nothing was saved, which gets no digest (experiment 10 did not pass; a plan for the small model alone
-   would need unseen instructions); the look back run by a stronger model than the one that lost the instruction;
+   would need unseen instructions); the digest's three findings in a week with repeated instructions, and repetition more than a week apart, outside the look back's window (experiment 11 tested the look back, two days apart); the look back run by a stronger model than the one that lost the instruction;
    an instruction given twice in different sessions; and the sentence and the hook's cue together. A set of about
    100 instructions would be needed to see a gap of three in 35.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as

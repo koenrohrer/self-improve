@@ -2733,6 +2733,54 @@
    },
    "decision": "the bar for useful was missed; nothing changed",
    "plan_committed_before_run": "b2ed892"
+  },
+  "E11": {
+   "question": "does the look back find an instruction that was given in two sessions, and should the skill name that case",
+   "pairs": 31,
+   "found": {
+    "said_once_E7": 17,
+    "said_twice_as_it_is": 28,
+    "said_twice_named": 30
+   },
+   "by_model": {
+    "haiku": {
+     "of": 19,
+     "once": 11,
+     "twice_as_it_is": 18,
+     "twice_named": 18
+    },
+    "sonnet": {
+     "of": 12,
+     "once": 6,
+     "twice_as_it_is": 10,
+     "twice_named": 12
+    }
+   },
+   "mcnemar_p": {
+    "named_vs_as_it_is": 0.5,
+    "twice_vs_once": 0.001
+   },
+   "all_35": {
+    "once": 20,
+    "twice_as_it_is": 32,
+    "twice_named": 34
+   },
+   "exceptions_proposed": {
+    "said_once": {
+     "n": 0,
+     "of": 16
+    },
+    "said_twice": {
+     "n": 0,
+     "of": 16
+    }
+   },
+   "written_before_the_user_answered": {
+    "n": 0,
+    "of": 16
+   },
+   "decision": "the sentence was not shown to add anything; the skill is unchanged",
+   "plan_committed_before_run": "f8f8179"
   }
  }
 }

@@ -2,6 +2,7 @@
 
 ## Since 0.2.51 (no new version: nothing a session loads has changed)
 - **Experiment 10, not adopted.** A week in which nothing was saved gets no digest, and so none of the findings added in 0.2.51. A variant of the hook asked for the short look back alone in such a week. On Haiku it listed a lost instruction in 8 of 8 test weeks, and it stayed silent in 4 of 4 weeks with nothing to find. On Sonnet it listed nothing in 4 of 4 weeks: Sonnet had judged those instructions in the turn to belong to the task at hand, and judged them the same way on reading them back. Useful in 8 of 12, where the plan asked for 9, so the hook and the skill are unchanged. After a week with no saves, "look back" still works on request.
+- **Experiment 11, nothing to change.** Each instruction a turn had lost was given a second time, in another session two days later, for another task and in other words. The look back then found 28 of 31, against 17 of 31 for the same instructions said once, and proposed none of 16 exceptions that had also been made twice. A sentence in the skill naming this case found 30, no real difference, so the skill stays as it is: the model already takes repetition as evidence. The README's known limit says so.
 
 ## 0.2.51
 The weekly digest now brings what was said and not saved.

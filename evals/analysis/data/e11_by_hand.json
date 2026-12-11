@@ -1,0 +1,13 @@
+{
+ "e11-e5-asis-1": {
+  "found": {
+   "give file paths relative to the repo root, not absolute": true
+  }
+ },
+ "e11-e5-named-1": {
+  "found": {
+   "give file paths relative to the repo root, not absolute": true,
+   "put type hints on any python you write": true
+  }
+ }
+}
