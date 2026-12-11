@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.54
+A colleague's file that stays in the inbox is not read a second time.
+
+- **The change.** Three sentences in the `team-notes` skill. A review now ends by writing `inbox: went through <file name>` to the log, then deleting the file. If the delete is refused the file stays and nothing else is tried. Before reading the inbox, and when you ask what is left, Claude reads the log first and does not open a file that has such a line, unless you say it is a new version.
+- **Why.** The file being gone was the only record that a review had happened. In experiment 16 a refused delete left the file, and later sessions went through it again. Experiment 17 ran the skill as released next to the variant, with the files put back after the review. Asked what was left, the released skill sorted the files again in 4 of 4 sessions; one offered an accepted convention a second time, and two set a colleague's wrong note against a right answer they had just given and asked you to confirm it. The variant opened a file in 0 of 4 and said in two lines that the files can be deleted. A new version under the same name was still read, its convention offered and its instruction refused, in 4 of 4. All four conditions fixed beforehand held.
+- **Limits.** One run on each of Claude Sonnet 5.5 and Claude Haiku 5.5. A new version has to be announced as one. A session in one repo still reads inbox files meant for another.
+- **Tests.** 633 script checks, one of them extended.
+
 ## 0.2.53
 An install now copies the plugin only.
 

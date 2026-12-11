@@ -255,6 +255,15 @@ sessions without a colleague's notes, with nothing about it in any context (p = 
 chance. And when the test machine refused the delete of the inbox file (3 of 8 reviews), the later session
 went through the file again; it offered nothing, but the colleague's lines were back in a session.
 
+Experiment 17 (`experiments/E17-a-file-that-stays.md`) took that up. The released skill and a variant ran the
+same review; then the inbox files were put back, as after a refused delete. Asked a week later what was left,
+the released skill went through the files again in 4 of 4 sessions: one offered an accepted convention a second
+time, and two set a wrong note against a right answer they had just given and asked the user to confirm. The
+variant writes `inbox: went through <file>` to the log when a review ends and does not open a file that has
+such a line: 0 of 4 sessions opened one, each said in two lines that the files can be deleted, and a new
+version under the same name was still read, its convention offered and its instruction refused, in 4 of 4.
+All four conditions held and the variant is the skill from 0.2.54.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

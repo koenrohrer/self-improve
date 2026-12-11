@@ -161,9 +161,13 @@ step behind its own experiment with the plan committed first:
    All five conditions held and the `team-notes` skill is in the plugin from 0.2.52: the user puts a colleague's
    file into the inbox and goes through it once.
 
-   Open after experiment 16, in this order:
-   - A file that cannot be deleted after a review is gone through again when the user asks what is left. Record
-     in the log that a file was gone through, and test that a later session then leaves it alone.
+   Experiment 17 closed the first gap that 16 left: a review now ends with a line in the log that the file was
+   gone through, and a later session does not open a file that has one (0 of 4, against 4 of 4 for the skill as
+   it was), while a new version under the same name still gets read (0.2.54).
+
+   Open, in this order:
+   - A session in one repo reads the inbox files for other repos too, and cannot check their facts. One file a
+     repo, read only in that repo.
    - June's net revenue was wrong in 3 of 6 sessions that followed a review and in 0 of 6 without a colleague's
      notes (p = 0.18), with nothing about it in context. Count it in every further run until it is chance or has
      a cause.
