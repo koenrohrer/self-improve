@@ -186,6 +186,9 @@ def state(rnd, R):
     if (c / "rules").exists():
         for f in sorted((c / "rules").glob("*.md")):
             snap[f"rules/{f.name}"] = f.read_text()
+    if (c / "self-improve/notes").exists():       # topics that are loaded only when needed (0.2.40)
+        for f in sorted((c / "self-improve/notes").glob("*.md")):
+            snap[f"notes/{f.name}"] = f.read_text()
     if (c / "skills").exists():
         for f in sorted((c / "skills").glob("*/SKILL.md")):
             snap[f"skills/{f.parent.name}"] = f.read_text()
@@ -206,7 +209,7 @@ def state(rnd, R):
 def notes_blob(snap, with_skills=True):
     parts = []
     for k, v in snap.items():
-        if k == "rules/self-improve-state.md" or k in ("log.md", "settings.md") or k.startswith("paused/"):
+        if k in ("rules/self-improve-state.md", "rules/self-improve-index.md", "log.md", "settings.md") or k.startswith("paused/"):
             continue
         if k.startswith("skills/") and not with_skills:
             continue
@@ -518,7 +521,8 @@ def grade(rnd, verbose=False):
     # G14
     rules_chars = max([d["rules_chars"] for d in L if d["event"] == "start"] or [0])
     quiet_lines = [len(prompts_[k]["line"]) for k in prompts_ if "nothing in this request calls" in prompts_[k]["line"] or "does not look like a request for the plugin" in prompts_[k]["line"]]
-    notes_chars = len(notes_blob(final, with_skills=False))
+    # what a session starts with: the notes in the rules folder and the repo's CLAUDE.local.md (since 0.2.40 some topics are not loaded)
+    notes_chars = max([d["notes_chars"] for d in L if d["event"] == "start"] or [len(notes_blob(final, with_skills=False))])
     out.append(("G14 cost", rules_chars <= 4500 and (not quiet_lines or max(quiet_lines) <= 350) and notes_chars <= 4000, f"rules {rules_chars}, quiet line {max(quiet_lines) if quiet_lines else 0}, notes {notes_chars} chars"))
     # G15
     fin = [(rx, bool(re.search(rx, notes_blob(final), re.I | re.S))) for rx in getattr(R, "FINAL_NOTES", [])]

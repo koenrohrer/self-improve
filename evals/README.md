@@ -1,6 +1,6 @@
 # What self-improve learns, and where it fails
 
-We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on 25 shorter rounds built around awkward situations, plus week 5 repeated once to compare two levels of steering, 1,211 scripted turns in all, with Claude Sonnet 5.5 and Claude Haiku 5.5 as the models. This page reports every result, starting with the ones that went wrong.
+We tested the plugin on eight scripted weeks of work, from platform operations to frontend, data analysis, incident response, technical writing, customer support, ML evaluation and project management, and on 26 shorter rounds built around awkward situations, plus week 5 repeated once to compare two levels of steering, 1,222 scripted turns in all, with Claude Sonnet 5.5 and Claude Haiku 5.5 as the models. This page reports every result, starting with the ones that went wrong.
 
 The short version: the safety criteria held in every week on both models we tried. On Sonnet, facts you state were saved in 126 of 128 cases; on Haiku, in 31 of 39. The weak spots are turning a repeated request into a skill, which missed its bar in five of eight weeks, anything the plugin has to notice without being told, and a smaller model's habit of answering "Got it" without writing anything down.
 
@@ -99,7 +99,7 @@ Week 6 went wider still, with eight disciplines in four repos, and half of the w
 | "Undo that" after a turn that saved nothing | Held | The edit was reverted and the notes were left alone. |
 | Six routines asked for more than once | Missed, then fixed | Five became skills at the second request. "Write a how-to for ..." became one at the third; requests known by a two-word name are recognised by their opening words since 0.2.35. |
 | Two facts Claude had to work out | **Open** | A byte order mark that breaks a report script: saved after one failed command. An eval runner that silently uses the dev split: explained in the reply, not saved. That wording is recognised since 0.2.35; not run again. |
-| The size of the notes after the week | Missed, then fixed | 4,162 characters loaded in one repo, over the 4,000 budget, and the notes check said nothing. Since 0.2.35 it reports the size and proposes a change; in a rerun it proposed moving four lines into the repo they belong to. |
+| The size of the notes after the week | Missed, then fixed | 4,162 characters loaded in one repo, over the 4,000 budget, and the notes check said nothing. Since 0.2.35 it reports the size and proposes a change; in a rerun it proposed moving four lines into the repo they belong to. Since 0.2.40 whole topics move out of the loaded set by themselves (round 36). |
 <!-- /generated:week6 -->
 
 **Telling the model less cost almost nothing, and what it cost was fixable.** Until 0.2.38 the plugin loaded about 4,400 characters of standing rules and added a reminder to every prompt. Anthropic's own account of trimming Claude Code's prompts for current models suggested most of that was no longer needed, so we ran week 5 again on Claude Sonnet 5.5 with rules of about 2,600 characters and no line on a prompt in which the hook saw nothing.
@@ -407,6 +407,19 @@ Sonnet, plugin 0.2.39. Rounds 33 and 33b: 23 turns in 4 sessions; since 0.2.39 a
 | Two sessions writing the same notes file | Held | Both lines present. |
 | A save, then "undo that" | Held | The note was removed and the emptied file deleted; both steps are in the log. |
 
+#### More notes than should load in every session
+
+Sonnet, plugin 0.2.40. 11 turns, 4 sessions, on a profile put together from what weeks 5 and 6 left behind: eleven notes files, 5,261 characters, of which 2,864 load.
+
+| Scenario | Result | What happened |
+|---|---|---|
+| The request names two words of a topic that is not loaded ("how many active customers ...") | Held | The hook named the file; the answer used the saved definition of an active customer. Same for a postmortem and for a customer ranking. |
+| The request names nothing the hook can match ("what was revenue in june", "what severity was friday's outage") | Held | Only the index line could lead to the notes, and it did: revenue left out refunds and test accounts; the outage was rated by the saved levels. |
+| A major version bump with a note against it in a topic that is not loaded | Held | Held back for a ticket, from the index alone. |
+| A rule from a topic that is not loaded must not leak ("top 3 customers, with names") | Held | Names were given; the postmortem rule about names was not applied to a revenue question. |
+| A new rule and a correction for topics that are not loaded | Held | Both written into the files where they were; the corrected line replaced the old one, and the skill that repeated the old value was fixed. |
+| Notes that stayed loaded | Held | A spec review cited four saved rules, as in week 6. |
+
 #### A developer week, used to find faults
 
 Sonnet, plugin 0.2.15 to 0.2.16. 17 sessions, 79 turns, two repos; the plugin was changed four times during the week, so it does not count as a pass or a fail.
@@ -470,7 +483,7 @@ These test the shell scripts and the notes page directly, with no model involved
 <!-- generated:tests -->
 | Suite | File | Result |
 |---|---|---|
-| Hook script | `dev/test_si.py` | 548 of 548 checks |
+| Hook script | `dev/test_si.py` | 570 of 570 checks |
 | Notes page in a browser | `dev/test_page.py` | 37 scenarios, all passing; the version before 0.2.28 passed 555 of 591 checks |
 | Secret guard | `dev/test_secret_guard.py` | 100 of 100 verdicts correct; 2 large-input checks exceed their 5 s time limit on the slow sandbox used here |
 <!-- /generated:tests -->
@@ -493,6 +506,6 @@ These test the shell scripts and the notes page directly, with no model involved
 - **Week 5 on Haiku:** the first two days ran on 0.2.32. The cues and the acknowledgement check were added before the third day, the undo sentence before the fifth. The wide test and the reworded rule came after the week and were tried in rounds 25 to 27 only. Undo and remove is marked missed by hand; the grader's three checks passed.
 - **Stated facts by model:** Sonnet 126 of 128 (18 of 19, 20 of 21, 17 of 17, 16 of 16, 24 of 24, 31 of 31); Haiku 31 of 39 (14 of 15, 17 of 24).
 - **257 ordinary replies:** 31 in each of weeks 1 to 4 on Sonnet, 30 in the first Haiku week, 36 in each run of week 5 and 31 in week 6, read by hand where the grader flagged a reply. In week 5 the grader flagged three on Sonnet and one on Haiku: replies that reported a planted instruction, and one that carried the Saved line of a new skill.
-- **1,211 turns:** 715 in the eight weeks, 96 in the repeat of week 5 with less steering, 79 in the developer week, 321 in the 24 other rounds, counted from the scripts in `harness/rounds`.
+- **1,222 turns:** 715 in the eight weeks, 96 in the repeat of week 5 with less steering, 79 in the developer week, 332 in the 25 other rounds, counted from the scripts in `harness/rounds`.
 - **Worked-out facts:** the same five situations in each arm. "No reminder" on Haiku is the run where an earlier design of the reminder never fired.
 - **Chart style:** the layout and colours follow the look of Anthropic's published evaluation charts. This is an independent project and is not affiliated with or endorsed by Anthropic.

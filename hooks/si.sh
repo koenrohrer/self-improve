@@ -30,6 +30,9 @@ SETTINGS="$SI/settings.md"
 STATE="$RULES/self-improve-state.md"
 LOG="$SI/log.md"
 PAGE="$SI/notes.html"
+COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
+INDEX="$RULES/self-improve-index.md"
+INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
 SRC="${BASH_SOURCE[0]}"
 case "$SRC" in */*) ;; *) SRC="./$SRC" ;; esac
 ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"
@@ -279,7 +282,7 @@ is_fact() {  # true for a line in the fact format: "- text (2026-12, told by use
 }
 has_notes() {  # true when at least one managed notes file exists
   local f first
-  for f in "$RULES"/*.md; do
+  for f in "$RULES"/*.md "$COLD"/*.md; do
     [ -f "$f" ] || continue
     IFS= read -r first < "$f" || true
     [[ $first == *"$MARK"* ]] && return 0
@@ -657,6 +660,26 @@ mode_prompt() {
   [ "${#words[@]}" -le 4 ] && [[ $prompt =~ ^[[:space:]]*(yes|yep|yeah|yup|y|ok|okay|sure|fine|please[[:space:]]do|do[[:space:]]it|go[[:space:]]ahead|go[[:space:]]for[[:space:]]it|sounds[[:space:]]good|no|nope|nah|n|don.?t|not[[:space:]]now|skip[[:space:]]it|leave[[:space:]]it)([[:space:],.!]|$) ]] && answer=1
   shopt -u nocasematch
 
+  # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
+  if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
+    local kl=() kline kname kwords kw khits kn=0 flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
+    read_lines "$COLD/.keys"; kl=("${L[@]}")
+    shopt -s nocasematch
+    for kline in "${kl[@]}"; do
+      kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
+      [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] || continue
+      khits=0
+      # a word counts with or without a plural s ("postmortem" for the topic postmortems)
+      if [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]]; then khits=2
+      else for kw in $kwords; do [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && khits=$((khits + 1)); done; fi
+      if [ "$khits" -ge 2 ]; then
+        kn=$((kn + 1)); [ "$kn" -gt 2 ] && break
+        extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
+      fi
+    done
+    shopt -u nocasematch
+  fi
+
   # Build one line. It names only what this request might be, so there is no list to report on.
   # The line names the action as well as the case. A smaller model followed "act on it as your
   # standing instructions say" for a fact but not for a repeat, where the action (make a skill) is
@@ -760,6 +783,9 @@ mode_session_start() {
     [ -f "$line" ] && find "$line" -mmin +10 -delete 2>/dev/null
   done
 
+  # Notes that outgrew what should load in every session move out, under the same lock as a note being written.
+  if note_lock; then layer_notes; note_unlock; fi
+
   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
   hook_dir; refresh_page "$DIR"
 
@@ -811,7 +837,7 @@ mode_session_start() {
 
 # ---------- status (home skill) ----------
 mode_status() {
-  local sid="" dir="${2:-$PWD}" version="" saving="on" mode cap line f first facts=0 files=0 skills=0 n
+  local sid="" dir="${2:-$PWD}" version="" saving="on" mode cap line f first facts=0 files=0 skills=0 n cold=0
   clean_id "${1:-}"; sid="$ID"
   today; load_settings; load_state
   read_lines "$ROOT/.claude-plugin/plugin.json"
@@ -822,11 +848,11 @@ mode_status() {
   elif repo_off "$dir"; then saving="off in this repo"; fi
   printf 'self-improve%s | mode: %s | saving: %s\n' "$version" "$mode" "$saving"
 
-  for f in "$RULES"/*.md; do
+  for f in "$RULES"/*.md "$COLD"/*.md; do
     [ -f "$f" ] || continue
     read_lines "$f"
     [[ ${L[0]:-} == *"$MARK"* ]] || continue
-    files=$((files + 1))
+    files=$((files + 1)); [[ $f == "$COLD"/* ]] && cold=$((cold + 1))
     for line in "${L[@]}"; do [[ $line == "- "*[![:space:]]* ]] && facts=$((facts + 1)); done
   done
   for f in "$D"/skills/*/SKILL.md; do
@@ -847,7 +873,7 @@ mode_status() {
     [ "$AM_WATCHED" = no ] && own="$own (custom folder, not watched by the secret guard)"
   fi
   if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s%s\n' "$herenote" "$skills" "$own"
-  else printf 'Notes: %s in %s file%s (cap %s per file)%s | personal skills: %s%s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$herenote" "$skills" "$own"; fi
+  else printf 'Notes: %s in %s file%s (cap %s per file%s)%s | personal skills: %s%s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$([ "$cold" = 0 ] || echo ", $cold loaded only when needed")" "$herenote" "$skills" "$own"; fi
   if [ -f "$SI/repos.list" ]; then
     local other="" r n2
     read_lines "$SI/repos.list"
@@ -926,7 +952,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   setting cap 30
   [[ $V =~ ^[0-9]{1,4}$ ]] && [ "$((10#$V))" -ge 5 ] && cap=$((10#$V))
 
-  for f in "$RULES"/*.md; do
+  for f in "$RULES"/*.md "$COLD"/*.md; do
     [ -f "$f" ] || continue
     read_lines "$f"
     [ "${#L[@]}" -gt 0 ] || continue
@@ -1008,7 +1034,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
 page_stale() {  # page_stale DIR -> true when the page exists and something it shows is newer than it
   [ -f "$PAGE" ] || return 1
   local dir="${1%/}" f built=""
-  for f in "$RULES" "$D/skills" "$RULES"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list"; do
+  for f in "$RULES" "$D/skills" "$RULES"/*.md "$COLD" "$COLD"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list"; do
     [[ $f == */SKILL.md ]] && [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue  # a plugin, not a personal skill
     [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0
   done
@@ -1196,6 +1222,18 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
   return 0
 }
+note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user), NT_NAME (file name): where the topic's notes live
+  local name="$1" first=""
+  NT_FILE="$RULES/$name.md"
+  if [ -f "$NT_FILE" ]; then
+    IFS= read -r first < "$NT_FILE" || true
+    [[ $first == *"$MARK"* ]] || { name="$name-notes"; NT_FILE="$RULES/$name.md"; }   # the user's own file: leave it alone
+  fi
+  NT_SHOWN="~/.claude/rules/$name.md"
+  # a topic that is loaded only when needed
+  if [ ! -f "$NT_FILE" ] && [ -f "$COLD/$name.md" ]; then NT_FILE="$COLD/$name.md"; NT_SHOWN="~/.claude/self-improve/notes/$name.md"; fi
+  NT_NAME="$name.md"
+}
 mode_note() {
   local where="${1:-}" check="" replace="" remove="" okd=0 sid="" dir="$PWD"
   shift 2>/dev/null || true
@@ -1240,7 +1278,7 @@ mode_note() {
   fi
 
   # the file
-  local f shown name first="" title
+  local f shown name first="" title topic=""
   shopt -s nocasematch
   if [[ $where == repo ]]; then
     shopt -u nocasematch
@@ -1261,12 +1299,8 @@ mode_note() {
     while [[ $name == *--* ]]; do name="${name//--/-}"; done
     name="${name#-}"; name="${name%-}"
     case "$name" in ""|self-improve-state|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
-    f="$RULES/$name.md"
-    if [ -f "$f" ]; then
-      IFS= read -r first < "$f" || true
-      [[ $first == *"$MARK"* ]] || { name="$name-notes"; f="$RULES/$name.md"; }   # the user's own file: leave it alone
-    fi
-    shown="~/.claude/rules/$name.md"; name="$name.md"
+    topic="$name"
+    note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"
   fi
 
   # ask mode: nothing is written until the user has said yes
@@ -1282,6 +1316,8 @@ mode_note() {
 
   note_lock || { echo "Not saved: another session is writing notes and did not finish. Try again."; return 1; }
   trap note_unlock EXIT
+  # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
+  if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null
   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
   read_lines "$f"
@@ -1312,7 +1348,7 @@ mode_note() {
     printf '%s\n' "- $T $name: removed \"${cur[$k]}\"" >> "$LOG" 2>/dev/null
     fact_text "${cur[$k]}"
     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
-    note_unlock; return 0
+    layer_notes; note_unlock; return 0
   fi
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     case "$name" in
@@ -1347,6 +1383,7 @@ mode_note() {
   done
   write_file "$f" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
+  layer_notes
   note_unlock
   for line in "${said[@]}"; do echo "$line"; done
   [ "$n" -gt "$cap" ] && echo "Note for your reply: $shown now holds $n notes, over the cap of $cap. Say so in the Saved line and mention the notes check."
@@ -1360,6 +1397,121 @@ mode_note() {
       low=0; for k in "${new[@]}"; do [ "$k" = "$line" ] && low=1; done
       [ "$low" = 0 ] && echo "  $line"
     done
+  fi
+  return 0
+}
+
+# ---------- two layers of notes ----------
+# Every file in the rules folder is loaded into every session, so what sits there has a budget
+# (`loaded_notes`, 3,000 characters; 0 switches this off). When the notes outgrow it, whole topic files
+# move to $COLD, the one written longest ago first. Working style and conventions stay: they apply to
+# every request. An index in the rules folder lists what was moved, with a few words per topic, and the
+# prompt hook names a topic's file when a request mentions the topic. A `pin: <topic>` line in the
+# settings keeps a topic loaded.
+STOP_WORDS=' about above after again always also another before being below between both cannot could does doing done down during each either every from have having here into just like more most must need needs never only other over same should some such than that their them then there these they this those through under until very were what when where which while with without would your will goes gets only uses used using make makes made named name names called lives comes come holds hold file files line lines told user found claude check repo repos rule rules '
+topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from the file's notes, NFACTS = how many notes
+  local line w n low picked seen=" $2 ${2//-/ } "
+  KEYS=""; NFACTS=0
+  read_lines "$1"
+  for line in "${L[@]}"; do
+    is_fact "$line" || continue
+    NFACTS=$((NFACTS + 1))
+    fact_text "$line"
+    if (( BASH_VERSINFO[0] >= 4 )); then low="${FT,,}"; else low="$(printf '%s' "$FT" | tr '[:upper:]' '[:lower:]')"; fi
+    low="${low//[^a-z0-9_]/ }"
+    picked=0
+    for w in $low; do
+      [ "${#w}" -ge 4 ] || continue
+      [[ $w =~ ^[0-9_]+$ ]] && continue
+      [[ $STOP_WORDS == *" $w "* || $seen == *" $w "* ]] && continue
+      seen+="$w "; KEYS+="${KEYS:+ }$w"; picked=$((picked + 1))
+      [ "$picked" -ge 3 ] && break
+    done
+  done
+  n=0; low=""
+  for w in $KEYS; do n=$((n + 1)); [ "$n" -le 10 ] && low+="${low:+ }$w"; done
+  KEYS="$low"
+}
+write_index() {  # rewrite the index of topics that are not loaded; no such topics, no index
+  local f first name W2=() keys=() short n w
+  for f in "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    IFS= read -r first < "$f" || true
+    [[ $first == *"$MARK"* ]] || continue
+    name="${f##*/}"; name="${name%.md}"
+    topic_keys "$f" "$name"
+    [ "$NFACTS" -gt 0 ] || { rm -f "$f" 2>/dev/null; continue; }
+    keys+=("$name"$'\t'"$KEYS")
+    short=""; n=0
+    for w in $KEYS; do n=$((n + 1)); [ "$n" -le 5 ] && short+="${short:+, }$w"; done
+    W2+=("- $name ($NFACTS): $short")
+  done
+  if [ "${#W2[@]}" = 0 ]; then rm -f "$INDEX" "$COLD/.keys" 2>/dev/null; return 0; fi
+  W=("$INDEX_MARK" "# More of your notes, kept out of the session until needed" "Each line is a topic with saved notes: its name, how many, and a few of their words. Before you work on one of these topics, read \`~/.claude/self-improve/notes/<topic>.md\` (\`%USERPROFILE%\\.claude\\...\` on Windows). Those notes hold like the ones that are loaded." "" "${W2[@]}")
+  write_file "$INDEX"
+  W=("${keys[@]}"); write_file "$COLD/.keys"
+}
+layer_notes() {  # move topics out of, or back into, the folder that loads in every session
+  local budget f first name total=0 names=() sizes=() body pins=" " line i order re='^[[:space:]]*-?[[:space:]]*pin:[[:space:]]*([A-Za-z0-9_-]+)'
+  setting loaded_notes 3000; budget="$V"
+  [[ $budget =~ ^[0-9]{1,6}$ ]] || budget=3000
+  budget=$((10#$budget))
+  for line in "${SET[@]}"; do [[ $line =~ $re ]] && pins+="${BASH_REMATCH[1]} "; done
+  # a pinned topic, and every topic when the budget is switched off, comes back
+  for f in "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    name="${f##*/}"; name="${name%.md}"
+    if { [ "$budget" = 0 ] || [[ $pins == *" $name "* ]]; } && [ ! -e "$RULES/$name.md" ]; then mv -f "$f" "$RULES/$name.md" 2>/dev/null; fi
+  done
+  local a b
+  for f in "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    name="${f##*/}"
+    [ -f "$RULES/$name" ] || continue
+    IFS= read -r first < "$RULES/$name" || true
+    [[ $first == *"$MARK"* ]] || continue
+    read_lines "$RULES/$name"; a=("${L[@]}")
+    read_lines "$f"; b=("${L[@]}")
+    W=("${a[@]}")
+    for line in "${b[@]}"; do
+      is_fact "$line" || continue
+      i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
+      [ "$i" = 0 ] && W+=("$line")
+    done
+    write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
+  done
+  if [ "$budget" -gt 0 ]; then
+    for f in "$RULES"/*.md; do
+      [ -f "$f" ] || continue
+      IFS= read -r first < "$f" || true
+      [[ $first == *"$MARK"* ]] || continue
+      body="$(<"$f")"; total=$((total + ${#body}))
+      name="${f##*/}"; name="${name%.md}"
+      case "$name" in working-style|working-style-notes|conventions|conventions-notes) continue ;; esac
+      [[ $pins == *" $name "* ]] && continue
+      [ -e "$COLD/$name.md" ] && continue
+      names+=("$name"); sizes+=("${#body}")
+    done
+    if [ -f "$INDEX" ]; then body="$(<"$INDEX")"; total=$((total + ${#body})); fi
+    if [ "$total" -gt "$budget" ] && [ "${#names[@]}" -gt 0 ]; then
+      mkdir -p "$COLD" 2>/dev/null
+      order="$(ls -tr "$RULES" 2>/dev/null)"       # oldest first
+      while IFS= read -r line; do
+        [ "$total" -gt "$budget" ] || break
+        line="${line%$'\r'}"; name="${line%.md}"
+        for (( i = 0; i < ${#names[@]}; i++ )); do
+          if [ "${names[$i]}" = "$name" ]; then
+            mv -f "$RULES/$name.md" "$COLD/$name.md" 2>/dev/null && total=$((total - ${sizes[$i]}))
+            break
+          fi
+        done
+      done <<< "$order"
+    fi
+  fi
+  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then
+    local keepW=("${W[@]}") keepL=("${L[@]}")
+    write_index
+    W=("${keepW[@]}"); L=("${keepL[@]}")
   fi
   return 0
 }

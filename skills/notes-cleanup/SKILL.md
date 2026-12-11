@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.39"
+  version: "0.2.40"
 ---
 
 # Notes cleanup
@@ -15,7 +15,7 @@ Saved knowledge goes stale, and a wrong note that loads every session is worse t
 
 ## Scope
 
-Work on files that start with `<!-- managed by self-improve -->` in `~/.claude/rules/` (on Windows, `%USERPROFILE%\.claude\rules`), plus `CLAUDE.local.md` in the current repo if it exists. Leave every other file alone. `CLAUDE.local.md` may hold the user's own text: touch only its lines in the fact format (`- ... (YYYY-MM, told by user)` or `found by Claude`).
+Work on files that start with `<!-- managed by self-improve -->` in `~/.claude/rules/` (on Windows, `%USERPROFILE%\.claude\rules`) and in `~/.claude/self-improve/notes/` (topics that are loaded only when needed), plus `CLAUDE.local.md` in the current repo if it exists. `self-improve-index.md` and `self-improve-state.md` are the plugin's bookkeeping: leave them to the hook. Leave every other file alone. `CLAUDE.local.md` may hold the user's own text: touch only its lines in the fact format (`- ... (YYYY-MM, told by user)` or `found by Claude`).
 
 Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `cap`. Without it the mode is auto and the cap is 30.
 
@@ -60,14 +60,13 @@ List these as proposals with the exact line; apply them only after the user's OK
 
 ## Size
 
-Notes cost context in every session, so check how much is loaded here: add up the characters of the managed files in `~/.claude/rules` (not the state file) and of this repo's `CLAUDE.local.md` (`wc -c` on those files). Up to 4,000 characters is fine and gets no mention. Over that, say so in the summary in one line with the number, and propose the smallest change that brings it back under, without applying it:
+Notes cost context in every session. The plugin keeps what loads from `~/.claude/rules` under a budget by itself (`loaded_notes` in the settings, 3,000 characters): when the notes outgrow it, whole topics move to `~/.claude/self-improve/notes/`, where they are read when a request needs them, and an index line stays behind. So there is nothing to move by hand. Three things are still worth a line in the summary, each as a proposal:
 
-- lines that say the same thing, merged into one;
-- a line that carries an example or a reason the rule does not need, shortened;
-- a topic file in `~/.claude/rules` whose lines all concern one repo, moved into that repo's `CLAUDE.local.md`, where it loads only when you work there;
-- lines in `working-style.md` that are about a tool or a kind of work and not about how to work with the user, moved to the topic file they belong to.
+- `working-style.md` or `conventions.md` over 1,500 characters. These two always load. Propose moving lines that are about a tool or a kind of work to the topic they belong to (the note command with `--remove`, then a new note under the topic).
+- This repo's `CLAUDE.local.md` over 2,000 characters: propose merging lines that say the same thing and shortening lines that carry an example the rule does not need.
+- A topic that is loaded only when needed and that the user works on every day: suggest the settings line `pin: <topic>`, which keeps it loaded.
 
-Log each proposal as one line ending in `(not applied)`, as above, and do not repeat one the log already shows.
+Under those sizes, say nothing about size. Log each proposal as one line ending in `(not applied)`, as above, and do not repeat one the log already shows.
 
 ## Claude Code's own memory
 

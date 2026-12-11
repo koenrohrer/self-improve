@@ -130,6 +130,8 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `found_nudge` | `on` | When a command fails, or a reply describes something that does not work as expected, remind Claude that the working answer may be worth a note. `off` stops the reminders. |
 | `fact_cues` | `auto` | Which requests the hook flags as possibly stating a fact. `normal`: requests with a cue such as "fyi", "we always", "every ...". `wide`: any plain statement that is not a question or an instruction. `auto` uses `wide` when Claude Code reports a Haiku model at session start or a Haiku model wrote the last reply (so a switch with `/model` is followed one reply later), and `normal` otherwise. Set `wide` yourself if you run a small model and Claude Code does not name it, for example behind a gateway. |
 | `steer` | `auto` | How much the plugin tells Claude. `light`: short standing rules (about 2,600 characters) and no line on a prompt in which the hook saw nothing. `full`: the long rules (about 4,500) and a reminder on every prompt. `auto` uses `full` on a small model (Haiku) and `light` otherwise. |
+| `loaded_notes` | `3000` | How many characters of notes may load in every session. Beyond that, whole topics move to a second folder, the one written longest ago first; an index line stays, and the notes are read when a request needs them. `0` switches this off. |
+| `pin` | none | A topic that always stays loaded, for example `pin: terraform`. One line per topic. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
 | `no_save` | none | One line per repo where nothing is saved. Written by "never save in this repo". |
 
@@ -140,6 +142,8 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | Path | Contents |
 |---|---|
 | `~/.claude/rules/<tool>.md`, `working-style.md`, `conventions.md` | Notes per tool or activity, your working preferences, and rules that hold everywhere. Loaded in every session. |
+| `~/.claude/self-improve/notes/<topic>.md` | Topics moved out of the rules folder when the notes outgrew what should load in every session (`loaded_notes`, 3,000 characters). Same format; read when a request needs them. |
+| `~/.claude/rules/self-improve-index.md` | The list of those topics, one short line each. Loaded in every session; written by the hook. |
 | `CLAUDE.local.md` (repo root) | Notes for one repo. Ignored via `.git/info/exclude` when the folder is a git repo. |
 | `~/.claude/skills/<name>/` | Skills it creates or fixes. |
 | `~/.claude/rules/self-improve-state.md` | Bookkeeping: when the next notes check and digest are due, and workflows done once. Loaded in every session. |
@@ -175,7 +179,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and 25 shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work and 26 shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -189,6 +193,7 @@ The plugin was run through eight scripted weeks of work and 25 shorter rounds, m
 - **Weakest:** turning a repeated request into a skill missed its bar in five of eight weeks. If a routine matters, say you want it as a skill.
 - **Smaller model:** Haiku saved 31 of 39 stated facts. Say "remember that" for anything you want kept.
 - **Less steering:** since 0.2.38 a strong model gets short rules and no reminder on ordinary prompts. Week 5 run again that way gave the same results on everything measured except skills from repeats, where two were missed until one sentence of the short rules was restored.
+- **A year of notes:** with eleven notes files from two test weeks in one profile, 2,864 characters loaded instead of 5,261, and the notes were still applied in 12 of 12 checks, including requests that never named the topic.
 - **Around the core:** the doctor, the settings, the secret guard and removing the plugin were tested in one round, which found three faults, now fixed. The evals page lists how each skill and hook has been tested.
 - **Not tested:** real Claude Code sessions (the tests use stand-in sessions), Windows, and more than one run per scenario.
 
@@ -200,6 +205,7 @@ The plugin was run through eight scripted weeks of work and 25 shorter rounds, m
 - The three hooks were tested as shell commands, not inside Claude Code on Windows. The doctor checks that the rules arrived and offers a fallback if they did not.
 - Behavior was tested with stand-in sessions that were given the rules and skills as files (see `dev/DEFINITION_OF_DONE.md`), not with the plugin installed in a real session.
 - The secret guard and the helper script are bash scripts. On Windows they run in Git Bash, which comes with Git for Windows. Without Git Bash the guard does not run, and the plugin falls back to a fixed reminder: saving still works, but the welcome, the weekly digest, the notes-check reminder, pausing by session, the noting of first-time procedures and the automatic rebuild of the notes page are off. Claude Code may also show a "hook failed" notice; the doctor explains what to do.
+- If `bash` is missing and the notes page is built by the PowerShell fallback, the page shows only the notes that are loaded in every session, not the topics that were moved out.
 - The split with Claude Code's own memory was tested with a description of that memory written from its public documentation, not in a real session. If you see a fact saved in both places, the notes check will find it.
 - The secret guard looks for known key formats and for values next to words like "token" or "password". A secret with no recognisable shape and no such label gets past it, and so does a file copied into the notes folder with `cp`. A passphrase made of ordinary words can pass too.
 - Repeat detection across sessions depends on the helper script noting a workflow the first time. It notes an instruction of ten words or fewer that starts with a word such as release, deploy, migrate, bump, publish, roll back or upgrade ("release alpha 0.3.0", "now deploy staging"), and it remembers the plain opening words of other requests of up to 40 words, so that a later request that opens the same way is recognised; questions and statements are left out. A routine phrased differently each time is not recognised, and becomes a skill only if repeated within one session or when you ask for one. Only plain words and version numbers are written to the note; anything else is replaced by `...`. A request that mentions a password, key or token is noted with only the procedure word, small words and environment names ("rotate the ... key ..."), so a key rotation can still become a skill.

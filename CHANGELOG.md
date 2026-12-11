@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.40
+Fourth step of the roadmap: an index, and notes that are read when needed.
+
+- **Two layers of notes.** Everything in `~/.claude/rules` loads into every session, so that folder now has a budget (`loaded_notes`, 3,000 characters). When the notes outgrow it, the hook moves whole topics, the one written longest ago first, to `~/.claude/self-improve/notes/`. Working style and conventions always stay. An index in the rules folder lists each moved topic in one short line (name, number of notes, a few of their words).
+- **Two ways back to a note that is not loaded.** The index tells Claude the topic exists. And when a request names the topic or two of its words, the prompt hook says where the file is, also on the light level.
+- **Nothing else changes for the user.** The note command writes to wherever a topic lives, the notes page and the status line show both folders, the notes check covers both. `pin: <topic>` in the settings keeps a topic loaded; `loaded_notes: 0` switches the whole thing off and brings every topic back.
+- **Round 36.** A profile made of what weeks 5 and 6 left behind: eleven notes files, 5,261 characters. 2,864 loaded. Notes were applied in 12 of 12 checks: three where the hook pointed at the file, two where only the index line could lead there (revenue by the saved definition; an outage's severity), the rest from notes still loaded. A rule from a topic that was not loaded did not leak into other work. A new rule and a correction for such topics were written into their files where they were, and a skill that repeated the old value was fixed in the same turn.
+- Found while building it: with a second folder, two sessions writing the same topic could each create the file in a different folder. The command now decides where a topic lives after it has taken the lock, and a topic found in both folders is merged.
+- The notes check's size step is rewritten: there is nothing left to move by hand.
+- Limit: if the notes page is built by the PowerShell fallback, it shows only the loaded notes.
+
 ## 0.2.39
 Third step of the roadmap: one command writes a note.
 

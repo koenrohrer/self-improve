@@ -8,7 +8,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.39"
+  version: "0.2.40"
 ---
 
 # Capture knowledge
@@ -66,7 +66,7 @@ All LLM calls go through the Portkey gateway; never call providers directly
 FACT
 ```
 
-The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every session, or this repo's `CLAUDE.local.md` for `repo`), creates it if needed, adds the month and the source, refuses a secret, writes the change log, and keeps to the settings: in ask mode it writes nothing and prints `Proposed:` lines, and it declines while saving is paused or off. Options:
+The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every session; `~/.claude/self-improve/notes/<topic>.md` for a topic the plugin keeps out of the session until needed; or this repo's `CLAUDE.local.md` for `repo`), creates it if needed, adds the month and the source, refuses a secret, writes the change log, and keeps to the settings: in ask mode it writes nothing and prints `Proposed:` lines, and it declines while saving is paused or off. Options:
 
 - `--found "<check>"`: for a fact you worked out. The check is the cheapest read-only command or `file:line` that proves it; it marks the fact as second-hand and lets the notes check test it later.
 - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.

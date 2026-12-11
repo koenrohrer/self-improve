@@ -78,7 +78,7 @@ scenarios pass as before with the shorter skill.
 was planned as step 3, because once a script decides where a note is written, notes can move
 between folders without Claude having to know.
 
-## Step 4 (0.2.40): an index, and notes read when needed
+## Step 4 (0.2.40, shipped): an index, and notes read when needed
 
 **Why.** Every notes file loads in every session. Week 6 went over the 4,000-character budget
 after six weeks of use; a year would be far over it.
@@ -90,6 +90,10 @@ request mentions the topic.
 
 **Test.** A profile seeded with a year's worth of notes. Pass: loaded size stays under budget, and
 notes are applied at the rate measured with everything loaded (29 of 29 in week 6), traps included.
+
+**Result.** Passed in round 36: 2,864 of 5,261 characters loaded, notes applied in 12 of 12 checks,
+two of them found through the index line alone. The profile is two test weeks put together, not a
+real year.
 
 ## Step 5 (0.2.41): a weekly look back over past sessions
 

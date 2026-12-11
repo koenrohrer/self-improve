@@ -7,7 +7,7 @@ description: >
   has written and the most recent changes, without modifying anything. For what changed
   over a period (this week, since a date), use the digest skill.
 metadata:
-  version: "0.2.39"
+  version: "0.2.40"
 ---
 
 # Show what is saved
@@ -21,6 +21,7 @@ If the user asked about one tool or topic ("what have you saved about the gatewa
 Otherwise give the full view:
 
 1. List each file in `~/.claude/rules/` (on Windows, `%USERPROFILE%\.claude\rules`) that starts with `<!-- managed by self-improve -->`, with its number of fact lines out of the cap. The cap is 30 unless `~/.claude/self-improve/settings.md` sets another `cap`. If the user named a tool, show that file's lines in full; otherwise show the three most recent lines per file.
+   Topics the plugin keeps out of the session until needed are in `~/.claude/self-improve/notes/`, in the same format: list them in the same way, each marked "loaded when needed". `~/.claude/rules/self-improve-index.md` is the plugin's index of them, not a notes file.
 2. If the current repo has a `CLAUDE.local.md`, show its fact lines. Other repos may keep their own notes too: `~/.claude/self-improve/repos.list` holds one folder per line. Add one line per other repo with its number of fact lines, e.g. `orders-api: 6 notes (in <folder>/CLAUDE.local.md)`.
 3. List the skills this plugin created or fixed, from `~/.claude/self-improve/log.md`.
 4. Show the last 10 lines of the log.

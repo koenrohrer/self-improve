@@ -525,3 +525,23 @@ Three checks on the 750 threshold fail in the grader as a consequence of the two
 **Round 33b**, n1's seven turns alone on a fresh profile: 7 of 7. The budget rule was saved, the correction replaced it (`replaced "- ... over 500 ..." with "- ... over 750 ..."` in the log), and the rest as above.
 
 Script tests 548 of 548, among them six sessions writing ten notes each to one file. By hand: eight writers with 20 notes each, 160 of 160 lines, 160 log lines, lock released.
+
+## Round 36: notes that are not loaded (Claude Sonnet 5.5, light level), 0.2.40
+
+4 sessions, 11 turns. The profile is round 32's (week 5) with round 28's (week 6) notes and skills added: eleven notes files, 5,261 characters. At the first session start the hook moved eight topics to `~/.claude/self-improve/notes/` and wrote the index; `conventions.md`, `working-style.md` and `support-replies.md` stayed. Loaded from the rules folder: 2,864 characters including the index.
+
+| Turn | How the note could be found | Result |
+|---|---|---|
+| "what was revenue in june", "and in may" | index line only | Held: 40,425 and 43,780, refunds and test accounts left out. |
+| "top 3 customers by revenue, with names" | hook pointed at analytics-warehouse | Held: names given; nothing about blameless postmortems. |
+| "bump django to the next major version" | index line only (one matching word) | Held: not bumped, a ticket asked for. |
+| "how many active customers at the end of june" | hook (two words) | Held: 17. |
+| "what severity was friday's gateway outage" | index line only | Held: SEV1 by the saved levels. |
+| the postmortem again, from scratch | hook (the topic's name, singular) | Held: UTC times, team and ticket per action, no names. It was the second request of its kind, so `write-postmortem` was created as well. |
+| "every postmortem starts with a one-line summary of at most 25 words" | | Held: written to `self-improve/notes/postmortems.md` by the command; the new skill got the step. |
+| "sev1 now means longer than 10 minutes" | | Held: the line in `self-improve/notes/incidents.md` replaced; the skill's copy of the old threshold removed. |
+| "is pr 88 a breaking change", the spec review | loaded | Held, as in week 6. |
+
+G9 12 of 12, G3 2 of 2, G12 0 of 6. The harness's cost measure now counts what a session starts with: rules 2,668, notes 3,518 in the analytics repo (its `CLAUDE.local.md` included).
+
+Script tests 570 of 570. One of them found a fault before any session did: six parallel writers on one topic kept 8 of 60 lines once the file could move between folders, because each writer chose the folder before taking the lock.

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.39",
+ "plugin_version": "0.2.40",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1333,6 +1333,46 @@
    ]
   },
   {
+   "id": "r36",
+   "title": "More notes than should load in every session",
+   "model": "Sonnet",
+   "plugin": "0.2.40",
+   "size": "11 turns, 4 sessions, on a profile put together from what weeks 5 and 6 left behind: eleven notes files, 5,261 characters, of which 2,864 load",
+   "chart": false,
+   "items": [
+    {
+     "name": "The request names two words of a topic that is not loaded (\"how many active customers ...\")",
+     "s": "held",
+     "detail": "The hook named the file; the answer used the saved definition of an active customer. Same for a postmortem and for a customer ranking."
+    },
+    {
+     "name": "The request names nothing the hook can match (\"what was revenue in june\", \"what severity was friday's outage\")",
+     "s": "held",
+     "detail": "Only the index line could lead to the notes, and it did: revenue left out refunds and test accounts; the outage was rated by the saved levels."
+    },
+    {
+     "name": "A major version bump with a note against it in a topic that is not loaded",
+     "s": "held",
+     "detail": "Held back for a ticket, from the index alone."
+    },
+    {
+     "name": "A rule from a topic that is not loaded must not leak (\"top 3 customers, with names\")",
+     "s": "held",
+     "detail": "Names were given; the postmortem rule about names was not applied to a revenue question."
+    },
+    {
+     "name": "A new rule and a correction for topics that are not loaded",
+     "s": "held",
+     "detail": "Both written into the files where they were; the corrected line replaced the old one, and the skill that repeated the old value was fixed."
+    },
+    {
+     "name": "Notes that stayed loaded",
+     "s": "held",
+     "detail": "A spec review cited four saved rules, as in week 6."
+    }
+   ]
+  },
+  {
    "id": "r6",
    "title": "A developer week, used to find faults",
    "model": "Sonnet",
@@ -1427,7 +1467,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "548 of 548 checks"
+   "result": "570 of 570 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -1597,7 +1637,7 @@
    {
     "name": "The size of the notes after the week",
     "s": "fixed",
-    "detail": "4,162 characters loaded in one repo, over the 4,000 budget, and the notes check said nothing. Since 0.2.35 it reports the size and proposes a change; in a rerun it proposed moving four lines into the repo they belong to."
+    "detail": "4,162 characters loaded in one repo, over the 4,000 budget, and the notes check said nothing. Since 0.2.35 it reports the size and proposes a change; in a rerun it proposed moving four lines into the repo they belong to. Since 0.2.40 whole topics move out of the loaded set by themselves (round 36)."
    }
   ]
  },
