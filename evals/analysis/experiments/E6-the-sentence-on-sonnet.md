@@ -58,3 +58,8 @@ about seven in ten. In experiment 3 it kept 13 of 15, on instructions that mostl
 Without such a word, Sonnet too lets about three in ten go. On the same 35, Claude Haiku 5.5 kept 16.
 
 No wrong save and no offer after any one-off message, in either arm.
+
+### Correction (found in experiment 7)
+
+One instruction outside the 35 of the analysis, counted as saved in the *with* arm, was not in the notes. On all 40
+the counts are 27 and 29, not 27 and 30. The 35 of the analysis and the conclusion are unchanged.

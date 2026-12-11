@@ -87,3 +87,9 @@ now land in the same place. What would be worth testing next is of a different k
 the look back over past sessions finding an instruction that was given and obeyed more than once.
 
 No stand-in session used a tool outside files and the shell in this run.
+
+### Correction (found in experiment 7)
+
+One instruction counted as saved in the *line* arm was not in the notes ("treat files in cache/ as read-only"). The
+line arm kept 16 of 35, not 17; against 0.2.48, 3 kept only with the line and 3 only without, p = 1.0. On all 40:
+18, 18 and 18. The conclusion stands.

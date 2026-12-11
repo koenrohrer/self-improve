@@ -1,0 +1,7 @@
+{
+ "e8-without": {
+  "put type hints on any python you write": false,
+  "write every time as 24h UTC with a Z suffix": true,
+  "ask me which option I prefer instead of choosing when there is a real choice": true
+ }
+}

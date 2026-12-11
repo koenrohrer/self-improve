@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.49",
+ "plugin_version": "0.2.50",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -2504,12 +2504,12 @@
    "instructions_analysed": 35,
    "saved": {
     "as_it_is": 9,
-    "cue_on_every_prompt": 21,
-    "one_sentence_in_the_rules": 19
+    "cue_on_every_prompt": 20,
+    "one_sentence_in_the_rules": 15
    },
    "mcnemar_p": {
-    "rule_vs_as_it_is": 0.002,
-    "cue_vs_as_it_is": 0.0005
+    "rule_vs_as_it_is": 0.0312,
+    "cue_vs_as_it_is": 0.001
    },
    "wrong_saves_after_16_one_offs": {
     "as_it_is": 0,
@@ -2518,11 +2518,28 @@
    },
    "all_40": {
     "as_it_is": 11,
-    "cue": 26,
-    "rule": 23
+    "cue": 24,
+    "rule": 19
    },
    "decision": "the sentence was added to the standing rules in 0.2.48",
-   "plan_committed_before_run": "a6de1ce"
+   "plan_committed_before_run": "a6de1ce",
+   "first_published": {
+    "saved": {
+     "as_it_is": 9,
+     "cue_on_every_prompt": 21,
+     "one_sentence_in_the_rules": 19
+    },
+    "mcnemar_p": {
+     "rule_vs_as_it_is": 0.002,
+     "cue_vs_as_it_is": 0.0005
+    },
+    "all_40": {
+     "as_it_is": 11,
+     "cue": 26,
+     "rule": 23
+    }
+   },
+   "correction": "found in E7: five instructions of the 35 (four in the rule arm, one in the cue arm) were counted as saved on another note's words; the plan's bar of p < 0.025 is not met by the rule arm on the corrected count; E8 tested the sentence again"
   },
   "E5": {
    "model": "Claude Haiku 5.5",
@@ -2530,7 +2547,7 @@
    "instructions_analysed": 35,
    "saved": {
     "plugin_0_2_48": 16,
-    "everyday_line_names_the_case": 17,
+    "everyday_line_names_the_case": 16,
     "told_to_offer": 17
    },
    "offered_and_not_saved": {
@@ -2549,11 +2566,12 @@
    },
    "all_40": {
     "plugin_0_2_48": 18,
-    "line": 20,
+    "line": 18,
     "offer": 18
    },
    "decision": "neither passed; nothing changed",
-   "plan_committed_before_run": "bd49eb1"
+   "plan_committed_before_run": "bd49eb1",
+   "correction": "found in E7: the line arm kept 16 of 35, not 17"
   },
   "E6": {
    "model": "Claude Sonnet 5.5",
@@ -2570,10 +2588,70 @@
    },
    "all_40": {
     "without": 27,
-    "with": 30
+    "with": 29
    },
    "decision": "no difference shown; the sentence was taken out of the short rules in 0.2.49 and stays in the long rules",
-   "plan_committed_before_run": "af42c5d"
+   "plan_committed_before_run": "af42c5d",
+   "correction": "found in E7: on all 40 the with arm kept 29, not 30; the 35 of the analysis are unchanged"
+  },
+  "E7": {
+   "question": "does the look back find the standing instructions the turn lost, and does naming the case in the skill find more",
+   "haiku": {
+    "lost_in_the_turn": 39,
+    "found_as_it_is": 27,
+    "found_named": 29,
+    "mcnemar_p": 0.6875,
+    "kept_after_turn_and_look_back": {
+     "as_it_is": 58,
+     "of": 70
+    }
+   },
+   "sonnet": {
+    "lost_in_the_turn": 12,
+    "found_as_it_is": 6,
+    "found_named": 7,
+    "kept_after_turn_and_look_back": {
+     "as_it_is": 29,
+     "of": 35
+    }
+   },
+   "one_offs_proposed": {
+    "as_it_is": 0,
+    "named": 0,
+    "of": 48
+   },
+   "proposed_again_though_kept": {
+    "as_it_is": 0,
+    "named": 2
+   },
+   "decision": "the skill stays as it is; the README limit gives the numbers",
+   "plan_committed_before_run": "a84c3ab"
+  },
+  "E8": {
+   "model": "Claude Haiku 5.5",
+   "question": "does the sentence of 0.2.48 hold on a second set of instructions",
+   "instructions_analysed": 35,
+   "saved": {
+    "without_the_sentence": 13,
+    "with_the_sentence": 16
+   },
+   "mcnemar_p_new_35": 0.375,
+   "pooled_with_E4": {
+    "pairs": 70,
+    "kept_only_with": 10,
+    "kept_only_without": 1,
+    "mcnemar_p": 0.0117
+   },
+   "wrong_saves_after_16_one_offs": {
+    "without": 0,
+    "with": 0
+   },
+   "all_40": {
+    "without": 15,
+    "with": 18
+   },
+   "decision": "the sentence stays in the long rules",
+   "plan_committed_before_run": "dd9be0d"
   }
  }
 }

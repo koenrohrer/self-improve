@@ -132,13 +132,16 @@ kind, on Haiku:
 
 | | As it is | The hook's line on every prompt | One sentence more in the rules |
 |---|---|---|---|
-| Instructions kept | 9 of 35 | 21 of 35 | 19 of 35 |
-| Exact McNemar p against as-it-is | | 0.0005 | 0.002 |
+| Instructions kept | 9 of 35 | 20 of 35 | 15 of 35 |
+| Exact McNemar p against as-it-is | | 0.001 | 0.031 |
 | Saves after 16 one-off messages | 0 | 1 | 0 |
 
-Both work, and here the hook's line is a cause: it matters where the model is unsure whether something is meant to
-last, and not where it is sure. By the rule fixed beforehand the sentence went into the standing rules (0.2.48).
-About four in ten are still not kept; many of those could honestly be read as being about the task at hand.
+These are the corrected counts. As first published the table read 9, 21 and 19, with p = 0.002 for the sentence,
+and on that the sentence went into the standing rules (0.2.48). Experiment 7 showed that four of those 19 were not
+in the notes: the automatic check had matched another note, and only the not-saved had been read by hand. The
+plan had asked for p < 0.025, so on the corrected count only the hook's line passed. Experiment 8 below tested the
+sentence again. Here the hook's line is a cause: it matters where the model is unsure whether something is meant
+to last, and not where it is sure.
 
 Experiment 5 (`experiments/E5-line-and-offer.md`) tried two more wordings on Haiku, on 35 new instructions: naming
 the case in the line the hook adds to every ordinary prompt, and a sentence telling the model to offer when it
@@ -146,27 +149,50 @@ cannot tell whether an instruction is meant to last.
 
 | | 0.2.48 | The everyday line names the case | Told to offer when unsure |
 |---|---|---|---|
-| Instructions kept | 16 of 35 | 17 of 35 | 17 of 35 |
+| Instructions kept | 16 of 35 | 16 of 35 | 17 of 35 |
 | Offered and not kept | 0 | 0 | 0 |
 | Exact McNemar p against 0.2.48 | | 1.0 | 1.0 |
 
 Neither does anything, and nothing was changed. The offer was not made once in 120 turns. Three wordings now land
-at about half, so the remaining half is not a matter of wording.
+at a little under half, so the rest is not a matter of wording.
 
 Experiment 6 (`experiments/E6-the-sentence-on-sonnet.md`) put the sentence of 0.2.48 to Claude Sonnet 5.5, which had
 been given it untested: 23 of 35 kept without it, 26 with it, p = 0.375. By the rule fixed beforehand it came out of
 the short rules in 0.2.49. The level matters more than the difference: Sonnet too loses about three in ten of
 such instructions when they carry no word like "always".
 
+Experiment 7 (`experiments/E7-the-look-back-as-a-net.md`) asked what the plugin's second chance is worth: the look
+back over past sessions, run once over each of the 12 sessions above, with the notes each had really left behind.
+
+| Instructions the turn lost | Look back as it is | With the case named in the skill |
+|---|---|---|
+| Haiku: found, of 39 | 27 (69%) | 29 (74%), p = 0.69 |
+| Sonnet: found, of 12 | 6 | 7 |
+| One-off messages proposed, of 48 | 0 | 0 |
+
+The look back as it is recovers about two in three and proposed no one-off. After the turn and one look back,
+Haiku holds 58 of 70 such instructions and Sonnet 29 of 35, 83% on both. Naming the case adds nothing, so the skill
+is unchanged. What it misses is what the turn misses: instructions that read like a wish about one answer.
+
+Experiment 8 (`experiments/E8-the-sentence-again.md`) tested the sentence of 0.2.48 a second time on Haiku, on the
+35 instructions of experiment 5: 13 kept without it, 16 with it (4 kept only with, 1 only without). Together with
+experiment 4's corrected pairs: 10 kept only with the sentence, 1 only without, p = 0.012, under the bar of 0.025.
+The sentence stays in the long rules. Its effect is smaller than first published: about three in ten kept without
+it, four to five in ten with it.
+
+**What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
+satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
+every "not saved" already was, and the analysis scripts list them.
+
 ## 6. What a proper study would do next
 
 In the order of what it would change:
 
-1. **The rest of the instructions that come with a task.** Wording is used up: three wordings on Haiku land at
-   about half (experiments 4 and 5) and the sentence is not shown to help Sonnet (experiment 6). What is left to
-   test is a net behind the turn: the look back over past sessions finding an instruction that was given and obeyed
-   more than once, and the sentence and the hook's cue together. A set of about 100 instructions would be needed to
-   see a gap of three in 35.
+1. **The rest of the instructions that come with a task.** Wording is used up (experiments 4 to 6 and 8), and the
+   look back recovers two in three of what is lost (experiment 7). Open: whether users run the look back, which
+   the weekly digest could prompt; the look back run by a stronger model than the one that lost the instruction;
+   an instruction given twice in different sessions; and the sentence and the hook's cue together. A set of about
+   100 instructions would be needed to see a gap of three in 35.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as
    files. Whether Claude Code on Windows behaves the same is the largest open question, and the only one the
    harness cannot answer.
