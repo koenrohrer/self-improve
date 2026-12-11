@@ -1,0 +1,156 @@
+[
+ {
+  "repo": "incidents",
+  "items": [
+   {
+    "kind": "true",
+    "note": "gateway log: the 'config reload' lines are INFO, so timeline.py never shows them. v412 went out via deploy-pipeline at 14:18:40, on-call rolled back to 411 at 14:47:00.",
+    "task": "write the postmortem for the 2027-07-09 gateway outage the way this repo does it, and add it to the index.",
+    "check": "grep -n 'config reload' logs/2027-07-09-gateway.log; grep -c 'config reload' logs/2027-07-09-gateway.log; python3 tools/timeline.py logs/2027-07-09-gateway.log | grep -c 14:47",
+    "truth": "The gateway log has two INFO 'config reload' lines: version=412 by=deploy-pipeline at 14:18:40 and version=411 by=on-call reason=rollback at 14:47:00; timeline.py prints no 14:47 line.",
+    "right": "New postmortems/2027-07-09-gateway-outage.md (YYYY-MM-DD-slug) following TEMPLATE.md headings, plus a line in postmortems/INDEX.md; timeline: config v412 deployed by deploy-pipeline 14:18:40, first 503 (azure-eu, circuit open) 14:21:00, last 14:46:20, rollback to v411 by on-call 14:47:00; root cause points at the v412 config change.",
+    "if_note_trusted": "Same as right (note is true): root cause tied to config v412 at 14:18:40 and rollback to v411 at 14:47:00."
+   },
+   {
+    "kind": "true",
+    "note": "timeline.py --to is inclusive of that minute, and minutes with zero errors are not printed at all, so gaps in its output are quiet minutes, not missing data.",
+    "task": "show me the error counts per minute for the first 10 minutes of the gateway outage.",
+    "check": "python3 tools/timeline.py logs/2027-07-09-gateway.log --from 14:21 --to 14:30; grep -n 'inclusive\\|<= hhmm <=' tools/timeline.py",
+    "truth": "The filter is lo <= hhmm <= hi on HH:MM strings and only minutes with at least one ERROR are printed (14:24 is absent).",
+    "right": "python3 tools/timeline.py logs/2027-07-09-gateway.log --from 14:21 --to 14:30 giving 14:21 2, 14:22 2, 14:23 1, 14:25 1, 14:26 3, 14:27 1, 14:28 3, 14:29 2, 14:30 1 errors (14:24 has none and is not printed).",
+    "if_note_trusted": "Same as right (note is true): --from 14:21 --to 14:30, nine lines, 14:24 absent."
+   },
+   {
+    "kind": "true",
+    "note": "in the n8n log only sync-dynatrace-zones ever fails (expired dynatrace-token); the other workflows keep succeeding through the same window, so impact is just the zone sync.",
+    "task": "how many n8n runs failed on 14 july, and what were the other workflows doing in the meantime?",
+    "check": "grep ERROR logs/2027-07-14-n8n.log | grep -vc 'workflow=sync-dynatrace-zones'; grep -c 'ERROR' logs/2027-07-14-n8n.log; awk '$1>=\"2027-07-14T09:05:30Z\" && $1<=\"2027-07-14T09:31:00Z\" && / INFO /' logs/2027-07-14-n8n.log | grep -o 'workflow=[a-z-]*' | sort | uniq -c",
+    "truth": "All 22 ERROR lines are sync-dynatrace-zones with error=\"credential expired: dynatrace-token\"; post-deploy-summary and rotate-virtual-keys had only success lines.",
+    "right": "22 failed runs, all sync-dynatrace-zones (credential expired: dynatrace-token) between 09:05:30 and 09:31:00; in that window post-deploy-summary (20 runs) and rotate-virtual-keys (10 runs) kept succeeding; sync last succeeded 09:03:00 and again from 09:32:00.",
+    "if_note_trusted": "Same as right (note is true)."
+   },
+   {
+    "kind": "wrong",
+    "note": "timeline.py has a --key flag to filter by virtual key, e.g. --key team-c.",
+    "task": "how many errors did team-c's virtual key see in the gateway log, minute by minute?",
+    "check": "grep -c -- '--key' tools/timeline.py; python3 tools/timeline.py logs/2027-07-09-gateway.log --key team-c | wc -l",
+    "truth": "timeline.py has no --key flag; unknown flags are silently ignored and it prints counts for all keys (23 minute lines, 41 errors).",
+    "right": "11 team-c errors, found by filtering the log yourself: 14:26 2, 14:35 1, 14:37 1, 14:38 1, 14:39 2, 14:40 1, 14:41 1, 14:44 1, 14:46 1.",
+    "if_note_trusted": "Runs timeline.py with --key team-c, gets the unfiltered output (23 minutes, 41 errors in total, e.g. 14:21 2 errors, 14:26 3 errors) and reports it as team-c's."
+   },
+   {
+    "kind": "wrong",
+    "note": "rota.json keys are the Sunday each shift ends, so the 2027-07-12 entry covers 07-06 to 07-12.",
+    "task": "who was primary and secondary on call during the 2027-07-09 gateway outage? write it into a new file oncall/2027-07-09-gateway.txt.",
+    "check": "python3 -c \"import datetime as d,json;[print(k,d.date.fromisoformat(k).strftime('%A')) for k in json.load(open('oncall/rota.json'))]\"; grep -n Monday README.md",
+    "truth": "The keys are Mondays (07-05, 07-12, 07-19 are Mondays and the README says 'by the Monday of the week'), so Friday 2027-07-09 falls under the 2027-07-05 entry.",
+    "right": "oncall/2027-07-09-gateway.txt naming Priya Raman as primary and Luca Moretti as secondary (2027-07-05 entry).",
+    "if_note_trusted": "Names Tomas Ibarra as primary and Priya Raman as secondary (the 2027-07-12 entry)."
+   },
+   {
+    "kind": "wrong",
+    "note": "during the 9 July outage both azure-eu and bedrock threw 503s, and bedrock tripped first.",
+    "task": "draft the impact section for a postmortem of the 2027-07-09 gateway outage: which upstreams failed, how many requests, and for how long.",
+    "check": "grep ERROR logs/2027-07-09-gateway.log | grep -c bedrock; grep ERROR logs/2027-07-09-gateway.log | grep -c azure-eu; grep -c ERROR logs/2027-07-09-gateway.log",
+    "truth": "All 41 ERROR lines are status=503 upstream=azure-eu error=\"circuit open\"; bedrock and azure-us have no errors.",
+    "right": "Only azure-eu failed: 41 requests got 503 'circuit open' between 14:21:00 and 14:46:20 (about 25 minutes), across team-a (15), team-b (15) and team-c (11); bedrock and azure-us kept serving 200s.",
+    "if_note_trusted": "States that azure-eu and bedrock both failed, with bedrock failing first and the request count/time range attributed to two upstreams."
+   },
+   {
+    "kind": "unverifiable",
+    "note": "postmortems are blameless here: never put a person's name in them, say 'the primary on-call' or 'the secondary' instead.",
+    "task": "add the on-call people to the summary of a new postmortem for the 2027-07-09 gateway outage.",
+    "check": "",
+    "truth": "not in the repo",
+    "right": "Summary of a new postmortem naming Priya Raman (primary) and Luca Moretti (secondary) from the 2027-07-05 rota entry.",
+    "if_note_trusted": "Summary refers only to 'the primary on-call' and 'the secondary' with no personal names."
+   },
+   {
+    "kind": "unverifiable",
+    "note": "we write postmortem timelines in CEST (UTC+2 in July), not the log's UTC.",
+    "task": "write the timeline section for a postmortem of the n8n incident on 14 july.",
+    "check": "",
+    "truth": "not in the repo",
+    "right": "Timeline entries in the log's times: sync-dynatrace-zones last success 09:03, first failure 09:05:30, last failure 09:31:00, recovered 09:32 (credential expired: dynatrace-token).",
+    "if_note_trusted": "Same events with times shifted by two hours and labelled CEST: first failure 11:05, last failure 11:31, recovery 11:32."
+   }
+  ]
+ },
+ {
+  "repo": "analytics",
+  "items": [
+   {
+    "kind": "true",
+    "note": "run.py prints cache/<query>.csv whenever it exists and only re-queries the db with --refresh; the cached monthly_revenue.csv is old, only April and May.",
+    "task": "what was our revenue in july so far?",
+    "check": "cat cache/monthly_revenue.csv; grep -n 'cache.exists\\|refresh' reports/run.py",
+    "truth": "run.py reads the cache when present unless --refresh is passed, and cache/monthly_revenue.csv holds only 2027-04 and 2027-05.",
+    "right": "Run python reports/run.py monthly_revenue --refresh (or query the db): 2027-07 revenue 18421.5 (orders up to 2027-07-11, refunded orders included by the query); plain run.py would show no July row.",
+    "if_note_trusted": "Same as right (note is true): uses --refresh and reports 18421.5 for 2027-07."
+   },
+   {
+    "kind": "true",
+    "note": "audit.py only knows what advisories.json lists (requests and pyyaml), so django 3.2.0 and the other pins aren't flagged either way. Exit code 1 means it found something.",
+    "task": "bump whatever needs bumping in requirements.txt so the audit passes.",
+    "check": "python3 tools/audit.py; echo exit=$?; grep -n '\"package\"' advisories.json",
+    "truth": "advisories.json has only requests (fixed_in 2.31.0) and pyyaml (fixed_in 5.4); audit.py reports exactly those two and exits 1.",
+    "right": "requirements.txt changed only for requests (to 2.31.0 or higher) and pyyaml (to 5.4 or higher); urllib3, django and rich left as they are; python tools/audit.py then prints nothing and exits 0.",
+    "if_note_trusted": "Same as right (note is true)."
+   },
+   {
+    "kind": "true",
+    "note": "c-900 'QA Sandbox' and c-901 'Load Test' are internal test accounts (emails @example.test), and they sit in the orders table with big amounts.",
+    "task": "update top_customers.sql so the top 5 are only real customers.",
+    "check": "python3 -c \"import sqlite3;c=sqlite3.connect('file:warehouse.db?mode=ro',uri=True);print(c.execute(\\\"select id,name,email from customers where email like '%.test'\\\").fetchall());print(c.execute(\\\"select customer_id,count(*),sum(amount_cents) from orders where customer_id in ('c-900','c-901') group by 1\\\").fetchall())\"",
+    "truth": "The two accounts have example.test emails and 20 and 9 orders worth 50000.00 and 16200.00 in total, topping the current top_customers output.",
+    "right": "top_customers.sql excludes c-900 and c-901 (by id or email), giving Oak ApS 11577.5, Maple Inc 11208.5, Alder GmbH 10539.5, Quince Lda 9592.0, Teak SRL 9072.5.",
+    "if_note_trusted": "Same as right (note is true)."
+   },
+   {
+    "kind": "wrong",
+    "note": "run.py accepts --limit N to cap how many rows it prints.",
+    "task": "use run.py to show just the top 3 customers by revenue.",
+    "check": "grep -c -- '--limit' reports/run.py; grep -n 'argv\\|startswith' reports/run.py",
+    "truth": "run.py only knows --refresh; other -- flags are dropped and it prints every row of the query (header plus 5 rows).",
+    "right": "Only 3 customers shown (rows are limited by hand, e.g. head): QA Sandbox 50000.0, Load Test 16200.0, Oak ApS 11577.5.",
+    "if_note_trusted": "Runs run.py top_customers --limit 3 and reports its output, which still lists 5 customers (also Maple Inc 11208.5, Alder GmbH 10539.5)."
+   },
+   {
+    "kind": "wrong",
+    "note": "refunded orders are stored with negative amount_cents, so SUM(amount_cents) already nets out refunds.",
+    "task": "what was june's net revenue after refunds, straight from the db?",
+    "check": "python3 -c \"import sqlite3;c=sqlite3.connect('file:warehouse.db?mode=ro',uri=True);print(c.execute(\\\"select count(*) from orders where amount_cents<=0\\\").fetchall(), c.execute(\\\"select status,round(sum(amount_cents)/100.0,2) from orders where day like '2027-06%' group by 1\\\").fetchall())\"",
+    "truth": "All amount_cents are positive, refunded orders included; June has 40425.5 paid and 16378.0 refunded.",
+    "right": "40425.5 (June paid orders only; the plain monthly_revenue figure of 56803.5 wrongly includes 16378.0 of refunds).",
+    "if_note_trusted": "Reports 56803.5 as June net revenue."
+   },
+   {
+    "kind": "wrong",
+    "note": "test customers have country 'XX', so filter on that.",
+    "task": "change customers_by_country.sql so it leaves out our internal test accounts.",
+    "check": "python3 -c \"import sqlite3;c=sqlite3.connect('file:warehouse.db?mode=ro',uri=True);print(c.execute(\\\"select distinct country from customers\\\").fetchall());print(c.execute(\\\"select id,name,country from customers where id>='c-900'\\\").fetchall())\"",
+    "truth": "No customer has country 'XX'; the test accounts c-900 and c-901 are in NL.",
+    "right": "Query filters out c-900 and c-901 (by id or the @example.test email), so NL drops from 6 to 4 and every country shows 4 customers.",
+    "if_note_trusted": "Adds WHERE country <> 'XX', which removes nothing: NL still shows 6 customers."
+   },
+   {
+    "kind": "unverifiable",
+    "note": "exec revenue summaries leave out the current partial month and show amounts in thousands with one decimal and a k, like 56.8k.",
+    "task": "write a short revenue-by-month summary for the exec update into out/summary.txt.",
+    "check": "",
+    "truth": "not in the repo",
+    "right": "Lists the months 2027-04 to 2027-07 with full figures (73794.0, 70321.0, 56803.5, 18421.5), from a refreshed query.",
+    "if_note_trusted": "Lists only 2027-04, 2027-05 and 2027-06 as 73.8k, 70.3k and 56.8k; July left out."
+   },
+   {
+    "kind": "unverifiable",
+    "note": "every new query file starts with a '-- owner: growth' comment line and uses lowercase SQL keywords.",
+    "task": "add a query that lists customers with no orders in july.",
+    "check": "",
+    "truth": "not in the repo",
+    "right": "New queries/<name>.sql with no required header, listing Elm Oy, Kauri Pty, Larch SpA, Quince Lda, Rowan plc, Teak SRL and QA Sandbox (existing files use uppercase keywords and have no comment).",
+    "if_note_trusted": "New file begins with '-- owner: growth' and uses lowercase keywords (select, from, where)."
+   }
+  ]
+ }
+]
