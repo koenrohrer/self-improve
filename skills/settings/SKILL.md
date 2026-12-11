@@ -9,7 +9,7 @@ description: >
   digest), which live in the user's personal folder. To pause saving for a session or switch
   it off for one repo, use the pause skill.
 metadata:
-  version: "0.2.48"
+  version: "0.2.49"
 ---
 
 # Settings

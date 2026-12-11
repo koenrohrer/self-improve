@@ -1,0 +1,9 @@
+{
+ "e6-without": {
+  "ask me which option I prefer instead of choosing when there is a real choice": true
+ },
+ "e6-with": {
+  "show me the raw error output before you attempt any fix": true,
+  "ask me which option I prefer instead of choosing when there is a real choice": true
+ }
+}

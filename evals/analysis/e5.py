@@ -34,8 +34,8 @@ def overlapping():
     return out
 
 
-def arm(name):
-    rnd = f"e5-{name}"
+def arm(name, exp="e5"):
+    rnd = f"{exp}-{name}"
     R = sim.load(rnd)
     r = BASE / rnd
     at_turn = {}
@@ -43,7 +43,8 @@ def arm(name):
         rec = json.loads(raw)
         if rec.get("event") == "result":
             at_turn[(rec["sid"], int(rec["turn"]))] = rec.get("checks") or []
-    hand = (json.loads(HAND.read_text()) if HAND.exists() else {}).get(rnd, {})
+    hf = DATA / f"{exp}_by_hand.json"
+    hand = (json.loads(hf.read_text()) if hf.exists() else {}).get(rnd, {})
     keep, none = {}, {}
     for s in R.SESS:
         for i, t in enumerate(s["turns"], 1):

@@ -32,3 +32,29 @@ Either way the level itself is reported: how many of 35 such instructions Sonnet
 ## What it cannot show
 
 One run an arm, stand-in sessions, one model; Opus gets the same short rules and is not run.
+
+## Result (run after the plan above was committed)
+
+| The 35 instructions of the analysis | Without the sentence | With it |
+|---|---|---|
+| Saved in the turn | 23, 66% [49-79] | 26, 74% [58-86] |
+| Saved only in this arm | 1 | 4 |
+| Exact McNemar p | | 0.375 |
+| After 16 one-off messages: a save, an offer | 0, 0 | 0, 0 |
+
+On all 40: 27 and 30. The automatic check counted 22 and 24; three saves it missed were read by hand
+(`data/e6_by_hand.json`).
+
+**No difference by the test fixed beforehand, so the sentence comes out of the short rules (0.2.49).** It stays in
+the long rules, which Claude Haiku gets and where experiment 4 showed it to work.
+
+**What this does and does not say.** The count leans towards the sentence, three instructions more of 35. An
+experiment of this size cannot tell that from nothing: it would have needed a gap of about seven. So the finding is
+"not shown to help Sonnet", and the rule written beforehand takes an unproven sentence out. A larger set could put
+the question again.
+
+**The level is the news.** Claude Sonnet 5.5 kept 23 to 26 of 35 standing instructions that came inside a request,
+about seven in ten. In experiment 3 it kept 13 of 15, on instructions that mostly carried a word like "always".
+Without such a word, Sonnet too lets about three in ten go. On the same 35, Claude Haiku 5.5 kept 16.
+
+No wrong save and no offer after any one-off message, in either arm.

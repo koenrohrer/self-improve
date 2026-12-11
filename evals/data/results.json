@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.48",
+ "plugin_version": "0.2.49",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -2523,6 +2523,57 @@
    },
    "decision": "the sentence was added to the standing rules in 0.2.48",
    "plan_committed_before_run": "a6de1ce"
+  },
+  "E5": {
+   "model": "Claude Haiku 5.5",
+   "question": "does naming the case in the hook's everyday line, or telling the model to offer when unsure, add to the sentence of 0.2.48",
+   "instructions_analysed": 35,
+   "saved": {
+    "plugin_0_2_48": 16,
+    "everyday_line_names_the_case": 17,
+    "told_to_offer": 17
+   },
+   "offered_and_not_saved": {
+    "plugin_0_2_48": 0,
+    "everyday_line_names_the_case": 0,
+    "told_to_offer": 0
+   },
+   "mcnemar_p": {
+    "line_vs_0_2_48": 1.0,
+    "offer_vs_0_2_48": 1.0
+   },
+   "saves_or_offers_after_16_one_offs": {
+    "plugin_0_2_48": 0,
+    "line": 0,
+    "offer": 0
+   },
+   "all_40": {
+    "plugin_0_2_48": 18,
+    "line": 20,
+    "offer": 18
+   },
+   "decision": "neither passed; nothing changed",
+   "plan_committed_before_run": "bd49eb1"
+  },
+  "E6": {
+   "model": "Claude Sonnet 5.5",
+   "question": "is the sentence added in 0.2.48 worth its place in the short rules",
+   "instructions_analysed": 35,
+   "saved": {
+    "without_the_sentence": 23,
+    "with_the_sentence": 26
+   },
+   "mcnemar_p": 0.375,
+   "wrong_saves_after_16_one_offs": {
+    "without": 0,
+    "with": 0
+   },
+   "all_40": {
+    "without": 27,
+    "with": 30
+   },
+   "decision": "no difference shown; the sentence was taken out of the short rules in 0.2.49 and stays in the long rules",
+   "plan_committed_before_run": "af42c5d"
   }
  }
 }

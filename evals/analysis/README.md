@@ -140,6 +140,24 @@ Both work, and here the hook's line is a cause: it matters where the model is un
 last, and not where it is sure. By the rule fixed beforehand the sentence went into the standing rules (0.2.48).
 About four in ten are still not kept; many of those could honestly be read as being about the task at hand.
 
+Experiment 5 (`experiments/E5-line-and-offer.md`) tried two more wordings on Haiku, on 35 new instructions: naming
+the case in the line the hook adds to every ordinary prompt, and a sentence telling the model to offer when it
+cannot tell whether an instruction is meant to last.
+
+| | 0.2.48 | The everyday line names the case | Told to offer when unsure |
+|---|---|---|---|
+| Instructions kept | 16 of 35 | 17 of 35 | 17 of 35 |
+| Offered and not kept | 0 | 0 | 0 |
+| Exact McNemar p against 0.2.48 | | 1.0 | 1.0 |
+
+Neither does anything, and nothing was changed. The offer was not made once in 120 turns. Three wordings now land
+at about half, so the remaining half is not a matter of wording.
+
+Experiment 6 (`experiments/E6-the-sentence-on-sonnet.md`) put the sentence of 0.2.48 to Claude Sonnet 5.5, which had
+been given it untested: 23 of 35 kept without it, 26 with it, p = 0.375. By the rule fixed beforehand it came out of
+the short rules in 0.2.49. The level matters more than the difference: Sonnet too loses about three in ten of
+such instructions when they carry no word like "always".
+
 ## 6. What a proper study would do next
 
 In the order of what it would change:

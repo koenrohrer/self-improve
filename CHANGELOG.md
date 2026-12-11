@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.49
+One sentence taken back out of the short rules, by an experiment.
+
+- **Experiment 5: two more wordings, neither helps.** On 35 new instructions that come inside a request, Haiku with 0.2.48 kept 16. With the case named in the line the hook adds to every ordinary prompt: 17. Told to offer when it cannot tell whether an instruction is meant to last: 17, and it made no offer in 120 turns. Nothing was changed.
+- **Experiment 6: the sentence of 0.2.48 on Sonnet.** That sentence had gone into the short rules untested. On the same 35 instructions Sonnet kept 23 without it and 26 with it (p = 0.375). The plan said beforehand that a sentence not shown to help comes out, so it is out of the short rules, which are back to 2,687 characters against a limit of 2,700. It stays in the long rules that Haiku gets, where experiment 4 showed it to work.
+- **What the experiment could not see.** The count leans three instructions towards the sentence. With 35 pairs a gap that small cannot be told from none; a larger set could put the question again.
+- **Known limit, now measured for Sonnet too.** An instruction about how to work with you that comes inside a request and carries no word like "always" is kept about seven times in ten by Sonnet and about five in ten by Haiku. Three wordings have landed in the same place on Haiku, so the next thing to test is not a wording.
+- `evals/analysis/e5.py` and `e6.py` reproduce both tables from the recorded sessions.
+
 ## 0.2.48
 One sentence in the standing rules, put there by an experiment.
 
