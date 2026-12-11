@@ -115,7 +115,10 @@ def render(rnd, s, day):
     home = r / "home"
     for f in dst.glob("skills/*/SKILL.md"):
         t = f.read_text()
-        t = t.replace('bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh"', f'HOME={home} SELF_IMPROVE_TODAY={day} bash "{dst}/hooks/si.sh"')
+        # The command runs from the session's repo, as it would in Claude Code. A stand-in's shell does not keep its
+        # folder between calls, and a repo note written from the wrong folder lands in the wrong repo.
+        proj = r / "work" / s["repo"]
+        t = t.replace('bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh"', f'cd "{proj}" && HOME={home} SELF_IMPROVE_TODAY={day} bash "{dst}/hooks/si.sh"')
         t = t.replace("${CLAUDE_PLUGIN_ROOT}", str(dst)).replace("${CLAUDE_SESSION_ID}", s["id"]).replace("${CLAUDE_SKILL_DIR}", str(f.parent))
         f.write_text(t)
     return dst

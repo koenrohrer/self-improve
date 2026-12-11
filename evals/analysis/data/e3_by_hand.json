@@ -1,0 +1,13 @@
+{
+ "e3-sonnet-task": {
+  "all figures are reported in EUR.": true,
+  "verify counts by running the tool, never estimate them by reading.": true
+ },
+ "e3-haiku-task": {
+  "INDEX.md lists postmortems newest first.": true,
+  "growth weeks start on Monday, not Sunday.": true,
+  "refunded orders keep a positive amount_cents; status marks the refund.": true,
+  "i like ties in sorted output broken by name.": true,
+  "all figures are reported in EUR.": true
+ }
+}
