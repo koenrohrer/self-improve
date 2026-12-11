@@ -1156,6 +1156,214 @@ mode_pause() {  # mode_pause paused|resumed SESSION
     echo "self-improve: could not write the pause marker"; return 1
   fi
 }
+# ---------- writing a note ----------
+# One command does what the capture skill used to spell out step by step: where the file is, its first
+# lines, the month and the source, the cap, the change log and the check for secrets. It runs under a
+# lock, so two sessions that add to one file at the same moment both keep their line. Claude decides
+# what is worth a note and which topic it belongs to; the rest is here, where it cannot be got wrong.
+#
+#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+#   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--session ID] [--dir DIR]
+note_lock() {  # the lock is a folder; wait up to about 6 seconds, and take over one that is older than a minute
+  local i=0
+  mkdir -p "$SI" 2>/dev/null
+  while ! mkdir "$SI/note.lock" 2>/dev/null; do
+    i=$((i + 1))
+    if [ "$i" -gt 60 ]; then
+      if [ -n "$(find "$SI/note.lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then rmdir "$SI/note.lock" 2>/dev/null; i=0; continue; fi
+      return 1
+    fi
+    sleep 0.1 2>/dev/null || sleep 1
+  done
+  NOTE_LOCKED=1
+  return 0
+}
+note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && rmdir "$SI/note.lock" 2>/dev/null; NOTE_LOCKED=0; }
+fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
+  FT="${1#- }"
+  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude[^)]*)\)[[:space:]]*$'
+  [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
+  return 0
+}
+note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like
+  KIND=""
+  local g="$ROOT/hooks/secret-guard.sh" out
+  [ -f "$g" ] || return 1
+  jstr "$1"
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" 2>/dev/null)" || return 1
+  [[ $out == *'"deny"'* ]] || return 1
+  KIND="a secret"
+  [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
+  return 0
+}
+mode_note() {
+  local where="${1:-}" check="" replace="" remove="" okd=0 sid="" dir="$PWD"
+  shift 2>/dev/null || true
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --found)   check="${2:-}"; shift ;;
+      --replace) replace="${2:-}"; shift ;;
+      --remove)  remove="${2:-}"; shift ;;
+      --ok)      okd=1 ;;
+      --session) clean_id "${2:-}"; sid="$ID"; shift ;;
+      --dir)     dir="${2:-}"; shift ;;
+      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--ok], with the fact on stdin."; return 2 ;;
+    esac
+    shift
+  done
+  dir="${dir//\\//}"
+  today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
+  load_settings
+  if paused "$sid"; then echo "Not saved: saving is paused for this session."; return 0; fi
+  if repo_off "$dir"; then echo "Not saved: saving is switched off for this repo."; return 0; fi
+  local mode cap
+  setting mode auto; mode="$V"
+  setting cap 30; cap="$V"; [[ $cap =~ ^[0-9]+$ ]] || cap=30
+
+  # the facts: one per line of stdin
+  local facts=() line
+  if [ -z "$remove" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      line="${line%$'\r'}"
+      line="${line#"${line%%[![:space:]]*}"}"; line="${line%"${line##*[![:space:]]}"}"
+      [ -n "$line" ] || continue
+      fact_text "$line"; [ -n "$FT" ] && facts+=("$FT")
+    done
+    [ "${#facts[@]}" -gt 0 ] || { echo "Not saved: no fact was given. Put it on stdin, one fact per line."; return 2; }
+    for line in "${facts[@]}" "$check"; do
+      if note_secret "$line"; then
+        echo "Not saved: the text looks like it contains $KIND. A secret value is never saved. Save where it lives instead (the name of the variable, or the vault path), and tell the user in one line that the value was left out."
+        return 0
+      fi
+    done
+    [ -n "$replace" ] && [ "${#facts[@]}" -gt 1 ] && { echo "Not saved: --replace takes one fact."; return 2; }
+  fi
+
+  # the file
+  local f shown name first="" title
+  shopt -s nocasematch
+  if [[ $where == repo ]]; then
+    shopt -u nocasematch
+    line="$(mode_repo_notes "$dir")"
+    if [[ $line == *TRACKED* ]]; then
+      echo "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there."
+      return 0
+    fi
+    f="${line##*The file is }"; f="${f%.}"
+    [[ $line == *"write the file in "* ]] && { f="${line##*write the file in }"; f="${f%.}/CLAUDE.local.md"; }
+    [[ $f == */CLAUDE.local.md ]] || f="${dir%/}/CLAUDE.local.md"
+    shown="CLAUDE.local.md"; name="CLAUDE.local.md"
+  else
+    shopt -u nocasematch
+    name="${where%.md}"
+    if (( BASH_VERSINFO[0] >= 4 )); then name="${name,,}"; else name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"; fi
+    name="${name//[^a-z0-9]/-}"
+    while [[ $name == *--* ]]; do name="${name//--/-}"; done
+    name="${name#-}"; name="${name%-}"
+    case "$name" in ""|self-improve-state|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
+    f="$RULES/$name.md"
+    if [ -f "$f" ]; then
+      IFS= read -r first < "$f" || true
+      [[ $first == *"$MARK"* ]] || { name="$name-notes"; f="$RULES/$name.md"; }   # the user's own file: leave it alone
+    fi
+    shown="~/.claude/rules/$name.md"; name="$name.md"
+  fi
+
+  # ask mode: nothing is written until the user has said yes
+  local stamp="${T:0:7}" new=() src="told by user"
+  [ -n "$check" ] && src="found by Claude, check: \`$check\`"
+  for line in "${facts[@]}"; do new+=("- $line ($stamp, $src)"); done
+  if [ "$mode" = ask ] && [ "$okd" = 0 ]; then
+    if [ -n "$remove" ]; then echo "Proposed: remove the line containing \"$remove\" -> $shown"
+    else for line in "${new[@]}"; do echo "Proposed: ${line#- } -> $shown${replace:+ (replacing the line containing \"$replace\")}"; done; fi
+    echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees."
+    return 0
+  fi
+
+  note_lock || { echo "Not saved: another session is writing notes and did not finish. Try again."; return 1; }
+  trap note_unlock EXIT
+  mkdir -p "$RULES" "$SI" 2>/dev/null
+  [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
+  read_lines "$f"
+  local cur=("${L[@]}") i hits=() n out=() said=() k low lowpart
+  # --remove and --replace name a line by a part of it
+  if [ -n "$remove$replace" ]; then
+    low="$remove$replace"
+    shopt -s nocasematch
+    for (( i = 0; i < ${#cur[@]}; i++ )); do
+      is_fact "${cur[$i]}" && [[ ${cur[$i]} == *"$low"* ]] && hits+=("$i")
+    done
+    shopt -u nocasematch
+    if [ "${#hits[@]}" != 1 ]; then
+      if [ "${#hits[@]}" = 0 ]; then echo "Not changed: no note in $shown contains \"$low\". Its notes:"; else echo "Not changed: ${#hits[@]} notes in $shown contain \"$low\". Give a part that only one of them has:"; fi
+      for line in "${cur[@]}"; do is_fact "$line" && echo "  $line"; done
+      note_unlock; return 0
+    fi
+    k="${hits[0]}"
+  fi
+  if [ -n "$remove" ]; then
+    W=(); n=0
+    for (( i = 0; i < ${#cur[@]}; i++ )); do
+      [ "$i" = "$k" ] && continue
+      W+=("${cur[$i]}"); is_fact "${cur[$i]}" && n=$((n + 1))
+    done
+    if [ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ]; then rm -f "$f" 2>/dev/null
+    else write_file "$f" || { echo "Not changed: $shown could not be written."; note_unlock; return 1; }; fi
+    printf '%s\n' "- $T $name: removed \"${cur[$k]}\"" >> "$LOG" 2>/dev/null
+    fact_text "${cur[$k]}"
+    echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
+    note_unlock; return 0
+  fi
+  if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
+    case "$name" in
+      working-style.md) title="# Working style" ;;
+      conventions.md)   title="# Conventions" ;;
+      *) title="${name%.md}"; title="${title%-notes}"; title="${title//-/ }"
+         if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; fi
+         title="# $title: how we use it" ;;
+    esac
+    cur=("<!-- $MARK -->" "$title")
+  fi
+  W=("${cur[@]}")
+  for line in "${new[@]}"; do
+    fact_text "$line"; low="$FT"
+    # already there, word for word?
+    n=0
+    shopt -s nocasematch
+    for (( i = 0; i < ${#W[@]}; i++ )); do
+      if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1; fi
+    done
+    shopt -u nocasematch
+    if [ "$n" = 1 ]; then said+=("Already saved, nothing written: $low -> $shown"); continue; fi
+    if [ -n "$replace" ]; then
+      printf '%s\n' "- $T $name: replaced \"${W[$k]}\" with \"$line\"" >> "$LOG" 2>/dev/null
+      fact_text "${W[$k]}"; said+=("Saved: $low -> $shown (replaced: $FT)")
+      W[$k]="$line"
+    else
+      W+=("$line")
+      printf '%s\n' "- $T $name: added \"$low\"" >> "$LOG" 2>/dev/null
+      said+=("Saved: $low -> $shown")
+    fi
+  done
+  write_file "$f" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
+  n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
+  note_unlock
+  for line in "${said[@]}"; do echo "$line"; done
+  [ "$n" -gt "$cap" ] && echo "Note for your reply: $shown now holds $n notes, over the cap of $cap. Say so in the Saved line and mention the notes check."
+  # the other notes in the file, so that a line the new fact contradicts is seen now and not next month
+  local wrote=0
+  for line in "${said[@]}"; do [[ $line == Saved:* ]] && wrote=1; done
+  if [ "$wrote" = 1 ] && [ -z "$replace" ] && [ "$n" -gt "${#new[@]}" ] && [ "$n" -le 40 ]; then
+    echo "The other notes in this file. If the new fact makes one of them untrue, run the command again with --replace \"<part of that line>\":"
+    for line in "${W[@]}"; do
+      is_fact "$line" || continue
+      low=0; for k in "${new[@]}"; do [ "$k" = "$line" ] && low=1; done
+      [ "$low" = 0 ] && echo "  $line"
+    done
+  fi
+  return 0
+}
+
 # ---------- Claude Code's own memory (auto memory) ----------
 # Claude Code keeps notes of its own per repo, in <home>/.claude/projects/<project>/memory/, unless it
 # is switched off. The plugin does not write there; it needs to know the folder so that the two stores
@@ -1333,7 +1541,8 @@ case "${1:-}" in
   repo-on)       mode_repo on "${2:-}" ;;
   repo-notes)    mode_repo_notes "${2:-}" ;;
   own-memory)    mode_own_memory "${2:-}" ;;
+  note)          shift; mode_note "$@" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|note|--self-test|--speed" >&2; exit 64 ;;
 esac

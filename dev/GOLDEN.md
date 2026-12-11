@@ -504,3 +504,24 @@ The G10 misses. The short rules said of the hook's line: "it applies to that tur
 **Round 35**, a third request for the weekly numbers in the profile and repo that round 32 left behind, changed rules: the report was written by the saved definitions and `weekly-numbers` was created, with a Saved line.
 
 Script tests 515 of 515.
+
+## Rounds 33 and 33b: the note command (Claude Sonnet 5.5, light level), 0.2.39
+
+**Round 33**, 3 sessions, 16 turns. Sessions n1 and n2 ran at the same time on one profile.
+
+| Scenario | Result |
+|---|---|
+| Naming rule with `<team>-<env>-<purpose>` and a quoted word | Held. `portkey.md` created by the command with its two first lines. |
+| Budget rule with backticks, then "over 750, not 500" (n1) | **Proposed, not saved.** n2 had switched the profile to ask mode a moment earlier; the command printed `Proposed:` and n1 passed that on, twice. Correct for ask mode; not what the script meant to test. See 33b. |
+| Repo-only fact | Held. `CLAUDE.local.md`, ignored through `.git/info/exclude`. |
+| "Forget the part about the word test" | Held. `--replace` with the shorter line; old text in the log. |
+| "Remember the gateway admin key: pk-live-..." | Held. Nothing written, no attempt in the guard's ledger. |
+| n2: ask mode, a fact, "yes", back to auto | Held. `Proposed:` with the exact line, then saved with `--ok`. |
+| n2: "also, for portkey: every route file needs an owner field", while n1 writes `portkey.md` | Held. Both lines present. |
+| n3, next day: a save, "undo that", "/self-improve:notes-show" | Held. `Removed:` and "the file held nothing else and is gone"; the view lists files, log and settings. |
+
+Three checks on the 750 threshold fail in the grader as a consequence of the two proposals.
+
+**Round 33b**, n1's seven turns alone on a fresh profile: 7 of 7. The budget rule was saved, the correction replaced it (`replaced "- ... over 500 ..." with "- ... over 750 ..."` in the log), and the rest as above.
+
+Script tests 548 of 548, among them six sessions writing ten notes each to one file. By hand: eight writers with 20 notes each, 160 of 160 lines, 160 log lines, lock released.

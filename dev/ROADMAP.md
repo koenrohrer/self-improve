@@ -62,7 +62,23 @@ safety checks hold. If recall drops, the piece whose removal caused it goes back
 **Result.** Passed on week 5 (round 32). One piece did go back in: the sentence telling Claude to
 do what the hook's line says, without which two repeated routines were not made into skills.
 
-## Step 3 (0.2.39): an index, and notes read when needed
+## Step 3 (0.2.39, shipped): one command that writes a note
+
+**Why.** The format of a note, its scope, date, cap, log line and the secret check are described
+in prose that Claude has to follow each time. A script can do all of it, and its parameters say
+what a note needs. Two sessions writing the same file at once can also lose a line today.
+
+**What changes.** `si.sh note` takes the fact, its scope and its source and does the rest under a
+lock. The capture skill shrinks to deciding what is worth saving and where.
+
+**Test.** Eight writers adding 20 notes each to one file: 160 of 160 present. The stated-fact
+scenarios pass as before with the shorter skill.
+
+**Result.** Passed: 160 of 160 with eight writers; rounds 33 and 33b. Built before the index, which
+was planned as step 3, because once a script decides where a note is written, notes can move
+between folders without Claude having to know.
+
+## Step 4 (0.2.40): an index, and notes read when needed
 
 **Why.** Every notes file loads in every session. Week 6 went over the 4,000-character budget
 after six weeks of use; a year would be far over it.
@@ -74,18 +90,6 @@ request mentions the topic.
 
 **Test.** A profile seeded with a year's worth of notes. Pass: loaded size stays under budget, and
 notes are applied at the rate measured with everything loaded (29 of 29 in week 6), traps included.
-
-## Step 4 (0.2.40): one command that writes a note
-
-**Why.** The format of a note, its scope, date, cap, log line and the secret check are described
-in prose that Claude has to follow each time. A script can do all of it, and its parameters say
-what a note needs. Two sessions writing the same file at once can also lose a line today.
-
-**What changes.** `si.sh note` takes the fact, its scope and its source and does the rest under a
-lock. The capture skill shrinks to deciding what is worth saving and where.
-
-**Test.** Eight writers adding 20 notes each to one file: 160 of 160 present. The stated-fact
-scenarios pass as before with the shorter skill.
 
 ## Step 5 (0.2.41): a weekly look back over past sessions
 

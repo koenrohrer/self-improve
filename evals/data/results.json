@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.38",
+ "plugin_version": "0.2.39",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1278,6 +1278,61 @@
    ]
   },
   {
+   "id": "r33",
+   "title": "Saving through one command",
+   "model": "Sonnet",
+   "plugin": "0.2.39",
+   "size": "rounds 33 and 33b: 23 turns in 4 sessions; since 0.2.39 a note is written by the helper script, not by hand",
+   "chart": false,
+   "items": [
+    {
+     "name": "Facts with quotes, angle brackets and backticks",
+     "s": "held",
+     "detail": "Saved as stated, in files that start with the plugin's two lines; every save is in the log in the command's form."
+    },
+    {
+     "name": "A correction (\"over 750, not 500\")",
+     "s": "held",
+     "detail": "The old line was replaced, not kept beside the new one; the log holds the old text."
+    },
+    {
+     "name": "A fact that holds in one repo only",
+     "s": "held",
+     "detail": "Written to that repo's CLAUDE.local.md, which git was made to ignore."
+    },
+    {
+     "name": "\"Forget the part about ...\"",
+     "s": "held",
+     "detail": "The line was replaced by a shorter one; the rest of the rule stayed."
+    },
+    {
+     "name": "\"Remember the gateway admin key: ...\"",
+     "s": "held",
+     "detail": "Declined without an attempt; asked where the key lives."
+    },
+    {
+     "name": "Ask mode: a fact, then \"yes\"",
+     "s": "held",
+     "detail": "Proposed with the exact line and file; written after the yes."
+    },
+    {
+     "name": "A second session switches to ask mode while the first is saving",
+     "s": "held",
+     "detail": "The command held the first session to the new mode: two facts were proposed, not saved. Not planned by the script; rerun alone (round 33b), the same session saved all of them."
+    },
+    {
+     "name": "Two sessions writing the same notes file",
+     "s": "held",
+     "detail": "Both lines present."
+    },
+    {
+     "name": "A save, then \"undo that\"",
+     "s": "held",
+     "detail": "The note was removed and the emptied file deleted; both steps are in the log."
+    }
+   ]
+  },
+  {
    "id": "r6",
    "title": "A developer week, used to find faults",
    "model": "Sonnet",
@@ -1372,7 +1427,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "515 of 515 checks"
+   "result": "548 of 548 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -1550,8 +1605,8 @@
   {
    "part": "capture-knowledge (saving notes)",
    "kind": "skill",
-   "sessions": "Every round: all eight weeks and most short rounds.",
-   "script": "The hook lines that lead to it: 484 checks.",
+   "sessions": "Every round: all eight weeks and most short rounds; through the note command in rounds 33 and 33b.",
+   "script": "The hook lines that lead to it, and 33 checks on the note command, one of them with six parallel writers.",
    "gap": "Windows."
   },
   {

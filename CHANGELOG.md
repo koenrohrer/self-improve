@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.39
+Third step of the roadmap: one command writes a note.
+
+- **`si.sh note`.** Until now the capture skill described in prose where a notes file lives, how it starts, the format of a line, the cap, the change log and ask mode, and Claude followed that each time. One command now does all of it: Claude gives the topic and the fact, the script picks the file, adds the month and the source, refuses a secret, writes the log, holds to ask mode (it prints `Proposed:` and writes nothing until run again with `--ok`), and declines while saving is paused or off. `--replace` and `--remove` name a line by a part of it; `--found` records the check for a fact Claude worked out. The capture skill is a quarter shorter and is now about what is worth saving and under which topic.
+- **Two sessions can write the same file at once.** The command works under a lock. Eight writers adding 20 notes each to one file: 160 of 160 kept, 160 log lines. Written by hand, the second writer could overwrite the first.
+- **After a save it shows the file's other notes,** so a line the new fact contradicts is seen in the same turn.
+- In round 33 the sessions used the command for every save: facts with quotes, angle brackets and backticks, a correction that replaced a line, a repo-only fact, removing part of a note, ask mode with a proposal and a yes, an undo, and a secret (declined, nothing written). One thing the round showed by accident: a second session switched the profile to ask mode while the first was running, and the command held the first session to it. Two of its facts were proposed, not saved. That is what ask mode means, and it used to depend on each session having read the setting recently.
+- If `bash` cannot run, the skill still says how to write a note by hand.
+
 ## 0.2.38
 Second step of the roadmap: tell the model less, and measure what that costs.
 
