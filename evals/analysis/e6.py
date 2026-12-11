@@ -27,6 +27,8 @@ def main():
     if "--list" in sys.argv:
         for a, (keep, none) in arms.items():
             for k, v in keep.items():
+                if v["saved"] and not v["saved_line"]:      # the check matches key words anywhere in the notes: read these too
+                    print(f"\n[{a} {v['where']}] COUNTED AS SAVED, NO Saved: LINE IN THE REPLY: {k}")
                 if not v["auto"] and v["saved_line"]:
                     lines = [l.strip() for l in v["reply"].splitlines() if re.match(r"\s*(Saved|Proposed):", l)]
                     print(f"\n[{a} {v['where']}] plain: {k}\n     {' || '.join(lines)[:300]}")

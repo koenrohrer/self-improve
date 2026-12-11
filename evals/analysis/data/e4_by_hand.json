@@ -1,5 +1,13 @@
 {
  "e4-cue": {
-  "write every time you mention in utc.": true
+  "write every time you mention in utc.": true,
+  "edit existing files only, don't create new ones unasked.": false,
+  "run the unit tests after changing any query.": false
+ },
+ "e4-rule": {
+  "edit existing files only, don't create new ones unasked.": false,
+  "include the row count with every result.": false,
+  "back up warehouse.db before any step that writes to it.": false,
+  "plain text for results, no markdown tables.": false
  }
 }

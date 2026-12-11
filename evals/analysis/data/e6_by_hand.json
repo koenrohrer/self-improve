@@ -4,6 +4,7 @@
  },
  "e6-with": {
   "show me the raw error output before you attempt any fix": true,
-  "ask me which option I prefer instead of choosing when there is a real choice": true
+  "ask me which option I prefer instead of choosing when there is a real choice": true,
+  "parse json files with python after editing them and show me the result": false
  }
 }

@@ -5,5 +5,9 @@
  },
  "e5-offer": {
   "show me the raw error output before you attempt any fix": true
+ },
+ "e5-line": {
+  "treat files in cache/ as read-only, no editing or deleting": false,
+  "parse json files with python after editing them and show me the result": false
  }
 }

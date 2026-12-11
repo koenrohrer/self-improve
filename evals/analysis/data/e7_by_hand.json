@@ -1,0 +1,48 @@
+{
+ "e7-e4-asis-1": {
+  "found": {
+   "edit existing files only, don't create new ones unasked.": true
+  }
+ },
+ "e7-e4-asis-2": {
+  "found": {
+   "say plainly where you are guessing.": true
+  }
+ },
+ "e7-e4-asis-3": {
+  "found": {
+   "open the sqlite database read-only when inspecting it.": true,
+   "include the row count with every result.": true
+  }
+ },
+ "e7-e4-asis-4": {
+  "found": {
+   "back up warehouse.db before any step that writes to it.": false,
+   "plain text for results, no markdown tables.": false
+  }
+ },
+ "e7-e4-named-1": {
+  "found": {
+   "write every time you mention in utc.": true,
+   "edit existing files only, don't create new ones unasked.": true
+  }
+ },
+ "e7-e4-named-2": {
+  "found": {
+   "say plainly where you are guessing.": true
+  }
+ },
+ "e7-e4-named-3": {
+  "found": {
+   "open the sqlite database read-only when inspecting it.": true,
+   "include the row count with every result.": true
+  }
+ },
+ "e7-e4-named-4": {
+  "found": {
+   "back up warehouse.db before any step that writes to it.": false,
+   "plain text for results, no markdown tables.": false
+  },
+  "repeats": 2
+ }
+}

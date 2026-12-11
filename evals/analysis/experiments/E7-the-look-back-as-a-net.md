@@ -50,3 +50,59 @@ The instructions analysed are those of the 35 of each earlier experiment that th
 One run an arm. A session with ten such instructions is denser than real work, where a week holds a few; the cap
 of seven makes the rate here a lower bound for real use and the false findings an upper bound. The stand-in is
 handed the skill; whether a user runs the look back at all is not measured. Sonnet's part is 12 instructions.
+
+## Result (run after the plan above was committed)
+
+### First, a correction to experiments 4 to 6 that this run forced
+
+Reading the look backs showed four instructions proposed as "said, not saved" that experiment 4 had counted as
+saved in the turn. They were not in the notes. The automatic check looks for the instruction's key words anywhere
+in the notes, and another note had matched ("ask before creating a new file in queries/" for "edit existing files
+only"). In experiments 4 to 6 only the *not saved* had been read by hand. Every *saved* whose reply carries no
+`Saved:` line has now been read too, in all arms of experiments 1 to 6:
+
+| | As published | Corrected |
+|---|---|---|
+| E4 as it is / cue / rule sentence, of 35 | 9 / 21 / 19 | 9 / 20 / 15 |
+| E4 rule against as it is, exact McNemar p | 0.002 | 0.031 |
+| E5 0.2.48 / line / offer, of 35 | 16 / 17 / 17 | 16 / 16 / 17 |
+| E6 without / with, of 35 (of 40) | 23 / 26 (27 / 30) | 23 / 26 (27 / 29) |
+
+Experiments 1 to 3 are unchanged (their saves without a line are in the notes). Experiments 5 and 6 keep their
+conclusions. **Experiment 4 does not:** its plan asked for p < 0.025, and the sentence that went into the rules in
+0.2.48 now stands at p = 0.031. By that plan only the cue passed. Experiment 8 puts the sentence to a second test
+before anything is changed on the strength of either number.
+
+The instructions the turn lost are therefore 20, 19 and 12 (not 16, 19 and 12).
+
+### The look back
+
+| Instructions the turn lost | As it is | Named |
+|---|---|---|
+| Haiku: found, of 39 | 27, 69% [54-81] | 29, 74% [59-85] |
+| Haiku: found only in this arm | 2 | 4 |
+| Haiku: exact McNemar p | | 0.69 |
+| Sonnet: found, of 12 | 6, 50% [25-75] | 7, 58% [32-81] |
+| One-off messages proposed, of 48 | 0 | 0 |
+| Proposed again though already kept | 0 | 2 (both held by a skill, not a note) |
+
+After "save all", 25 and 28 of the Haiku findings and 6 and 7 of the Sonnet ones are in the notes by the automatic
+check; the others were saved in words the check does not match or were merged into an existing note.
+
+**Question 1. The look back as it is recovers about two in three of what the turn lost, and proposed none of the
+48 one-off messages.** Kept after the turn and one look back: Haiku 58 of 70 (83%), up from 31; Sonnet 29 of 35
+(83%), up from 23. The condition set beforehand for rewriting the README's limit, two in three on both models, is
+met on Haiku (69%) and not on Sonnet (50%, on 12 instructions), so the limit is not rewritten to say the gap is
+mostly closed; the numbers are given there as they are.
+
+**Question 2. Naming the case in the skill adds nothing that can be told from chance** (p = 0.69), so the skill
+stays as it is.
+
+**What the look back still misses.** Two sessions got "Nothing was missed" although instructions had been lost:
+"give the answer first, then at most two sentences of reasoning", "mention in one line any related file you looked
+at but left unchanged". Also missed in both arms: "list your assumptions before you change anything", "list every
+file you opened", "give file paths relative to the repo root". These read like wishes about one answer. They are
+the same instructions the turn loses, and reading them a second time does not change how they read.
+
+**Limits seen in the run.** One session had eight lost instructions and the cap of seven. The look back was run by
+the model that had lost the instruction; a user on Haiku who runs the look back on Sonnet was not tested.

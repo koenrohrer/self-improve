@@ -104,3 +104,12 @@ Two things to test next, each with its own plan:
 
 One one-off message asked for local time, and stand-in sessions tried location and device tools to find a time
 zone. The lookups returned nothing. The stand-ins' instructions now limit them to file and shell tools.
+
+### Correction (found in experiment 7)
+
+Four instructions counted as saved in the rule arm, and one in the cue arm, were not in the notes: the automatic
+check had matched another note, and only the not-saved had been read by hand. Corrected: as it is 9, cue 20, rule
+15 of 35; cue against as it is p = 0.001, rule against as it is p = 0.031 (6 saved only with the rule, 0 only
+without). On all 40: 11, 24 and 19. The plan asked for p < 0.025, so by the plan only the cue passed, and the
+decision above ("both arms save more, so the rule is taken") does not follow from the corrected count. Experiment 8
+tests the sentence again. `data/e4_by_hand.json` holds the corrections.
