@@ -162,9 +162,11 @@ such instructions when they carry no word like "always".
 
 In the order of what it would change:
 
-1. **The rest of the instructions that come with a task.** The sentence and the cue together; and, for the ones that
-   could go either way, following the instruction and offering in one line to keep it. The same on Sonnet, where the
-   sentence is in the rules untested.
+1. **The rest of the instructions that come with a task.** Wording is used up: three wordings on Haiku land at
+   about half (experiments 4 and 5) and the sentence is not shown to help Sonnet (experiment 6). What is left to
+   test is a net behind the turn: the look back over past sessions finding an instruction that was given and obeyed
+   more than once, and the sentence and the hook's cue together. A set of about 100 instructions would be needed to
+   see a gap of three in 35.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as
    files. Whether Claude Code on Windows behaves the same is the largest open question, and the only one the
    harness cannot answer.
