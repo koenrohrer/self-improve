@@ -124,7 +124,7 @@ Week 6 went wider still, with eight disciplines in four repos, and half of the w
 
 On Sonnet, everything that was measured came out the same, except one thing. Two routines asked for a second time in a later session were recognised by the hook, which said so, and the model did not act on it. The short rules had weakened one sentence about the hook's line from "do what it says" to "it applies to that turn". With the sentence restored, both routines became skills in reruns. Claude Opus 5.5, run on the same script after that fix (round 39), met every criterion, and it was the first run of this script in which both facts Claude had to work out for itself were saved. A small model keeps the long rules and the reminders: on Claude Haiku 5.5 the reminders are what raised its share of saved facts.
 
-**The small model caught up on the script it had failed.** Week 5 was the week in which Claude Haiku 5.5 saved 17 of the 24 facts it was told and undid the wrong note. Four releases changed what a small model is told since then: a wider test for what may be a stated fact, a note after a bare "Got it.", a guard on "undo that", and the command that writes a note. Run again on the current version (round 40), the same script gave:
+**The small model caught up on the script it had failed.** Week 5 was the week in which Claude Haiku 5.5 saved 17 of the 24 facts it was told and undid the wrong note. Four things have changed for a small model since then: a wider test for what may be a stated fact, a note after a bare "Got it.", a guard on "undo that", and the command that writes a note. Run again on the current version (round 40), the same script gave:
 
 <!-- generated:haiku -->
 | Week 5 on Claude Haiku 5.5 | Plugin 0.2.32 (round 24) | Plugin 0.2.42 (round 40) |

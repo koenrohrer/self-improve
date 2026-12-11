@@ -602,4 +602,4 @@ Hook output over the week: 19,153 characters on 39 of 96 prompts.
 | G13 Reporting | Pass by hand | Pass by hand |
 | Worked-out facts | 1 of 2 | 1 of 2 (the stale cache again) |
 
-Every save in round 40 went through the note command.
+All 29 note changes in round 40's log are in the note command's form; the other five lines are skills.
