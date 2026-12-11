@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.42
+- **The notes page lists Claude Code's own memory for the repo.** A block in the side column shows each entry's name, kind and description (twelve at most, then a count), with a line saying that it is kept by Claude Code and that `/memory` shows and changes it. The plugin still writes nothing there. An entry that looks like it holds a secret is not shown, and the page is rebuilt when that memory changes. The PowerShell fallback of the page does not have the block.
+
 ## 0.2.41
 Fifth step of the roadmap: a look back over past sessions.
 

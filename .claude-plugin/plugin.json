@@ -1,6 +1,6 @@
 {
   "name": "self-improve",
-  "version": "0.2.41",
+  "version": "0.2.42",
   "description": "Makes Claude Code learn as it works: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current. Nothing it saves is tracked in the repo.",
   "author": {
     "name": "Built with Claude"

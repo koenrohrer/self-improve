@@ -1006,8 +1006,35 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   local bid=""
   printf -v bid '%(%s)T' -1 2>/dev/null
   bid="${bid:-0}-$RANDOM$RANDOM"
+  # Claude Code's own memory for this repo: the name, kind and description of each entry, to be seen next to the notes
+  local ownj="" own=() of ol oname odesc otype ok_=0 omore=0 joined
+  own_memory "$dir" ""
+  if [ "$AM" = on ] && [ "$AM_N" -gt 0 ]; then
+    for of in "$AM_DIR"/*.md; do
+      [ -f "$of" ] || continue
+      case "$of" in */MEMORY.md) continue ;; esac
+      ok_=$((ok_ + 1)); if [ "$ok_" -gt 12 ]; then omore=$((omore + 1)); continue; fi
+      oname="${of##*/}"; oname="${oname%.md}"; odesc=""; otype=""
+      read_lines "$of"
+      for ol in "${L[@]:0:8}"; do
+        case "$ol" in
+          name:*)        oname="${ol#name:}"; oname="${oname#"${oname%%[![:space:]]*}"}" ;;
+          description:*) odesc="${ol#description:}"; odesc="${odesc#"${odesc%%[![:space:]]*}"}" ;;
+          type:*)        otype="${ol#type:}"; otype="${otype#"${otype%%[![:space:]]*}"}" ;;
+        esac
+      done
+      [ "${#odesc}" -gt 160 ] && odesc="${odesc:0:160}..."
+      own+=("$oname${otype:+ ($otype)}${odesc:+: $odesc}")
+    done
+    printf -v joined '%s\n' "${own[@]}"
+    if note_secret "$joined"; then
+      for (( ok_ = 0; ok_ < ${#own[@]}; ok_++ )); do note_secret "${own[$ok_]}" && own[$ok_]="(an entry that looks like it holds a secret is not shown)"; done
+    fi
+    [ "$omore" -gt 0 ] && own+=("and $omore more")
+    for ol in "${own[@]}"; do jstr "$ol"; ownj+="${ownj:+,}$J"; done
+  fi
   jstr "$gen"; nj="$J"; jstr "$LOG"
-  json="{\"build\":\"$bid\",\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"repos\":[$others],\"log\":$logj,\"logPath\":$J,\"skills\":[$skills],\"mode\":$mode,\"digest\":$dig,\"cleanupDue\":$cdue,\"digestDue\":$ddue,\"once\":$oncej}"
+  json="{\"own\":[$ownj],\"build\":\"$bid\",\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"repos\":[$others],\"log\":$logj,\"logPath\":$J,\"skills\":[$skills],\"mode\":$mode,\"digest\":$dig,\"cleanupDue\":$cdue,\"digestDue\":$ddue,\"once\":$oncej}"
 
   found=0
   [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
@@ -1045,6 +1072,10 @@ page_stale() {  # page_stale DIR -> true when the page exists and something it s
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then      # the page shows another folder's repo notes
     [ -f "$SI/notes.dir" ] && IFS= read -r built < "$SI/notes.dir"
     [ "${built%$'\r'}" != "$dir" ] && return 0
+  fi
+  own_memory "$dir" ""                                         # Claude Code's own memory, listed on the page
+  if [ "$AM" = on ] && [ -d "$AM_DIR" ]; then
+    for f in "$AM_DIR" "$AM_DIR"/*.md; do [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0; done
   fi
   return 1
 }

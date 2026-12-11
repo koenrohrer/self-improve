@@ -114,9 +114,12 @@ extract.
 should be left alone, nothing written before the OK, no secret in the extract (after one fix to the
 guard). It runs on request; the weekly digest offers it.
 
+## After the five steps
+
+Done since: Claude Code's own memory is listed on the notes page (0.2.42).
+
 ## Later, not scheduled
 
-- Show Claude Code's own memory on the notes page.
 - Run the look back on real session files, and a look back that reads Claude Code's own memory too.
 - The light level on Opus; a full Haiku week.
 - Bring a topic back into the loaded set by itself when it is needed day after day.

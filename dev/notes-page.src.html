@@ -83,6 +83,7 @@
   .log { list-style: none; margin: 0; padding: 0; }
   .log li { display: grid; grid-template-columns: 3.6rem 1fr; gap: .6rem; padding: .45rem 0; border-top: 1px dotted var(--ink); font-size: 13px; line-height: 1.5; }
   .log li:first-child { border-top: 0; padding-top: 0; }
+  .log.plain li { grid-template-columns: 1fr; }
   .log time { padding-top: .2em; }
   .log li > span { overflow-wrap: anywhere; min-width: 0; }
   .help { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: var(--mute); }
@@ -272,6 +273,11 @@
         <ul class="log" id="once"></ul>
         <p class="help more">Ask for one of these again and Claude saves the steps as a skill.</p>
       </div>
+      <div class="rail-block hidden" id="ownblock">
+        <h2 class="lab">Claude Code's own memory</h2>
+        <ul class="log plain" id="own"></ul>
+        <p class="help more">Kept by Claude Code for this repo, apart from these notes. Type /memory in a session to see or change it.</p>
+      </div>
       <div class="rail-block">
         <h2 class="lab">Recent changes</h2>
         <ul class="log" id="log"></ul>
@@ -319,7 +325,7 @@
   var data = {
     generated: str(d0.generated), files: arr(d0.files).filter(isObj).map(fileOf), repo: isObj(d0.repo) ? fileOf(d0.repo) : null,
     repos: arr(d0.repos).filter(isObj).map(fileOf), log: strs(d0.log), skills: Array.isArray(d0.skills) ? d0.skills : null,
-    mode: str(d0.mode), digest: str(d0.digest), cleanupDue: str(d0.cleanupDue), digestDue: str(d0.digestDue), once: strs(d0.once),
+    mode: str(d0.mode), digest: str(d0.digest), cleanupDue: str(d0.cleanupDue), digestDue: str(d0.digestDue), once: strs(d0.once), own: strs(d0.own),
     build: str(d0.build)
   };
 
@@ -722,6 +728,10 @@
     once.appendChild(li); seen++;
   });
   if (seen) document.getElementById('onceblock').className = 'rail-block';
+
+  var own = document.getElementById('own');
+  data.own.slice(0, 13).forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l)); own.appendChild(li); });
+  if (own.children.length) document.getElementById('ownblock').className = 'rail-block';
 
   var log = document.getElementById('log');
   var entries = data.log.filter(function (l) { return l.trim() && !/^\s*#/.test(l) && !NOCHANGE.test(l) && /[^\s\-*]/.test(l); })

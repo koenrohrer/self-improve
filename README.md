@@ -167,7 +167,7 @@ Claude Code keeps notes of its own for each repo ("auto memory", in `~/.claude/p
 - **This plugin:** what outlives one repo or should be visible and undoable: company rules, definitions, your preferences, corrections, and skills. These load in every repo, show on the notes page, and each save is reported and logged.
 - **Claude Code's memory:** the state of the work in a repo, such as what is in progress, a freeze or a deadline.
 
-The secret guard watches that folder as well, and the notes check compares the two stores: a fact in both, or two that disagree, is put to you with a proposed fix. If you set a custom `autoMemoryDirectory`, the guard does not watch it; the doctor tells you.
+The notes page lists that memory's entries for the repo in its side column, so both stores can be seen in one place. The secret guard watches that folder as well, and the notes check compares the two stores: a fact in both, or two that disagree, is put to you with a proposed fix. If you set a custom `autoMemoryDirectory`, the guard does not watch it; the doctor tells you.
 
 ## Safety rules built in
 

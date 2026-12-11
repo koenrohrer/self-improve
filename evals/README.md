@@ -499,7 +499,7 @@ These test the shell scripts and the notes page directly, with no model involved
 <!-- generated:tests -->
 | Suite | File | Result |
 |---|---|---|
-| Hook script | `dev/test_si.py` | 587 of 587 checks |
+| Hook script | `dev/test_si.py` | 593 of 593 checks |
 | Notes page in a browser | `dev/test_page.py` | 37 scenarios, all passing; the version before 0.2.28 passed 555 of 591 checks |
 | Secret guard | `dev/test_secret_guard.py` | 100 of 100 verdicts correct; 2 large-input checks exceed their 5 s time limit on the slow sandbox used here |
 <!-- /generated:tests -->

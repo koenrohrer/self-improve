@@ -1302,6 +1302,26 @@ names = sorted(p_.name for p_ in (PLUGIN / "skills").iterdir())
 ok("skills: look-back is there and says it only proposes", "look-back" in names and "nothing is written without the user's OK" in (PLUGIN / "skills/look-back/SKILL.md").read_text().replace("\n ", ""), str(names))
 rc, out, err = sx.hook("prompt", prompt="look back over this week")
 ok("prompt: a request to look back is addressed to the plugin", out.startswith("self-improve: this request is addressed to the plugin"), out)
+# ---- Claude Code's own memory on the notes page (0.2.42)
+pg = Box(); pg.own_memory = True; (pg.proj / ".git").mkdir(); note(pg, "portkey", "All calls go through the gateway")
+pmem = pg.c / "projects" / project_name(pg.proj) / "memory"; pmem.mkdir(parents=True)
+(pmem / "MEMORY.md").write_text("- [Config freeze](project_freeze.md): frozen until Friday\n")
+(pmem / "project_freeze.md").write_text("---\nname: Config freeze\ndescription: config changes are frozen until Friday the 20th\ntype: project\n---\n\nThe budgets schema is being moved.\n")
+(pmem / "plain.md").write_text("no frontmatter here\n")
+(pmem / "reference_vault.md").write_text("---\nname: Vault\ndescription: the admin token is 8f14e45fceea167a5a36dedd4bea2543\ntype: reference\n---\n")
+pg.run("page", str(pg.proj)); pd = page_data(pg)[0]
+ok("page: Claude Code's own memory is listed by name, kind and description", "Config freeze (project): config changes are frozen until Friday the 20th" in pd["own"] and "plain" in pd["own"], str(pd["own"]))
+ok("page: an entry that looks like it holds a secret is not shown", not any("8f14e45f" in s for s in pd["own"]) and "(an entry that looks like it holds a secret is not shown)" in pd["own"] and "8f14e45f" not in (pg.c / "self-improve/notes.html").read_text(), str(pd["own"]))
+ok("page: the index file of that memory is not an entry", len(pd["own"]) == 3, str(pd["own"]))
+time.sleep(1.1); (pmem / "feedback_new.md").write_text("---\nname: Tests first\ndescription: run unit tests before integration tests\ntype: feedback\n---\n")
+pg.hook("session-start"); pd = page_data(pg)[0]
+ok("page: a change in that memory rebuilds the page", any("Tests first" in s for s in pd["own"]), str(pd["own"]))
+pg.write("settings.json", '{"autoMemoryEnabled": false}'); pg.run("page", str(pg.proj)); pd = page_data(pg)[0]
+ok("page: nothing is listed when that memory is switched off", pd["own"] == [], str(pd["own"]))
+(pg.c / "settings.json").unlink()
+for i in range(15): (pmem / f"user_{i:02d}.md").write_text(f"---\nname: Entry {i}\ndescription: d\ntype: user\n---\n")
+pg.run("page", str(pg.proj)); pd = page_data(pg)[0]
+ok("page: at most twelve entries, then a count", len(pd["own"]) == 13 and pd["own"][-1].startswith("and ") and pd["own"][-1].endswith(" more"), str(pd["own"][-2:]))
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()
