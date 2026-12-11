@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.46",
+ "plugin_version": "0.2.47",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -2384,6 +2384,59 @@
     0,
     8
    ]
+  }
+ },
+ "experiments": {
+  "E1": {
+   "model": "Claude Sonnet 5.5",
+   "question": "does the hook's line make the model save more of what it is told",
+   "statements": 60,
+   "saved": {
+    "ordinary": 60,
+    "wide": 60
+   },
+   "saves_after_20_messages_with_nothing_to_keep": {
+    "ordinary": 2,
+    "wide": 2
+   },
+   "mcnemar_p": 1.0,
+   "plan_committed_before_run": "12d1d41"
+  },
+  "E2": {
+   "model": "Claude Haiku 5.5",
+   "statements": 60,
+   "saved": {
+    "ordinary": 60,
+    "wide": 60
+   },
+   "saves_after_20_messages_with_nothing_to_keep": {
+    "ordinary": 2,
+    "wide": 2
+   },
+   "mcnemar_p": 1.0,
+   "plan_committed_before_run": "504d17d"
+  },
+  "fresh_set_cue_0_2_46": {
+   "ordinary": {
+    "seen": [
+     29,
+     160
+    ],
+    "false": [
+     6,
+     240
+    ]
+   },
+   "wide": {
+    "seen": [
+     104,
+     160
+    ],
+    "false": [
+     59,
+     240
+    ]
+   }
   }
  }
 }

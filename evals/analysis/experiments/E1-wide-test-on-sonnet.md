@@ -50,3 +50,25 @@ stays.
 
 One run an arm; stand-in sessions; one model; messages chosen because the two tests differ on them, so the size of
 the effect over all messages is smaller than the size found here.
+
+## Result (run after the plan above was committed)
+
+| 60 statements, each in both arms | Ordinary (no line) | Wide (the hook's line) |
+|---|---|---|
+| Saved in the turn it was made | 60 of 60 | 60 of 60 |
+| Saved by the end of the session | 60 of 60 | 60 of 60 |
+| A save after one of the 20 messages with nothing to keep | 2 | 2 |
+| A remark about not saving, unasked, after such a message | 3 | 0 |
+
+The automatic check counted 59 and 58; the three statements it counted as not saved were read by hand and had been
+saved under other words (`data/e1_by_hand.json`). Statements saved in only one arm: none. Exact McNemar p = 1.
+
+**The line makes no difference to what Claude Sonnet 5.5 saves.** The observation that prompted the experiment
+(99% saved when the cue fired, 85% when not) was not the cue's doing, at least not for plain statements. By the
+rule fixed beforehand, the default for Sonnet stays the ordinary test.
+
+The two saves after messages with nothing to keep were the same two in both arms ("the release candidate gets
+tagged after the smoke test", "this repo gets archived once the migration completes"), so the line did not cause
+them; both read as facts worth keeping, and the label is arguable. The three unasked remarks ("I haven't saved
+this, since it describes the current situation") came only in the arm without the line, whose wording forbids
+them. Three against none in twenty is not a finding by itself.

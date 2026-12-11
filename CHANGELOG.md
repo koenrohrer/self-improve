@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.47
+Two experiments, each with its plan committed before it ran. Nothing in the plugin's behaviour changes; what changes is what we know.
+
+- **The question.** In the recorded rounds a statement was saved 99% of the time when the hook's cue fired and 85% when it did not, which suggested giving every model the wide test, and a gain of about 6 points for Sonnet. That was a prediction from an observation.
+- **Experiment 1, Claude Sonnet 5.5.** 60 independently written statements on which the ordinary test is silent and the wide test fires, each put to the model once with the hook's line and once without. Saved: 60 of 60 and 60 of 60. The prediction was wrong.
+- **Experiment 2, Claude Haiku 5.5**, the same statements: 60 of 60 and 60 of 60.
+- **Wrong saves** after 20 messages with nothing to keep: 2 in every arm, the same two messages each time, so the line does not cause them.
+- **What follows.** The hook's line is not what makes a plain statement get saved, so its patterns are not where to look for the misses of earlier rounds. The defaults stay. The next thing to test is a statement that arrives together with a task.
+- On the fresh set of 400 messages the released hook's wide test saw 65% of the statements and fired on 25% of the rest; the ordinary test saw 18%.
+- For experiments, `SELF_IMPROVE_FACT_CUES=wide|normal` sets the hook's test without a line in the settings file.
+- Seen on the way, with four sessions saving into one profile at once: a `Saved:` line names the folder the note was in at that moment, and another session's save can move it out of the loaded folder seconds later. The note command always finds it; the line in the reply can be out of date.
+- `evals/analysis/experiments/` has both plans with their results; `evals/analysis/README.md` section 5 has the summary.
+
 ## 0.2.46
 The first analysis across all recorded rounds, and the hook changes it led to.
 

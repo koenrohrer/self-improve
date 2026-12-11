@@ -7,7 +7,7 @@ description: >
   the self-improve plugin has saved (notes per tool, repo-only notes, personal skills,
   recent changes) and opens it.
 metadata:
-  version: "0.2.46"
+  version: "0.2.47"
 ---
 
 # Notes page

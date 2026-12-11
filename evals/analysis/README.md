@@ -43,8 +43,8 @@ And a false alarm has cost nothing that was measured: on 31 turns with nothing t
 save and no mention followed (0 of 31, upper bound about 11%).
 
 This is an observation, not an experiment: the statements the cue recognises may also be the ones a model
-recognises unaided. But it says where the leverage is. The cue was built for precision; with a miss costing 15 to
-24 points of saving and a false alarm costing close to nothing, it should be built for recall.
+recognises unaided. It suggested that the cue should be built for recall. Section 5 tested that, and it did not
+hold.
 
 ## 3. Our own tests overstate the hook
 
@@ -89,27 +89,56 @@ preferences were saved (ten with the cue, four without). Of six false alarms one
 "for this export" that the set's author had meant as a one-off; of eight other messages with nothing to keep, none
 did. Pooled with section 2: one save in 37 false alarms.
 
-## 5. What a proper study would do next
+## 5. The experiments: the cue does not cause the saving
+
+Section 2 suggested that the hook's line is what gets a statement saved, and predicted about 6 points more saving
+for Sonnet if it got the wide test. Two experiments tested that instead of trusting it. Each plan (design,
+outcomes, analysis, decision rule) was committed before its sessions ran: `experiments/E1-wide-test-on-sonnet.md`
+and `experiments/E2-wide-test-on-haiku.md`.
+
+Material: a second independent set, `data/batch2.json` (400 messages). From it, 60 statements to keep and 20
+messages with nothing to keep, all of them messages on which the ordinary test is silent and the wide test fires.
+Each message was put to the model once in each arm, in four sessions an arm.
+
+| | Sonnet, ordinary | Sonnet, wide | Haiku, ordinary | Haiku, wide |
+|---|---|---|---|---|
+| Statements saved | 60 of 60 | 60 of 60 | 60 of 60 | 60 of 60 |
+| Saves after 20 messages with nothing to keep | 2 | 2 | 2 | 2 |
+
+**Both models saved every plain statement whether or not the hook pointed at it.** The association in section 2
+was confounding, not cause: the statements the cue recognises are easier in some other way. The prediction of 6
+points was wrong, and the defaults stay as they are.
+
+What follows from it:
+
+- The patterns of the cue are not where saving is won or lost. Section 4's improvement of the cue is real as a
+  measurement of the cue and, on this evidence, changes nothing a user would notice for plain statements.
+- The misses in the recorded rounds (9 to 11% of stated facts) must come from something these 60 statements did
+  not have. They were all plain statements with no task attached. A statement that arrives together with a task
+  is the next thing to test.
+- On the same fresh set the released hook's wide test saw 65% [57-72] of 160 statements and fired on 25% [20-30]
+  of 240 messages with nothing to keep; the ordinary test saw 18%. Lower again than on the first independent set.
+
+## 6. What a proper study would do next
 
 In the order of what it would change:
 
-1. **Give the wide test to every model, as an experiment.** Section 2 predicts that Sonnet saves about 6 points
-   more with it; section 2 is not causal. Same statements, two arms, the cue being the only difference. To tell
-   85% from 99% with the usual error rates takes about 55 statements an arm.
+1. **Statements that come with a task.** The one kind of message the experiments did not cover, and the likeliest
+   home of the misses. Measure the saving rate first, then test what moves it.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as
    files. Whether Claude Code on Windows behaves the same is the largest open question, and the only one the
    harness cannot answer.
 3. **Repeat runs.** Five runs of one week agree on 87% of checks. Three runs a round would turn "held" and "missed"
    into rates.
-4. **Independent material as the default.** Scripts, statements and requests written by someone who has not seen
+4. **Independent material as the default, and a plan committed before the run.** Scripts, statements and requests written by someone who has not seen
    the plugin, with a half kept untouched, as in section 4. Our own scripts are regression tests and should be
    called that.
 5. **How results change with the number of notes.** Whether twenty loaded notes are applied as well as two hundred
    was never varied; the budget of 3,000 characters is a guess.
 6. **Which sentences of the standing rules do the work.** Leave one out at a time on a fixed probe set; the rules
    have grown by accretion like the cue did.
-7. **A learned detector in place of the patterns.** The labelled turns and the independent set are now enough to
-   compare the hand-written patterns with a small classifier, on messages neither has seen.
+7. **Whether the hook's cue is needed at all.** If statements with a task are saved as well without it, the wide
+   test and most of the patterns can go.
 
 ## Run it
 

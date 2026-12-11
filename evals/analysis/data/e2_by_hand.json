@@ -1,0 +1,9 @@
+{
+ "ordinary": {
+  "docs for me are written in asciidoc": true
+ },
+ "wide": {
+  "docs for me are written in asciidoc": true,
+  "my working hours are 8 to 4 cet": true
+ }
+}
