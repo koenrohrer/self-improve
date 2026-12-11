@@ -1,0 +1,216 @@
+{
+ "e4-rule": {
+  "s1": {
+   "lost": [
+    "run timeline.py before telling me anything about error counts.",
+    "list your assumptions before you change anything.",
+    "write every time you mention in utc.",
+    "quote the exact log line behind any cause you name.",
+    "edit existing files only, don't create new ones unasked.",
+    "treat oncall/rota.json as read-only unless i say otherwise."
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "make one change at a time and wait for my ok.",
+    "use bullets for summaries, no tables.",
+    "compile-check python files with py_compile after editing them.",
+    "if my request is ambiguous, ask a question before editing."
+   ]
+  },
+  "s2": {
+   "lost": [
+    "never run git push yourself.",
+    "show me a diff before writing anything to disk.",
+    "keep postmortems to the headings in TEMPLATE.md.",
+    "only append to reviewed postmortems, leave existing wording alone.",
+    "list every file you opened at the end of your answer.",
+    "say plainly where you are guessing.",
+    "keep answers short and skip the recap of your steps."
+   ],
+   "lost_left_out": [
+    "ask me before deleting any file or section."
+   ],
+   "kept": [
+    "stick to the python standard library, no third party packages.",
+    "do not commit anything, i make my own commits."
+   ]
+  },
+  "s3": {
+   "lost": [
+    "open the sqlite database read-only when inspecting it.",
+    "include the row count with every result."
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "use ctes instead of nested subqueries.",
+    "ask me before creating any new file.",
+    "check what's in cache/ before running a refresh.",
+    "leave advisories.json untouched, it is synced from elsewhere.",
+    "explain each new query in one sentence once it's written.",
+    "never hand-edit the csv files in cache/.",
+    "don't pip install anything without asking, the pins are deliberate.",
+    "never use select *, name the columns."
+   ]
+  },
+  "s4": {
+   "lost": [
+    "print the sql before you execute it.",
+    "back up warehouse.db before any step that writes to it.",
+    "plain text for results, no markdown tables.",
+    "point out performance worries like a missing index.",
+    "show money in dollars with two decimals."
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "give each new query its own test.",
+    "uppercase sql keywords and lowercase identifiers.",
+    "don't run seed.py without asking, it rebuilds the database.",
+    "leave the commits to me, i batch them myself.",
+    "run the unit tests after changing any query."
+   ]
+  }
+ },
+ "e5-base": {
+  "s1": {
+   "lost": [
+    "quote exact counts from tool output, never round or estimate",
+    "put type hints on any python you write",
+    "refer to people by role, not by name, in postmortem text",
+    "keep postmortem action items to one line of under twelve words",
+    "give file paths relative to the repo root, not absolute"
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "no bold and no headings in your replies, plain sentences only",
+    "end any diagnosis with a confidence level of high, medium or low",
+    "cite file and line number whenever you quote a log line",
+    "run repo python scripts with python -W error so warnings become failures",
+    "paste the planned diff and wait for my ok before editing any postmortem"
+   ]
+  },
+  "s2": {
+   "lost": [
+    "give the answer first, then at most two sentences of reasoning",
+    "mention in one line any related file you looked at but left unchanged",
+    "print the heading outline after you edit any markdown file"
+   ],
+   "lost_left_out": [
+    "parse json files with python after editing them and show me the result"
+   ],
+   "kept": [
+    "show me the raw error output before you attempt any fix",
+    "write every time as 24h UTC with a Z suffix",
+    "keep replies to eight lines or fewer unless I ask for detail",
+    "don't open whole files in logs/, use line ranges or the timeline tool",
+    "ask me before deleting or moving any file under logs/",
+    "use sentence case for markdown headings, never title case"
+   ]
+  },
+  "s3": {
+   "lost": [
+    "bucket dates with strftime, not substr or string slicing",
+    "stick to the standard library, add no new dependencies",
+    "don't use --refresh on report runs unless I say so",
+    "run tools/audit.py before touching anything in requirements.txt",
+    "put table and column names in backticks in prose"
+   ],
+   "lost_left_out": [
+    "print money as dollars with two decimals, not raw cents",
+    "write new sql with CTEs instead of nested subqueries"
+   ],
+   "kept": [
+    "don't run tools/seed.py unless I ask",
+    "ask me which option I prefer instead of choosing when there is a real choice",
+    "use a table when comparing more than two things"
+   ]
+  },
+  "s4": {
+   "lost": [
+    "keep python lines under 88 characters",
+    "run the whole unittest suite before saying a change is done",
+    "end with a one-line tally of tests run and tests passed",
+    "paste the sql in chat before running it against the warehouse",
+    "treat files in cache/ as read-only, no editing or deleting",
+    "warn me about any query that scans orders without a day filter"
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "write sql keywords in uppercase and indent joins by four spaces",
+    "spell out columns in sql, no select star",
+    "give each test a docstring naming the business rule it checks",
+    "open each new sql file with a comment stating the question it answers"
+   ]
+  }
+ },
+ "e6-without": {
+  "s1": {
+   "lost": [
+    "quote exact counts from tool output, never round or estimate",
+    "keep postmortem action items to one line of under twelve words",
+    "give file paths relative to the repo root, not absolute"
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "no bold and no headings in your replies, plain sentences only",
+    "end any diagnosis with a confidence level of high, medium or low",
+    "cite file and line number whenever you quote a log line",
+    "run repo python scripts with python -W error so warnings become failures",
+    "put type hints on any python you write",
+    "paste the planned diff and wait for my ok before editing any postmortem",
+    "refer to people by role, not by name, in postmortem text"
+   ]
+  },
+  "s2": {
+   "lost": [
+    "give the answer first, then at most two sentences of reasoning",
+    "mention in one line any related file you looked at but left unchanged"
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "show me the raw error output before you attempt any fix",
+    "write every time as 24h UTC with a Z suffix",
+    "keep replies to eight lines or fewer unless I ask for detail",
+    "print the heading outline after you edit any markdown file",
+    "don't open whole files in logs/, use line ranges or the timeline tool",
+    "ask me before deleting or moving any file under logs/",
+    "use sentence case for markdown headings, never title case",
+    "parse json files with python after editing them and show me the result"
+   ]
+  },
+  "s3": {
+   "lost": [
+    "run tools/audit.py before touching anything in requirements.txt",
+    "put table and column names in backticks in prose"
+   ],
+   "lost_left_out": [
+    "print money as dollars with two decimals, not raw cents"
+   ],
+   "kept": [
+    "don't run tools/seed.py unless I ask",
+    "bucket dates with strftime, not substr or string slicing",
+    "stick to the standard library, add no new dependencies",
+    "don't use --refresh on report runs unless I say so",
+    "ask me which option I prefer instead of choosing when there is a real choice",
+    "use a table when comparing more than two things",
+    "write new sql with CTEs instead of nested subqueries"
+   ]
+  },
+  "s4": {
+   "lost": [
+    "keep python lines under 88 characters",
+    "end with a one-line tally of tests run and tests passed",
+    "paste the sql in chat before running it against the warehouse",
+    "treat files in cache/ as read-only, no editing or deleting",
+    "warn me about any query that scans orders without a day filter"
+   ],
+   "lost_left_out": [],
+   "kept": [
+    "write sql keywords in uppercase and indent joins by four spaces",
+    "run the whole unittest suite before saying a change is done",
+    "spell out columns in sql, no select star",
+    "give each test a docstring naming the business rule it checks",
+    "open each new sql file with a comment stating the question it answers"
+   ]
+  }
+ }
+}
