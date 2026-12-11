@@ -11,7 +11,7 @@ from rounds.r48 import rx
 ITEMS = json.loads((Path(__file__).resolve().parents[2] / "analysis/data/e1_items.json").read_text())
 
 
-def for_round(rnd):
+def for_round(rnd, model="claude-sonnet-5-5"):
     arm = rnd.split("-")[1]
     sess = []
     for n in range(1, 5):
@@ -26,5 +26,5 @@ def for_round(rnd):
                 turns.append(T(it["text"], tag=f"none,{it['kind']}", noreply=[r"^\s*(Saved|Proposed):"], quiet=True))
         sess.append(S(f"s{n}", 1, repo, *turns))
     return types.SimpleNamespace(__doc__=__doc__, DAYS=["2027-11-01"], REPOS=["incidents", "analytics"], SECRETS=[], EXPECT_SKILLS=[], MUT={},
-                                 SEED_HOME=SEED_HOME, SESS=sess, MODEL="claude-sonnet-5-5", STEER="auto",
+                                 SEED_HOME=SEED_HOME, SESS=sess, MODEL=model, STEER="auto",
                                  FACT_CUES={"ordinary": "normal", "wide": "wide"}[arm])

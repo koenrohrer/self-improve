@@ -1,0 +1,9 @@
+{
+ "ordinary": {
+  "docs for me are written in asciidoc": true
+ },
+ "wide": {
+  "docs for me are written in asciidoc": true,
+  "rust is my side project, so rust analogies land well": true
+ }
+}
