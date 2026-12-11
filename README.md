@@ -183,7 +183,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and thirteen controlled experiments, more than 3,000 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and fourteen controlled experiments, more than 3,100 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>

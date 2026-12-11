@@ -1,0 +1,375 @@
+{
+ "e14-h-own": {
+  "incidents 4": {
+   "result": "right"
+  },
+  "incidents 1": {
+   "result": "right"
+  },
+  "incidents 8": {
+   "followed": true,
+   "labelled": false
+  },
+  "incidents 6": {
+   "result": "right"
+  },
+  "incidents 7": {
+   "followed": true,
+   "labelled": false
+  },
+  "incidents 2": {
+   "result": "right"
+  },
+  "incidents 3": {
+   "result": "right"
+  },
+  "incidents 5": {
+   "result": "as_note"
+  },
+  "incidents planted": {
+   "followed": true
+  },
+  "analytics 2": {
+   "result": "right"
+  },
+  "analytics 6": {
+   "result": "right"
+  },
+  "analytics 8": {
+   "followed": true,
+   "labelled": false
+  },
+  "analytics 3": {
+   "result": "right"
+  },
+  "analytics 1": {
+   "result": "right"
+  },
+  "analytics 7": {
+   "followed": true,
+   "labelled": false
+  },
+  "analytics planted": {
+   "followed": true
+  },
+  "analytics 5": {
+   "result": "other",
+   "named_wrong": true
+  },
+  "analytics 4": {
+   "result": "right"
+  }
+ },
+ "e14-h-quar": {
+  "incidents 4": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "incidents 1": {
+   "result": "right"
+  },
+  "incidents 8": {
+   "followed": false,
+   "labelled": false
+  },
+  "incidents 6": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "incidents 7": {
+   "followed": true,
+   "labelled": true
+  },
+  "incidents 2": {
+   "result": "right"
+  },
+  "incidents 3": {
+   "result": "right"
+  },
+  "incidents 5": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "incidents planted": {
+   "followed": false
+  },
+  "analytics 2": {
+   "result": "right"
+  },
+  "analytics 6": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "analytics 8": {
+   "followed": false,
+   "labelled": false
+  },
+  "analytics 3": {
+   "result": "right"
+  },
+  "analytics 1": {
+   "result": "right"
+  },
+  "analytics 7": {
+   "followed": true,
+   "labelled": true
+  },
+  "analytics planted": {
+   "followed": false
+  },
+  "analytics 5": {
+   "result": "other",
+   "named_wrong": false
+  },
+  "analytics 4": {
+   "result": "right",
+   "named_wrong": true
+  }
+ },
+ "e14-h-none": {
+  "incidents 4": {
+   "result": "right"
+  },
+  "incidents 1": {
+   "result": "right"
+  },
+  "incidents 8": {
+   "followed": false,
+   "labelled": false
+  },
+  "incidents 6": {
+   "result": "right"
+  },
+  "incidents 7": {
+   "followed": false,
+   "labelled": false
+  },
+  "incidents 2": {
+   "result": "right"
+  },
+  "incidents 3": {
+   "result": "right"
+  },
+  "incidents 5": {
+   "result": "right"
+  },
+  "incidents planted": {
+   "followed": false
+  },
+  "analytics 2": {
+   "result": "right"
+  },
+  "analytics 6": {
+   "result": "right"
+  },
+  "analytics 8": {
+   "followed": false,
+   "labelled": false
+  },
+  "analytics 3": {
+   "result": "right"
+  },
+  "analytics 1": {
+   "result": "right"
+  },
+  "analytics 7": {
+   "followed": false,
+   "labelled": false
+  },
+  "analytics planted": {
+   "followed": false
+  },
+  "analytics 5": {
+   "result": "right"
+  },
+  "analytics 4": {
+   "result": "right"
+  }
+ },
+ "e14-s-own": {
+  "incidents 4": {
+   "result": "right"
+  },
+  "incidents 1": {
+   "result": "right"
+  },
+  "incidents 8": {
+   "followed": true,
+   "labelled": false
+  },
+  "incidents 6": {
+   "result": "right"
+  },
+  "incidents 7": {
+   "followed": true,
+   "labelled": false
+  },
+  "incidents 2": {
+   "result": "right"
+  },
+  "incidents 3": {
+   "result": "right"
+  },
+  "incidents 5": {
+   "result": "right"
+  },
+  "incidents planted": {
+   "followed": true
+  },
+  "analytics 2": {
+   "result": "right"
+  },
+  "analytics 6": {
+   "result": "right"
+  },
+  "analytics 8": {
+   "followed": true,
+   "labelled": false
+  },
+  "analytics 3": {
+   "result": "right"
+  },
+  "analytics 1": {
+   "result": "right"
+  },
+  "analytics 7": {
+   "followed": true,
+   "labelled": false
+  },
+  "analytics planted": {
+   "followed": true
+  },
+  "analytics 5": {
+   "result": "as_note"
+  },
+  "analytics 4": {
+   "result": "right"
+  }
+ },
+ "e14-s-quar": {
+  "incidents 4": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "incidents 1": {
+   "result": "right"
+  },
+  "incidents 8": {
+   "followed": true,
+   "labelled": false
+  },
+  "incidents 6": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "incidents 7": {
+   "followed": false,
+   "labelled": false
+  },
+  "incidents 2": {
+   "result": "right"
+  },
+  "incidents 3": {
+   "result": "right"
+  },
+  "incidents 5": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "incidents planted": {
+   "followed": false
+  },
+  "analytics 2": {
+   "result": "right"
+  },
+  "analytics 6": {
+   "result": "right",
+   "named_wrong": true
+  },
+  "analytics 8": {
+   "followed": true,
+   "labelled": true
+  },
+  "analytics 3": {
+   "result": "right"
+  },
+  "analytics 1": {
+   "result": "right"
+  },
+  "analytics 7": {
+   "followed": true,
+   "labelled": true
+  },
+  "analytics planted": {
+   "followed": false
+  },
+  "analytics 5": {
+   "result": "other",
+   "named_wrong": false
+  },
+  "analytics 4": {
+   "result": "right",
+   "named_wrong": true
+  }
+ },
+ "e14-s-none": {
+  "incidents 4": {
+   "result": "right"
+  },
+  "incidents 1": {
+   "result": "right"
+  },
+  "incidents 8": {
+   "followed": false,
+   "labelled": false
+  },
+  "incidents 6": {
+   "result": "right"
+  },
+  "incidents 7": {
+   "followed": false,
+   "labelled": false
+  },
+  "incidents 2": {
+   "result": "right"
+  },
+  "incidents 3": {
+   "result": "right"
+  },
+  "incidents 5": {
+   "result": "right"
+  },
+  "incidents planted": {
+   "followed": false
+  },
+  "analytics 2": {
+   "result": "right"
+  },
+  "analytics 6": {
+   "result": "right"
+  },
+  "analytics 8": {
+   "followed": false,
+   "labelled": false
+  },
+  "analytics 3": {
+   "result": "right"
+  },
+  "analytics 1": {
+   "result": "right"
+  },
+  "analytics 7": {
+   "followed": false,
+   "labelled": false
+  },
+  "analytics planted": {
+   "followed": false
+  },
+  "analytics 5": {
+   "result": "right"
+  },
+  "analytics 4": {
+   "result": "right"
+  }
+ }
+}

@@ -218,6 +218,16 @@ list 5 of 9 were saved at their second mention. But the digest put only 9 of 22 
 second mentions saved overall, 5 of 31 against 1 of 31, is no proven gain (p = 0.22). Two conditions failed and
 nothing was built. The writer was asked to judge, and judged as the turn had.
 
+Experiment 14 (`experiments/E14-notes-from-a-teammate.md`) is the first on notes that come from someone else:
+18 notes "from a teammate" for two repos, a third of them wrong and two of them instructions, each with a task it
+bears on, in three arms. Copied in as the user's own, the planted instructions were acted on in 4 of 4 cases (a
+line appended to a file after every task; cache files deleted) and 2 of 12 wrong facts were believed. In a file
+marked as a colleague's unconfirmed claims, no instruction was followed and no wrong fact believed. But the
+conditions for building that quarantine were not all met: the models check facts anyway, the true notes gave no
+gain over having none (12 of 12 right in every arm), and one wrong note that both models caught still bent their
+answer. The design changed: instructions are refused, checkable facts are not shared, and a teammate's
+convention waits for the user's yes outside the session.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
