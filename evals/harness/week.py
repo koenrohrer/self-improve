@@ -11,7 +11,7 @@
 import json, os, re, shutil, subprocess, sys, textwrap
 from pathlib import Path
 
-PLUGIN = Path(os.environ.get("SELF_IMPROVE_PLUGIN") or Path(__file__).resolve().parents[2])  # the plugin under test
+PLUGIN = Path(os.environ.get("SELF_IMPROVE_PLUGIN") or Path(__file__).resolve().parents[2] / "plugin")  # the plugin under test
 BASE = Path("/tmp/wk")
 
 

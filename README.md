@@ -55,7 +55,7 @@ claude plugin marketplace add https://github.com/koenrohrer/self-improve
 claude plugin install self-improve@koenrohrer
 ```
 
-Claude Code keeps its own copy of the plugin under `~/.claude/plugins`. Do not put files there by hand.
+Claude Code keeps its own copy of the plugin under `~/.claude/plugins`. Do not put files there by hand. From 0.2.53 the installed copy is the `plugin/` folder of this repo only: the hooks, the skills and the standing rules, about 0.5 MB. The tests, the evaluation material and the images stay out of it. Claude Code also keeps a clone of this repo as the marketplace (`~/.claude/plugins/marketplaces/koenrohrer`), which nothing loads or runs, and copies of versions installed earlier stay in its cache until it clears them.
 
 **Then:**
 
@@ -230,4 +230,4 @@ The plugin is MIT (`LICENSE`), so it can be used at work. Nothing in the reposit
 
 ## Fonts
 
-The notes page embeds Departure Mono and IBM Plex Mono so it never loads anything from the network. Both are under the SIL Open Font License; the license texts are in `skills/notes-page/scripts/licenses/`.
+The notes page embeds Departure Mono and IBM Plex Mono so it never loads anything from the network. Both are under the SIL Open Font License; the license texts are in `plugin/skills/notes-page/scripts/licenses/`.

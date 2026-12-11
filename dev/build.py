@@ -40,7 +40,7 @@ for name,P,ph in (('light',LIGHT,'/*__LIGHT__*/'),('dark',DARK,'/*__DARK__*/')):
     css,H,rp=block(P); css+=' '+EXTRA[name]; t=t.replace(ph,css); print(name,H); print('  contrast',rp)
 assert '__LIGHT__' not in t and '__DARK__' not in t
 assert t.count('__DATA__')==1 and t.isascii()
-open(os.path.join(HERE,'..','skills','notes-page','scripts','notes-page.template.html'),'w').write(t)
+open(os.path.join(HERE,'..','plugin','skills','notes-page','scripts','notes-page.template.html'),'w').write(t)
 data=json.dumps(json.load(open(os.path.join(HERE,'sample-data.json')))).replace('</','<\\/')
 os.makedirs(os.path.join(HERE,'sample'),exist_ok=True)
 open(os.path.join(HERE,'sample','notes-page-sample.html'),'w').write(t.replace('__DATA__',data))

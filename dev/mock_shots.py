@@ -9,7 +9,8 @@ Everything in the profile is made up. Needs Playwright with Chrome and Pillow.
 import json, os, subprocess, sys, tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent
+ROOT = REPO / "plugin"
 TODAY = "2026-12-10"
 H = "<!-- managed by self-improve -->\n"
 
@@ -128,7 +129,7 @@ def main():
     # the page shows where each file lives; make the throwaway folder read like a Windows profile
     shown = page.with_name("notes-shown.html")
     shown.write_text(page.read_text().replace(str(home), "C:/Users/you").replace(str(root / "work"), "C:/work"))
-    out = ROOT / "assets"; out.mkdir(exist_ok=True)
+    out = REPO / "assets"; out.mkdir(exist_ok=True)
     from PIL import Image
     from playwright.sync_api import sync_playwright
 

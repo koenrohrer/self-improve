@@ -11,7 +11,7 @@ Run: python3 dev/test_page.py [-v] [-k word] [--shots DIR]
 import json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / "plugin"
 SI = ROOT / "hooks/si.sh"
 TEMPLATE = ROOT / "skills/notes-page/scripts/notes-page.template.html"
 MARK = "<!-- managed by self-improve -->"

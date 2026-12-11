@@ -1,6 +1,6 @@
 # Building the notes page
 
-The page template in `skills/notes-page/scripts/notes-page.template.html` is generated. Edit `notes-page.src.html` here, then:
+The page template in `plugin/skills/notes-page/scripts/notes-page.template.html` is generated. Edit `notes-page.src.html` here, then:
 
     npm install
     python3 build.py

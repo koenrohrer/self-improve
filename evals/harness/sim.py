@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import week as W
 import repos2
 
-PLUGIN = Path(os.environ.get("SELF_IMPROVE_PLUGIN") or Path(__file__).resolve().parents[2])  # the plugin under test
+PLUGIN = Path(os.environ.get("SELF_IMPROVE_PLUGIN") or Path(__file__).resolve().parents[2] / "plugin")  # the plugin under test
 BASE = Path("/tmp/sim")
 BUILDERS = dict(W.REPOS)
 BUILDERS.update({"k8s-deploy": repos2.repo_k8s, "alerts": repos2.repo_alerts})

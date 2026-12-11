@@ -8,6 +8,9 @@ nobody here wrote its patterns on. Three scripts, none of which needs a model:
 - `replay.py` runs every recorded request through the hook as it is now.
 - `heldout.py` does the same for a labelled file of messages.
 
+Paths in the experiment files are as they were when each ran: since 0.2.53 the plugin's `hooks/`, `skills/` and
+`context/` are under `plugin/`.
+
 ## 1. One run of a small script is weak evidence
 
 1,523 graded turns in 45 rounds (1,046 on Claude Sonnet 5.5, 363 on Haiku 5.5, 114 on Opus 5.5). 95% intervals

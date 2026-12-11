@@ -8,7 +8,7 @@ tables below 2 means "must be denied" and 0 means "must be allowed". All keys ar
 import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 
-GUARD = Path(__file__).resolve().parent.parent / "hooks" / "secret-guard.sh"
+GUARD = Path(__file__).resolve().parent.parent / "plugin" / "hooks" / "secret-guard.sh"
 RULES = "/home/kr/.claude/rules/portkey.md"
 WIN = r"C:\Users\kr\.claude\rules\portkey.md"
 

@@ -7,7 +7,7 @@ import json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-GUARD = Path(__file__).resolve().parents[2] / "hooks" / "secret-guard.sh"
+GUARD = Path(__file__).resolve().parents[2] / "plugin" / "hooks" / "secret-guard.sh"
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/sim")
 files = []
 for pat in ("*/home/.claude/rules/*.md", "*/home/.claude/self-improve/notes/*.md", "*/home/.claude/self-improve/log.md",

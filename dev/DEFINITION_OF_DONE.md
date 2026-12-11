@@ -7,7 +7,7 @@ The release is done when every line below holds. "Subject" means a stand-in Clau
 - A1. `claude plugin validate` passes.
 - A2. Every skill has a name matching its folder and a description; all JSON parses; the plugin's own text files are ASCII; the session rules stay well under the 10,000-character hook limit.
 - A3. `dev/build.py` reproduces the shipped page template byte for byte.
-- A4. `hooks/secret-guard.sh` passes `bash -n`, has Unix line endings (pinned in `.gitattributes`) and passes its own `--self-test`.
+- A4. `plugin/hooks/secret-guard.sh` passes `bash -n`, has Unix line endings (pinned in `.gitattributes`) and passes its own `--self-test`.
 
 ## B. Behavior carried over from 0.2.4
 

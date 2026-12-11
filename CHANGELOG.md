@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.53
+An install now copies the plugin only.
+
+- **The change.** Everything Claude Code runs (the hooks, the skills, the standing rules, the manifest) moved into one folder, `plugin/`, and the marketplace entry points at it. Nothing a session loads has changed.
+- **Why.** The marketplace entry named the whole repo as the plugin, so an installed copy also held `dev/`, `evals/` and `assets/`: test scripts, evaluation transcripts with planted instructions and fake keys, and images. Nothing in them was ever loaded, but they do not belong on a work laptop.
+- **Checked.** A fresh install holds `.claude-plugin`, `hooks`, `skills`, `context` and the licence, 516 KB where 0.2.52 was 4.1 MB, and its hook self-test passes. An update from 0.2.52 moves to the new layout without a reinstall.
+- **What stays.** Claude Code keeps a git clone of this repo as the marketplace, and that clone has the whole repo; nothing loads or runs it. Copies of earlier versions stay in its cache until it clears them.
+- **For anyone working on the repo.** Tests and evaluation scripts now read the plugin from `plugin/`. The variant patches under `evals/analysis/experiments/` were made before the move: apply them with `git apply --directory=plugin`.
+
 ## 0.2.52
 A colleague's notes can come in, through an inbox you go through once.
 

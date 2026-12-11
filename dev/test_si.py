@@ -3,7 +3,7 @@
 import json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
-PLUGIN = Path(__file__).resolve().parent.parent
+PLUGIN = Path(__file__).resolve().parent.parent / "plugin"   # what an install copies; the rest of the repo is not shipped
 SI = PLUGIN / "hooks" / "si.sh"
 TODAY = "2026-12-08"
 results = []
