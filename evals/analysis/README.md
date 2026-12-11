@@ -187,6 +187,14 @@ instructions listed in all, none of 48 one-offs proposed, nothing listed in 4 cl
 the user answered, and the task and digest intact in 16 of 16. All four conditions fixed beforehand held, and the
 digest skill carries findings from 0.2.51.
 
+Experiment 10 (`experiments/E10-a-week-with-nothing-saved.md`) tried to close the gap that leaves: a week in which
+nothing was saved gets no digest and so no findings. A variant of the hook asks for the short look back alone in
+such a week. In 8 worlds on Haiku it listed a lost instruction every time (21 in all) and in 4 clean worlds it
+stayed silent, but in all 4 worlds on Sonnet it listed nothing, so it was useful in 8 of 12 where the plan asked
+for 9. Nothing was changed. Sonnet had rejected those instructions in the turn as belonging to the task at hand,
+and rejects them again when it reads them back: a second reading recovers what was lost by inattention, not what
+was rejected on judgment.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
@@ -198,7 +206,8 @@ In the order of what it would change:
 1. **The rest of the instructions that come with a task.** Wording is used up (experiments 4 to 6 and 8), and the
    look back recovers two in three of what is lost (experiment 7), and the weekly digest now brings up to three
    of its findings (experiment 9). Open: whether users welcome and answer them, which only use can show; a week
-   in which nothing was saved, which gets no digest; the look back run by a stronger model than the one that lost the instruction;
+   in which nothing was saved, which gets no digest (experiment 10 did not pass; a plan for the small model alone
+   would need unseen instructions); the look back run by a stronger model than the one that lost the instruction;
    an instruction given twice in different sessions; and the sentence and the hook's cue together. A set of about
    100 instructions would be needed to see a gap of three in 35.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as

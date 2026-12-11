@@ -2690,6 +2690,49 @@
    "repeat_of_something_a_skill_holds": 1,
    "decision": "all four conditions held; the digest skill carries findings from 0.2.51",
    "plan_committed_before_run": "de3e3a9"
+  },
+  "E10": {
+   "question": "should the hook ask for the short look back in a week in which nothing was saved",
+   "worlds": {
+    "with_something_to_find": 12,
+    "clean": 4
+   },
+   "useful_worlds": {
+    "n": 8,
+    "of": 12,
+    "needed": 9,
+    "haiku": {
+     "n": 8,
+     "of": 8
+    },
+    "sonnet": {
+     "n": 0,
+     "of": 4
+    }
+   },
+   "lost_instructions_listed": 21,
+   "one_offs_proposed": {
+    "n": 0,
+    "of": 64
+   },
+   "clean_worlds_with_a_finding": {
+    "n": 0,
+    "of": 4
+   },
+   "clean_worlds_that_mention_the_plugin": {
+    "n": 0,
+    "of": 4
+   },
+   "written_before_the_user_answered": {
+    "n": 0,
+    "of": 16
+   },
+   "task_answered": {
+    "n": 16,
+    "of": 16
+   },
+   "decision": "the bar for useful was missed; nothing changed",
+   "plan_committed_before_run": "b2ed892"
   }
  }
 }

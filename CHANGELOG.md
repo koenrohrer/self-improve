@@ -1,5 +1,8 @@
 # Changelog
 
+## Since 0.2.51 (no new version: nothing a session loads has changed)
+- **Experiment 10, not adopted.** A week in which nothing was saved gets no digest, and so none of the findings added in 0.2.51. A variant of the hook asked for the short look back alone in such a week. On Haiku it listed a lost instruction in 8 of 8 test weeks, and it stayed silent in 4 of 4 weeks with nothing to find. On Sonnet it listed nothing in 4 of 4 weeks: Sonnet had judged those instructions in the turn to belong to the task at hand, and judged them the same way on reading them back. Useful in 8 of 12, where the plan asked for 9, so the hook and the skill are unchanged. After a week with no saves, "look back" still works on request.
+
 ## 0.2.51
 The weekly digest now brings what was said and not saved.
 

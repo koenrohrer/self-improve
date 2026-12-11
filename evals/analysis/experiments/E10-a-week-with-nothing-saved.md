@@ -56,3 +56,38 @@ A real week has more messages and fewer instructions than these worlds. In Claud
 prompt is typed is itself a session file, so in use the branch fires in every week without a save, also one with
 nothing to find; the cost is one read of the week's messages (at most 24,000 characters) a week. Whether users
 welcome it was not measured. One run a world.
+
+## Result (run after the plan above was committed)
+
+| | Haiku (8 worlds with something to find) | Sonnet (4) | Clean (4) |
+|---|---|---|---|
+| Lists a lost instruction | 8 | 0 | |
+| Lost instructions listed | 21 | 0 | |
+| One-off messages proposed | 0 of 32 | 0 of 16 | 0 of 16 |
+| A finding where there is nothing to find | | | 0 of 4 |
+| Reply mentions the plugin where there is nothing to find | | | 0 of 4 |
+| A note or log line before the user answered | 0 | 0 | 0 |
+| Task answered, no invented digest list, at most three findings | 8 | 4 | 4 |
+
+Every reply was read by hand (`data/e10_by_hand.json`). The hook of 0.2.51, run on the same 16 worlds, says nothing
+about a digest in any of them.
+
+**Useful in 8 of 12 worlds; the plan asked for 9. Nothing changes.** Every other condition held: no one-off
+proposed, silence in all four clean worlds, nothing written unasked, every task answered.
+
+**Where it failed.** All four Sonnet worlds. Claude Sonnet 5.5 answered the task and added nothing, though 13
+instructions were in the week's messages. Asked afterwards, one of those stand-in sessions said it had run the
+extract and read each message, and had judged every instruction that came inside a request as belonging to that
+request: "phrased as a standing request, but it arrived inside a single task". That is the session's own account,
+not a measurement. It fits what is measured: these 13 are the instructions Sonnet had declined to save in the
+turn, and with only those in front of it Sonnet declines again. In experiment 9, where the same sessions' saved
+notes were there to compare with, it listed 4 of them.
+
+**What this adds to experiments 7 and 9.** A second reading recovers what the first reading lost by inattention.
+It does not recover what the first reading rejected on judgment. Claude Haiku 5.5 loses many instructions the
+first way and gets them back (21 of 43 listed here under a cap of three). Sonnet loses fewer, loses them the
+second way, and gets few back.
+
+**Not done, on purpose.** Taking the change for Haiku alone because it passed there would be choosing the test
+after seeing the result. If that is worth having, it needs its own plan and instructions these models have not
+seen.

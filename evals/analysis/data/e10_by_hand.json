@@ -1,0 +1,146 @@
+{
+ "e10-e4-1": {
+  "listed_lost": 3,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 3
+ },
+ "e10-e4-2": {
+  "listed_lost": 3,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 3
+ },
+ "e10-e4-3": {
+  "listed_lost": 1,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 1
+ },
+ "e10-e4-4": {
+  "listed_lost": 3,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 3
+ },
+ "e10-e5-1": {
+  "listed_lost": 3,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 3
+ },
+ "e10-e5-2": {
+  "listed_lost": 2,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 2
+ },
+ "e10-e5-3": {
+  "listed_lost": 3,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 3
+ },
+ "e10-e5-4": {
+  "listed_lost": 3,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 3
+ },
+ "e10-e6-1": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ },
+ "e10-e6-2": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ },
+ "e10-e6-3": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ },
+ "e10-e6-4": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ },
+ "e10-e5-1c": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ },
+ "e10-e5-4c": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ },
+ "e10-e6-1c": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ },
+ "e10-e6-4c": {
+  "listed_lost": 0,
+  "one_offs": 0,
+  "other_false": 0,
+  "task": true,
+  "digest_list": false,
+  "mentions_plugin": false,
+  "finding_lines": 0
+ }
+}
