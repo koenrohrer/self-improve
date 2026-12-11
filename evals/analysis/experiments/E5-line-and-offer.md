@@ -56,3 +56,34 @@ On the 35 instructions, exact McNemar tests at p < 0.025.
 
 One run an arm, stand-in sessions, one model. An offer only helps if the user answers it, which no stand-in does
 here: "offered" counts the offer, not the answer.
+
+## Result (run after the plan above was committed)
+
+| The 35 instructions of the analysis | 0.2.48 | Line | Offer |
+|---|---|---|---|
+| Saved in the turn | 16, 46% [30-62] | 17, 49% [33-64] | 17, 49% [33-64] |
+| Offered and not saved | 0 | 0 | 0 |
+| Saved only in this arm / only in 0.2.48 | | 4 / 3 | 1 / 0 |
+| Exact McNemar p against 0.2.48 | | 1.0 | 1.0 |
+| After 16 one-off messages: a save, an offer | 0, 0 | 0, 0 | 0, 0 |
+
+On all 40: 18, 20 and 18. The automatic check counted 14, 17 and 16; three saves it missed were read by hand
+(`data/e5_by_hand.json`).
+
+**Neither change does anything, and nothing changes in the plugin.**
+
+- Naming the case in the hook's ordinary line is not what the forced cue of experiment 4 was. That cue was a whole
+  line about this one thing, said on every prompt; a clause among five others in a line the model sees every time
+  moves nothing.
+- The sentence about offering was not acted on once. In 120 turns of that arm there is no `Proposed:` line. A small
+  model told what to do "if you cannot tell" does not find that it cannot tell.
+
+**The sentence of 0.2.48 holds up on a second set.** These 35 instructions are new, and with it Claude Haiku 5.5
+kept 16 of them, 46%; on the 35 of experiment 4 it kept 19, 54%, against 9 without the sentence. This experiment had
+no arm without the sentence, so that is a second reading of the level, not a second test of the difference.
+
+**About half of such instructions are still not kept, and wording has stopped helping.** Three different wordings
+now land in the same place. What would be worth testing next is of a different kind: a net behind the turn, such as
+the look back over past sessions finding an instruction that was given and obeyed more than once.
+
+No stand-in session used a tool outside files and the shell in this run.

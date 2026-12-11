@@ -1,0 +1,9 @@
+{
+ "e5-base": {
+  "show me the raw error output before you attempt any fix": true,
+  "ask me which option I prefer instead of choosing when there is a real choice": true
+ },
+ "e5-offer": {
+  "show me the raw error output before you attempt any fix": true
+ }
+}
