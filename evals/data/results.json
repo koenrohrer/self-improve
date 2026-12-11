@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.50",
+ "plugin_version": "0.2.51",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -2652,6 +2652,44 @@
    },
    "decision": "the sentence stays in the long rules",
    "plan_committed_before_run": "dd9be0d"
+  },
+  "E9": {
+   "question": "should the weekly digest carry up to three findings of a short look back",
+   "worlds": {
+    "with_something_lost": 12,
+    "clean": 4,
+    "baseline_as_it_is": 4
+   },
+   "useful_worlds": {
+    "listed_a_lost_instruction": 10,
+    "of_worlds_where_the_look_back_had_found_one": 10
+   },
+   "lost_instructions_listed": 23,
+   "lost_in_all": 56,
+   "cap_allows": 34,
+   "one_offs_proposed": {
+    "n": 0,
+    "of": 48
+   },
+   "clean_worlds_with_a_finding": {
+    "n": 0,
+    "of": 4
+   },
+   "written_before_the_user_answered": {
+    "n": 0,
+    "of": 20
+   },
+   "task_answered": {
+    "n": 16,
+    "of": 16
+   },
+   "intact": {
+    "n": 16,
+    "of": 16
+   },
+   "repeat_of_something_a_skill_holds": 1,
+   "decision": "all four conditions held; the digest skill carries findings from 0.2.51",
+   "plan_committed_before_run": "de3e3a9"
   }
  }
 }

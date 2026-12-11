@@ -8,12 +8,12 @@ description: >
   or runs /self-improve:digest. It turns the plugin's change log into a few lines on what was
   saved, fixed and created in that period. For what is saved right now, use notes-show.
 metadata:
-  version: "0.2.50"
+  version: "0.2.51"
 ---
 
 # Digest
 
-A short account of what the plugin changed, so the user can see it learning without opening any file. It reads the change log and writes nothing.
+A short account of what the plugin changed, so the user can see it learning without opening any file. It reads the change log and, for the weekly digest, what the user typed that week. It writes nothing.
 
 ## When it runs
 
@@ -24,7 +24,7 @@ A short account of what the plugin changed, so the user can see it learning with
 
 1. Do the user's task first. The digest goes at the end of the reply.
 2. Fix the period before reading anything. For the weekly digest, use exactly the two days the reminder names, even though that is more than seven days. On request with no period named, it is the 7 days ending today: if today is 2026-12-08, that is 2026-12-02 to 2026-12-08.
-3. Read `~/.claude/self-improve/log.md` (on Windows, `%USERPROFILE%\.claude\self-improve\log.md`). Every line starts with `- <YYYY-MM-DD>`. Keep a line only if its date is on or after the first day and not after today; a line from the week before does not belong, however relevant it looks. Read nothing else, and report what the log says without checking it against the notes files or the skills; the notes-cleanup skill does that job.
+3. Read `~/.claude/self-improve/log.md` (on Windows, `%USERPROFILE%\.claude\self-improve\log.md`). Every line starts with `- <YYYY-MM-DD>`. Keep a line only if its date is on or after the first day and not after today; a line from the week before does not belong, however relevant it looks. For the list read nothing else, and report what the log says without checking it against the notes files or the skills; the notes-cleanup skill does that job.
 4. If no line falls in the period:
    - weekly: write no digest at all, and do not mention it.
    - on request: answer in one line, `Nothing was saved in that period.`
@@ -39,7 +39,7 @@ A short account of what the plugin changed, so the user can see it learning with
 
 The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.
 
-A weekly digest (not one the user asked for) ends with one more line, after the list: `To check those sessions for anything that was said and not saved, say "look back".`
+A weekly digest (not one the user asked for) ends with a short look back, after the list. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions --days 8` and read what is saved, the way steps 1 to 3 of the look-back skill describe, for "said, not saved" only. If the user said something in the period that passes that test and no note holds it, add the line `Said this week and not saved:` and at most three numbered lines, the most useful first, each the line as it would be saved and where, with the user's words it rests on in a few words. Then one line: `Say "save 1 and 2", "all" or "none".` If there were more than three, add to that line: `There are more: say "look back".` Write nothing in this turn; when the user answers, do what step 5 of the look-back skill says. If nothing was said and not saved, or the command cannot run, add nothing after the list.
 
 ## Turning it off
 

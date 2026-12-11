@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.51
+The weekly digest now brings what was said and not saved.
+
+- **The change.** After its list, the weekly digest reads what you typed that week and adds up to three things you said that no note holds, numbered, with where each would go. You answer "save 1 and 2", "all" or "none". Nothing is written until you answer. If more than three were found it says so, and "look back" shows the rest. In a week with nothing to find it adds nothing. This replaces the line that only invited you to say "look back".
+- **Why.** Experiment 7 showed the look back recovers about two in three of the standing instructions a turn loses, with no false findings. It only ran when asked for.
+- **Experiment 9, plan committed first.** 16 test weeks with the new digest, 4 with the old one. The new digest listed a lost instruction in 10 of the 10 weeks where the look back had found one, 23 lost instructions in all, and none of 48 one-off requests. It listed nothing in 4 weeks that had nothing to find, wrote nothing before being told to, and the task and the digest's own lines were intact in 16 of 16. All four conditions set beforehand held.
+- **Not tested.** Whether three more lines at the end of a reply once a week are welcome: `digest: off` turns the digest and its findings off together. One clause in the skill was added after the test: if the command that reads the week's messages cannot run, the digest adds nothing. A week in which nothing was saved gets no digest and so no findings.
+- `evals/analysis/e9.py` lays the replies out for reading; `data/e9_by_hand.json` holds the reading.
+
 ## 0.2.50
 No change to what a session loads. Two experiments, and a correction to numbers published in 0.2.48 and 0.2.49.
 

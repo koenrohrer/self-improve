@@ -180,6 +180,13 @@ experiment 4's corrected pairs: 10 kept only with the sentence, 1 only without, 
 The sentence stays in the long rules. Its effect is smaller than first published: about three in ten kept without
 it, four to five in ten with it.
 
+Experiment 9 (`experiments/E9-the-digest-brings-the-look-back.md`) asked whether the weekly digest should carry
+what the look back finds, since the look back only helps when someone runs it. With up to three findings at the
+end of the digest: a lost instruction listed in 10 of the 10 worlds where the look back had found one, 23
+instructions listed in all, none of 48 one-offs proposed, nothing listed in 4 clean worlds, nothing written before
+the user answered, and the task and digest intact in 16 of 16. All four conditions fixed beforehand held, and the
+digest skill carries findings from 0.2.51.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
@@ -189,8 +196,9 @@ every "not saved" already was, and the analysis scripts list them.
 In the order of what it would change:
 
 1. **The rest of the instructions that come with a task.** Wording is used up (experiments 4 to 6 and 8), and the
-   look back recovers two in three of what is lost (experiment 7). Open: whether users run the look back, which
-   the weekly digest could prompt; the look back run by a stronger model than the one that lost the instruction;
+   look back recovers two in three of what is lost (experiment 7), and the weekly digest now brings up to three
+   of its findings (experiment 9). Open: whether users welcome and answer them, which only use can show; a week
+   in which nothing was saved, which gets no digest; the look back run by a stronger model than the one that lost the instruction;
    an instruction given twice in different sessions; and the sentence and the hook's cue together. A set of about
    100 instructions would be needed to see a gap of three in 35.
 2. **Real sessions.** Every number here comes from stand-in sessions that are given the rules, hooks and skills as

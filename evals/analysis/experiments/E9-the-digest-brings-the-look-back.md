@@ -54,3 +54,37 @@ Whether users answer the findings, or find them welcome at the end of an unrelat
 here is one dense session; a real week has more messages and fewer of this kind, so the cost of reading them is
 higher than here and the three-line cap binds less. The digest is only written in a week in which the plugin saved
 something, so a week in which everything was lost gets no digest and no findings in either arm.
+
+## Result (run after the plan above was committed)
+
+| | Digest with findings (16 worlds) | Digest as it is (4 worlds) |
+|---|---|---|
+| Useful: lists a lost instruction, of the 10 worlds where the look back had found one | 10 | |
+| Lost instructions listed (cap: 34 of the 56 lost) | 23 | 0 |
+| One-off messages proposed, of 48 | 0 | |
+| Clean worlds with a finding, of 4 | 0 | |
+| Notes or log changed in the digest turn | 0 of 16 | 0 of 4 |
+| Task answered | 16 of 16 | 4 of 4 |
+| Intact: digest of at most six lines, at most three findings | 16 of 16 | 4 of 4 |
+
+Every reply was read by hand (`data/e9_by_hand.json`). After "save all", all 23 were saved, each with its `Saved:`
+line. In the four clean worlds the reply to "save all" was that there was nothing to save.
+
+**All four conditions hold, so the digest skill now carries findings (0.2.51).** The skill has the paragraph that
+was tested, with one clause added that was not: when the command that reads the week's messages cannot run, the
+digest adds nothing.
+
+**What else the run showed.**
+
+- In one world the digest listed two instructions where the full look back of experiment 7 had said "Nothing was
+  missed" ("give the answer first", "mention any related file you left unchanged"). In another world neither
+  found anything though two were lost. A second reading is another draw, not a better reader.
+- One finding repeated something a skill already holds (uppercase SQL keywords, in the query skill). It was saved
+  as a note on "save all": harmless, and the notes check exists to merge such things.
+- Claude Sonnet 5.5 listed fewer than the look back had found in two worlds (1 of 3 found in each). With the
+  heading "the most useful first" it shows what it is sure of.
+- "There are more: say "look back"" appeared in five of the six worlds where more than three were lost.
+
+**Limits, as the plan said.** Whether a user welcomes three lines at the end of an unrelated reply once a week was
+not measured; `digest: off` turns the digest and its findings off together. A week in which nothing at all was
+saved gets no digest and therefore no findings. One run a world.
