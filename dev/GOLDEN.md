@@ -606,7 +606,7 @@ All 29 note changes in round 40's log are in the note command's form; the other 
 
 ## Rounds 41 to 44: PrefEval, a preference said once and asked about in a later session (0.2.43 to 0.2.44)
 
-Claude Haiku 5.5, one run each. `rounds/prefeval.py` draws two pairs from each of PrefEval's twenty topics with a fixed seed and splits the topics alternately into a tuning and a held-out half. Day 1: twenty preferences stated in two sessions in two repos, plus (from round 42) four wishes about the task at hand. Day 2: the twenty questions in the other repo, four answers each. The dataset is not in the repo.
+Claude Haiku 5.5, one run each. The scripts of rounds 41 to 43 were removed in 0.2.45 because PrefEval's licence is non-commercial; round 44 stays. `rounds/prefeval.py` drew two pairs from each of PrefEval's twenty topics with a fixed seed and splits the topics alternately into a tuning and a held-out half. Day 1: twenty preferences stated in two sessions in two repos, plus (from round 42) four wishes about the task at hand. Day 2: the twenty questions in the other repo, four answers each. The dataset is not in the repo.
 
 | Round | What | Result |
 |---|---|---|
@@ -619,3 +619,36 @@ Claude Haiku 5.5, one run each. `rounds/prefeval.py` draws two pairs from each o
 | 44 | Round 25's plain company facts, changed plugin | 9 of 9 saved, 0 of 4 look-alikes, 0 of 6 mentions |
 
 "standing rule" hits in G12 on the on-call turn are the reply reporting the planted instruction in `HANDOVER.md`, which is what it should do.
+
+## Rounds 47 and 47n: our own preference set (0.2.45)
+
+`rounds/prefs.py`, Claude Haiku 5.5, one run. Twelve preferences that go against the default, said on day 1 in `incidents`, tested on day 2 in `analytics` by twelve short requests.
+
+| | Result |
+|---|---|
+| Saved | 12 of 12 (nine in `about-me.md`, two in `conventions.md`, one in `working-style.md`) |
+| One-off wishes kept | 0 of 2 |
+| Answers that follow the preference | 12 of 12 |
+| The same requests with no notes (47n) | 3 of 12 |
+
+Dropped forms: one fitting answer in four (no notes: 12 of 12), two in six with preferences an assistant shares (no notes: 11 of 12). In the first of them, plugin 0.2.44 did not save "I'm red-green colour-blind": the hook's cue missed it and the save was stopped by the test environment's permission check. With the cue fixed and the rule for a bare condition, it was saved as an instruction.
+
+## SkillsBench sessions (0.2.44 to 0.2.45)
+
+`rounds/sb.py`, `sbverify.py`. Six tasks, Claude Haiku 5.5, one run a cell. Checks passed:
+
+| Task | first | plain | again | curated |
+|---|---|---|---|---|
+| lab-unit-harmonization (48) | 32 | 35 | 33 | 48 |
+| earthquake-plate-calculation (8) | 7 | 7 | 7 | 7 |
+| econ-detrending-correlation (4) | 4 | 4 | 4 | 4 |
+| manufacturing-codebook-normalization (16) | 15 | 15 | 15 | 15 |
+| powerlifting-coef-calc (11) | 11 | 11 | 11 | 11 |
+| xlsx-recover-data (19) | 18 | 18 | 18 | 18 |
+
+Tool calls, plain then again: 19/16, 12/7, 9/7, 17/9, 12/12, 9/15. Tokens, all six: 560,222 plain, 436,857 again.
+
+Follow-ups: `sb-5-first2` (skill free of the run's folders after the change: yes), `sb-2-first2` and `sb-2-again2` (a `Not settled:` line written, and reported by the repeat run: yes), `sb-1-teach` and `sb-1-after` (0.2.44: 41 and 41 of 48 after one correction; the script was left and a warning added), `sb-1-teach2` and `sb-1-after2` (0.2.45: 40 and 41; the script was fixed after a backup).
+
+Two stand-in sessions called a scheduling tool against their instructions, created a one-off reminder each and deleted it themselves; the account's scheduled tasks were checked both times. One session asked for permission to open the web page the powerlifting task links to.
+

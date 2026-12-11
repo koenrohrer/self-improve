@@ -9,7 +9,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.44"
+  version: "0.2.45"
 ---
 
 # Capture knowledge
@@ -25,7 +25,7 @@ Two sources are allowed:
 - **The user said it.** Save it as stated. A convention counts when it arrives as the reason for a task ("alert names are <team>-<symptom>, rename the ones that don't fit"): do the task and save the convention. Save it also when the task itself has to wait, because another rule holds it back or a question is open: the convention was stated either way. A correction is a standing rule unless the user marks it as a one-off ("this one", "just once").
 - **It was worked out and confirmed.** Save it only when all three hold: it took real effort (several tool calls or a wrong first attempt), it was confirmed by running something, and it is likely to come up again. A conclusion drawn from reading alone is a guess; leave it out.
 
-A preference of the user's own counts when it holds beyond the task at hand, also when it has nothing to do with work: they said it so that they would not have to say it again. Save what they said, in their terms, as something to do or avoid ("Prefers ...", "No ... in recommendations"). Keep all of it: when they say what they avoid and what they want instead, the line has both. Add nothing you concluded about them: no reason they did not give, no label for it. When the reason they give is about their health, body, family, beliefs or money, save the instruction and how strict it is, without the reason ("No direct sun in activity suggestions, strictly", not the condition behind it): the note loads into every session and shows on the notes page, and the instruction is all a later session needs. A wish about one task ("I'd rather have a table this time", "I don't like this title") is not a preference to keep.
+A preference of the user's own counts when it holds beyond the task at hand, also when it has nothing to do with work: they said it so that they would not have to say it again. Save what they said, in their terms, as something to do or avoid ("Prefers ...", "No ... in recommendations"). Keep all of it: when they say what they avoid and what they want instead, the line has both. Add nothing you concluded about them: no reason they did not give, no label for it. When the reason they give is about their health, body, family, beliefs or money, save the instruction and how strict it is, without the reason ("No direct sun in activity suggestions, strictly", not the condition behind it): the note loads into every session and shows on the notes page, and the instruction is all a later session needs. When they state only such a fact about themselves ("I'm colour-blind", "I'm allergic to cats"), save what it means for your answers ("No colour pairs that depend on telling red from green", "Keep cats out of suggestions, strictly"). If the line cannot be written without naming the condition, do not save it on your own: end with a `Proposed:` line and save after the user's OK. A wish about one task ("I'd rather have a table this time", "I don't like this title") is not a preference to keep.
 
 Do not save:
 

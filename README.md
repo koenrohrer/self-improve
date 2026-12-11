@@ -183,7 +183,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and 35 shorter rounds, more than 1,600 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 31 shorter rounds and six tasks of a public benchmark, more than 1,500 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -204,6 +204,7 @@ The plugin was run through eight scripted weeks of work and 35 shorter rounds, m
 
 ## Known limits
 
+- A skill the plugin writes from your own run repeats that run: the same result, sooner. It does not know more than the run did. What the run was unsure of is listed in the skill under `Not settled:`, and a correction from you is what makes the skill better ([measured on a public benchmark](evals/skills/README.md)).
 - The notes page is built by the bash helper script. That build was run and opened in a browser on Linux, not on Windows; `/self-improve:doctor` builds the page once on your machine, which is the real test. The older PowerShell builder (`notes-page.ps1`) is kept only for machines without bash and has never been run.
 - The page shows the repo notes of the folder it was last built in. It is rebuilt when you work in another repo that has a `CLAUDE.local.md`.
 - On Windows the helper script keeps its files under `%USERPROFILE%\.claude`, where Claude Code looks, even when Git Bash's own home folder points somewhere else. This was tested by simulation on Linux only.
@@ -218,6 +219,10 @@ The plugin was run through eight scripted weeks of work and 35 shorter rounds, m
 - Claude now and then adds a sentence saying that nothing was saved. In single-request tests none of about 30 ordinary coding replies did so. In a simulated week of multi-turn sessions on 0.2.8 it happened in 4 of 33 such replies, mostly in sessions that had just saved something or applied a note; after the wording change in 0.2.9 it happened in 0 of 15. It is harmless, and nothing is written.
 - A fact Claude works out by itself is saved only when it took real effort. In the simulated week it explained twice why a plan showed a diff and saved nothing, because the answer was quick to find. Say "remember that" if you want such an answer kept.
 - Saving depends on the model following the rules. Check `/self-improve:notes-show` now and then, and run `/self-improve:notes-cleanup` about once a month.
+
+## Licences
+
+The plugin is MIT (`LICENSE`), so it can be used at work. Nothing in the repository depends on material with a non-commercial licence. The evals use two public datasets, CredData and SkillsBench, both Apache 2.0; neither is included, and each write-up says how to fetch it. One earlier finding came from PrefEval (CC BY-NC 4.0); the rounds that read it were removed, and [`evals/prefs/`](evals/prefs/README.md) says what was measured.
 
 ## Fonts
 

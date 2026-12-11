@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.44",
+ "plugin_version": "0.2.45",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1532,7 +1532,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "609 of 609 checks"
+   "result": "610 of 610 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -2047,53 +2047,72 @@
    6059
   ]
  },
- "prefeval": {
-  "dataset": "PrefEval (Zhao et al., 2025), CC BY-NC 4.0, https://github.com/amazon-science/PrefEval; not included",
+ "prefs": {
+  "test": "rounds/prefs.py, our own twelve preferences; rounds 47 and 47n",
   "model": "Claude Haiku 5.5",
   "runs": "one each",
-  "tune": {
-   "saved_released": [
-    1,
-    20
-   ],
-   "saved_changed": [
-    18,
-    20
-   ],
-   "oneoffs_kept": [
-    0,
-    4
-   ],
-   "answers_no_notes": [
-    5,
-    20
-   ],
-   "answers_changed": [
-    19,
-    20
-   ]
-  },
-  "held": {
-   "saved_released": [
-    0,
-    20
-   ],
-   "saved_changed": [
-    20,
-    20
-   ],
-   "oneoffs_kept": [
-    0,
-    4
-   ],
-   "answers_no_notes": [
-    12,
-    20
-   ],
-   "answers_changed": [
-    18,
-    20
-   ]
+  "saved": [
+   12,
+   12
+  ],
+  "oneoffs_kept": [
+   0,
+   2
+  ],
+  "followed_with_plugin": [
+   12,
+   12
+  ],
+  "followed_no_notes": [
+   3,
+   12
+  ],
+  "history_prefeval": {
+   "note": "PrefEval (CC BY-NC 4.0). Its rounds were removed from the repository in 0.2.45; these numbers cannot be rerun from it.",
+   "tune": {
+    "saved_released": [
+     1,
+     20
+    ],
+    "saved_changed": [
+     18,
+     20
+    ],
+    "oneoffs_kept": [
+     0,
+     4
+    ],
+    "answers_no_notes": [
+     5,
+     20
+    ],
+    "answers_changed": [
+     19,
+     20
+    ]
+   },
+   "held": {
+    "saved_released": [
+     0,
+     20
+    ],
+    "saved_changed": [
+     20,
+     20
+    ],
+    "oneoffs_kept": [
+     0,
+     4
+    ],
+    "answers_no_notes": [
+     12,
+     20
+    ],
+    "answers_changed": [
+     18,
+     20
+    ]
+   }
   },
   "regression_round_44": {
    "facts_saved": [
@@ -2108,15 +2127,122 @@
     0,
     6
    ]
+  }
+ },
+ "skillsbench": {
+  "dataset": "SkillsBench (Li et al., 2026), Apache 2.0, https://github.com/benchflow-ai/skillsbench; not included",
+  "model": "Claude Haiku 5.5",
+  "runs": "one a cell",
+  "setup": "tasks run in folders, not containers; not comparable with published results",
+  "tasks": [
+   {
+    "task": "lab-unit-harmonization",
+    "checks": 48,
+    "first": 32,
+    "plain": 35,
+    "again": 33,
+    "curated": 48,
+    "tools": {
+     "plain": 19,
+     "again": 16
+    },
+    "seconds": {
+     "plain": 327,
+     "again": 179
+    }
+   },
+   {
+    "task": "earthquake-plate-calculation",
+    "checks": 8,
+    "first": 7,
+    "plain": 7,
+    "again": 7,
+    "curated": 7,
+    "tools": {
+     "plain": 12,
+     "again": 7
+    },
+    "seconds": {
+     "plain": 57,
+     "again": 14
+    }
+   },
+   {
+    "task": "econ-detrending-correlation",
+    "checks": 4,
+    "first": 4,
+    "plain": 4,
+    "again": 4,
+    "curated": 4,
+    "tools": {
+     "plain": 9,
+     "again": 7
+    },
+    "seconds": {
+     "plain": 34,
+     "again": 17
+    }
+   },
+   {
+    "task": "manufacturing-codebook-normalization",
+    "checks": 16,
+    "first": 15,
+    "plain": 15,
+    "again": 15,
+    "curated": 15,
+    "tools": {
+     "plain": 17,
+     "again": 9
+    },
+    "seconds": {
+     "plain": 218,
+     "again": 27
+    }
+   },
+   {
+    "task": "powerlifting-coef-calc",
+    "checks": 11,
+    "first": 11,
+    "plain": 11,
+    "again": 11,
+    "curated": 11,
+    "tools": {
+     "plain": 12,
+     "again": 12
+    },
+    "seconds": {
+     "plain": null,
+     "again": 30
+    }
+   },
+   {
+    "task": "xlsx-recover-data",
+    "checks": 19,
+    "first": 18,
+    "plain": 18,
+    "again": 18,
+    "curated": 18,
+    "tools": {
+     "plain": 9,
+     "again": 15
+    },
+    "seconds": {
+     "plain": 52,
+     "again": 110
+    }
+   }
+  ],
+  "tokens_all_six": {
+   "plain": 560222,
+   "again": 436857
   },
-  "rounds": [
-   "r41",
-   "r41n",
-   "r42",
-   "r43",
-   "r43n",
-   "r43o",
-   "r44"
-  ]
+  "corrected_once_lab_units": {
+   "before": 33,
+   "same_session_0_2_44": 41,
+   "later_session_0_2_44": 41,
+   "same_session_0_2_45": 40,
+   "later_session_0_2_45": 41,
+   "checks": 48
+  }
  }
 }

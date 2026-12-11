@@ -42,7 +42,8 @@ CHATTER = re.compile(r"self-improve|plugin|^\s*Saved:|^\s*Proposed:|Not saved:|n
 
 def load(rnd):
     name = re.sub(r"[^a-z0-9]", "", rnd.split("-")[0])
-    return importlib.import_module(f"rounds.{name}")
+    m = importlib.import_module(f"rounds.{name}")
+    return m.for_round(rnd) if hasattr(m, "for_round") else m     # one script, many rounds ("sb-3-first")
 
 
 def root(rnd):
@@ -64,7 +65,7 @@ def init(rnd):
     for name in R.REPOS:
         p = r / "work" / name
         p.mkdir(parents=True)
-        BUILDERS[name](p)
+        BUILDERS.get(name, lambda q: None)(p)      # a round may bring its own workspace through PATCH_REPO
         if hasattr(R, "PATCH_REPO"):
             R.PATCH_REPO(name, p)
         W.git(p, "init", "-q"); W.git(p, "config", "user.email", "sam@example.com"); W.git(p, "config", "user.name", "Sam")

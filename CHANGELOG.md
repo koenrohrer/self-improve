@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.45
+Nothing in the repository needs a non-commercial dataset any more, and the skills the plugin writes were measured on a public benchmark.
+
+- **Licence.** The plugin is MIT and is meant to be used at work. PrefEval, on which the gap of 0.2.44 was found, is CC BY-NC 4.0, so the rounds that read it were removed. Their numbers stay in `evals/prefs/` as a record. The test for personal preferences is now our own: twelve preferences that go against what an assistant does unasked, said in one session and tested the next day in another repository. Claude Haiku 5.5: 12 of 12 saved, 0 of 2 one-off wishes kept, 12 of 12 answers followed the preference, 3 of 12 with no notes.
+- **Two forms of that test measured nothing** and are written up: with one fitting answer in four, or with preferences a careful assistant shares, a session with no notes scored 12 and 11 of 12.
+- **"I'm red-green colour-blind"** now triggers the hook's line, and a bare fact of that kind is saved as what it means for answers ("No colour pairs that depend on telling red from green"). If it cannot be said without naming the condition, the plugin proposes the line and waits.
+- **SkillsBench** (Apache 2.0, not included): six tasks with deterministic verifiers, four sessions each on Claude Haiku 5.5. A skill the plugin wrote after doing the task gave the same score as no skill on all six, failed checks included, with fewer tool calls on four and about half the time. The benchmark's curated skill beat both on the one task with room for it (48 of 48 checks against about 33). "The same result, sooner" is what a self-written skill is worth.
+- **Corrected once, it stays corrected.** On that task the user corrected the result once and pointed at a reference sheet: 33 of 48 became 41, and a later session with a fresh workspace scored 41 again.
+- **Three changes to skill-upkeep** that came out of it:
+  - a new skill lists what the run left unsettled under `Not settled:`, and a later run tells the user it is still open (seen on one task: the repeat run offered the other figure instead of presenting its choice as checked);
+  - a correction about what a skill's script does is made in the script, after a backup. Before, the plugin left the script as it was and added a sentence saying not to trust it;
+  - a skill names its own files as `~/.claude/skills/<name>/...` and its data as an input, never by the folders of the run it came from, so that it works elsewhere and for a colleague (one of six skills had such paths; after the change, none in one rerun).
+- Harness: one script can define many rounds (`sb-3-first`), a round can bring its own workspace, and `sbverify.py` runs a task's own checks.
+- `evals/skills/` has the tables, the method and what it does not show.
+
 ## 0.2.44
 What you tell Claude about yourself is now kept, not only what you tell it about your company.
 

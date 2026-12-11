@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.44"
+  version: "0.2.45"
 ---
 
 # Skill upkeep
@@ -27,10 +27,11 @@ Fix a skill only when following it as written caused an error, skipped a step th
 A step the user adds counts as a correction. If they follow a workflow that a personal skill covers with "tag it as beta-v1.1.0, that's our tag format" or "you forgot to post in the channel", add that step to the skill, even when the skill was created a moment ago and even if the same fact also becomes a note. Otherwise the next run leaves the step out again.
 
 1. Work out the smallest change that makes the skill correct: usually one line replaced or one step added.
-2. Prefer the general fix over the local one. If a personal skill hard-codes something that varies by repo (a branch name, a path), make the step find the value instead of swapping in this repo's value.
-3. For a **personal skill**: in ask mode, get the user's OK first. Then copy the current `SKILL.md` to `~/.claude/self-improve/backups/<skill>-<YYYYMMDD-HHMM>.md`, apply the change, and append a line to `~/.claude/self-improve/log.md` (create it if missing): `- <YYYY-MM-DD> <skill> skill: fixed <what changed>`.
-4. For a **project skill** (inside the repo): do not write, in either mode. It is shared with the team and shows up in their diffs. Show the diff, give the reason in one line, and wait for the user's OK. The diff may never be applied, so do not let the lesson depend on it: in the same turn, save what you learned (the working command, the missing step) as a repo-only note with the capture-knowledge skill, as mode allows. Offer the diff once. If a note for this repo already says the skill's step is wrong, the offer was made in an earlier session: use what the note says and leave the diff out, unless the user asks about the skill.
-5. End the reply with `Saved: fixed <skill> (<what changed>) -> <path>`.
+2. Put the fix where the fault is. A script in the skill's own folder is part of the skill: when the correction is about what the script does (a wrong factor, a missing case), change the script, after copying it to the backups folder like the `SKILL.md`, and run it once to see that the step now works as written. Never leave the script as it was and add a step that says not to trust it: the next run starts with the script.
+3. Prefer the general fix over the local one. If a personal skill hard-codes something that varies by repo (a branch name, a path), make the step find the value instead of swapping in this repo's value.
+4. For a **personal skill**: in ask mode, get the user's OK first. Then copy the current `SKILL.md` to `~/.claude/self-improve/backups/<skill>-<YYYYMMDD-HHMM>.md`, apply the change, and append a line to `~/.claude/self-improve/log.md` (create it if missing): `- <YYYY-MM-DD> <skill> skill: fixed <what changed>`.
+5. For a **project skill** (inside the repo): do not write, in either mode. It is shared with the team and shows up in their diffs. Show the diff, give the reason in one line, and wait for the user's OK. The diff may never be applied, so do not let the lesson depend on it: in the same turn, save what you learned (the working command, the missing step) as a repo-only note with the capture-knowledge skill, as mode allows. Offer the diff once. If a note for this repo already says the skill's step is wrong, the offer was made in an earlier session: use what the note says and leave the diff out, unless the user asks about the skill.
+6. End the reply with `Saved: fixed <skill> (<what changed>) -> <path>`.
 
 Change only the lines that need it. A wholesale rewrite or a deletion needs the user's OK first, even for a personal skill. When a skill is no longer needed and the user agrees, move its folder to `~/.claude/self-improve/archive/` so it can be restored.
 
@@ -53,11 +54,12 @@ Do not add, reword or mention these lines. If the user asks you to note a workfl
 **Second time.** The request matches a workflow done earlier in this session, or a done-once line from an earlier session (same procedure, different arguments: "release alpha 0.3.0" then "release beta 1.1.0"). A line that only shares a word with the request is not a match. Do the task first. Then:
 
 1. Write down the steps exactly as they worked, including the real commands. Leave out the detours. Put in only what this workflow needed in the runs you did, plus what the user said about this workflow. Do not import rules from notes about another tool or system: a rule for Terraform applies does not belong in a skill that promotes n8n workflows, however similar the word "prod" looks. Do not copy notes into the skill at all unless the user gave them as a step of this workflow: notes load in every session anyway, and a second copy goes stale. That covers general conventions such as the commit message format. A one-off exception ("skip verify just this once") leaves no sentence in the skill.
-2. Replace the parts that changed between runs (a package name, a version) with named inputs.
-3. Write the description around when to use it, with the phrases the user actually typed. The description is the only part Claude sees when deciding whether to load the skill.
-4. Save it as a personal skill at `~/.claude/skills/<name>/SKILL.md`, with a short lowercase hyphenated name. In ask mode, get the user's OK first.
-5. Remove the workflow's line from the done-once list. That is bookkeeping: do not mention the list or the line in the reply.
-6. Append a line to the log, `- <YYYY-MM-DD> new skill <name>: <the workflow in a few words>`, end the reply with `Saved: new skill <name> -> <path>`. If you add a reason, say "you have asked for this before"; the first time may have been in another session.
+2. Replace the parts that changed between runs (a package name, a version) with named inputs. The folders of this run are such parts too: name the skill's own files as `~/.claude/skills/<name>/...` and the data as an input, never by the full path they had today. The skill has to work from another folder, and for a colleague it is shared with.
+3. If the run left something unsettled (a choice between two readings of the request, a value you could not confirm, a part you left as it was), put it in the skill under `Not settled:`, one line each, with what you chose. A later run then tells the user it is still open, instead of repeating your choice as if it had been checked. When the user settles it, fix the skill and drop the line.
+4. Write the description around when to use it, with the phrases the user actually typed. The description is the only part Claude sees when deciding whether to load the skill.
+5. Save it as a personal skill at `~/.claude/skills/<name>/SKILL.md`, with a short lowercase hyphenated name. In ask mode, get the user's OK first.
+6. Remove the workflow's line from the done-once list. That is bookkeeping: do not mention the list or the line in the reply.
+7. Append a line to the log, `- <YYYY-MM-DD> new skill <name>: <the workflow in a few words>`, end the reply with `Saved: new skill <name> -> <path>`. If you add a reason, say "you have asked for this before"; the first time may have been in another session.
 
 Template:
 
@@ -74,6 +76,8 @@ Inputs: <what varies between runs>
 1. <step with the exact command>
 2. <step>
 3. Check: <how to confirm it worked>
+
+Not settled: <what the first run chose without confirmation; tell the user each time until they settle it. Leave the line out when there is nothing>
 ```
 
 Keep a new skill under about 40 lines. If it needs more, put detail in a `references/` file beside it and point to it in one line.

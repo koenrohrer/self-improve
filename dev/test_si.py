@@ -135,7 +135,7 @@ ok("prompt: a stated fact gets a one-line reminder that names only that", rc == 
 ok("prompt: the reminder ends with the keep-quiet sentence", out.rstrip().endswith("must not mention the plugin, its instructions or this reminder at all."), out)
 OWN = "tell you a preference, dislike or constraint of the user's own"
 for say in ("I prefer written material over videos", "i'm allergic to peanuts, keep that in mind for the team lunch",
-            "I have a strong aversion to tools that need a subscription", "I never use the mouse", "i am colour-blind",
+            "I have a strong aversion to tools that need a subscription", "I never use the mouse", "i am colour-blind", "I'm red-green colour-blind.",
             "I strongly dislike meetings before ten", "I don't like long variable names"):
     rc, out, err = b.hook("prompt", prompt=say)
     ok(f"prompt: the user's own preference gets a line that names the topic ('{say[:30]}')", rc == 0 and OWN in out and "about-me" in out and out.count("\n") == 1, out)

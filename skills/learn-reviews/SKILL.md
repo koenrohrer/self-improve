@@ -7,7 +7,7 @@ description: >
   /self-improve:learn-reviews. It reads recent pull-request review comments for the current
   repository, finds the points reviewers make again and again, and proposes them as notes.
 metadata:
-  version: "0.2.44"
+  version: "0.2.45"
 ---
 
 # Learn from review comments
