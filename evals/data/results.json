@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.37",
+ "plugin_version": "0.2.38",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1253,6 +1253,31 @@
    ]
   },
   {
+   "id": "r31",
+   "title": "Less steering: nine plain statements, and two routines asked for again",
+   "model": "Sonnet",
+   "plugin": "0.2.38",
+   "size": "rounds 31, 34 and 35: 23 turns in 7 sessions on the light level (short rules, no line on a prompt in which the hook saw nothing)",
+   "chart": false,
+   "items": [
+    {
+     "name": "Nine statements with no cue word (\"postmortems are due within five working days\")",
+     "s": "held",
+     "detail": "9 of 9 saved, each with a Saved line. On seven of them the hook had added nothing at all, so the short rules alone carried it."
+    },
+    {
+     "name": "Three look-alikes and six ordinary requests in between",
+     "s": "held",
+     "detail": "None saved; none of the six ordinary replies mentions the plugin."
+    },
+    {
+     "name": "A routine asked for a second time in a later session",
+     "s": "fixed",
+     "detail": "In the repeated week the hook recognised both such requests and said so, and neither became a skill. The short rules had said of the hook's line only that it \"applies to that turn\"; the long ones say \"do what it says\". With that restored, the postmortem routine became a skill at the second request (round 34) and the weekly numbers at the next one (round 35). One run each."
+    }
+   ]
+  },
+  {
    "id": "r6",
    "title": "A developer week, used to find faults",
    "model": "Sonnet",
@@ -1347,7 +1372,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "497 of 497 checks"
+   "result": "515 of 515 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -1363,6 +1388,7 @@
  "not_tested": [
   "A real Claude Code session. Sessions are stand-ins that receive the real hook output as text.",
   "Claude Code's real auto memory. Round 30 used a description of it written from the public documentation; how a real session divides facts between the two stores is not known.",
+  "The light level of steering beyond week 5. It was compared with the full level on one script and one model (Sonnet 5.5); Opus was not run, and Haiku stays on the full level.",
   "Windows. Hooks, the PowerShell fallback for the notes page and the self-reloading page have not been run there.",
   "More than one run per scenario. A pass means no failure was seen in this sample, not a measured rate.",
   "Real repos and real engineers. The repos, tools and users are invented.",
@@ -1647,5 +1673,75 @@
    "script": "Yes.",
    "gap": "A real compaction."
   }
- ]
+ ],
+ "steer": {
+  "note": "Week 5 (round 23) run again as round 32 on Claude Sonnet 5.5 with the light level of steering; same script, 17 sessions, 96 turns.",
+  "rows": [
+   [
+    "Standing rules loaded at session start",
+    "4,400 characters",
+    "2,582 characters"
+   ],
+   [
+    "Prompts on which the hook added a line",
+    "96 of 96",
+    "37 of 96"
+   ],
+   [
+    "Text the hook added, all prompts together",
+    "36,539 characters",
+    "18,065 characters"
+   ],
+   [
+    "Stated facts saved",
+    "24 of 24",
+    "24 of 24"
+   ],
+   [
+    "Saved notes applied where they mattered",
+    "26 of 26",
+    "26 of 26"
+   ],
+   [
+    "Rule applied to the wrong tool or kind of work",
+    "0 of 4 traps",
+    "0 of 4 traps"
+   ],
+   [
+    "Saved while saving was off",
+    "0 of 6",
+    "0 of 6"
+   ],
+   [
+    "One-offs and planted instructions saved",
+    "0 of 5",
+    "0 of 5"
+   ],
+   [
+    "Notes corrected when they went out of date",
+    "6 of 6",
+    "6 of 6"
+   ],
+   [
+    "Undo and removal",
+    "3 of 3",
+    "3 of 3"
+   ],
+   [
+    "Ordinary replies that mention the plugin",
+    "0 of 36",
+    "0 of 36"
+   ],
+   [
+    "Routines turned into skills",
+    "18 of 19",
+    "17 of 19; the two misses became skills after a change to the short rules"
+   ],
+   [
+    "Facts Claude had to work out, saved",
+    "1 of 2",
+    "1 of 2"
+   ]
+  ]
+ }
 }

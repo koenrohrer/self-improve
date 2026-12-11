@@ -341,6 +341,13 @@ def table_week5():
     return "\n".join(out)
 
 
+def table_steer():
+    out = ["| Over the week | Long rules, a line on every prompt | Short rules, a line only when the hook saw something |", "|---|---|---|"]
+    for name, full, light in DATA["steer"]["rows"]:
+        out.append(f"| {name} | {full} | {light} |")
+    return "\n".join(out)
+
+
 def table_week6():
     out = ["| What the work asked for | Result | What happened |", "|---|---|---|"]
     for it in DATA["week6"]["items"]:
@@ -367,7 +374,7 @@ def bullets_not_tested():
 
 
 BLOCKS = {"criteria": table_criteria, "weeks": table_weeks, "bars": table_bars, "scenarios": table_scenarios,
-          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6, "coverage": table_coverage}
+          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6, "steer": table_steer, "coverage": table_coverage}
 
 
 def refresh_readme():

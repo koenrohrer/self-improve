@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.37"
+  version: "0.2.38"
 ---
 
 # Doctor
@@ -62,7 +62,7 @@ This skill is running, so the skills loaded; the hook that prints the rules at s
 - The session started before the install finished. Start a new session and run the doctor again.
 - The plugin is not installed or not enabled. `claude plugin list` (in a terminal) or the Installed tab of `/plugin` should show `self-improve@koenrohrer` as enabled. If it is missing, the install command is in the plugin's README. An administrator may block the marketplace or hooks from plugins.
 - Two copies are loaded. If `claude plugin list` also shows `self-improve@skills-dir`, an older copy sits in `~/.claude/skills/self-improve/`. Tell the user to delete that folder (do not delete it yourself) and start a new session.
-- The hook's shell could not run `cat`. `/hooks` shows whether the SessionStart hook is registered.
+- The hook's shell could run neither the helper script nor `cat`. `/hooks` shows whether the SessionStart hook is registered.
 
 Offer the fallback and wait for the user's OK; never do it unasked: append the contents of the plugin's `context/standing-rules.md` to the user's personal `~/.claude/CLAUDE.md` (create the file if missing; skip if the heading is already in it). Tell the user that this copy does not update with the plugin and should be removed once the hook works, so the rules do not load twice.
 

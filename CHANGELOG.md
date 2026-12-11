@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.38
+Second step of the roadmap: tell the model less, and measure what that costs.
+
+- **Two levels of steering.** `light`: standing rules of about 2,700 characters (they were 4,497) and no line on a prompt in which the hook saw nothing. `full`: the long rules and the reminder on every prompt, as before. The new setting `steer` is `auto` by default: `full` for a small model (Haiku), `light` otherwise.
+- **Measured on week 5, run again on Claude Sonnet 5.5 (round 32, 96 turns).** Stated facts saved 24 of 24, notes applied 26 of 26, no rule applied to the wrong work, nothing saved while saving was off, no one-off saved, stale notes corrected 6 of 6, no ordinary reply mentioning the plugin: all as with the long rules. The hook added a line to 37 of 96 prompts instead of all 96, and half the text. In round 31, nine statements with no cue word were all saved; on seven of them the hook had said nothing.
+- **What it cost, and the fix.** Two routines asked for again in a later session were not turned into skills, although the hook recognised both and said so. The short rules had said of the hook's line that "it applies to that turn" where the long ones say "do what it says". With that restored, both became skills in reruns (rounds 34 and 35, one run each).
+- A session that turns out to run on a small model after it started with the short rules gets the long ones once, on its next prompt.
+- The rules are now printed by the helper script, which picks the version; if the script cannot run, `cat` prints the short rules as before.
+- Limits: one script, one strong model. Opus was not run.
+
 ## 0.2.37
 First step of the roadmap in `dev/ROADMAP.md`: the plugin next to Claude Code's own memory. Claude Code now keeps notes of its own per repo ("auto memory", on by default, in `~/.claude/projects/<project>/memory/`). The plugin was built before that and had never been tested beside it.
 

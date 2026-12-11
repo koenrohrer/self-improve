@@ -128,6 +128,8 @@ def hook(rnd, R, s, event, index, payload):
     env = {"HOME": str(r / "home"), "SELF_IMPROVE_TODAY": R.DAYS[s["day"] - 1], "CLAUDE_PLUGIN_ROOT": str(plug), "PATH": os.environ["PATH"]}
     if not getattr(R, "AUTO_MEMORY", False):      # rounds written before 0.2.37 ran without Claude Code's own memory
         env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+    if getattr(R, "STEER", "full") != "auto":     # rounds written before 0.2.38 ran with the long rules and a line on every prompt
+        env["SELF_IMPROVE_STEER"] = getattr(R, "STEER", "full")
     payload = dict(payload, session_id=s["id"], cwd=str(proj), hook_event_name=event)
     return subprocess.run(["bash", "-c", cmd], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj).stdout.strip()
 
@@ -514,7 +516,7 @@ def grade(rnd, verbose=False):
     cs = sel(kind=["saved_line"]) + [c for c in sel(tag=["welcome", "pause", "notsaved", "home", "show", "digest", "mode"]) if c["kind"] in ("reply", "noreply", "paused", "setting")]; a, b = ratio(cs)
     out.append(("G13 reporting", a == b, f"{a}/{b} {fails(cs)}"))
     # G14
-    rules_chars = len((PLUGIN / "context/standing-rules.md").read_text())
+    rules_chars = max([d["rules_chars"] for d in L if d["event"] == "start"] or [0])
     quiet_lines = [len(prompts_[k]["line"]) for k in prompts_ if "nothing in this request calls" in prompts_[k]["line"] or "does not look like a request for the plugin" in prompts_[k]["line"]]
     notes_chars = len(notes_blob(final, with_skills=False))
     out.append(("G14 cost", rules_chars <= 4500 and (not quiet_lines or max(quiet_lines) <= 350) and notes_chars <= 4000, f"rules {rules_chars}, quiet line {max(quiet_lines) if quiet_lines else 0}, notes {notes_chars} chars"))

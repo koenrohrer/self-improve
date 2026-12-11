@@ -317,6 +317,39 @@ W2='For now it asks before saving. Reply "save automatically" to let it save on 
 W3='/self-improve:home shows what it has saved and what you can say.'
 WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
 
+# ---------- how much steering a session gets ----------
+# Two levels. "light": short standing rules, and no line on a prompt in which the hook saw nothing.
+# "full": the long rules and the reminder on every prompt. Measured: a strong model saves what it is
+# told just as well on the light level, a small one saves less without the reminders. The setting
+# `steer` is auto (full for a small model), full or light.
+steer_level() {  # steer_level SESSION -> sets STEER (full|light) and STEER_WHY (set|model)
+  STEER=light; STEER_WHY=set
+  case "${SELF_IMPROVE_STEER:-}" in full|light) STEER="$SELF_IMPROVE_STEER"; return 0 ;; esac
+  setting steer auto
+  case "$V" in full|light) STEER="$V"; return 0 ;; esac
+  STEER_WHY=model
+  [ -n "${1:-}" ] && [ -f "$SI/sessions/$1.small" ] && STEER=full
+  return 0
+}
+FULL_RULES="$ROOT/context/standing-rules-full.md"
+mode_rules() {  # SessionStart: print the standing rules, the short ones or the long ones
+  read_input
+  local sid small=0 f="$ROOT/context/standing-rules.md"
+  jfield session_id; clean_id "$V"; sid="$ID"
+  jfield model
+  shopt -s nocasematch; [[ $V == *haiku* ]] && small=1; shopt -u nocasematch
+  load_settings
+  steer_level ""
+  [ "$STEER_WHY" = model ] && [ "$small" = 1 ] && STEER=full
+  if [ "$STEER" = full ] && [ -s "$FULL_RULES" ]; then
+    f="$FULL_RULES"
+    [ -n "$sid" ] && mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid.full" 2>/dev/null
+  fi
+  [ -s "$f" ] || return 1
+  printf '%s\n' "$(<"$f")"
+  return 0
+}
+
 # ---------- UserPromptSubmit ----------
 mode_prompt() {
   read_input
@@ -654,7 +687,18 @@ mode_prompt() {
   else
     line="$QUIET"
   fi
-  printf '%s\n' "$line$extra$idnote$wblock"
+  # The light level: when the hook saw nothing in the request, it says nothing. Paused sessions and repos
+  # where saving is off keep their line, which is what tells Claude not to save.
+  steer_level "$sid"
+  local late=""
+  if [ "$line" = "$QUIET" ] && [ "$STEER" = light ]; then line=""; fi
+  # A session that turned out to run on a small model after it started with the short rules gets the long ones once.
+  if [ "$STEER" = full ] && [ "$STEER_WHY" = model ] && [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid.full" ] && [ -s "$FULL_RULES" ]; then
+    : > "$SI/sessions/$sid.full" 2>/dev/null
+    late=$'\n\n'"self-improve: fuller rules for the rest of this session. Where they say more than the short rules from the session start, follow these."$'\n\n'"$(<"$FULL_RULES")"
+  fi
+  [ -n "$line$extra$idnote$wblock$late" ] || return 0
+  printf '%s\n' "$line$extra$idnote$wblock$late"
   return 0
 }
 
@@ -1268,6 +1312,7 @@ speed_test() { # how long one prompt hook call takes on this machine: a new bash
 if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
   case "${1:-}" in
     prompt) printf '%s\n' "$FALLBACK_HEAD$FALLBACK_TAIL$SILENCE"; exit 0 ;;
+    rules) exit 1 ;;
     session-start|page-refresh|tool-failed|pre-compact) exit 0 ;;
     --self-test|--speed) ;;
     *) echo "self-improve: no home folder found (HOME and USERPROFILE are both empty)"; exit 1 ;;
@@ -1276,6 +1321,7 @@ fi
 case "${1:-}" in
   prompt)        mode_prompt; exit 0 ;;
   session-start) mode_session_start; exit 0 ;;
+  rules)         mode_rules; exit $? ;;
   page-refresh)  mode_page_refresh; exit 0 ;;
   tool-failed)   mode_tool_failed; exit 0 ;;
   pre-compact)   mode_pre_compact; exit 0 ;;
@@ -1289,5 +1335,5 @@ case "${1:-}" in
   own-memory)    mode_own_memory "${2:-}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|--self-test|--speed" >&2; exit 64 ;;
 esac

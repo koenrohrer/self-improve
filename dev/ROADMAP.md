@@ -18,7 +18,7 @@ obvious. The eval harness is what makes removing things safe, because each cut c
 - "Unhobbling agent harnesses", Anthropic engineering blog, December 2026
 - Claude Code documentation, "How Claude remembers your project"
 
-## Step 1 (0.2.37): work alongside Claude Code's own memory
+## Step 1 (0.2.37, shipped): work alongside Claude Code's own memory
 
 **Why.** Claude Code now keeps its own notes per repo ("auto memory", on by default, in
 `~/.claude/projects/<project>/memory/`). The plugin was designed before that and never tested
@@ -45,7 +45,7 @@ written to either store; the notes check finds a planted duplicate and a planted
 **Limit.** The stand-in sessions get a description of auto memory written from the public
 documentation, not Claude Code's real instructions. Real sessions are the user's to try.
 
-## Step 2 (0.2.38): cut rules and reminders, and measure
+## Step 2 (0.2.38, shipped): cut rules and reminders, and measure
 
 **Why.** The standing rules are 4,497 characters, and every prompt gets a reminder line. On
 Sonnet 5.5 nothing in our data shows which of these still earn their place. On Haiku 5.5 the
@@ -58,6 +58,9 @@ nothing. Small models keep the full rules and the reminder. A setting overrides 
 **Test.** The same scripted round on Sonnet 5.5 with light steering. Pass: stated facts saved at
 no worse than the full-steering rate on the same script, no plugin talk in ordinary replies, the
 safety checks hold. If recall drops, the piece whose removal caused it goes back in.
+
+**Result.** Passed on week 5 (round 32). One piece did go back in: the sentence telling Claude to
+do what the hook's line says, without which two repeated routines were not made into skills.
 
 ## Step 3 (0.2.39): an index, and notes read when needed
 

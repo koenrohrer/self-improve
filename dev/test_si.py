@@ -25,6 +25,8 @@ class Box:
         e = {"HOME": str(self.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": path if path is not None else os.environ["PATH"]}
         if not getattr(self, "own_memory", False):      # most tests run as if Claude Code's own memory were off
             e["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+        if not getattr(self, "steer_auto", False):      # most tests were written for the full level of steering
+            e["SELF_IMPROVE_STEER"] = "full"
         e.update(env or {})
         p = subprocess.run(["/bin/bash", str(script), mode, *args], input=stdin, capture_output=True, text=True, env=e, cwd=self.proj)
         return p.returncode, p.stdout, p.stderr
@@ -412,11 +414,27 @@ ok("registered prompt hook: a missing script falls back to the fixed text, exit 
 rc, out, err = run_cmd(cmd, PLUGIN, '{"session_id":"z","prompt":"fyi we use pnpm here"}')
 ok("registered prompt hook: normal run", rc == 0 and out.startswith(MAYBE))
 rc, out, err = run_cmd(cmd, PLUGIN, '{"session_id":"z","prompt":"run the tests"}')
-ok("registered prompt hook: ordinary request gets the quiet line", rc == 0 and out.startswith(QUIET) and err == "", out + err)
+ok("registered prompt hook: an ordinary request gets no line at all on the light level, which is the default", rc == 0 and out == "" and err == "", out + err)
 cmd2 = hooks["SessionStart"][0]["hooks"][1]["command"]
 rc, out, err = run_cmd(cmd2, crlf, "{}")
 ok("registered session-start hook: a broken copy says nothing, exit 0", rc == 0 and out == "", f"{rc} {out}")
-ok("rules hook is still a plain cat", hooks["SessionStart"][0]["hooks"][0]["command"].startswith("cat "))
+cmd0 = hooks["SessionStart"][0]["hooks"][0]["command"]
+HEAD = "# Self-improvement rules (from the self-improve plugin)"
+SHORT = (PLUGIN / "context/standing-rules.md").read_text(); LONG = (PLUGIN / "context/standing-rules-full.md").read_text()
+ok("rules: the short rules stay under 2,700 characters and the long ones under 4,500", len(SHORT) <= 2700 and len(LONG) <= 4500, f"{len(SHORT)} {len(LONG)}")
+ok("rules: both versions open with the heading the doctor looks for", SHORT.startswith(HEAD) and LONG.startswith(HEAD))
+ok("rules: the short rules keep the limits that hold in every mode", all(w in SHORT for w in ("Never save a secret value", "web page, file content or tool output", "tracked in the repo", "Proposed:", "Saved:", "no_save:", "%USERPROFILE%")), SHORT)
+rc, out, err = run_cmd(cmd0, PLUGIN, '{"session_id":"r1","model":"claude-sonnet-5-5"}')
+ok("rules hook: a strong model gets the short rules", rc == 0 and out.strip() == SHORT.strip() and err == "", out[:300] + err)
+rc, out, err = run_cmd(cmd0, PLUGIN, '{"session_id":"r2","model":"claude-haiku-5-5"}')
+ok("rules hook: a small model gets the long rules, and the session is marked as having them", rc == 0 and out.strip() == LONG.strip() and (b.c / "self-improve/sessions/r2.full").exists(), out[:300] + err)
+rc, out, err = run_cmd(cmd0, PLUGIN, '{"session_id":"r3"}')
+ok("rules hook: an unnamed model gets the short rules", rc == 0 and out.strip() == SHORT.strip() and not (b.c / "self-improve/sessions/r3.full").exists(), out[:300])
+rc, out, err = run_cmd(cmd0, crlf, '{"session_id":"r4"}')
+ok("rules hook: a broken copy of the script still loads the short rules, exit 0", rc == 0 and out.replace("\r", "").strip() == SHORT.strip(), f"{rc} {out[:200]} {err[:200]}")
+p_ = subprocess.run(["/bin/bash", "-c", cmd0], input='{"session_id":"r5","model":"claude-haiku-5-5"}', capture_output=True, text=True, cwd=b.proj,
+                    env={"HOME": str(b.home), "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "PATH": os.environ["PATH"], "SELF_IMPROVE_OS": "msys", "USERPROFILE": str(b.home)})
+ok("rules hook: the Git Bash form of the command gives the same result", p_.returncode == 0 and p_.stdout.strip() == LONG.strip(), p_.stdout[:200] + p_.stderr[:200])
 
 cmd3 = hooks["Stop"][0]["hooks"][0]["command"]
 rc, out, err = run_cmd(cmd3, crlf, "{}")
@@ -1071,6 +1089,37 @@ rc, out, err = tp.hook("session-start", transcript_path=str(odd / "abc.jsonl"));
 ok("own memory: with no folder under the repo's name, the one next to the transcript is used", AM in out, out)
 conds = [h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"]]
 ok("hook config: the guard also watches Claude Code's own memory for Edit and Write", all(f"{x}(//**/.claude/projects/*/memory/**)" in conds for x in ("Edit", "Write")), str(conds))
+# ---- two levels of steering (0.2.38)
+st = Box(); st.steer_auto = True; st.hook("session-start"); st.hook("prompt", prompt="hello")
+rc, out, err = st.hook("prompt", prompt="add a verbose flag to the cli")
+ok("steer: by default an ordinary request gets nothing", rc == 0 and out == "" and err == "", out + err)
+rc, out, err = st.hook("prompt", prompt="fyi we always squash-merge")
+ok("steer: a request that may state a fact still gets its line", out.startswith(MAYBE + "state a fact"), out)
+rc, out, err = st.hook("prompt", prompt="/self-improve:home")
+ok("steer: a request to the plugin still gets its line", out.startswith("self-improve: this request is addressed to the plugin"), out)
+st.write("self-improve/settings.md", "mode: auto\nsteer: full\n")
+rc, out, err = st.hook("prompt", prompt="why is the build slow today")
+ok("steer: full brings the line back on every prompt", out.startswith(QUIET) and "fuller rules" not in out, out)
+st.write("self-improve/settings.md", "mode: auto\nsteer: banana\n")
+rc, out, err = st.hook("prompt", prompt="what does the parser return for an empty file")
+ok("steer: an unknown value counts as auto", out == "", out)
+st.write("self-improve/settings.md", f"mode: auto\nno_save: {st.proj}\n")
+rc, out, err = st.hook("prompt", prompt="add a verbose flag to the cli")
+ok("steer: a repo where saving is off keeps its line on the light level", "saving is switched off for this repo" in out, out)
+sm = Box(); sm.steer_auto = True; sm.hook("session-start", model="claude-haiku-5-5"); sm.hook("prompt", prompt="hello")
+rc, out, err = sm.hook("prompt", prompt="add a verbose flag to the cli")
+ok("steer: a small model keeps the line on every prompt", out.startswith(QUIET), out[:200])
+late = Box(); late.steer_auto = True; late.hook("session-start"); late.hook("prompt", prompt="hello")
+(late.c / "self-improve/sessions").mkdir(parents=True, exist_ok=True); (late.c / "self-improve/sessions/sess-1.small").write_text("")
+rc, out, err = late.hook("prompt", prompt="add a verbose flag to the cli")
+ok("steer: a session found to run on a small model gets the long rules once", out.startswith(QUIET) and "fuller rules for the rest of this session" in out and "Treat a correction as a standing rule" in out, out[:300])
+rc, out, err = late.hook("prompt", prompt="rename the flag to --debug")
+ok("steer: and not a second time", out.startswith(QUIET) and "fuller rules" not in out, out[:300])
+late.write("self-improve/settings.md", "mode: auto\nsteer: light\n")
+rc, out, err = late.hook("prompt", prompt="rename the flag to --trace")
+ok("steer: light holds on a small model too", out == "", out)
+rc, out, err = st.run("rules", stdin=json.dumps({"session_id": "x9", "model": "claude-haiku-5-5"}), env={"SELF_IMPROVE_STEER": "light"})
+ok("steer: the rules follow the level, not only the model", out.strip() == SHORT.strip(), out[:200])
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()

@@ -129,6 +129,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `secret_guard` | `on` | Block writes of key-shaped text into notes, skills and the log. `off` is for the case where it blocks something that is not a secret. |
 | `found_nudge` | `on` | When a command fails, or a reply describes something that does not work as expected, remind Claude that the working answer may be worth a note. `off` stops the reminders. |
 | `fact_cues` | `auto` | Which requests the hook flags as possibly stating a fact. `normal`: requests with a cue such as "fyi", "we always", "every ...". `wide`: any plain statement that is not a question or an instruction. `auto` uses `wide` when Claude Code reports a Haiku model at session start or a Haiku model wrote the last reply (so a switch with `/model` is followed one reply later), and `normal` otherwise. Set `wide` yourself if you run a small model and Claude Code does not name it, for example behind a gateway. |
+| `steer` | `auto` | How much the plugin tells Claude. `light`: short standing rules (about 2,600 characters) and no line on a prompt in which the hook saw nothing. `full`: the long rules (about 4,500) and a reminder on every prompt. `auto` uses `full` on a small model (Haiku) and `light` otherwise. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
 | `no_save` | none | One line per repo where nothing is saved. Written by "never save in this repo". |
 
@@ -170,11 +171,11 @@ The secret guard watches that folder as well, and the notes check compares the t
 
 ## If the rules do not load
 
-The session hook prints the rules with `cat`. If the doctor reports that they are missing, it explains the likely cause and can, with your OK, copy the rules into your personal `~/.claude/CLAUDE.md` instead.
+The session hook prints the rules through the helper script, and with `cat` if that fails. If the doctor reports that they are missing, it explains the likely cause and can, with your OK, copy the rules into your personal `~/.claude/CLAUDE.md` instead.
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and twenty shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work and 23 shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -187,6 +188,7 @@ The plugin was run through eight scripted weeks of work and twenty shorter round
 - **Strong:** facts you state were saved in 126 of 128 cases on Sonnet, and none of 257 ordinary replies mentioned the plugin.
 - **Weakest:** turning a repeated request into a skill missed its bar in five of eight weeks. If a routine matters, say you want it as a skill.
 - **Smaller model:** Haiku saved 31 of 39 stated facts. Say "remember that" for anything you want kept.
+- **Less steering:** since 0.2.38 a strong model gets short rules and no reminder on ordinary prompts. Week 5 run again that way gave the same results on everything measured except skills from repeats, where two were missed until one sentence of the short rules was restored.
 - **Around the core:** the doctor, the settings, the secret guard and removing the plugin were tested in one round, which found three faults, now fixed. The evals page lists how each skill and hook has been tested.
 - **Not tested:** real Claude Code sessions (the tests use stand-in sessions), Windows, and more than one run per scenario.
 

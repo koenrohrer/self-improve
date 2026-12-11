@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) ( . \"$f\" rules ) ;; *) bash \"$f\" rules ;; esac || cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"",
             "timeout": 10
           },
           {
