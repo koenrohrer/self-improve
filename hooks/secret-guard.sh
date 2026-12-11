@@ -4,8 +4,8 @@
 #
 # It reads the hook's JSON from stdin and denies the call when text that looks like
 # a secret is about to be written into the plugin's own files:
-#   <home>/.claude/rules/, <home>/.claude/skills/, <home>/.claude/self-improve/
-#   and CLAUDE.local.md.
+#   <home>/.claude/rules/, <home>/.claude/skills/, <home>/.claude/self-improve/,
+#   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
 # It denies by printing a JSON decision and always exits 0, so nothing that goes
 # wrong inside the guard (a bad copy of this file, a missing program) can stop real
 # work: the call just goes through. It never prints the secret.
@@ -21,7 +21,7 @@
 CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "secret guard: this script has Windows line endings and is not running" >&2; exit 0; } # keep this comment: it absorbs the stray CR
 
-SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md'
+SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|\.claude[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\[:space:]]+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
 VAL='[A-Za-z0-9/+_.=-]{16,}'
@@ -103,6 +103,11 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   re='(^|[^A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'; [[ $t =~ $re ]] && { KIND="a signed token (JWT)"; return; }
   re='(^|[^A-Za-z0-9])(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}';                [[ $t =~ $re ]] && { KIND="an API key"; return; }
   re='(^|[^A-Za-z0-9])(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'; [[ $t =~ $re ]] && { KIND="an access token"; return; }
+  re='(^|[^A-Za-z0-9])dt0[a-z][0-9]{2}\.[A-Z0-9]{24}\.[A-Z0-9]{64}';                    [[ $t =~ $re ]] && { KIND="a Dynatrace token"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}([^A-Za-z0-9]|$)';            [[ $t =~ $re ]] && { KIND="an Azure DevOps token"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}([^A-Za-z0-9_~.-]|$)'; [[ $t =~ $re ]] && { KIND="an Azure client secret"; return; }
+  re='(^|[^A-Za-z0-9])[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}';                 [[ $t =~ $re ]] && { KIND="a Terraform Cloud token"; return; }
+  re='(^|[^A-Za-z0-9])n8n_api_[A-Za-z0-9]{20,}';                                     [[ $t =~ $re ]] && { KIND="an n8n API key"; return; }
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest =~ $re ]]; do
@@ -190,12 +195,13 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
 }
 
 self_test() {
-  local fails=0 n=0 name want json got
+  local fails=0 n=0 name want json got a=ABCDEFGHIJKLMNOPQRSTUVWX b=ABCDEFGH01234567
+  local dt="dt0c01.$a.$b$b$b$b"    # a made-up token, put together here so that no file of the plugin holds text in a real token's shape
   SECRET_GUARD_IGNORE_SETTINGS=1
   while IFS='|' read -r name want json; do
     [ -n "$name" ] || continue
     n=$((n + 1))
-    INPUT=$json
+    INPUT=${json//@DT@/$dt}
     guard; got=$?
     if [ "$got" != "$want" ]; then fails=$((fails + 1)); echo "secret guard self-test FAILED: $name (wanted $want, got $got)"; fi
   done <<'EOF'
@@ -203,6 +209,14 @@ blocks an API key in a new note|2|{"tool_name":"Write","tool_input":{"file_path"
 blocks a key on a Windows path|2|{"tool_name":"Edit","tool_input":{"file_path":"C:\\Users\\u\\.claude\\rules\\portkey.md","old_string":"a","new_string":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
 blocks a key appended from the shell|2|{"tool_name":"Bash","tool_input":{"command":"echo '- key pk-live-0000aaaa1111bbbb' >> ~/.claude/rules/portkey.md"}}
 allows a normal note|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/portkey.md","content":"- The key lives in PORTKEY_API_KEY (2026-01, told by user)"}}
+blocks a key in Claude Code's own memory|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/projects/-home-u-repo/memory/reference_gateway.md","content":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
+blocks a key in that memory on a Windows path|2|{"tool_name":"Edit","tool_input":{"file_path":"C:\\Users\\u\\.claude\\projects\\C--Users-u-repo\\memory\\MEMORY.md","old_string":"a","new_string":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
+allows a normal entry in that memory|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/projects/-home-u-repo/memory/feedback_tests.md","content":"Run the unit tests before the integration tests."}}
+leaves a session transcript alone|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/projects/-home-u-repo/notes.md","content":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
+blocks a Dynatrace token|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/dynatrace.md","content":"- Use @DT@ for the metrics API (2026-01, told by user)"}}
+blocks an Azure DevOps token|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/pipelines.md","content":"- The pipeline uses aB3dE6gH9jK2mN5pQ8sT1vW4yZ7aB3dE6gH9jK2mN5pQ8sT1vW4yZ7aB3dE6gH9jK2mN5pQ8sT1vAZDO1a2B (2026-01, told by user)"}}
+blocks a Terraform Cloud token|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/terraform.md","content":"- State lives behind abcdEFGH1234ij.atlasv1.Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9Zx9 (2026-01, told by user)"}}
+allows the name of a Dynatrace token variable|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/dynatrace.md","content":"- The metrics token lives in DT_API_TOKEN, scope metrics.read, format dt0c01.<id>.<secret> (2026-01, told by user)"}}
 allows removing a secret|0|{"tool_name":"Edit","tool_input":{"file_path":"/home/u/.claude/rules/portkey.md","old_string":"- Key is sk-test-FAKEFAKEFAKE1234FAKE","new_string":"- The key lives in PORTKEY_API_KEY"}}
 allows a key outside the notes|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/proj/.env","content":"PORTKEY_API_KEY=sk-test-FAKEFAKEFAKE1234FAKE"}}
 EOF

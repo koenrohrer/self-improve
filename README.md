@@ -60,7 +60,7 @@ Claude Code keeps its own copy of the plugin under `~/.claude/plugins`. Do not p
 **Then:**
 
 1. Start a new Claude Code session. `claude plugin list` shows `self-improve@koenrohrer` as enabled.
-2. Run `/self-improve:doctor`. It checks the session rules, the folders, the notes page (building it once), the settings, whether git ignores `CLAUDE.local.md`, the secret guard and the state file, and tells you what to do if something fails.
+2. Run `/self-improve:doctor`. It checks the session rules, the folders, the notes page (building it once), the settings, whether git ignores `CLAUDE.local.md`, the secret guard, the state file and Claude Code's own memory, and tells you what to do if something fails.
 
 **If you had an earlier copy** in `%USERPROFILE%\.claude\skills\self-improve`, delete that folder first. Otherwise the plugin loads twice and every hook runs twice.
 
@@ -153,6 +153,15 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `~/.claude/self-improve/backups/` | Copy of a personal skill before each fix. |
 | `~/.claude/self-improve/archive/` | Skills retired with your OK. |
 
+## Next to Claude Code's own memory
+
+Claude Code keeps notes of its own for each repo ("auto memory", in `~/.claude/projects/<project>/memory/`; `/memory` shows them). The plugin works beside it and does not write there. The split it asks Claude to keep is one fact, one home:
+
+- **This plugin:** what outlives one repo or should be visible and undoable: company rules, definitions, your preferences, corrections, and skills. These load in every repo, show on the notes page, and each save is reported and logged.
+- **Claude Code's memory:** the state of the work in a repo, such as what is in progress, a freeze or a deadline.
+
+The secret guard watches that folder as well, and the notes check compares the two stores: a fact in both, or two that disagree, is put to you with a proposed fix. If you set a custom `autoMemoryDirectory`, the guard does not watch it; the doctor tells you.
+
 ## Safety rules built in
 
 - Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips; it cannot recognise every secret, so the rule comes first.
@@ -165,7 +174,7 @@ The session hook prints the rules with `cat`. If the doctor reports that they ar
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and nineteen shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work and twenty shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -189,6 +198,7 @@ The plugin was run through eight scripted weeks of work and nineteen shorter rou
 - The three hooks were tested as shell commands, not inside Claude Code on Windows. The doctor checks that the rules arrived and offers a fallback if they did not.
 - Behavior was tested with stand-in sessions that were given the rules and skills as files (see `dev/DEFINITION_OF_DONE.md`), not with the plugin installed in a real session.
 - The secret guard and the helper script are bash scripts. On Windows they run in Git Bash, which comes with Git for Windows. Without Git Bash the guard does not run, and the plugin falls back to a fixed reminder: saving still works, but the welcome, the weekly digest, the notes-check reminder, pausing by session, the noting of first-time procedures and the automatic rebuild of the notes page are off. Claude Code may also show a "hook failed" notice; the doctor explains what to do.
+- The split with Claude Code's own memory was tested with a description of that memory written from its public documentation, not in a real session. If you see a fact saved in both places, the notes check will find it.
 - The secret guard looks for known key formats and for values next to words like "token" or "password". A secret with no recognisable shape and no such label gets past it, and so does a file copied into the notes folder with `cp`. A passphrase made of ordinary words can pass too.
 - Repeat detection across sessions depends on the helper script noting a workflow the first time. It notes an instruction of ten words or fewer that starts with a word such as release, deploy, migrate, bump, publish, roll back or upgrade ("release alpha 0.3.0", "now deploy staging"), and it remembers the plain opening words of other requests of up to 40 words, so that a later request that opens the same way is recognised; questions and statements are left out. A routine phrased differently each time is not recognised, and becomes a skill only if repeated within one session or when you ask for one. Only plain words and version numbers are written to the note; anything else is replaced by `...`. A request that mentions a password, key or token is noted with only the procedure word, small words and environment names ("rotate the ... key ..."), so a key rotation can still become a skill.
 - Which line a prompt gets is decided by word patterns in the request ("fyi", "we always", "remember", an ENV_STYLE name, a correction). A fact stated without any such word gets the short line. The standing instructions still cover it: in testing Claude saved such a fact in 4 of 4 runs with the final wording, and in 1 of 2 with the wording before it. Starting with "fyi" or "remember" makes it certain.

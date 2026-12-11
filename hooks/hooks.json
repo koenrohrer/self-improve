@@ -75,6 +75,12 @@
             "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
             "timeout": 10,
             "onFailure": "continue"
+          },          {
+            "type": "command",
+            "if": "Edit(//**/.claude/projects/*/memory/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
           }
         ]
       },
@@ -105,6 +111,12 @@
           {
             "type": "command",
             "if": "Write(//**/CLAUDE.local.md)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },          {
+            "type": "command",
+            "if": "Write(//**/.claude/projects/*/memory/**)",
             "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
             "timeout": 10,
             "onFailure": "continue"

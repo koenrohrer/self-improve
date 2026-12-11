@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.36"
+  version: "0.2.37"
 ---
 
 # Doctor
@@ -18,7 +18,7 @@ On Windows, `~/.claude` is `%USERPROFILE%\.claude`. The plugin folder is `${CLAU
 
 ## Checks
 
-Run all eight, in order, even when one fails.
+Run all nine, in order, even when one fails.
 
 1. **Session rules.** Look in this session's context for the heading "Self-improvement rules (from the self-improve plugin)". Judge from context only; reading the file from disk proves nothing. PASS if it is there. If it is there only because `~/.claude/CLAUDE.md` contains it, PASS and say "via CLAUDE.md". If it appears twice, say so and offer to remove the copy from `~/.claude/CLAUDE.md`. Also look for the reminder line that came with this prompt and starts `self-improve:`; if it is missing, add an INFO line saying the per-prompt reminder hook did not run.
 2. **Folders.** `~/.claude/rules/` and `~/.claude/self-improve/` exist. Create whichever is missing and report "created". Then look for `~/.claude/skills/self-improve/`: that folder is a copy installed by hand before the plugin existed, and with it the rules load twice and every hook runs twice. If it is there, report FAIL "earlier copy in ~/.claude/skills/self-improve" and offer to delete that one folder; delete it only after the user's OK.
@@ -36,6 +36,7 @@ Run all eight, in order, even when one fails.
      PASS if both were refused. If either went through, the hook did not run for that path: overwrite the file with the single line `guard test`, report FAIL and say which path (file write or shell) was not guarded. If `secret_guard` is `off` in the settings, skip this part and report INFO "secret guard switched off".
 7. **State file.** `~/.claude/rules/self-improve-state.md` holds the dates for the notes check and the weekly digest, and the list of workflows done once. The plugin's hook creates it at the first session start. If it exists, report both dates and the number of done-once lines. If it is missing, report INFO "not created" and do not create it; check 8 says why.
 8. **Helper script.** Run `bash "<plugin folder>/hooks/si.sh" --self-test`. It should print `si self-test: ok`. This script writes the first-run welcome, moves the due dates, and builds the reminder on each prompt. If `bash` cannot be found or it prints anything else, report FAIL: the plugin still works from its fixed reminder, but the weekly digest, the notes-check reminder, the welcome, pausing by session and noting first-time procedures are off until Git for Windows is installed. Then run the same script with `--speed`: it prints `prompt hook speed: <n> ms per call`, roughly the wait before each prompt is sent. Report the number; from 1000 ms report WARN, above 3000 ms report FAIL (the hook has 5 seconds, after which a generic reminder is used) and ask the user to report the number in the plugin's repository.
+9. **Claude Code's own memory.** Claude Code keeps notes of its own per repo ("auto memory"), next to this plugin's. Run `bash "<plugin folder>/hooks/si.sh" own-memory` from the repo root; it prints the state, the folder, the number of entries and whether the secret guard watches the folder. This check is INFO, never a failure. If the folder is not watched (a custom `autoMemoryDirectory`), say so in one line: a secret written there would not be stopped. Change no setting of Claude Code yourself.
 
 ## Report
 
@@ -51,6 +52,7 @@ SKIP  CLAUDE.local.md: not in a git repo
 PASS  secret guard: self-test ok, test writes refused (file and shell), 300 ms per call, program start 250 ms, 4000 characters 40 ms
 INFO  state file: notes check 2027-01-07, digest 2026-12-15, 0 workflows done once
 PASS  helper script: self-test ok, 90 ms per prompt
+INFO  Claude Code's own memory: on, 3 entries for this repo, watched by the secret guard
 ```
 
 ## If the session rules are missing

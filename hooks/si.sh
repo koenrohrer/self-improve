@@ -719,6 +719,9 @@ mode_session_start() {
   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
   hook_dir; refresh_page "$DIR"
 
+  jfield transcript_path; own_memory "$DIR" "$V"
+  if [ "$AM" = on ] && ! repo_off "$DIR"; then printf '%s\n' "$AM_LINE"; fi
+
   if [ "$first_run" = 0 ]; then
     jfield source
     if [ "$V" = compact ]; then
@@ -793,8 +796,14 @@ mode_status() {
     for line in "${L[@]}"; do is_fact "$line" && here=$((here + 1)); done
     [ "$here" -gt 0 ] && herenote=" | this repo only: $here"
   fi
-  if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s\n' "$herenote" "$skills"
-  else printf 'Notes: %s in %s file%s (cap %s per file)%s | personal skills: %s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$herenote" "$skills"; fi
+  local own=""
+  own_memory "$dir" ""
+  if [ "$AM" = on ] && { [ "$AM_N" -gt 0 ] || [ "$AM_WATCHED" = no ]; }; then
+    own=" | Claude Code's own memory: $AM_N entr$([ "$AM_N" = 1 ] && echo y || echo ies) here"
+    [ "$AM_WATCHED" = no ] && own="$own (custom folder, not watched by the secret guard)"
+  fi
+  if [ "$facts" = 0 ]; then printf 'Notes: none yet%s | personal skills: %s%s\n' "$herenote" "$skills" "$own"
+  else printf 'Notes: %s in %s file%s (cap %s per file)%s | personal skills: %s%s\n' "$facts" "$files" "$([ "$files" = 1 ] || echo s)" "$cap" "$herenote" "$skills" "$own"; fi
   if [ -f "$SI/repos.list" ]; then
     local other="" r n2
     read_lines "$SI/repos.list"
@@ -1103,6 +1112,66 @@ mode_pause() {  # mode_pause paused|resumed SESSION
     echo "self-improve: could not write the pause marker"; return 1
   fi
 }
+# ---------- Claude Code's own memory (auto memory) ----------
+# Claude Code keeps notes of its own per repo, in <home>/.claude/projects/<project>/memory/, unless it
+# is switched off. The plugin does not write there; it needs to know the folder so that the two stores
+# can be compared, and whether the secret guard watches it (it does not watch a custom folder).
+main_root() {  # main_root DIR -> sets R to the repo's main folder (a worktree gives the repo it belongs to), found without starting git
+  local p="${1//\\//}" line
+  while [[ $p == */ && ${#p} -gt 1 ]]; do p="${p%/}"; done
+  R="$p"
+  while [ -n "$p" ] && [ "$p" != / ]; do
+    if [ -d "$p/.git" ]; then R="$p"; return 0; fi
+    if [ -f "$p/.git" ]; then
+      R="$p"; line=""
+      IFS= read -r line < "$p/.git" 2>/dev/null || true
+      line="${line%$'\r'}"; line="${line#gitdir: }"; line="${line//\\//}"
+      [[ $line == */.git/worktrees/* ]] && R="${line%%/.git/worktrees/*}"
+      return 0
+    fi
+    case "$p" in */*) p="${p%/*}" ;; *) break ;; esac
+    [[ $p =~ ^[A-Za-z]:$ ]] && break
+  done
+  return 0
+}
+own_memory() {  # own_memory DIR [TRANSCRIPT]: sets AM (on|off), AM_DIR (the folder for this repo), AM_N (entries), AM_WATCHED (yes|no)
+  local dir="${1//\\//}" tp="${2:-}" f buf name c custom=""
+  local off='"autoMemoryEnabled"[[:space:]]*:[[:space:]]*false' where='"autoMemoryDirectory"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+  AM=on; AM_DIR=""; AM_N=0; AM_WATCHED=yes
+  case "${CLAUDE_CODE_DISABLE_AUTO_MEMORY:-}" in 1|true|TRUE|True|yes) AM=off ;; esac
+  for f in "$D/settings.json" "$dir/.claude/settings.json" "$dir/.claude/settings.local.json"; do
+    [ -f "$f" ] || continue
+    buf="$(<"$f")" 2>/dev/null || continue
+    [[ $buf =~ $off ]] && AM=off
+    if [[ $buf =~ $where ]]; then custom="${BASH_REMATCH[1]}"; custom="${custom//\\\\//}"; custom="${custom//\\//}"; fi
+  done
+  if [ -n "$custom" ]; then
+    case "$custom" in "~"|"~/"*) custom="$H${custom#\~}" ;; esac
+    AM_DIR="${custom%/}"; AM_WATCHED=no
+    [[ $AM_DIR =~ \.claude/projects/[^/]+/memory$ ]] && AM_WATCHED=yes
+  else
+    main_root "$dir"
+    name="${R//[^A-Za-z0-9]/-}"
+    AM_DIR="$D/projects/$name/memory"
+    if [ ! -d "$AM_DIR" ] && [ -n "$tp" ]; then
+      tp="${tp//\\\\//}"; tp="${tp//\\//}"
+      [ -d "${tp%/*}/memory" ] && AM_DIR="${tp%/*}/memory"
+    fi
+  fi
+  if [ -d "$AM_DIR" ]; then
+    for c in "$AM_DIR"/*.md; do
+      [ -f "$c" ] || continue
+      case "$c" in */MEMORY.md) ;; *) AM_N=$((AM_N + 1)) ;; esac
+    done
+  fi
+  return 0
+}
+AM_LINE='self-improve: if Claude Code'"'"'s own memory (auto memory) is on, one fact has one home. What you save through this plugin (a rule, definition, preference or correction) is not also written to that memory, and its entries are not copied into notes. The state of the work in a repo is that memory'"'"'s job. A secret value goes in neither.'
+mode_own_memory() {  # own-memory [DIR]: four lines for the skills that compare the two stores
+  local dir="${1:-$PWD}"
+  own_memory "$dir" ""
+  printf 'state: %s\nfolder: %s\nentries: %s\nwatched by the secret guard: %s\n' "$AM" "$AM_DIR" "$AM_N" "$AM_WATCHED"
+}
 repo_root() {  # sets R to the repo root of DIR (or DIR itself outside git), forward slashes
   local dir="${1:-$PWD}" top
   top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)"
@@ -1217,7 +1286,8 @@ case "${1:-}" in
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
   repo-notes)    mode_repo_notes "${2:-}" ;;
+  own-memory)    mode_own_memory "${2:-}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|--self-test|--speed" >&2; exit 64 ;;
 esac

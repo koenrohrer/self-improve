@@ -19,3 +19,5 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
 
 - `python3 dev/mock_shots.py` builds the notes page from an invented profile and writes the screenshots in `assets/`. Nothing in that profile is real.
 - `python3 dev/diagram.py` draws `assets/how-it-learns-*.svg` in the style of the eval charts.
+
+`ROADMAP.md` is the plan after 0.2.36: five changes to the design, each with the test that decides whether it ships.

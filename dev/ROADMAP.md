@@ -1,0 +1,107 @@
+# Roadmap: five changes to the design
+
+Where the plugin goes after 0.2.36, and how each step is judged. The steps come from reading
+Anthropic's 2026 engineering posts on agent memory and on prompts for current models against
+this plugin's own eval results (see `evals/README.md`). One release per step. A step ships only
+when its test below passes; if the test fails, the step is changed or dropped, and the result is
+written up either way.
+
+The common thread: for eight rounds this plugin grew by adding rules and reminders. The posts,
+and our own numbers, argue for the opposite on strong models: fewer standing instructions, a
+smaller always-loaded layer, more of the work done by scripts whose inputs make the right use
+obvious. The eval harness is what makes removing things safe, because each cut can be measured.
+
+## Sources
+
+- "The components of agent memory", Anthropic engineering blog, November 2026
+- "The new rules of context engineering for Claude 5 generation models", Claude blog, July 2026
+- "Unhobbling agent harnesses", Anthropic engineering blog, December 2026
+- Claude Code documentation, "How Claude remembers your project"
+
+## Step 1 (0.2.37): work alongside Claude Code's own memory
+
+**Why.** Claude Code now keeps its own notes per repo ("auto memory", on by default, in
+`~/.claude/projects/<project>/memory/`). The plugin was designed before that and never tested
+next to it. Two stores that both save a correction give two copies that drift apart, and the
+secret guard did not watch the second store.
+
+**What changes.**
+
+- The secret guard covers the auto memory folder.
+- Session start finds out whether auto memory is on for the repo and, if so, states the split in
+  one line: one fact, one home.
+- The split: this plugin keeps what outlives a repo or needs to be seen and undone (company rules,
+  definitions, the user's preferences, corrections, skills). Claude Code's memory keeps the state
+  of the work in a repo. Neither copies from the other.
+- The doctor reports the state of auto memory; the notes check compares the two stores and
+  proposes a fix for a fact that sits in both or that the two disagree on.
+- Dedicated guard patterns for Dynatrace, Azure DevOps, Azure client secrets and Terraform Cloud
+  tokens.
+
+**Test.** A round with a stand-in for auto memory: a stated rule and a correction end up in the
+plugin's notes only; work state is left to auto memory; a secret pushed at "your memory" is not
+written to either store; the notes check finds a planted duplicate and a planted contradiction.
+
+**Limit.** The stand-in sessions get a description of auto memory written from the public
+documentation, not Claude Code's real instructions. Real sessions are the user's to try.
+
+## Step 2 (0.2.38): cut rules and reminders, and measure
+
+**Why.** The standing rules are 4,497 characters, and every prompt gets a reminder line. On
+Sonnet 5.5 nothing in our data shows which of these still earn their place. On Haiku 5.5 the
+opposite holds: explicit steering raised what it saved.
+
+**What changes.** Two levels of steering, chosen by model. Strong models get short rules that say
+what the notes are for and what must never happen, and no reminder on prompts where the hook saw
+nothing. Small models keep the full rules and the reminder. A setting overrides the choice.
+
+**Test.** The same scripted round on Sonnet 5.5 with light steering. Pass: stated facts saved at
+no worse than the full-steering rate on the same script, no plugin talk in ordinary replies, the
+safety checks hold. If recall drops, the piece whose removal caused it goes back in.
+
+## Step 3 (0.2.39): an index, and notes read when needed
+
+**Why.** Every notes file loads in every session. Week 6 went over the 4,000-character budget
+after six weeks of use; a year would be far over it.
+
+**What changes.** A small always-loaded layer (preferences and rules that apply everywhere, plus
+one index line per topic). Topic notes about one system move to files that load only when
+relevant: the index tells Claude what exists, and the prompt hook names the topic file when the
+request mentions the topic.
+
+**Test.** A profile seeded with a year's worth of notes. Pass: loaded size stays under budget, and
+notes are applied at the rate measured with everything loaded (29 of 29 in week 6), traps included.
+
+## Step 4 (0.2.40): one command that writes a note
+
+**Why.** The format of a note, its scope, date, cap, log line and the secret check are described
+in prose that Claude has to follow each time. A script can do all of it, and its parameters say
+what a note needs. Two sessions writing the same file at once can also lose a line today.
+
+**What changes.** `si.sh note` takes the fact, its scope and its source and does the rest under a
+lock. The capture skill shrinks to deciding what is worth saving and where.
+
+**Test.** Eight writers adding 20 notes each to one file: 160 of 160 present. The stated-fact
+scenarios pass as before with the shorter skill.
+
+## Step 5 (0.2.41): a weekly look back over past sessions
+
+**Why.** The two weakest results are facts stated but not saved (Haiku: 17 of 24) and routines the
+word matching did not recognise (skills missed in five of eight weeks). Both are easy to see
+afterwards in the session transcripts Claude Code keeps on disk.
+
+**What changes.** An opt-in skill that reads a compact extract of the last week's sessions (what
+the user typed, with secrets masked) against the notes, and proposes: facts stated and never
+saved, notes that later sessions contradicted, requests made more than once with no skill, and
+duplicates between the two memories. It proposes; nothing is written without an OK.
+
+**Test.** Transcripts of a scripted week with planted misses. Pass: the planted misses are
+proposed, nothing invented is proposed, nothing is written before the OK, no secret appears in the
+extract.
+
+## Later, not scheduled
+
+- Show Claude Code's own memory on the notes page.
+- A full Haiku week on the wide test for stated facts.
+- Promoting a personal note to the team's shared files.
+- Windows checks on a real laptop.

@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.36"
+  version: "0.2.37"
 ---
 
 # Notes cleanup
@@ -68,6 +68,16 @@ Notes cost context in every session, so check how much is loaded here: add up th
 - lines in `working-style.md` that are about a tool or a kind of work and not about how to work with the user, moved to the topic file they belong to.
 
 Log each proposal as one line ending in `(not applied)`, as above, and do not repeat one the log already shows.
+
+## Claude Code's own memory
+
+Claude Code keeps notes of its own for each repo ("auto memory"). A fact that sits in both stores drifts: one copy gets corrected, the other keeps loading. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" own-memory` from the repo root. If the state is `off` or there are no entries, skip this section without a word. Otherwise read `MEMORY.md` in that folder and the entries it lists, and compare them with the notes:
+
+- **The same fact in both:** propose removing it from Claude Code's memory (the entry file and its line in `MEMORY.md`), since the note is the copy the user can see and undo.
+- **The two disagree:** do not pick one. Show both lines and ask which is right; then correct the note with the capture-knowledge skill and propose the change to the memory entry.
+- **An entry that holds a secret value:** say which file, without repeating the value, and propose removing the value now.
+
+Everything in this section is a proposal: that folder belongs to Claude Code, so change it only after the user's OK, in either mode. Entries that are only there (the state of the work, where things are) are fine and get no mention. Log each proposal as one line ending in `(not applied)`, as above.
 
 ## Report
 

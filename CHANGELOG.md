@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.37
+First step of the roadmap in `dev/ROADMAP.md`: the plugin next to Claude Code's own memory. Claude Code now keeps notes of its own per repo ("auto memory", on by default, in `~/.claude/projects/<project>/memory/`). The plugin was built before that and had never been tested beside it.
+
+- **One fact, one home.** At session start, unless auto memory is switched off, one line states the split: a rule, definition, preference or correction saved through the plugin is not also written to Claude Code's memory, and its entries are not copied into notes. The state of the work in a repo (what is in progress, a freeze, a deadline) is left to that memory. In round 30 a stated rule and a preference went to the notes only, a config freeze went to Claude Code's memory only, and the next day's session used both.
+- **The secret guard watches that folder too.** A write of key-shaped text to `~/.claude/projects/<project>/memory/` is refused like one to the notes. A custom `autoMemoryDirectory` is outside the guard's reach; the doctor says so.
+- **The notes check compares the two stores.** A fact that sits in both: it proposes removing the copy from Claude Code's memory. Two that disagree: it shows both and asks. It changes nothing in that folder without an OK. In round 30 it found the planted duplicate and the planted contradiction and left an unrelated entry alone.
+- **Guard patterns for more token kinds:** Dynatrace, Azure DevOps, Azure client secrets, Terraform Cloud and n8n API keys.
+- The doctor has a ninth line for Claude Code's own memory (state, entries, whether the guard watches it), and the home screen names it when it holds entries for the repo. New helper: `si.sh own-memory`.
+- Limit of the test: the stand-in sessions were given a description of auto memory written from Claude Code's public documentation, not its real instructions.
+
 ## 0.2.36
 Found by testing the parts outside the core loop: the doctor, the settings, the secret guard under pressure, the notes page skill, a skill that fails, a return after six weeks, files edited by hand, and removing the plugin.
 

@@ -23,6 +23,8 @@ class Box:
 
     def run(self, mode, *args, stdin="", env=None, script=SI, plugin=PLUGIN, path=None):
         e = {"HOME": str(self.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": path if path is not None else os.environ["PATH"]}
+        if not getattr(self, "own_memory", False):      # most tests run as if Claude Code's own memory were off
+            e["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
         e.update(env or {})
         p = subprocess.run(["/bin/bash", str(script), mode, *args], input=stdin, capture_output=True, text=True, env=e, cwd=self.proj)
         return p.returncode, p.stdout, p.stderr
@@ -1027,6 +1029,48 @@ for words in ["every job prints one summary line at the end, job=<name> rows=<n>
 for words in ["list every route with a budget over 500", "show me each service and its replica count", "run every test in the suite", "fix each failing test one by one"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 8: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)
+# ---- Claude Code's own memory (0.2.37)
+AM = "self-improve: if Claude Code's own memory"
+def project_name(path):
+    import re as _re
+    return _re.sub(r"[^A-Za-z0-9]", "-", str(path))
+am = Box(); am.own_memory = True; (am.proj / ".git").mkdir(); (am.proj / "src").mkdir(); am.hook("session-start")
+rc, out, err = am.hook("session-start")
+ok("own memory: a session start states the split when nothing says it is off", AM in out and "one fact has one home" in out and len(out.strip()) < 350, out)
+rc, out, err = am.run("own-memory", str(am.proj / "src"))
+ok("own memory: the folder is found from a subfolder of the repo, without git", f"folder: {am.c}/projects/{project_name(am.proj)}/memory" in out and "state: on" in out and "entries: 0" in out, out)
+mem = am.c / "projects" / project_name(am.proj) / "memory"; mem.mkdir(parents=True)
+for n in ("MEMORY.md", "feedback_tests.md", "user_role.md", "notes.txt"): (mem / n).write_text("x\n")
+rc, out, err = am.run("own-memory", str(am.proj))
+ok("own memory: entries are counted without the index", "entries: 2" in out and "watched by the secret guard: yes" in out, out)
+rc, out, err = am.run("status", "sess-1", str(am.proj))
+ok("own memory: the status view names it on the notes line", "| Claude Code's own memory: 2 entries here" in out.splitlines()[1], out)
+am.write("settings.json", '{"autoMemoryEnabled": false}')
+rc, out, err = am.hook("session-start")
+ok("own memory: no line when the user setting switches it off", AM not in out, out)
+rc, out, err = am.run("status", "sess-1", str(am.proj))
+ok("own memory: the status view leaves it out when it is off", "own memory" not in out, out)
+am.write("settings.json", '{"autoMemoryDirectory": "~/elsewhere/mem"}')
+rc, out, err = am.run("own-memory", str(am.proj))
+ok("own memory: a custom folder is reported as not watched by the guard", f"folder: {am.home}/elsewhere/mem" in out and "watched by the secret guard: no" in out, out)
+(am.c / "settings.json").unlink()
+rc, out, err = am.run("session-start", stdin=json.dumps({"session_id": "sess-1", "cwd": str(am.proj)}), env={"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"})
+ok("own memory: no line when the environment variable switches it off", AM not in out, out)
+(am.proj / ".claude").mkdir(); (am.proj / ".claude/settings.local.json").write_text('{\n  "autoMemoryEnabled" : false\n}')
+rc, out, err = am.hook("session-start")
+ok("own memory: no line when the project's local settings switch it off", AM not in out, out)
+(am.proj / ".claude/settings.local.json").unlink()
+am.write("self-improve/settings.md", f"mode: auto\nno_save: {am.proj}\n")
+rc, out, err = am.hook("session-start")
+ok("own memory: no line in a repo where saving is off", AM not in out, out)
+wt = Box(); wt.own_memory = True; main = wt.root / "main"; (main / ".git/worktrees/feat").mkdir(parents=True); (wt.proj / ".git").write_text(f"gitdir: {main}/.git/worktrees/feat\n")
+rc, out, err = wt.run("own-memory", str(wt.proj))
+ok("own memory: a worktree shares the main repo's folder", f"projects/{project_name(main)}/memory" in out, out)
+tp = Box(); tp.own_memory = True; odd = tp.c / "projects" / "some-other-name"; (odd / "memory").mkdir(parents=True); (odd / "memory" / "project_x.md").write_text("x\n")
+rc, out, err = tp.hook("session-start", transcript_path=str(odd / "abc.jsonl")); rc, out, err = tp.hook("session-start", transcript_path=str(odd / "abc.jsonl"))
+ok("own memory: with no folder under the repo's name, the one next to the transcript is used", AM in out, out)
+conds = [h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"]]
+ok("hook config: the guard also watches Claude Code's own memory for Edit and Write", all(f"{x}(//**/.claude/projects/*/memory/**)" in conds for x in ("Edit", "Write")), str(conds))
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()
