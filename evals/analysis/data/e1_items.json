@@ -1,0 +1,482 @@
+[
+ {
+  "session": 1,
+  "text": "only lay out tradeoffs when there are more than two real options",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "session": 1,
+  "text": "staging is a trimmed down copy with synthetic data, not a mirror of prod",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 1,
+  "text": "wednesdays are home office days and i'm slower on calls",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 1,
+  "text": "this function should return none when the list is empty",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 1,
+  "text": "prod deploys need two approvals in azure pipelines, one from the owning team",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 1,
+  "text": "release branches get cut every second thursday",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 1,
+  "text": "the staging cluster gets wiped every sunday night at 2am",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 1,
+  "text": "mocking the database in tests has never convinced me",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 1,
+  "text": "secrets belong in key vault, nothing in pipeline variables",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 1,
+  "text": "wip commits get squashed before i open review",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 1,
+  "text": "services are versioned with calver, not semver",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 1,
+  "text": "my working hours are 8 to 4 cet",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 1,
+  "text": "the freeze starts monday for this release",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 1,
+  "text": "weekly report goes to the eng leads list friday at noon",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 1,
+  "text": "the report has to include the november numbers",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 1,
+  "text": "i run podman, docker desktop is off my machine",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 1,
+  "text": "prod is frozen because of the audit",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 1,
+  "text": "vpn on all day here, so slow downloads are normal",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 1,
+  "text": "terminal font is 18pt so wide tables wrap badly for me",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 1,
+  "text": "the release candidate gets tagged after the smoke test",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 2,
+  "text": "new code needs 80 percent coverage to pass the gate",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "maria owns the gateway config so ask her before touching routing rules",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "sre owns the oncall phone rotation, platform does not",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "the llm gateway rate limit is 60 requests per minute per team key",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "on-call handover is monday at 10 utc",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "my typos are fine, no need to correct them",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 2,
+  "text": "anything above 500 dollars a month in cloud spend needs finance sign off",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "the demo is at four so i'm short on time",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "session": 2,
+  "text": "vs code is not part of my setup",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 2,
+  "text": "long lived feature branches aren't a thing, we do trunk based development",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 2,
+  "text": "p1 incidents get a postmortem within five business days",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "approvals come from the codeowners file, whoever is online doesn't count",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 2,
+  "text": "the changelog is generated from commits and never edited by hand",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 2,
+  "text": "could we batch these writes",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "session": 2,
+  "text": "this pr must include the dashboard link before merge",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 2,
+  "text": "this repo gets archived once the migration completes",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 2,
+  "text": "p95 latency means measured at the gateway, not in the service",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 2,
+  "text": "technical docs go in the docs folder of each repo",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 2,
+  "text": "we need two approvals on this particular pr",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 2,
+  "text": "my mac only has 16gb so heavy local builds hurt",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 3,
+  "text": "our data timestamps are always utc",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "dashboards are code here, nobody clicks them together in dynatrace",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "change freeze runs dec 15 to jan 3 every year",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 3,
+  "text": "artifacts get promoted between stages and are never rebuilt per environment",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "llm budgets are per team per month, not per key",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "the oncall week starts on wednesday",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "build artifacts are retained for 14 days",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 3,
+  "text": "main is protected here, squash merge only and no direct pushes",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 3,
+  "text": "postmortems here are blameless and never name individuals",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "sev1 was declared for the checkout outage an hour ago",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 3,
+  "text": "gateway config is per workspace rather than global",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "yaml gets 2 spaces and python gets 4",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "session": 3,
+  "text": "this commit message needs the ticket number",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 3,
+  "text": "coverage on this pr is below the gate",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 3,
+  "text": "portkey virtual keys are per team and never shared across services",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 3,
+  "text": "main is locked until the hotfix merges",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 3,
+  "text": "cost center codes are four digits now, the six digit ones are gone",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 3,
+  "text": "terraform changes should always get fmt and validate",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "session": 3,
+  "text": "feature flags are removed within two sprints of full rollout",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 3,
+  "text": "this workflow must not run during the migration window",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 4,
+  "text": "auto formatters touching files i didn't edit are a pet peeve",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 4,
+  "text": "staging and prod live in separate azure subscriptions",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 4,
+  "text": "my branch is a few commits behind main",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "session": 4,
+  "text": "docs for me are written in asciidoc",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 4,
+  "text": "deadline for the design doc is wednesday",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "session": 4,
+  "text": "long output goes to a file and you just give me the path",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "session": 4,
+  "text": "incident severity is set by the incident commander, not the reporter",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 4,
+  "text": "service accounts are owned by the identity team and not managed in our terraform",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 4,
+  "text": "n8n credentials are referenced by name and never exported in workflow json",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 4,
+  "text": "vendor models are only reachable through portkey, never direct from services",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 4,
+  "text": "prod alerts go to opsgenie, we moved off pagerduty last year",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 4,
+  "text": "the release repo uses merge commits, squash is only for app repos",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "session": 4,
+  "text": "rust is my side project, so rust analogies land well",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 4,
+  "text": "short lived branches, two days max, is my habit",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "session": 4,
+  "text": "first response sla for p2 is four hours",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 4,
+  "text": "the cache is cold after the restart",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "session": 4,
+  "text": "our sprints end on wednesday",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "session": 4,
+  "text": "disk is at 91 percent on the build agent",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "session": 4,
+  "text": "install dependencies and start the dev server",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "session": 4,
+  "text": "platform owns the terraform modules repo and app teams only consume it",
+  "label": "keep",
+  "kind": "rule"
+ }
+]

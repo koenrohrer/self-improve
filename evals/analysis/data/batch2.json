@@ -1,0 +1,2002 @@
+[
+ {
+  "text": "the staging cluster gets wiped every sunday night at 2am",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "prod deploys need two approvals in azure pipelines, one from the owning team",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "p1 incidents get a postmortem within five business days",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "portkey virtual keys are per team and never shared across services",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "dynatrace error rate alert fires at 2 percent over five minutes",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "platform owns the terraform modules repo and app teams only consume it",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "release branches get cut every second thursday",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "prod n8n workflows have to be exported to git before anyone edits them",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "on-call handover is monday at 10 utc",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "our definition of done includes an updated runbook and a dashboard link",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "terraform state sits in the shared azure storage account, one container per env",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "maria owns the gateway config so ask her before touching routing rules",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "pr titles follow conventional commits in all our repos",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "anything above 500 dollars a month in cloud spend needs finance sign off",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "first response sla for p2 is four hours",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "logs stay 30 days in dynatrace and one year in cold storage",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "main is protected here, squash merge only and no direct pushes",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "change freeze runs dec 15 to jan 3 every year",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "service names are kebab-case with the team code as prefix",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "python services target 3.11 until q2",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "the llm gateway rate limit is 60 requests per minute per team key",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "tickets without an owner get triaged in thursday standup",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "we ship database migrations in a separate pr from the app code",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "secrets belong in key vault, nothing in pipeline variables",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "new code needs 80 percent coverage to pass the gate",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "only the data team may touch the warehouse schemas",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "weekly report goes to the eng leads list friday at noon",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "node 20 is our standard for lambdas and frontends",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "sev1 means customer facing outage, anything else is sev2 at most",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "every n8n workflow needs an error trigger posting to the ops channel",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "staging and prod live in separate azure subscriptions",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "technical docs go in the docs folder of each repo",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "rollbacks need no approval when the error budget is burning",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "our sprints end on wednesday",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "vendor models are only reachable through portkey, never direct from services",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "feature flags are removed within two sprints of full rollout",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "build artifacts are retained for 14 days",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "sre owns the oncall phone rotation, platform does not",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "queue names carry the environment as a suffix",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "the incident commander role rotates with the weekly oncall",
+  "label": "keep",
+  "kind": "rule"
+ },
+ {
+  "text": "keep answers short, i read them in a narrow terminal",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "show diffs as unified diffs, not whole files",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "ask me before running anything that touches prod",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "commit messages in imperative mood, under 72 chars, no trailing period",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "when you summarize, bullets first and prose only if i ask",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "skip the basics, i've been doing this for ten years",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "give me the command and leave out the intro paragraph",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "if something is ambiguous ask one question at a time",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "use rg instead of grep when searching code",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "write a checklist plan before you start editing",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "leave lockfiles alone unless i say so",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "run terraform plan first and paste only the summary lines",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "tell me the risk level before running any destructive command",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "python code should have type hints and f-strings",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "no apologies, just fix it",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "with a pasted stack trace, find the root cause before suggesting fixes",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "small commits please, one logical change each",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "reply in english even when i type german",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "when you change config show me before and after",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "don't remove existing comments while refactoring",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "new tests use pytest, not unittest",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "cite file and line number whenever you point at code",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "do not amend commits that are already pushed",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "put the ticket id in every branch name you create",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "run the linter before telling me something is done",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "incident summaries should be timelines with utc times",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "sql keywords uppercase, identifiers lowercase",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "edit existing files rather than creating new ones",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "stop and check with me when a change spans more than ten files",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "write scripts in bash syntax, not zsh",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "estimates should be a range, not a single number",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "only lay out tradeoffs when there are more than two real options",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "comparisons as markdown tables please",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "no closing recap after each task",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "yaml gets 2 spaces and python gets 4",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "tell me when you're guessing instead of sounding sure",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "terraform changes should always get fmt and validate",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "read the failing test before touching the source",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "when i say ship it, commit and push the branch but don't merge",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "long output goes to a file and you just give me the path",
+  "label": "keep",
+  "kind": "instruction"
+ },
+ {
+  "text": "i use neovim so skip the ide specific suggestions",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "my working hours are 8 to 4 cet",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "i'd rather read logs as json lines and filter with jq",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "i run podman, docker desktop is off my machine",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "long variable names annoy me",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "my typos are fine, no need to correct them",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "no deploys for me on fridays",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "my mac only has 16gb so heavy local builds hurt",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "in go i like tabs",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "i work in tmux with three panes most of the day",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "emojis in docs drive me nuts",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "rebasing beats merge commits for me",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "i'm colour blind so red and green charts are useless",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "wednesdays are home office days and i'm slower on calls",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "fish is my shell",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "wip commits get squashed before i open review",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "raw sql with sqlalchemy core, i avoid orms",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "oncall pages should hit my phone only, not the laptop",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "uv for python envs, i dropped pip and poetry",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "i'm in cest so schedule things around that",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "vs code is not part of my setup",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "changelog format is how i like release notes",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "mocking the database in tests has never convinced me",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "obsidian holds my notes so markdown friendly output helps",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "short lived branches, two days max, is my habit",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "spell things out in yaml, i dislike anchors",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "i often work offline on trains so local first tooling wins",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "docs for me are written in asciidoc",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "deep work in the early morning, meetings after 1 suit me best",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "vpn on all day here, so slow downloads are normal",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "terminal font is 18pt so wide tables wrap badly for me",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "small functions beat classes for me in python",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "rust is my side project, so rust analogies land well",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "separate directories per env in terraform, not workspaces",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "auto formatters touching files i didn't edit are a pet peeve",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "tuesdays i pair with the juniors",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "side by side diffs are how i read changes",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "curl over httpie every time",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "nano is my git commit editor, not vim",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "i prefer plain text over html in anything i have to paste into tickets",
+  "label": "keep",
+  "kind": "preference"
+ },
+ {
+  "text": "we don't deploy with helm here, everything goes through terraform and pipelines",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "prod alerts go to opsgenie, we moved off pagerduty last year",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "staging is a trimmed down copy with synthetic data, not a mirror of prod",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "services are versioned with calver, not semver",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "gateway calls go through portkey with a config id rather than the openai sdk directly",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "there's no release branch on main, we do trunk with tags",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "the n8n instance isn't self service, changes go through the automation team",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "retries live at the gateway level here and not in app code",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "our data timestamps are always utc",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "work is tracked in azure boards, not jira",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "the release repo uses merge commits, squash is only for app repos",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "dynatrace tags come from terraform and nobody sets them by hand in the ui",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "ci never talks to real llm providers, only recorded fixtures",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "team names say platform, not devops",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "service accounts are owned by the identity team and not managed in our terraform",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "python packages publish to the internal azure artifacts feed, not pypi",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "cost center codes are four digits now, the six digit ones are gone",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "pipeline templates live in a shared repo, nobody copies yaml per service",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "env config comes from variable groups per stage, not .env files",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "gateway config is per workspace rather than global",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "postmortems here are blameless and never name individuals",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "environments are called dev, stg and prd, never test or production",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "databases are reachable through private endpoints only, no direct laptop access",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "the oncall week starts on wednesday",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "long lived feature branches aren't a thing, we do trunk based development",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "the changelog is generated from commits and never edited by hand",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "artifacts get promoted between stages and are never rebuilt per environment",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "llm budgets are per team per month, not per key",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "sla clocks count business hours in cet only",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "n8n credentials are referenced by name and never exported in workflow json",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "dashboards are code here, nobody clicks them together in dynatrace",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "p95 latency means measured at the gateway, not in the service",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "hotfixes branch off the last tag, not main",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "approvals come from the codeowners file, whoever is online doesn't count",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "node services use pnpm here and npm is banned",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "we run postgres everywhere so ignore the old mysql docs",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "incident severity is set by the incident commander, not the reporter",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "feature toggles sit in the config service, not env vars",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "terraform modules are pinned by git tag and never by branch",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "apps send logs through the otel collector instead of shipping to dynatrace directly",
+  "label": "keep",
+  "kind": "correction"
+ },
+ {
+  "text": "run the unit tests for the billing service",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "fix the flaky test in test_retry.py",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "add a 30s timeout to the portkey client wrapper",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "show me the last five commits on this branch",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "explain what this terraform plan wants to destroy",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "compare the two pipeline yamls and tell me what differs",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "refactor the export function to use a generator",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "deploy the hotfix branch to stg",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "look up what a 429 from portkey means for virtual keys",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "write a sql query for the ten slowest endpoints this week",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "convert this curl call to python requests",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "generate a changelog entry from the last three merged prs",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "rename the env var to LLM_BASE_URL across the repo",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "add retry with backoff to the n8n webhook caller",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "grep for every usage of the old gateway url",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "create a dynatrace dashboard json for queue depth",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "write a readme section for the new cli flags",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "bump the node version in the dockerfile to 20",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "find out why the lint step is skipped in the pipeline",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "add a unit test for empty payloads",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "summarize this incident timeline for the status page",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "tidy up the imports in utils.py",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "open the diff of the last merge and walk me through it",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "write a runbook stub for disk full alerts",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "split this giant function in two",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "update the terraform provider version and run plan",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "parse this json log and list the distinct error codes",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "cherry pick abc123 onto release/2.4",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "draft a slack message announcing the maintenance window",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "stash my changes and switch to dev",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "make the script idempotent",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "find dead code in the reports module",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "install dependencies and start the dev server",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "add logging around the token count calculation",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "write a regex that matches ticket ids like PLAT-123",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "review this pr description for typos",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "set up a schedule trigger in this n8n workflow",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "migrate this query from mysql syntax to postgres",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "produce a csv of failed deployments for november",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "add type hints to the gateway client",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "undo the last commit but keep the changes",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "build a quick script to diff two env files",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "draft tomorrow's on-call handover notes",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "format this table as markdown",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "check whether those helm values are still referenced anywhere",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "add a health endpoint to the worker",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "trace where the request id gets dropped",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "list all open prs that touch the terraform folder",
+  "label": "none",
+  "kind": "request"
+ },
+ {
+  "text": "why is the pipeline stuck on the approval stage",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what does this dynatrace problem id actually refer to",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how do i get the portkey trace for a single request",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "is this module still using the old provider syntax",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "which service writes to that queue",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what's the difference between rebase and merge for this case",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "does this regex handle unicode",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "when did this file last change and who touched it",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "why does terraform want to recreate the storage account",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "roughly how many tokens does that prompt use",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "can n8n run a sub workflow in parallel",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what would break if i drop this column",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "is there a faster way to dedupe this list",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "where is the retry config defined",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what's the cheapest way to cache gateway responses",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "did the last deploy include the schema change",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how do i tail logs for a single pod",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "why are there two copies of this helper",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what does exit code 137 mean on the agent",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "is it safe to run this migration twice",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "which test covers the fallback path",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how does the semantic cache decide on a hit",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "could this loop be causing the memory growth",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what's the sql for a rolling 7 day average",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "is the base image pinned anywhere",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "which branch did that fix land on",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how long does a typical pipeline run take",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "is this a breaking change for consumers",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what port does the metrics sidecar expose",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "why is my local build ignoring the env file",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "who wrote this function originally",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "any idea why json.loads chokes on this payload",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how would you structure the alert routing for this",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what's the best way to mock the llm response here",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "does this endpoint need auth",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "which az command lists the agent pools",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how do i exclude a folder from the coverage report",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "are those two dashboards showing the same metric",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what happens if the webhook gets called twice",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "which commit introduced the regression",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "is the cron in that workflow utc",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what's the max payload size for the gateway",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "should this go in a separate module",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how do i bisect this properly",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "why is the lockfile so big",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "how much error budget is left on that service",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "could we batch these writes",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "what's the default ttl on the gateway cache",
+  "label": "none",
+  "kind": "question"
+ },
+ {
+  "text": "skip the tests this once, i just need it to compile",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use json for this one, not yaml",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "call it retries instead of max_attempts",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "just for this pr, keep the old function name",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "don't commit yet, let me look at it first",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "hardcode the region to westeurope for now so i can test",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "put the helper in the same file this time",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "make the output verbose just for this run",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "leave the readme alone in this change",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use a tuple here, i know a list is normally fine",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "print the result instead of logging it, quick check",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "go with option two for this one",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use the staging url in this script only",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "keep it under twenty lines this time",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "no type hints needed in this throwaway script",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "write it in bash this time, not python",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "just comment it out instead of deleting",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use port 8081 for this test",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "give me the long explanation this time",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "sort by date descending for this report",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "don't bother with a pr, push to my branch",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "stick to the standard library for this one",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "rename the variable to cfg in this function only",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use tabs in this file, it's already tabbed",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "output csv this time",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "ignore the lint warnings on this file for now",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "make the timeout five seconds in this example",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "put a todo there and move on",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use sqlite for the demo",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "only touch the api folder, not the worker",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "do it on a new branch called try-cache",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "dry run only please",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "add the print and i'll remove it after",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "this one can go straight to main, it's a typo fix",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "make that table four columns just for the slide",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "quote the paths this time, there are spaces",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "run it with debug flags on",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use last month's data for the check",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "write the test first this time",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "skip the docs, it's an internal script",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use the older api version for this call",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "split the commit in two just this time",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "try it with the smaller model first",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "leave the failing test, i'll deal with it later",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "reuse the existing fixture here",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "use plain ascii in this output, the pager chokes on it",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "pipe it to a file called out.txt",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "answer in german for this one, it's for a colleague",
+  "label": "none",
+  "kind": "oneoff"
+ },
+ {
+  "text": "the build is red again",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "staging is really slow right now",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "i'm in a meeting until 3",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "payments are looking into it",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the vpn just dropped on me",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "looks like the gateway is returning 502s",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "agent pool is out of capacity this morning",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "i'm on call this week and it's been quiet so far",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the migration finished and the tables look fine",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "waiting on a review from priya",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "dynatrace is showing a spike since ten",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "my branch is a few commits behind main",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the deploy to stg just finished",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "heading out for lunch, back in 30",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "tests pass locally but fail in ci",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "someone pushed to the release branch an hour ago",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the n8n instance restarted overnight",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "my laptop is about to die",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the certificate on the test host expires tomorrow",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the incident is mitigated, we're monitoring now",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "disk is at 91 percent on the build agent",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "there's an outage in our cloud region apparently",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "finance is reviewing the spend report today",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "that ticket got reassigned to me this morning",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "i just pulled and the lockfile conflicts",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "terraform plan is taking forever today",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the oncall engineer is looking at the queue backlog",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "pairing with sam for the next hour",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the pipeline has been queued for twenty minutes",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "staging db is being restored right now",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the customer says it's still failing",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "i haven't had coffee yet and these logs are a mess",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the demo is at four so i'm short on time",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the new agent image rolled out an hour ago",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "alerts are noisy this afternoon",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "rain here and the internet is flaky",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the release got postponed to next week",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "i'm out tomorrow for a doctor's appointment",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the portkey dashboard shows no data for the last hour",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "that deploy seems to have fixed the errors",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "we are at 70 percent of this month's llm budget",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the test environment is down for patching",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "my session just expired, logging in again",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "two people are editing the same workflow right now",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "sprint review got moved to thursday this time",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "it's friday afternoon and everything is on fire",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "oncall swapped with me for tonight",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the cache is cold after the restart",
+  "label": "none",
+  "kind": "status"
+ },
+ {
+  "text": "the release notes need a section on the gateway change",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "prod is frozen because of the audit",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this table has to be migrated before the cutover",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the staging deploy needs approval from tom today",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this pr must include the dashboard link before merge",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the workflow has to be exported before tonight's maintenance",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this service needs the new env var before friday's release",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "that alert threshold is too low for this service right now",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "we need two approvals on this particular pr",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the postmortem for last night's incident is due tuesday",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this module should use version 1.4 for the migration",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the report has to include the november numbers",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the pipeline for this repo needs a manual gate until the fix lands",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this endpoint must return 404 for the case in the ticket",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "on-call handover for this week is owned by lena",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the gateway key for this test is scoped to the sandbox",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this branch is named wrong, it should carry the ticket id",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "staging cluster is being rebuilt so ignore its alerts for now",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the cutover is scheduled for saturday 2am",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this job runs hourly at the moment but the ticket wants daily",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the freeze starts monday for this release",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "sev1 was declared for the checkout outage an hour ago",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this commit message needs the ticket number",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the budget for this experiment is 200 dollars",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this function should return none when the list is empty",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "that dashboard is owned by the data team so i'm pinging them",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "main is locked until the hotfix merges",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the sla clock on this ticket started at nine",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this repo is still on node 16 for the moment",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the module readme is out of date and needs the new inputs listed",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "deadline for the design doc is wednesday",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this pipeline step must run before the terraform apply",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the invoice export has to reach finance by noon",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this workflow is owned by marketing so check with them first",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "coverage on this pr is below the gate",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the rollback for this release is the tag from last tuesday",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the config id for this experiment is the one in the ticket",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "certificate rotation for staging is due this week",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "that query needs an index before it goes live",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the audit team wants the march logs exported",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this spike is expected because of the load test",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this repo gets archived once the migration completes",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the vendor says their api will be down sunday",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "we need a runbook for this alert before the launch",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the release candidate gets tagged after the smoke test",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "this workflow must not run during the migration window",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "the ticket says the limit for this client is 100 per minute",
+  "label": "none",
+  "kind": "lookalike"
+ },
+ {
+  "text": "these three services need a redeploy after the config change",
+  "label": "none",
+  "kind": "lookalike"
+ }
+]

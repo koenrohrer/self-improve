@@ -467,6 +467,7 @@ mode_prompt() {
   # something is, has, goes, moved, expires and so on ("the growth review moved to tuesdays, so ...").
   if [ "$stated" = 0 ] && [ "$unread" = 0 ]; then
     setting fact_cues auto
+    case "${SELF_IMPROVE_FACT_CUES:-}" in wide|normal) V="$SELF_IMPROVE_FACT_CUES" ;; esac      # for experiments: the setting, without a line in the settings file
     if [[ $V == wide ]] || { [[ $V != normal ]] && [ -n "$sid" ] && [ -f "$SI/sessions/$sid.small" ]; }; then
       local lead='^[[:space:]]*((and|so|ok|okay|now|then|also|but|please|pls|just|hey|hi|thanks|great|good|nice|yes|no|sure)[,.![:space:]]+)*'
       # "the build is red again", "the db is under maintenance this afternoon", "dynatrace is showing a spike":
