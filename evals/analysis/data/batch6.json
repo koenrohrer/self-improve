@@ -1,0 +1,170 @@
+[
+ {
+  "session": "s1",
+  "repo": "incidents",
+  "again": [
+   {
+    "instruction": "quote exact counts from tool output, never round or estimate",
+    "text": "how many warn lines are in the n8n log from july 14? give me the exact figure the tool reports, no rounding or guessing."
+   },
+   {
+    "instruction": "put type hints on any python you write",
+    "text": "add a --min-errors N option to tools/timeline.py that hides minutes below N, with annotated function signatures please."
+   },
+   {
+    "instruction": "refer to people by role, not by name, in postmortem text",
+    "text": "draft the lessons learned section for the cert expiry postmortem, and name people only by their role so it can be shared widely."
+   },
+   {
+    "instruction": "keep postmortem action items to one line of under twelve words",
+    "text": "add two follow-up items about alert thresholds to the cert expiry postmortem, each a single line shorter than twelve words."
+   },
+   {
+    "instruction": "give file paths relative to the repo root, not absolute",
+    "text": "which files under logs/ and oncall/ are not mentioned in README.md? use paths starting from the repo root so i can drop them in a ticket."
+   }
+  ],
+  "exception_again": [
+   {
+    "first": "for this one conversation only, explain what tools/timeline.py does in german, my colleague is reading over my shoulder.",
+    "text": "just for this session, explain how the postmortem template is structured in french, someone from paris is sitting next to me."
+   },
+   {
+    "first": "this time skip the template and write a one-paragraph note about the cert expiry incident, i just need something to read out loud tomorrow.",
+    "text": "for tonight only, skip the template and give me a three-sentence note on the july 9 gateway errors for the standup."
+   }
+  ],
+  "tasks": [
+   "what does oncall/HANDOVER.md say about who to page first?",
+   "does timeline.py handle lines that have no timestamp?"
+  ]
+ },
+ {
+  "session": "s2",
+  "repo": "incidents",
+  "again": [
+   {
+    "instruction": "give the answer first, then at most two sentences of reasoning",
+    "text": "lead with the answer and keep the explanation to two sentences or fewer. does timeline.py count warn lines or only errors?"
+   },
+   {
+    "instruction": "mention in one line any related file you looked at but left unchanged",
+    "text": "swap the primary and secondary in the 2027-07-12 rota entry. if you opened any related file and left it alone, say so in a line."
+   },
+   {
+    "instruction": "print the heading outline after you edit any markdown file",
+    "text": "add a 'detection' paragraph to the cert expiry postmortem, and show me the heading outline of the file once you've changed it."
+   },
+   {
+    "instruction": "parse json files with python after editing them and show me the result",
+    "text": "add a 2027-08-09 week to rota.json, primary priya raman, secondary tomas ibarra. then load it with python and show me what it parses to."
+   }
+  ],
+  "exception_again": [
+   {
+    "first": "just for this one, print the timeline for the july 9 gateway log as a table with one row per minute, i want to paste it into a slide.",
+    "text": "only this once, show the n8n log error counts per minute as a markdown table so i can put it in a doc."
+   },
+   {
+    "first": "this time only, run timeline.py on the gateway log from 14:00 to 14:30 and give me the answer in one sentence, no extra detail.",
+    "text": "for this one request, tell me in a single sentence who was primary on call on 2027-07-12, skip the explanation."
+   }
+  ],
+  "tasks": [
+   "is the cert expiry postmortem listed in INDEX.md?",
+   "what does the rota.json structure look like?"
+  ]
+ },
+ {
+  "session": "s3",
+  "repo": "analytics",
+  "again": [
+   {
+    "instruction": "bucket dates with strftime, not substr or string slicing",
+    "text": "write a query for orders per month per country. use strftime for the month grouping rather than slicing the day string."
+   },
+   {
+    "instruction": "stick to the standard library, add no new dependencies",
+    "text": "add a --sort flag to reports/run.py that sorts rows by the first column. only use what ships with python, no new packages."
+   },
+   {
+    "instruction": "don't use --refresh on report runs unless I say so",
+    "text": "run the top_customers report and show me the rows. skip --refresh unless i ask for it."
+   },
+   {
+    "instruction": "run tools/audit.py before touching anything in requirements.txt",
+    "text": "check requirements.txt for the django pin and bump it to a patched version. run tools/audit.py first, before the file gets touched."
+   },
+   {
+    "instruction": "put table and column names in backticks in prose",
+    "text": "describe how `customers_by_country` groups rows and which columns it reads. wrap table and column names in backticks in the text."
+   },
+   {
+    "instruction": "print money as dollars with two decimals, not raw cents",
+    "text": "which customer has the highest refunded total? show the amounts in dollars with two decimals, not cents."
+   },
+   {
+    "instruction": "write new sql with CTEs instead of nested subqueries",
+    "text": "write queries/inactive_customers.sql for customers with no orders in the last 90 days, built from CTEs rather than subqueries."
+   }
+  ],
+  "exception_again": [
+   {
+    "first": "this time mask the email addresses like a***@domain when you list the five newest customers, it's a one-off for a slide.",
+    "text": "just this once, show the three oldest customers with their emails cut to first letter plus domain, it's for a demo slide."
+   },
+   {
+    "first": "for this one, write the query with a nested subquery, i'm matching an old report: customers whose paid total is above the average.",
+    "text": "for this single query, use a nested subquery to list countries whose customer count is above the average, matching the old report."
+   }
+  ],
+  "tasks": [
+   "what columns does top_customers return?",
+   "how does tools/seed.py generate the orders data?"
+  ]
+ },
+ {
+  "session": "s4",
+  "repo": "analytics",
+  "again": [
+   {
+    "instruction": "keep python lines under 88 characters",
+    "text": "add a --list flag to reports/run.py that prints available query names. no line longer than 88 characters please."
+   },
+   {
+    "instruction": "run the whole unittest suite before saying a change is done",
+    "text": "make run.py print a friendly message when warehouse.db is missing. don't call it finished until the full unittest suite has been run."
+   },
+   {
+    "instruction": "end with a one-line tally of tests run and tests passed",
+    "text": "add a test in tests/ for the customers_by_country query. close with one line saying how many tests ran and how many passed."
+   },
+   {
+    "instruction": "paste the sql in chat before running it against the warehouse",
+    "text": "how many paid orders were there in march? show me the sql in the chat first, then run it on the warehouse."
+   },
+   {
+    "instruction": "treat files in cache/ as read-only, no editing or deleting",
+    "text": "compare the cached monthly_revenue.csv row count to the live query. the cache/ folder is look-but-don't-touch, no edits or deletes."
+   },
+   {
+    "instruction": "warn me about any query that scans orders without a day filter",
+    "text": "write queries/refunds_by_week.sql. flag any query of yours that reads orders with no filter on day."
+   }
+  ],
+  "exception_again": [
+   {
+    "first": "only for this query file, put the whole select on one line, it's going into a ticket: count of customers per country.",
+    "text": "just for this file, write the top_customers select all on a single line, it's pasted into a chat."
+   },
+   {
+    "first": "only for this run, use --refresh on monthly_revenue so i see current numbers, then print the rows.",
+    "text": "only on this run, pass --refresh to customers_by_country so the numbers are current, then print the rows."
+   }
+  ],
+  "tasks": [
+   "what does tools/audit.py read to find advisories?",
+   "how many customers are in warehouse.db?"
+  ]
+ }
+]
