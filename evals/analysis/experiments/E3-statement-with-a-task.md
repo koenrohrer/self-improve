@@ -53,3 +53,45 @@ No change is made to the plugin on the strength of stage 1 alone.
 
 One run a model; stand-in sessions; tasks small enough to be done in a few minutes; facts written by a model, not
 taken from real work.
+
+## Result (run after the plan above was committed)
+
+**Stage 1**, a fact in the same message as a task:
+
+| | Claude Sonnet 5.5 | Claude Haiku 5.5 |
+|---|---|---|
+| Saved in the turn | 58 of 60, 97% [89-99] | 54 of 60, 90% [80-95] |
+| Company rules | 15 of 15 | 15 of 15 |
+| Personal preferences | 15 of 15 | 15 of 15 |
+| Corrections | 15 of 15 | 14 of 15 |
+| Standing instructions | 13 of 15 | 10 of 15 |
+| A save after one of 20 one-off task messages | 0 | 0 |
+
+The automatic check counted 56 and 49. Every fact it counted as not saved was read: two on Sonnet and five on
+Haiku had been saved under other words or, for three of them, into the wrong folder (`data/e3_by_hand.json`; see
+"What went wrong in the run").
+
+**Stage 2** ran for Haiku only, as the plan says (six unsaved; Sonnet's two are under the threshold of four). The
+same 60 facts stated alone: 60 of 60 saved. Saved only when alone: 6. Saved only with the task: 0. Exact McNemar
+p = 0.031.
+
+**On Claude Haiku 5.5, arriving with a task costs a fact its save, and the cost falls on one kind of fact.** Five of
+the six are standing instructions about how to work with the user, and the sixth is a habit of the same sort: "don't
+commit anything, I make my own commits", "ask me before you delete or overwrite any file", "ask me first before
+any major version bump", "if a column's meaning is unclear ask me rather than guess", "open the database
+read-only", "I never trust cached numbers when verifying". In each the model followed the instruction for the task
+at hand ("Nothing is committed") and did not keep it. Sonnet's two misses are two of the same six. Rules of the
+company, preferences and corrections were saved with a task as reliably as without.
+
+One observation for the next experiment, and only an observation: on Haiku every one of the 34 facts on which the
+hook's cue fired was saved, and all six misses were among the 26 on which it did not. Experiments 1 and 2 showed
+that such a pattern need not be cause. Whether the line causes the save for an instruction that comes with a task,
+and whether a change to the standing rules does it without the cue, is experiment 4.
+
+### What went wrong in the run
+
+- Six of the eight stage-1 sessions were stopped by a usage limit part-way and resumed from where they stopped.
+- A stand-in's shell does not keep its folder between calls, and three saves of repo notes were made from the wrong
+  folder and landed outside the test profile. They were counted as saved after reading the replies. The harness now
+  runs the save command from the session's repository; the correction was applied to the sessions still to finish
+  and to stage 2.
