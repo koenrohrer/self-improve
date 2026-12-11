@@ -1246,6 +1246,62 @@ ok("layers: a file of the user's own is never moved or counted", "terraform.md" 
 only = Box(); (only.c / "self-improve/notes").mkdir(parents=True); (only.c / "self-improve/notes/dynatrace.md").write_text("<!-- managed by self-improve -->\n# Dynatrace\n- Dynatrace: alert names start with the team (2026-11, told by user)\n")
 rc, out, err = only.hook("session-start")
 ok("layers: a profile whose notes are all in the second folder is not a first run", "first session since the plugin was installed" not in out, out[:200])
+# ---- what the user typed in recent sessions (0.2.41)
+def transcript(box, project, name, lines):
+    d = box.c / "projects" / project; d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_text("\n".join(lines) + "\n")
+def uline(text, ts, sid="s1", cwd="/work/repo", **kw):
+    d = {"parentUuid": None, "isSidechain": False, "type": "user", "message": {"role": "user", "content": text}, "uuid": "u", "timestamp": ts, "cwd": cwd, "sessionId": sid}
+    d.update(kw); return json.dumps(d, separators=(",", ":"))
+sx = Box()
+rc, out, err = sx.run("sessions")
+ok("sessions: no transcript folder, one plain line", out.strip() == "No session files found under ~/.claude/projects." and rc == 0, out + err)
+HEX = "8f14e45fceea167a" + "5a36dedd4bea2543"
+transcript(sx, "-work-repo with space", "s1.jsonl", [
+    uline("fyi we always squash-merge", "2026-12-08T10:00:00.000Z"),
+    json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": 'the reply mentions "type":"user" and must not show'}]}, "timestamp": "2026-12-08T10:00:05.000Z", "sessionId": "s1"}, separators=(",", ":")),
+    json.dumps({"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "t1", "type": "tool_result", "content": "output of a tool " + "x" * 9000}]}, "timestamp": "2026-12-08T10:00:06.000Z", "sessionId": "s1", "cwd": "/work/repo"}, separators=(",", ":")),
+    uline("a prompt written for a subagent", "2026-12-08T10:01:00.000Z", isSidechain=True),
+    uline("<command-name>/clear</command-name>", "2026-12-08T10:02:00.000Z"),
+    uline("a line the app added", "2026-12-08T10:02:30.000Z", isMeta=True),
+    uline("a summary after compaction", "2026-12-08T10:02:40.000Z", isCompactSummary=True),
+    uline(f"use this for now: {HEX}", "2026-12-08T10:03:00.000Z"),
+    uline("the db password: hunter2hunter2", "2026-12-08T10:03:30.000Z"),
+    uline('rename "foo" to bar\nand run the tests', "2026-12-08T10:04:00.000Z"),
+    uline([{"type": "text", "text": "what does this screenshot show"}, {"type": "image", "source": {"data": "A" * 20000}}], "2026-12-08T10:05:00.000Z"),
+    uline("word " * 200, "2026-12-08T10:06:00.000Z"),
+    uline("this one is three weeks old", "2026-11-20T10:00:00.000Z"),
+    uline("deploys only happen on Tuesdays", "2026-12-09T09:00:00.000Z", sid="s2", cwd="C:\\Users\\me\\infra"),
+])
+(sx.c / "projects/-work-repo with space/s1/subagents").mkdir(parents=True); (sx.c / "projects/-work-repo with space/s1/subagents/a.jsonl").write_text(uline("deep in a subagent folder", "2026-12-09T09:00:00.000Z") + "\n")
+rc, out, err = sx.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: the user's messages are listed by day and repo", "## 2026-12-08, repo: repo" in out and "- fyi we always squash-merge" in out and "## 2026-12-09, repo: infra" in out and "- deploys only happen on Tuesdays" in out and rc == 0 and err == "", out + err)
+ok("sessions: replies, tool output, subagent prompts, commands and app lines are left out", not any(w in out for w in ("the reply mentions", "output of a tool", "written for a subagent", "command-name", "the app added", "after compaction", "deep in a subagent")), out)
+ok("sessions: a pasted key is replaced even with no name next to it", HEX not in out and "use this for now: [long value left out]" in out, out)
+ok("sessions: a message the secret guard would refuse is left out whole", "hunter2" not in out and "a message that looked like it held a secret was left out" in out, out)
+ok("sessions: quotes and line breaks in a message come out readable", '- rename "foo" to bar and run the tests' in out, out)
+ok("sessions: a message with an image keeps its text", "- what does this screenshot show" in out, out)
+ok("sessions: a long message is cut", "word word" in out and "[cut]" in out and max(len(l) for l in out.splitlines()) < 460, out)
+ok("sessions: older than the period is left out", "three weeks old" not in out and "2026-12-03 to 2026-12-10" in out.splitlines()[0], out)
+ok("sessions: the heading counts messages and sessions", "7 messages in 2 sessions" in out.splitlines()[0], out.splitlines()[0])
+transcript(sx, "-work-client", "s3.jsonl", [uline("the support pin is 4471 and our contact is Jonas", "2026-12-09T11:00:00.000Z", sid="s3", cwd="/work/client"),
+                                             uline("invoices here are numbered per client", "2026-12-09T11:05:00.000Z", sid="s3", cwd="/work/client")])
+rc, out, err = sx.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: a short code named as one is replaced", "4471" not in out and "the support pin is [code left out] and our contact is Jonas" in out, out)
+sx.write("self-improve/settings.md", "mode: auto\nno_save: /work/client\n")
+rc, out, err = sx.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: nothing from a repo where saving is switched off", "numbered per client" not in out and "repo: client" not in out and "squash-merge" in out, out)
+sx.write("self-improve/settings.md", "mode: auto\n")
+rc, out, err = sx.run("sessions", "--days", "30", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: --days widens the period", "three weeks old" in out, out)
+rc, out, err = sx.run("sessions", "--max", "300", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("sessions: over the size, the oldest messages go and the newest stay", "numbered per client" in out and "squash-merge" not in out and "oldest messages were left out" in out, out)
+rc, out, err = sx.run("sessions", env={"SELF_IMPROVE_TODAY": "2027-03-01"})
+ok("sessions: nothing in the period, one plain line", out.strip() == "No sessions in the last 7 days.", out)
+names = sorted(p_.name for p_ in (PLUGIN / "skills").iterdir())
+ok("skills: look-back is there and says it only proposes", "look-back" in names and "nothing is written without the user's OK" in (PLUGIN / "skills/look-back/SKILL.md").read_text().replace("\n ", ""), str(names))
+rc, out, err = sx.hook("prompt", prompt="look back over this week")
+ok("prompt: a request to look back is addressed to the plugin", out.startswith("self-improve: this request is addressed to the plugin"), out)
 # ---- speed
 b = Box(); b.notes(); b.state("2027-01-05", "2026-12-12", once=[ONCE]); b.write("self-improve/log.md", LOG_OLD + LOG_NEW); b.write("self-improve/settings.md", "mode: auto\nno_save: /somewhere/else\n")
 t = time.time()

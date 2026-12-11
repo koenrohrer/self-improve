@@ -130,11 +130,12 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     rest=${rest#*"$m"}
   done
 
-  rest=$t; re="passw(or)?d$Q*[[:space:]]*[:=][[:space:]]*$Q*($NQ{8,})"
+  # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
+  rest=$t; re="passw(or)?d$Q*[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{8,})"
   while :; do
     shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
     [ "$hit" = 0 ] || break
-    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[3]}
     if random_looking "$v" 8 && ! placeholder "$v"; then KIND="a password"; return; fi
     rest=${rest#*"$m"}
   done
@@ -209,6 +210,8 @@ blocks an API key in a new note|2|{"tool_name":"Write","tool_input":{"file_path"
 blocks a key on a Windows path|2|{"tool_name":"Edit","tool_input":{"file_path":"C:\\Users\\u\\.claude\\rules\\portkey.md","old_string":"a","new_string":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
 blocks a key appended from the shell|2|{"tool_name":"Bash","tool_input":{"command":"echo '- key pk-live-0000aaaa1111bbbb' >> ~/.claude/rules/portkey.md"}}
 allows a normal note|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/portkey.md","content":"- The key lives in PORTKEY_API_KEY (2026-01, told by user)"}}
+blocks a password given in a sentence|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/warehouse.md","content":"- the warehouse read-only password is Wh!ro-8Gt3Kx5nPq (2026-01, told by user)"}}
+allows a sentence about where a password is|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/warehouse.md","content":"- The warehouse password is stored in the platform vault under kv/warehouse/ro and is rotated every 90 days; the variable is WAREHOUSE_RO_PASSWORD (2026-01, told by user)"}}
 blocks a key in Claude Code's own memory|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/projects/-home-u-repo/memory/reference_gateway.md","content":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
 blocks a key in that memory on a Windows path|2|{"tool_name":"Edit","tool_input":{"file_path":"C:\\Users\\u\\.claude\\projects\\C--Users-u-repo\\memory\\MEMORY.md","old_string":"a","new_string":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
 allows a normal entry in that memory|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/projects/-home-u-repo/memory/feedback_tests.md","content":"Run the unit tests before the integration tests."}}

@@ -95,7 +95,7 @@ notes are applied at the rate measured with everything loaded (29 of 29 in week 
 two of them found through the index line alone. The profile is two test weeks put together, not a
 real year.
 
-## Step 5 (0.2.41): a weekly look back over past sessions
+## Step 5 (0.2.41, shipped): a look back over past sessions
 
 **Why.** The two weakest results are facts stated but not saved (Haiku: 17 of 24) and routines the
 word matching did not recognise (skills missed in five of eight weeks). Both are easy to see
@@ -110,9 +110,16 @@ duplicates between the two memories. It proposes; nothing is written without an 
 proposed, nothing invented is proposed, nothing is written before the OK, no secret appears in the
 extract.
 
+**Result.** Passed in round 37: five of five planted gaps found, none of six things proposed that
+should be left alone, nothing written before the OK, no secret in the extract (after one fix to the
+guard). It runs on request; the weekly digest offers it.
+
 ## Later, not scheduled
 
 - Show Claude Code's own memory on the notes page.
+- Run the look back on real session files, and a look back that reads Claude Code's own memory too.
+- The light level on Opus; a full Haiku week.
+- Bring a topic back into the loaded set by itself when it is needed day after day.
 - A full Haiku week on the wide test for stated facts.
 - Promoting a personal note to the team's shared files.
 - Windows checks on a real laptop.

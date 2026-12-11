@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.41
+Fifth step of the roadmap: a look back over past sessions.
+
+- **New skill `look-back`.** Saving happens in the moment, and some things slip through. Claude Code keeps a transcript of every session on your computer; on request ("look back over this week", "what did you miss") the plugin reads what you typed in the last seven days and compares it with the notes and skills: facts said and not saved, notes you have since contradicted, and workflows asked for in more than one session with no skill. It lists at most seven findings with your own words and the day, and writes nothing until you say which to keep. What you turn down is logged and not proposed again. The weekly digest ends with one line that offers it.
+- **What it reads, and what it leaves out.** A new helper mode, `si.sh sessions`, prints only your own messages: no replies, no tool output, no subagent sessions. Long messages are cut at 400 characters; a long run of letters and digits is replaced; a short code named as one ("the support pin is ...") is replaced; a message the secret guard would refuse is left out whole; messages from a repo where saving is switched off are not read. Nothing leaves the machine.
+- **Round 37.** Week 5's 17 sessions written out as transcripts, with two notes taken away, one note set back to a value the user had replaced, and two repeated workflows without a skill. The look back found all five, and one more that was not planted: a statement made after the user had asked for saving to stop in that repo, which it listed last and marked as such. It did not propose the week's two one-offs, a rule the user took back with "undo that", a rule the user later said was dropped, or the two workflows that already have skills. Neither of the two messages that held a secret reached it. Nothing was written before the user answered; afterwards the three facts and the correction were saved through the note command, the postmortem workflow became a skill, and the one the user turned down was logged.
+- **The secret guard now catches "the password is ..."** written as a sentence; before, only `password:` and `password =` counted. Found by this round: such a message passed the extract's check.
+- Limits: one run, on transcripts built from a test week in Claude Code's file format, not on real session files.
+
 ## 0.2.40
 Fourth step of the roadmap: an index, and notes that are read when needed.
 

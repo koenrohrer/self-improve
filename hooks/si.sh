@@ -396,7 +396,7 @@ mode_prompt() {
     pausenote="use the pause skill so that it is recorded and holds for the whole session; a reply alone does not record it. Session id for the pause skill: $sid."
     idnote=" If this request asks to stop or resume saving, $pausenote"
   fi
-  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that ]] && direct=1   # a skill runs, or the plugin is addressed
+  [[ $prompt =~ ^[[:space:]]*/ || $prompt =~ self-improve|skill|undo|save[[:space:]]automatically|keep[[:space:]]asking|(auto|ask)[[:space:]]mode|resume[[:space:]]saving|my[[:space:]]notes|notes[[:space:]]page|have[[:space:]]you[[:space:]]saved|did[[:space:]]you[[:space:]]learn|learn[[:space:]]from[[:space:]](our|my|the|these)[[:space:]](code[[:space:]])?(reviews?|prs?|pull[[:space:]-]requests?|review[[:space:]]comments)|learn[[:space:]](this|the)[[:space:]]repo|reviewers[[:space:]]keep|you[[:space:]]learned|weekly[[:space:]]digest|secret[[:space:]]guard|(remove|delete|forget|drop|correct|update|change)[[:space:]]+(the|that|this|my|your)[[:space:]]+(saved[[:space:]]+)?(note|notes|rule)([^a-z]|$)|forget[[:space:]]+that|look[[:space:]]back[[:space:]](over|at|on)|what[[:space:]](did|have)[[:space:]]you[[:space:]](miss|missed) ]] && direct=1   # a skill runs, or the plugin is addressed
   [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
   if paused "$sid"; then
     shopt -u nocasematch
@@ -1516,6 +1516,104 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
   return 0
 }
 
+# ---------- what the user typed in recent sessions ----------
+# Claude Code keeps a transcript of every session on this computer, in <home>/.claude/projects/<project>/.
+# The look-back skill reads from them what the user typed, to find what the notes missed. This mode
+# prints only that: no replies, no tool output, no subagent sessions. Long messages are cut, a long
+# run of letters and digits is replaced, and a message the secret guard would refuse is left out.
+# Nothing leaves the machine. (A very long line is shortened to its first 4,000 and last 1,500
+# characters before bash reads it: the text is at the front, the time and the folder at the back.)
+#   si.sh sessions [--days N] [--max CHARS]
+mode_sessions() {
+  local days=7 max=24000 f files line date cutoff text repo sid last="" total=0 n=0 nsess=0 cutnote=0 out=() re tok dig let
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --days) days="${2:-7}"; shift ;;
+      --max)  max="${2:-24000}"; shift ;;
+    esac
+    shift
+  done
+  [[ $days =~ ^[0-9]{1,3}$ ]] || days=7
+  [[ $max =~ ^[0-9]{3,6}$ ]] || max=24000
+  today; is_date "$T" || return 0
+  add_days "$T" "-$days"; cutoff="$OUT"
+  load_settings
+  [ -d "$D/projects" ] || { echo "No session files found under ~/.claude/projects."; return 0; }
+  # oldest session first where find can print the time (GNU find, also in Git Bash); otherwise in the order found
+  files="$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime "-$((days + 2))" -printf '%T@\t%p\n' 2>/dev/null | sort -n | cut -f2-)"
+  [ -n "$files" ] || files="$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime "-$((days + 2))" 2>/dev/null)"
+  [ -n "$files" ] || { echo "No sessions in the last $days days."; return 0; }
+  while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    while IFS= read -r line; do
+      INPUT="$line"
+      jfield timestamp; date="${V:0:10}"
+      is_date "$date" || continue
+      [[ $date < $cutoff ]] && continue
+      re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+      text=""
+      if [[ $line =~ $re ]]; then text="${BASH_REMATCH[1]}"; else jfield text; text="$V"; fi
+      [ -n "$text" ] || continue
+      text="${text//\\n/ }"; text="${text//\\r/}"; text="${text//\\t/ }"; text="${text//\\\"/\"}"; text="${text//\\\\/\\}"
+      text="${text#"${text%%[![:space:]]*}"}"
+      case "$text" in "<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*|"") continue ;; esac
+      if [ "${#text}" -gt 400 ]; then text="${text:0:400} [cut]"; fi
+      # a short code given as one ("the support pin is 4471") is too short for any other rule
+      shopt -s nocasematch
+      if [[ $text =~ (pin|passcode|pass[[:space:]]code|access[[:space:]]code)[[:space:]]*(is|:|=)[[:space:]]*([0-9]{3,10}) ]]; then text="${text//"${BASH_REMATCH[3]}"/[code left out]}"; fi
+      shopt -u nocasematch
+      # a long run of letters and digits is left out whatever surrounds it: a key pasted without a name gives the guard nothing to go on
+      while [[ $text =~ (^|[^A-Za-z0-9+=])([A-Za-z0-9+=]{24,}) ]]; do
+        tok="${BASH_REMATCH[2]}"; dig="${tok//[^0-9]/}"; let="${tok//[^A-Za-z]/}"
+        if [ "${#dig}" -ge 3 ] && [ "${#let}" -ge 3 ]; then text="${text//"$tok"/[long value left out]}"
+        else text="${text//"$tok"/${tok:0:10} ${tok:10}}"; fi      # not a key: break it so the loop moves on
+      done
+      jfield cwd; repo="${V//\\\\//}"; repo="${repo%/}"
+      repo_off "$repo" && continue        # a repo where saving is switched off: what was said there stays there
+      repo="${repo##*/}"
+      jfield sessionId; sid="$V"
+      if [ "$sid|$date" != "$last" ]; then
+        last="$sid|$date"; nsess=$((nsess + 1))
+        out+=("" "## $date, repo: ${repo:-unknown}")
+      fi
+      total=$((total + ${#text} + 3))
+      out+=("- $text"); n=$((n + 1))
+    done < <(grep -h '"type":"user"' -- "$f" 2>/dev/null | grep -v -e '"tool_use_id"' -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' | sed -E 's/^(.{4000}).{1,}(.{1500})$/\1"\2/')
+  done <<< "$files"
+  [ "$n" -gt 0 ] || { echo "No sessions in the last $days days."; return 0; }
+  # over the size: the oldest messages go first
+  local kept=() i=0
+  while [ "$total" -gt "$max" ] && [ "$i" -lt "${#out[@]}" ]; do
+    if [[ ${out[$i]} == "- "* ]]; then total=$((total - ${#out[$i]} - 1)); n=$((n - 1)); cutnote=1; out[$i]=$'\x01'; fi
+    i=$((i + 1))
+  done
+  for (( i = 0; i < ${#out[@]}; i++ )); do
+    [ "${out[$i]}" = $'\x01' ] && continue
+    # a session heading whose messages are all gone goes too
+    if [[ ${out[$i]} == "## "* ]]; then
+      local j=$((i + 1)) any=0
+      while [ "$j" -lt "${#out[@]}" ] && [[ ${out[$j]} != "## "* ]]; do [[ ${out[$j]} == "- "* ]] && any=1; j=$((j + 1)); done
+      [ "$any" = 1 ] || { nsess=$((nsess - 1)); [ "${#kept[@]}" -gt 0 ] && [ -z "${kept[${#kept[@]}-1]}" ] && unset "kept[${#kept[@]}-1]"; continue; }
+    fi
+    kept+=("${out[$i]}")
+  done
+  out=("${kept[@]}")
+  # secrets: one check of everything; only when that finds something, message by message
+  local joined
+  printf -v joined '%s\n' "${out[@]}"
+  if note_secret "$joined"; then
+    for (( i = 0; i < ${#out[@]}; i++ )); do
+      [[ ${out[$i]} == "- "* ]] || continue
+      note_secret "${out[$i]}" && out[$i]="- [a message that looked like it held a secret was left out]"
+    done
+  fi
+  echo "# What the user typed, $cutoff to $T: $n messages in $nsess sessions"
+  echo "Only the user's own messages, oldest session first; long ones are cut at 400 characters."
+  [ "$cutnote" = 1 ] && echo "The oldest messages were left out to stay near $max characters."
+  printf '%s\n' "${out[@]}"
+  return 0
+}
+
 # ---------- Claude Code's own memory (auto memory) ----------
 # Claude Code keeps notes of its own per repo, in <home>/.claude/projects/<project>/memory/, unless it
 # is switched off. The plugin does not write there; it needs to know the folder so that the two stores
@@ -1694,7 +1792,8 @@ case "${1:-}" in
   repo-notes)    mode_repo_notes "${2:-}" ;;
   own-memory)    mode_own_memory "${2:-}" ;;
   note)          shift; mode_note "$@" ;;
+  sessions)      shift; mode_sessions "$@" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|note|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|note|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac

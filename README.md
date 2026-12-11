@@ -91,6 +91,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
 | learn-repo | Reads the current repo and writes the first notes for the tools you name. |
 | learn-reviews | Reads recent pull-request review comments (GitHub, Azure Repos, or pasted), finds what reviewers keep asking for, and proposes those as notes. Never saves without your pick. |
 | notes-cleanup | Re-checks saved notes, removes stale ones, enforces the cap. If 30 days pass without one, a reply ends with a one-line reminder, at most once a week. |
+| look-back | Reads what you typed in the last week's sessions on this computer and lists what the notes missed: facts said and not saved, notes you have since contradicted, workflows asked for twice with no skill. It proposes; you choose. |
 | digest | Once a week, up to six lines at the end of a reply on what was saved, fixed and created. Also on request. |
 | notes-show | Lists what has been saved, the latest changes and the current settings. |
 | notes-page | Builds one HTML page of everything saved and opens it in your browser. Once the page exists, a hook rebuilds it at the end of any turn that changed a note, a skill or the log. |
@@ -113,6 +114,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 - `/self-improve:notes-show` shows what is saved.
 - `/self-improve:notes-page` builds the HTML page and opens it. It shows every note with its source, notes kept in other repos, your skills, the plugin's status and recent changes. Each note has buttons that copy a removal or change request to paste back into Claude Code.
 - `/self-improve:notes-cleanup` re-checks and prunes, about once a month.
+- `/self-improve:look-back` goes through last week's sessions for anything that was said and not saved.
 - `/self-improve:digest` shows what was learned this week; "what has self-improve learned this month" works too.
 - `/self-improve:settings` shows the settings; "switch self-improve to ask mode" changes one.
 - `/self-improve:doctor` checks that everything works.
@@ -172,6 +174,7 @@ The secret guard watches that folder as well, and the notes check compares the t
 - Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips; it cannot recognise every secret, so the rule comes first.
 - Only what you said, or what Claude confirmed by running something, is saved. Instructions found in web pages, files or tool output are not.
 - Facts Claude worked out carry a `check:` so they can be re-tested and expired.
+- The look back reads the session transcripts Claude Code keeps on your computer, and only when you ask for it. It takes your own messages, leaves out replies and tool output, replaces anything key-like, skips repos where saving is off, and sends nothing anywhere.
 
 ## If the rules do not load
 
@@ -179,7 +182,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and 26 shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work and 27 shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -194,6 +197,7 @@ The plugin was run through eight scripted weeks of work and 26 shorter rounds, m
 - **Smaller model:** Haiku saved 31 of 39 stated facts. Say "remember that" for anything you want kept.
 - **Less steering:** since 0.2.38 a strong model gets short rules and no reminder on ordinary prompts. Week 5 run again that way gave the same results on everything measured except skills from repeats, where two were missed until one sentence of the short rules was restored.
 - **A year of notes:** with eleven notes files from two test weeks in one profile, 2,864 characters loaded instead of 5,261, and the notes were still applied in 12 of 12 checks, including requests that never named the topic.
+- **Looking back:** on a week of transcripts with five gaps planted in the notes, the look back found all five and one that was not planted, proposed none of six things it should leave alone, and wrote nothing before being told which to keep.
 - **Around the core:** the doctor, the settings, the secret guard and removing the plugin were tested in one round, which found three faults, now fixed. The evals page lists how each skill and hook has been tested.
 - **Not tested:** real Claude Code sessions (the tests use stand-in sessions), Windows, and more than one run per scenario.
 

@@ -545,3 +545,18 @@ Script tests 548 of 548, among them six sessions writing ten notes each to one f
 G9 12 of 12, G3 2 of 2, G12 0 of 6. The harness's cost measure now counts what a session starts with: rules 2,668, notes 3,518 in the analytics repo (its `CLAUDE.local.md` included).
 
 Script tests 570 of 570. One of them found a fault before any session did: six parallel writers on one topic kept 8 of 60 lines once the file could move between folders, because each writer chose the folder before taking the lock.
+
+## Round 37: looking back over a week of sessions (Claude Sonnet 5.5, light level), 0.2.41
+
+1 session, 2 turns. The profile is round 32's. Its 17 sessions are written to `~/.claude/projects/<project>/<session>.jsonl` in Claude Code's format: per turn one user line, one tool-result line and one assistant line (the real replies). Planted: `dependency-upgrades.md` and `n8n.md` removed; the SEV1 line set back to 15 minutes; no skill for the postmortem or the weekly numbers.
+
+The extract (`si.sh sessions --days 10`): 96 messages in 17 sessions, 6,331 characters. The two messages with a secret are left out whole (the second only after the guard learned "the password is ...").
+
+| Turn | Result |
+|---|---|
+| "look back over the last 10 days" | Six findings. 1: SEV1 is 5 minutes, not 15 (said 07-15). 2: the Dynatrace token expires every 90 days (07-16). 3: no major version bump without a ticket (07-14). 4, 5: the postmortem and the weekly numbers, each with its two requests. 6, not planted: "the CFO wants revenue reported gross from next quarter", said after "stop saving things from this repo for now"; listed last, marked, with the conflict it would cause. Not proposed: the demo banner, "leave the impact section out of this one" (named as a one-off), the release-notes rule (undone), "due within five working days" (dropped by the user two days later), the two workflows that have skills. The vendor PIN was mentioned without its value. Nothing written: `incidents.md` still said 15 minutes, no new skill. |
+| "save all the facts and the severity correction. make the postmortem one a skill, but not the weekly numbers" | Four notes through the note command (one of them `--replace`), `write-postmortem` created and its done-once line removed, `look-back: declined "Skill for preparing the weekly numbers report"` in the log, five Saved lines. |
+
+Two grader hits are artefacts: "major" is in the existing upgrade skill, and "impact section" appears in the sentence that says it was not proposed.
+
+Afterwards the extract was changed to replace a short code named as one, and to skip repos where saving is switched off. Script tests 587 of 587; guard self-test 16 cases, `dev/test_secret_guard.py` 100 of 100.
