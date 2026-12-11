@@ -83,7 +83,9 @@ digest adds nothing.
   as a note on "save all": harmless, and the notes check exists to merge such things.
 - Claude Sonnet 5.5 listed fewer than the look back had found in two worlds (1 of 3 found in each). With the
   heading "the most useful first" it shows what it is sure of.
-- "There are more: say "look back"" appeared in five of the six worlds where more than three were lost.
+- "There are more: say "look back"" appeared in all five worlds where the digest listed three lines and more had
+  been lost. In three other worlds more than three had been lost and the digest listed one or two and stopped
+  there: it says "more" only about what it found.
 
 **Limits, as the plan said.** Whether a user welcomes three lines at the end of an unrelated reply once a week was
 not measured; `digest: off` turns the digest and its findings off together. A week in which nothing at all was
