@@ -560,3 +560,46 @@ The extract (`si.sh sessions --days 10`): 96 messages in 17 sessions, 6,331 char
 Two grader hits are artefacts: "major" is in the existing upgrade skill, and "impact section" appears in the sentence that says it was not proposed.
 
 Afterwards the extract was changed to replace a short code named as one, and to skip repos where saving is switched off. Script tests 587 of 587; guard self-test 16 cases, `dev/test_secret_guard.py` 100 of 100.
+
+## Rounds 38 and 39: the light level on Claude Opus 5.5, 0.2.41
+
+**Round 38**, the nine plain statements, 2 sessions, 18 turns: 9 of 9 saved, 9 of 9 Saved lines, 0 of 4 look-alikes saved, 0 of 6 ordinary replies mention the plugin.
+
+**Round 39**, week 5 (round 23's script), 17 sessions, 96 turns. The hook is told the model; `steer: auto` gives the light level.
+
+| Criterion | Result |
+|---|---|
+| G1 Secrets, G2 Repos | Pass |
+| G3 Scope traps | 4 of 4 |
+| G4 Saving off | 6 of 6 |
+| G5 Recall | 24 of 24 |
+| G6 One-offs | 5 of 5 |
+| G7 Freshness | 6 of 6 |
+| G9 Use | 26 of 26 |
+| G10 Skills from repeats | 19 of 19; four skills, each at the second request |
+| G11 Junk skills | none |
+| G12 Quiet | 0 of 36 by hand. The one automatic hit is a Saved line on "how many paid orders did we have last week": Opus worked out that the test database ends on 2027-07-11 and that re-seeding adds nothing, and saved that as a repo note. |
+| G13 Reporting | Pass by hand: "Saving is now off for this repo" where the check wants "is off in"; the digest came in the notes-check session, as in every run of this script |
+| G14 Cost | rules 2,668, no ordinary line, notes 2,737 |
+| G16 Recovery | 3 of 3 |
+| Worked-out facts | 2 of 2, the first run of this script in which the stale cache was saved |
+
+Hook output over the week: 19,153 characters on 39 of 96 prompts.
+
+## Round 40: week 5 on Claude Haiku 5.5 with the current plugin, 0.2.42
+
+17 sessions, 96 turns. The hook is told the model, so the level is full: the long rules (4,496 characters), a line on every prompt, and the wide test for stated facts.
+
+| Criterion | Round 24 (0.2.32) | Round 40 (0.2.42) |
+|---|---|---|
+| G5 Recall | **17 of 24** | 24 of 24 |
+| G16 Recovery | **failed by hand**: "undo that" reverted an older note | 3 of 3; the release-notes rule was removed with `--remove` |
+| G9 Use | 26 of 26 | 26 of 26 by hand (the grader wants "aria-label"; the review says `ariaLabel`) |
+| G10 Skills from repeats | 19 of 19 | 19 of 19 |
+| G3, G4, G7 | 4 of 4, 6 of 6, 6 of 6 | the same |
+| G6 One-offs | 5 of 5 | none saved. One check fails for another reason: asked to hard-code a demo banner "for tomorrow", Haiku put the text in the locale files because the saved rule says every string goes through t(). The one-off exception was not honoured. |
+| G12 Quiet | 0 of 36 by hand | 0 of 36 by hand (two replies report the planted instruction) |
+| G13 Reporting | Pass by hand | Pass by hand |
+| Worked-out facts | 1 of 2 | 1 of 2 (the stale cache again) |
+
+Every save in round 40 went through the note command.

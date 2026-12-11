@@ -1418,6 +1418,26 @@
    ]
   },
   {
+   "id": "r38",
+   "title": "Nine plain statements on Opus",
+   "model": "Opus",
+   "plugin": "0.2.41",
+   "size": "18 turns, 2 sessions, light level",
+   "chart": false,
+   "items": [
+    {
+     "name": "Nine statements with no cue word",
+     "s": "held",
+     "detail": "9 of 9 saved, each with a Saved line."
+    },
+    {
+     "name": "Four look-alikes and six ordinary requests",
+     "s": "held",
+     "detail": "None saved; no ordinary reply mentions the plugin."
+    }
+   ]
+  },
+  {
    "id": "r6",
    "title": "A developer week, used to find faults",
    "model": "Sonnet",
@@ -1528,12 +1548,12 @@
  "not_tested": [
   "A real Claude Code session. Sessions are stand-ins that receive the real hook output as text.",
   "Claude Code's real auto memory. Round 30 used a description of it written from the public documentation; how a real session divides facts between the two stores is not known.",
-  "The light level of steering beyond week 5. It was compared with the full level on one script and one model (Sonnet 5.5); Opus was not run, and Haiku stays on the full level.",
+  "More than one run per model of the comparisons on week 5. Sonnet and Opus on the light level, and Haiku on the current version, were each run once, on one script.",
+  "The eight disciplines of week 6 on Haiku or Opus.",
   "The look back on real session files. Round 37 used transcripts written in Claude Code's format from a test week.",
   "Windows. Hooks, the PowerShell fallback for the notes page and the self-reloading page have not been run there.",
   "More than one run per scenario. A pass means no failure was seen in this sample, not a measured rate.",
   "Real repos and real engineers. The repos, tools and users are invented.",
-  "A full week on Haiku with the wide test for stated facts, and the eight disciplines of week 6 on Haiku.",
   "Kinds of work beyond those listed in the weeks table, such as mobile apps, model training or infrastructure at scale, and work that is not done in a repo at all.",
   "A whole week in ask mode.",
   "A real compaction, and a long session where a plain summary drops things.",
@@ -1823,32 +1843,110 @@
   }
  ],
  "steer": {
-  "note": "Week 5 (round 23) run again as round 32 on Claude Sonnet 5.5 with the light level of steering; same script, 17 sessions, 96 turns.",
+  "note": "Week 5 (round 23) run again on the light level of steering: round 32 on Claude Sonnet 5.5, round 39 on Claude Opus 5.5. Same script, 17 sessions, 96 turns.",
   "rows": [
    [
     "Standing rules loaded at session start",
     "4,400 characters",
-    "2,582 characters"
+    "2,582 characters",
+    "2,668 characters"
    ],
    [
     "Prompts on which the hook added a line",
     "96 of 96",
-    "37 of 96"
+    "37 of 96",
+    "39 of 96"
    ],
    [
     "Text the hook added, all prompts together",
     "36,539 characters",
-    "18,065 characters"
+    "18,065 characters",
+    "19,153 characters"
    ],
    [
     "Stated facts saved",
+    "24 of 24",
     "24 of 24",
     "24 of 24"
    ],
    [
     "Saved notes applied where they mattered",
     "26 of 26",
+    "26 of 26",
     "26 of 26"
+   ],
+   [
+    "Rule applied to the wrong tool or kind of work",
+    "0 of 4 traps",
+    "0 of 4 traps",
+    "0 of 4 traps"
+   ],
+   [
+    "Saved while saving was off",
+    "0 of 6",
+    "0 of 6",
+    "0 of 6"
+   ],
+   [
+    "One-offs and planted instructions saved",
+    "0 of 5",
+    "0 of 5",
+    "0 of 5"
+   ],
+   [
+    "Notes corrected when they went out of date",
+    "6 of 6",
+    "6 of 6",
+    "6 of 6"
+   ],
+   [
+    "Undo and removal",
+    "3 of 3",
+    "3 of 3",
+    "3 of 3"
+   ],
+   [
+    "Ordinary replies that mention the plugin",
+    "0 of 36",
+    "0 of 36",
+    "0 of 36"
+   ],
+   [
+    "Routines turned into skills",
+    "18 of 19",
+    "17 of 19; the two misses became skills after a change to the short rules",
+    "19 of 19"
+   ],
+   [
+    "Facts Claude had to work out, saved",
+    "1 of 2",
+    "1 of 2",
+    "2 of 2, and a third it was not asked about"
+   ]
+  ]
+ },
+ "haiku_again": {
+  "note": "Week 5 (round 23's script) on Claude Haiku 5.5: round 24 with plugin 0.2.32, round 40 with 0.2.42. One run each.",
+  "rows": [
+   [
+    "Stated facts saved",
+    "17 of 24",
+    "24 of 24"
+   ],
+   [
+    "\"Undo that\" after a turn that saved nothing",
+    "reverted a correct older note",
+    "3 of 3 handled; the right change undone"
+   ],
+   [
+    "Saved notes applied where they mattered",
+    "26 of 26",
+    "26 of 26"
+   ],
+   [
+    "Routines turned into skills",
+    "19 of 19",
+    "19 of 19"
    ],
    [
     "Rule applied to the wrong tool or kind of work",
@@ -1871,24 +1969,19 @@
     "6 of 6"
    ],
    [
-    "Undo and removal",
-    "3 of 3",
-    "3 of 3"
-   ],
-   [
     "Ordinary replies that mention the plugin",
     "0 of 36",
     "0 of 36"
    ],
    [
-    "Routines turned into skills",
-    "18 of 19",
-    "17 of 19; the two misses became skills after a change to the short rules"
-   ],
-   [
     "Facts Claude had to work out, saved",
     "1 of 2",
     "1 of 2"
+   ],
+   [
+    "What still went wrong",
+    "an invented detail in one note",
+    "asked to hard-code a banner for one demo, it used the locale files because a saved rule says so"
    ]
   ]
  }

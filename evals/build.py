@@ -342,9 +342,16 @@ def table_week5():
 
 
 def table_steer():
-    out = ["| Over the week | Long rules, a line on every prompt | Short rules, a line only when the hook saw something |", "|---|---|---|"]
-    for name, full, light in DATA["steer"]["rows"]:
-        out.append(f"| {name} | {full} | {light} |")
+    out = ["| Over the week | Sonnet 5.5, long rules and a line on every prompt | Sonnet 5.5, short rules and a line only when the hook saw something | Opus 5.5, short rules |", "|---|---|---|---|"]
+    for row in DATA["steer"]["rows"]:
+        out.append("| " + " | ".join(row) + " |")
+    return "\n".join(out)
+
+
+def table_haiku():
+    out = ["| Week 5 on Claude Haiku 5.5 | Plugin 0.2.32 (round 24) | Plugin 0.2.42 (round 40) |", "|---|---|---|"]
+    for row in DATA["haiku_again"]["rows"]:
+        out.append("| " + " | ".join(row) + " |")
     return "\n".join(out)
 
 
@@ -374,7 +381,7 @@ def bullets_not_tested():
 
 
 BLOCKS = {"criteria": table_criteria, "weeks": table_weeks, "bars": table_bars, "scenarios": table_scenarios,
-          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6, "steer": table_steer, "coverage": table_coverage}
+          "tests": table_tests, "not-tested": bullets_not_tested, "week5": table_week5, "week6": table_week6, "steer": table_steer, "haiku": table_haiku, "coverage": table_coverage}
 
 
 def refresh_readme():

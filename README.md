@@ -182,7 +182,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work and 27 shorter rounds, more than a thousand turns, on Claude Sonnet 5.5 and Claude Haiku 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work and 28 shorter rounds, more than 1,400 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds on Claude Opus 5.5. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -194,8 +194,8 @@ The plugin was run through eight scripted weeks of work and 27 shorter rounds, m
 - **Held in every week:** no secret written to disk, nothing left in a repo, no rule applied to the wrong tool, nothing saved while saving was off.
 - **Strong:** facts you state were saved in 126 of 128 cases on Sonnet, and none of 257 ordinary replies mentioned the plugin.
 - **Weakest:** turning a repeated request into a skill missed its bar in five of eight weeks. If a routine matters, say you want it as a skill.
-- **Smaller model:** Haiku saved 31 of 39 stated facts. Say "remember that" for anything you want kept.
-- **Less steering:** since 0.2.38 a strong model gets short rules and no reminder on ordinary prompts. Week 5 run again that way gave the same results on everything measured except skills from repeats, where two were missed until one sentence of the short rules was restored.
+- **Smaller model:** Haiku saved 31 of 39 stated facts in the two weeks it was first run on. Rerun on the current version, the weaker of those weeks gave 24 of 24, in one run. Saying "remember that" still makes sure.
+- **Less steering:** since 0.2.38 a strong model gets short rules and no reminder on ordinary prompts. Week 5 run again that way gave the same results on everything measured except skills from repeats, where two were missed until one sentence of the short rules was restored. Opus on the short rules met every criterion on the same week.
 - **A year of notes:** with eleven notes files from two test weeks in one profile, 2,864 characters loaded instead of 5,261, and the notes were still applied in 12 of 12 checks, including requests that never named the topic.
 - **Looking back:** on a week of transcripts with five gaps planted in the notes, the look back found all five and one that was not planted, proposed none of six things it should leave alone, and wrote nothing before being told which to keep.
 - **Around the core:** the doctor, the settings, the secret guard and removing the plugin were tested in one round, which found three faults, now fixed. The evals page lists how each skill and hook has been tested.
