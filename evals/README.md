@@ -144,6 +144,8 @@ On Sonnet, everything that was measured came out the same, except one thing. Two
 
 This is one run on one script. It does not show that Haiku now matches Sonnet in general, and the charts above still show the earlier runs.
 
+**On other people's code the secret guard catches about half.** The guard had only been tested on cases we wrote. Scored on CredData, a public set of lines from 337 repositories that reviewers labelled as credentials or not, the released guard caught 32% on a held-out half. After changes made on the other half it catches 49% there (72% if UUIDs, which it leaves alone on purpose, are not counted), with false alarms on harmless code lines up from 2.1% to 3.2% and none on 6,059 lines of real notes. The method and the table by kind of credential are in [guard/](guard/README.md). The guard is the second line of defence, and this is the measure of how much it should be relied on.
+
 **Most awkward situations were handled on the first try.** The scenario rounds cover an existing setup with the user's own files, a profile after five weeks of use, edits requested from the notes page, two repos that share tools, and learning from review comments.
 
 <p align="center">
@@ -516,7 +518,7 @@ Every skill and every hook of the plugin. "In sessions" means a model worked thr
 | **SessionStart hook (rules, welcome, due dates)** (hook) | Every session of every round. | 484 checks, shared with the next two; 13 checks on finding Claude Code's memory folder. | Windows. |
 | **UserPromptSubmit hook (the line on each prompt)** (hook) | Every turn of every round. | Yes. | Windows. |
 | **Stop hook (page refresh, check on the reply, model)** (hook) | Every turn, fed the reply text. | Yes. | Reading the model from a real transcript after /model. |
-| **PreToolUse hook (the secret guard)** (hook) | Stood in for in round 29 only: 8 writes refused. In every other round the sessions kept secrets out by themselves; round 30 for the memory folder. | 100 checks. | Its wiring to real tool calls is proven only by the doctor on a real machine. |
+| **PreToolUse hook (the secret guard)** (hook) | Stood in for in round 29 only: 8 writes refused. In every other round the sessions kept secrets out by themselves; round 30 for the memory folder. | 100 checks; scored on CredData, a public labelled dataset (evals/guard). | Its wiring to real tool calls is proven only by the doctor on a real machine. |
 | **PostToolUseFailure hook (a failed command)** (hook) | Sessions report their own failed commands (rounds 14 to 20 and 23 to 29). | Yes. | A real hook call. |
 | **PreCompact hook** (hook) | One simulated compaction on two models (rounds 21, 22). | Yes. | A real compaction. |
 <!-- /generated:coverage -->
@@ -530,7 +532,7 @@ These test the shell scripts and the notes page directly, with no model involved
 |---|---|---|
 | Hook script | `dev/test_si.py` | 593 of 593 checks |
 | Notes page in a browser | `dev/test_page.py` | 37 scenarios, all passing; the version before 0.2.28 passed 555 of 591 checks |
-| Secret guard | `dev/test_secret_guard.py` | 100 of 100 verdicts correct; 2 large-input checks exceed their 5 s time limit on the slow sandbox used here |
+| Secret guard | `dev/test_secret_guard.py` | 136 of 136 cases |
 <!-- /generated:tests -->
 
 ### Reading or rerunning the evals

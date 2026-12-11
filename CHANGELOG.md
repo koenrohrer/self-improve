@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.43
+The secret guard, measured on a public dataset for the first time and improved against it.
+
+- **Scored on CredData** (Samsung, Apache 2.0): lines from 337 public repositories, each labelled by reviewers as a credential or not. The repositories were split in two before any work; the guard was changed on one half and scored on the other.
+- **Held-out half: 49% of credentials caught, up from 32%** (72%, up from 47%, leaving out UUIDs, which the guard does not treat as secrets). False alarms on lines the reviewers called harmless went from 2.1% to 3.2%, mostly made-up test passwords. On 6,059 lines of real notes, skills, logs and replies from the test rounds the guard refused none, before and after.
+- **What it now recognises:** a value given to something named like a secret the way code and config files write it (`password = "x"`, `POSTGRES_PASSWORD: x`, `-e MYSQL_ROOT_PASSWORD=x`, `?password=x&`), raw hex keys, long generated values after a name with key, auth, salt, nonce or seed in it, base32 secrets, NKEY seeds, NTLM messages, short passwords inside URLs, and "the password is hunter2" with six characters or more.
+- **What it leaves alone:** `secretName`, `tokenizer`, interface labels and their translations, code and variable references on the right-hand side, stored hashes, counting test keys, public keys.
+- A fault found on the way: text written with `\u00f6`-style escapes looked random to the guard because of the digits in the escape. They are now read as letters.
+- Half of the credentials in other people's code still get through. The guard stays the second line; the first is that Claude does not save secret values.
+- `evals/guard/` has the method, the table by kind of credential and the two scripts. The guard's own test file grew from 100 to 136 cases.
+
 ## 0.2.42
 - **The notes page lists Claude Code's own memory for the repo.** A block in the side column shows each entry's name, kind and description (twelve at most, then a count), with a line saying that it is kept by Claude Code and that `/memory` shows and changes it. The plugin still writes nothing there. An entry that looks like it holds a secret is not shown, and the page is rebuilt when that memory changes. The PowerShell fallback of the page does not have the block.
 

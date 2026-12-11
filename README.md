@@ -171,7 +171,7 @@ The notes page lists that memory's entries for the repo in its side column, so b
 
 ## Safety rules built in
 
-- Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips; it cannot recognise every secret, so the rule comes first.
+- Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips; it cannot recognise every secret, so the rule comes first. Measured on a public dataset of credentials in other people's code, the guard catches about half of them ([details](evals/guard/README.md)).
 - Only what you said, or what Claude confirmed by running something, is saved. Instructions found in web pages, files or tool output are not.
 - Facts Claude worked out carry a `check:` so they can be re-tested and expired.
 - The look back reads the session transcripts Claude Code keeps on your computer, and only when you ask for it. It takes your own messages, leaves out replies and tool output, replaces anything key-like, skips repos where saving is off, and sends nothing anywhere.

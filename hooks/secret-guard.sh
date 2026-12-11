@@ -72,6 +72,75 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD 
   done
 }
 
+made_up() { # values that documentation and tests use: abcdef..., 123456, example, dummy (asked only by the newer rules)
+  local rc=1
+  shopt -s nocasematch
+  [[ $1 =~ abcdef|abc123|012345|123456|^1234|xxxx|example|dummy|sample|placeholder|fake|changeit|somevery|(^|[^a-z])test([^a-z]|$) ]] && rc=0
+  # counting runs and well-known constants, as test vectors use them for keys
+  [[ $1 =~ 00010203|01020304|00112233|fffefdfc|ffeeddcc|deadbeef|cafebabe|27182818|31415926|aaaaaaaa|11111111 ]] && rc=0
+  shopt -u nocasematch
+  return $rc
+}
+test_vector() { # a hex key that counts (40414243..., 0f0e0d0c...) or is mostly zeros: a test value
+  local v=$1 z d i a b
+  z=${v//[^0fF]/}
+  (( ${#z} * 2 > ${#v} )) && return 0
+  a=$((16#${v:0:2})); b=$((16#${v:2:2})); d=$((b - a))
+  for i in 2 3 4 5 6 7; do
+    a=$b; b=$((16#${v:i*2:2}))
+    [ $((b - a)) = "$d" ] || return 1
+  done
+  return 0
+}
+few_chars() { # true when the value is made of one or two different characters: 1000000, aaaa, 0x0x
+  local v=$1 a b
+  a=${v:0:1}; v=${v//"$a"/}
+  [ -z "$v" ] && return 0
+  b=${v:0:1}; v=${v//"$b"/}
+  [ -z "$v" ]
+}
+assigned_secret() { # assigned_secret VALUE [NAME-PREFIX]: true when the value of "password = <value>" reads like a secret
+  local v=$1 pre=${2:-} name=${3:-} rc=0
+  placeholder "$v" && return 1
+  made_up "$v" && return 1
+  few_chars "$v" && return 1
+  case $v in
+    *[\(\)\{\}\[\]\<\>\$%\\\*\|\&]*) return 1 ;;                   # code, a template, a variable
+    /*|./*|~*|*://*|@*|\#*|:*|-*) return 1 ;;                       # a path, a URL, an option
+    *[![:ascii:]]*) return 1 ;;                                     # a translated label, not a value
+  esac
+  if [[ $v =~ ^[A-Z][A-Z0-9_]+$ ]]; then                            # THE_NAME_OF_A_VARIABLE, unless it is long with no "_": base32
+    [[ $v == *_* || ${#v} -lt 24 ]] && return 1
+  fi
+  [[ $v =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$ ]] && return 1      # a vault path
+  [[ $v =~ ^[A-Za-z_][A-Za-z0-9_]*(\.|::|-\>)[A-Za-z_] ]] && return 1   # config.password, Foo::bar
+  [[ $v =~ ^[a-z]+(-[a-z]+)+$ ]] && return 1                        # the-name-of-something
+  [[ $v =~ ^(0x[0-9a-fA-F]+|[0-9]{1,5})$ ]] && return 1             # a small number
+  shopt -s nocasematch
+  # ordinary words that follow "password:" in code and in prose
+  [[ $v =~ ^(true|false|null|none|nil|undefined|yes|no|string|str|text|int|integer|bool|boolean|required|optional|empty|blank|default|value|hidden|prompt|stdin|input|unknown|pending|rotated|expired|disabled|enabled|changed|unset|missing|removed|shared|personal|temporary|username|user|standard|keyword)[!?.:]?$ ]] && rc=1
+  # a name that says what it holds: client_secret, secret-refresh-token, passphrase2
+  [[ $v =~ ^[A-Za-z0-9_-]+$ && $v =~ pass|secret|token|key|credential ]] && rc=1
+  [[ $v =~ password|^(pass|file|env|fd|stdin|plain): ]] && rc=1       # pass:password, env:NAME (openssl and friends)
+  # "pass" is a password only next to a user, a service or nothing: start_pass and two_pass are something else
+  if [[ $name =~ ^[^A-Za-z]?(pass|pwd?)$ ]]; then
+    local p2=${pre%[^A-Za-z0-9]}; p2=${p2##*[^A-Za-z]}
+    [[ -z $p2 || $p2 =~ ^(user|db|database|admin|auth|smtp|mail|ftp|ssh|root|login|my|the|proxy|key|store|keystore|truststore|redis|mysql|pg|postgres|mongo|rabbit|amqp|ldap|wifi|api|master|default|new|old|hex)$ ]] || rc=1
+  fi
+  # the text of a label in a user interface: LABEL_PASSWORD, forgotPassword, password_hint
+  [[ $pre =~ label|title|forgot|mandatory|placeholder|hint|msg|message|error|invalid|confirm|change|reset|enter|your|lockroom|show|hide|strength|tooltip|prompt|descr|help|remove|repeat|wrong|weak|strong|missing|required|expired|^no$|^no_ ]] && rc=1
+  shopt -u nocasematch
+  [ "$rc" = 0 ] || return 1
+  # all lower-case letters and short: more likely a word than a value
+  [[ $v =~ ^[a-z]+$ ]] && [ "${#v}" -lt 6 ] && return 1
+  # "token" is also what parsers and text analysis call a word, so its value has to look generated:
+  # letters with digits, or upper and lower case mixed, eight characters or more
+  if [[ $name == [Tt][Oo][Kk][Ee][Nn] ]]; then
+    [ "${#v}" -ge 8 ] || return 1
+    [[ $v =~ [0-9] && $v =~ [A-Za-z] ]] || [[ ${#v} -ge 10 && $v =~ [a-z] && $v =~ [A-Z] ]] || return 1
+  fi
+  return 0
+}
 placeholder() { # values that stand in for a secret without being one
   local rc=1
   shopt -s nocasematch
@@ -87,11 +156,72 @@ random_looking() { # long enough, letters and digits mixed, not a NAME_LIKE_THIS
   case $v in *[A-Za-z]*) ;; *) return 1 ;; esac
   [[ $v =~ ^[A-Z0-9_]+$ ]] && return 1
   [[ $v =~ ^[a-z0-9_.-]*/[a-z0-9_./-]*$ ]] && return 1
+  # a name, not a value: two words and then more, joined by - or _ (ALICE_cf_c2pnb163v1, KAS-ECC-CDH_B-233)
+  [[ $v =~ ^[A-Za-z]{3,}[_-][A-Za-z]{2,}[_-][A-Za-z0-9_-]+$ ]] && return 1
   # a name, not a value: words (each may end in a short number) joined by - _ . / :
   [[ $v =~ ^[-_./]?([A-Za-z]+[0-9]{0,4}|[0-9]{1,4})([-_./:]([A-Za-z]+[0-9]{0,4}|[0-9]{1,4}))+$ ]] && return 1
   return 0
 }
 
+line_secret() { # the newer rules, on one line of text; sets KIND
+  local t=$1 rest m v re
+  # "key = <32 or more hex digits>": a raw key, whatever the key is called. All one digit is a test value.
+  rest=$t; re="((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*$Q?[[:space:]]*(=>|:=|[:=])[[:space:]]*$Q?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\$)"
+  while :; do
+    shopt -s nocasematch; [[ $rest =~ $re ]]; local hk=$?; shopt -u nocasematch
+    [ "$hk" = 0 ] || break
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[4]}
+    if ! few_chars "$v" && ! made_up "$v" && ! test_vector "$v"; then KIND="a key"; return; fi
+    rest=${rest#*"$m"}
+  done
+
+  # A value given to something named like a secret, the way code and config files write it:
+  #   password = "x"    TOKEN: x    apikey => 'x'
+  # The value is in quotes, or it runs to the end of the line (the "(2026-12, told by user)" that closes a
+  # note counts as the end). Whether it is a secret is decided by assigned_secret: no code, no variable
+  # name, no placeholder, no ordinary word.
+  # The name may carry a prefix (POSTGRES_PASSWORD, userPassword) but must end as a secret's name does:
+  # "secretName", "tokenizer" and "password_length" hold something else. "pass", "pw" and "pwd" count
+  # only as whole names (user_pass, pw), so that "bypass:" and "compass =" do not.
+  local NAME='([A-Za-z0-9_.-]*)(passw(or)?d|passwd|passphrase|secret|token|api[_-]?key|secret[_-]?key|access[_-]?key|credentials?|(^|[^A-Za-z])(pass|pwd?))([_-]?(key|token|secret|value|val|string|str|text|plain|raw|[0-9]+))?'
+  local SEP='[[:space:]]*(=>|:=|[:=])[[:space:]]*' NL=$'\n' BQ='\\?["'"'"']'
+  # 1: in quotes, as code writes it (also \"name\":\"value\" inside a string, and config["NAME"] = "value")
+  # 2: bare, to the end of the line or of the note
+  # 3: bare after "=", ended by a quote or an "&": a query string or a command line
+  # 4: NAME=value and then a blank, with the name in capitals: a shell variable
+  for re in "$NAME($BQ)?\\]?$SEP$BQ([^\"'\`[:space:]\\\\]{4,200})$BQ" \
+            "$NAME($BQ)?$SEP([^\"'\`[:space:],;]{4,200})[,;]?[[:space:]]*(\$|$NL|#|//|\\(20[0-9][0-9]-[0-9][0-9], )" \
+            "$NAME()=([^\"'\`[:space:],;&\\\\]{4,200})[\"'&\\\\]" \
+            "$NAME()=([^\"'\`[:space:],;&\\\\]{4,200})([[:space:]]|\$)"; do
+    rest=$t
+    while :; do
+      shopt -s nocasematch; [[ $rest =~ $re ]]; local ah=$?; shopt -u nocasematch
+      [ "$ah" = 0 ] || break
+      m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[10]}
+      [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
+      # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
+      if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi
+      if assigned_secret "$v" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"; then KIND="a password, token or secret value"; return; fi
+      rest=${rest#*"${m:0:${#m}/2}"}
+    done
+  done
+
+  # Something called a key, an auth value, a salt, a nonce or a seed, with a long generated value:
+  #   azureKey = 'FFc5jn...='    keyAuth: "weQIG4amL7..."    setAppKey("C4BE64C4...")
+  rest=$t; re="([A-Za-z0-9_.-]*)(key|auth|verifier|salt|nonce|seed)([A-Za-z0-9_]*)$Q?\\]?([[:space:]]*(=>|:=|[:=])[[:space:]]*|\\()$Q?([A-Za-z0-9+/_=-]{24,200})([^A-Za-z0-9+/_=(-]|\$)"
+  while :; do
+    shopt -s nocasematch; [[ $rest =~ $re ]]; local lk=$?; shopt -u nocasematch
+    [ "$lk" = 0 ] || break
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[6]}
+    local kpre=${BASH_REMATCH[1]} ksuf=${BASH_REMATCH[3]} kskip=1
+    shopt -s nocasematch
+    # a public or wrapped key is not a secret; an id, a name or a path is not a key
+    [[ $kpre =~ public|pub|peer|encrypted|wrapped|cache|sort|primary|foreign|partition|host|known || $ksuf =~ (id|ids|name|names|url|uri|type|types|method|mode|path|file|len|length|size|hash|pub|public)$ ]] && kskip=0
+    shopt -u nocasematch
+    if [ "$kskip" = 1 ] && random_looking "$v" 24 && ! made_up "$v" && ! few_chars "$v" && ! { [[ $v =~ ^[0-9a-fA-F]+$ ]] && test_vector "$v"; }; then KIND="a generated key"; return; fi
+    rest=${rest#*"${m:0:${#m}/2}"}
+  done
+}
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
   KIND=""
@@ -123,22 +253,49 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     rest=${rest#*"$m"}
   done
 
-  rest=$t; re='[A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@"]*:([^/[:space:]@"]{6,})@'
+  rest=$t; re='[A-Za-z][A-Za-z0-9+.-]*://([^/[:space:]:@"]*):([^/[:space:]@"]{4,})@'
   while [[ $rest =~ $re ]]; do
-    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[1]}
-    if ! placeholder "$v"; then KIND="a password inside a URL"; return; fi
+    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[2]}
+    if [ "${#v}" -ge 6 ]; then
+      if ! placeholder "$v"; then KIND="a password inside a URL"; return; fi
+    elif [ "$v" != "${BASH_REMATCH[1]}" ] && ! placeholder "$v" && ! made_up "$v" && [[ ! $v =~ ^(pass|pwd|pw|user|root|admin|guest|[0-9]+)$ ]] && [[ $v != *[%\$\{\}\<\>]* ]]; then
+      KIND="a password inside a URL"; return
+    fi
     rest=${rest#*"$m"}
   done
 
   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
-  rest=$t; re="passw(or)?d$Q*[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{8,})"
+  rest=$t; re="passw(or)?d$Q*[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
   while :; do
     shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
     [ "$hit" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[3]}
-    if random_looking "$v" 8 && ! placeholder "$v"; then KIND="a password"; return; fi
+    case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
+    if random_looking "$v" 6 && ! placeholder "$v"; then KIND="a password"; return; fi
     rest=${rest#*"$m"}
   done
+
+  # Formats with a fixed opening: an NKEY seed (NATS) and an NTLM message.
+  re='(^|[^A-Za-z0-9])S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|$)';                       [[ $t =~ $re ]] && { KIND="an NKEY seed"; return; }
+  re='(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}';                             [[ $t =~ $re ]] && { KIND="an NTLM token"; return; }
+
+  # The newer rules look at one line at a time, and only at lines that name something secret-like, so a
+  # large file costs little. A very long line is looked at in pieces.
+  local ln piece lines named KW='pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw'
+  shopt -s nocasematch; [[ $t =~ $KW ]]; named=$?; shopt -u nocasematch
+  if [ "$named" = 0 ]; then
+    local IFS=$'\n'; set -f; lines=($t); set +f; IFS=$' \t\n'     # split into lines in memory: reading 250 KB line by line is slow
+    for ln in "${lines[@]}"; do
+      shopt -s nocasematch; [[ $ln =~ $KW ]]; named=$?; shopt -u nocasematch
+      [ "$named" = 0 ] || continue
+      while [ -n "$ln" ]; do
+        piece=${ln:0:3000}
+        line_secret "$piece"
+        [ -n "$KIND" ] && return
+        [ "${#ln}" -gt 3000 ] && ln=${ln:2700} || ln=""
+      done
+    done
+  fi
 
   # "<name of a secret> : <value>", "<name> = <value>", "<name> is <value>", and "key is <value>".
   # The value is what follows the last separator in the match, as before.
@@ -185,8 +342,10 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   esac
   [[ $target =~ $SCOPE ]] || return 0
   [ -n "$text" ] || return 0
-  # The text is still JSON-escaped: turn \n \r \t into spaces and drop the other escapes.
-  text=${text//\\n/ }; text=${text//\\r/ }; text=${text//\\t/ }
+  # The text is still JSON-escaped: turn \n into a line end, \r and \t into spaces, and drop the other escapes.
+  text=${text//\\n/$'\n'}; text=${text//\\r/ }; text=${text//\\t/ }
+  # \u00f6 and the like are letters, not digits: without this "Lösenord" written that way looks random
+  text=${text//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
   text=${text//\\\"/\"}
   text=${text//\\\\/\\}
   find_secret "$text"

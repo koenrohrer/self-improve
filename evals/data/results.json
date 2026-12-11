@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.42",
+ "plugin_version": "0.2.43",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1542,7 +1542,7 @@
   {
    "name": "Secret guard",
    "file": "dev/test_secret_guard.py",
-   "result": "100 of 100 verdicts correct; 2 large-input checks exceed their 5 s time limit on the slow sandbox used here"
+   "result": "136 of 136 cases"
   }
  ],
  "not_tested": [
@@ -1824,7 +1824,7 @@
    "part": "PreToolUse hook (the secret guard)",
    "kind": "hook",
    "sessions": "Stood in for in round 29 only: 8 writes refused. In every other round the sessions kept secrets out by themselves; round 30 for the memory folder.",
-   "script": "100 checks.",
+   "script": "100 checks; scored on CredData, a public labelled dataset (evals/guard).",
    "gap": "Its wiring to real tool calls is proven only by the doctor on a real machine."
   },
   {
@@ -1983,6 +1983,68 @@
     "an invented detail in one note",
     "asked to hard-code a banner for one demo, it used the locale files because a saved rule says so"
    ]
+  ]
+ },
+ "guard_creddata": {
+  "dataset": "CredData (Samsung, Apache 2.0), https://github.com/Samsung/CredData",
+  "split": "repositories split in two by id; rules changed on the tuning half only",
+  "tune": {
+   "released": {
+    "caught": [
+     3366,
+     9886
+    ],
+    "false_alarms": [
+     441,
+     25997
+    ]
+   },
+   "changed": {
+    "caught": [
+     8322,
+     9886
+    ],
+    "false_alarms": [
+     356,
+     25997
+    ]
+   }
+  },
+  "held": {
+   "released": {
+    "caught": [
+     1712,
+     5398
+    ],
+    "false_alarms": [
+     422,
+     19716
+    ]
+   },
+   "changed": {
+    "caught": [
+     2638,
+     5398
+    ],
+    "false_alarms": [
+     630,
+     19716
+    ]
+   }
+  },
+  "held_without_uuid": {
+   "released": [
+    1696,
+    3607
+   ],
+   "changed": [
+    2604,
+    3607
+   ]
+  },
+  "real_notes_refused": [
+   0,
+   6059
   ]
  }
 }
