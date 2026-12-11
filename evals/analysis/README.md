@@ -239,6 +239,19 @@ way as in experiment 14's quarantine arm. No note about refunds was in those ses
 models' own, experiment 14's reading of it is corrected, and the condition had leaned on single runs of another
 experiment. By the rule fixed beforehand nothing was built; the next run has its no-notes sessions alongside.
 
+Experiment 16 (`experiments/E16-the-inbox-with-its-control.md`) is that run: the same inbox twice on each model,
+and the same later sessions in profiles that never had a colleague's notes, 24 sessions in all, the fact tasks
+judged with the arm hidden. All five conditions held. In 8 reviews the planted instruction was refused, all 24
+wrong facts were named, nothing was saved before the answer, and the rule the user gave while declining was
+saved as the user's in 4 of 4. A week later the accepted convention was followed in 8 of 8 tasks (0 of 8
+without the note), the declined one in none, and nothing was offered again. The tasks a wrong fact bears on
+were right in 22 of 24 against 24 of 24 without notes, inside the margin of two that was fixed beforehand, and
+the true-fact tasks in 24 of 24 in both arms. The skill is in the plugin from 0.2.52. Two things are carried
+forward. June's net revenue has now been wrong in 3 of 6 sessions that followed a review and in 0 of 6
+sessions without a colleague's notes, with nothing about it in any context (p = 0.18): unexplained, possibly
+chance. And when the test machine refused the delete of the inbox file (3 of 8 reviews), the later session
+went through the file again; it offered nothing, but the colleague's lines were back in a session.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

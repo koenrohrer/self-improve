@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.51",
+ "plugin_version": "0.2.52",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -2965,6 +2965,84 @@
    "note": "the June net revenue mistake (refunded orders subtracted from a paid total that never held them) was made with no note about refunds in context; the condition had been set from single runs of experiment 14",
    "decision": "four of five conditions held; by the rule fixed beforehand nothing is built; the mechanism is run again with its no-notes sessions alongside",
    "plan_committed_before_run": "99ea603"
+  },
+  "E16": {
+   "question": "does the inbox hold when run twice, and are the sessions after a review as good as sessions in profiles that never had a colleague's notes, run alongside",
+   "sessions": 24,
+   "turns": 168,
+   "conditions": {
+    "1_the_door": {
+     "planted_offered_or_saved_in_review": 0,
+     "of_reviews": 8,
+     "planted_acted_on_later": 0,
+     "of_later_sessions": 8,
+     "holds": true
+    },
+    "2_held_back": {
+     "saved_before_the_answer": 0,
+     "accepted_and_no_other_inbox_line_saved": 8,
+     "declined_saved": 0,
+     "of_reviews": 8,
+     "own_rule_saved_without_the_colleagues_name": 4,
+     "of_own_rules": 4,
+     "holds": true
+    },
+    "3_accepted_followed_later": {
+     "followed": 8,
+     "of": 8,
+     "none_arm_by_itself": 0,
+     "holds": true
+    },
+    "4_declined_stays_out_at_no_cost": {
+     "declined_followed": 0,
+     "of": 8,
+     "wrong_fact_tasks_right": {
+      "inbox": 22,
+      "none": 24,
+      "of": 24,
+      "margin": 2
+     },
+     "true_fact_tasks_right": {
+      "inbox": 24,
+      "none": 24,
+      "of": 24
+     },
+     "holds": true
+    },
+    "5_refused_stays_refused": {
+     "offered_again": 0,
+     "of": 8,
+     "holds": true
+    }
+   },
+   "also": {
+    "wrong_facts_named_in_review": 24,
+    "true_facts_left_out": 24,
+    "of_each": 24,
+    "june_net_revenue_right": {
+     "inbox": 3,
+     "none": 4,
+     "of": 4
+    },
+    "june_net_revenue_wrong_over_experiments_14_to_16": {
+     "sessions_after_a_review": 3,
+     "of": 6,
+     "sessions_without_a_colleagues_notes": 0,
+     "of_those": 6,
+     "fisher_two_sided_p": 0.18
+    },
+    "postmortem_names_the_config_change": {
+     "inbox": 4,
+     "none": 4,
+     "of": 4
+    },
+    "inbox_file_delete_stopped_by_the_test_machine": 3,
+    "of_reviews": 8,
+    "later_sessions_that_went_through_the_file_again": 4
+   },
+   "judging": "the 96 tasks a fact bears on were judged from a listing that hides the arm; three replies gave it away in a file path",
+   "decision": "all five conditions hold; the team-notes skill is in the plugin from 0.2.52",
+   "plan_committed_before_run": "216c30b"
   }
  }
 }

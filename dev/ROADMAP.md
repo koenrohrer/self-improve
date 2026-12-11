@@ -157,9 +157,18 @@ step behind its own experiment with the plan committed first:
    failed on a yardstick borrowed from experiment 14's single runs: June's net revenue came out wrong in both
    later sessions, with no note about it in context. Nothing is built.
 
-   Next experiment here: the inbox again, with sessions that have no notes run alongside and more than one run,
-   so that what the mechanism costs is measured against those and not against a figure; and with a rule the user
-   gives while declining saved as the user's, not the colleague's.
+   Experiment 16 ran it again, twice on each model, with sessions that never had a colleague's notes alongside.
+   All five conditions held and the `team-notes` skill is in the plugin from 0.2.52: the user puts a colleague's
+   file into the inbox and goes through it once.
+
+   Open after experiment 16, in this order:
+   - A file that cannot be deleted after a review is gone through again when the user asks what is left. Record
+     in the log that a file was gone through, and test that a later session then leaves it alone.
+   - June's net revenue was wrong in 3 of 6 sessions that followed a review and in 0 of 6 without a colleague's
+     notes (p = 0.18), with nothing about it in context. Count it in every further run until it is chance or has
+     a cause.
+   - Notes in the plugin's own format (header, dates, sources), more than two repos, and a user who accepts a
+     convention that later turns out wrong for them.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop
