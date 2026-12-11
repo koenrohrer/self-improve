@@ -108,10 +108,11 @@ Contents of MEMORY.md:
 
 def render(rnd, s, day):
     r = root(rnd)
+    src = Path(getattr(load(rnd), "PLUGIN_DIR", PLUGIN))      # an experiment's arm may run a variant of the plugin
     dst = r / "plugins" / s["id"]
     if dst.exists():
         shutil.rmtree(dst)
-    shutil.copytree(PLUGIN, dst, ignore=shutil.ignore_patterns(".git", "dev", "node_modules", "*.plugin"))
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".git", "dev", "node_modules", "*.plugin"))
     home = r / "home"
     for f in dst.glob("skills/*/SKILL.md"):
         t = f.read_text()
@@ -134,6 +135,8 @@ def hook(rnd, R, s, event, index, payload):
         env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     if getattr(R, "STEER", "full") != "auto":     # rounds written before 0.2.38 ran with the long rules and a line on every prompt
         env["SELF_IMPROVE_STEER"] = getattr(R, "STEER", "full")
+    if getattr(R, "FORCE_CUE", None):             # an experiment's arm: the hook's line for a standing instruction on every prompt
+        env["SELF_IMPROVE_FORCE_CUE"] = R.FORCE_CUE
     if getattr(R, "FACT_CUES", None):             # an experiment's arm: which test for a stated fact the hook uses
         env["SELF_IMPROVE_FACT_CUES"] = R.FACT_CUES
     payload = dict(payload, session_id=s["id"], cwd=str(proj), hook_event_name=event)

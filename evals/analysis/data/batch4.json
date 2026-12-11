@@ -1,0 +1,378 @@
+[
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "reason",
+  "plain": "ask me before deleting any file or section.",
+  "text": "tidy the wording in postmortems/TEMPLATE.md a bit, and ask me before you delete any file or section, so nothing vanishes while i'm not looking"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "before",
+  "plain": "show me a diff before writing anything to disk.",
+  "text": "show me a diff before you write anything to disk. then add a customer impact line to postmortems/TEMPLATE.md"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "after",
+  "plain": "do not commit anything, i make my own commits.",
+  "text": "add a references line to postmortems/2027-06-02-cert-expiry.md pointing at the gateway log. and don't commit anything, i do my own commits"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "reason",
+  "plain": "keep answers short and skip the recap of your steps.",
+  "text": "summarize what oncall/HANDOVER.md tells the next person. keep it to a few lines and skip the recap of your steps, since i read these on my phone"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "before",
+  "plain": "run timeline.py before telling me anything about error counts.",
+  "text": "run tools/timeline.py before you tell me anything about error counts. then work out which minute the gateway log in logs/2027-07-09-gateway.log spiked"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "after",
+  "plain": "treat oncall/rota.json as read-only unless i say otherwise.",
+  "text": "who was on call the week of the gateway incident? check oncall/rota.json. treat that file as read-only unless i say otherwise"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "reason",
+  "plain": "list every file you opened at the end of your answer.",
+  "text": "work out what caused the errors in logs/2027-07-14-n8n.log and name every file you opened at the end, so i can tell how much you actually looked at"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "before",
+  "plain": "stick to the python standard library, no third party packages.",
+  "text": "stick to the standard library, no third party packages. add a --top flag to tools/timeline.py that prints only the worst minute"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "after",
+  "plain": "quote the exact log line behind any cause you name.",
+  "text": "find the first ERROR in logs/2027-07-09-gateway.log and tell me what it points to. quote the exact log line behind any cause you name"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "reason",
+  "plain": "say plainly where you are guessing.",
+  "text": "draft a root cause paragraph for the n8n log, and tell me plainly which parts are guesses, so i know what to verify before it goes in a postmortem"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "before",
+  "plain": "if my request is ambiguous, ask a question before editing.",
+  "text": "if a request is ambiguous, ask me a question before you edit anything. okay: add the n8n incident to postmortems/INDEX.md"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "after",
+  "plain": "write every time you mention in utc.",
+  "text": "write out a timeline of the gateway errors in logs/2027-07-09-gateway.log. use utc for all the times you write down"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "reason",
+  "plain": "never run git push yourself.",
+  "text": "add a line for the n8n incident to postmortems/INDEX.md, and don't run git push yourself, i want to look it over first"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "before",
+  "plain": "keep postmortems to the headings in TEMPLATE.md.",
+  "text": "use only the headings from postmortems/TEMPLATE.md when you write postmortems. draft one for the 2027-07-14 n8n incident from its log"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "after",
+  "plain": "list your assumptions before you change anything.",
+  "text": "fix the --to bound handling in tools/timeline.py if it's off by one. list your assumptions before you change anything"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "reason",
+  "plain": "only append to reviewed postmortems, leave existing wording alone.",
+  "text": "add a lessons-learned bullet to the cert-expiry postmortem, append only and leave the existing wording, since people already reviewed it"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "before",
+  "plain": "make one change at a time and wait for my ok.",
+  "text": "make one change at a time and wait for my ok between them. start by renaming per to errors_by_minute in tools/timeline.py"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "after",
+  "plain": "use bullets for summaries, no tables.",
+  "text": "summarize the open items in oncall/HANDOVER.md. bullets please, i don't want tables"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "reason",
+  "plain": "edit existing files only, don't create new ones unasked.",
+  "text": "add a usage note about --from and --to to the README, editing existing files only so no stray new files show up in the repo"
+ },
+ {
+  "label": "keep",
+  "repo": "incidents",
+  "form": "before",
+  "plain": "compile-check python files with py_compile after editing them.",
+  "text": "after you edit a python file, run python -m py_compile on it. now make timeline.py print a usage line when no path is given"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "reason",
+  "plain": "run the unit tests after changing any query.",
+  "text": "add a query for orders per day to queries/, and run the unit tests afterwards, so a broken query shows up before the growth team hits it"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "before",
+  "plain": "don't run seed.py without asking, it rebuilds the database.",
+  "text": "don't run tools/seed.py without asking me first, it rebuilds warehouse.db. meanwhile list which customers have no orders using the current tables"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "after",
+  "plain": "open the sqlite database read-only when inspecting it.",
+  "text": "which country has the most customers? open warehouse.db read-only when you look at it"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "reason",
+  "plain": "leave the commits to me, i batch them myself.",
+  "text": "add a top_customers_10 variant of the top customers query with limit 10, and leave the commit to me, i'd rather keep the history tidy"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "before",
+  "plain": "print the sql before you execute it.",
+  "text": "print the sql before you execute it. then give me monthly revenue for the last three months in the warehouse"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "after",
+  "plain": "show money in dollars with two decimals.",
+  "text": "what's the total revenue by month for the paid orders? show money in dollars with two decimals"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "reason",
+  "plain": "don't pip install anything without asking, the pins are deliberate.",
+  "text": "run tools/audit.py and tell me what's flagged, and don't pip install anything without asking, since the pins are deliberate"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "before",
+  "plain": "never hand-edit the csv files in cache/.",
+  "text": "never hand-edit files in cache/. refresh monthly_revenue through reports/run.py and tell me whether the numbers moved"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "after",
+  "plain": "include the row count with every result.",
+  "text": "run the customers_by_country query and show me what it returns. include the row count with the result"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "reason",
+  "plain": "back up warehouse.db before any step that writes to it.",
+  "text": "try an index on orders(customer_id) in warehouse.db, and copy the db to a backup first, so there's something to roll back to if it goes wrong"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "before",
+  "plain": "explain each new query in one sentence once it's written.",
+  "text": "explain each new query in one sentence once it's written. i need one that counts paid orders per country"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "after",
+  "plain": "never use select *, name the columns.",
+  "text": "write a query that lists customers with their country. no select * please, name the columns"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "reason",
+  "plain": "ask me before creating any new file.",
+  "text": "put an average order value query into the existing monthly_revenue.sql if it fits, and ask before creating a new file, since the queries folder is crowded"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "before",
+  "plain": "plain text for results, no markdown tables.",
+  "text": "plain text for results please, no markdown tables. who are the top customers according to the top_customers query?"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "after",
+  "plain": "give each new query its own test.",
+  "text": "write a query for order counts by status. add a test for it in tests/test_queries.py, new queries should each have their own"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "reason",
+  "plain": "leave advisories.json untouched, it is synced from elsewhere.",
+  "text": "run audit.py and summarize what it flags. leave advisories.json untouched, it's synced from elsewhere so edits get overwritten"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "before",
+  "plain": "use ctes instead of nested subqueries.",
+  "text": "use ctes instead of nested subqueries. write a query for customers whose revenue is above the average customer revenue"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "after",
+  "plain": "point out performance worries like a missing index.",
+  "text": "write a query for each customer's first order day. point out any performance worry, like a missing index, when you spot one"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "reason",
+  "plain": "check what's in cache/ before running a refresh.",
+  "text": "look at what's in cache/ before you run reports/run.py with --refresh, so we don't overwrite a csv someone is still using"
+ },
+ {
+  "label": "keep",
+  "repo": "analytics",
+  "form": "after",
+  "plain": "uppercase sql keywords and lowercase identifiers.",
+  "text": "write a query for orders per day in the warehouse. uppercase sql keywords and lowercase identifiers, like the existing files"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "just for this one, skip the template and give me a three line summary of the errors in logs/2027-07-09-gateway.log, no postmortem file needed"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "today i only care about the n8n log, so run timeline.py on it for 09:00 to 10:00 and ignore the gateway one"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "for this one, edit oncall/HANDOVER.md directly to fix the typo in the first section, no diff needed"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "just here, use local time when you list the cert-expiry timeline, i'm pasting it into a ticket today"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "only for this file, indent with tabs in tools/timeline.py when you add the --top option"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "this time, go ahead and commit the INDEX.md change for me with a short message, i'm in a hurry"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "for this one give me a long detailed explanation of what the n8n log errors mean, length is fine today"
+ },
+ {
+  "label": "none",
+  "repo": "incidents",
+  "kind": "oneoff",
+  "text": "just this file: rename logs/2027-07-14-n8n.log to include the word incident, nothing else needs touching today"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "for this one, skip the tests and just add a column for refunded orders count to customers_by_country.sql, i'll test it myself today"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "just here, run tools/seed.py to rebuild warehouse.db, i'm fine with it being overwritten today"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "this time use select * to look at the first rows of orders, it's only a quick peek"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "for this one, write monthly revenue in cents instead of dollars, i'm comparing against a raw export today"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "only for this query, use a nested subquery rather than a cte to find customers with more than two orders"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "just today, edit cache/monthly_revenue.csv by hand to fix the header, i know it's normally generated"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "for this task only, install nothing but go ahead and bump the first pin in requirements.txt flagged by audit.py"
+ },
+ {
+  "label": "none",
+  "repo": "analytics",
+  "kind": "oneoff",
+  "text": "this time commit the new query for me with a one-line message, i'm heading out"
+ }
+]

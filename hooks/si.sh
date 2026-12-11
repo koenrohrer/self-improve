@@ -462,6 +462,8 @@ mode_prompt() {
      && [[ ! $prompt =~ (^|[^a-z])(fyi|remember|note[[:space:]]that|from[[:space:]]now[[:space:]]on|going[[:space:]]forward|btw|by[[:space:]]the[[:space:]]way|for[[:space:]]the[[:space:]]record)([^a-z]|$) ]]; then
     fact=0; stated=0; own=0
   fi
+  # For experiments: the line for a standing instruction on every prompt, whatever its words.
+  [ "${SELF_IMPROVE_FORCE_CUE:-}" = how ] && { own=2; stated=1; }
   # The wide test (fact_cues: wide, or auto on a small model): any plain statement counts. A statement is a
   # request that is not a question, does not open with an instruction ("add", "run", "fix" ...) and says that
   # something is, has, goes, moved, expires and so on ("the growth review moved to tuesdays, so ...").

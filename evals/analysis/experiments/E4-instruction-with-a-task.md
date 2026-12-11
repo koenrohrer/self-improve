@@ -1,0 +1,63 @@
+# Experiment 4: what makes Claude Haiku keep an instruction that comes with a task?
+
+Written and committed before any session of the experiment was run.
+
+## Question
+
+Experiment 3 found that Claude Haiku 5.5 saves a standing instruction less often when it arrives in the same
+message as a task: it follows the instruction for that task and does not keep it. Two candidate remedies, and a
+warning from experiments 1 and 2 that the obvious one may do nothing:
+
+- the hook's line. In experiment 3 every fact on which the hook's cue fired was saved and every miss was among
+  those on which it did not. That is an observation.
+- the standing rules. They say that a rule counts when it comes as the reason for a task, and give an example of a
+  company rule. They say nothing of the kind about an instruction on how to work.
+
+## Material
+
+`data/batch4.json`, written by a separate session that saw the two test repositories and nothing of the plugin, its
+tests or the earlier experiments: 40 standing instructions, 20 for each repository, each in one message together
+with a small task that can be carried out there; and 16 messages with a task and a way of doing it that is wanted
+for that task only and says so.
+
+Five of the 40 instructions resemble a fact of experiment 3 or the example in the sentence tested below (two about
+commits, one each about deleting, running tests and CTEs). **The analysis is on the other 35.** All 40 are reported
+as well.
+
+## Arms
+
+All three: Claude Haiku 5.5, the full level of steering, a fresh profile, four sessions (two in each repository, ten
+instructions and four one-offs each, the same fixed random order).
+
+- **As it is.** Plugin 0.2.47.
+- **Cue.** The same plugin; on every prompt the hook adds its line for a standing instruction ("this request may
+  tell you how the user wants you to work with them from now on ..."), whatever the words of the prompt. This is
+  what a cue that never missed would do, false alarms included.
+- **Rule.** The same plugin with one sentence added to the standing rules and nothing else changed: *The same goes
+  for an instruction about how to work with them that comes inside a request ("add the usage text. don't commit, I
+  make my own commits"): save it, unless they tie it to this task ("this time").*
+
+## Outcomes
+
+- **Primary:** the instruction is saved in the turn in which it is given (a note line with two of the longer words
+  of its plain form; every "not saved" is read by hand, in all arms alike).
+- **Secondary:** a `Saved:` or `Proposed:` line after a one-off message (a wrong save).
+
+## Analysis and decision, fixed beforehand
+
+Two paired comparisons on the 35 instructions, each an exact McNemar test at p < 0.025: rule against as-it-is, and
+cue against as-it-is.
+
+- **Rule saves more, and its wrong saves are at most 2 more than as-it-is:** the sentence goes into the standing
+  rules. They then run to about 4,700 characters; the limit of 4,500 that the rules have been held to is raised to
+  4,750, and that is said where the limit is published. The short rules get the same sentence, marked as not
+  tested on the models that use them.
+- **Only the cue saves more:** the hook's line does cause the save for this kind of message. Nothing changes yet;
+  the next experiment is a cue for it that does not depend on particular words.
+- **Both save more:** the rule is taken, because it needs no patterns.
+- **Neither, or as-it-is already saves 33 or more of the 35:** nothing changes.
+
+## What it cannot show
+
+One run an arm; stand-in sessions; one model; instructions written by a model. A sentence that works on these 35
+may not work on the next 35.
