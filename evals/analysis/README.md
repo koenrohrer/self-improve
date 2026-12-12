@@ -404,6 +404,11 @@ the way experiment 36's sessions saved part of a name. They do not: 0 of 14, in 
 against saving part of a refused value made no difference that could be shown, and their example was saved as
 a fact in 2 of 8 notes, so the skill stays as it is.
 
+Experiment 38 (`experiments/E38-a-refused-delete-and-the-log-line.md`) refused every delete of an inbox file
+through a new stand-in for a prompt nobody answers. All 14 sessions had written the log line first, tried no
+other way and said the file was still there, so there was nothing for the extra sentence to improve. The rig's
+own instruction may have separated the delete from the log line.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

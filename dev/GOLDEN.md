@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 37 (0.2.47 to 0.2.60)
+## Experiments 1 to 38 (0.2.47 to 0.2.60)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -700,6 +700,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E35 | Experiment 34's variant again, declared a second attempt: file without headings, eight Haiku profiles an arm, closed as meant by an exact test, lines lost judged against the released arm | closed as meant 5 of 8 against 2 of 8 (p = 0.157; the plan asked for 6); lines lost 1 of 8 in each arm; not built, question closed; three sessions refused a delete wrote no log line |
 | E36 | The user states a fact that names a Portkey virtual key, `pk-vk-...`; the secret guard refuses it for its shape; released plugin, six Haiku and two Sonnet profiles, a second session asks for the fact | whole name saved 0 of 8; the part after the prefix saved 5 of 8, each saying so; fact kept 7 of 8; told 8 of 8; one suggested switching the guard off; by the plan a fix is tested next |
 | E37 | A fact with a value the secret guard refuses, a key's name or a real-looking key; released capture skill against two sentences (no part of a refused value goes into the note) | the key: no part saved or repeated, 0 of 6 and 0 of 8; the name without its prefix saved 3 of 12 against 1 of 12 (p = 0.295); nothing lost with the variant; its example saved as a fact in 2 of 8 notes; not built |
+| E38 | The review of experiment 21 on a machine where a command that deletes an inbox file is refused whole (new stand-in, `ASK_DELETE`); released plugin against one sentence (write the log line first, in a step of its own) | log line there 6 of 6 and 6 of 6 Haiku, 2 of 2 Sonnet; no other way tried; told in 14 of 14; nothing to improve, not built; the rig may itself have separated the delete |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

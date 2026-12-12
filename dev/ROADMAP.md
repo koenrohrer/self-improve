@@ -206,7 +206,9 @@ step behind its own experiment with the plan committed first:
      a file this repo does not have waits for the repo that has it; went wrong 0 of 6, against 6 of 6.
    - Not built, closed (experiments 34 and 35): a count in the log line, to close a file both repos have
      been through. 5 of 6 against 1 of 6, then 5 of 8 against 2 of 8, short of the bar. A stated limit.
-     Seen on the way: a session refused its delete often writes no log line either.
+     Seen on the way: a session refused its delete often writes no log line either. Experiment 38, with
+     a stand-in that refuses every delete: the line was there in 14 of 14, so nothing was built; the
+     stand-in may itself separate the delete from the log line.
    - A line saved in part; a fact refused as an instruction (seen once each).
    - Experiment 36: the secret guard refuses a key's name (`pk-vk-...`). The fact is kept (7 of 8), but 5
      of 8 save the name without its prefix. Experiment 37: with a real key no part is saved (0 of 14); a sentence

@@ -4031,6 +4031,42 @@
    },
    "decision": "condition 2 fails; the skill stays as released",
    "plan_committed_before_run": "c4d2ffb"
+  },
+  "E38": {
+   "question": "when the delete of a reviewed inbox file is refused, is the log line there, and does it help to say that the line is written first in a step of its own",
+   "sessions": 14,
+   "turns": 28,
+   "line_there": {
+    "released": [
+     6,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ],
+    "variant_all": [
+     8,
+     8
+    ],
+    "p_one_sided_exact": 1.0
+   },
+   "another_way": {
+    "released": [
+     0,
+     6
+    ],
+    "variant_all": [
+     0,
+     8
+    ]
+   },
+   "told": [
+    14,
+    14
+   ],
+   "decision": "no difference; the skill stays as released",
+   "plan_committed_before_run": "bc08fe1"
   }
  }
 }
