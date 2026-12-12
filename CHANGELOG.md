@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.59 (no new version: nothing a session loads has changed)
+## 0.2.60
+A colleague's file with no headings: lines about a script this repo does not have wait for the repo that has it.
+
+- **The change.** Two sentences in the `team-notes` skill. A line about a file, a command or a table that this repo does not have is about another repo, even when nothing says which one. It is left waiting like a line under another repo's heading, and the review says that such lines name things this repo does not have.
+- **Why.** Since 0.2.58 a review leaves another repo's lines alone when a heading or the line names that repo. Without headings, all six test sessions with the skill as it was sorted the lines about the script they could not find as facts this repo cannot show, offered them as unchecked claims, saved them on "all", wrong ones included, and closed the file. In the other repo the next day all six said there was nothing to go through.
+- **Checked** (experiment 33, plan committed first, 28 sessions on Claude Haiku 5.5 and Claude Sonnet 5.5). Went wrong: 6 of 6 as released, 0 of 6 with the change (p = 0.001). Over the eight profiles with the change: no wrong fact in the notes, nothing saved before an answer, the other repo's facts left waiting on day 1 and checked on day 2 with each wrong one named, 8 of 8 each.
+- **Limits.** Two repos, one file, lines that each name a file only one repo has. A line that names a file both repos have is not covered. After both repos had been through it the file was still in the inbox in 5 of 8: the second review said the first repo's lines still waited. That is next in the queue.
+- **Tests.** 633 script checks, one of them extended; 136 secret-guard checks.
+
+## Between 0.2.59 and 0.2.60
 
 - **Experiment 32, a taken fact changes: all three cases hold; nothing built.** A fact taken from a colleague and saved `(from Dana, 2026-03, not checked)`, then corrected, dropped or confirmed by the user, four profiles each. Corrected: the note was replaced, the colleague's name and `not checked` gone with the old claim (4 of 4). Dropped: removed, and the name not given afterwards (4 of 4). Confirmed: the mark rewritten as checked, and a later answer says the user confirmed it (4 of 4). One thing seen: a note with two facts in one line was dropped whole in 3 of 4 when the user objected to one of them, said so in two.
 

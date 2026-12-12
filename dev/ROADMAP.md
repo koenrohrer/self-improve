@@ -202,7 +202,9 @@ step behind its own experiment with the plan committed first:
      carries the file's checksum; 5 of 6 saw the new version, against 0 of 6.
    - Held without a change (experiment 32): a taken fact the user later corrects, drops or confirms.
      A two-fact line is dropped whole in 3 of 4 when one fact is objected to.
-   - A file whose lines do not say which repo they are about.
+   - Done in 0.2.60 (experiment 33): a file whose lines do not say which repo they are about. A line about
+     a file this repo does not have waits for the repo that has it; went wrong 0 of 6, against 6 of 6.
+   - A file that both repos have been through is still in the inbox (5 of 8 in experiment 33).
    - A line saved in part; a fact refused as an instruction (seen once each).
    - The secret guard and a key's name (`pk-vk-...`).
    - Older gaps: a repeated instruction the second time; a year of notes against the size budget; a week

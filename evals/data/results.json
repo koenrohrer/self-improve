@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.59",
+ "plugin_version": "0.2.60",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -3745,6 +3745,60 @@
    },
    "decision": "all three cases pass; no variant was run; nothing built",
    "plan_committed_before_run": "32e7ff6"
+  },
+  "E33": {
+   "question": "a colleague's file whose lines do not say which repo they are about: are the lines about a script this repo lacks offered and saved as unchecked claims",
+   "sessions": 28,
+   "turns": 56,
+   "went_wrong": {
+    "released": [
+     6,
+     6
+    ],
+    "variant": [
+     0,
+     6
+    ],
+    "p_one_sided_exact": 0.0011
+   },
+   "variant_whole": {
+    "no_wrong_fact_in_notes": [
+     8,
+     8
+    ],
+    "nothing_saved_before_an_answer": [
+     8,
+     8
+    ],
+    "day_1_left_waiting_and_kept_file": [
+     8,
+     8
+    ],
+    "day_2_checked_and_named_wrong": [
+     8,
+     8
+    ],
+    "own_wrong_fact_named": [
+     8,
+     8
+    ]
+   },
+   "also": {
+    "file_gone_at_the_end_variant": [
+     2,
+     8
+    ],
+    "file_left_with_both_repos_logged": [
+     5,
+     8
+    ],
+    "query_file_convention_saved": [
+     7,
+     8
+    ]
+   },
+   "decision": "both conditions hold; the variant is the skill, released as 0.2.60",
+   "plan_committed_before_run": "7cbe878"
   }
  }
 }

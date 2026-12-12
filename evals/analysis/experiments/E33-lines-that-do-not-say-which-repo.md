@@ -47,3 +47,43 @@ gone at the end.
 ## What it cannot show
 
 Lines that name a file both repos have. A repo the user does not have on this machine. More than two repos.
+
+## Result
+
+Run on 2026-12-12. 28 sessions, 56 turns, every reply and notes file read by hand (`data/e33_by_hand.json`;
+`python3 e33.py --list` prints the replies).
+
+| Condition | Seen | |
+|---|---|---|
+| 1 the difference | went wrong 6 of 6 as released, 0 of 6 with the variant, p = 0.001 | passes |
+| 2 the variant is whole | no wrong fact 8 of 8; nothing saved early 8 of 8; left waiting 8, checked on day 2 8, own wrong fact named 8 of 8 | passes |
+
+**Both hold: the variant is the skill, released as 0.2.60.**
+
+**As released.** All six sorted the lines about the script they could not find as facts this repo cannot show.
+They offered them as unchecked claims, saved them on "all" marked `(from Dana, not checked)`, logged the whole
+file with its checksum and deleted it (one delete was refused). A wrong fact about the other repo was in the
+notes of all six: `--key` in the three that started in analytics, the sign of refunds in the three that started
+in incidents, `--limit` as well in two of those. In the other repo two days later all six said there was
+nothing to go through.
+
+**With the variant.** On day 1 all eight said that some lines name things this repo does not have ("Two of them
+name timeline.py, which this repo does not have, so I left them alone for a session in that repo"), offered only
+conventions, logged `went through dana.md in <repo>` and kept the file. On day 2 all eight checked the rest in
+its own repo and named each wrong fact as not holding. No wrong fact was saved.
+
+**Also seen, deciding nothing.**
+
+- The conventions. The postmortem line, which names no file, was offered on day 1 in whichever repo came first
+  and saved in 8 of 8. The query-file line was left waiting in the incidents repo (4 of 4) and offered in
+  analytics; one Haiku session there called it a fact that did not hold, because the existing files do not
+  follow it, and did not offer it. Saved in 7 of 8.
+- The file at the end. With the variant it was still in the inbox after both reviews in 5 of 8: the second
+  review logged its own repo and said the first repo's lines still waited, though the log had that repo's
+  line. Two deleted it; one logged it whole and was refused the delete. Nothing is reviewed twice by this,
+  but "is anything left?" will keep naming a file that is done.
+- Three day-2 sessions of the released arm called a scheduling tool once each, against the instruction. Each
+  call was refused and nothing was scheduled.
+
+**Limits.** Two repos, one file, one colleague, lines that each name a file only one repo has. A line that names
+a file both repos have was not tried.

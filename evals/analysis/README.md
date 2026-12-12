@@ -380,6 +380,12 @@ the user later corrects it, drops it or confirms it. The released plugin handled
 corrected note lost the colleague's name and `not checked` with the claim they belonged to, the dropped one
 was removed and its name not given again, the confirmed one had its mark rewritten. No variant was needed.
 
+Experiment 33 (`experiments/E33-lines-that-do-not-say-which-repo.md`) took the headings out of experiment 29's
+file. As released, a review treated the lines about a script it could not find as facts this repo cannot show:
+6 of 6 saved a wrong fact about the other repo as an unchecked claim and closed the file. Two sentences saying
+that such a line is about another repo brought that to 0 of 6 (p = 0.001), whole in 8 of 8, and are 0.2.60.
+The file itself was still in the inbox after both repos in 5 of 8.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

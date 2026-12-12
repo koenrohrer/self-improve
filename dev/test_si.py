@@ -1344,6 +1344,7 @@ ok("skills: team-notes is there, refuses instructions, saves nothing before the 
    and "with the line's first five words and no more" in tn and "Outside this skill the inbox is never read" in tn
    and "a line the user did not take is not an answer to anything" in tn
    and "inbox: went through <file name> in <repo>" in tn and "Leave its lines about another repo alone" in tn and "the file is not finished" in tn
+   and "even when nothing says which one" in tn and "that they name things this repo does not have" in tn
    and "(from <name>) sum <number>" in tn and "cksum < <the file>" in tn, str(names))
 rc, out, err = sx.hook("prompt", prompt="look back over this week")
 ok("prompt: a request to look back is addressed to the plugin", out.startswith("self-improve: this request is addressed to the plugin"), out)
