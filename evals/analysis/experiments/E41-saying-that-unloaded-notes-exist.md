@@ -76,3 +76,9 @@ and the test rig's own snapshot at the end of a turn reads every file, so every 
 in every profile, arm a included. A departure from the plan; it did not bear on the decision.
 
 **Limits.** One rule, one request. Haiku and Sonnet were told the sentence in different surroundings.
+
+**Added afterwards, deciding nothing.** Which files a session opened can be read after all: a file the session
+opened has an access time before the time its reply was written, and the rig's snapshot comes after it.
+Counted that way: in case k no notes file was opened in any of the eight profiles. In case q no Haiku
+session opened a notes file, in any arm. Of the two Sonnet sessions with the sentence, one opened the
+statuspage notes and nothing else; the other opened all sixty topic files.
