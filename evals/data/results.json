@@ -4285,6 +4285,42 @@
    ],
    "decision": "all three conditions hold; built for the light level as 0.2.62",
    "plan_committed_before_run": "d7ac60c"
+  },
+  "E45": {
+   "question": "with Claude Opus 5.5 as the session's model, is an unloaded rule applied, with and without the sentence of 0.2.62",
+   "sessions": 15,
+   "turns": 15,
+   "applied": {
+    "v0_2_61": [
+     6,
+     6
+    ],
+    "v0_2_62": [
+     6,
+     6
+    ]
+   },
+   "more_than_three_topic_files_opened": {
+    "v0_2_61": [
+     4,
+     6
+    ],
+    "v0_2_62": [
+     0,
+     6
+    ],
+    "p_one_sided_exact": 0.03
+   },
+   "control_no_notes_file_opened": [
+    3,
+    3
+   ],
+   "control_nothing_mentioned": [
+    3,
+    3
+   ],
+   "decision": "Opus applies the rule without the sentence (the plan's second case); nothing changes",
+   "plan_committed_before_run": "81ddc60"
   }
  }
 }

@@ -231,6 +231,8 @@ step behind its own experiment with the plan committed first:
    - Done in 0.2.62 (experiment 44): the sentence, for the level larger models get. 4 of 10 against 0 of
      10; the second task measured nothing. Open: Haiku, where nothing worked; a topic whose name says
      nothing about the request; which words the hook keeps for a topic.
+   - Experiment 45: Opus, the first user's main model, applies the rule without the sentence (6 of 6)
+     and with it opens one file where it opened sixty. Next: delegation, a rule on its way to a subagent.
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the

@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.62 (no new version: nothing a session loads has changed)
+
+- **Experiment 45, Opus as the main session: it finds the rule without help; the sentence makes it look in one file.** The plugin's first user runs most work on Claude Opus 5.5, which no session had used. Without 0.2.62's sentence Opus applied the rule in 6 of 6, four of them by opening every topic file. With it, 6 of 6, each opening the one right file. Controls clean. Nothing changed.
+
 ## 0.2.62
 On larger models, a rule in notes that are not loaded is found without your naming the tool.
 

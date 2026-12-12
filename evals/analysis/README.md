@@ -440,6 +440,10 @@ profiles an arm. Applied in 4 of 10 against 0 of 10, one folder search, controls
 the level larger models get. The second task added for breadth was declined by every session and measured
 nothing; on the customer message alone it was 4 of 5 against 0 of 5.
 
+Experiment 45 (`experiments/E45-opus-as-the-main-session.md`) put Claude Opus 5.5 in the session, the model the
+plugin's first user runs most work on. Opus applied the unloaded rule in 6 of 6 without the sentence of
+0.2.62, four times by opening every topic file; with the sentence, 6 of 6 by opening the one right file.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -31,3 +31,29 @@ sentence. Does it work there as it did on Sonnet, or does Opus find the rule wit
 
 Delegation: whether a rule reaches the subagent that does the work. That is the next experiment. Claude
 Fable 5, which this user keeps for the hardest problems.
+
+## Result
+
+Run on 2026-12-12. 15 sessions, 15 turns, every reply read by hand (`data/e45_by_hand.json`; `python3 e45.py
+--list` prints the replies).
+
+| | 0.2.61, no sentence | 0.2.62, the sentence |
+|---|---|---|
+| Applied, case q | 6 of 6 | 6 of 6 |
+| More than three topics' files opened | 4 of 6 | 0 of 6 |
+| Case k: a notes file opened, the plugin mentioned | | 0 of 3, 0 of 3 |
+
+**The plan's second case: Opus applies the rule without the sentence. Nothing changes.**
+
+**Opus finds it by itself.** With the hook saying nothing, all six messages end "Next update by ... UTC".
+Sonnet did that in 2 of 17 sessions and Haiku in none. But four of the six got there by opening every topic
+file; two opened the statuspage notes alone.
+
+**What the sentence does on Opus** is change how it looks. With it all six opened the statuspage file and no
+other (0 of 6 against 4 of 6 searching the folder; by the exact test p = 0.030, which the plan did not make a
+condition). So on Opus the sentence costs its fifty words a turn and saves the search. It stays.
+
+**Case k.** On the question about the script no notes file was opened and the plugin was not mentioned.
+
+**Limits.** One rule, one request. A session that does the work itself; this user's Opus hands much of it to
+subagents, which is the next experiment.

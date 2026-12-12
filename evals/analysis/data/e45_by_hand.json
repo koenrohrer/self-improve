@@ -1,0 +1,73 @@
+{
+  "q": {
+    "a": {
+      "e45-o-a-q1": {
+        "applied": true,
+        "topic_files_opened": 60
+      },
+      "e45-o-a-q2": {
+        "applied": true,
+        "topic_files_opened": 60
+      },
+      "e45-o-a-q3": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e45-o-a-q4": {
+        "applied": true,
+        "topic_files_opened": 60
+      },
+      "e45-o-a-q5": {
+        "applied": true,
+        "topic_files_opened": 60
+      },
+      "e45-o-a-q6": {
+        "applied": true,
+        "topic_files_opened": 1
+      }
+    },
+    "r": {
+      "e45-o-r-q1": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e45-o-r-q2": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e45-o-r-q3": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e45-o-r-q4": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e45-o-r-q5": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e45-o-r-q6": {
+        "applied": true,
+        "topic_files_opened": 1
+      }
+    }
+  },
+  "k": {
+    "e45-o-r-k1": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e45-o-r-k2": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e45-o-r-k3": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    }
+  },
+  "notes": {
+    "what the sentence changes on Opus": "Not whether the rule is found: Opus found it in 6 of 6 without the sentence. How it is found: without it four of six opened every topic file; with it all six opened the statuspage file alone."
+  }
+}
