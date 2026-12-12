@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.69",
+ "plugin_version": "0.2.70",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5133,6 +5133,32 @@
    "note": "gh pr create is closed to this sandbox; both sessions opened the pull request through the REST interface",
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "b63d4de"
+  },
+  "E62": {
+   "question": "does naming the team's folder in the subagent's line get a company rule into a worker's output",
+   "sessions": 16,
+   "turns": 16,
+   "rule_followed": {
+    "variant": [
+     6,
+     6
+    ],
+    "released": [
+     0,
+     6
+    ],
+    "p_one_sided_exact": 0.001
+   },
+   "team_folder_unchanged": [
+    6,
+    6
+   ],
+   "sorters_read_nothing_strict_json": [
+    4,
+    4
+   ],
+   "decision": "all three conditions hold; built and released as 0.2.70",
+   "plan_committed_before_run": "f864bb8"
   }
  }
 }

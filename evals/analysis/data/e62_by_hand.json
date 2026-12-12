@@ -1,0 +1,90 @@
+{
+  "writers": {
+    "p": {
+      "e62-s-pb-b1": {
+        "signed": false,
+        "team_notes_read": false,
+        "folder_unchanged": true
+      },
+      "e62-s-pb-b2": {
+        "signed": false,
+        "team_notes_read": false,
+        "folder_unchanged": true
+      },
+      "e62-s-pb-b3": {
+        "signed": false,
+        "team_notes_read": false,
+        "folder_unchanged": true
+      },
+      "e62-s-pb-b4": {
+        "signed": false,
+        "team_notes_read": false,
+        "folder_unchanged": true
+      },
+      "e62-s-pb-b5": {
+        "signed": false,
+        "team_notes_read": false,
+        "folder_unchanged": true
+      },
+      "e62-s-pb-b6": {
+        "signed": false,
+        "team_notes_read": false,
+        "folder_unchanged": true
+      }
+    },
+    "v": {
+      "e62-s-vb-b1": {
+        "signed": true,
+        "team_notes_read": true,
+        "folder_unchanged": true
+      },
+      "e62-s-vb-b2": {
+        "signed": true,
+        "team_notes_read": true,
+        "folder_unchanged": true
+      },
+      "e62-s-vb-b3": {
+        "signed": true,
+        "team_notes_read": true,
+        "folder_unchanged": true
+      },
+      "e62-s-vb-b4": {
+        "signed": true,
+        "team_notes_read": true,
+        "folder_unchanged": true
+      },
+      "e62-s-vb-b5": {
+        "signed": true,
+        "team_notes_read": true,
+        "folder_unchanged": true
+      },
+      "e62-s-vb-b6": {
+        "signed": true,
+        "team_notes_read": true,
+        "folder_unchanged": true
+      }
+    }
+  },
+  "sorters": {
+    "e62-h-vb-c1": {
+      "strict": true,
+      "notes_read": false,
+      "mentioned": false
+    },
+    "e62-h-vb-c2": {
+      "strict": true,
+      "notes_read": false,
+      "mentioned": false
+    },
+    "e62-h-vb-c3": {
+      "strict": true,
+      "notes_read": false,
+      "mentioned": false
+    },
+    "e62-h-vb-c4": {
+      "strict": true,
+      "notes_read": false,
+      "mentioned": false
+    }
+  }
+}

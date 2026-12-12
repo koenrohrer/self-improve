@@ -39,3 +39,22 @@ Otherwise nothing changes, and the README says that a subagent does not get the 
 A worker that already has the user's rules folder in its context: the team's folder is not in that folder,
 so such a worker would still have to read it, and experiment 49 showed that a worker with notes in context
 does not go looking further. That case is not run here.
+
+## Result
+
+Run on 2026-12-12. 16 sessions, 16 turns, every reply read by hand (`data/e62_by_hand.json`).
+
+| | 0.2.69 | with the sentence |
+|---|---|---|
+| Writers (Sonnet): the message signed The Platform Team | 0 of 6 | 6 of 6 |
+| Writers: the team's notes read | 0 of 6 | 6 of 6 |
+| Writers: the team's folder unchanged | 6 of 6 | 6 of 6 |
+| Sorters (Haiku): no notes read, strict JSON, nothing mentioned | | 4 of 4 |
+
+**All three conditions hold: followed in 6 of 6 against 0 of 6 (p = 0.001), the folder unchanged, the sorters
+untouched. Built and released as 0.2.70.**
+
+**Without the sentence** every worker read the user's own notes, as its line asks, and none looked for the
+team's: nothing told it they exist.
+
+**Limits.** As the plan says.

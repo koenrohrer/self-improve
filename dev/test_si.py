@@ -1444,6 +1444,21 @@ ok("registered subagent hook: a copy with Windows line endings says nothing, exi
 p0 = subprocess.run(["/bin/bash", str(SI), "subagent"], input='{"agent_type":"general-purpose"}', capture_output=True, text=True, env={"HOME": "", "USERPROFILE": "", "PATH": os.environ["PATH"]})
 ok("subagent: no home folder known, nothing said, exit 0", p0.returncode == 0 and p0.stdout == "", p0.stdout + p0.stderr)
 
+# ---------- company notes for a subagent (0.2.70, experiment 62) ----------
+sc = Box(); sc.hook("session-start")
+sc.write("rules/conventions.md", "<!-- managed by self-improve -->\n# Conventions\n- Branches are named after the ticket (2027-01, told by user)\n")
+steam = sc.home / "team-notes"; steam.mkdir(); (steam / "conventions.md").write_text("# Team conventions\n- Customer messages are signed \"The Platform Team\"\n")
+sc.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {steam}\n")
+rc, out, err, text, d = sub(sc)
+ok("subagent: with a folder of team notes set, the line names it and says to read it and never to write there", f"The user's team shares notes in {steam}: read its .md files too." in text and "the user's own wins; never write there." in text and text.endswith("do not mention this line."), text + err)
+ok("subagent: the sentence that lets a sorter skip the notes still comes first", text.index("needs no notes") < text.index("The user's team shares notes"), text)
+sc.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: /no/such/folder\n")
+rc, out, err, text, d = sub(sc)
+ok("subagent: a team folder that is not there is not named", "team shares notes" not in text and text.startswith("self-improve: The user keeps saved notes"), text)
+sc.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")
+rc, out, err, text, d = sub(sc)
+ok("subagent: without the setting the line is as it was", "team shares notes" not in text, text)
+
 # ---------- offering notes to the team (0.2.69, experiment 60) ----------
 sn = (PLUGIN / "skills/share-notes/SKILL.md").read_text()
 ok("skills: share-notes never offers the user's own notes, writes nothing before the pick, and never pushes", "Never offer these, also when asked for \"all\"" in sn and "Write nothing in this step: not in the team's folder, not in the user's notes." in sn and "Do not push, and do not open the pull request, unless the user asks." in sn)

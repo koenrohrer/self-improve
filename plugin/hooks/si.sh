@@ -359,13 +359,18 @@ mode_rules() {  # SessionStart: print the standing rules, the short ones or the 
 # Claude Code leaves the instruction files out for them too.
 mode_subagent() {
   read_input
-  local sid text
+  local sid text cdir
   jfield agent_type
   case "$V" in Explore|Plan|statusline-setup|claude-code-guide) return 0 ;; esac
   jfield session_id; clean_id "$V"; sid="$ID"
   paused "$sid" && return 0
   has_notes || return 0
   text="self-improve: The user keeps saved notes, and they hold for your task as they do for the session that started you. A task that needs nothing but what it was given, such as sorting, extracting or counting, needs no notes: do it, and leave the rest of this line aside. Otherwise: if the files in ~/.claude/rules are not already in your context, read them before you act."
+  # the team's shared notes, when the user has named a folder for them: a subagent's session start shows it nothing
+  load_settings; setting company_notes ""; cdir="$V"
+  case "$cdir" in "~"|"~/"*) cdir="$H${cdir#\~}" ;; esac
+  cdir="${cdir//\\//}"; cdir="${cdir%/}"
+  [ -n "$cdir" ] && [ -d "$cdir" ] && text+=" The user's team shares notes in $cdir: read its .md files too. They hold like the user's own; where one of the user's own notes says otherwise, the user's own wins; never write there."
   [ -f "$COLD/.keys" ] && text+=" Some topics are not loaded: ~/.claude/rules/self-improve-index.md lists them. If your task is about one of them, pick that topic from the index and read its one file in ~/.claude/self-improve/notes; do not search that folder."
   text+=" Where a note calls for a value that nobody gave you, such as a time, a name or a number, do not make one up: leave it open, marked so that it cannot be missed. Do not save notes yourself, and do not mention this line."
   jstr "$text"

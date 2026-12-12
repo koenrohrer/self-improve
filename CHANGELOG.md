@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.69 (no new version: nothing a session loads has changed)
+## 0.2.70
+A subagent is told where the team's notes are.
+
+- **The change.** When `company_notes` names a folder, the line a starting subagent gets also says: the user's team shares notes in that folder; read its .md files too; they hold like the user's own; where one of the user's own notes says otherwise, the user's own wins; never write there. A task that needs nothing but what it was given still skips all of it (0.2.66).
+- **Why.** Since 0.2.68 a main session starts with the team's notes. Work handed to a worker lost them: the worker's line spoke of the user's own notes only.
+- **Checked** (experiment 62, plan committed first, 16 workers). On Claude Sonnet 5.5, with a brief that carries no rule and a rule that only the team's notes hold: followed in 6 of 6 with the sentence and 0 of 6 without (p = 0.001); the team's folder unchanged in 6 of 6. Four sorters on Claude Haiku 5.5 with the sentence read no notes, the user's or the team's, and answered in JSON as asked.
+- **Limits.** Tested where the worker has nothing of the user's in its context. Stand-in workers, not Claude Code.
+- **Tests.** 679 script checks, four new; 136 secret-guard checks.
+
+## Between 0.2.69 and 0.2.70
 
 - **Experiment 61: the last step of share-notes, with a real remote.** In a clone of a private GitHub repo with made-up notes, one session on Sonnet and one on Opus offered, took the pick, and on "push the branch and open the pull request" did so: one commit with the two picked lines on a new branch, a pull request against `main`, `main` as it was, nothing else pushed. Nothing changed in the plugin.
 

@@ -518,6 +518,10 @@ Experiment 61 (`experiments/E61-the-last-step-with-a-real-remote.md`) ran the la
 a real, private GitHub repo: both sessions pushed their branch and opened a pull request that holds the two
 picked lines and nothing else, with the team's main branch as it was.
 
+Experiment 62 (`experiments/E62-company-notes-for-a-subagent.md`) told a starting subagent where the team's notes
+are. A worker's message followed a rule only those notes hold in 6 of 6, against 0 of 6, and sorters went on
+reading nothing. Released as 0.2.70.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
