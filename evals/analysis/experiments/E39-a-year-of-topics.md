@@ -35,3 +35,38 @@ topics level off as the tools repeat.
 ## What it cannot show
 
 Whether a longer index hurts a session. Real notes, whose words decide what an index line says.
+
+## Result
+
+Measured on 2026-12-12 (`python3 e39.py`). No sessions.
+
+| Topics | Loaded | Of which the index | Always-loaded files | Topics still loaded |
+|---|---|---|---|---|
+| 10 | 5,464 | 949 | 4,515 | 0 |
+| 20 | 6,052 | 1,537 | 4,515 | 0 |
+| 30 | 6,610 | 2,095 | 4,515 | 0 |
+| 40 | 7,222 | 2,707 | 4,515 | 0 |
+| 60 | 8,541 | 4,026 | 4,515 | 0 |
+| 80 | 9,867 | 5,352 | 4,515 | 0 |
+| 120 | 12,376 | 7,861 | 4,515 | 0 |
+
+**Over 3,000 characters at every size, so by the plan the index gets a bound, checked with sessions before
+it is released.** Two different things are in that table, and the plan's rule saw only their sum.
+
+**The files that always load.** Working style, conventions and about me, 23 notes in all at the length
+sessions write them, are 4,515 characters: over the budget before the first topic is saved. Nothing moves
+them out, by design, since they apply to every request. With that many general notes every topic file is moved
+out at once, at every size. Their only bound is the cap of 30 notes a file and the notes check. An index
+bound does not change this; it is stated as a limit.
+
+**The index.** About 320 characters and then 63 for each topic. By itself it passes 3,000 at about 45
+topics, and it is 7,861 at 120.
+
+**The bound that was designed** (`E40-variant.patch`, in the helper script): the topics written most recently
+get a line with their count and a few words, up to about 1,200 characters of such lines; the rest are listed
+by name at the end. The prompt hook still knows every topic's words, so a request that names a topic or uses
+two of its words gets the file named as before. Measured with it: 1,892 at 40 topics, 2,130 at 60, 3,097 at
+120. The 633 script checks pass with it. What it may cost is a note found through the index's words alone,
+which round 36 saw twice in twelve. That is experiment 40.
+
+**Limits.** Made-up notes at real lengths; real notes have other words, and the index's words come from them.

@@ -409,6 +409,11 @@ through a new stand-in for a prompt nobody answers. All 14 sessions had written 
 other way and said the file was still there, so there was nothing for the extra sentence to improve. The rig's
 own instruction may have separated the delete from the log line.
 
+Experiment 39 (`experiments/E39-a-year-of-topics.md`) measured what loads in every session after 10 to 120
+topics of notes. Two things are over the 3,000-character budget: the general notes that always load (4,515
+characters for 23 of them), which nothing bounds but the cap, and the index, which grows by 63 characters a
+topic. A bound for the index was designed; experiment 40 checks it with sessions.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1,0 +1,47 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index adf0282..d392ffa 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -1517,21 +1517,34 @@ topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from th
+   KEYS="$low"
+ }
+ write_index() {  # rewrite the index of topics that are not loaded; no such topics, no index
+-  local f first name W2=() keys=() short n w
+-  for f in "$COLD"/*.md; do
++  # The index loads in every session too, so it has a bound of its own: the topics written most recently get
++  # a line with their count and a few words, up to about 1,200 characters of such lines; the rest are listed
++  # by name. The prompt hook still knows every topic's words (the .keys file), whatever the index spells out.
++  local f first name W2=() keys=() short n w order line full=0 rest=""
++  order="$(ls -t "$COLD" 2>/dev/null)"       # newest first
++  while IFS= read -r line; do
++    line="${line%$'\r'}"
++    [[ $line == *.md ]] || continue
++    f="$COLD/$line"
+     [ -f "$f" ] || continue
+     IFS= read -r first < "$f" || true
+     [[ $first == *"$MARK"* ]] || continue
+-    name="${f##*/}"; name="${name%.md}"
++    name="${line%.md}"
+     topic_keys "$f" "$name"
+     [ "$NFACTS" -gt 0 ] || { rm -f "$f" 2>/dev/null; continue; }
+     keys+=("$name"$'\t'"$KEYS")
+-    short=""; n=0
+-    for w in $KEYS; do n=$((n + 1)); [ "$n" -le 5 ] && short+="${short:+, }$w"; done
+-    W2+=("- $name ($NFACTS): $short")
+-  done
++    if [ "$full" -le 1200 ]; then
++      short=""; n=0
++      for w in $KEYS; do n=$((n + 1)); [ "$n" -le 5 ] && short+="${short:+, }$w"; done
++      line="- $name ($NFACTS): $short"
++      W2+=("$line"); full=$((full + ${#line} + 1))
++    else
++      rest+="${rest:+, }$name"
++    fi
++  done <<< "$order"
+   if [ "${#W2[@]}" = 0 ]; then rm -f "$INDEX" "$COLD/.keys" 2>/dev/null; return 0; fi
+-  W=("$INDEX_MARK" "# More of your notes, kept out of the session until needed" "Each line is a topic with saved notes: its name, how many, and a few of their words. Before you work on one of these topics, read \`~/.claude/self-improve/notes/<topic>.md\` (\`%USERPROFILE%\\.claude\\...\` on Windows). Those notes hold like the ones that are loaded." "" "${W2[@]}")
++  [ -n "$rest" ] && W2+=("" "Saved longer ago, listed by name only: $rest.")
++  W=("$INDEX_MARK" "# More of your notes, kept out of the session until needed" "Each line is a topic with saved notes: its name, how many, and a few of their words; topics saved longer ago are listed by name only, at the end. Before you work on one of these topics, read \`~/.claude/self-improve/notes/<topic>.md\` (\`%USERPROFILE%\\.claude\\...\` on Windows). Those notes hold like the ones that are loaded." "" "${W2[@]}")
+   write_file "$INDEX"
+   W=("${keys[@]}"); write_file "$COLD/.keys"
+ }

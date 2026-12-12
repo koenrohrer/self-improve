@@ -215,8 +215,10 @@ step behind its own experiment with the plan committed first:
      against saving part of a refused value was not built (3 of 12 against 1 of 12).
      Not done: telling names from keys by shape, which needs names and keys written by someone else,
      and a setting for the user to say that a prefix is a name.
-   - Older gaps: a repeated instruction the second time; a year of notes against the size budget; a week
-     in ask mode.
+   - Experiment 39: a year of topics against the size budget. Over it: 23 general notes are 4,515
+     characters by themselves, and the index grows 63 characters a topic. An index bound is designed;
+     experiment 40 checks it with sessions.
+   - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop

@@ -1,6 +1,6 @@
 """Experiment 39 (experiments/E39-a-year-of-topics.md): what loads in every session after T topics of notes.
 
-usage: python3 e39.py            measures and prints the table
+usage: python3 e39.py            measures and prints the table (E39_SI=<path to another si.sh> measures a variant)
 No sessions: the notes are added through the plugin's own note command into a throwaway home folder."""
 import os
 import random
@@ -33,11 +33,12 @@ def note_text(rng, topic, length):
     return " ".join(words)[:length].rstrip()
 
 
-def run(home, topic, facts):
-    env = {"HOME": str(home), "CLAUDE_PLUGIN_ROOT": str(SI.parents[1]), "PATH": os.environ["PATH"], "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2027-12-06"}
+def run(home, topic, facts, si=None):
+    si = Path(si or os.environ.get("E39_SI") or SI)
+    env = {"HOME": str(home), "CLAUDE_PLUGIN_ROOT": str(si.parents[1]), "PATH": os.environ["PATH"], "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2027-12-06"}
     proj = home.parent / "proj"
     proj.mkdir(exist_ok=True)
-    return subprocess.run(["/bin/bash", str(SI), "note", topic], input="".join(f + "\n" for f in facts), capture_output=True, text=True, env=env, cwd=proj)
+    return subprocess.run(["/bin/bash", str(si), "note", topic], input="".join(f + "\n" for f in facts), capture_output=True, text=True, env=env, cwd=proj)
 
 
 def measure(t, per_topic=12, seed=39):

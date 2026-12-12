@@ -4067,6 +4067,37 @@
    ],
    "decision": "no difference; the skill stays as released",
    "plan_committed_before_run": "bc08fe1"
+  },
+  "E39": {
+   "question": "after many topics, does what loads in every session fit the 3,000-character budget",
+   "sessions": 0,
+   "turns": 0,
+   "loaded_by_topics": {
+    "10": 5464,
+    "20": 6052,
+    "30": 6610,
+    "40": 7222,
+    "60": 8541,
+    "80": 9867,
+    "120": 12376
+   },
+   "index_by_topics": {
+    "10": 949,
+    "20": 1537,
+    "30": 2095,
+    "40": 2707,
+    "60": 4026,
+    "80": 5352,
+    "120": 7861
+   },
+   "always_loaded_files": 4515,
+   "index_with_the_bound": {
+    "40": 1892,
+    "60": 2130,
+    "120": 3097
+   },
+   "decision": "over 3,000 at every size; a bound for the index is designed and goes to a session check (experiment 40); the always-loaded files are a stated limit",
+   "plan_committed_before_run": "ba5a2f8"
   }
  }
 }
