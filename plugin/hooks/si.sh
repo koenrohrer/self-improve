@@ -830,6 +830,10 @@ company_block() {
   for f in "$dir"/*.md; do
     [ -f "$f" ] || continue
     name="${f##*/}"
+    # a repo's own papers are not notes: in the first real team repo the README was shown as a company note
+    shopt -s nocasematch
+    case "$name" in readme.md|contributing.md|license.md|changelog.md|code_of_conduct.md|security.md) shopt -u nocasematch; continue ;; esac
+    shopt -u nocasematch
     body=""; IFS= read -r -d '' -n 3001 body < "$f" || true     # no more than can be shown: a huge file costs nothing
     body="${body%$'\n'}"
     if [ $((total + ${#body})) -le 3000 ]; then

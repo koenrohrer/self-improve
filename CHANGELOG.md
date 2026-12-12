@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.71
+A team repo's README is not shown as a company note.
+
+- **The defect.** The plugin showed every `.md` file at the top of the `company_notes` folder. The first real team repo had a README, and every session started with it as if it were the team's notes. Seen when the first pull request of experiment 61 was merged and the clone pulled.
+- **The fix.** `README.md`, `CONTRIBUTING.md`, `LICENSE.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`, in any case, are left out.
+- **Also seen there, and working.** After the merge and a `git pull`, a session starts with the merged rules: the changed line in `conventions.md` and the new `postmortems.md`.
+- **Tests.** 680 script checks, one new; 136 secret-guard checks. No sessions: which files are shown is the helper's doing, not the model's.
+
 ## 0.2.70
 A subagent is told where the team's notes are.
 

@@ -78,3 +78,9 @@ they are until this is merged."
 Both pull requests are open in the test repo for its owner.
 
 **Limits.** As the plan says: two sessions, no review, no merge, GitHub only.
+
+**Added afterwards, deciding nothing.** The repo's owner merged pull request #1 some minutes later. Pulled into
+a clone, a session's start showed the merged notes: the changed line and the new `postmortems.md`. It also
+showed the repo's README as a company note. That is fixed in 0.2.71, with a script check; no session was
+needed for it. Pull request #2 proposes the same two lines and now conflicts with `main`; it is the owner's to
+close.

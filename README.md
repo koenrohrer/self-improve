@@ -140,7 +140,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `steer` | `auto` | How much the plugin tells Claude. `light`: short standing rules (about 2,700 characters) and no line on a prompt in which the hook saw nothing. `full`: the long rules (about 4,500) and a reminder on every prompt. `auto` uses `full` on a small model (Haiku) and `light` otherwise. |
 | `loaded_notes` | `3000` | How many characters of notes may load in every session. Beyond that, whole topics move to a second folder, the one written longest ago first; an index line stays, and the notes are read when a request needs them. `0` switches this off. |
 | `pin` | none | A topic that always stays loaded, for example `pin: terraform`. One line per topic. |
-| `company_notes` | none | A folder of notes your team shares, for example a clone of a team repo. The plugin shows its `.md` files at the start of every session (up to 3,000 characters, the rest by name) and never writes there. Your own notes win where they disagree. Everything in that folder is followed like your own notes, so point it only at a folder your team reviews. |
+| `company_notes` | none | A folder of notes your team shares, for example a clone of a team repo. The plugin shows its `.md` files, except a README and the like, at the start of every session (up to 3,000 characters, the rest by name) and never writes there. Your own notes win where they disagree. Everything in that folder is followed like your own notes, so point it only at a folder your team reviews. |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
 | `no_save` | none | One line per repo where nothing is saved. Written by "never save in this repo". |
 
