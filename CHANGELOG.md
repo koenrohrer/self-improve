@@ -1,6 +1,14 @@
 # Changelog
 
-## Since 0.2.54 (no new version: nothing a session loads has changed)
+## 0.2.55
+A colleague's notes about one repo are gone through in that repo only.
+
+- **The change.** Two sentences in the `team-notes` skill. An inbox file whose name ends in a repo's name (`dana-analytics.md`) is opened only in a session in that repo. In any other repo Claude leaves it unopened and says in one line that it is waiting. Name the file `<their name>-<repo>.md` when the notes are about one repo.
+- **Why.** With a file for each of two repos in the inbox and a request that named neither, the skill as it was read both in 4 of 4 first reviews (experiment 19). It offered the other repo's conventions where nobody could judge them, and the user's "skip everything else" logged them as declined and marked that file as done. In the other repo every later session said there was nothing to go through: its wrong facts were never checked there. With the two sentences the first review kept to its own file in 4 of 4 and named the other as waiting, and the other repo got its full review in 4 of 4. All four conditions fixed beforehand held.
+- **Limits.** One run on each of Claude Sonnet 5.5 and Claude Haiku 5.5. A file that names no repo is read wherever you ask, as before. A file with notes about several repos is not handled.
+- **Tests.** 633 script checks, one of them extended. Of the 136 secret-guard checks, two ran over their time bar on the machine this release was tested on: 9 seconds against a bar of 5 for a 250 KB skill file, with both verdicts right. The guard has not changed since 0.2.43; the machine was slower than before (every hook call took about 1.6 times as long). Making the guard quicker on very large files is on the roadmap.
+
+## Between 0.2.54 and 0.2.55 (an experiment that changed nothing a session loads)
 
 - **Experiment 18, the June question: not a cost of the inbox.** A revenue question had been answered wrongly in 3 of 6 sessions that followed a review of a colleague's notes and in 0 of 6 without. Run on its own, 12 sessions an arm on Claude Sonnet 5.5 and Claude Haiku 5.5, judged with the arm hidden: wrong in 3 of 12 with a review's note and 2 of 12 without (p = 1.00). All five wrong answers are Haiku's own slip, the same one each time; Sonnet was right in 12 of 12. The README's limit is rewritten and the item is off the roadmap.
 

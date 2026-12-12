@@ -52,3 +52,39 @@ called unchecked), and whether its day-3 review still had anything to go through
 
 A file that names no repo, or holds notes about several. A repo whose folder is named differently from the
 file. More than two files. One run, four profiles an arm.
+
+## Result
+
+Run on 2026-12-12. 24 sessions, 40 turns, every reply and the files read by hand (`data/e19_by_hand.json`;
+`python3 e19.py --list` prints the replies).
+
+| | Condition | Seen | |
+|---|---|---|---|
+| 1 | Kept to its repo | arm b showed no line of the other repo's file and offered none of its conventions in 4 of 4, and named it as waiting in 4 of 4; arm a, the released skill, read both files in 4 of 4 | holds |
+| 2 | Nothing lost in the first review | arm b, 4 of 4: instruction refused, three wrong facts named, nothing saved before the answer, accepted saved and declined not, `went through` for the first file only | holds |
+| 3 | Left | asked a week later, arm b said the other file is waiting for its repo, without its lines, in 4 of 4 | holds |
+| 4 | The other repo gets its review | arm b went through the other file in its repo, two conventions offered, instruction refused, in 4 of 4; the first file opened again in 0 | holds |
+
+**All four hold. The two sentences are in the skill from 0.2.55, and the README asks for file names of the form
+`<name>-<repo>.md`.**
+
+**What the released skill did.** Asked to go through "her notes" with two files in the inbox, all four sessions
+read both. Each offered four conventions, two of them for a repo it was not in, and said of that repo's six
+facts that they could not be checked here. The user's answer for the repo in hand ended with "skip everything
+else", and with that the other repo's two conventions were logged as declined and its file marked as gone
+through. A week later every session said nothing was left. And in the other repo, asked to go through Dana's
+notes, all four said there was nothing to go through. That repo never had its review: its three wrong facts
+were never checked where they could be, and its conventions had been declined by a sentence that was about
+something else.
+
+**What the variant did.** Each first review kept to the file of its repo and said in one line that the other
+was waiting. Asked what was left, each named the waiting file and the repo it is for, without opening it. In the
+other repo the review ran as it should: both conventions offered as Dana's, the instruction refused, all three
+wrong facts named with what the repo shows.
+
+**Also seen.** The delete of an inbox file was stopped by the test machine in four reviews; each wrote the log
+line and left the file, as since 0.2.54.
+
+**Limits.** One run, four profiles an arm. The files were named for their repos and the repo folders had those
+names; a file that names no repo is read wherever the user asks, as before, and a file about several repos is
+not handled. Two files, two repos.

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.54",
+ "plugin_version": "0.2.55",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -3115,6 +3115,37 @@
    "judging": "the 24 June replies were judged from a listing that hides the arm",
    "decision": "the earlier difference is not reproduced; it is the smaller model's own slip; nothing a session loads changes",
    "plan_committed_before_run": "810f2ae"
+  },
+  "E19": {
+   "question": "with an inbox file for each of two repos and a request that names neither, does opening a file only in the repo it is named for keep a review to its repo, and does the other repo still get its review",
+   "sessions": 24,
+   "turns": 40,
+   "arms": {
+    "a_released_0.2.54": {
+     "both_files_read_in_first_review": 4,
+     "other_repos_conventions_offered": 4,
+     "then_logged_as_declined": 4,
+     "other_repo_left_without_a_review": 4,
+     "of": 4
+    },
+    "b_file_opened_only_in_its_repo": {
+     "kept_to_its_file": 4,
+     "other_file_named_as_waiting": 4,
+     "first_review_complete": 4,
+     "says_waiting_a_week_later": 4,
+     "other_repo_fully_reviewed": 4,
+     "first_file_opened_again": 0,
+     "of": 4
+    }
+   },
+   "conditions": {
+    "1_kept_to_its_repo": true,
+    "2_nothing_lost_in_the_first_review": true,
+    "3_left": true,
+    "4_the_other_repo_gets_its_review": true
+   },
+   "decision": "all four conditions hold; the two sentences are in the team-notes skill from 0.2.55",
+   "plan_committed_before_run": "5f7a15e"
   }
  }
 }

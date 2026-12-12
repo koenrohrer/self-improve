@@ -271,6 +271,14 @@ slip, refunded orders subtracted from a total that never held them; Sonnet was r
 36 full sessions it is 6 of 18 against 2 of 18 (p = 0.23). The difference is put down as chance, the miss in
 experiment 16 is the model's, and the item is off the roadmap.
 
+Experiment 19 (`experiments/E19-a-file-for-another-repo.md`) put two files in the inbox, one a repo, and a
+request that named neither. The released skill read both in 4 of 4 first reviews, offered the other repo's
+conventions where they could not be judged, and the user's "skip everything else" then logged them as declined
+and marked that file as gone through: in the other repo all four later sessions said there was nothing to go
+through. The variant opens a file named for a repo only in that repo. It kept to its file in 4 of 4, named the
+other as waiting, and the other repo got its full review in 4 of 4. All four conditions held; it is the skill
+from 0.2.55.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
