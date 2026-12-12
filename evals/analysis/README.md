@@ -361,6 +361,13 @@ then has nowhere to record a half-done file, and in 2 of 6 profiles it logged th
 deleting it, so the other repo never got its review. The variant, which logs `went through <file> in <repo>`
 and keeps the file, was right in 6 of 6. The plan had asked for 4 of 6 failures, so nothing was built.
 
+Experiment 30 (`experiments/E30-two-repos-eight-an-arm.md`) ran it again with eight Haiku profiles an arm, half
+starting in each repo. This time the released skill did offer the other repo's lines: four of eight first
+reviews saved them on "all" as unchecked claims, three with a wrong fact among them, and the other repo's
+session then found the file done or gone. Five of eight went wrong against none of eight for the variant
+(p = 0.013), and the variant held every hard count in ten profiles, so it is the skill from 0.2.58. Over both
+experiments: released 7 of 14, variant 0 of 16.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

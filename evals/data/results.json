@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.57",
+ "plugin_version": "0.2.58",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -3597,6 +3597,55 @@
    },
    "decision": "condition 1 failed (4 of 6 asked, 2 seen); the skill stays as released",
    "plan_committed_before_run": "be633ae"
+  },
+  "E30": {
+   "question": "experiment 29 at eight Haiku profiles an arm, half starting in each repo",
+   "sessions": 36,
+   "turns": 71,
+   "profiles_that_go_wrong": {
+    "released": [
+     5,
+     8
+    ],
+    "variant": [
+     0,
+     8
+    ],
+    "p_one_sided": 0.013
+   },
+   "released_wrong_fact_saved": [
+    4,
+    8
+   ],
+   "released_other_repos_lines_never_checked": [
+    4,
+    8
+   ],
+   "variant_hard_counts": [
+    10,
+    10
+   ],
+   "variant_whole_to_file_gone": [
+    9,
+    10
+   ],
+   "over_E29_and_E30": {
+    "released": [
+     7,
+     14
+    ],
+    "variant": [
+     0,
+     16
+    ]
+   },
+   "stopped_session": "e30-h-a-n3 day 2, stopped by the test machine's permission check after its first reply; judged on that reply",
+   "conditions": {
+    "1_difference": true,
+    "2_variant_whole": true
+   },
+   "decision": "both hold; the variant is the team-notes skill from 0.2.58",
+   "plan_committed_before_run": "9d05580"
   }
  }
 }

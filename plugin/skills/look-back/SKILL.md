@@ -9,7 +9,7 @@ description: >
   saved, notes the user has since contradicted, and workflows asked for in more than one session
   that have no skill. It proposes; nothing is written without the user's OK.
 metadata:
-  version: "0.2.57"
+  version: "0.2.58"
 ---
 
 # Look back
