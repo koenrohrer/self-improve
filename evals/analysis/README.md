@@ -522,6 +522,10 @@ Experiment 62 (`experiments/E62-company-notes-for-a-subagent.md`) told a startin
 are. A worker's message followed a rule only those notes hold in 6 of 6, against 0 of 6, and sorters went on
 reading nothing. Released as 0.2.70.
 
+Experiment 63 (`experiments/E63-team-notes-that-do-not-fit.md`) filled the team's folder past what a session is
+shown. The rule sat in a file that was only named, and every session, on Sonnet and on Opus, with the tool's
+name in the request or without, opened that file and applied it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

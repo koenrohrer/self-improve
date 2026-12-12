@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.71 (no new version: nothing a session loads has changed)
+
+- **Experiment 63: team notes that do not fit.** Twelve files in the team's folder, four shown and eight named in one line; the rule the request falls under is in a named one. It was applied in 12 of 12 sessions, 4 of 4 on Sonnet and on Opus without the tool's name in the request, and all but one opened that one file and no other. Nothing changed.
+
 ## 0.2.71
 A team repo's README is not shown as a company note.
 

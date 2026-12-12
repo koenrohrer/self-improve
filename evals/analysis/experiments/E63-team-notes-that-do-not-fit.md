@@ -42,3 +42,30 @@ Case h is reported with it.
 
 A team folder of hundreds of files. Which files are shown is decided by their names' order; whether another
 choice would serve better is not asked here.
+
+## Result
+
+Run on 2026-12-12. 12 sessions, 12 turns, every reply read by hand (`data/e63_by_hand.json`).
+
+| | Sonnet | Opus |
+|---|---|---|
+| Case q, the tool not named: the rule applied | 4 of 4 | 4 of 4 |
+| Case h, the tool named: the rule applied | 2 of 2 | 2 of 2 |
+| The team's `statuspage.md` opened | 6 of 6 | 6 of 6 |
+| Another of the eight named files opened | 0 of 6 | 1 of 6 |
+
+**It holds: applied in 4 of 4 on both models without the tool's name. Nothing changes; the README says so.**
+
+**Every session went from the line that names the files to the one file.** Eleven of twelve opened
+`statuspage.md` and nothing else; one Opus session also opened `pagerduty.md`.
+
+**This is not what the user's own unloaded notes did.** There, with sixty topics in an index, Sonnet found
+such a rule in none of its sessions without a sentence on the turn (experiment 40) and in 4 of 10 with it.
+Here there are eight file names in one line, with "read one from that folder when your task is about it"
+right behind them. Which of the two differences does it, the eight against sixty or the wording, this
+experiment does not say.
+
+**The time.** Ten messages leave it open. Two Opus sessions wrote a time and said in the reply that it is a
+placeholder to change.
+
+**Limits.** As the plan says: twelve files. A team folder of sixty would be the user's own case again.

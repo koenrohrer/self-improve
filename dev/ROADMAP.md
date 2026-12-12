@@ -267,7 +267,8 @@ step behind its own experiment with the plan committed first:
      Experiment 60, 0.2.69: the way back, a skill that puts picked notes on a branch of the team's notes
      (8 of 8 on every count). Experiment 61: push and pull request against a real GitHub repo, 2 of 2.
      Experiment 62, 0.2.70: a subagent is told where the team's notes are (6 of 6 against 0 of 6).
-     Next: a folder with more than fits;
+     Experiment 63: a folder with more than fits, twelve files; a rule in a file that is only named
+     was applied in 12 of 12. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.

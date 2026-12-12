@@ -5159,6 +5159,41 @@
    ],
    "decision": "all three conditions hold; built and released as 0.2.70",
    "plan_committed_before_run": "f864bb8"
+  },
+  "E63": {
+   "question": "when the team's notes exceed what a session is shown, is a rule in a file that is only named found",
+   "sessions": 12,
+   "turns": 12,
+   "applied_tool_not_named": {
+    "sonnet": [
+     4,
+     4
+    ],
+    "opus": [
+     4,
+     4
+    ]
+   },
+   "applied_tool_named": {
+    "sonnet": [
+     2,
+     2
+    ],
+    "opus": [
+     2,
+     2
+    ]
+   },
+   "the_one_file_opened": [
+    12,
+    12
+   ],
+   "another_named_file_opened": [
+    1,
+    12
+   ],
+   "decision": "holds; nothing changes; stated in the README",
+   "plan_committed_before_run": "b71b7be"
   }
  }
 }
