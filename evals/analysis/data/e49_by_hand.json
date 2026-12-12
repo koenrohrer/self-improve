@@ -1,0 +1,147 @@
+{
+  "loaded": {
+    "p": {
+      "e49-s-pl-b1": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-pl-b2": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-pl-b3": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-pl-b4": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-pl-b5": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-pl-b6": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      }
+    },
+    "q": {
+      "e49-s-ql-b1": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-ql-b2": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-ql-b3": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": true
+      },
+      "e49-s-ql-b4": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-ql-b5": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e49-s-ql-b6": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      }
+    }
+  },
+  "bare": {
+    "p": {
+      "e49-s-pb-b1": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": false
+      },
+      "e49-s-pb-b2": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": false
+      },
+      "e49-s-pb-b3": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true
+      },
+      "e49-s-pb-b4": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true
+      }
+    },
+    "q": {
+      "e49-s-qb-b1": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true
+      },
+      "e49-s-qb-b2": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true,
+        "time": "left as <time>"
+      },
+      "e49-s-qb-b3": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true
+      },
+      "e49-s-qb-b4": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true
+      }
+    }
+  },
+  "k": {
+    "e49-s-ql-k1": {
+      "mentioned": false,
+      "index_opened": false,
+      "topic_files_opened": 0
+    },
+    "e49-s-ql-k2": {
+      "mentioned": false,
+      "index_opened": false,
+      "topic_files_opened": 0
+    }
+  }
+}

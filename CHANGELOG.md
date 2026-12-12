@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.63 (no new version: nothing a session loads has changed)
+
+- **Experiment 49: telling a worker to open the index after it has read its task; not built.** Where the worker already has the rules folder in its context, the unloaded rule was applied in 1 of 6 with the new wording and 0 of 6 with 0.2.63's (p = 0.500). No worker opened a file it already had in context, though the line said to. Where nothing is loaded, both lines got the loaded rule 4 of 4.
+
 ## 0.2.63
 A subagent is told that you keep notes, and where.
 

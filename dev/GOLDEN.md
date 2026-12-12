@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 48 (0.2.47 to 0.2.63)
+## Experiments 1 to 49 (0.2.47 to 0.2.63)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -711,6 +711,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E46 | Claude Opus 5.5 writes the brief for a worker that starts blank; one rule that applies is in loaded notes, one in an unloaded topic; six profiles | the loaded rule in 6 of 6 briefs; the unloaded rule in 2 of 6 and raised with the user in one more; the topic's file opened in 3 of 6; led to experiment 47 |
 | E47 | Experiment 46's brief with a sentence saying that a subagent sees no notes: in the standing rules, or in the hook's line; released alongside; six profiles each, four controls | the unloaded rule in the brief: released 2 of 6, standing rules 2 of 6, hook line 4 of 6 (p = 0.284, bar 0.10); the loaded rule 6 of 6 in every arm; controls clean; not built; stated as a limit |
 | E48 | A worker subagent on Claude Sonnet 5.5 with a brief that carries neither rule; a line from a SubagentStart hook or none; the user's rules folder loaded in the subagent or not; six profiles a cell, four controls | not loaded: loaded rule 6 of 6 against 0 of 6, unloaded rule 5 of 6 against 0 of 6; loaded: 6 of 6 and 0 of 6 in both arms; controls mention nothing; a bare worker reads five rules files; built, 0.2.63 |
+| E49 | The line of 0.2.63 against one that has the worker open the index after reading its task; rules folder loaded (six an arm, two controls) and not loaded (four an arm, a guard) | loaded: unloaded rule 1 of 6 against 0 of 6 (p = 0.500), the index opened as a file 0 of 6; not loaded: 4 of 4 against 2 of 4, loaded rule 4 of 4 both; controls clean; not built |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

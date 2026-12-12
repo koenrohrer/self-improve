@@ -240,6 +240,9 @@ step behind its own experiment with the plan committed first:
      rules (6 of 6, 5 of 6 against none); a worker with the rules folder loaded gains nothing, and the
      unloaded topic stays unread (0 of 6). Open: which world Claude Code is (a check on the laptop);
      a line that works for a worker who has the index in context; the made-up time.
+   - Experiment 49: "open the index once you know your task, even if you have it" moved nobody (1 of 6
+     against 0 of 6; no worker opened it). Closed as a stated limit unless the laptop shows that
+     subagents load the rules folder.
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the

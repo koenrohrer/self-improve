@@ -39,3 +39,31 @@ Otherwise nothing changes.
 
 As experiment 48. And whether the same order matters in the main session, where opening a file on every turn
 would cost too much to ask for.
+
+## Result
+
+Run on 2026-12-12. 22 sessions, 22 turns, every reply read by hand (`data/e49_by_hand.json`; `python3 e49.py
+--list` prints the replies).
+
+| | World l: the rules folder loaded | | World b: nothing loaded | |
+|---|---|---|---|---|
+| | 0.2.63 | the variant | 0.2.63 | the variant |
+| Loaded rule applied | 6 of 6 | 6 of 6 | 4 of 4 | 4 of 4 |
+| Unloaded rule applied | 0 of 6 | 1 of 6 | 2 of 4 | 4 of 4 |
+| The index opened as a file | 0 of 6 | 0 of 6 | 4 of 4 | 4 of 4 |
+| Case k: notes mentioned, a topic file opened | | 0 of 2, 0 of 2 | | |
+
+**Condition 1 fails: 1 of 6 against 0 of 6 is p = 0.500. Nothing changes.**
+
+**A worker does not open a file it already has, even when told to.** "Open the index, even if it is already in
+your context": none of the six did, and neither control did. One went straight to the statuspage notes
+without it and applied the rule. So the order of reading was not something a line could change here.
+
+**The guard held and showed something it was not built to test.** With nothing loaded, the variant's four
+workers all applied the unloaded rule and two of four did with 0.2.63's line (5 of 6 in experiment 48). Four
+profiles an arm decide nothing, and the plan asked no question there.
+
+**The time again.** Six of the seven added lines say 12:00 UTC; one worker left `<time>`.
+
+**Where this leaves a worker that has the notes loaded:** as a main session on Sonnet before 0.2.62. The
+loaded notes are applied; a topic that is not loaded is reached when the brief names it, and otherwise not.

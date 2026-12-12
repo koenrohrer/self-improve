@@ -461,6 +461,10 @@ loaded rule in 6 of 6 and the unloaded one in 5 of 6 with the line, and neither 
 the rules folder in its context applied the loaded rule either way and the unloaded one never. Released as
 0.2.63; which of the two worlds Claude Code is, its documentation does not say.
 
+Experiment 49 (`experiments/E49-opening-the-index-after-the-task.md`) tried to move a worker that has the notes
+in its context: open the index once you know your task, even if you have it. No worker opened it, and the
+unloaded rule was applied in 1 of 6 against 0 of 6. Not built.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

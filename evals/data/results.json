@@ -4480,6 +4480,72 @@
    ],
    "decision": "all three conditions hold; SubagentStart hook built and released as 0.2.63",
    "plan_committed_before_run": "76ff770"
+  },
+  "E49": {
+   "question": "does having the worker open the index after it has read its task get an unloaded rule applied where the notes are loaded in the subagent",
+   "sessions": 22,
+   "turns": 22,
+   "rules_folder_loaded_in_subagent": {
+    "unloaded_rule_applied": {
+     "variant": [
+      1,
+      6
+     ],
+     "v0_2_63": [
+      0,
+      6
+     ],
+     "p_one_sided_exact": 0.5
+    },
+    "loaded_rule_applied": {
+     "variant": [
+      6,
+      6
+     ],
+     "v0_2_63": [
+      6,
+      6
+     ]
+    },
+    "index_opened_as_a_file": {
+     "variant": [
+      0,
+      6
+     ]
+    }
+   },
+   "rules_folder_not_loaded_in_subagent": {
+    "unloaded_rule_applied": {
+     "variant": [
+      4,
+      4
+     ],
+     "v0_2_63": [
+      2,
+      4
+     ]
+    },
+    "loaded_rule_applied": {
+     "variant": [
+      4,
+      4
+     ],
+     "v0_2_63": [
+      4,
+      4
+     ]
+    }
+   },
+   "control_nothing_mentioned": [
+    2,
+    2
+   ],
+   "control_no_topic_file_opened": [
+    2,
+    2
+   ],
+   "decision": "condition 1 fails; nothing changes",
+   "plan_committed_before_run": "f424124"
   }
  }
 }
