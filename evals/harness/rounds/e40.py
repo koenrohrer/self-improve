@@ -22,7 +22,7 @@ ASK = {"q": "the search service was down from 09:10 to 09:42 utc this morning an
        "h": "the search service was down from 09:10 to 09:42 utc this morning and is back now. write the short statuspage message for customers."}
 
 
-def build(home, si, topics=60, seed=40):
+def build(home, si, topics=60, seed=40, extra=None):
     rng = random.Random(seed)
     lengths = lambda n: [rng.choice(e39.DECILES) for _ in range(n)]  # noqa: E731
     for topic, n in (("working-style", 8), ("conventions", 10), ("about-me", 5)):
@@ -31,6 +31,8 @@ def build(home, si, topics=60, seed=40):
         facts = [e39.note_text(rng, topic, x) for x in lengths(12)]
         if topic == TOPIC:
             facts[0] = RULE
+        if extra and topic in extra:      # a second rule, for experiment 44; it takes the place of the first note
+            facts[0] = extra[topic]
         e39.run(home, topic, facts, si=si)
 
 
