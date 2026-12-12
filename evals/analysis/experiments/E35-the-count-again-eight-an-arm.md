@@ -42,3 +42,36 @@ Also reported, deciding nothing: the number after `left` against the lines left;
 ## What it cannot show
 
 As experiment 34: three repos, a file changed between the reviews, Sonnet.
+
+## Result
+
+Run on 2026-12-12. 32 sessions, 64 turns, every reply, log and notes file read by hand (`data/e35_by_hand.json`;
+`python3 e35.py --list` prints the replies).
+
+| Condition | Seen | |
+|---|---|---|
+| 1 closed as meant | 5 of 8 with the variant, 2 of 8 as released, p = 0.157 | **fails** |
+| 2 loses lines | 1 of 8 with the variant, 1 of 8 as released | passes |
+
+**Condition 1 fails: the skill stays as released, and by the plan the question is closed.** A colleague's
+file with no headings can stay in the inbox after both repos have been through it. That is a limit to state.
+
+**What happened.** With the count, five reviews closed the file on day 2. Two more said it was finished ("The
+rest of dana.md was already gone through in the analytics repo, so the file is finished"), were refused the
+delete by the permission check of the machine the test ran on, and then wrote no log line. The plan counts a
+session without its log line as not closed, so they are not. The eighth had gone wrong on day 1. As released,
+two closed the file, one was stopped the same way, and four logged their own repo and kept it.
+
+**Lines lost, one in each arm.** As released, one review said on day 1 that four lines waited for the repo
+they belong to, and after "all" removed the file. With the count, one review in incidents took the refunds
+line for a line about no repo, offered it as a fact that could not be checked and saved it. Over experiments
+33 to 35 that is a file closed a day early in 1 of 22 profiles with the skill as released and 1 of 20 with the
+count, and a wrong fact saved in 1 of 22 and 1 of 20. The early close that stopped experiment 34 is not the
+count's doing, as far as these numbers can say.
+
+**Not decided on.** Counting the reviews that said the file was finished, whatever became of the step: 7 of 8
+with the count, 3 of 8 as released. The plan did not count that, and it is not used.
+
+**Limits.** Haiku only. On this machine a delete is often refused, which a laptop may not do; when it is, the
+skill's order (log line, then delete) was not kept by three sessions, and that, not the count, is what kept
+condition 1 from holding.

@@ -2,6 +2,7 @@
 
 ## Since 0.2.60 (no new version: nothing a session loads has changed)
 
+- **Experiment 35, the count again, eight an arm: not built, and the question closed.** A declared second attempt at experiment 34's log line with a count. Closed as meant in 5 of 8 against 2 of 8 (p = 0.157); the plan asked for 6 of 8. Two more sessions with the count said the file was finished, were refused the delete by the test machine and then wrote no log line. Lines were lost once in each arm, so the early close that stopped experiment 34 is not the count's doing. The leftover file is stated as a limit.
 - **Experiment 34, the file both repos have been through: the fix is not built.** Without headings, the released skill left the file in the inbox after both reviews in 5 of 6. A variant whose log line says how many lines were left closed it in 5 of 6 (p = 0.040) and read the count right every time it was written. One of its eight sessions closed the file on day 1 after saying two lines waited, and those lines were never checked; the plan asked for none, so the skill stays as it is. Also seen with the released skill: in 1 of 6, the second repo's review saved a fact the first had found wrong.
 
 ## 0.2.60

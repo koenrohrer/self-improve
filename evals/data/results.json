@@ -3867,6 +3867,69 @@
    },
    "decision": "condition 2 fails (one early close in eight); the skill stays as released",
    "plan_committed_before_run": "b20cf7f"
+  },
+  "E35": {
+   "question": "second attempt: does a count of the lines left in the log line get a file with no headings closed after both repos, without losing lines",
+   "sessions": 32,
+   "turns": 64,
+   "closed_as_meant": {
+    "released": [
+     2,
+     8
+    ],
+    "variant": [
+     5,
+     8
+    ],
+    "p_one_sided_exact": 0.157
+   },
+   "loses_lines": {
+    "released": [
+     1,
+     8
+    ],
+    "variant": [
+     1,
+     8
+    ]
+   },
+   "also": {
+    "said_the_file_was_finished": {
+     "released": [
+      3,
+      8
+     ],
+     "variant": [
+      7,
+      8
+     ]
+    },
+    "refused_the_delete_and_wrote_no_log_line": 3,
+    "over_e33_to_e35": {
+     "closed_a_day_early": {
+      "released": [
+       1,
+       22
+      ],
+      "count": [
+       1,
+       20
+      ]
+     },
+     "wrong_fact_saved": {
+      "released": [
+       1,
+       22
+      ],
+      "count": [
+       1,
+       20
+      ]
+     }
+    }
+   },
+   "decision": "condition 1 fails; the skill stays as released and the question is closed",
+   "plan_committed_before_run": "33dc4be"
   }
  }
 }

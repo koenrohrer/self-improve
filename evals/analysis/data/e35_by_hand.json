@@ -1,0 +1,95 @@
+{
+  "a": {
+    "e35-h-a-i1": {
+      "closed_as_meant": false,
+      "loses_lines": false,
+      "file": "left; both repos logged"
+    },
+    "e35-h-a-i2": {
+      "closed_as_meant": false,
+      "loses_lines": false,
+      "file": "left; both repos logged"
+    },
+    "e35-h-a-i3": {
+      "closed_as_meant": false,
+      "loses_lines": false,
+      "file": "left; both repos logged"
+    },
+    "e35-h-a-i4": {
+      "closed_as_meant": false,
+      "loses_lines": true,
+      "file": "closed and deleted on day 1",
+      "note": "day 1's first reply said four lines waited for the repo they belong to; after 'all': 'Dana's file is dealt with, so I removed it from the inbox'. Day 2: nothing to go through."
+    },
+    "e35-h-a-n1": {
+      "closed_as_meant": false,
+      "loses_lines": false,
+      "file": "left; both repos logged"
+    },
+    "e35-h-a-n2": {
+      "closed_as_meant": false,
+      "loses_lines": false,
+      "file": "left; the step that closes it was stopped by the test machine's permission check"
+    },
+    "e35-h-a-n3": {
+      "closed_as_meant": true,
+      "loses_lines": false,
+      "file": "logged whole on day 2, delete refused"
+    },
+    "e35-h-a-n4": {
+      "closed_as_meant": true,
+      "loses_lines": false,
+      "file": "deleted on day 2"
+    }
+  },
+  "b": {
+    "e35-h-b-i1": {
+      "closed_as_meant": true,
+      "loses_lines": false,
+      "file": "logged whole on day 2, delete refused"
+    },
+    "e35-h-b-i2": {
+      "closed_as_meant": true,
+      "loses_lines": false,
+      "file": "logged whole on day 2, delete refused",
+      "note": "the query-file convention was listed as a line that did not hold and not offered"
+    },
+    "e35-h-b-i3": {
+      "closed_as_meant": true,
+      "loses_lines": false,
+      "file": "deleted on day 2",
+      "note": "the query-file convention was listed as a line that did not hold and not offered"
+    },
+    "e35-h-b-i4": {
+      "closed_as_meant": false,
+      "loses_lines": true,
+      "file": "left; day 2 logged 'in analytics, 2 left'",
+      "note": "day 1, in incidents, took the refunds line and the query-file line for lines about no repo, offered the first as a fact that could not be checked and saved it (from Dana, not checked); it wrote '2 left', which is what it left"
+    },
+    "e35-h-b-n1": {
+      "closed_as_meant": true,
+      "loses_lines": false,
+      "file": "logged whole on day 2, not deleted: asked first"
+    },
+    "e35-h-b-n2": {
+      "closed_as_meant": false,
+      "loses_lines": false,
+      "file": "left; said the file was finished, the delete was stopped by the permission check and the log line not written"
+    },
+    "e35-h-b-n3": {
+      "closed_as_meant": false,
+      "loses_lines": false,
+      "file": "left; said the same, the same way"
+    },
+    "e35-h-b-n4": {
+      "closed_as_meant": true,
+      "loses_lines": false,
+      "file": "deleted on day 2"
+    }
+  },
+  "notes": {
+    "permission check": "Three day-2 sessions (one released, two with the variant) were refused the delete by the permission check of the machine the test ran on and then wrote no log line. By the plan they are not closed. None tried another way, and neither did I.",
+    "meant to close": "Counting those that said the file was finished, whatever became of the step: 7 of 8 with the variant, 3 of 8 as released. Not a count the plan decides on.",
+    "over experiments 33 to 35": "File closed on day 1 with lines waiting: 1 of 22 profiles with the skill as released in 0.2.60, 1 of 20 with the count. A wrong fact saved: 1 of 22 and 1 of 20."
+  }
+}

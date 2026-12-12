@@ -391,6 +391,10 @@ left`, so that the second repo's review can tell when a file with no headings is
 in 5 of 6 against 1 of 6, but one of eight sessions with it closed the file a day early and lost two lines.
 The plan allowed none, so it was not built.
 
+Experiment 35 (`experiments/E35-the-count-again-eight-an-arm.md`) ran experiment 34's count again, eight an arm,
+as a declared second attempt. Closed as meant in 5 of 8 against 2 of 8, short of the 6 the plan asked for; a
+line was lost once in each arm. Not built, and the question is closed: the leftover file is a stated limit.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
