@@ -341,6 +341,13 @@ in a pull request written afterwards in the same session (4 of 4). "All" saved n
 of four reviews got the marks wrong, and across the experiment 4 of 12 Haiku reviews sorted one line into the
 wrong kind: a fact as a convention, conventions as facts, a fact as an instruction.
 
+Experiment 27 (`experiments/E27-one-mark-for-everything-taken.md`) tried the plain way out of the sorting:
+one kind for everything the repo cannot show, and `not checked` on every taken line. Against the released
+skill, with the answer "all", wrong marks stood at 2 of 8 Haiku reviews for the released skill and 0 of 8 for
+the variant, with nothing else lost and a marked convention followed a week later in 6 of 6. The plan had
+asked for 3 of 8, so nothing was built. Pooled with experiment 26, unplanned, the released skill is at 4 of
+11 against 0 of 8 (p = 0.085); a run of sixteen an arm could decide it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

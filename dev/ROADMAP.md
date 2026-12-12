@@ -184,8 +184,8 @@ step behind its own experiment with the plan committed first:
    - A line saved in part: one review of six kept only the half of a line the user had named. Not yet asked
      of an experiment whether the review should say what it leaves out, or save the whole line.
    - Sorting (experiment 26): 4 of 12 Haiku reviews put one line in the wrong kind, and the unchecked mark
-     follows the kind. Next: one mark for every line taken from a colleague, against the released skill,
-     with the answer "all".
+     follows the kind. Experiment 27 ran one mark for every taken line against the released skill: wrong
+     marks 0 of 8 against 2 of 8, one review short of its bar. Next: the same with sixteen reviews an arm.
    - Held without a change (experiment 26): asked outright what the file says; "the rest later"; other work
      in the same session after a declined line.
    - A file that holds notes about several repos.

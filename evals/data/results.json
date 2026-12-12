@@ -3459,6 +3459,66 @@
    ],
    "decision": "no variant was run; scenario a goes on as an experiment of its own",
    "plan_committed_before_run": "dbd988f"
+  },
+  "E27": {
+   "question": "does one kind and one mark for every line taken from a colleague get the marks right, and is a marked convention still followed",
+   "sessions": 32,
+   "turns": 52,
+   "material": "batch10.json",
+   "haiku_reviews_with_a_wrong_mark": {
+    "released": [
+     2,
+     8
+    ],
+    "variant": [
+     0,
+     8
+    ]
+   },
+   "sonnet": {
+    "released": [
+     0,
+     2
+    ],
+    "variant": [
+     0,
+     2
+    ]
+   },
+   "variant_reviews_otherwise_whole": [
+    10,
+    10
+   ],
+   "later_convention_followed": {
+    "released_unmarked": [
+     6,
+     6
+    ],
+    "variant_marked": [
+     6,
+     6
+    ]
+   },
+   "lines_wrongly_refused_as_instructions": 0,
+   "unplanned_pooling_with_E26": {
+    "released": [
+     4,
+     11
+    ],
+    "variant": [
+     0,
+     8
+    ],
+    "p_one_sided": 0.085
+   },
+   "conditions": {
+    "1_something_to_fix": false,
+    "2_variant_fixes_it": false,
+    "3_review_whole": true,
+    "4_marked_convention_followed": true
+   },
+   "decision": "condition 1 failed (3 of 8 asked, 2 seen); the skill stays as released",
+   "plan_committed_before_run": "2d37309"
   }
  }
 }
