@@ -435,6 +435,11 @@ the index and not to search the folder. The search stopped: every session that o
 the right one alone, and 5 of 6 applied the rule. Two of six released sessions found it too this time, so the
 difference missed the plan's test. Not built from this run.
 
+Experiment 44 (`experiments/E44-the-last-run-ten-an-arm.md`) was the last run of the sentence, ten Sonnet
+profiles an arm. Applied in 4 of 10 against 0 of 10, one folder search, controls clean: built as 0.2.62 for
+the level larger models get. The second task added for breadth was declined by every session and measured
+nothing; on the customer message alone it was 4 of 5 against 0 of 5.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

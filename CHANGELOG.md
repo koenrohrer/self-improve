@@ -1,6 +1,16 @@
 # Changelog
 
-## Since 0.2.61 (no new version: nothing a session loads has changed)
+## 0.2.62
+On larger models, a rule in notes that are not loaded is found without your naming the tool.
+
+- **The change.** In the prompt hook. When your request names no topic of the notes that are kept out of the session, and the hook would otherwise say nothing, it now says: some of your saved notes are not loaded, the index lists their topics; if this request is about one of them, pick that topic from the index and read its one file, and do not search the notes folder. It is said only on the level of steering that larger models get (Claude Sonnet 5.5 in the tests). On the fuller level, which Claude Haiku 5.5 gets, the hook's line is unchanged.
+- **Why.** With sixty topics, a rule in an unloaded topic was applied in 0 of 14 sessions when the request named neither the topic nor two of its words (experiment 40). The index was in front of the session and nothing sent it there.
+- **Checked** (experiment 44, plan committed first and declared the last attempt, 24 sessions on Claude Sonnet 5.5). The rule was applied in 4 of 10 sessions with the sentence and 0 of 10 without (p = 0.043); on a question that touches no topic, no notes file was opened and the plugin was not mentioned, 4 of 4. Two smaller runs before it (experiments 42 and 43) came out 6 of 6 against 0 of 6 and 5 of 6 against 2 of 6, and each failed one bar of its own plan.
+- **What the 4 of 10 hides.** Half of the ten requests were a second task I added, a hand-over summary. All ten sessions with it, in both arms, declined to write it without knowing which alarms had gone off, so it measured nothing. On the customer message alone it was 4 of 5 against 0 of 5.
+- **Limits.** On Haiku the sentence changed nothing in 24 sessions, first or last in the hook's line; there, name the tool. One session in ten still searched the whole notes folder. The topic's name fitted the request; a name that says nothing about a request was not tried. The sentence is about fifty words on every turn that names no unloaded topic, for as long as there are such topics.
+- **Tests.** 640 script checks, two changed and two new; 136 secret-guard checks.
+
+## Between 0.2.61 and 0.2.62
 
 - **Experiment 43, pick the topic from the index: the search is gone, the bar is missed.** A second attempt on Sonnet, with the sentence saying to pick the topic from the index and not to search the folder. Every session that opened a notes file opened the right one and no other, and the rule was applied in 5 of 6. But 2 of 6 sessions with the released plugin found it this time, and 5 against 2 is short of the plan's test (p = 0.121). Not built; one last, larger run is declared.
 - **Experiment 42, the sentence on both models: works on Sonnet (6 of 6 against 0 of 6), not built yet.** On a turn that names no unloaded topic, the hook says that some notes are not loaded and where their topics are listed. On Sonnet every session then found and applied the rule; on Haiku none did, wherever the sentence stood. Three of the six Sonnet sessions looked by searching the whole notes folder, one more than the plan's cost bar allowed, so nothing is built from this run. A second attempt says to pick the topic from the index.

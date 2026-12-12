@@ -1281,9 +1281,14 @@ ok("layers: a request that names the topic is pointed to its file, also on the l
 rc, out, err = ly.hook("prompt", prompt="who owns the alerting checklist for our zones")
 ok("layers: two telling words are enough", "saved notes on" in out, out)
 rc, out, err = ly.hook("prompt", prompt="rename the helper in utils.py")
-ok("layers: an unrelated request gets nothing", out == "", out)
+NOT_LOADED = "self-improve: Some of your saved notes are not loaded in this session: the index in your rules lists their topics."
+ok("layers: an unrelated request is told that some notes are not loaded, and no file is named", out.startswith(NOT_LOADED) and "pick that topic from the index and read its one file" in out and "do not search the notes folder" in out and "notes/" not in out, out)
 rc, out, err = ly.hook("prompt", prompt="what is the standard way to sort a list in python")
-ok("layers: one common word is not enough", out == "", out)
+ok("layers: one common word is not enough to name a file", out.startswith(NOT_LOADED) and "saved notes on" not in out, out)
+rc, out, err = ly.run("prompt", stdin=json.dumps({"session_id": "sess-1", "cwd": str(ly.proj), "prompt": "rename the helper in utils.py"}), env={"SELF_IMPROVE_STEER": "full"})
+ok("layers: on the full level the quiet line is as it was, without that sentence", out.startswith("self-improve: this does not look like a request for the plugin") and "not loaded in this session" not in out, out)
+rc, out, err = ly.hook("prompt", prompt="add a dynatrace alert for the checkout service")
+ok("layers: a request that names a topic gets its file and not that sentence", "saved notes on dynatrace" in out and "Some of your saved notes" not in out, out)
 rc, out, err = ly.run("status", "sess-1", str(ly.proj))
 ok("layers: the status view counts both folders", "loaded only when needed)" in out.splitlines()[1] and out.splitlines()[1].startswith("Notes: 34 in 5 files"), out.splitlines()[1])
 ly.run("page", str(ly.proj)); pd = page_data(ly)[0]

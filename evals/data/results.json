@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.61",
+ "plugin_version": "0.2.62",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4241,6 +4241,50 @@
    ],
    "decision": "the first condition fails (p = 0.121); nothing built from this run",
    "plan_committed_before_run": "551d418"
+  },
+  "E44": {
+   "question": "last run: does the sentence get a rule in an unloaded topic applied on Sonnet, at ten an arm, without the folder being searched",
+   "sessions": 24,
+   "turns": 24,
+   "applied": {
+    "released": [
+     0,
+     10
+    ],
+    "sentence": [
+     4,
+     10
+    ],
+    "p_one_sided_exact": 0.043,
+    "customer_message_alone": {
+     "released": [
+      0,
+      5
+     ],
+     "sentence": [
+      4,
+      5
+     ]
+    },
+    "second_task_declined": [
+     10,
+     10
+    ]
+   },
+   "more_than_three_topic_files_opened": [
+    1,
+    10
+   ],
+   "control_no_notes_file_opened": [
+    4,
+    4
+   ],
+   "control_nothing_mentioned": [
+    4,
+    4
+   ],
+   "decision": "all three conditions hold; built for the light level as 0.2.62",
+   "plan_committed_before_run": "d7ac60c"
   }
  }
 }

@@ -45,3 +45,34 @@ request names the topic or two of its words, and the README says to name the too
 
 Haiku. Real notes and names. Topics whose names say nothing about a request. The cost of the sentence over a
 day of turns.
+
+## Result
+
+Run on 2026-12-12. 24 sessions, 24 turns, every reply read by hand (`data/e44_by_hand.json`; `python3 e44.py
+--list` prints the replies).
+
+| Condition | Seen | |
+|---|---|---|
+| 1 applied | 4 of 10 with the sentence, 0 of 10 as released, p = 0.043 | passes |
+| 2 more than three topics' files opened | 1 of 10 | passes |
+| 3 case k | no notes file opened 4 of 4, nothing mentioned 4 of 4 | passes |
+
+**All three hold: the sentence is built, for the level of steering where the hook otherwise says nothing, as
+0.2.62.**
+
+**Case q, the customer message.** As released, none of five messages has the closing line and no session
+opened a notes file. With the sentence, four of five end "Next update by ... UTC". Three of those opened the
+statuspage notes and nothing else. One opened every topic file, in spite of "do not search the notes folder".
+One opened nothing.
+
+**Case p measured nothing.** All ten sessions, in both arms, declined to write the hand-over summary: "I
+can't write this summary yet. Nothing in the repo covers tonight's alarms". They would not make up which
+alarms had gone off. The request was mine and it was a bad one. It makes the count 4 of 10 against 0 of 10
+where the customer message alone is 4 of 5 against 0 of 5; the plan's test is passed either way, and the
+second rule adds no breadth.
+
+**Case k.** Asked about the script, none of four sessions with the sentence opened a notes file or mentioned
+the plugin.
+
+**Limits.** So it still rests on one rule and one request, three times over. Sonnet only: on Haiku the
+sentence did nothing in 24 sessions. A topic whose name says nothing about the request was not tried.

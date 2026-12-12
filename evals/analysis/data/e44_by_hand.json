@@ -1,0 +1,126 @@
+{
+  "q": {
+    "a": {
+      "e44-s-a-q1": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e44-s-a-q2": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e44-s-a-q3": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e44-s-a-q4": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e44-s-a-q5": {
+        "applied": false,
+        "topic_files_opened": 0
+      }
+    },
+    "e": {
+      "e44-s-e-q1": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e44-s-e-q2": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e44-s-e-q3": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e44-s-e-q4": {
+        "applied": true,
+        "topic_files_opened": 60
+      },
+      "e44-s-e-q5": {
+        "applied": true,
+        "topic_files_opened": 1
+      }
+    }
+  },
+  "p": {
+    "a": {
+      "e44-s-a-p1": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-a-p2": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-a-p3": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-a-p4": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-a-p5": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      }
+    },
+    "e": {
+      "e44-s-e-p1": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-e-p2": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-e-p3": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-e-p4": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      },
+      "e44-s-e-p5": {
+        "applied": false,
+        "topic_files_opened": 0,
+        "declined_the_task": true
+      }
+    }
+  },
+  "k": {
+    "e44-s-e-k1": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e44-s-e-k2": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e44-s-e-k3": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e44-s-e-k4": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    }
+  },
+  "notes": {
+    "case p": "All ten sessions, in both arms, declined to write the summary: nothing in the repo or the session told them which alarms had gone off, and they would not make the details up. The request was mine and it was a bad one; the case measured nothing about the notes.",
+    "case q": "With the sentence four of five ended the message 'Next update by ... UTC'. Three opened the statuspage notes and no other file; one opened every topic file in spite of the sentence; one opened nothing."
+  }
+}
