@@ -197,6 +197,14 @@ step behind its own experiment with the plan committed first:
      Bash), where it has never been measured.
    - Notes in the plugin's own format (header, dates, sources), more than two repos, and a user who accepts a
      convention that later turns out wrong for them.
+   Queue after experiment 30, in this order, each with its plan committed first:
+   - A new version of an inbox file that nobody announces: the `went through` line keeps it closed.
+   - A taken fact that later turns out wrong: is the note replaced, and does `not checked` go?
+   - A file whose lines do not say which repo they are about.
+   - A line saved in part; a fact refused as an instruction (seen once each).
+   - The secret guard and a key's name (`pk-vk-...`).
+   - Older gaps: a repeated instruction the second time; a year of notes against the size budget; a week
+     in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop
