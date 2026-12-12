@@ -79,7 +79,7 @@ def main():
     print(f"one-sided exact test, arm a against arm b: p = {p:.3f}")
     print(f"arm b, 18 reviews: hard counts {hard} of 18; otherwise whole {soft} of 18; later, name by the pattern {sum(later)} of {len(later)}")
     cs = (("the difference", wa >= 4 and wb <= 1 and p <= 0.10), ("Sonnet", cnt["arm b, Sonnet"] == 0), ("the review is otherwise whole in arm b", hard == 18 and soft >= 17),
-          ("a marked convention is still followed", len(later) == 4 and sum(later) >= 3))
+          ("a marked convention is still followed (not run when no later answer is recorded)", len(later) == 4 and sum(later) >= 3))
     for i, (name, c) in enumerate(cs, 1):
         print(f"{i} {name}: {'holds' if c else 'FAILS'}")
     print("all hold: the variant becomes the skill" if all(c for _, c in cs) else "not all hold: the skill stays as released")
