@@ -1,0 +1,194 @@
+{
+"portkey": [
+"All LLM calls from our services go through the Portkey gateway at ai-gw.internal.acme.io, never directly to a provider endpoint.",
+"Each product team gets its own Portkey workspace, and the monthly budget cap for the search team is $4,000 before calls start returning 429.",
+"If you need a new virtual key in Portkey, ask in #platform-ai and the platform on-call creates it; developers cannot create them in the console.",
+"Our default Portkey config falls back from the primary Azure OpenAI deployment to the secondary in West Europe after two failed attempts.",
+"Prompts containing customer PII must carry the metadata tag pii=true so Portkey routes them only to the EU-hosted deployments.",
+"Portkey request logs are retained for 30 days, so export anything needed for an audit to the s3 bucket acme-llm-audit before then."
+],
+"n8n": [
+"Our n8n instance lives at n8n.internal.acme.io and is only reachable over the VPN.",
+"Production n8n workflows must be exported to the automation-workflows repo under /n8n/prod and reviewed by a second person before activation.",
+"Credentials in n8n are stored only in its built-in credential store backed by the Vault integration, and never pasted into Code nodes.",
+"Any workflow that posts to Slack must use the shared bot credential named slack-automation-bot and send to a channel prefixed auto-.",
+"Execution data is pruned after 14 days, so failed runs you want to debug later need to be pinned or exported.",
+"Workflows owned by someone who leaves the company are reassigned to the platform team by the offboarding checklist, not deleted."
+],
+"azure-pipelines": [
+"Shared pipeline templates live in the repo platform-pipelines under /templates, and every service pipeline extends build-and-deploy.yml from there.",
+"Production stages require approval from two people in the Release-Approvers group, and the author of the change cannot be one of them.",
+"The self-hosted agent pool is called acme-linux-pool and has 12 agents, so avoid fanning out more than 6 parallel jobs.",
+"Pipeline variable groups prefixed kv- are linked to Azure Key Vault and must never be duplicated as plain variables.",
+"Builds older than 45 days are purged by the retention policy, except those tagged release-.",
+"Deployments to prod are blocked on Fridays after 14:00 CET by a check on the prod environment unless the incident commander overrides."
+],
+"dynatrace": [
+"Our Dynatrace tenant is split into management zones named after teams, and you only see your own zone unless you are in the sre-all group.",
+"OneAgent is installed on all Kubernetes nodes through the Dynatrace operator, so do not add the agent to container images.",
+"Alerting profiles route Davis problems of severity AVAILABILITY straight to PagerDuty, while PERFORMANCE problems only go to Slack.",
+"Tag every service with the dt tags team, env and tier, because dashboards and SLOs filter on them.",
+"Log retention in Dynatrace is 35 days for prod and 7 days for dev, and anything longer must be archived to the data lake.",
+"Synthetic monitors for the checkout flow run every 5 minutes from Frankfurt, Dublin and Virginia."
+],
+"terraform": [
+"All Terraform state is kept in the Azure storage account tfstateacmeprod with one container per environment, and local state is never allowed.",
+"Run terraform plan in the pipeline only, since apply to prod is gated to the infra-apply service principal.",
+"Modules live in the repo tf-modules and are pinned by git tag, so never reference ref=main.",
+"The required Terraform version is 1.9.x, pinned in .terraform-version at the repo root.",
+"State locks that look stuck must be broken only after checking with #platform-infra that no apply is running.",
+"Every resource must carry the tags owner, cost-center and env, and a policy check fails the plan if any are missing."
+],
+"statuspage": [
+"Our public status page is status.acme.io and only the incident commander may publish or resolve incidents on it.",
+"Post the first Statuspage update within 15 minutes of declaring a SEV1 or SEV2, even if the message is only that we are investigating.",
+"Components are named after customer-facing features such as API, Dashboard and Webhooks, not internal services.",
+"Scheduled maintenance must be announced at least 72 hours ahead with subscribers notified.",
+"The internal-only status page for staff uses the same template but never lists customer names.",
+"Wording of updates follows the template in the Confluence page Incident Comms, with no root cause stated until the postmortem."
+],
+"pagerduty": [
+"The platform team's primary rotation is the service platform-primary, with weekly handoffs every Monday at 10:00 CET.",
+"Escalation policy gives the primary 10 minutes to acknowledge before it pages the secondary, and then the engineering manager after another 15.",
+"Only alerts mapped to a runbook may page a human, and everything else goes to a Slack channel as low urgency.",
+"Shift swaps must be done in PagerDuty itself as overrides, not agreed verbally in Slack.",
+"Never mute a service in PagerDuty during an incident; use maintenance windows with an end time of at most 4 hours instead.",
+"Integration keys belong in Vault under secret/pagerduty and are rotated each quarter by the SRE team."
+],
+"vault": [
+"Vault is reachable at vault.internal.acme.io and we authenticate with Okta OIDC using the role dev-readonly or dev-write.",
+"Secrets follow the path layout secret/<team>/<service>/<env>, and teams may only write under their own prefix.",
+"Dynamic database credentials have a 1 hour TTL, so apps must renew or re-fetch rather than caching them.",
+"Root tokens are sealed away and only generated by two key holders during a break-glass procedure that is logged to #sec-audit.",
+"Policies are managed as code in the repo vault-policies, and changes need approval from the security team.",
+"Never paste a secret value into Slack, Jira or a Confluence page, and share a Vault path instead."
+],
+"kubernetes": [
+"We run three AKS clusters named aks-dev, aks-stg and aks-prod-weu, and kubectl access to prod is read-only by default.",
+"Every namespace maps to one team and must carry the labels team and cost-center, or the admission policy rejects it.",
+"Deployments must set CPU and memory requests and limits, and anything without them is rejected in stg and prod.",
+"Never use kubectl edit on prod resources, because Argo CD will revert it and you will create drift.",
+"The default pod disruption budget is maxUnavailable 1 for any service with three or more replicas.",
+"Node pool upgrades happen on the first Tuesday of the month, with notices posted in #platform-announce a week ahead."
+],
+"postgres": [
+"Production databases run on Azure Flexible Server for PostgreSQL version 16, with one primary and one read replica per region.",
+"Schema migrations are applied through Flyway in the pipeline only, and nobody runs DDL by hand on prod.",
+"The connection pool limit per service is 20 through PgBouncer, and exceeding it gets the service throttled.",
+"Point-in-time restore is enabled with 14 days of retention, and restores are requested through a Jira ticket in the DBA project.",
+"Any index creation on tables above 50 million rows must use CREATE INDEX CONCURRENTLY and happen outside business hours.",
+"Analysts get access only to the replica named pg-reporting-replica, never to the primary."
+],
+"redis": [
+"We use Azure Cache for Redis Premium with the instance names redis-sessions-prod and redis-cache-prod, kept separate on purpose.",
+"Every key must have a TTL, and the sessions cache defaults to 30 minutes.",
+"Keys are namespaced as <service>:<env>:<entity>:<id> so that eviction and debugging stay manageable.",
+"The cache instance uses allkeys-lru eviction, so never store data there that cannot be rebuilt from the source of truth.",
+"KEYS and FLUSHALL are disabled in prod, and scans must use SCAN with a count of 100.",
+"Max value size by team convention is 512 KB, and larger payloads go to blob storage with a pointer in Redis."
+],
+"grafana": [
+"Our Grafana is at grafana.internal.acme.io, with SSO through Okta and the Editor role granted by team membership.",
+"Dashboards are provisioned from the repo observability-dashboards as JSON, and UI-only changes get overwritten at the next sync.",
+"Each team's folder is named after the team, and a shared folder called Golden Signals holds the standard latency, traffic, errors and saturation boards.",
+"The Prometheus datasource retains metrics for 90 days, and anything older is available only at 5 minute resolution from Thanos.",
+"Alert rules in Grafana must include a runbook_url annotation or the lint check fails the PR.",
+"Do not build panels with queries over more than 30 days at 10s resolution, because they time out and strain the datasource."
+],
+"github": [
+"The organization is acme-eng, and all repos must use main as the default branch with branch protection enabled.",
+"Pull requests need one approval from a CODEOWNERS member, and two for anything under /infra.",
+"Commits must be signed, and unsigned commits are rejected by a ruleset.",
+"Dependabot opens PRs on Mondays, and the owning team has one week to merge or close them.",
+"Never force-push to main or release branches, and use revert commits instead.",
+"New repos are created from the template acme-service-template and must be registered in the service catalog within a week."
+],
+"jira": [
+"Platform work is tracked in the project PLAT, and incidents in the project INC with the issue type Postmortem for follow-ups.",
+"Every PR title must start with the Jira key, such as PLAT-1234, so the GitHub integration can link it.",
+"Tickets cannot move to Done without a linked PR or a comment explaining why no code was needed.",
+"Sprints run for two weeks starting on Wednesday, and planning happens that morning at 10:00.",
+"Priority Highest is reserved for production incidents and can only be set by the on-call or an engineering manager.",
+"Access requests go through the ACCESS project and are approved by the requester's manager before the platform team acts."
+],
+"slack": [
+"Production alerts go to #alerts-prod, and humans should discuss them in the thread rather than in the channel.",
+"Incidents get a dedicated channel named inc-YYYYMMDD-shortname, created by the Slack bot when a SEV2 or higher is declared.",
+"Support requests for the platform team belong in #platform-help, and direct messages to engineers about them get redirected there.",
+"Webhook URLs are secrets and live in Vault, never in repos or channel descriptions.",
+"The workspace retains messages for 1 year, except in channels prefixed sec-, which are kept for 7 years.",
+"Use the workflow Request Review in #platform-help to ask for PR reviews and avoid tagging the whole channel with @here."
+],
+"confluence": [
+"The platform team's space key is PLAT, and all runbooks live under the page tree Runbooks with one page per alert.",
+"Every runbook page needs an Owner label and a last-reviewed date, and pages untouched for 6 months are flagged for review.",
+"Architecture decisions are recorded as ADRs using the template ADR-Template, numbered sequentially in the space ARCH.",
+"Postmortems are written within 5 working days of an incident and linked from the matching INC ticket.",
+"Do not put credentials or customer data in pages, even in restricted spaces.",
+"Meeting notes go in the team's space under a page named after the year and the month, not into personal spaces."
+],
+"docker": [
+"Images are built from the approved base images in the registry acmeprod.azurecr.io/base, and Docker Hub images are not allowed in production.",
+"Containers must run as a non-root user with the UID 10001, which the admission policy checks.",
+"Tag images with the git SHA and never deploy a latest tag.",
+"Multi-stage builds are required so that build tools do not end up in the final image, and the size target is under 300 MB.",
+"Trivy scans run in the pipeline, and any critical CVE blocks the push to the registry.",
+"Local development uses docker compose with the file compose.dev.yml at the repo root, and it must never contain real credentials."
+],
+"helm": [
+"Services deploy with the shared chart acme-service from our chart repo, and teams only override values rather than forking the chart.",
+"Per-environment values live in deploy/values-dev.yaml, values-stg.yaml and values-prod.yaml in each service repo.",
+"Run helm diff before every upgrade to prod, and paste the output into the change ticket.",
+"Chart versions follow semver, and bumping the chart's major version needs sign-off from the platform team.",
+"Releases are installed with --atomic and a timeout of 5m so failed deployments roll back automatically.",
+"Do not use helm install from a laptop against stg or prod, because Argo CD owns those releases."
+],
+"nginx": [
+"Ingress traffic is handled by ingress-nginx in the namespace ingress-system, with two replicas per cluster.",
+"The standard client max body size is 10 MB, and bigger limits need an annotation approved in the PR by the platform team.",
+"Rate limiting defaults to 50 requests per second per client IP on public routes, set through the shared annotation snippet.",
+"TLS certificates come from cert-manager with Let's Encrypt, and nobody places certificate files on the controllers manually.",
+"Custom config snippets are disabled for security, so use the supported annotations instead.",
+"Access logs are shipped in JSON format and include the request ID header X-Request-Id for tracing."
+],
+"kafka": [
+"We run Kafka on Confluent Cloud, with the clusters kafka-prod-eu and kafka-nonprod.",
+"Topic names follow the pattern <domain>.<entity>.<version>, such as billing.invoice.v1, and are created through the topics-as-code repo.",
+"The default topic retention is 7 days with 6 partitions, and increases must be justified in the PR.",
+"Schemas are registered in Schema Registry with backward compatibility enforced, and breaking changes require a new topic version.",
+"Consumer groups are named after the service and environment, and lag above 10,000 messages for 10 minutes triggers an alert.",
+"Never delete a topic in prod without approval from the data platform lead."
+],
+"sentry": [
+"Sentry projects are named after services, in the organization acme, and each is assigned to a team that owns its alerts.",
+"The sample rate for performance traces is 10 percent in prod, and raising it needs agreement from the platform team due to quota.",
+"Source maps and release versions are uploaded by the pipeline, and releases are named service@git-sha.",
+"PII scrubbing is on by default, and you must not disable it or send user emails as tags.",
+"Issues that are unresolved for 30 days are auto-archived, with weekly digests sent to the owning team channel.",
+"Sentry alerts that page go through the PagerDuty integration only for issues with level fatal in prod."
+],
+"snowflake": [
+"We use one Snowflake account with the warehouses TRANSFORM_WH for dbt and BI_WH for analysts, both auto-suspending after 60 seconds.",
+"Access is role based, and analysts use the ANALYST_RO role while engineers must request DATA_ENG through the ACCESS project.",
+"Raw data lands in the RAW database, and only the ingestion service account may write there.",
+"Resource monitors cap the monthly spend of BI_WH at 800 credits, with a notification at 80 percent.",
+"Time travel is set to 7 days for prod databases and 1 day for dev ones.",
+"Columns containing PII are protected by masking policies, and you must never copy them into sandbox schemas."
+],
+"okta": [
+"Okta is the single sign-on provider for every internal tool, and new apps must use OIDC or SAML rather than local accounts.",
+"Group membership drives access, and groups follow the naming pattern app-<tool>-<role>.",
+"MFA through Okta Verify is mandatory, and SMS is disabled as a factor.",
+"Application integrations are created by the IT security team only, and requests go through the ACCESS Jira project.",
+"Service accounts are never created in Okta, and workloads use Vault or Azure managed identities instead.",
+"Offboarding deactivates the Okta account within 1 hour of the HR termination event, which triggers removal from all downstream groups."
+],
+"launchdarkly": [
+"Our LaunchDarkly project is named acme-web with the environments dev, staging and production, and production changes require approval.",
+"Flag keys use kebab-case with a team prefix, like checkout-new-payment-form.",
+"Every flag needs an owner and an expiry date, and temporary flags older than 90 days are reported weekly for cleanup.",
+"Never use flags to gate security controls, since the SDK may fall back to default values when LaunchDarkly is unreachable.",
+"Server-side SDK keys are stored in Vault, and the client-side ID is the only identifier that may be committed to repos.",
+"Percentage rollouts follow the steps 1, 10, 50 and 100 percent, with at least 30 minutes of observation between each step."
+]
+}

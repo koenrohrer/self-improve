@@ -465,6 +465,11 @@ Experiment 49 (`experiments/E49-opening-the-index-after-the-task.md`) tried to m
 in its context: open the index once you know your task, even if you have it. No worker opened it, and the
 unloaded rule was applied in 1 of 6 against 0 of 6. Not built.
 
+Experiment 50 (`experiments/E50-which-words-the-hook-keeps.md`) measured the prompt hook on material from two
+sessions that did not know the question. For a request about a tool that does not name it, the hook names
+the tool's notes in 12 of 48, and never a wrong file. Four other ways of keeping words found more and were
+wrong more; none passed on both halves. Both false alarms on unrelated requests were one word counted as two.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -4546,6 +4546,86 @@
    ],
    "decision": "condition 1 fails; nothing changes",
    "plan_committed_before_run": "f424124"
+  },
+  "E50": {
+   "question": "how often does the prompt hook name the right notes file for a request that does not name the tool, and do other ways of keeping a topic's words do better",
+   "sessions": 0,
+   "turns": 0,
+   "material": "24 topics with 6 notes each and 136 requests, written by two sessions on Claude Sonnet 5.5 that did not know the question",
+   "released": {
+    "named_requests_file_named": [
+     47,
+     48
+    ],
+    "unnamed_requests_right_file": [
+     12,
+     48
+    ],
+    "unnamed_requests_wrong_file_only": [
+     0,
+     48
+    ],
+    "other_requests_file_named": [
+     2,
+     40
+    ]
+   },
+   "half_a": {
+    "K0": {
+     "hits": 7,
+     "wrong": 0,
+     "false_alarms": 1
+    },
+    "K1": {
+     "hits": 12,
+     "wrong": 2,
+     "false_alarms": 1
+    },
+    "K2": {
+     "hits": 13,
+     "wrong": 7,
+     "false_alarms": 4
+    },
+    "K3": {
+     "hits": 11,
+     "wrong": 5,
+     "false_alarms": 3
+    },
+    "K4": {
+     "hits": 17,
+     "wrong": 7,
+     "false_alarms": 15
+    }
+   },
+   "half_b": {
+    "K0": {
+     "hits": 5,
+     "wrong": 0,
+     "false_alarms": 1
+    },
+    "K1": {
+     "hits": 7,
+     "wrong": 3,
+     "false_alarms": 2
+    },
+    "K2": {
+     "hits": 12,
+     "wrong": 4,
+     "false_alarms": 3
+    },
+    "K3": {
+     "hits": 9,
+     "wrong": 1,
+     "false_alarms": 2
+    },
+    "K4": {
+     "hits": 13,
+     "wrong": 10,
+     "false_alarms": 16
+    }
+   },
+   "decision": "K1 chosen on half A, not confirmed on half B; nothing changes",
+   "plan_committed_before_run": "5116af2"
   }
  }
 }

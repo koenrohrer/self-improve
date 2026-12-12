@@ -2,6 +2,7 @@
 
 ## Since 0.2.63 (no new version: nothing a session loads has changed)
 
+- **Experiment 50, which words the hook keeps for a topic: nothing better found, one defect found.** On notes and requests written by two sessions that did not know the question, the released hook names the right notes file for 47 of 48 requests that name the tool and 12 of 48 that are about it without the name, never a wrong one, and names a file on 2 of 40 unrelated requests. Keeping more words found more right files and more wrong ones; no way passed on both halves. Both false alarms came from one word in the request being counted as two of a topic's words (`call` and `calls`).
 - **Experiment 49: telling a worker to open the index after it has read its task; not built.** Where the worker already has the rules folder in its context, the unloaded rule was applied in 1 of 6 with the new wording and 0 of 6 with 0.2.63's (p = 0.500). No worker opened a file it already had in context, though the line said to. Where nothing is loaded, both lines got the loaded rule 4 of 4.
 
 ## 0.2.63

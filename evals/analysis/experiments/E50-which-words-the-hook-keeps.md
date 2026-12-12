@@ -61,3 +61,36 @@ by the hook is the one route that has not been tried there for a request without
 
 That real notes and real requests look like these: both were written by a model, in English, for one kind of
 team. That a named file is read and its note applied: that is a matter for sessions.
+
+## Result
+
+Measured on 2026-12-12 (`python3 e50.py`). No stand-in sessions; two sessions on Claude Sonnet 5.5 wrote the
+material (`data/e50_notes.json`, 24 topics with six notes each; `data/e50_requests.json`). No request meant to
+be without the name held it. The script's K0 agreed with the released hook on 136 of 136 requests.
+
+| | Half A | | | Half B | | |
+|---|---|---|---|---|---|---|
+| | hits of 24 | wrong topic | false alarms of 20 | hits of 24 | wrong topic | false alarms of 20 |
+| K0, released (10 words) | 7 | 0 | 1 | 5 | 0 | 1 |
+| K1 (30 words) | 12 | 2 | 1 | 7 | 3 | 2 |
+| K2 (every word) | 13 | 7 | 4 | 12 | 4 | 3 |
+| K3 (without common words) | 11 | 5 | 3 | 9 | 1 | 2 |
+| K4 (one word is enough) | 17 | 7 | 15 | 13 | 10 | 16 |
+
+**Chosen on half A: K1. On half B it has 7 hits where K0 has 5, and 2 false alarms. Not confirmed; nothing
+changes.**
+
+**What the released hook does on this material.** A request that names the tool gets its file in 47 of 48 (the
+miss: "dockerfile" for docker). A request about the tool without its name gets it in 12 of 48, never a
+wrong file, and 2 of 40 unrelated requests get a file named.
+
+**More words buy hits with wrong files.** Every way that keeps more words names more right files and more
+wrong ones, and none clears the bars on both halves. One word being enough names a file on three of four
+unrelated requests.
+
+**Both false alarms of the released hook are one word counted twice.** "who calls it" met the kept words
+`calls` and `call`; "a --verbose flag" met `flag` and `flags`. The hook asks for two of a topic's words in the
+request and takes the singular and the plural of one word as two. That is a defect, not a choice among the
+ways above, and it is the next experiment.
+
+**Limits.** As the plan says: notes and requests written by a model, for one kind of team.
