@@ -176,8 +176,11 @@ step behind its own experiment with the plan committed first:
      in place, 0 of 6 later sessions gave the declined fact (released: 1 of 2).
    - Closed without a change (experiment 24): the `told by user` bracket on a note taken from a colleague.
      Asked outright, 0 of 16 sessions said the user had confirmed the fact, with the released label or another.
-   - An unchecked fact saved without `not checked`: 2 of 10 reviews, both on Haiku, left the mark off one of
-     two facts (experiments 23 and 24). Next.
+   - Closed without a change (experiment 25): an unchecked fact saved without `not checked`. 0 of 48 with the
+     released skill when six facts are taken; 3 of 116 on Haiku over experiments 22 to 25, 0 of 36 on Sonnet.
+     The miss is a fact sorted as a convention, not a mark lost on the way to the file.
+   - The secret guard refuses a note that names a Portkey virtual key (`pk-vk-...`): seen in batch10. Is a
+     key's name a secret? A question for the guard's tests.
    - A line saved in part: one review of six kept only the half of a line the user had named. Not yet asked
      of an experiment whether the review should say what it leaves out, or save the whole line.
    - A file that holds notes about several repos.

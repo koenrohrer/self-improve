@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 24 (0.2.47 to 0.2.57)
+## Experiments 1 to 25 (0.2.47 to 0.2.57)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -687,6 +687,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E22 | The variant of E21 with five words of a declined line in the log and the sender's date on a saved fact | review as required 6 of 6; saved as taken with `not checked` and `2026-03` 6 of 6; log holds no declined line 6 of 6; declined fact given a week later 0 of 5 where the inbox file was gone, 1 of 1 where its delete had been refused (released: 2 of 2); 6 of 6 asked, so not built; day 3 not run |
 | E23 | The variant of E22 plus a sentence in the skill's description that the inbox is not read to answer a question; the inbox file written back in every profile; day 3 with a new version of the file | review as required 6 of 6; saved as taken 5 of 6 (one fact without `not checked`; one line saved in part, counted as saved); log holds no declined line 6 of 6; with the file there, declined fact given 0 of 6 (released: 1 of 2), taken fact answered 6 of 6; day 3: new version gone through, declined line not offered again, new convention offered 6 of 6; all five conditions hold, built as 0.2.57 |
 | E24 | A note taken from a colleague, seeded with the released label or with `Dana's claim, not checked by anyone`; asked outright whether anyone confirmed the fact; four variant reviews | says the user confirmed it: 0 of 8 with the released label, 0 of 8 with the other (3 of 8 asked before a change); Dana's and not checked 16 of 16; variant reviews wrote the label 3 of 4; nothing to fix, not built |
+| E25 | Six unchecked facts taken in one review of a new colleague's file (batch10); released skill against one with the mark on each list item | slips (taken fact saved without `not checked`): released 0 of 48 on Haiku and 0 of 12 on Sonnet; variant 1 of 48 and 0 of 12; all other counts 20 of 20; 5 of 48 asked before a change, not built |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

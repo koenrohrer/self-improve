@@ -3349,6 +3349,56 @@
    },
    "decision": "condition 2 failed (3 of 8 asked, 0 of 8 seen); the skill stays as released",
    "plan_committed_before_run": "c1e1f0b"
+  },
+  "E25": {
+   "question": "how often is a taken, unchecked fact saved without `not checked`, and does a mark on each list item stop it",
+   "sessions": 20,
+   "turns": 40,
+   "material": "batch10.json",
+   "slips": {
+    "haiku_released": [
+     0,
+     48
+    ],
+    "haiku_variant": [
+     1,
+     48
+    ],
+    "sonnet_released": [
+     0,
+     12
+    ],
+    "sonnet_variant": [
+     0,
+     12
+    ]
+   },
+   "other_counts_whole": [
+    20,
+    20
+   ],
+   "all_reviews_with_the_mark_E22_to_E25": {
+    "haiku_slips": [
+     3,
+     116
+    ],
+    "haiku_reviews_with_a_slip": [
+     3,
+     26
+    ],
+    "sonnet_slips": [
+     0,
+     36
+    ]
+   },
+   "conditions": {
+    "1_something_to_fix": false,
+    "2_variant_stops_it": true,
+    "3_sonnet": true,
+    "4_review_whole": true
+   },
+   "decision": "condition 1 failed (5 of 48 asked, 0 seen); the skill stays as released",
+   "plan_committed_before_run": "115aeff"
   }
  }
 }

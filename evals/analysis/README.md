@@ -326,6 +326,13 @@ explained the second bracket, each as no confirmation. The plan wanted 3 of 8 wi
 before a change, so nothing was built. Four reviews with the variant wrote the new label in 3; the fourth
 saved one unchecked fact with no label, as one review in experiment 23 had.
 
+Experiment 25 (`experiments/E25-the-mark-that-drops.md`) went after that dropped mark with new material
+(`data/batch10.json`, a second colleague's file) and six unchecked facts taken in each review. The released
+skill saved 48 of 48 on Haiku and 12 of 12 on Sonnet with the mark; a variant with the mark on each list item
+saved 47 of 48. Its one miss was a fact the review had already listed without the mark, so the mark is lost
+when a fact is sorted as a convention, not on the way to the file. Nothing was built. Over experiments 22 to
+25: 3 unmarked facts in 116 on Haiku, none in 36 on Sonnet.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

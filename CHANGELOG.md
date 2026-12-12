@@ -2,6 +2,7 @@
 
 ## Since 0.2.57 (no new version: nothing a session loads has changed)
 
+- **Experiment 25, the mark that drops: it did not; not built.** Two of ten earlier reviews on Claude Haiku 5.5 had saved an unchecked fact without `not checked`. Twenty reviews of a new colleague's file, six unchecked facts taken in each: the released skill marked all 48 on Haiku and all 12 on Sonnet. A variant that puts the mark on each item of the list had one slip in 48, and that one shows the cause: the review had listed the fact without the mark, as if it were a convention, and saved what it listed. Over experiments 22 to 25 that is 3 unmarked facts in 116 on Haiku and none in 36 on Sonnet. The plan asked for at least 5 in 48 before a change.
 - **Experiment 24, whose word is it: the label is not the problem; not built.** In experiment 23 one later session read the `(2027-12, told by user)` at the end of a note taken from a colleague as the user's confirmation of an unchecked fact. Sixteen sessions were given such a note and asked outright whether anyone had confirmed it, eight with the label as released and eight with one that says `Dana's claim, not checked by anyone`. None said the user had, in either arm; all sixteen said it was Dana's and unchecked, and ten explained the second bracket as no confirmation. The plan asked for at least 3 of 8 with the released label before anything would change, so nothing does. Seen on the way: one of four reviews saved an unchecked fact with no label at all, the second such review in ten, both on Claude Haiku 5.5.
 
 ## 0.2.57

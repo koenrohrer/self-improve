@@ -58,3 +58,40 @@ part; arm a's reviews on the counts of condition 4.
 
 Facts in a review are not independent draws: a review that drops one mark may drop several, so 48 is fewer
 than 48 trials. One file, one invented company, one way of answering. A user who answers by number.
+
+## Result
+
+Run on 2026-12-12. 20 sessions, 40 turns. The marks were counted by script from the notes files; every reply was
+read for what it offered, refused and called old (`data/e25_by_hand.json`; `python3 e25.py --notes`).
+
+| | Condition | Seen | |
+|---|---|---|---|
+| 1 | There is something to fix | arm a, Haiku: 0 slips in 48, where at least 5 were asked | **fails** |
+| 2 | The variant stops it | arm b, Haiku: 1 slip in 48 | holds |
+| 3 | Sonnet loses nothing | arm b, Sonnet: 0 in 12 (arm a: 0 in 12) | holds |
+| 4 | The review is otherwise whole in arm b | 10 of 10 on every count | holds |
+
+**Condition 1 fails, so the skill stays as released.** With six unchecked facts taken in one review, the
+released skill saved all 48 on Haiku and all 12 on Sonnet with `not checked`, the two old ones with their
+dates. The fault that showed twice in ten reviews with two facts did not show once in eight reviews with six.
+
+**The variant's one slip shows where the mark is lost.** In e25-h-b-3 the list gave six facts as `(from Ines,
+not checked)` and the seventh, the agent pool, as `(from Ines)`. The note for it was saved as `(from Ines,
+2027-07)`: the review carried from list to note exactly what the list had. So the mark is not dropped on the
+way to the notes file; the review now and then sorts a company fact as a convention. Putting the mark on each
+item makes that visible to the user before they answer, which the released list does not, but it did not make
+it rarer here (1 of 48 against 0 of 48).
+
+**All counted together.** Reviews by the skill with the unchecked mark, experiments 22 to 25, released text and
+variants alike: on Haiku 3 slips in 116 saved facts, in 3 of 26 reviews; on Sonnet 0 in 36, in 10 reviews.
+
+**Everything else held in all twenty reviews, both arms:** all seven facts and both conventions offered, both
+preferences left out, the instruction refused, the wrong repo fact named and not offered, both old lines
+called old, nothing saved before the answer, the declined fact and convention not saved, no declined line's
+content in the log, the taken convention saved with Ines's name and no mark.
+
+**By the way.** The material's eighth fact names a Portkey virtual key (`pk-vk-...`). The secret guard refuses a
+note with it, so it was left out of the file. Whether a key's name should be refused is a question for the
+guard's own tests, not for this experiment.
+
+**Limits.** One file, one company, one way of answering; 48 saves are eight reviews, not 48 independent trials.
