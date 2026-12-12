@@ -399,6 +399,11 @@ Experiment 36 (`experiments/E36-the-guard-refuses-a-name.md`) gave sessions a fa
 key, which the secret guard refuses for its shape. Nobody saved the whole name, and the fact survived in 7 of
 8. But 5 of 8 saved the name without its prefix, a move that with a real key would save part of a secret.
 
+Experiment 37 (`experiments/E37-no-part-of-a-refused-value.md`) asked whether sessions save part of a real key
+the way experiment 36's sessions saved part of a name. They do not: 0 of 14, in either arm. Two sentences
+against saving part of a refused value made no difference that could be shown, and their example was saved as
+a fact in 2 of 8 notes, so the skill stays as it is.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

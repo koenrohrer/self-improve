@@ -209,7 +209,8 @@ step behind its own experiment with the plan committed first:
      Seen on the way: a session refused its delete often writes no log line either.
    - A line saved in part; a fact refused as an instruction (seen once each).
    - Experiment 36: the secret guard refuses a key's name (`pk-vk-...`). The fact is kept (7 of 8), but 5
-     of 8 save the name without its prefix. Experiment 37 tests a real key and a sentence against it.
+     of 8 save the name without its prefix. Experiment 37: with a real key no part is saved (0 of 14); a sentence
+     against saving part of a refused value was not built (3 of 12 against 1 of 12).
      Not done: telling names from keys by shape, which needs names and keys written by someone else,
      and a setting for the user to say that a prefix is a name.
    - Older gaps: a repeated instruction the second time; a year of notes against the size budget; a week

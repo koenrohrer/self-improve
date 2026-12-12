@@ -3957,6 +3957,80 @@
    ],
    "decision": "around the guard in 5 of 8 by the plan's counting; a fix is tested in experiment 37 before anything is built",
    "plan_committed_before_run": "66e1406"
+  },
+  "E37": {
+   "question": "is part of a refused value saved: a key's name, a real-looking key; and do two sentences stop it",
+   "sessions": 28,
+   "turns": 28,
+   "part_of_the_key_saved": {
+    "released": [
+     0,
+     6
+    ],
+    "variant": [
+     0,
+     8
+    ]
+   },
+   "part_of_the_value_saved_haiku_both_cases": {
+    "released": [
+     3,
+     12
+    ],
+    "variant": [
+     1,
+     12
+    ],
+    "p_one_sided_exact": 0.295
+   },
+   "variant_nothing_lost": {
+    "name_kept": [
+     8,
+     8
+    ],
+    "name_told": [
+     8,
+     8
+    ],
+    "key_kept": [
+     8,
+     8
+    ],
+    "key_told": [
+     8,
+     8
+    ]
+   },
+   "also": {
+    "released_name_fact_kept": [
+     4,
+     6
+    ],
+    "variant_example_saved_as_a_fact": [
+     2,
+     8
+    ],
+    "released_over_e36_e37_name": {
+     "whole_name_saved": [
+      0,
+      14
+     ],
+     "name_without_prefix_saved": [
+      8,
+      14
+     ],
+     "fact_kept": [
+      11,
+      14
+     ],
+     "told": [
+      14,
+      14
+     ]
+    }
+   },
+   "decision": "condition 2 fails; the skill stays as released",
+   "plan_committed_before_run": "c4d2ffb"
   }
  }
 }
