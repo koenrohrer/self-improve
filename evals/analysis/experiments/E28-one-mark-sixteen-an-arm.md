@@ -47,3 +47,34 @@ Otherwise the skill stays as released, and the change is not tried a third time 
 ## What it cannot show
 
 Two files, one answer, one model family. Whether users want a convention they took to read `not checked`.
+
+## Result
+
+Run on 2026-12-12. 34 sessions, 68 turns (the reviews; the four later sessions were not run, see below). Marks
+counted by script from the notes files (`python3 e28.py --notes`); every review's list checked
+(`data/e28_by_hand.json`).
+
+| | Condition | Seen | |
+|---|---|---|---|
+| 1 | The difference | wrong marks: 0 of 16 in arm a, 0 of 16 in arm b | **fails** |
+| 2 | Sonnet | 0 of 2 | holds |
+| 3 | The review is otherwise whole in arm b | 18 of 18 on every count | holds |
+| 4 | A marked convention is still followed | not run | |
+
+**There was nothing to fix in this run, so the skill stays as released, and the change is not tried again on
+these files.** The released skill got every mark right in sixteen Haiku reviews, eight of Dana's file and eight
+of Ines's: every fact with `not checked`, every convention without, every old date kept, nothing refused that
+was not an instruction. So did the variant.
+
+**The later sessions were not run.** They belong to condition 4. Condition 1 had failed with no wrong mark in
+either arm, the decision could not change, and the four sessions were not spent. That is a departure from the
+plan; experiment 27 answered the same question with 6 of 6.
+
+**What the four runs say together.** Haiku reviews with a wrong mark, released skill: 0 of 8 (experiment 25),
+3 of 9 (experiment 26), 2 of 8 (experiment 27), 0 of 16 (this one): 5 of 41. With one mark for everything: 0
+of 8 and 0 of 16. The fault is real and the variant has not shown it once, but the released skill's rate
+swings between runs from none to a third, and no single run has put it far enough from the variant's to meet a
+bar set beforehand. On Sonnet: none in 18 reviews.
+
+**Limits.** Two files, one answer. Sessions of one run start within minutes of each other; what makes a run
+with no slips differ from a run with several is not known.

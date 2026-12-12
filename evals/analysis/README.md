@@ -348,6 +348,12 @@ the variant, with nothing else lost and a marked convention followed a week late
 asked for 3 of 8, so nothing was built. Pooled with experiment 26, unplanned, the released skill is at 4 of
 11 against 0 of 8 (p = 0.085); a run of sixteen an arm could decide it.
 
+Experiment 28 (`experiments/E28-one-mark-sixteen-an-arm.md`) was that run, on both colleagues' files. The
+released skill got every mark right in 16 of 16 Haiku reviews, the variant too, and there was nothing to
+decide. Counted over experiments 25 to 28 the released skill has a wrong mark in 5 of 41 Haiku reviews (0 of
+8, 3 of 9, 2 of 8, 0 of 16) and the variant in 0 of 24; the rate swings from run to run and no run met a bar
+set beforehand. The skill stays as released.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

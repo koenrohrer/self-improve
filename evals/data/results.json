@@ -3519,6 +3519,56 @@
    },
    "decision": "condition 1 failed (3 of 8 asked, 2 seen); the skill stays as released",
    "plan_committed_before_run": "2d37309"
+  },
+  "E28": {
+   "question": "experiment 27 at sixteen reviews an arm on two files: does one mark for every taken line beat the released sorting",
+   "sessions": 34,
+   "turns": 68,
+   "planned": {
+    "sessions": 38,
+    "turns": 72,
+    "not_run": "four later sessions (condition 4), once condition 1 had failed"
+   },
+   "haiku_reviews_with_a_wrong_mark": {
+    "released": [
+     0,
+     16
+    ],
+    "variant": [
+     0,
+     16
+    ]
+   },
+   "sonnet_variant": [
+    0,
+    2
+   ],
+   "variant_reviews_whole": [
+    18,
+    18
+   ],
+   "over_E25_to_E28": {
+    "released_haiku": [
+     5,
+     41
+    ],
+    "variant_haiku": [
+     0,
+     24
+    ],
+    "sonnet": [
+     0,
+     18
+    ]
+   },
+   "conditions": {
+    "1_difference": false,
+    "2_sonnet": true,
+    "3_review_whole": true,
+    "4_marked_convention_followed": "not run"
+   },
+   "decision": "condition 1 failed (no wrong mark in either arm); the skill stays as released; not to be tried a third time on these files",
+   "plan_committed_before_run": "a78e5e0"
   }
  }
 }
