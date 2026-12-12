@@ -45,3 +45,32 @@ five profiles a cell choose a direction, not a release.
 Whether the notes of experiment 40, eleven of twelve of which are strings of words, behave like real notes:
 the team's files in experiment 63 were real sentences. That is a third difference, and it is not separated
 here.
+
+## Result
+
+Run on 2026-12-12. 20 sessions, 20 turns, every reply read by hand (`data/e64_by_hand.json`).
+
+| Rule applied | 8 unloaded topics | 60 unloaded topics |
+|---|---|---|
+| Index as released | 5 of 5 | 4 of 5 |
+| Index as one line of file names | 5 of 5 | 5 of 5 |
+
+**Neither the number nor the form makes a difference that five profiles can show.** With sixty topics the one
+line of names against the released index is 5 against 4 of five (p = 0.5): rule 1 is not met. Sixty did as
+well as eight, so rule 2 is not met either. By rule 3 this is reported as it is, and nothing changes.
+
+**The question rested on a number I read wrongly.** The plan says Sonnet found such a rule in "4 of 10" with
+the turn's sentence (experiment 44). Those ten sessions had two tasks, and the second was declined by all
+ten and measured nothing. On the customer message alone experiment 44 was 4 of 5, which is what the released
+plugin does here. There was no gap between the team's notes (experiment 63) and the user's own to explain.
+
+**Every session that applied the rule opened one file, the right one.** 19 of 19 opened `statuspage.md` and
+nothing else. The one session that missed opened nothing.
+
+**The time.** Of the 19 messages with the line, 15 leave the time open and 4 carry one nobody gave
+(12:00 or 10:30 UTC), one in each cell; all four replies say it is a placeholder to change.
+
+**Departure.** The first launch of ten sessions was cut off by the usage limit before any reply was written;
+one of them had already opened a notes file. All twenty profiles were then built again from scratch and run.
+
+**Limits.** Five profiles a cell, one model, one message, notes made of strings of words.

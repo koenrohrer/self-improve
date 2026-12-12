@@ -5194,6 +5194,39 @@
    ],
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "b71b7be"
+  },
+  "E64": {
+   "question": "is an unloaded rule of the user's own found more often with 8 unloaded topics than 60, or with the index as one line of file names",
+   "sessions": 20,
+   "turns": 20,
+   "applied": {
+    "released_8": [
+     5,
+     5
+    ],
+    "released_60": [
+     4,
+     5
+    ],
+    "one_line_8": [
+     5,
+     5
+    ],
+    "one_line_60": [
+     5,
+     5
+    ]
+   },
+   "right_file_and_no_other": [
+    19,
+    19
+   ],
+   "time_nobody_gave": [
+    4,
+    19
+   ],
+   "decision": "neither rule met; reported as it is; nothing changes",
+   "plan_committed_before_run": "43b6940"
   }
  }
 }

@@ -2,6 +2,7 @@
 
 ## Since 0.2.71 (no new version: nothing a session loads has changed)
 
+- **Experiment 64: eight names or sixty.** Does Sonnet find a rule in an unloaded topic of the user's own more often with eight unloaded topics than with sixty, or with the index as one line of file names? No: applied in 5 of 5 and 4 of 5 as released, 5 of 5 and 5 of 5 with the one line. The gap the question started from was a number of experiment 44 read wrongly, and the result says so. Nothing changed.
 - **Experiment 63: team notes that do not fit.** Twelve files in the team's folder, four shown and eight named in one line; the rule the request falls under is in a named one. It was applied in 12 of 12 sessions, 4 of 4 on Sonnet and on Opus without the tool's name in the request, and all but one opened that one file and no other. Nothing changed.
 
 ## 0.2.71

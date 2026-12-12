@@ -526,6 +526,10 @@ Experiment 63 (`experiments/E63-team-notes-that-do-not-fit.md`) filled the team'
 shown. The rule sat in a file that was only named, and every session, on Sonnet and on Opus, with the tool's
 name in the request or without, opened that file and applied it.
 
+Experiment 64 (`experiments/E64-eight-names-or-sixty.md`) asked whether the number of unloaded topics or the
+form of their index decides if Sonnet finds a rule in one of them. Neither did: 19 of 20 sessions applied it.
+The result also corrects the number the question started from.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
