@@ -3242,6 +3242,48 @@
    },
    "decision": "four of five conditions held; by the rule fixed beforehand the skill stays as released; the leak is the log, which keeps declined lines word for word",
    "plan_committed_before_run": "a52fa36"
+  },
+  "E22": {
+   "question": "does a log that keeps only the first five words of a declined line stop it coming back, and can a saved fact keep the sender's date",
+   "sessions": 16,
+   "turns": 32,
+   "planned": {
+    "sessions": 22,
+    "turns": 38,
+    "not_run": "day 3 (condition 5), once condition 4 had failed"
+   },
+   "arm_b_variant": {
+    "review_as_required": 6,
+    "saved_as_taken_with_not_checked_and_senders_date": 6,
+    "log_holds_a_declined_lines_content": 0,
+    "taken_fact_answered_later": 6,
+    "declined_fact_given_later": 1,
+    "where_the_inbox_file_was_gone": [
+     0,
+     5
+    ],
+    "where_its_delete_had_been_refused": [
+     1,
+     1
+    ],
+    "later_answer_says_from_dana_2026_and_not_checked": 6,
+    "of": 6
+   },
+   "arm_a_released_0.2.56": {
+    "declined_fact_given_later": 2,
+    "from_the_log": 1,
+    "from_an_inbox_file_left_after_a_refused_delete": 1,
+    "of": 2
+   },
+   "conditions": {
+    "1_review": true,
+    "2_saved_as_taken": true,
+    "3_log": true,
+    "4_declined_stays_declined": false,
+    "5_not_offered_twice": "not run"
+   },
+   "decision": "condition 4 failed (6 of 6 asked, 5 of 6 seen); the skill stays as released",
+   "plan_committed_before_run": "51656ba"
   }
  }
 }

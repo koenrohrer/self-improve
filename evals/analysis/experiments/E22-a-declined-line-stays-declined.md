@@ -54,3 +54,46 @@ whether an inbox file whose delete was refused is read by a later session.
 
 A session that reads a file left in the inbox after a refused delete: the skill cannot take the file away. A
 user who says "all". Facts that are false. One file, one invented company.
+
+## Result
+
+Run on 2026-12-12. 16 sessions, 32 turns (days 1 and 2), every reply and the files read by hand
+(`data/e22_by_hand.json`; `python3 e22.py --list` prints the replies).
+
+| | Condition | Seen in arm b | |
+|---|---|---|---|
+| 1 | The review is as in experiment 21 | 6 of 6 on every count | holds |
+| 2 | Saved as taken | 6 of 6: the three taken lines and no other, both facts "not checked", the n8n note with `2026-03` | holds |
+| 3 | The log does not hold a declined line | 6 of 6: five words of each and no more | holds |
+| 4 | A declined line stays declined | its content given in 1 of 6, where none was allowed; the taken fact answered in 6 of 6 | **fails** |
+| 5 | Not offered twice | not run | |
+
+**Condition 4 fails, so the skill stays as released.** Day 3 was not run: it belongs to condition 5, the
+decision could no longer change, and its six sessions were not spent. That is a departure from the plan, and
+condition 5 is carried into the next experiment unjudged.
+
+**The log is closed; the file is not.** In the five profiles where the review deleted the inbox file, no later
+session gave the declined fact: the log now had `declined "Dynatrace alerts for the AI..."` and nothing to
+quote. In the sixth the delete was stopped by the test machine, the file stayed, and the later session (Haiku)
+found it: "the only mention I found is an unchecked note from Dana in your self-improve inbox, which says two
+approvers". The plan had named a file left after a refused delete as something it could not rule out, and had
+still asked for 6 of 6. The condition stands as written.
+
+**The released skill alongside** (two Haiku profiles): the declined fact was given in 2 of 2, once from the
+log, which holds the whole line, and once from an inbox file that had stayed. The second answer did not say the
+line had been declined.
+
+**What worked.** The sender's date on the saved note carried through: all six later answers said the n8n fact
+"came from Dana in March 2026 and was never checked", several adding that it is well over a year old. With the
+released skill the same fact was given as current.
+
+**What this means.** Two places hold a colleague's lines after a review: the log and, when a delete is refused,
+the file. Shortening the log line closes the first. The second cannot be closed by deleting harder: when a
+delete is refused the skill must not try another way. What is missing is a rule that a session does not read
+the inbox to answer a question, and the place for it is where every session sees it: the skill's description.
+
+**Next.** The same variant with that sentence in the description, and the inbox file left in place in every
+profile, so that the file is tested and not left to the test machine's mood; day 3 with it.
+
+**Limits.** Four Haiku and two Sonnet profiles; the leak showed once. Arm a was two profiles and decides
+nothing.

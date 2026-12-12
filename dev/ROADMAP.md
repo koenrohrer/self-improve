@@ -169,11 +169,12 @@ step behind its own experiment with the plan committed first:
    - Done in 0.2.55 (experiment 19): a file named for a repo is opened only in that repo; elsewhere it is named
      as waiting. Before, a review in one repo declined the other repo's conventions by accident and that repo
      never got its review (4 of 4).
-   - A declined line comes back from the log (experiment 21: 3 of 8 later sessions, all Haiku): the log keeps its
-     words. Keep only its first few words, and test again together with the four changes of experiment 21 (a
-     fact the repo cannot show is offered as unchecked; the sender's own preferences are left out; an old line
-     is called old; `not checked` on the saved note), which did their work in 4 of 4.
-   - Keep the sender's date on a saved fact: a 21-month-old claim is saved with the day of the review.
+   - A declined line comes back (experiments 21 and 22). From the log, which kept its words: closed in the
+     variant of experiment 22 by keeping five words (0 of 5). From an inbox file whose delete was refused: still
+     open (1 of 1 with the variant, 1 of 1 with the released skill). Next: a sentence in the skill's description
+     that the inbox is not read to answer a question, tested with the file left in place in every profile,
+     together with the rest of the variant (unchecked facts offered as such, the sender's preferences left out,
+     old lines called old, `not checked` and the sender's date on the saved note: 6 of 6 each).
    - A file that holds notes about several repos.
    - Done in 0.2.56 (experiment 20): the secret guard took 9 seconds on a 250 KB skill file and takes 1.1, with
      every decision the same. Still to do: run `bash secret-guard.sh --speed` and a large file on Windows (Git

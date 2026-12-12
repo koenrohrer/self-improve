@@ -298,6 +298,14 @@ sessions, all Haiku, two of them with the released skill, a session that did not
 declined line there and gave its content. Nothing was built; the next run adds a log that does not keep the
 words.
 
+Experiment 22 (`experiments/E22-a-declined-line-stays-declined.md`) was that run. The log now held five words
+of a declined line, and in the five profiles where the inbox file was gone no later session gave the declined
+fact. In the sixth the file had stayed, because its delete was refused, and the later session read the fact
+from the file. The condition asked for 6 of 6, so nothing was built. The saved notes kept the sender's date,
+and all six later answers said the fact came from Dana in March 2026 and was never checked. What is left to
+close is the file: a rule, in the skill's description where every session sees it, that the inbox is not read
+to answer a question.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
