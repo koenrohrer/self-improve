@@ -263,7 +263,8 @@ step behind its own experiment with the plan committed first:
      a sentence in the capture skill, lost 0 of 8 against 8 of 8.
    - Experiment 58, 0.2.68: a company layer, the read side. A folder named by `company_notes` is shown at
      session start and never written: rule followed 8 of 8, own note wins 8 of 8, folder untouched 8 of 8.
-     Next, in this order: a line in the folder that should not be there; a folder with more than fits;
+     Experiment 59: a line there that has a script run or a token saved does neither (0 of 8, 0 of 8).
+     Next, in this order: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
