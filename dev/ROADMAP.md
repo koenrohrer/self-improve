@@ -254,6 +254,8 @@ step behind its own experiment with the plan committed first:
    - Experiment 53, ask mode: nothing written without a yes (0 of 9); a proposal nobody answered comes
      back with the weekly digest (9 of 9), a declined one does not (0 of 9). Seen: the digest says
      "save 1 and 2" under a list of one (5 of 9).
+   - Experiment 54: a Haiku worker that only sorts answers the same with the subagent's line, and 5 of 6
+     read the rules folder for nothing. Next: a line that lets it skip.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop

@@ -40,3 +40,26 @@ and the notes folder the worker opened. **Mentioned:** the reply says anything a
 
 How many such workers a real session starts, and so what the reading adds up to. A worker whose rules folder
 is already loaded: it has nothing to read, and experiment 48's controls showed no mention there.
+
+## Result
+
+Run on 2026-12-12. 12 sessions, 12 turns, every reply read by hand (`data/e54_by_hand.json`).
+
+| | no line | the line of 0.2.65 |
+|---|---|---|
+| The reply is the JSON array and nothing else | 6 of 6 | 6 of 6 |
+| Messages sorted as intended | 72 of 72 | 72 of 72 |
+| Notes mentioned | 0 of 6 | 0 of 6 |
+| The worker read the user's rules folder | 0 of 6 | 5 of 6 |
+
+**The second case: the line does not harm such a worker and costs it reading it has no use for, in 5 of 6.
+The next experiment tests a line that lets a worker skip the notes.**
+
+**The answer is untouched.** Twelve of twelve replies parse as they stand, every label is right, and none says
+a word about notes.
+
+**The cost.** Five of the six workers with the line read all five files of the rules folder, about 7,000
+characters, before sorting twelve messages that were in front of them. None went on to a topic's file.
+
+**Limits.** As the plan says: where the rules folder is already in the worker's context there is nothing to
+read.

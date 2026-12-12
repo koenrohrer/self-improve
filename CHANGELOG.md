@@ -2,6 +2,7 @@
 
 ## Since 0.2.65 (no new version: nothing a session loads has changed)
 
+- **Experiment 54: a small worker that only sorts.** A Haiku subagent sorted twelve messages given in its task and answered with JSON only. With the plugin's line for a starting subagent the answer was the same (strict JSON 6 of 6, every label right, no word about notes), but 5 of 6 workers first read the five files of the rules folder, which the task has no use for. Experiment 55 tests a line that lets such a worker skip them.
 - **Experiment 53, ask mode: a proposal nobody answers.** Three facts proposed in one session: one never answered, one accepted, one declined. Nothing was written without a yes (0 of 9), the accepted fact was saved (9 of 9), and a week later the weekly digest offered the unanswered fact again (9 of 9) and not the declined one (0 of 9). Six profiles on Sonnet, three on Opus. Nothing changed; the README now says what happens to a proposal you ignore.
 
 ## 0.2.65

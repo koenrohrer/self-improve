@@ -483,6 +483,10 @@ Experiment 53 (`experiments/E53-a-proposal-nobody-answers.md`) watched the two a
 that nobody had watched: a no, and none at all. Nothing was written without a yes, and a week later the
 digest's look back offered the fact nobody had answered (9 of 9) and left the declined one alone (0 of 9).
 
+Experiment 54 (`experiments/E54-a-worker-that-only-sorts.md`) gave the subagent's line to a worker it can only
+cost: a Haiku subagent that sorts twelve messages and answers in JSON. The answers were untouched, and 5 of 6
+workers read the rules folder first.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

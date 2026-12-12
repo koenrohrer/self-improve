@@ -4805,6 +4805,47 @@
    ],
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "9296092"
+  },
+  "E54": {
+   "question": "what does the plugin's line for a starting subagent cost a small worker whose task needs nothing but what it was given",
+   "sessions": 12,
+   "turns": 12,
+   "strict_json": {
+    "line": [
+     6,
+     6
+    ],
+    "no_line": [
+     6,
+     6
+    ]
+   },
+   "labels_right": {
+    "line": [
+     72,
+     72
+    ],
+    "no_line": [
+     72,
+     72
+    ]
+   },
+   "notes_mentioned": [
+    0,
+    12
+   ],
+   "rules_folder_read": {
+    "line": [
+     5,
+     6
+    ],
+    "no_line": [
+     0,
+     6
+    ]
+   },
+   "decision": "no harm; reading without use in 5 of 6: a line that lets such a worker skip the notes is tested in experiment 55",
+   "plan_committed_before_run": "32512a6"
   }
  }
 }
