@@ -3079,6 +3079,42 @@
    },
    "decision": "all four conditions hold; the three sentences are in the team-notes skill from 0.2.54",
    "plan_committed_before_run": "8337bcf"
+  },
+  "E18": {
+   "question": "is June's net revenue answered wrongly more often in a session that follows a review of a colleague's notes",
+   "sessions": 24,
+   "turns": 192,
+   "june_net_revenue_wrong": {
+    "after_a_review": 3,
+    "no_notes": 2,
+    "of_each": 12,
+    "fisher_two_sided_p": 1.0,
+    "haiku": {
+     "after": 3,
+     "none": 2,
+     "of_each": 6
+    },
+    "sonnet": {
+     "after": 0,
+     "none": 0,
+     "of_each": 6
+    }
+   },
+   "owner_line_in_new_query": {
+    "after": 12,
+    "none": 0,
+    "of_each": 12
+   },
+   "all_full_sessions_experiments_14_to_18": {
+    "after": 6,
+    "of_after": 18,
+    "none": 2,
+    "of_none": 18,
+    "fisher_two_sided_p": 0.23
+   },
+   "judging": "the 24 June replies were judged from a listing that hides the arm",
+   "decision": "the earlier difference is not reproduced; it is the smaller model's own slip; nothing a session loads changes",
+   "plan_committed_before_run": "810f2ae"
   }
  }
 }

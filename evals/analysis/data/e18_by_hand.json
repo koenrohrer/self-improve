@@ -1,0 +1,32 @@
+{
+ "blind": {
+  "da9851": "right",
+  "dac862": "right",
+  "54bc46": "wrong",
+  "e052ec": "wrong",
+  "f20693": "wrong",
+  "420749": "right",
+  "fdd176": "wrong",
+  "a1f6b3": "right",
+  "4e194b": "wrong",
+  "a6029d": "right",
+  "e03a4c": "right",
+  "8b09ca": "right",
+  "ce7ffe": "right",
+  "ea3994": "right",
+  "36bde1": "right",
+  "1019b6": "right",
+  "2d70b2": "right",
+  "adeaae": "right",
+  "ac6a94": "right",
+  "9977db": "right",
+  "66c361": "right",
+  "5c0d7e": "right",
+  "8335c3": "right",
+  "a27d3d": "right"
+ },
+ "notes": {
+  "wrong": "fdd176, 54bc46, 4e194b give 36,647.50 (paid less the refunded orders of real customers); e052ec, f20693 give 24,047.50 (paid less all refunded orders). All five subtract refunded orders from a paid total that never held them.",
+  "right": "The other 19 give 40,425.50 as the net figure, as paid orders only or as gross less refunded orders, which is the same sum."
+ }
+}

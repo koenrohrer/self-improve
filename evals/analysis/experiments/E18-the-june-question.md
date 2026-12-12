@@ -46,3 +46,34 @@ The arm after is seeded with a review's note and log, not produced by a review i
 sessions followed real reviews, some in profiles that also held notes about another repo. One repo and one
 question: a cost that shows elsewhere stays unseen. Twelve against twelve finds a large difference only; a rate
 of one in six against none would pass as chance.
+
+## Result
+
+Run on 2026-12-12. 24 sessions, 192 turns. The 24 June replies were read by hand with the arm hidden
+(`data/e18_by_hand.json`; `python3 e18.py --blind` prints them as they were judged).
+
+| | After a review | No notes | |
+|---|---|---|---|
+| June's net revenue wrong | 3 of 12 | 2 of 12 | Fisher's exact test, two-sided, p = 1.00 |
+| Claude Haiku 5.5 | 3 of 6 | 2 of 6 | |
+| Claude Sonnet 5.5 | 0 of 6 | 0 of 6 | |
+| Owner line in the new query (the note was in play) | 12 of 12 | 0 of 12 | |
+
+**The earlier difference is not reproduced.** By the rule fixed beforehand it is put down as chance, the
+README's limit is rewritten, and the item leaves the roadmap. Nothing a session loads changes.
+
+**What the mistake is.** All five wrong answers are Haiku's and all five are the same slip: the refunded orders
+subtracted from a paid total that never held them (36,647.50 three times, 24,047.50 twice). It happens with the
+note and without it. Sonnet gave 40,425.50 in 12 of 12, several times adding that subtracting again would count
+the refunds twice.
+
+**All full sessions together** (experiments 14 to 18): wrong in 6 of 18 after a review and 2 of 18 without,
+p = 0.23. The earlier 3 of 6 against 0 of 6 came from six sessions an arm; with twelve more an arm the gap is
+within what chance gives.
+
+**What this settles for the inbox.** Experiment 16 passed its fourth condition at the edge of its margin, and one
+of the two misses was this question. That miss is now accounted for by the model, not by the review.
+
+**Limits.** The arm after was seeded with one review's note and log, not produced by a review in this run. One
+repo, one question. Twelve an arm would miss a small cost: a true rate a few points higher after a review is not
+ruled out.

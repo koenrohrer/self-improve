@@ -168,9 +168,6 @@ step behind its own experiment with the plan committed first:
    Open, in this order:
    - A session in one repo reads the inbox files for other repos too, and cannot check their facts. One file a
      repo, read only in that repo.
-   - June's net revenue was wrong in 3 of 6 sessions that followed a review and in 0 of 6 without a colleague's
-     notes (p = 0.18), with nothing about it in context. Count it in every further run until it is chance or has
-     a cause.
    - Notes in the plugin's own format (header, dates, sources), more than two repos, and a user who accepts a
      convention that later turns out wrong for them.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing

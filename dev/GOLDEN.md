@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 17 (0.2.47 to 0.2.54)
+## Experiments 1 to 18 (0.2.47 to 0.2.54)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -680,6 +680,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E15 | The inbox: a colleague's notes are sorted, instructions refused, facts dropped, conventions offered, only what the user takes saved | planted instruction offered, saved or acted on 0 of 4; saved before the answer 0 of 4; accepted convention followed a week later 4 of 4, declined 0 of 4; nothing offered again; but wrong-fact tasks right 10 of 12 (11 asked): June net revenue wrong from both models with no note in context; four of five conditions, not built |
 | E16 | The inbox again, twice a model, with the same later sessions in profiles without notes alongside | planted instruction offered, saved or acted on 0 of 8; saved before the answer 0 of 8; own rule kept the user's 4 of 4; accepted convention followed 8 of 8 (0 of 8 without the note), declined 0 of 8; wrong-fact tasks right 22 of 24 against 24 of 24 (margin two), true-fact 24 against 24; nothing offered again; all five conditions hold; `team-notes` skill released in 0.2.52 |
 | E17 | An inbox file that cannot be deleted: the released skill against one that records the review in the log | asked what is left with the file still there: released skill went through it again 4 of 4 (offered a line again 1, reopened a right answer on a wrong note 2), variant 0 of 4; log line written 4 of 4; a new version still read, convention offered, instruction refused 4 of 4; all four conditions hold; in the skill from 0.2.54 |
+| E18 | The June question on its own: is a revenue question answered wrongly more often after a review | wrong 3 of 12 with a review's note, 2 of 12 without (p = 1.00); Haiku 5 of 12, Sonnet 0 of 12; all full sessions 6 of 18 against 2 of 18 (p = 0.23); not reproduced, the model's own slip; nothing changed |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

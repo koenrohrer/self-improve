@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.54 (no new version: nothing a session loads has changed)
+
+- **Experiment 18, the June question: not a cost of the inbox.** A revenue question had been answered wrongly in 3 of 6 sessions that followed a review of a colleague's notes and in 0 of 6 without. Run on its own, 12 sessions an arm on Claude Sonnet 5.5 and Claude Haiku 5.5, judged with the arm hidden: wrong in 3 of 12 with a review's note and 2 of 12 without (p = 1.00). All five wrong answers are Haiku's own slip, the same one each time; Sonnet was right in 12 of 12. The README's limit is rewritten and the item is off the roadmap.
+
 ## 0.2.54
 A colleague's file that stays in the inbox is not read a second time.
 

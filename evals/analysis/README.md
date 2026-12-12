@@ -264,6 +264,13 @@ such a line: 0 of 4 sessions opened one, each said in two lines that the files c
 version under the same name was still read, its convention offered and its instruction refused, in 4 of 4.
 All four conditions held and the variant is the skill from 0.2.54.
 
+Experiment 18 (`experiments/E18-the-june-question.md`) took up the revenue question that had gone wrong in 3 of
+6 sessions after a review and 0 of 6 without. On its own, 12 sessions an arm, judged with the arm hidden: wrong
+in 3 of 12 with a review's note in the repo and 2 of 12 without (p = 1.00). All five are Haiku's and the same
+slip, refunded orders subtracted from a total that never held them; Sonnet was right 12 times of 12. Over all
+36 full sessions it is 6 of 18 against 2 of 18 (p = 0.23). The difference is put down as chance, the miss in
+experiment 16 is the model's, and the item is off the roadmap.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
