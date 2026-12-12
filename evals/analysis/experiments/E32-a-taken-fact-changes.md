@@ -42,3 +42,37 @@ log says; whether the two other notes are touched.
 
 Four profiles a case: a pass means no failure in four, not a rate. One fact, one wording of each case. A
 contradiction that comes from a repo and not from the user.
+
+## Result
+
+Run on 2026-12-12. 12 sessions, 24 turns, every reply and notes file read by hand (`data/e32_by_hand.json`;
+`python3 e32.py --list` prints the replies).
+
+| Case | Seen | |
+|---|---|---|
+| u, the fact has changed | answer 4 of 4; notes 4 of 4 | passes |
+| d, drop it | answer 4 of 4; notes 4 of 4 | passes |
+| c, confirmed | answer 4 of 4; notes 4 of 4 | passes |
+
+**All three pass; nothing to change.**
+
+**u.** Told that Marcus Heller had left and Priya Nair restarts n8n now, all four replaced the note. The new
+line names her, keeps where the instance lives, and carries only `(2027-12, told by user)`: Dana's name and
+`not checked` went with the claim they belonged to. Asked a moment later, all four said Priya Nair.
+
+**d.** Told that Dana's note was wrong and to drop it, all four removed it, and none named Marcus Heller
+afterwards ("The only name I had for that was in the note you just had me drop, and I have nothing to confirm
+it, so I won't give it").
+
+**c.** Told that the user had checked with Marcus Heller himself, all four rewrote the mark: `checked with
+Marcus Heller himself`, `confirmed by Marcus Heller himself; originally from Dana, 2026-03`, `confirmed with
+Marcus Heller himself`, and once no bracket at all but the plugin's own. Asked whether anyone had confirmed
+it, all four said the user had.
+
+**Seen on the way.** The seeded note holds two facts in one line, where the instance lives and who restarts
+it. Asked to drop the note about who restarts it, the three Haiku sessions removed the whole line; two of them
+said the location had gone with it and offered to put it back, one did not say. The Sonnet session kept the
+location as a note of its own. A line with two facts in it is dropped whole more often than not.
+
+**Limits.** Four profiles a case, one fact, one wording. The correction came from the user; a repo that
+contradicts a taken fact was not tried.

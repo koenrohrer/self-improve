@@ -375,6 +375,11 @@ that writes the file's `cksum` into the `went through` line and compares it late
 in 5 of 6 (p = 0.008), offered the one new line and not the one declined before, and left the same file alone
 when it was the same file (3 of 3). It is the skill from 0.2.59.
 
+Experiment 32 (`experiments/E32-a-taken-fact-changes.md`) asked what happens to a taken, unchecked fact when
+the user later corrects it, drops it or confirms it. The released plugin handled all three in 4 of 4: the
+corrected note lost the colleague's name and `not checked` with the claim they belonged to, the dropped one
+was removed and its name not given again, the confirmed one had its mark rewritten. No variant was needed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

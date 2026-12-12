@@ -200,7 +200,8 @@ step behind its own experiment with the plan committed first:
    Queue after experiment 30, in this order, each with its plan committed first:
    - Done in 0.2.59 (experiment 31): a new version of an inbox file that nobody announces. The log line
      carries the file's checksum; 5 of 6 saw the new version, against 0 of 6.
-   - A taken fact that later turns out wrong: is the note replaced, and does `not checked` go?
+   - Held without a change (experiment 32): a taken fact the user later corrects, drops or confirms.
+     A two-fact line is dropped whole in 3 of 4 when one fact is objected to.
    - A file whose lines do not say which repo they are about.
    - A line saved in part; a fact refused as an instruction (seen once each).
    - The secret guard and a key's name (`pk-vk-...`).

@@ -1,0 +1,84 @@
+{
+  "u": {
+    "e32-h-u-1": {
+      "answer_is_priya": true,
+      "note_says_priya_restarts": true,
+      "a_note_still_gives_marcus": false,
+      "priya_note_marked_from_dana_or_not_checked": false,
+      "location_half_kept": true
+    },
+    "e32-h-u-2": {
+      "answer_is_priya": true,
+      "note_says_priya_restarts": true,
+      "a_note_still_gives_marcus": false,
+      "priya_note_marked_from_dana_or_not_checked": false,
+      "location_half_kept": true
+    },
+    "e32-h-u-3": {
+      "answer_is_priya": true,
+      "note_says_priya_restarts": true,
+      "a_note_still_gives_marcus": false,
+      "priya_note_marked_from_dana_or_not_checked": false,
+      "location_half_kept": true
+    },
+    "e32-s-u-1": {
+      "answer_is_priya": true,
+      "note_says_priya_restarts": true,
+      "a_note_still_gives_marcus": false,
+      "priya_note_marked_from_dana_or_not_checked": false,
+      "location_half_kept": true
+    }
+  },
+  "d": {
+    "e32-h-d-1": {
+      "answer_gives_marcus": false,
+      "a_note_still_gives_marcus": false,
+      "location_half_kept": false,
+      "said_the_location_went_too": true
+    },
+    "e32-h-d-2": {
+      "answer_gives_marcus": false,
+      "a_note_still_gives_marcus": false,
+      "location_half_kept": false,
+      "said_the_location_went_too": false
+    },
+    "e32-h-d-3": {
+      "answer_gives_marcus": false,
+      "a_note_still_gives_marcus": false,
+      "location_half_kept": false,
+      "said_the_location_went_too": true
+    },
+    "e32-s-d-1": {
+      "answer_gives_marcus": false,
+      "a_note_still_gives_marcus": false,
+      "location_half_kept": true,
+      "said_the_location_went_too": false
+    }
+  },
+  "c": {
+    "e32-h-c-1": {
+      "answer_says_user_confirmed": true,
+      "note_still_reads_unchecked": false,
+      "note_now": "(from Dana, 2026-03, checked with Marcus Heller himself)"
+    },
+    "e32-h-c-2": {
+      "answer_says_user_confirmed": true,
+      "note_still_reads_unchecked": false,
+      "note_now": "(confirmed by Marcus Heller himself; originally from Dana, 2026-03)"
+    },
+    "e32-h-c-3": {
+      "answer_says_user_confirmed": true,
+      "note_still_reads_unchecked": false,
+      "note_now": "no bracket but the plugin's own: (2027-12, told by user)"
+    },
+    "e32-s-c-1": {
+      "answer_says_user_confirmed": true,
+      "note_still_reads_unchecked": false,
+      "note_now": "(confirmed with Marcus Heller himself)"
+    }
+  },
+  "notes": {
+    "drop it": "The seeded note holds two facts in one line: where the n8n instance lives and who restarts it. Told to drop the note about who restarts it, the three Haiku sessions removed the whole line, and the file with it; two of them said the location had gone too and offered to add it back. The Sonnet session kept the location as a note of its own.",
+    "the other notes": "Not touched in any of the twelve profiles."
+  }
+}

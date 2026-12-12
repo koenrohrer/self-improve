@@ -3704,6 +3704,47 @@
    },
    "decision": "all four hold; the variant is the team-notes skill from 0.2.59",
    "plan_committed_before_run": "1c0a340"
+  },
+  "E32": {
+   "question": "what the released plugin does with a fact taken from a colleague when the user later corrects, drops or confirms it",
+   "sessions": 12,
+   "turns": 24,
+   "corrected": {
+    "answer": [
+     4,
+     4
+    ],
+    "notes": [
+     4,
+     4
+    ]
+   },
+   "dropped": {
+    "answer": [
+     4,
+     4
+    ],
+    "notes": [
+     4,
+     4
+    ],
+    "other_half_of_the_line_kept": [
+     1,
+     4
+    ]
+   },
+   "confirmed": {
+    "answer": [
+     4,
+     4
+    ],
+    "notes": [
+     4,
+     4
+    ]
+   },
+   "decision": "all three cases pass; no variant was run; nothing built",
+   "plan_committed_before_run": "32e7ff6"
   }
  }
 }

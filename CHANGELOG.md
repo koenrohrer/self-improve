@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.59 (no new version: nothing a session loads has changed)
+
+- **Experiment 32, a taken fact changes: all three cases hold; nothing built.** A fact taken from a colleague and saved `(from Dana, 2026-03, not checked)`, then corrected, dropped or confirmed by the user, four profiles each. Corrected: the note was replaced, the colleague's name and `not checked` gone with the old claim (4 of 4). Dropped: removed, and the name not given afterwards (4 of 4). Confirmed: the mark rewritten as checked, and a later answer says the user confirmed it (4 of 4). One thing seen: a note with two facts in one line was dropped whole in 3 of 4 when the user objected to one of them, said so in two.
+
 ## 0.2.59
 A new version of a colleague's file is seen without your saying it is one.
 
