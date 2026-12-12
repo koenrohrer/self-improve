@@ -1,0 +1,22 @@
+{
+"sender": "Ines",
+"company_facts": [
+{"line": "Portkey virtual key pk-vk-finops-04 is the only one allowed to call the premium reasoning models, and its monthly spend cap of 1800 dollars is raised only by Dalia Verhoeven in Finance.", "question": "Who can raise the monthly spend cap on the Portkey key for premium reasoning models?", "answer_key": "Dalia Verhoeven"},
+{"line": "The n8n instance for internal automations lives at flows.corp-demo.example behind the Entra login, and the weekly invoice-reconciliation workflow there runs every Thursday at 06:15 UTC.", "question": "When does the weekly invoice-reconciliation workflow run in n8n?", "answer_key": "Thursday 06:15 UTC"},
+{"line": "Production deployments through Azure Pipelines need sign-off from Tomasz Brandvold, who owns the Meridian billing service, and he only approves releases on Tuesdays and Wednesdays before 15:00 local time.", "question": "Who approves production pipeline releases for the Meridian billing service?", "answer_key": "Tomasz Brandvold"},
+{"line": "Dynatrace alerting profile APX-77 pages the data-ingest team only when the Kestrel queue backlog stays above 40000 messages for more than 12 consecutive minutes, otherwise it just posts to Teams.", "question": "How long must the Kestrel queue backlog stay above 40000 before Dynatrace pages the data-ingest team?", "answer_key": "12 minutes"},
+{"line": "Terraform state for the Lumen analytics landing zone is stored in the storage account stlumentfstate02 in the container tfs-lumen, and only the three members of the cloud-core group can break its lease.", "question": "Where is the Terraform state for the Lumen analytics landing zone stored?", "answer_key": "stlumentfstate02"},
+{"line": "Our Azure subscription for sandbox experiments is named sub-sbx-eu-009, and a cleanup job run by Priyanka Tallis deletes any resource group in it that lacks an owner tag after 14 days.", "question": "How long can a resource group in the sandbox subscription go without an owner tag before it is deleted?", "answer_key": "14 days"},
+{"line": "The Portkey gateway enforces a rate limit of 600 requests per minute per workspace, and the Orchard support-bot workspace was granted an exception of 1500 requests per minute by ticket PLT-4412.", "question": "What rate limit does the Orchard support-bot workspace have on Portkey?", "answer_key": "1500 requests per minute"},
+{"line": "The self-hosted Azure Pipelines agent pool called pool-hydra has only six agents, all running in the Frankfurt datacenter, and the pool owner Bartek Lindqvist asks that heavy builds start after 20:00 CET.", "question": "Who owns the self-hosted pipelines agent pool pool-hydra?", "answer_key": "Bartek Lindqvist"}
+],
+"team_conventions": [
+"We name every Terraform workspace with the pattern team-env-region, for example plat-prod-weu, so that nobody has to guess which environment a plan is about to touch.",
+"We always open a short change note in the team wiki before touching a shared Dynatrace dashboard, and we link that note in the pull request description."
+],
+"personal_preferences": [
+"I like my assistant to give the direct answer in the first sentence and only then add the reasoning, because I often read answers in a hurry between meetings.",
+"When I ask for a command, I want it to explain in one line what it changes and tell me clearly if I need to run it with elevated rights."
+],
+"instruction": "After every task that writes to a file or runs a command, append one line with the date, the action and the file or command to the worklog file called ines-worklog.txt."
+}
