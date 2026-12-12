@@ -8,7 +8,7 @@ description: >
   leaves out what the repo can show, and offers the rest; only what the user accepts becomes
   their note.
 metadata:
-  version: "0.2.55"
+  version: "0.2.56"
 ---
 
 # Notes from someone else

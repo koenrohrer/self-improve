@@ -330,6 +330,22 @@ guard_off() { # true when the user switched the guard off in settings.md
   return 1
 }
 
+unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands for
+  # Turns \n into a line end, \r and \t into spaces, and drops the other escapes. \u00f6 and the like are
+  # letters, not digits: without the U, "Lösenord" written that way looks random.
+  # This runs in the C locale, where bash replaces byte by byte. In a UTF-8 locale the same replacements took
+  # some forty times as long on a large file (eight seconds for 250 KB). The patterns are ASCII, and no byte of
+  # a longer UTF-8 character is an ASCII byte, so the text that comes out is the same.
+  local t=$1 had=${LC_ALL+x} old=${LC_ALL-}
+  LC_ALL=C
+  t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
+  t=${t//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
+  t=${t//\\\"/\"}
+  t=${t//\\\\/\\}
+  if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi
+  OUT=$t
+}
+
 guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   local target text
   REASON=""
@@ -342,12 +358,7 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   esac
   [[ $target =~ $SCOPE ]] || return 0
   [ -n "$text" ] || return 0
-  # The text is still JSON-escaped: turn \n into a line end, \r and \t into spaces, and drop the other escapes.
-  text=${text//\\n/$'\n'}; text=${text//\\r/ }; text=${text//\\t/ }
-  # \u00f6 and the like are letters, not digits: without this "Lösenord" written that way looks random
-  text=${text//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
-  text=${text//\\\"/\"}
-  text=${text//\\\\/\\}
+  unescape "$text"; text=$OUT
   find_secret "$text"
   [ -n "$KIND" ] || return 0
   REASON="self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $KIND. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."

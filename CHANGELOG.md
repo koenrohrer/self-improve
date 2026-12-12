@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.56
+The secret guard no longer makes a large file write wait.
+
+- **The change.** One stage of `secret-guard.sh`, the one that undoes the JSON escapes in the text about to be written, now runs in the C locale. Nothing else in the guard changed, and no decision changes.
+- **Why.** Writing a 250 KB skill file waited 9 seconds for the guard. Timing its stages showed that two text replacements took nine tenths of that, because bash replaces text some forty times slower in a UTF-8 locale, which is what a user's shell has, than in the C locale. The tests had passed until now only because a faster machine brought the same work in just under their 5-second bar.
+- **Checked** (experiment 20, plan committed first). The old and the new guard decide alike on every one of 43,665 lines, each in a UTF-8 locale and in the C locale: the notes and replies the test rounds left, the held-out half of the public CredData set, and 200 lines with umlauts, CJK, emoji and escapes. All 136 checks pass, time bars included. The 250 KB file takes 1.1 seconds, a plain 250 KB skill 0.35 where it took 2.2, and an ordinary note 13 ms before and after.
+- **Limits.** Measured on Linux with bash 5.2. Git Bash on Windows and macOS's own bash were not run.
+- **Also fixed.** `evals/guard/score_creddata.py` pointed at the guard's path from before 0.2.53.
+
 ## 0.2.55
 A colleague's notes about one repo are gone through in that repo only.
 

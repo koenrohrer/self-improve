@@ -279,6 +279,14 @@ through. The variant opens a file named for a repo only in that repo. It kept to
 other as waiting, and the other repo got its full review in 4 of 4. All four conditions held; it is the skill
 from 0.2.55.
 
+Experiment 20 (`experiments/E20-the-guard-on-a-large-file.md`) is about a script, not sessions. The secret
+guard took 9 seconds on a 250 KB skill file. Timing its stages showed nine tenths of that in two text
+replacements that bash does some forty times slower in a UTF-8 locale than in the C locale. The variant runs
+that one stage in the C locale. It decides alike on every one of 43,665 lines in both locales (the test
+rounds' own notes, CredData's held-out half, 200 made lines with text outside ASCII), passes all 136 checks,
+and takes 1.1 seconds where the released guard took 9.2; an ordinary note takes 13 ms either way. It is the
+guard from 0.2.56. `evals/guard/verdicts.py` is the line-by-line comparison.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.55",
+ "plugin_version": "0.2.56",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -3146,6 +3146,64 @@
    },
    "decision": "all four conditions hold; the two sentences are in the team-notes skill from 0.2.55",
    "plan_committed_before_run": "5f7a15e"
+  },
+  "E20": {
+   "question": "where does the secret guard's time go on a large file, and can it be taken out without changing a decision",
+   "sessions": 0,
+   "turns": 0,
+   "kind": "a test of a script",
+   "same_decisions": {
+    "lines": {
+     "test_rounds": 18351,
+     "creddata_held": 25114,
+     "made_non_ascii": 200
+    },
+    "locales": [
+     "C.UTF-8",
+     "C"
+    ],
+    "pairs_compared": 87330,
+    "decided_differently": 0,
+    "checks_passed": "136 of 136"
+   },
+   "seconds_median_of_5_utf8": {
+    "250 KB skill full of escaped quotes": [
+     9.21,
+     1.12
+    ],
+    "key at the end of a 250 KB skill": [
+     9.08,
+     1.02
+    ],
+    "250 KB plain skill": [
+     2.18,
+     0.35
+    ],
+    "200 KB heredoc into a notes file": [
+     2.46,
+     0.39
+    ]
+   },
+   "ms_median": {
+    "400 KB source file that mentions the notes folder": [
+     74.4,
+     74.6
+    ],
+    "400 KB file outside the notes": [
+     18.9,
+     18.9
+    ],
+    "4 KB note": [
+     12.7,
+     12.7
+    ]
+   },
+   "columns": [
+    "released 0.2.55",
+    "variant"
+   ],
+   "decision": "all three conditions hold; the variant is the guard from 0.2.56",
+   "plan_committed_before_variant": "c0eafe6"
   }
  }
 }

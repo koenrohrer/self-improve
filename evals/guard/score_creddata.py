@@ -29,7 +29,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-GUARD = Path(__file__).resolve().parents[2] / "hooks" / "secret-guard.sh"
+GUARD = Path(__file__).resolve().parents[2] / "plugin" / "hooks" / "secret-guard.sh"
 
 
 def half_of(repo):          # the split: by the repository's id, so no repository is in both halves

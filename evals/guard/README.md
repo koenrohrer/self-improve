@@ -85,6 +85,10 @@ pip install pybase62 && python3 download_data.py --data_dir data --jobs 6     # 
 cd <this repository>
 python3 evals/guard/score_creddata.py <path to CredData> --half held
 python3 evals/guard/score_notes.py /tmp/sim        # after running rounds of the harness
+# two copies of the guard, line by line (as in experiment 20):
+python3 evals/guard/verdicts.py --guard old/secret-guard.sh --source creddata --root <path to CredData> --out a.json
+python3 evals/guard/verdicts.py --guard plugin/hooks/secret-guard.sh --source creddata --root <path to CredData> --out b.json
+python3 evals/guard/verdicts.py --compare a.json b.json
 ```
 
 The dataset is not part of this repository.

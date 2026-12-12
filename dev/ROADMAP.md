@@ -170,8 +170,9 @@ step behind its own experiment with the plan committed first:
      as waiting. Before, a review in one repo declined the other repo's conventions by accident and that repo
      never got its review (4 of 4).
    - A file that names no repo, or holds notes about several repos.
-   - The secret guard takes 5 to 9 seconds on a 250 KB skill file, depending on the machine (its time bar in the
-     tests is 5). Measure where the time goes and make it quicker; check it on Windows, where bash is slower.
+   - Done in 0.2.56 (experiment 20): the secret guard took 9 seconds on a 250 KB skill file and takes 1.1, with
+     every decision the same. Still to do: run `bash secret-guard.sh --speed` and a large file on Windows (Git
+     Bash), where it has never been measured.
    - Notes in the plugin's own format (header, dates, sources), more than two repos, and a user who accepts a
      convention that later turns out wrong for them.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing

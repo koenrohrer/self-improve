@@ -55,3 +55,45 @@ Otherwise the guard stays as it is and what failed is reported.
 Git Bash on Windows and the bash 3.2 that macOS ships were not run: both have the same kind of locale handling,
 but the numbers are this machine's. The time that is left is the first stage, splitting the input at every
 quote, which this change does not touch.
+
+## Result
+
+Run on 2026-12-12 (bash 5.2, Linux, two cores).
+
+| | Condition | Seen | |
+|---|---|---|---|
+| 1 | Same decisions | the variant passes 136 of 136 checks, time bars included, three runs out of three, and the self-test; released and variant decide alike on every one of 18,351 lines from the test rounds, 25,114 lines of CredData's held-out half and 200 made lines, in a UTF-8 locale and in the C locale: 0 differences in 87,330 pairs | holds |
+| 2 | Faster where it was slow | the 250 KB quoted skill: 9.21 s released, 1.12 s variant, about an eighth | holds |
+| 3 | Not slower where it was fast | a 4 KB note, median of 30: 12.7 ms and 12.7 ms | holds |
+
+**All three hold. The variant is the guard from 0.2.56.**
+
+**The times, median of five, UTF-8 locale:**
+
+| Input | Released | Variant |
+|---|---|---|
+| 250 KB skill full of escaped quotes | 9.21 s | 1.12 s |
+| The same with a key at its end (refused by both) | 9.08 s | 1.02 s |
+| 250 KB skill of plain text | 2.18 s | 0.35 s |
+| 200 KB heredoc into a notes file | 2.46 s | 0.39 s |
+| 400 KB source file that mentions the notes folder | 74.4 ms | 74.6 ms |
+| 400 KB file outside the notes | 18.9 ms | 18.9 ms |
+
+**One judgment, said openly.** The plan asked that the other large inputs take "no longer" and gave no
+tolerance. One of them measured 0.2 ms longer (74.6 against 74.4 ms, medians of 40). The released guard against
+a copy of itself differs by 0.2 to 0.9 ms in the same measurement, and that input never reaches the stage that
+changed, so this is counted as no longer. The plan should have named a tolerance, as its third condition did.
+
+**Also seen.**
+
+- The released guard decides the same in a UTF-8 locale as in the C locale on all 25,114 CredData lines and all
+  200 made lines. The published CredData figures were measured in the C locale, because the scoring script
+  passed no locale on; they hold for a user's UTF-8 shell as well (3,268 refused in both).
+- `evals/guard/score_creddata.py` still pointed at the guard's old path from before 0.2.53 and would not have
+  run; fixed.
+- What is left of the 1.1 seconds is the first stage, splitting the input at every quote (0.66 s), which this
+  change does not touch.
+
+**Limits.** This machine only. Git Bash on Windows and macOS's bash 3.2 were not run; the cause, bash replacing
+text slowly in a multi-byte locale, is the same there, the numbers will differ. A 250 KB skill file is rare:
+an ordinary note took 13 ms before and after.
