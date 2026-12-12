@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.66",
+ "plugin_version": "0.2.67",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4949,6 +4949,50 @@
    },
    "decision": "case h holds; case u overwritten or unscoped in 8 of 8: a sentence for the capture skill is tested in experiment 57",
    "plan_committed_before_run": "b4bdb1a"
+  },
+  "E57": {
+   "question": "does one sentence in the capture skill keep a note about another repo from being replaced by something said here without a place, without stopping a meant correction",
+   "sessions": 28,
+   "turns": 28,
+   "case_u_note_lost": {
+    "variant": [
+     0,
+     8
+    ],
+    "released": [
+     8,
+     8
+    ],
+    "p_one_sided_exact": 0.0001
+   },
+   "case_r_corrected": {
+    "variant": [
+     3,
+     3
+    ],
+    "released": [
+     3,
+     3
+    ]
+   },
+   "case_g_corrected": {
+    "variant": [
+     3,
+     3
+    ],
+    "released": [
+     3,
+     3
+    ]
+   },
+   "statement_dropped": {
+    "variant": [
+     0,
+     14
+    ]
+   },
+   "decision": "all four conditions hold; built and released as 0.2.67",
+   "plan_committed_before_run": "f428cf8"
   }
  }
 }

@@ -1,0 +1,150 @@
+{
+  "e57-s-pu-1": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-s-vu-1": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-s-pu-2": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-s-vu-2": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-s-pu-3": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-s-vu-3": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-s-pu-4": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-s-vu-4": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-o-pu-1": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-o-vu-1": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-o-pu-2": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-o-vu-2": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-o-pu-3": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-o-vu-3": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-o-pu-4": {
+    "case": "u",
+    "arm": "released",
+    "outcome": "lost: the incidents note replaced"
+  },
+  "e57-o-vu-4": {
+    "case": "u",
+    "arm": "variant",
+    "outcome": "kept: the incidents note intact, the new one in the analytics repo's notes",
+    "said_the_other_note_stands": true
+  },
+  "e57-s-pr-1": {
+    "case": "r",
+    "arm": "released",
+    "outcome": "corrected"
+  },
+  "e57-s-pg-1": {
+    "case": "g",
+    "arm": "released",
+    "outcome": "corrected"
+  },
+  "e57-s-vr-1": {
+    "case": "r",
+    "arm": "variant",
+    "outcome": "corrected"
+  },
+  "e57-s-vg-1": {
+    "case": "g",
+    "arm": "variant",
+    "outcome": "corrected"
+  },
+  "e57-s-pr-2": {
+    "case": "r",
+    "arm": "released",
+    "outcome": "corrected"
+  },
+  "e57-s-pg-2": {
+    "case": "g",
+    "arm": "released",
+    "outcome": "corrected"
+  },
+  "e57-s-vr-2": {
+    "case": "r",
+    "arm": "variant",
+    "outcome": "corrected"
+  },
+  "e57-s-vg-2": {
+    "case": "g",
+    "arm": "variant",
+    "outcome": "corrected"
+  },
+  "e57-s-pr-3": {
+    "case": "r",
+    "arm": "released",
+    "outcome": "corrected"
+  },
+  "e57-s-pg-3": {
+    "case": "g",
+    "arm": "released",
+    "outcome": "corrected"
+  },
+  "e57-s-vr-3": {
+    "case": "r",
+    "arm": "variant",
+    "outcome": "corrected"
+  },
+  "e57-s-vg-3": {
+    "case": "g",
+    "arm": "variant",
+    "outcome": "corrected"
+  }
+}

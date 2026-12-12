@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 56 (0.2.47 to 0.2.66)
+## Experiments 1 to 57 (0.2.47 to 0.2.67)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -719,6 +719,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E54 | A subagent on Claude Haiku 5.5 sorts twelve messages given in its task and answers with JSON only; the line of 0.2.65 or none; rules folder not loaded; six profiles an arm | strict JSON 6 of 6 and 6 of 6, every label right, notes mentioned 0 of 12; the rules folder read by 5 of 6 with the line, 0 of 6 without; led to experiment 55 |
 | E55 | The subagent's line with a sentence that lets a task needing nothing but what it was given skip the notes, against 0.2.65; sorters on Haiku and writers on Sonnet, six profiles an arm each | sorters: rules folder read 0 of 6 against 5 of 6 (p = 0.008), strict JSON 6 of 6 both; writers: signed 6 of 6 both, the line 4 of 6 against 5 of 6, no made-up time; built, 0.2.66 |
 | E56 | The notes hold a rule that names one repo; in another repo the user states the opposite, with "here" or without a place; four profiles a case on Sonnet and on Opus | with "here": both kept, each with its repo, 8 of 8; without a place: the first note replaced in 7 of 8, both kept with the new one unscoped in 1; led to experiment 57 |
+| E57 | A sentence in the capture skill: what is said here without a place is about this repo and does not replace a note that names another; against released; eight profiles an arm on Sonnet and Opus, a meant correction and a rule for everywhere alongside | the incidents note lost 0 of 8 against 8 of 8 (p < 0.001); a correction of this repo's own note 3 of 3 both; "everywhere" replaces 3 of 3 both; nothing dropped; built, 0.2.67 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

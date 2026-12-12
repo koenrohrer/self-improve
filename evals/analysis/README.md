@@ -495,6 +495,11 @@ Experiment 56 (`experiments/E56-a-rule-that-is-true-somewhere-else.md`) took a f
 memory: a later instruction overwriting one that is still valid elsewhere. A statement that says "here" was
 kept beside the other repo's rule in 8 of 8; one that names no place replaced it in 7 of 8.
 
+Experiment 57 (`experiments/E57-said-here-is-about-here.md`) gave the capture skill one sentence: what the user
+says here without naming a place is about this repo and does not replace a note that names another. The
+other repo's note was lost in 0 of 8 against 8 of 8, and corrections that are meant still went through.
+Released as 0.2.67.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

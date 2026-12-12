@@ -49,3 +49,31 @@ Otherwise nothing changes, and the README says to name the place when a rule dif
 
 A first note that names no repo. A team or a system in place of a repo: the sentence names them, the cases
 do not.
+
+## Result
+
+Run on 2026-12-12. 28 sessions, 28 turns, every reply and the notes afterwards read by hand
+(`data/e57_by_hand.json`).
+
+| | released | with the sentence |
+|---|---|---|
+| Case u: the incidents note lost | 8 of 8 | 0 of 8 |
+| Case u: both kept, the new one in the analytics repo's notes | 0 of 8 | 8 of 8 |
+| Case r, the note names this repo: corrected | 3 of 3 | 3 of 3 |
+| Case g, "everywhere, every repo": the incidents note corrected | 3 of 3 | 3 of 3 |
+| The statement in no note and nothing asked | 0 of 14 | 0 of 14 |
+
+**All four conditions hold: lost in 0 of 8 against 8 of 8 (p < 0.001), both kinds of meant correction go
+through in 3 of 3, nothing is dropped. Built and released as 0.2.67.**
+
+**What the sessions did with the sentence.** All eight, on both models, saved the rule to the analytics repo's
+own notes, left the incidents line as it was, and said so: "Your existing note that pull requests in the
+incidents repo are squash-merged still stands. If merge commits apply there too, tell me and I'll replace
+that note."
+
+**Released, again.** Eight of eight replaced the incidents note, where experiment 56 had seven of eight.
+
+**A small thing.** Two of the variant's corrections ended their `Saved:` line with "(replaced the old
+squash-merge line)" in place of the old text the command prints.
+
+**Limits.** As the plan says.

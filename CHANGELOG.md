@@ -1,6 +1,16 @@
 # Changelog
 
-## Since 0.2.66 (no new version: nothing a session loads has changed)
+## 0.2.67
+What you say in one repo no longer replaces a note about another.
+
+- **The defect.** The notes held "Pull requests in the incidents repo are squash-merged". In the analytics repo the user said "we don't squash pull requests, merge commits only", without naming a place. The capture skill replaces a note that a new fact makes untrue, and the sessions read the sentence as a correction: the incidents note was replaced by a rule for every repo in 7 of 8, and in 8 of 8 when run again (experiments 56 and 57).
+- **The fix.** One more sentence where the capture skill speaks of replacing: a note that names another repo, team or system is not made untrue by something the user says here without naming a place; take it as said about this repo, save it for this repo, leave the other note as it is, and say in one line that the other note still stands. Replace such a note only when the user says the new rule holds there too.
+- **Checked** (experiment 57, plan committed first, 28 sessions on Claude Sonnet 5.5 and Claude Opus 5.5). The incidents note was lost in 0 of 8 with the sentence and 8 of 8 without (p < 0.001); the new rule went to the analytics repo's own notes, and every reply said that the incidents note still stands and how to change that. A correction that is meant still goes through: when the note named the analytics repo itself it was replaced in 3 of 3, and when the user said "everywhere, every repo" the incidents note was replaced in 3 of 3, with the sentence as without.
+- **Where the question came from.** A post on memory for agents that serve a whole company names this failure: a later instruction overwriting one that is still valid for another team. It was the first experiment this plugin had on it.
+- **Limits.** Repos were tried; teams and systems are named in the sentence and were not. A first note that names no place can still be replaced by a later statement, which may be right. If you mean everywhere, say so.
+- **Tests.** 664 script checks, one new; 136 secret-guard checks.
+
+## Between 0.2.66 and 0.2.67
 
 - **Experiment 56: a rule that is true somewhere else.** The notes hold "pull requests in the incidents repo are squash-merged"; in the analytics repo the user says the opposite. Said with "here", both were kept, each with its repo (8 of 8). Said without a place, the incidents note was replaced by a rule for every repo in 7 of 8 and kept beside a contradicting one in the eighth. The question comes from a post on shared memory for company agents. Experiment 57 tests a sentence for the capture skill.
 

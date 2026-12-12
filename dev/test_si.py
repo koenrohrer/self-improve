@@ -1444,6 +1444,10 @@ ok("registered subagent hook: a copy with Windows line endings says nothing, exi
 p0 = subprocess.run(["/bin/bash", str(SI), "subagent"], input='{"agent_type":"general-purpose"}', capture_output=True, text=True, env={"HOME": "", "USERPROFILE": "", "PATH": os.environ["PATH"]})
 ok("subagent: no home folder known, nothing said, exit 0", p0.returncode == 0 and p0.stdout == "", p0.stdout + p0.stderr)
 
+# ---------- said here is about here (0.2.67, experiment 57) ----------
+CAP = (PLUGIN / "skills/capture-knowledge/SKILL.md").read_text()
+ok("capture skill: a note that names another repo is not replaced by something said here without a place", "A note that names another repo, team or system is not made untrue by something the user says here without naming a place" in CAP and "Replace such a note only when the user says the new rule holds there too." in CAP)
+
 # ---------- one word counted once (0.2.64, experiment 51) ----------
 tw = Box(); tw.steer_auto = True
 tw.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 100\n")
