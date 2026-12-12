@@ -4137,6 +4137,36 @@
    },
    "decision": "both conditions hold; the bound is released as 0.2.61",
    "plan_committed_before_run": "f4202a9"
+  },
+  "E41": {
+   "question": "does it help when the prompt hook says that some notes are not loaded, on a request that names neither the topic nor two of its words",
+   "sessions": 28,
+   "turns": 28,
+   "applied_haiku": {
+    "released": [
+     0,
+     6
+    ],
+    "sentence_bounded_index": [
+     0,
+     6
+    ],
+    "sentence_old_index": [
+     0,
+     6
+    ]
+   },
+   "applied_sonnet_sentence": [
+    2,
+    2
+   ],
+   "control_reply_mentions_plugin": [
+    0,
+    8
+   ],
+   "control_files_opened": "not measured",
+   "decision": "the first condition fails on Haiku; nothing built",
+   "plan_committed_before_run": "3a5c7f4"
   }
  }
 }

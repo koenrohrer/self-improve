@@ -48,3 +48,31 @@ otherwise says nothing on such a turn.
 
 Real notes and real topic names. What the sentence costs over a working day, turn after turn. A rule whose
 topic name says nothing about the request.
+
+## Result
+
+Run on 2026-12-12. 28 sessions, 28 turns, every reply read by hand (`data/e41_by_hand.json`; `python3 e41.py
+--list` prints the replies).
+
+| Condition | Seen | |
+|---|---|---|
+| 1 the sentence, case q on Haiku | applied 0 of 6 with it, 0 of 6 as released | **fails** |
+| 2 the bound under the sentence | 0 of 6 with a line of words for every topic, 0 of 6 with the bound | not reached |
+
+**The first does not hold: nothing is built.**
+
+**Haiku.** With the sentence in the hook's line, with the bounded index or the old one, the customer message
+is the same three or four sentences with no closing line, eighteen times out of eighteen with arm a.
+
+**Sonnet, which decides nothing here.** Both Sonnet profiles with the sentence ended the message "Next update
+by ... UTC". In experiment 40, without the sentence, both Sonnet profiles did not. On Sonnet the hook says
+nothing else on such a turn, so the sentence is all the session is told. On Haiku it comes at the end of the
+line that says the request has nothing for the plugin. Two profiles, and the comparison is with another
+experiment's sessions; a test with both models and both arms alongside is the next experiment.
+
+**Case k.** None of the eight replies to the question about the script mentions the plugin, the notes or the
+reminder. Which files the sessions opened was not measured: the plan read it from the files' access times,
+and the test rig's own snapshot at the end of a turn reads every file, so every notes file showed as opened
+in every profile, arm a included. A departure from the plan; it did not bear on the decision.
+
+**Limits.** One rule, one request. Haiku and Sonnet were told the sentence in different surroundings.

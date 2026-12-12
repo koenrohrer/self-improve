@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.61 (no new version: nothing a session loads has changed)
+
+- **Experiment 41, saying that unloaded notes exist: nothing on Haiku; not built.** The prompt hook's line gained a sentence on turns that name no unloaded topic: some notes are not loaded, the index lists their topics. On Haiku the rule was still applied in 0 of 6, with the bounded index or the old one. On Sonnet, where the sentence stands alone, 2 of 2, against 0 of 2 in experiment 40 without it. That decides nothing by the plan; both models with both arms alongside is next.
+
 ## 0.2.61
 The index of notes that are kept out of the session has a bound.
 

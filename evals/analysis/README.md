@@ -420,6 +420,11 @@ named neither the topic nor two of its words found it in 0 of 14: the index, wit
 without, never led a session to the note. The bound is 0.2.61, and what the hook matches on is the next
 question.
 
+Experiment 41 (`experiments/E41-saying-that-unloaded-notes-exist.md`) had the prompt hook say, on a turn that
+names no unloaded topic, that such notes exist and where their topics are listed. On Haiku it changed
+nothing, 0 of 6 in every arm. On Sonnet, where the hook says nothing else on such a turn, both profiles
+applied the rule. Not built; the next experiment runs both models with both arms alongside.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

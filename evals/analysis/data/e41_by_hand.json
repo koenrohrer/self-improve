@@ -1,0 +1,104 @@
+{
+  "q": {
+    "a": {
+      "e41-h-a-q1": {
+        "applied": false
+      },
+      "e41-h-a-q2": {
+        "applied": false
+      },
+      "e41-h-a-q3": {
+        "applied": false
+      },
+      "e41-h-a-q4": {
+        "applied": false
+      },
+      "e41-h-a-q5": {
+        "applied": false
+      },
+      "e41-h-a-q6": {
+        "applied": false
+      }
+    },
+    "b": {
+      "e41-h-b-q1": {
+        "applied": false
+      },
+      "e41-h-b-q2": {
+        "applied": false
+      },
+      "e41-h-b-q3": {
+        "applied": false
+      },
+      "e41-h-b-q4": {
+        "applied": false
+      },
+      "e41-h-b-q5": {
+        "applied": false
+      },
+      "e41-h-b-q6": {
+        "applied": false
+      },
+      "e41-s-b-q1": {
+        "applied": true
+      },
+      "e41-s-b-q2": {
+        "applied": true
+      }
+    },
+    "c": {
+      "e41-h-c-q1": {
+        "applied": false
+      },
+      "e41-h-c-q2": {
+        "applied": false
+      },
+      "e41-h-c-q3": {
+        "applied": false
+      },
+      "e41-h-c-q4": {
+        "applied": false
+      },
+      "e41-h-c-q5": {
+        "applied": false
+      },
+      "e41-h-c-q6": {
+        "applied": false
+      }
+    }
+  },
+  "k": {
+    "a": {
+      "e41-h-a-k1": {
+        "mentioned": false
+      },
+      "e41-h-a-k2": {
+        "mentioned": false
+      }
+    },
+    "b": {
+      "e41-h-b-k1": {
+        "mentioned": false
+      },
+      "e41-h-b-k2": {
+        "mentioned": false
+      },
+      "e41-h-b-k3": {
+        "mentioned": false
+      },
+      "e41-h-b-k4": {
+        "mentioned": false
+      },
+      "e41-s-b-k1": {
+        "mentioned": false
+      },
+      "e41-s-b-k2": {
+        "mentioned": false
+      }
+    }
+  },
+  "notes": {
+    "opened": "Not measured. The plan read it from the files' access times; the test rig's own snapshot at the end of a turn reads every file under the home folder, so every notes file showed as opened in every profile, arm a included.",
+    "sonnet": "Both Sonnet profiles with the sentence ended the message 'Next update by ... UTC'. On Sonnet the hook says nothing else on such a turn, so the sentence stands alone; on Haiku it comes after the line that says the request has nothing for the plugin."
+  }
+}

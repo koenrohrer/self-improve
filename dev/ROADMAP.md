@@ -221,6 +221,8 @@ step behind its own experiment with the plan committed first:
    - From experiment 40: with sixty topics the index alone never leads to a note (0 of 14). A note in a
      topic that is not loaded is found only when the request names the topic or two of the ten words the
      hook keeps. Next: which words the hook keeps, and how many it needs.
+   - Experiment 41: the hook saying that unloaded notes exist did nothing on Haiku (0 of 6) and was not
+     built; on Sonnet, where the sentence stands alone, 2 of 2. Both models, both arms alongside: next.
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
