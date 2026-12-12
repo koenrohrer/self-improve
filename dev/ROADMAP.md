@@ -246,6 +246,9 @@ step behind its own experiment with the plan committed first:
    - Experiment 50: which words the hook keeps. Released: right file for 12 of 48 requests without the
      tool's name, 0 wrong, 2 of 40 false alarms; more words, more wrong files. Both false alarms are one
      word counted twice (call, calls): experiment 51.
+   - Experiment 51, 0.2.64: a word counts once. No file named on 80 unrelated requests (5 before); two
+     right files fewer in each set. Open: -ing and -ed forms; the three in four requests without the
+     name that get no file.
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the

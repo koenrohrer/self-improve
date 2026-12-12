@@ -723,7 +723,7 @@ mode_prompt() {
 
   # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
-    local kl=() kline kname kwords kw khits kn=0 flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
+    local kl=() kline kname kwords kw khits kdone kn=0 flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
     read_lines "$COLD/.keys"; kl=("${L[@]}")
     shopt -s nocasematch
     for kline in "${kl[@]}"; do
@@ -732,7 +732,13 @@ mode_prompt() {
       khits=0
       # a word counts with or without a plural s ("postmortem" for the topic postmortems)
       if [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]]; then khits=2
-      else for kw in $kwords; do [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && khits=$((khits + 1)); done; fi
+      else
+        kdone=" "         # a keys file written before 0.2.64 may still hold both forms of a word: count the word once
+        for kw in $kwords; do
+          [[ $kdone == *" ${kw%s} "* ]] && continue
+          [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
+        done
+      fi
       if [ "$khits" -ge 2 ]; then
         kn=$((kn + 1)); [ "$kn" -gt 2 ] && break
         extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
@@ -1536,6 +1542,9 @@ topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from th
       [ "${#w}" -ge 4 ] || continue
       [[ $w =~ ^[0-9_]+$ ]] && continue
       [[ $STOP_WORDS == *" $w "* || $seen == *" $w "* ]] && continue
+      # the singular and the plural of one word are one word: keeping both spends two of the ten on it, and a
+      # request that holds it once would count as holding two of the topic's words
+      [[ $seen == *" ${w}s "* || $seen == *" ${w%s} "* ]] && continue
       seen+="$w "; KEYS+="${KEYS:+ }$w"; picked=$((picked + 1))
       [ "$picked" -ge 3 ] && break
     done

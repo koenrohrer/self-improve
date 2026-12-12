@@ -470,6 +470,11 @@ sessions that did not know the question. For a request about a tool that does no
 the tool's notes in 12 of 48, and never a wrong file. Four other ways of keeping words found more and were
 wrong more; none passed on both halves. Both false alarms on unrelated requests were one word counted as two.
 
+Experiment 51 (`experiments/E51-one-word-counted-twice.md`) took the defect experiment 50 had shown, one word of
+a request counting as two of a topic's words, and measured the fix on requests written afresh: no file named
+on any of 80 unrelated requests where it had been 5, at the price of two right files in each set. Released
+as 0.2.64.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

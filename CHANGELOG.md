@@ -1,6 +1,17 @@
 # Changelog
 
-## Since 0.2.63 (no new version: nothing a session loads has changed)
+## 0.2.64
+The prompt hook no longer names a notes file because one word of the request was counted twice.
+
+- **The defect.** For a topic that is not loaded, the hook keeps up to ten words of its notes and names the topic's file when a request holds two of them. It kept the singular and the plural of a word as two words (`flag` and `flags`, `call` and `calls`), and a request that held the word once counted as holding both. "add a --verbose flag to the cli" was pointed to the feature-flag notes.
+- **The fix.** A word is not kept when its singular or plural is already kept, and a request word counts once. A keys file written by an earlier version is read the same way, so nothing has to be rebuilt.
+- **Checked** (experiments 50 and 51, plans committed first, no stand-in sessions: 24 topics of notes and two sets of 136 requests written by sessions that did not know the question). On the new set the hook named a file on 3 of 40 unrelated requests before and 0 of 40 after; on the first set 2 of 40 and 0 of 40. The right file for a request about a tool that does not name it: 14 of 47 before and 12 after, 12 of 48 and 10. With the tool's name: 47 of 49 and 47 of 48, unchanged.
+- **What it costs.** Two right files in each set. They were requests that held one of the topic's words once.
+- **What experiment 50 looked for and did not find.** A better way to choose the words. Thirty words, every word, every word without the common ones, one word being enough: each found more right files and more wrong ones, and the one chosen on half the requests did not hold on the other half.
+- **Limits.** Notes and requests written by a model, in English, for one kind of team; 11 of the 136 new requests came out word for word as in the first set. A word and its -ing or -ed form still count as two. Three in four requests that do not name the tool still get no file named: there the sentence of 0.2.62 is what is left, and on Haiku nothing.
+- **Tests.** 661 script checks, five new; 136 secret-guard checks. The prompt hook is no slower (22 ms against 28 ms a call with 24 unloaded topics, within the noise of this machine).
+
+## Between 0.2.63 and 0.2.64
 
 - **Experiment 50, which words the hook keeps for a topic: nothing better found, one defect found.** On notes and requests written by two sessions that did not know the question, the released hook names the right notes file for 47 of 48 requests that name the tool and 12 of 48 that are about it without the name, never a wrong one, and names a file on 2 of 40 unrelated requests. Keeping more words found more right files and more wrong ones; no way passed on both halves. Both false alarms came from one word in the request being counted as two of a topic's words (`call` and `calls`).
 - **Experiment 49: telling a worker to open the index after it has read its task; not built.** Where the worker already has the rules folder in its context, the unloaded rule was applied in 1 of 6 with the new wording and 0 of 6 with 0.2.63's (p = 0.500). No worker opened a file it already had in context, though the line said to. Where nothing is loaded, both lines got the loaded rule 4 of 4.

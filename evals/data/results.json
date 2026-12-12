@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.63",
+ "plugin_version": "0.2.64",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4626,6 +4626,86 @@
    },
    "decision": "K1 chosen on half A, not confirmed on half B; nothing changes",
    "plan_committed_before_run": "5116af2"
+  },
+  "E51": {
+   "question": "if the singular and plural of a word are one word for the prompt hook, do its false alarms go, and what does it cost",
+   "sessions": 0,
+   "turns": 0,
+   "new_requests": {
+    "other_requests_file_named": {
+     "released": [
+      3,
+      40
+     ],
+     "variant": [
+      0,
+      40
+     ]
+    },
+    "unnamed_right_file": {
+     "released": [
+      14,
+      47
+     ],
+     "variant": [
+      12,
+      47
+     ]
+    },
+    "unnamed_wrong_file_only": {
+     "released": 1,
+     "variant": 1
+    },
+    "named_right_file": {
+     "released": [
+      47,
+      49
+     ],
+     "variant": [
+      47,
+      49
+     ]
+    }
+   },
+   "experiment_50_requests": {
+    "other_requests_file_named": {
+     "released": [
+      2,
+      40
+     ],
+     "variant": [
+      0,
+      40
+     ]
+    },
+    "unnamed_right_file": {
+     "released": [
+      12,
+      48
+     ],
+     "variant": [
+      10,
+      48
+     ]
+    },
+    "named_right_file": {
+     "released": [
+      47,
+      48
+     ],
+     "variant": [
+      47,
+      48
+     ]
+    }
+   },
+   "prompt_hook_ms_per_call_24_topics": {
+    "released": 28.1,
+    "variant": 21.9
+   },
+   "new_requests_identical_to_experiment_50": 11,
+   "decision": "all conditions hold; built and released as 0.2.64",
+   "plan_committed_before_run": "f6f25a1"
   }
  }
 }

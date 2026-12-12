@@ -1442,6 +1442,25 @@ ok("registered subagent hook: a copy with Windows line endings says nothing, exi
 p0 = subprocess.run(["/bin/bash", str(SI), "subagent"], input='{"agent_type":"general-purpose"}', capture_output=True, text=True, env={"HOME": "", "USERPROFILE": "", "PATH": os.environ["PATH"]})
 ok("subagent: no home folder known, nothing said, exit 0", p0.returncode == 0 and p0.stdout == "", p0.stdout + p0.stderr)
 
+# ---------- one word counted once (0.2.64, experiment 51) ----------
+tw = Box(); tw.steer_auto = True
+tw.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 100\n")
+note(tw, "working-style", "Show the diff before changing a config file")
+note(tw, "launchdarkly", "Feature flags are named after the ticket\nA flag older than ninety days gets a cleanup ticket\nKill switches are flags with the prefix ops\nEvery flag has an owner in the description\n")
+tk = [l for l in (tw.read("self-improve/notes/.keys") or "").splitlines() if l.startswith("launchdarkly\t")]
+kw = tk[0].split("\t")[1].split() if tk else []
+ok("keys: the singular and the plural of a word are kept once", "flags" in kw and "flag" not in kw and "switches" in kw and len(kw) == len(set(kw)), str(tk))
+tw.hook("session-start"); tw.hook("prompt", prompt="hello")
+rc, out, err = tw.hook("prompt", prompt="add a --verbose flag to the cli using argparse")
+ok("keys: one word of a request is not two of a topic's words", "saved notes on" not in out, out)
+rc, out, err = tw.hook("prompt", prompt="which flags still have no owner")
+ok("keys: two different words of a topic still name its file", "saved notes on launchdarkly" in out, out)
+(tw.c / "self-improve/notes/.keys").write_text("launchdarkly\tflag flags call calls ticket\n")
+rc, out, err = tw.hook("prompt", prompt="replace the deprecated function calls with the new api")
+ok("keys: a keys file from before 0.2.64 that holds both forms does not count the word twice either", "saved notes on" not in out, out)
+rc, out, err = tw.hook("prompt", prompt="open a ticket for the flag cleanup")
+ok("keys: and it still names the file for two different words", "saved notes on launchdarkly" in out, out)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])
