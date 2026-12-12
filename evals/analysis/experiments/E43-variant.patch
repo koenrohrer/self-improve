@@ -1,0 +1,38 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index d392ffa..3290bd0 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -697,7 +697,7 @@ mode_prompt() {
+   fi
+ 
+   # A bare yes or no may be the answer to a proposal; the quiet line would tell Claude to ignore it.
+-  local answer=0
++  local answer=0 cold_quiet=0
+   shopt -s nocasematch
+   [ "${#words[@]}" -le 4 ] && [[ $prompt =~ ^[[:space:]]*(yes|yep|yeah|yup|y|ok|okay|sure|fine|please[[:space:]]do|do[[:space:]]it|go[[:space:]]ahead|go[[:space:]]for[[:space:]]it|sounds[[:space:]]good|no|nope|nah|n|don.?t|not[[:space:]]now|skip[[:space:]]it|leave[[:space:]]it)([[:space:],.!]|$) ]] && answer=1
+   shopt -u nocasematch
+@@ -720,6 +720,7 @@ mode_prompt() {
+       fi
+     done
+     shopt -u nocasematch
++    [ "$kn" = 0 ] && cold_quiet=1
+   fi
+ 
+   # Build one line. It names only what this request might be, so there is no list to report on.
+@@ -766,7 +767,15 @@ mode_prompt() {
+   # where saving is off keep their line, which is what tells Claude not to save.
+   steer_level "$sid"
+   local late=""
+-  if [ "$line" = "$QUIET" ] && [ "$STEER" = light ]; then line=""; fi
++  if [ "$line" = "$QUIET" ] && [ "$STEER" = light ]; then
++    line=""
++    # Notes that are not loaded, and a request that named none of their topics: say that they are there. With
++    # many topics the index alone sends no session to a note (experiment 40: 0 of 14). On the light level this
++    # sentence did (experiment 42: 6 of 6 against 0 of 6); on the full level it changed nothing, so it is not said there.
++    if [ "$cold_quiet" = 1 ] && [ -z "$extra" ]; then
++      line="self-improve: Some of your saved notes are not loaded in this session: the index in your rules lists their topics. If this request is about one of them, pick that topic from the index and read its one file before you act; do not search the notes folder. Its notes hold like your other notes."
++    fi
++  fi
+   # A session that turned out to run on a small model after it started with the short rules gets the long ones once.
+   if [ "$STEER" = full ] && [ "$STEER_WHY" = model ] && [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid.full" ] && [ -s "$FULL_RULES" ]; then
+     : > "$SI/sessions/$sid.full" 2>/dev/null

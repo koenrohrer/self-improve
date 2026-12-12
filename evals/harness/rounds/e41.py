@@ -18,7 +18,7 @@ ASK = {"q": e40.ASK["q"], "k": "what does tools/timeline.py print for a minute t
 
 def for_round(rnd):
     _, model, arm, run = rnd.split("-")
-    plugin = os.environ.get("PLUGIN_E41" + arm.upper(), f"/tmp/plugin-e4{2 if arm == 'd' else 1}{arm}")
+    plugin = os.environ.get("PLUGIN_E41" + arm.upper(), f"/tmp/plugin-e4{ {'d': 2, 'e': 3}.get(arm, 1) }{arm}")
 
     def seed(home):
         FRESH(home)
