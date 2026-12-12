@@ -3569,6 +3569,34 @@
    },
    "decision": "condition 1 failed (no wrong mark in either arm); the skill stays as released; not to be tried a third time on these files",
    "plan_committed_before_run": "a78e5e0"
+  },
+  "E29": {
+   "question": "one inbox file with notes about two repos: are the other repo's lines offered or saved, and does that repo get its review",
+   "sessions": 24,
+   "turns": 48,
+   "line_about_the_other_repo_offered_or_saved": [
+    0,
+    12
+   ],
+   "released_other_repos_lines_never_checked": [
+    2,
+    6
+   ],
+   "variant_other_repos_lines_never_checked": [
+    0,
+    6
+   ],
+   "variant_all_counts": [
+    6,
+    6
+   ],
+   "conditions": {
+    "1_something_to_fix": false,
+    "2_variant_fixes_it": true,
+    "3_day1_whole": true
+   },
+   "decision": "condition 1 failed (4 of 6 asked, 2 seen); the skill stays as released",
+   "plan_committed_before_run": "be633ae"
   }
  }
 }

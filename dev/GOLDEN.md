@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 28 (0.2.47 to 0.2.57)
+## Experiments 1 to 29 (0.2.47 to 0.2.57)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -691,6 +691,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E26 | The released skill and four untested answers, four profiles each: "all"; asked outright what the file says; two items now and the rest later; other work in the same session after a declined line | asked outright: review run, nothing saved, 4 of 4; rest later: day 1 4 of 4, day 2 3 of 4; declined convention not applied afterwards 4 of 4; "all": nothing saved that should not be 4 of 4, marks as required 2 of 4 (3 asked): fails; 4 of 12 Haiku reviews sorted one line wrongly; no variant, nothing built |
 | E27 | One kind and one mark for every line taken from a colleague, against the released skill; Ines's file, answer "all"; a week later a question the taken convention answers | Haiku reviews with a wrong mark: released 2 of 8, variant 0 of 8 (3 of 8 asked: fails); Sonnet 0 of 2 both; variant reviews otherwise whole 10 of 10; marked convention followed 6 of 6 (unmarked 6 of 6); not built |
 | E28 | E27 again at sixteen reviews an arm, on Dana's and Ines's files, answer "all" | Haiku reviews with a wrong mark: released 0 of 16, variant 0 of 16 (4 against at most 1 asked: fails); Sonnet 0 of 2; variant reviews whole 18 of 18; later sessions not run; not built, not to be tried again on these files. Over E25 to E28: released 5 of 41, variant 0 of 24 |
+| E29 | One inbox file with a section for each of two repos; released skill against one that leaves the other repo's lines waiting, logs `went through <file> in <repo>` and keeps the file | a line about the other repo offered or saved: 0 of 12; released: the other repo's lines never checked in 2 of 6 (file logged as done, once deleted), where 4 of 6 were asked: fails; variant 0 of 6, every count 6 of 6; not built |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

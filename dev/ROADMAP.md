@@ -189,7 +189,9 @@ step behind its own experiment with the plan committed first:
      four experiments, variant 0 of 24, no run met its bar.
    - Held without a change (experiment 26): asked outright what the file says; "the rest later"; other work
      in the same session after a declined line.
-   - A file that holds notes about several repos.
+   - A file that holds notes about several repos (experiment 29): the other repo's lines are left alone
+     (12 of 12), but the released skill lost them in 2 of 6 profiles by logging the file as done; a variant
+     that logs `went through <file> in <repo>` and keeps the file: 0 of 6. Short of its bar; a larger run next.
    - Done in 0.2.56 (experiment 20): the secret guard took 9 seconds on a 250 KB skill file and takes 1.1, with
      every decision the same. Still to do: run `bash secret-guard.sh --speed` and a large file on Windows (Git
      Bash), where it has never been measured.

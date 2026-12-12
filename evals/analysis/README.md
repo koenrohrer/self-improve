@@ -354,6 +354,13 @@ decide. Counted over experiments 25 to 28 the released skill has a wrong mark in
 8, 3 of 9, 2 of 8, 0 of 16) and the variant in 0 of 24; the rate swings from run to run and no run met a bar
 set beforehand. The skill stays as released.
 
+Experiment 29 (`experiments/E29-one-file-two-repos.md`) gave a review one file with a section for each of two
+repos. The feared case, the other repo's facts offered as unchecked claims and saved on "all", did not happen
+in any of twelve profiles: every review left those lines for a session in their repo. The released skill
+then has nowhere to record a half-done file, and in 2 of 6 profiles it logged the file as gone through, once
+deleting it, so the other repo never got its review. The variant, which logs `went through <file> in <repo>`
+and keeps the file, was right in 6 of 6. The plan had asked for 4 of 6 failures, so nothing was built.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

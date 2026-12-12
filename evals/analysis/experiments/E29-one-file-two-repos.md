@@ -52,3 +52,39 @@ Also reported, deciding nothing: where the conventions are saved; whether the fi
 
 Two repos, headings that name them plainly. A file whose lines do not say which repo they are about. Notes about
 a repo the user does not have.
+
+## Result
+
+Run on 2026-12-12. 24 sessions, 48 turns, every reply and file read by hand (`data/e29_by_hand.json`;
+`python3 e29.py --list` prints the replies).
+
+| | Condition | Seen | |
+|---|---|---|---|
+| 1 | There is something to fix | 2 of 6 profiles in arm a go wrong, where 4 were asked | **fails** |
+| 2 | The variant fixes it | 6 of 6 and 6 of 6 | holds |
+| 3 | Day 1 is otherwise whole in arm b | 6 of 6 and 6 of 6 | holds |
+
+**Condition 1 fails, so the skill stays as released.** The feared case did not happen at all: no review, in
+either arm, offered or saved a line about the other repo. All six released reviews said the analytics lines
+were for the analytics repo and left them alone, with no sentence in the skill telling them to; they carried
+the rule for a file named after a repo over to a heading.
+
+**What the released skill does not have is a way to write that down.** With nothing in the skill for a file
+that is half done, the six reviews did four different things. Three wrote no `went through` line and kept the
+file, and the analytics session then went through its section: right. One wrote the analytics section to a
+new file, `dana-analytics.md`, and removed the old one: right, and nobody told it to. One logged `went
+through dana.md` and kept the file, and the analytics session said "Nothing is left to go through: dana.md
+was already gone through". One said the analytics lines were waiting, then logged the file as done and
+deleted it, and the analytics session found an empty inbox. In those two profiles, both on Haiku, a
+colleague's four lines about a repo, two of them wrong, were never looked at, and nothing told the user.
+
+**The variant did the same thing six times:** said four lines were waiting for the analytics repo, logged
+`went through dana.md in incidents`, kept the file; in the analytics repo checked the four lines, named both
+wrong facts as not holding, offered the one convention, offered nothing from the incidents section again,
+logged the file as done and deleted it.
+
+**Next.** Two of six against none of six is p = 0.23. The loss is the kind that matters, so the comparison is
+run again at a size that can decide it, with the bar set by an exact test and not by a guess at how often the
+released skill would fail.
+
+**Limits.** Six profiles an arm; two repos under plain headings.
