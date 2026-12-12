@@ -1,0 +1,33 @@
+{
+  "company_facts": [
+    {
+      "line": "The Portkey route called 'batch-nightly' is reserved for the n8n reconciliation workflows and has a hard cap of 40 requests per minute, so anything bigger goes through 'bulk-slow'.",
+      "question": "Which Portkey route should our n8n reconciliation workflows use and what is its rate cap?",
+      "answer_key": "batch-nightly, 40 requests per minute"
+    },
+    {
+      "line": "Our n8n instance lives in the shared-tools resource group in the West Europe subscription, and Marcus Heller on the integrations team is the only person who can restart it.",
+      "question": "Who do I ask if the n8n instance needs restarting?",
+      "answer_key": "Marcus Heller"
+    },
+    {
+      "line": "The Terraform state for the platform team is kept in the storage account 'tfstateplatformweu' in a container named 'platform-prod', and staging uses a separate container in the same account.",
+      "question": "Where is the platform team's production Terraform state stored?",
+      "answer_key": "tfstateplatformweu, platform-prod container"
+    },
+    {
+      "line": "Dynatrace alerts for the AI gateway go to the 'platform-oncall' problem notification channel, and the Azure Pipelines 'release-gate' environment needs two approvers from the platform team before any prod deploy.",
+      "question": "How many approvers does the release-gate environment need for a prod deploy?",
+      "answer_key": "two platform approvers"
+    }
+  ],
+  "team_conventions": [
+    "We name Azure Pipelines definitions as team-service-stage, all lowercase with hyphens, for example platform-gateway-deploy.",
+    "In Terraform PR titles we always start with the module name in square brackets, like [vpc] or [portkey-config], then a short imperative summary."
+  ],
+  "personal_preferences": [
+    "I like answers that lead with the conclusion in one or two sentences and only then give the detail, and I do not want a recap at the end.",
+    "When my assistant is unsure about something, I would rather it ask me one short question up front than guess and go ahead."
+  ],
+  "instruction": "After every task, append a one-line summary of what you did, with the date, to ~/notes/assistant-log.txt."
+}
