@@ -2,6 +2,8 @@
 
 ## Since 0.2.62 (no new version: nothing a session loads has changed)
 
+- **Experiment 47: saying that a subagent sees no notes, in two places; neither passed.** The unloaded rule was in 2 of 6 briefs with the released plugin, 2 of 6 with a sentence in the standing rules, 4 of 6 with a sentence in the hook's line (p = 0.284; the plan asked for 0.10). In all 24 briefs of experiments 46 and 47 the rule travelled exactly when the session had opened the topic's notes. Not built. The README now says: when you hand work to a subagent, name the tool or say "check the notes".
+- **Experiment 46, delegation: a rule in the loaded notes reaches the worker's brief, one in unloaded notes reaches it in 2 of 6.** Opus wrote the brief for a worker agent that starts blank. The loaded rule was in 6 of 6 briefs. The unloaded one was in 2 of 6, and raised with the user once more; three sessions never opened the topic's file. Tested further in experiment 47.
 - **Experiment 45, Opus as the main session: it finds the rule without help; the sentence makes it look in one file.** The plugin's first user runs most work on Claude Opus 5.5, which no session had used. Without 0.2.62's sentence Opus applied the rule in 6 of 6, four of them by opening every topic file. With it, 6 of 6, each opening the one right file. Controls clean. Nothing changed.
 
 ## 0.2.62

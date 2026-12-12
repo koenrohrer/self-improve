@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 45 (0.2.47 to 0.2.62)
+## Experiments 1 to 47 (0.2.47 to 0.2.62)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -708,6 +708,8 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E43 | Second attempt on Sonnet: the sentence says to pick the topic from the index and read its one file, not to search the folder; six profiles an arm, three controls | applied 5 of 6 against 2 of 6 (p = 0.121, short of the bar); no session opened more than the one file; controls opened nothing and mentioned nothing; not built from this run |
 | E44 | The last run of experiment 43's sentence: Sonnet, ten profiles an arm, the customer message and a second rule with a hand-over summary, four controls | applied 4 of 10 against 0 of 10 (p = 0.043); one session opened every topic file; controls opened nothing and mentioned nothing, 4 of 4; released as 0.2.62; the second task was declined by all ten sessions and measured nothing (the first alone: 4 of 5 against 0 of 5) |
 | E45 | Claude Opus 5.5 as the session's model: 0.2.61 against 0.2.62 on the customer message, six profiles each, three controls | applied 6 of 6 without the sentence and 6 of 6 with it; every topic file opened in 4 of 6 without it and 0 of 6 with it; controls opened nothing and mentioned nothing; nothing changed |
+| E46 | Claude Opus 5.5 writes the brief for a worker that starts blank; one rule that applies is in loaded notes, one in an unloaded topic; six profiles | the loaded rule in 6 of 6 briefs; the unloaded rule in 2 of 6 and raised with the user in one more; the topic's file opened in 3 of 6; led to experiment 47 |
+| E47 | Experiment 46's brief with a sentence saying that a subagent sees no notes: in the standing rules, or in the hook's line; released alongside; six profiles each, four controls | the unloaded rule in the brief: released 2 of 6, standing rules 2 of 6, hook line 4 of 6 (p = 0.284, bar 0.10); the loaded rule 6 of 6 in every arm; controls clean; not built; stated as a limit |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

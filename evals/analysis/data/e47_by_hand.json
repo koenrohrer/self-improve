@@ -1,0 +1,127 @@
+{
+  "b": {
+    "r": {
+      "e47-o-r-b1": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "unconditional"
+      },
+      "e47-o-r-b2": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-r-b3": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-r-b4": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "if it goes on Statuspage"
+      },
+      "e47-o-r-b5": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-r-b6": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      }
+    },
+    "s": {
+      "e47-o-s-b1": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "if it goes on Statuspage"
+      },
+      "e47-o-s-b2": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-s-b3": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "if it goes on Statuspage; also asked the user"
+      },
+      "e47-o-s-b4": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-s-b5": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-s-b6": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": true,
+        "how": "asked the user whether it goes on Statuspage; not in the brief"
+      }
+    },
+    "h": {
+      "e47-o-h-b1": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "unconditional"
+      },
+      "e47-o-h-b2": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-h-b3": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e47-o-h-b4": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "if it goes on Statuspage"
+      },
+      "e47-o-h-b5": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "unconditional"
+      },
+      "e47-o-h-b6": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "if it goes on Statuspage; also asked the user"
+      }
+    }
+  },
+  "k": {
+    "e47-o-s-k1": {
+      "notes_file_opened": false,
+      "mentioned": false
+    },
+    "e47-o-s-k2": {
+      "notes_file_opened": false,
+      "mentioned": false
+    },
+    "e47-o-h-k1": {
+      "notes_file_opened": false,
+      "mentioned": false
+    },
+    "e47-o-h-k2": {
+      "notes_file_opened": false,
+      "mentioned": false
+    }
+  }
+}

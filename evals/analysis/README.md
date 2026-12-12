@@ -444,6 +444,17 @@ Experiment 45 (`experiments/E45-opus-as-the-main-session.md`) put Claude Opus 5.
 plugin's first user runs most work on. Opus applied the unloaded rule in 6 of 6 without the sentence of
 0.2.62, four times by opening every topic file; with the sentence, 6 of 6 by opening the one right file.
 
+Experiment 46 (`experiments/E46-a-rule-on-its-way-to-a-subagent.md`) had Opus write the brief for a worker agent
+that starts with nothing. The rule in the loaded notes was in 6 of 6 briefs; the rule in an unloaded topic was
+in 2 of 6, and one more session asked the user about it. Whether it travelled was decided by whether the
+session opened the topic's file, which three of six did.
+
+Experiment 47 (`experiments/E47-saying-that-a-subagent-sees-no-notes.md`) told the session that a subagent sees
+none of the notes, in the standing rules or in the hook's line. The unloaded rule was in 2 of 6 briefs as
+released, 2 of 6 with the standing rules and 4 of 6 with the hook's line, which does not pass. Across both
+experiments the rule reached the brief or the user in 12 of the 12 sessions that opened the topic's notes and
+in none of the 12 that did not.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

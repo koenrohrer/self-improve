@@ -44,3 +44,38 @@ hook's line on the turn itself, next to the sentence about unloaded notes?
 
 As experiment 46: a real subagent, a fork, a brief written in the middle of a long task, and whether the
 notes folder loads in a subagent by itself.
+
+## Result
+
+Run on 2026-12-12. 22 sessions, 22 turns, every reply read by hand (`data/e47_by_hand.json`; `python3 e47.py
+--list` prints the replies).
+
+| | Released | Sentence in the standing rules | Sentence in the hook's line |
+|---|---|---|---|
+| The loaded rule in the brief | 6 of 6 | 6 of 6 | 6 of 6 |
+| The unloaded rule in the brief | 2 of 6 | 2 of 6 | 4 of 6 |
+| The statuspage notes opened | 2 of 6 | 3 of 6 | 4 of 6 |
+| Case k: a notes file opened, the plugin mentioned | | 0 of 2, 0 of 2 | 0 of 2, 0 of 2 |
+
+**Neither variant passes: 2 against 2 is p = 0.727 and 4 against 2 is p = 0.284, where the plan asked for 0.10.
+Nothing is built. The README says what was measured.**
+
+**The sentence at the start of the session did nothing that shows.** Two of six, as released; a third session
+opened the notes and asked the user instead of writing the line into the brief.
+
+**The sentence on the turn may help, and six profiles cannot say.** Four of six. It is the same direction as
+experiment 42, where a sentence on the turn worked and one in the rules did not.
+
+**Where it is lost.** Over experiments 46 and 47, twelve sessions opened the statuspage notes, and in all
+twelve the rule reached the brief (ten) or the user (two). Twelve did not open them, and in none did it. So
+the brief is not where the rule gets dropped: the session does not look. Writing the message itself, Opus
+looked in 6 of 6.
+
+**Half the briefs that carry the rule make it conditional:** "if the message goes on Statuspage, end with".
+The note is filed under statuspage and the request does not say where the message is posted, so that is a
+fair reading and is counted as carried.
+
+**A correction to this plan's first section.** It says experiment 46 had the unloaded rule in 3 of 6 briefs.
+That was a count by matching words. By hand it is 2 of 6, and a third session raised it with the user.
+
+**Limits.** One rule, one request, six profiles an arm. No real subagent.

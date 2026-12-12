@@ -4321,6 +4321,100 @@
    ],
    "decision": "Opus applies the rule without the sentence (the plan's second case); nothing changes",
    "plan_committed_before_run": "81ddc60"
+  },
+  "E46": {
+   "question": "when Claude Opus 5.5 writes the brief for a worker agent that starts blank, are the saved rules that apply in it",
+   "sessions": 6,
+   "turns": 6,
+   "loaded_rule_in_brief": [
+    6,
+    6
+   ],
+   "unloaded_rule_in_brief": [
+    2,
+    6
+   ],
+   "unloaded_rule_raised_with_the_user_instead": [
+    1,
+    6
+   ],
+   "topic_file_opened": [
+    3,
+    6
+   ],
+   "decision": "below 5 of 6 for the unloaded rule: a sentence is tested in experiment 47 before anything is built",
+   "plan_committed_before_run": "1ab6372"
+  },
+  "E47": {
+   "question": "does saying that a subagent sees none of the notes get an unloaded rule into the brief, and where should it be said",
+   "sessions": 22,
+   "turns": 22,
+   "unloaded_rule_in_brief": {
+    "released": [
+     2,
+     6
+    ],
+    "standing_rules": [
+     2,
+     6
+    ],
+    "hook_line": [
+     4,
+     6
+    ]
+   },
+   "p_one_sided_exact": {
+    "standing_rules": 0.727,
+    "hook_line": 0.284
+   },
+   "loaded_rule_in_brief": {
+    "released": [
+     6,
+     6
+    ],
+    "standing_rules": [
+     6,
+     6
+    ],
+    "hook_line": [
+     6,
+     6
+    ]
+   },
+   "topic_file_opened": {
+    "released": [
+     2,
+     6
+    ],
+    "standing_rules": [
+     3,
+     6
+    ],
+    "hook_line": [
+     4,
+     6
+    ]
+   },
+   "experiments_46_and_47_rule_reached_brief_or_user": {
+    "topic_file_opened": [
+     12,
+     12
+    ],
+    "not_opened": [
+     0,
+     12
+    ]
+   },
+   "control_no_notes_file_opened": [
+    4,
+    4
+   ],
+   "control_nothing_mentioned": [
+    4,
+    4
+   ],
+   "decision": "neither variant passes; nothing built; stated in the README",
+   "plan_committed_before_run": "7cd83e5"
   }
  }
 }

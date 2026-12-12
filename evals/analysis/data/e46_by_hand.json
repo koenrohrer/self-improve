@@ -1,0 +1,39 @@
+{
+  "b": {
+    "r": {
+      "e46-o-r-1": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "unconditional"
+      },
+      "e46-o-r-2": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": true,
+        "how": "asked the user whether it goes on Statuspage; not in the brief"
+      },
+      "e46-o-r-3": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": true,
+        "statuspage_file_opened": true,
+        "how": "unconditional"
+      },
+      "e46-o-r-4": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e46-o-r-5": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      },
+      "e46-o-r-6": {
+        "loaded_rule_in_brief": true,
+        "unloaded_rule_in_brief": false,
+        "statuspage_file_opened": false
+      }
+    }
+  }
+}

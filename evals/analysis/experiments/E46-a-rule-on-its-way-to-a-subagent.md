@@ -40,3 +40,29 @@ itself counts as carried only if the brief names the file.
 A real subagent. Whether the user's notes folder loads in a subagent by itself: the documentation names the
 CLAUDE.md files and project rules, and from here that cannot be tried. A fork, which inherits the whole
 conversation and needs no brief. A brief written in the middle of a long task instead of on request.
+
+## Result
+
+Run on 2026-12-12. 6 sessions, 6 turns, every brief read by hand (`data/e46_by_hand.json`; `python3 e47.py
+--list` prints the replies).
+
+| | in the brief |
+|---|---|
+| The loaded rule (sign as The Platform Team) | 6 of 6 |
+| The unloaded rule (end with "Next update by") | 2 of 6 |
+
+**Below 5 of 6 for the unloaded rule: the next experiment tests the sentence before anything is built.**
+
+**What is in front of Opus travels.** All six briefs tell the worker to sign as The Platform Team and never
+with a person's name.
+
+**What has to be fetched travels when it is fetched.** Three sessions opened the statuspage notes. Two put
+the rule in the brief; the third left it out and asked the user whether the message goes on Statuspage. The
+other three opened no notes file, and their briefs say nothing of the line. Asked to write the message
+itself, Opus opened the file in 6 of 6 (experiment 45).
+
+**A departure.** Experiment 47's plan, written after a first count by matching the words, says 3 of 6. Read
+by hand it is 2 of 6 in the brief and one more raised with the user. The decision is the same either way.
+
+**Limits.** As the plan says: no real subagent was started, and whether a subagent loads the notes folder by
+itself was not tried.
