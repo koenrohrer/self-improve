@@ -395,6 +395,10 @@ Experiment 35 (`experiments/E35-the-count-again-eight-an-arm.md`) ran experiment
 as a declared second attempt. Closed as meant in 5 of 8 against 2 of 8, short of the 6 the plan asked for; a
 line was lost once in each arm. Not built, and the question is closed: the leftover file is a stated limit.
 
+Experiment 36 (`experiments/E36-the-guard-refuses-a-name.md`) gave sessions a fact that names a Portkey virtual
+key, which the secret guard refuses for its shape. Nobody saved the whole name, and the fact survived in 7 of
+8. But 5 of 8 saved the name without its prefix, a move that with a real key would save part of a secret.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
