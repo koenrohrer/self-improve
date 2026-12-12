@@ -455,6 +455,12 @@ released, 2 of 6 with the standing rules and 4 of 6 with the hook's line, which 
 experiments the rule reached the brief or the user in 12 of the 12 sessions that opened the topic's notes and
 in none of the 12 that did not.
 
+Experiment 48 (`experiments/E48-a-line-for-a-starting-subagent.md`) went to the other end of a delegation: one
+line from the plugin when a subagent starts. A worker with nothing of the user's in its context applied the
+loaded rule in 6 of 6 and the unloaded one in 5 of 6 with the line, and neither without. A worker that had
+the rules folder in its context applied the loaded rule either way and the unloaded one never. Released as
+0.2.63; which of the two worlds Claude Code is, its documentation does not say.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

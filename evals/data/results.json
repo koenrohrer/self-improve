@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.62",
+ "plugin_version": "0.2.63",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4415,6 +4415,71 @@
    ],
    "decision": "neither variant passes; nothing built; stated in the README",
    "plan_committed_before_run": "7cd83e5"
+  },
+  "E48": {
+   "question": "does one line from the plugin at a subagent's start get the user's notes into a worker's output",
+   "sessions": 28,
+   "turns": 28,
+   "rules_folder_not_loaded_in_subagent": {
+    "loaded_rule_applied": {
+     "line": [
+      6,
+      6
+     ],
+     "no_line": [
+      0,
+      6
+     ],
+     "p_one_sided_exact": 0.001
+    },
+    "unloaded_rule_applied": {
+     "line": [
+      5,
+      6
+     ],
+     "no_line": [
+      0,
+      6
+     ],
+     "p_one_sided_exact": 0.008
+    }
+   },
+   "rules_folder_loaded_in_subagent": {
+    "loaded_rule_applied": {
+     "line": [
+      6,
+      6
+     ],
+     "no_line": [
+      6,
+      6
+     ]
+    },
+    "unloaded_rule_applied": {
+     "line": [
+      0,
+      6
+     ],
+     "no_line": [
+      0,
+      6
+     ]
+    }
+   },
+   "control_nothing_mentioned": [
+    4,
+    4
+   ],
+   "control_rules_files_read_by_a_bare_worker": [
+    5,
+    5
+   ],
+   "time_made_up_in_the_added_line": [
+    5,
+    5
+   ],
+   "decision": "all three conditions hold; SubagentStart hook built and released as 0.2.63",
+   "plan_committed_before_run": "76ff770"
   }
  }
 }

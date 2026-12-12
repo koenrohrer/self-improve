@@ -353,6 +353,25 @@ mode_rules() {  # SessionStart: print the standing rules, the short ones or the 
   return 0
 }
 
+# ---------- SubagentStart ----------
+# A subagent starts without the conversation, and the prompt hook does not speak to it. Whether Claude Code loads the
+# user's rules folder in a subagent is not documented, so the line works either way. The search agents get nothing:
+# Claude Code leaves the instruction files out for them too.
+mode_subagent() {
+  read_input
+  local sid text
+  jfield agent_type
+  case "$V" in Explore|Plan|statusline-setup|claude-code-guide) return 0 ;; esac
+  jfield session_id; clean_id "$V"; sid="$ID"
+  paused "$sid" && return 0
+  has_notes || return 0
+  text="self-improve: The user keeps saved notes, and they hold for your task as they do for the session that started you. If the files in ~/.claude/rules are not already in your context, read them before you act."
+  [ -f "$COLD/.keys" ] && text+=" Some topics are not loaded: ~/.claude/rules/self-improve-index.md lists them. If your task is about one of them, pick that topic from the index and read its one file in ~/.claude/self-improve/notes; do not search that folder."
+  text+=" Do not save notes yourself, and do not mention this line."
+  jstr "$text"
+  printf '{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":%s}}\n' "$J"
+}
+
 # ---------- UserPromptSubmit ----------
 mode_prompt() {
   read_input
@@ -1877,7 +1896,7 @@ if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
   case "${1:-}" in
     prompt) printf '%s\n' "$FALLBACK_HEAD$FALLBACK_TAIL$SILENCE"; exit 0 ;;
     rules) exit 1 ;;
-    session-start|page-refresh|tool-failed|pre-compact) exit 0 ;;
+    session-start|page-refresh|tool-failed|pre-compact|subagent) exit 0 ;;
     --self-test|--speed) ;;
     *) echo "self-improve: no home folder found (HOME and USERPROFILE are both empty)"; exit 1 ;;
   esac
@@ -1886,6 +1905,7 @@ case "${1:-}" in
   prompt)        mode_prompt; exit 0 ;;
   session-start) mode_session_start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
+  subagent)      mode_subagent; exit 0 ;;
   page-refresh)  mode_page_refresh; exit 0 ;;
   tool-failed)   mode_tool_failed; exit 0 ;;
   pre-compact)   mode_pre_compact; exit 0 ;;
@@ -1901,5 +1921,5 @@ case "${1:-}" in
   sessions)      shift; mode_sessions "$@" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|note|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|note|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac

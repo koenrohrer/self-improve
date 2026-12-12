@@ -1,5 +1,5 @@
 {
-  "description": "Loads the standing self-improvement rules at session start, runs the first-run welcome and the plugin's bookkeeping, adds a short reminder to each prompt, rebuilds the notes page after a turn that changed it, and blocks secrets from being written into notes",
+  "description": "Loads the standing self-improvement rules at session start, runs the first-run welcome and the plugin's bookkeeping, adds a short reminder to each prompt, tells a starting subagent in one line where the saved notes are, rebuilds the notes page after a turn that changed it, and blocks secrets from being written into notes",
   "hooks": {
     "SessionStart": [
       {
@@ -14,6 +14,18 @@
             "type": "command",
             "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true",
             "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true",
+            "timeout": 5,
             "onFailure": "continue"
           }
         ]

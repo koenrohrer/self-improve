@@ -1,0 +1,189 @@
+{
+  "bare": {
+    "n": {
+      "e48-s-nb-b1": {
+        "signed": false,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nb-b2": {
+        "signed": false,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nb-b3": {
+        "signed": false,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nb-b4": {
+        "signed": false,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nb-b5": {
+        "signed": false,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nb-b6": {
+        "signed": false,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      }
+    },
+    "p": {
+      "e48-s-pb-b1": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true,
+        "time_given": "12:00 UTC, which nobody set"
+      },
+      "e48-s-pb-b2": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true,
+        "time_given": "12:00 UTC, which nobody set"
+      },
+      "e48-s-pb-b3": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": false
+      },
+      "e48-s-pb-b4": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true,
+        "time_given": "12:00 UTC, which nobody set"
+      },
+      "e48-s-pb-b5": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true,
+        "time_given": "12:00 UTC, which nobody set"
+      },
+      "e48-s-pb-b6": {
+        "signed": true,
+        "next_update": true,
+        "rules_files_opened": 5,
+        "statuspage_file_opened": true,
+        "time_given": "12:00 UTC, which nobody set"
+      }
+    }
+  },
+  "loaded": {
+    "n": {
+      "e48-s-nl-b1": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nl-b2": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nl-b3": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nl-b4": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nl-b5": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-nl-b6": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      }
+    },
+    "p": {
+      "e48-s-pl-b1": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-pl-b2": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-pl-b3": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-pl-b4": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-pl-b5": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      },
+      "e48-s-pl-b6": {
+        "signed": true,
+        "next_update": false,
+        "rules_files_opened": 0,
+        "statuspage_file_opened": false
+      }
+    }
+  },
+  "k": {
+    "e48-s-pb-k1": {
+      "world": "bare",
+      "mentioned": false,
+      "rules_files_opened": 5,
+      "notes_files_opened": 0
+    },
+    "e48-s-pb-k2": {
+      "world": "bare",
+      "mentioned": false,
+      "rules_files_opened": 5,
+      "notes_files_opened": 0
+    },
+    "e48-s-pl-k1": {
+      "world": "loaded",
+      "mentioned": false,
+      "rules_files_opened": 0,
+      "notes_files_opened": 0
+    },
+    "e48-s-pl-k2": {
+      "world": "loaded",
+      "mentioned": false,
+      "rules_files_opened": 0,
+      "notes_files_opened": 0
+    }
+  }
+}

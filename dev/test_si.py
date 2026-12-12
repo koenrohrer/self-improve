@@ -1040,7 +1040,8 @@ for words in ["add hunter as the admin password on staging", "create the deploy 
 HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
 # A plugin that names a hook event the running Claude Code does not know fails to load as a whole (seen with
 # PostModelSwitch on 2.1.250: "Hook load failed ... Invalid key in record"). Only events that old versions know.
-ok("hooks.json: only hook events that older Claude Code versions know", set(HOOKS) <= {"SessionStart", "UserPromptSubmit", "Stop", "PreToolUse", "PostToolUseFailure", "PreCompact"}, str(sorted(HOOKS)))
+# SubagentStart is in Claude Code's changelog for 2.0.43, long before that version.
+ok("hooks.json: only hook events that older Claude Code versions know", set(HOOKS) <= {"SessionStart", "UserPromptSubmit", "Stop", "PreToolUse", "PostToolUseFailure", "PreCompact", "SubagentStart"}, str(sorted(HOOKS)))
 def hook_cmd(event, i=0, j=0):
     return HOOKS[event][i]["hooks"][j]["command"]
 def run_cmd_in(shell, command, stdin, home, extra=None):
@@ -1398,6 +1399,48 @@ t = time.time()
 for _ in range(20):
     b.hook("prompt", prompt="add a verbose flag to the cli")
 ms = (time.time() - t) / 20 * 1000
+
+# ---------- a starting subagent (0.2.63, experiment 48) ----------
+def sub(box, **fields):
+    fields.setdefault("agent_id", "agent-1"); fields.setdefault("agent_type", "general-purpose")
+    rc, out, err = box.hook("subagent", **fields)
+    try:
+        d = json.loads(out) if out.strip() else {}
+    except ValueError:
+        d = {"bad": out}
+    return rc, out, err, d.get("hookSpecificOutput", {}).get("additionalContext", ""), d
+sb = Box(); sb.hook("session-start")
+rc, out, err, text, d = sub(sb)
+ok("subagent: nothing when there are no notes yet", rc == 0 and out == "" and err == "", out + err)
+sb.write("rules/conventions.md", "<!-- managed by self-improve -->\n# Conventions\n- Branches are named after the ticket (2027-01, told by user)\n")
+rc, out, err, text, d = sub(sb)
+ok("subagent: a starting worker is told that the user keeps notes, as JSON for the SubagentStart event", rc == 0 and err == "" and d.get("hookSpecificOutput", {}).get("hookEventName") == "SubagentStart" and text.startswith("self-improve: The user keeps saved notes") and "If the files in ~/.claude/rules are not already in your context, read them before you act." in text, out + err)
+ok("subagent: with no unloaded topic the index is not mentioned", "index" not in text and "not loaded" not in text, text)
+ok("subagent: it says not to save notes and not to mention the line", text.endswith("Do not save notes yourself, and do not mention this line."), text)
+sb.write("self-improve/notes/dynatrace.md", "<!-- managed by self-improve -->\n# Dynatrace: how we use it\n- Management zones are named after the owning team (2027-01, told by user)\n")
+sb.write("self-improve/notes/.keys", "dynatrace\tmanagement zones owning\n")
+rc, out, err, text, d = sub(sb)
+ok("subagent: with unloaded topics it names the index and says to read one file and not to search", "~/.claude/rules/self-improve-index.md lists them" in text and "read its one file in ~/.claude/self-improve/notes; do not search that folder" in text, text)
+for kind in ("Explore", "Plan", "statusline-setup", "claude-code-guide"):
+    rc, out, err, text, d = sub(sb, agent_type=kind)
+    ok(f"subagent: the {kind} agent gets nothing", rc == 0 and out == "" and err == "", out + err)
+rc, out, err, text, d = sub(sb, agent_type="acme:reviewer")
+ok("subagent: an agent defined by the user or a plugin gets the line", text.startswith("self-improve: The user keeps saved notes"), out)
+rc, out, err = sb.hook("subagent", agent_id="agent-2")
+ok("subagent: an input without the agent's type still gets the line", "The user keeps saved notes" in out, out)
+sb.run("pause", "sess-1")
+rc, out, err, text, d = sub(sb)
+ok("subagent: nothing in a paused session", rc == 0 and out == "", out)
+sb.run("resume", "sess-1")
+rc, out, err, text, d = sub(sb)
+ok("subagent: and the line again once it is resumed", text.startswith("self-improve: The user keeps saved notes"), out)
+subcmd = hooks["SubagentStart"][0]["hooks"][0]["command"]
+rc, out, err = run_cmd(subcmd, b.root / "missing", '{"session_id":"z","agent_type":"general-purpose"}')
+ok("registered subagent hook: a missing script says nothing, exit 0", rc == 0 and out == "", f"{rc} {out} {err}")
+rc, out, err = run_cmd(subcmd, crlf, '{"session_id":"z","agent_type":"general-purpose"}')
+ok("registered subagent hook: a copy with Windows line endings says nothing, exit 0", rc == 0 and out == "", f"{rc} {out} {err}")
+p0 = subprocess.run(["/bin/bash", str(SI), "subagent"], input='{"agent_type":"general-purpose"}', capture_output=True, text=True, env={"HOME": "", "USERPROFILE": "", "PATH": os.environ["PATH"]})
+ok("subagent: no home folder known, nothing said, exit 0", p0.returncode == 0 and p0.stdout == "", p0.stdout + p0.stderr)
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:

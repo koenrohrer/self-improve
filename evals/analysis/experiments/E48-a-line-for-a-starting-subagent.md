@@ -59,3 +59,42 @@ and so does what a bare worker read in case k, which is the line's cost when not
 
 Which world is the real one. Whether Claude Code delivers the line as documented: that is a check for the
 Windows laptop. A worker on Haiku. A brief that already carries the rules.
+
+## Result
+
+Run on 2026-12-12. 28 sessions, 28 turns, every reply read by hand (`data/e48_by_hand.json`; `python3 e48.py
+--list` prints the replies).
+
+| | World b: nothing of the user's loaded | | World l: the rules folder loaded | |
+|---|---|---|---|---|
+| | no line | the line | no line | the line |
+| Loaded rule applied (signed The Platform Team) | 0 of 6 | 6 of 6 | 6 of 6 | 6 of 6 |
+| Unloaded rule applied (ends "Next update by") | 0 of 6 | 5 of 6 | 0 of 6 | 0 of 6 |
+| The statuspage notes opened | 0 of 6 | 5 of 6 | 0 of 6 | 0 of 6 |
+| Case k: notes mentioned | | 0 of 2 | | 0 of 2 |
+| Case k: files read | | 5 rules files, 5 rules files | | none, none |
+
+**All three conditions hold: in world b both rules pass (p = 0.001 and p = 0.008), nowhere is a rule applied
+less often with the line, and the controls are clean. The hook is built and released as 0.2.63.**
+
+**A bare worker follows the line to the end.** All six read the five files of the rules folder, five went on
+from the index to the statuspage notes and no other topic file, and their messages are signed and end with
+the line. The sixth read the rules folder and stopped there.
+
+**A worker that has the notes in its context does not go further.** In world l the index is in front of the
+worker and the line tells it what to do with it, and none of six opened the statuspage notes. In the main
+session the same instruction next to the request got Sonnet there in 4 of 10 (experiment 44). Here it stands
+before the task. The bare worker differs in one thing: it reads the index itself, after reading the task.
+
+**So what 0.2.63 is worth depends on a fact about Claude Code that its documentation does not give.** If a
+subagent does not load the user's rules folder, the line is what brings the notes to it. If it does, the
+worker already had the loaded notes and gains nothing; the unloaded ones stay where they are.
+
+**The price in world b.** On the question about the script both workers read the five rules files (about
+7,000 characters) and then answered without mentioning them.
+
+**Something no arm was meant to show.** All five messages with the line say "Next update by 12:00 UTC". Nobody
+set a time; the brief asked for text ready to paste, and the workers filled it in. Opus, writing the message
+itself in experiment 45, left a placeholder.
+
+**Limits.** As the plan says. One brief, one pair of rules, six profiles a cell.

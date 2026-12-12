@@ -236,6 +236,10 @@ step behind its own experiment with the plan committed first:
    - Experiments 46 and 47: in Opus's brief for a worker the loaded rule is there 6 of 6, the unloaded one
      2 of 6; a sentence about subagents in the rules gave 2 of 6 and in the hook's line 4 of 6, not enough.
      The rule travels exactly when the session opens the topic's notes (12 of 12 against 0 of 12).
+   - Experiment 48, 0.2.63: one line to a starting subagent. A worker with nothing loaded applies both
+     rules (6 of 6, 5 of 6 against none); a worker with the rules folder loaded gains nothing, and the
+     unloaded topic stays unread (0 of 6). Open: which world Claude Code is (a check on the laptop);
+     a line that works for a worker who has the index in context; the made-up time.
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the

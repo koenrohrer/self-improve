@@ -1,6 +1,17 @@
 # Changelog
 
-## Since 0.2.62 (no new version: nothing a session loads has changed)
+## 0.2.63
+A subagent is told that you keep notes, and where.
+
+- **The change.** A new hook, on `SubagentStart`. When Claude starts a subagent, the plugin adds one line to the subagent's context before its task: the user keeps saved notes and they hold for your task; if the files in `~/.claude/rules` are not already in your context, read them before you act; some topics are not loaded and the index lists them, so if your task is about one, read its one file and do not search the folder; do not save notes yourself and do not mention this line. The search agents Explore and Plan get nothing, and neither does a paused session or a profile without notes.
+- **Why.** A subagent starts without the conversation and the prompt hook does not speak to it. When Opus wrote the brief for a worker, a rule from notes that are not loaded was in 2 of 6 briefs, and saying so in the standing rules or in the hook's line did not pass (experiments 46 and 47). The other end can be reached by a hook.
+- **Checked** (experiment 48, plan committed first, 28 sessions on Claude Sonnet 5.5 as the worker, with a brief that carried neither rule). When the worker had nothing of the user's in its context: the rule from loaded notes was applied in 6 of 6 with the line and 0 of 6 without (p = 0.001), the rule from an unloaded topic in 5 of 6 and 0 of 6 (p = 0.008). When the worker already had the rules folder in its context: 6 of 6 and 0 of 6 with the line, the same without. On a question where no note applies, none of four replies mentioned the notes.
+- **What that means.** Claude Code's documentation does not say whether a subagent loads `~/.claude/rules`. If it does not, this release is what gets your notes to a worker at all. If it does, the worker already had the loaded notes and this release adds nothing; an unloaded topic stays unread there, where the line stands before the task and not next to it.
+- **Limits.** Not run inside Claude Code: that the line arrives as documented is a check for a real session. Where nothing applies, a worker without your notes in its context reads the five files in the rules folder before it starts (about 7,000 characters in the test profile). All five workers that added the "Next update by" line filled in a time nobody had set, 12:00 UTC. A worker on Haiku was not tried.
+- **Compatibility.** `SubagentStart` has been a hook event since Claude Code 2.0.43. A version that knows the event and ignores the added context loses nothing.
+- **Tests.** 656 script checks, sixteen new; 136 secret-guard checks.
+
+## Between 0.2.62 and 0.2.63
 
 - **Experiment 47: saying that a subagent sees no notes, in two places; neither passed.** The unloaded rule was in 2 of 6 briefs with the released plugin, 2 of 6 with a sentence in the standing rules, 4 of 6 with a sentence in the hook's line (p = 0.284; the plan asked for 0.10). In all 24 briefs of experiments 46 and 47 the rule travelled exactly when the session had opened the topic's notes. Not built. The README now says: when you hand work to a subagent, name the tool or say "check the notes".
 - **Experiment 46, delegation: a rule in the loaded notes reaches the worker's brief, one in unloaded notes reaches it in 2 of 6.** Opus wrote the brief for a worker agent that starts blank. The loaded rule was in 6 of 6 briefs. The unloaded one was in 2 of 6, and raised with the user once more; three sessions never opened the topic's file. Tested further in experiment 47.
