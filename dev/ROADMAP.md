@@ -204,7 +204,9 @@ step behind its own experiment with the plan committed first:
      A two-fact line is dropped whole in 3 of 4 when one fact is objected to.
    - Done in 0.2.60 (experiment 33): a file whose lines do not say which repo they are about. A line about
      a file this repo does not have waits for the repo that has it; went wrong 0 of 6, against 6 of 6.
-   - A file that both repos have been through is still in the inbox (5 of 8 in experiment 33).
+   - Not built (experiment 34): a count in the log line closes a file both repos have been through
+     (5 of 6 against 1 of 6), but one session of eight closed it a day early. A second attempt, with the
+     early close judged against the released skill alongside, is next.
    - A line saved in part; a fact refused as an instruction (seen once each).
    - The secret guard and a key's name (`pk-vk-...`).
    - Older gaps: a repeated instruction the second time; a year of notes against the size budget; a week

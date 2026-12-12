@@ -386,6 +386,11 @@ file. As released, a review treated the lines about a script it could not find a
 that such a line is about another repo brought that to 0 of 6 (p = 0.001), whole in 8 of 8, and are 0.2.60.
 The file itself was still in the inbox after both repos in 5 of 8.
 
+Experiment 34 (`experiments/E34-the-file-both-repos-have-been-through.md`) tried a count in the log line, `<n>
+left`, so that the second repo's review can tell when a file with no headings is finished. It closed the file
+in 5 of 6 against 1 of 6, but one of eight sessions with it closed the file a day early and lost two lines.
+The plan allowed none, so it was not built.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

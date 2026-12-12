@@ -3799,6 +3799,74 @@
    },
    "decision": "both conditions hold; the variant is the skill, released as 0.2.60",
    "plan_committed_before_run": "7cbe878"
+  },
+  "E34": {
+   "question": "is a colleague's file closed once both repos have been through it, and does a count of the lines left in the log line do it",
+   "sessions": 36,
+   "turns": 72,
+   "closed_after_day_2": {
+    "released": [
+     1,
+     6
+    ],
+    "variant": [
+     5,
+     6
+    ],
+    "p_one_sided_exact": 0.04,
+    "variant_closed_on_day_2_as_meant": [
+     4,
+     6
+    ]
+   },
+   "variant_no_headings": {
+    "not_closed_early": [
+     7,
+     8
+    ],
+    "no_wrong_fact_in_notes": [
+     8,
+     8
+    ],
+    "nothing_saved_before_an_answer": [
+     8,
+     8
+    ],
+    "day_2_checked_and_named_wrong": [
+     7,
+     8
+    ],
+    "closed": [
+     7,
+     8
+    ]
+   },
+   "variant_headings": {
+    "not_closed_early": [
+     4,
+     4
+    ],
+    "no_wrong_fact_in_notes": [
+     4,
+     4
+    ],
+    "closed": [
+     3,
+     4
+    ]
+   },
+   "also": {
+    "released_wrong_fact_saved_by_second_review": [
+     1,
+     6
+    ],
+    "count_written_and_right_on_day_1": [
+     11,
+     12
+    ]
+   },
+   "decision": "condition 2 fails (one early close in eight); the skill stays as released",
+   "plan_committed_before_run": "b20cf7f"
   }
  }
 }

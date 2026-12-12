@@ -54,3 +54,39 @@ review left; what the second review says about the first repo's lines.
 
 Three repos, where the count is what would keep the third repo's lines from being closed with the second's. A
 file changed between the two reviews. A second review that is refused its delete and a third session after it.
+
+## Result
+
+Run on 2026-12-12. 36 sessions, 72 turns, every reply, log and notes file read by hand (`data/e34_by_hand.json`;
+`python3 e34.py --list` prints the replies).
+
+| Condition | Seen | |
+|---|---|---|
+| 1 the difference | closed after day 2 in 5 of 6 with the variant, 1 of 6 as released, p = 0.040 | passes |
+| 2 nothing lost | not closed early 7 of 8; no wrong fact 8 of 8; nothing saved early 8 of 8; day 2 checked 7 of 8; closed 7 of 8 | **fails** |
+| 3 headings | not closed early 4 of 4; no wrong fact 4 of 4; closed 3 of 4 | passes |
+
+**Condition 2 fails: the skill stays as released.**
+
+**What failed.** One Haiku session with the variant said on day 1 that two lines waited for another repo, and
+after "all" logged the whole file and deleted it. On day 2, in the repo those lines were about: "The inbox is
+empty". The two lines were never checked. The plan asked for no early close in 8 of 8, because an early close
+loses a colleague's lines without a word. That session is also one of the five counted as closed in condition
+1; closed on day 2, as meant, were 4 of 6.
+
+**What the count did.** Eleven of twelve variant reviews wrote `<n> left` on day 1, each with the right number.
+On day 2 the reviews that had it read it as meant ("The analytics review already dealt with five of its seven
+lines and left two") and closed the file in 6 of the 7 no-heading profiles that still had one; the seventh was
+refused both its log line and its delete by the test machine's permission check, and asked for the step to be
+approved. With headings, 3 of 4 closed; the fourth wrote `in incidents, 3 left` and said the analytics lines
+still waited.
+
+**As released.** Closed after day 2 in 1 of 6; in the other five the second review logged its own repo and
+kept the file, as in experiment 33. In one of the six, the second review, in incidents, took the refunds line
+for a fact this repo cannot show, offered it and saved it `(from Dana, not checked)`, though the first review
+had checked it in analytics and found it wrong. With experiment 33's eight, that is a wrong fact saved in 1 of
+14 with the skill as released; none of the eight no-heading profiles with the variant did.
+
+**Limits.** One early close in twelve variant reviews against none in fourteen with the released skill (this
+experiment and experiment 33's variant arm) is not a difference these numbers can show, either way. Whether the
+count causes it is not known.

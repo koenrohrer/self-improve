@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.60 (no new version: nothing a session loads has changed)
+
+- **Experiment 34, the file both repos have been through: the fix is not built.** Without headings, the released skill left the file in the inbox after both reviews in 5 of 6. A variant whose log line says how many lines were left closed it in 5 of 6 (p = 0.040) and read the count right every time it was written. One of its eight sessions closed the file on day 1 after saying two lines waited, and those lines were never checked; the plan asked for none, so the skill stays as it is. Also seen with the released skill: in 1 of 6, the second repo's review saved a fact the first had found wrong.
+
 ## 0.2.60
 A colleague's file with no headings: lines about a script this repo does not have wait for the repo that has it.
 

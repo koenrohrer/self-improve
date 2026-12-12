@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 33 (0.2.47 to 0.2.60)
+## Experiments 1 to 34 (0.2.47 to 0.2.60)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -696,6 +696,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E31 | After a review the same inbox file name holds a new version, or the same file again; the user asks only "is anything left in the inbox?"; released skill against one that logs the file's checksum | new version gone through: released 0 of 6 (all six: nothing left, the file can be deleted), variant 5 of 6, p = 0.008; declined line offered again 0 of 6; same file reopened 0 of 3; log line with the right sum 8 of 9; all four conditions hold, built as 0.2.59 |
 | E32 | A fact taken from a colleague, seeded as `(from Dana, 2026-03, not checked)`; the user corrects it, drops it, or confirms it; released plugin, four profiles each | corrected: note replaced, old marks gone, answer right, 4 of 4; dropped: removed, name not given, 4 of 4; confirmed: mark rewritten, answer says the user confirmed, 4 of 4; all pass, nothing built; a two-fact line dropped whole in 3 of 4 |
 | E33 | Experiment 29's lines in one inbox file with no headings; day 1 in one repo, day 2 in the other; released plugin against two sentences (a line about a file this repo does not have is about another repo) | went wrong 6 of 6 as released (a wrong fact about the other repo saved unchecked, the file closed, nothing to go through on day 2), 0 of 6 with the variant, p = 0.001; variant whole in 8 of 8; released as 0.2.60; the file still in the inbox after both repos in 5 of 8 |
+| E34 | A file with lines for two repos, gone through in one repo on day 1 and the other on day 2: is it closed after day 2? Released plugin against a log line that says how many lines were left; file without headings, and with them for the variant | closed 1 of 6 as released, 5 of 6 with the variant (p = 0.040); one variant session of eight closed the file on day 1 and lost two lines, where the plan asked for none; not built; as released a wrong fact saved by the second review in 1 of 6 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
