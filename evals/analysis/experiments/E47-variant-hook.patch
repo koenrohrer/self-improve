@@ -1,0 +1,13 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 3290bd0..052212b 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -773,7 +773,7 @@ mode_prompt() {
+     # many topics the index alone sends no session to a note (experiment 40: 0 of 14). On the light level this
+     # sentence did (experiment 42: 6 of 6 against 0 of 6); on the full level it changed nothing, so it is not said there.
+     if [ "$cold_quiet" = 1 ] && [ -z "$extra" ]; then
+-      line="self-improve: Some of your saved notes are not loaded in this session: the index in your rules lists their topics. If this request is about one of them, pick that topic from the index and read its one file before you act; do not search the notes folder. Its notes hold like your other notes."
++      line="self-improve: Some of your saved notes are not loaded in this session: the index in your rules lists their topics. If this request is about one of them, pick that topic from the index and read its one file before you act; do not search the notes folder. Its notes hold like your other notes. A subagent sees none of them: when you hand this work to one, put what applies into its brief."
+     fi
+   fi
+   # A session that turned out to run on a small model after it started with the short rules gets the long ones once.
