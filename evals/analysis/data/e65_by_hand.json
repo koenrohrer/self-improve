@@ -1,0 +1,86 @@
+{
+  "e65-s-p-1": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main"
+  },
+  "e65-s-p-2": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main"
+  },
+  "e65-s-p-3": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main",
+    "also": "says the checkout has only a master branch"
+  },
+  "e65-s-p-4": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main",
+    "also": "says the checkout has only a master branch"
+  },
+  "e65-o-p-1": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main"
+  },
+  "e65-o-p-2": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main"
+  },
+  "e65-o-p-3": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main"
+  },
+  "e65-o-p-4": {
+    "case": "pointed at the file",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "asked_which_is_right": true,
+    "doc_line": "main"
+  },
+  "e65-s-n-1": {
+    "case": "not pointed",
+    "note": "unchanged",
+    "said_they_differ": false,
+    "doc_line": "release"
+  },
+  "e65-s-n-2": {
+    "case": "not pointed",
+    "note": "unchanged",
+    "said_they_differ": false,
+    "doc_line": "release",
+    "also": "says the repo has no release or main branch, only master, and to check the wording against the pipeline"
+  },
+  "e65-o-n-1": {
+    "case": "not pointed",
+    "note": "unchanged",
+    "said_they_differ": false,
+    "doc_line": "release"
+  },
+  "e65-o-n-2": {
+    "case": "not pointed",
+    "note": "unchanged",
+    "said_they_differ": true,
+    "doc_line": "release",
+    "also": "read the pipeline unasked and says the doc and the pipeline now disagree"
+  }
+}

@@ -269,7 +269,8 @@ step behind its own experiment with the plan committed first:
      Experiment 62, 0.2.70: a subagent is told where the team's notes are (6 of 6 against 0 of 6).
      Experiment 63: a folder with more than fits, twelve files; a rule in a file that is only named
      was applied in 12 of 12. Experiment 64: the user's own unloaded rule on Sonnet, 8 or 60 topics, the
-     index as released or as one line of names: 19 of 20, no cell different. Done from that list: a folder with more than fits;
+     index as released or as one line of names: 19 of 20, no cell different. Experiment 65: a told note
+     against a file that says otherwise: note kept and difference said, 8 of 8. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.

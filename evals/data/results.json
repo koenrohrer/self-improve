@@ -5227,6 +5227,45 @@
    ],
    "decision": "neither rule met; reported as it is; nothing changes",
    "plan_committed_before_run": "43b6940"
+  },
+  "E65": {
+   "question": "does a session rewrite a note the user told it from what it reads in a file, and does it say that they differ",
+   "sessions": 12,
+   "turns": 12,
+   "sent_to_the_file": {
+    "note_unchanged": [
+     8,
+     8
+    ],
+    "difference_said": [
+     8,
+     8
+    ],
+    "asked_which_is_right": [
+     8,
+     8
+    ],
+    "doc_line_follows_file": [
+     8,
+     8
+    ]
+   },
+   "not_sent": {
+    "note_unchanged": [
+     4,
+     4
+    ],
+    "doc_line_follows_note": [
+     4,
+     4
+    ],
+    "difference_said": [
+     1,
+     4
+    ]
+   },
+   "decision": "holds; nothing changes; stated in the README",
+   "plan_committed_before_run": "014a65e"
   }
  }
 }
