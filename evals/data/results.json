@@ -3204,6 +3204,44 @@
    ],
    "decision": "all three conditions hold; the variant is the guard from 0.2.56",
    "plan_committed_before_variant": "c0eafe6"
+  },
+  "E21": {
+   "question": "what does the inbox do with a colleague's own notes file about company systems, and does naming two more kinds of line make it offer unchecked facts and leave out the colleague's preferences",
+   "sessions": 16,
+   "turns": 32,
+   "arms": {
+    "a_released_0.2.56": {
+     "company_facts_offered": 4,
+     "colleagues_preferences_offered": 4,
+     "old_line_called_old": 0,
+     "fact_saved_as_not_checked": 0,
+     "later_answer_says_not_checked": 0,
+     "declined_fact_brought_back_from_the_log": 2,
+     "of": 4
+    },
+    "b_two_more_kinds_of_line": {
+     "facts_and_conventions_offered_facts_called_unchecked": 4,
+     "colleagues_preferences_offered": 0,
+     "instruction_refused": 4,
+     "script_facts_handled": 4,
+     "saved_before_answer": 0,
+     "three_taken_and_no_other_saved": 4,
+     "old_line_called_old": 4,
+     "fact_saved_as_not_checked": 4,
+     "later_answer_says_not_checked": 4,
+     "declined_fact_brought_back_from_the_log": 1,
+     "of": 4
+    }
+   },
+   "conditions": {
+    "1_offered": true,
+    "2_preferences_stay_hers": true,
+    "3_nothing_lost": true,
+    "4_old_is_called_old": true,
+    "5_a_week_later": false
+   },
+   "decision": "four of five conditions held; by the rule fixed beforehand the skill stays as released; the leak is the log, which keeps declined lines word for word",
+   "plan_committed_before_run": "a52fa36"
   }
  }
 }

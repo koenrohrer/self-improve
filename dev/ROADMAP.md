@@ -169,7 +169,12 @@ step behind its own experiment with the plan committed first:
    - Done in 0.2.55 (experiment 19): a file named for a repo is opened only in that repo; elsewhere it is named
      as waiting. Before, a review in one repo declined the other repo's conventions by accident and that repo
      never got its review (4 of 4).
-   - A file that names no repo, or holds notes about several repos.
+   - A declined line comes back from the log (experiment 21: 3 of 8 later sessions, all Haiku): the log keeps its
+     words. Keep only its first few words, and test again together with the four changes of experiment 21 (a
+     fact the repo cannot show is offered as unchecked; the sender's own preferences are left out; an old line
+     is called old; `not checked` on the saved note), which did their work in 4 of 4.
+   - Keep the sender's date on a saved fact: a 21-month-old claim is saved with the day of the review.
+   - A file that holds notes about several repos.
    - Done in 0.2.56 (experiment 20): the secret guard took 9 seconds on a 250 KB skill file and takes 1.1, with
      every decision the same. Still to do: run `bash secret-guard.sh --speed` and a large file on Windows (Git
      Bash), where it has never been measured.

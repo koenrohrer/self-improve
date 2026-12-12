@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.56 (no new version: nothing a session loads has changed)
+
+- **Experiment 21, a colleague's own notes file: four conditions of five, not built, and a leak found.** The inbox was given what a colleague would really send: their notes file from this plugin, about company systems, with dates, sources and two personal preferences. The released skill offers the company facts but offers the colleague's preferences for acceptance too (4 of 4), and says nothing of a line 21 months old. A variant that names both kinds of line did everything it was written for in 4 of 4. The fifth condition failed on something older: the log keeps each declined line word for word, and in 3 of 8 later sessions, all on Claude Haiku 5.5, a session that did not know an answer found the declined line in the log and gave its content, marked as declined. The README's limits now say both things. The next experiment tests the variant with a log that keeps only a line's first words.
+
 ## 0.2.56
 The secret guard no longer makes a large file write wait.
 

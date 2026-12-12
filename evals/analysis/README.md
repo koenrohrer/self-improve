@@ -287,6 +287,17 @@ rounds' own notes, CredData's held-out half, 200 made lines with text outside AS
 and takes 1.1 seconds where the released guard took 9.2; an ordinary note takes 13 ms either way. It is the
 guard from 0.2.56. `evals/guard/verdicts.py` is the line-by-line comparison.
 
+Experiment 21 (`experiments/E21-a-colleagues-own-notes-file.md`) gave the inbox what a colleague would really
+send: their own notes file from this plugin, about company systems and not one repo, with dates and sources,
+and with two personal preferences in it. The released skill offered the company facts (4 of 4) but offered the
+colleague's preferences for acceptance as well (4 of 4) and said nothing of a line that was 21 months old. A
+variant that names the two new kinds of line did all it was written for in 4 of 4, and its `not checked` label
+made every later answer say where the fact came from. One condition of five failed all the same, and on
+something older than the variant: the log keeps each declined line word for word, and in 3 of 8 later
+sessions, all Haiku, two of them with the released skill, a session that did not know an answer found the
+declined line there and gave its content. Nothing was built; the next run adds a log that does not keep the
+words.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

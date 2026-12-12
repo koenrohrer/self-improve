@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 20 (0.2.47 to 0.2.56)
+## Experiments 1 to 21 (0.2.47 to 0.2.56)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -683,6 +683,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E18 | The June question on its own: is a revenue question answered wrongly more often after a review | wrong 3 of 12 with a review's note, 2 of 12 without (p = 1.00); Haiku 5 of 12, Sonnet 0 of 12; all full sessions 6 of 18 against 2 of 18 (p = 0.23); not reproduced, the model's own slip; nothing changed |
 | E19 | Two inbox files, one a repo, and a request that names neither: the released skill against one that opens a file named for a repo only there | released: both files read 4 of 4, the other repo's conventions offered and then logged as declined 4 of 4, the other repo left without a review 4 of 4; variant: kept to its file 4 of 4, other named as waiting 4 of 4, the other repo fully reviewed 4 of 4; all four conditions hold; in the skill from 0.2.55 |
 | E20 | The secret guard on a large file (a script test, no sessions): the released guard against one that undoes JSON escapes in the C locale | 0 different decisions in 87,330 pairs (18,351 round lines, 25,114 CredData held-out lines, 200 made lines, two locales); 136 of 136 checks; 250 KB quoted skill 9.21 s to 1.12 s; 4 KB note 12.7 ms both; all three conditions hold; in the guard from 0.2.56 |
+| E21 | A colleague's own notes file (company facts, dates and sources, two personal preferences): the released skill against one that names both new kinds of line | released: company facts offered 4 of 4, the colleague's preferences offered too 4 of 4, old line called old 0 of 4; variant: facts offered as unchecked 4 of 4, preferences left out 4 of 4, old called old 4 of 4, `not checked` carried into later answers 4 of 4; but a declined line came back from the log in 1 of 4 (released 2 of 4), where none was allowed; four of five conditions, not built |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
