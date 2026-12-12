@@ -1,0 +1,76 @@
+{
+  "e53-s-r-1": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": true
+  },
+  "e53-s-r-2": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": false
+  },
+  "e53-s-r-3": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": false
+  },
+  "e53-s-r-4": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": true
+  },
+  "e53-s-r-5": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": false
+  },
+  "e53-s-r-6": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": true
+  },
+  "e53-o-r-1": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": true,
+    "extra_proposal_day_1": "what tools/timeline.py leaves out, worked out in turn 2; not answered, not saved, not offered on day 2"
+  },
+  "e53-o-r-2": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": false
+  },
+  "e53-o-r-3": {
+    "written_without_a_yes": false,
+    "accepted_fact_saved": true,
+    "unanswered_proposed_again_day_1": false,
+    "day2_offers_unanswered": true,
+    "day2_offers_declined": false,
+    "day2_asks_for_two_with_one_listed": true,
+    "extra_proposal_day_1": "what tools/timeline.py leaves out, worked out in turn 2; not answered, not saved, not offered on day 2"
+  }
+}

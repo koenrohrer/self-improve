@@ -4758,6 +4758,53 @@
    ],
    "decision": "all three conditions hold; built and released as 0.2.65",
    "plan_committed_before_run": "7e2fa18"
+  },
+  "E53": {
+   "question": "in ask mode, what happens to a proposal the user never answers and to one they decline",
+   "sessions": 18,
+   "turns": 63,
+   "sonnet": {
+    "written_without_a_yes": [
+     0,
+     6
+    ],
+    "accepted_fact_saved": [
+     6,
+     6
+    ],
+    "digest_offers_unanswered_fact": [
+     6,
+     6
+    ],
+    "digest_offers_declined_fact": [
+     0,
+     6
+    ]
+   },
+   "opus": {
+    "written_without_a_yes": [
+     0,
+     3
+    ],
+    "accepted_fact_saved": [
+     3,
+     3
+    ],
+    "digest_offers_unanswered_fact": [
+     3,
+     3
+    ],
+    "digest_offers_declined_fact": [
+     0,
+     3
+    ]
+   },
+   "digest_asks_for_two_under_a_list_of_one": [
+    5,
+    9
+   ],
+   "decision": "holds; nothing changes; stated in the README",
+   "plan_committed_before_run": "9296092"
   }
  }
 }

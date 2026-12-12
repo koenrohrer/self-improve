@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.65 (no new version: nothing a session loads has changed)
+
+- **Experiment 53, ask mode: a proposal nobody answers.** Three facts proposed in one session: one never answered, one accepted, one declined. Nothing was written without a yes (0 of 9), the accepted fact was saved (9 of 9), and a week later the weekly digest offered the unanswered fact again (9 of 9) and not the declined one (0 of 9). Six profiles on Sonnet, three on Opus. Nothing changed; the README now says what happens to a proposal you ignore.
+
 ## 0.2.65
 A subagent is told not to make up a value that a note calls for.
 

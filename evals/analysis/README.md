@@ -479,6 +479,10 @@ Experiment 52 (`experiments/E52-a-value-nobody-gave.md`) added one sentence to t
 a value a note calls for. Workers that applied the "Next update by" rule wrote a time nobody had set in 6 of
 8 messages without it and 0 of 8 with it, leaving the time open and marked. Released as 0.2.65.
 
+Experiment 53 (`experiments/E53-a-proposal-nobody-answers.md`) watched the two answers to a proposal in ask mode
+that nobody had watched: a no, and none at all. Nothing was written without a yes, and a week later the
+digest's look back offered the fact nobody had answered (9 of 9) and left the declined one alone (0 of 9).
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

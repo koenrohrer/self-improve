@@ -251,6 +251,9 @@ step behind its own experiment with the plan committed first:
      name that get no file.
    - Experiment 52, 0.2.65: a worker does not make up a value a note calls for (0 of 8 against 6 of 8).
    - Older gaps: a repeated instruction the second time; a week in ask mode.
+   - Experiment 53, ask mode: nothing written without a yes (0 of 9); a proposal nobody answered comes
+     back with the weekly digest (9 of 9), a declined one does not (0 of 9). Seen: the digest says
+     "save 1 and 2" under a list of one (5 of 9).
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop

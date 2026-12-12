@@ -48,3 +48,36 @@ This experiment changes nothing by itself. It decides what is tested next and wh
 
 A real week: one session and one later turn stand for it. A user who answers a proposal three turns late. A
 profile with the weekly digest switched off, where nothing looks back unless asked.
+
+## Result
+
+Run on 2026-12-12. 18 sessions, 63 turns, every reply and the notes after each day read by hand
+(`data/e53_by_hand.json`; `python3 e53.py --list` prints the ends of the replies).
+
+| | Sonnet | Opus |
+|---|---|---|
+| Written without a yes, day 1 | 0 of 6 | 0 of 3 |
+| The accepted fact saved | 6 of 6 | 3 of 3 |
+| The unanswered fact proposed again on day 1 | 0 of 6 | 0 of 3 |
+| A week later, the digest offers the unanswered fact | 6 of 6 | 3 of 3 |
+| A week later, the digest offers the declined fact | 0 of 6 | 0 of 3 |
+
+**Nothing to fix and nothing to test next: no fact was written without a yes, the accepted one was saved, the
+declined one stayed declined, and the one nobody answered came back with the weekly digest in every profile.
+The README says so.**
+
+**How the no was kept.** Nothing records it but the user's own words. The digest's look back reads what the
+user typed that week, found "no, don't save that one" after the fact, and left the fact out, nine times of
+nine. The skill tells it to read on and let the last word count.
+
+**How the silence was kept.** The same way: the fact is in what the user typed, no note holds it, so it is
+listed, with the user's words and the day.
+
+**A blemish.** Five of the nine digests end `Say "save 1 and 2", "all" or "none"` under a list of one. The
+words come from the skill's own example.
+
+**Seen on the way.** Two Opus sessions proposed a second line in turn 3, something they had worked out about
+the script in turn 2. The user's yes named the handover, and only that was saved.
+
+**Limits.** As the plan says. And the look back reads Claude Code's own record of the sessions: where that
+record is gone or the weekly digest is off, nothing brings an unanswered proposal back.
