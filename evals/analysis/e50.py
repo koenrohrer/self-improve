@@ -63,12 +63,12 @@ def keys(home, order, way):
         for note in words(home, t):
             picked = 0
             for w in note:
-                if w in seen:
+                if w in seen or (way == "K0d" and (w + "s" in seen or (w.endswith("s") and w[:-1] in seen))):
                     continue
                 seen.add(w); ks.append(w); picked += 1
-                if way in ("K0", "K1") and picked >= 3:
+                if way in ("K0", "K0d", "K1") and picked >= 3:
                     break
-        per[t] = ks[:{"K0": 10, "K1": 30}.get(way, 60)]
+        per[t] = ks[:{"K0": 10, "K0d": 10, "K1": 30}.get(way, 60)]
     if way in ("K3", "K4"):
         df = {}
         for ks in per.values():
@@ -86,10 +86,10 @@ def named(per, order, way, text):
     for t in order:
         if f" {t} " in flat or f" {t.replace('-', ' ')} " in flat or has(t):
             got.append((t, 99)); continue
-        h = sum(has(w) for w in per[t])
+        h = len({w[:-1] if w.endswith("s") else w for w in per[t] if has(w)}) if way == "K0d" else sum(has(w) for w in per[t])
         if h >= need:
             got.append((t, h))
-    if way not in ("K0", "K1"):
+    if way not in ("K0", "K0d", "K1"):
         got.sort(key=lambda x: -x[1])
     return [t for t, _ in got[:2]]
 
