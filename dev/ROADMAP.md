@@ -256,6 +256,8 @@ step behind its own experiment with the plan committed first:
      "save 1 and 2" under a list of one (5 of 9).
    - Experiment 54: a Haiku worker that only sorts answers the same with the subagent's line, and 5 of 6
      read the rules folder for nothing. Next: a line that lets it skip.
+   - Experiment 55, 0.2.66: the line lets a task that needs nothing but what it was given skip the notes
+     (0 of 6 read them, against 5 of 6); writers go on reading. Open: tasks in between.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop

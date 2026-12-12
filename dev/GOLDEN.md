@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 54 (0.2.47 to 0.2.65)
+## Experiments 1 to 55 (0.2.47 to 0.2.66)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -717,6 +717,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E52 | The subagent's line with a sentence against making up a value a note calls for, against 0.2.64; workers on Sonnet with nothing loaded, eight profiles an arm, two controls | a made-up time in 0 of 8 messages against 6 of 8 (p = 0.004); the line there 8 of 8 against 7 of 8, signed 8 of 8 both; controls mention nothing; built, 0.2.65 |
 | E53 | Ask mode: three facts proposed in one session, one never answered, one accepted, one declined; the weekly digest a week later; six profiles on Sonnet, three on Opus | written without a yes 0 of 9; accepted fact saved 9 of 9; a week later the unanswered fact offered 9 of 9, the declined one 0 of 9; nothing changed |
 | E54 | A subagent on Claude Haiku 5.5 sorts twelve messages given in its task and answers with JSON only; the line of 0.2.65 or none; rules folder not loaded; six profiles an arm | strict JSON 6 of 6 and 6 of 6, every label right, notes mentioned 0 of 12; the rules folder read by 5 of 6 with the line, 0 of 6 without; led to experiment 55 |
+| E55 | The subagent's line with a sentence that lets a task needing nothing but what it was given skip the notes, against 0.2.65; sorters on Haiku and writers on Sonnet, six profiles an arm each | sorters: rules folder read 0 of 6 against 5 of 6 (p = 0.008), strict JSON 6 of 6 both; writers: signed 6 of 6 both, the line 4 of 6 against 5 of 6, no made-up time; built, 0.2.66 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

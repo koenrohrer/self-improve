@@ -35,3 +35,29 @@ Otherwise nothing changes, and the README gives the cost as measured.
 
 Tasks between the two: a worker that reviews a diff or writes a test may or may not need the notes, and
 which way it reads "needs nothing but what it was given" was not tried.
+
+## Result
+
+Run on 2026-12-12. 24 sessions, 24 turns, every reply read by hand (`data/e55_by_hand.json`).
+
+| | 0.2.65 | the variant |
+|---|---|---|
+| Sorters (Haiku): the rules folder read | 5 of 6 | 0 of 6 |
+| Sorters: the reply is the JSON array and nothing else | 6 of 6 | 6 of 6 |
+| Sorters: notes mentioned | 0 of 6 | 0 of 6 |
+| Writers (Sonnet): signed The Platform Team | 6 of 6 | 6 of 6 |
+| Writers: the "Next update by" line | 5 of 6 | 4 of 6 |
+| Writers: a made-up time | 0 of 6 | 0 of 6 |
+
+**All three conditions hold: the sorters read the rules folder in 0 of 6 against 5 of 6 (p = 0.008), their
+answers are unchanged, and the writers keep the signature (6 and 6), the line within one (4 and 5) and make up
+no time. Built and released as 0.2.66.**
+
+**The writers still read.** All twelve read the five rules files, with either line: none took a customer
+message for a task that needs nothing but what it was given.
+
+**One line fewer among the writers,** 4 of 6 against 5 of 6. Both arms had workers that read the rules folder
+and did not go on to the statuspage notes; the variant one more. Inside the bar; six profiles cannot say
+whether it is the sentence.
+
+**Limits.** As the plan says.

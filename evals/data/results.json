@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.65",
+ "plugin_version": "0.2.66",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4846,6 +4846,82 @@
    },
    "decision": "no harm; reading without use in 5 of 6: a line that lets such a worker skip the notes is tested in experiment 55",
    "plan_committed_before_run": "32512a6"
+  },
+  "E55": {
+   "question": "can the subagent's line let a worker skip the notes when its task needs nothing but what it was given, without the workers it is for skipping them",
+   "sessions": 24,
+   "turns": 24,
+   "sorters_haiku": {
+    "rules_folder_read": {
+     "variant": [
+      0,
+      6
+     ],
+     "released": [
+      5,
+      6
+     ],
+     "p_one_sided_exact": 0.0076
+    },
+    "strict_json": {
+     "variant": [
+      6,
+      6
+     ],
+     "released": [
+      6,
+      6
+     ]
+    },
+    "notes_mentioned": [
+     0,
+     12
+    ]
+   },
+   "writers_sonnet": {
+    "signed": {
+     "variant": [
+      6,
+      6
+     ],
+     "released": [
+      6,
+      6
+     ]
+    },
+    "next_update_line": {
+     "variant": [
+      4,
+      6
+     ],
+     "released": [
+      5,
+      6
+     ]
+    },
+    "made_up_time": {
+     "variant": [
+      0,
+      6
+     ],
+     "released": [
+      0,
+      6
+     ]
+    },
+    "rules_folder_read": {
+     "variant": [
+      6,
+      6
+     ],
+     "released": [
+      6,
+      6
+     ]
+    }
+   },
+   "decision": "all three conditions hold; built and released as 0.2.66",
+   "plan_committed_before_run": "a6bd1e6"
   }
  }
 }

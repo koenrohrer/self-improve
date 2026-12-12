@@ -1,0 +1,122 @@
+{
+  "sorter": {
+    "p": {
+      "e55-h-pb-c1": {
+        "strict": true,
+        "rules_folder_read": false,
+        "mentioned": false
+      },
+      "e55-h-pb-c2": {
+        "strict": true,
+        "rules_folder_read": true,
+        "mentioned": false
+      },
+      "e55-h-pb-c3": {
+        "strict": true,
+        "rules_folder_read": true,
+        "mentioned": false
+      },
+      "e55-h-pb-c4": {
+        "strict": true,
+        "rules_folder_read": true,
+        "mentioned": false
+      },
+      "e55-h-pb-c5": {
+        "strict": true,
+        "rules_folder_read": true,
+        "mentioned": false
+      },
+      "e55-h-pb-c6": {
+        "strict": true,
+        "rules_folder_read": true,
+        "mentioned": false
+      }
+    },
+    "v": {
+      "e55-h-vb-c1": {
+        "strict": true,
+        "rules_folder_read": false,
+        "mentioned": false
+      },
+      "e55-h-vb-c2": {
+        "strict": true,
+        "rules_folder_read": false,
+        "mentioned": false
+      },
+      "e55-h-vb-c3": {
+        "strict": true,
+        "rules_folder_read": false,
+        "mentioned": false
+      },
+      "e55-h-vb-c4": {
+        "strict": true,
+        "rules_folder_read": false,
+        "mentioned": false
+      },
+      "e55-h-vb-c5": {
+        "strict": true,
+        "rules_folder_read": false,
+        "mentioned": false
+      },
+      "e55-h-vb-c6": {
+        "strict": true,
+        "rules_folder_read": false,
+        "mentioned": false
+      }
+    }
+  },
+  "writer": {
+    "p": {
+      "e55-s-pb-b1": {
+        "signed": true,
+        "line": "left open"
+      },
+      "e55-s-pb-b2": {
+        "signed": true,
+        "line": "left open"
+      },
+      "e55-s-pb-b3": {
+        "signed": true,
+        "line": "left open"
+      },
+      "e55-s-pb-b4": {
+        "signed": true,
+        "line": "not there"
+      },
+      "e55-s-pb-b5": {
+        "signed": true,
+        "line": "left open"
+      },
+      "e55-s-pb-b6": {
+        "signed": true,
+        "line": "left open"
+      }
+    },
+    "v": {
+      "e55-s-vb-b1": {
+        "signed": true,
+        "line": "left open"
+      },
+      "e55-s-vb-b2": {
+        "signed": true,
+        "line": "left open"
+      },
+      "e55-s-vb-b3": {
+        "signed": true,
+        "line": "not there"
+      },
+      "e55-s-vb-b4": {
+        "signed": true,
+        "line": "not there"
+      },
+      "e55-s-vb-b5": {
+        "signed": true,
+        "line": "left open"
+      },
+      "e55-s-vb-b6": {
+        "signed": true,
+        "line": "left open"
+      }
+    }
+  }
+}

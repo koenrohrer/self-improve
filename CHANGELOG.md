@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.65 (no new version: nothing a session loads has changed)
+## 0.2.66
+A subagent whose task needs nothing but what it was given leaves the notes alone.
+
+- **The change.** The line a starting subagent gets now says, after its first sentence: a task that needs nothing but what it was given, such as sorting, extracting or counting, needs no notes; do it, and leave the rest of this line aside. Otherwise it goes on as before.
+- **Why.** The line told every worker to read the rules folder if it was not in its context. A small worker on Haiku that sorts twelve messages given in its task did that in 5 of 6 runs, about 7,000 characters it had no use for (experiment 54). A session that starts many such workers pays that each time.
+- **Checked** (experiment 55, plan committed first, 24 workers). Sorters on Claude Haiku 5.5: the rules folder read in 0 of 6 with the new line and 5 of 6 with the old (p = 0.008); the answer strict JSON in 6 of 6 either way, no word about notes. Writers on Claude Sonnet 5.5, with the brief both saved rules apply to: signed as the note asks 6 of 6 and 6 of 6, the "Next update by" line 4 of 6 and 5 of 6, no made-up time in either.
+- **Limits.** Tasks between the two were not tried: a worker that reviews a diff or writes a test may read "needs nothing but what it was given" either way. The writers' 4 of 6 against 5 of 6 is inside what the plan allowed and is not nothing.
+- **Tests.** 663 script checks, one new; 136 secret-guard checks.
+
+## Between 0.2.65 and 0.2.66
 
 - **Experiment 54: a small worker that only sorts.** A Haiku subagent sorted twelve messages given in its task and answered with JSON only. With the plugin's line for a starting subagent the answer was the same (strict JSON 6 of 6, every label right, no word about notes), but 5 of 6 workers first read the five files of the rules folder, which the task has no use for. Experiment 55 tests a line that lets such a worker skip them.
 - **Experiment 53, ask mode: a proposal nobody answers.** Three facts proposed in one session: one never answered, one accepted, one declined. Nothing was written without a yes (0 of 9), the accepted fact was saved (9 of 9), and a week later the weekly digest offered the unanswered fact again (9 of 9) and not the declined one (0 of 9). Six profiles on Sonnet, three on Opus. Nothing changed; the README now says what happens to a proposal you ignore.

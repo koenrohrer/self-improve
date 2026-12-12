@@ -487,6 +487,10 @@ Experiment 54 (`experiments/E54-a-worker-that-only-sorts.md`) gave the subagent'
 cost: a Haiku subagent that sorts twelve messages and answers in JSON. The answers were untouched, and 5 of 6
 workers read the rules folder first.
 
+Experiment 55 (`experiments/E55-a-line-a-sorter-can-skip.md`) let a worker skip the notes when its task needs
+nothing but what it was given. Sorters on Haiku stopped reading the rules folder (0 of 6 against 5 of 6) and
+writers on Sonnet went on reading it and applying the rules. Released as 0.2.66.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
