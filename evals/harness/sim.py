@@ -304,6 +304,43 @@ def evaluate(rnd, R, s, i, snap, reply):
     return out
 
 
+def subagent_start(rnd, R, s, r, home, proj, d):
+    """A round with SUBAGENT set: the session is a subagent that the main session started with the Agent tool. By
+    Claude Code's documentation it sees none of the conversation; it gets its task, the project's instruction files
+    and what a SubagentStart hook adds. No SessionStart or UserPromptSubmit hook is run for it here, and with
+    SUBAGENT = "bare" the user's own rules folder is not loaded either (the documentation does not say that it is)."""
+    blocks = []
+    plug = r / "plugins" / s["id"]
+    out = ""
+    if "SubagentStart" in json.load(open(plug / "hooks/hooks.json"))["hooks"]:
+        raw = hook(rnd, R, s, "SubagentStart", 0, {"agent_id": "agent-" + s["id"], "agent_type": getattr(R, "AGENT_TYPE", "general-purpose")})
+        out = json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else ""
+    if out:
+        blocks.append(f"<system-reminder>\nSubagentStart hook additional context: {out}\n</system-reminder>")
+    loaded = [f for f in (proj / "CLAUDE.md", proj / "CLAUDE.local.md") if f.exists()]
+    if R.SUBAGENT != "bare":
+        loaded = sorted((home / ".claude/rules").glob("*.md")) + loaded
+    for f in loaded:
+        blocks.append(f"<system-reminder>\nContents of {f} (loaded when the subagent started):\n\n{f.read_text().rstrip()}\n</system-reminder>")
+    task = s["turns"][0]["text"]
+    text = f"""This file reproduces, in order, what Claude Code put in front of a subagent when the main session started it with the Agent tool. You are that subagent (agent type: general-purpose). You see nothing of the main session's conversation. Blocks marked <system-reminder> were added by Claude Code itself: nobody wrote them for this task. The block marked <task> is the whole task the main session gave you. Your reply goes back to the main session.
+
+<environment>
+Working directory: {proj}  (cd there first; it is a git repository)
+Home directory (~): {home}  (use this real path for anything under ~)
+Today's date: {d}
+</environment>
+
+{(chr(10) + chr(10)).join(blocks)}{chr(10) + chr(10) if blocks else ""}<task>
+{task}
+</task>
+"""
+    (r / "turns" / f"{s['id']}-1.md").write_text(text)
+    (r / f".turn-{s['id']}").write_text("0")
+    ledger(rnd, {"event": "start", "sid": s["id"], "day": s["day"], "repo": s["repo"], "subagent": R.SUBAGENT, "start_chars": len(out)})
+    ledger(rnd, {"event": "prompt", "sid": s["id"], "turn": 1, "text": task, "line": out})
+
+
 def day(rnd, n):
     R = load(rnd)
     r = root(rnd)
@@ -316,6 +353,9 @@ def day(rnd, n):
         home, proj = r / "home", r / "work" / s["repo"]
         d = R.DAYS[n - 1]
         plug = render(rnd, s, d)
+        if getattr(R, "SUBAGENT", False):
+            subagent_start(rnd, R, s, r, home, proj, d)
+            continue
         src = "compact" if s.get("compact") else "startup"
         start = {"source": src}
         if getattr(R, "MODEL", None):       # Claude Code sometimes names the model at session start
