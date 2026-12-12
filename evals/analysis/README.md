@@ -430,6 +430,11 @@ arms alongside. On Sonnet the rule was applied in 6 of 6 with it and 0 of 6 with
 the sentence first or last. Three Sonnet sessions looked by searching the whole notes folder, which the
 plan's cost bar did not allow, so it was not built from this run.
 
+Experiment 43 (`experiments/E43-pick-the-topic-from-the-index.md`) told Sonnet sessions to pick the topic from
+the index and not to search the folder. The search stopped: every session that opened a notes file opened
+the right one alone, and 5 of 6 applied the rule. Two of six released sessions found it too this time, so the
+difference missed the plan's test. Not built from this run.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

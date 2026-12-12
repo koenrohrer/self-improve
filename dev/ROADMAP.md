@@ -226,6 +226,8 @@ step behind its own experiment with the plan committed first:
    - Experiment 42: on Sonnet the sentence gets the rule applied in 6 of 6 against 0 of 6; on Haiku in
      none. Three Sonnet sessions searched the whole notes folder, one over the cost bar; not built.
      A second attempt for Sonnet's level, saying to pick the topic from the index, is next.
+   - Experiment 43: with that wording nobody searched the folder and 5 of 6 applied the rule, but 2 of 6
+     released sessions did too; short of the bar (p = 0.121). One last, larger run is declared.
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the

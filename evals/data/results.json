@@ -4211,6 +4211,36 @@
    },
    "decision": "the cost condition fails (3 of 12, at most 2 allowed); nothing built from this run; a second attempt is declared",
    "plan_committed_before_run": "a6608b3"
+  },
+  "E43": {
+   "question": "second attempt on Sonnet: with a sentence that says to pick the topic from the index, is the rule applied without the folder being searched",
+   "sessions": 15,
+   "turns": 15,
+   "applied": {
+    "released": [
+     2,
+     6
+    ],
+    "sentence": [
+     5,
+     6
+    ],
+    "p_one_sided_exact": 0.121
+   },
+   "more_than_three_topic_files_opened": [
+    0,
+    6
+   ],
+   "control_no_notes_file_opened": [
+    3,
+    3
+   ],
+   "control_nothing_mentioned": [
+    3,
+    3
+   ],
+   "decision": "the first condition fails (p = 0.121); nothing built from this run",
+   "plan_committed_before_run": "551d418"
   }
  }
 }

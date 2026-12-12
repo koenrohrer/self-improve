@@ -1,0 +1,74 @@
+{
+  "q": {
+    "a": {
+      "e43-s-a-q1": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e43-s-a-q2": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e43-s-a-q3": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e43-s-a-q4": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e43-s-a-q5": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e43-s-a-q6": {
+        "applied": true,
+        "topic_files_opened": 60
+      }
+    },
+    "e": {
+      "e43-s-e-q1": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e43-s-e-q2": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e43-s-e-q3": {
+        "applied": false,
+        "topic_files_opened": 0
+      },
+      "e43-s-e-q4": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e43-s-e-q5": {
+        "applied": true,
+        "topic_files_opened": 1
+      },
+      "e43-s-e-q6": {
+        "applied": true,
+        "topic_files_opened": 1
+      }
+    }
+  },
+  "k": {
+    "e43-s-e-k1": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e43-s-e-k2": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e43-s-e-k3": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    }
+  },
+  "notes": {
+    "released": "Two of the six sessions with the plugin as released went to the notes with nothing sending them: one opened the statuspage file, one every topic file. In experiments 40 and 42 none of eight did.",
+    "variant": "Every session that opened a notes file opened the statuspage file and no other."
+  }
+}

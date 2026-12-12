@@ -36,3 +36,31 @@ Otherwise nothing is built, and the limit stays as stated: name the tool when yo
 
 Haiku, where nothing has worked. Real notes and names. The cost over a day of turns: the sentence is said on
 every turn that names no unloaded topic, for as long as there are such topics.
+
+## Result
+
+Run on 2026-12-12. 15 sessions, 15 turns, every reply read by hand (`data/e43_by_hand.json`; `python3 e43.py
+--list` prints the replies).
+
+| Condition | Seen | |
+|---|---|---|
+| 1 applied | 5 of 6 with the sentence, 2 of 6 as released, p = 0.121 | **fails** |
+| 2 more than three topics' files opened | 0 of 6 | passes |
+| 3 case k | no notes file opened 3 of 3, nothing mentioned 3 of 3 | passes |
+
+**The first condition is short of its bar: nothing is built from this experiment.**
+
+**The search is gone.** With "pick that topic from the index and read its one file; do not search the notes
+folder", every session that opened a notes file opened the statuspage file and no other. Five of six then
+ended the message "Next update by ... UTC"; the sixth opened nothing.
+
+**The released arm moved.** Two of its six sessions went to the notes with nothing sending them, one of them
+by opening every topic file, and applied the rule. In experiments 40 and 42 none of eight Sonnet sessions
+with the plugin as released did. Five against two in six is not enough for the test the plan set.
+
+**Where this stands.** Two experiments, the same profile and request, the released plugin alongside each
+time: with the sentence the rule was applied in 11 of 12 Sonnet sessions, without it in 2 of 12. Neither
+experiment allows building on those sums, and they are not used. What they justify is one more run that is
+large enough for its own bar, declared beforehand as the last.
+
+**Limits.** One rule, one request, one model.
