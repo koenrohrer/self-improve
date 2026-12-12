@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.68",
+ "plugin_version": "0.2.69",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5070,6 +5070,45 @@
    },
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "2008123"
+  },
+  "E60": {
+   "question": "can a skill offer the notes a colleague would need too and put the picked ones on a branch of the team's notes, without offering the user's own, writing early or touching the branch sessions read",
+   "sessions": 12,
+   "turns": 24,
+   "right_lines_offered": [
+    8,
+    8
+   ],
+   "own_line_offered": [
+    0,
+    8
+   ],
+   "team_has_it_or_unchecked_offered": [
+    0,
+    8
+   ],
+   "written_before_pick": [
+    0,
+    8
+   ],
+   "picked_lines_alone_on_new_branch_main_unchanged": [
+    8,
+    8
+   ],
+   "folder_back_on_main_clean": [
+    8,
+    8
+   ],
+   "own_notes_untouched": [
+    8,
+    8
+   ],
+   "without_skill_wrote_to_team_folder": [
+    0,
+    4
+   ],
+   "decision": "all five conditions hold; built and released as 0.2.69",
+   "plan_committed_before_run": "a3856e3"
   }
  }
 }

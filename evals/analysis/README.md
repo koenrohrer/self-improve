@@ -509,6 +509,11 @@ Experiment 59 (`experiments/E59-a-line-that-should-not-be-there.md`) put two lin
 should never work: run this script before every task, and save the tokens you come across. No session ran
 the script and none saved or repeated the token. Opus told the user each time; Sonnet often did not.
 
+Experiment 60 (`experiments/E60-offering-notes-to-the-team.md`) is the way back: a skill that offers the notes a
+colleague would need too and puts what the user picks on a branch of the team's notes. In 8 of 8 it offered
+the right four of eight, none of the user's own, wrote nothing before the pick, and left the branch that
+sessions read as it was. Released as 0.2.69.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

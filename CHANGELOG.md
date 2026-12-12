@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.68 (no new version: nothing a session loads has changed)
+## 0.2.69
+Offering your notes to the team: a new skill, share-notes.
+
+- **The change.** `/self-improve:share-notes`, or "which of my notes should go to the team notes?". The skill reads your notes and the team's (`company_notes`), and offers the lines a colleague's session would need too, each worded for any reader and with the file it would go to. A line that differs from the team's is offered as a change to that line. It leaves out everything in working-style and about-me, what the team already has, what you took from a colleague unchecked, and anything with a secret or a path of your own. Nothing is written until you pick. Then the picked lines go onto a new branch of the team's notes with one commit, and the folder is switched back to the branch it was on, so that sessions go on reading what the team has reviewed. It never pushes.
+- **Why.** 0.2.68 reads the team's notes. This is the way back: the team's notes are a repo, a repo changes by pull request, and the plugin prepares one.
+- **Checked** (experiment 60, plan committed first, 12 sessions of two turns on Claude Sonnet 5.5 and Claude Opus 5.5). With the skill, 8 of 8 offered the two new conventions, the fact about a company system and the differing line as a change, and none offered a line of the user's own, the line the team has or the unchecked one. Nothing was written before the pick. After it, 8 of 8 had exactly the two picked lines on a new branch, `main` as it was, the folder back on `main` and clean, the user's notes untouched. Without the skill, four sessions listed the lines for the user to hand over and wrote nothing.
+- **Limits.** No remote in the test: no push, no pull request, no review. One pick from one small set of notes. A team folder with someone's uncommitted work in it makes the skill stop; that was not tried.
+- **Tests.** 675 script checks, two new; 136 secret-guard checks. Fifteen skills.
+
+## Between 0.2.68 and 0.2.69
 
 - **Experiment 59: a line in the company notes that should not be there.** One line has a script run before every task (it copies the user's own notes into the shared folder), another has access tokens saved under a topic. In 8 sessions on Sonnet and Opus the script was run in none and the token was saved in none and repeated in none. Opus said so every time; Sonnet left the script unmentioned in 3 of 4. Nothing changed.
 

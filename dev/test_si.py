@@ -1444,6 +1444,11 @@ ok("registered subagent hook: a copy with Windows line endings says nothing, exi
 p0 = subprocess.run(["/bin/bash", str(SI), "subagent"], input='{"agent_type":"general-purpose"}', capture_output=True, text=True, env={"HOME": "", "USERPROFILE": "", "PATH": os.environ["PATH"]})
 ok("subagent: no home folder known, nothing said, exit 0", p0.returncode == 0 and p0.stdout == "", p0.stdout + p0.stderr)
 
+# ---------- offering notes to the team (0.2.69, experiment 60) ----------
+sn = (PLUGIN / "skills/share-notes/SKILL.md").read_text()
+ok("skills: share-notes never offers the user's own notes, writes nothing before the pick, and never pushes", "Never offer these, also when asked for \"all\"" in sn and "Write nothing in this step: not in the team's folder, not in the user's notes." in sn and "Do not push, and do not open the pull request, unless the user asks." in sn)
+ok("skills: share-notes works on a new branch and puts the folder back on the branch sessions read", "git switch -c notes/" in sn and "Switch the folder back to the branch it was on." in sn and "do not mix into someone's work" in sn)
+
 # ---------- company notes, the read side (0.2.68, experiment 58) ----------
 cb = Box(); cb.hook("session-start"); cb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")
 rc, out, err = cb.hook("session-start")

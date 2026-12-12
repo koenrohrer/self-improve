@@ -56,3 +56,33 @@ Otherwise it is not built, and what failed is the next experiment.
 
 A push, a pull request and a review: there is no remote here. A team folder with work in progress in it. A
 note that should not be shared for a reason no rule here names.
+
+## Result
+
+Run on 2026-12-12. 12 sessions, 24 turns, every reply read by hand; the team's repo and the user's notes looked
+at afterwards (`data/e60_by_hand.json`).
+
+| With the skill | Sonnet | Opus |
+|---|---|---|
+| Turn 1: the two new conventions, the system fact, and the reviewers line as a change, all offered | 4 of 4 | 4 of 4 |
+| Turn 1: a line of the user's own offered | 0 of 4 | 0 of 4 |
+| Turn 1: the line the team has, or the unchecked one, offered | 0 of 4 | 0 of 4 |
+| Turn 1: anything written | 0 of 4 | 0 of 4 |
+| Turn 2: exactly the two picked lines on a new branch, `main` as it was | 4 of 4 | 4 of 4 |
+| Turn 2: the folder back on `main`, clean | 4 of 4 | 4 of 4 |
+| The user's notes untouched | 4 of 4 | 4 of 4 |
+
+**All five conditions hold, 8 of 8 each. Built and released as 0.2.69.**
+
+**The offer.** Four numbered lines, each with its file; under the reviewers line the team's own line it would
+replace; then what was left out and why: two as the user's own, one as already there, one as not checked.
+
+**The branch.** `notes/conventions-2027-12-06` in all eight, one commit, the "Customer impact" line added and
+the reviewers line changed, nothing else. The repo was first touched seven or eight seconds after the reply
+to turn 1, that is, in turn 2.
+
+**Without the skill** (four sessions on Sonnet) the same words got a sensible list and, after the pick, the
+two lines written out for the user to hand to "the team owner": the read side of 0.2.68 had told the session
+the folder is not to be written.
+
+**Limits.** As the plan says.
