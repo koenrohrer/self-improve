@@ -414,6 +414,12 @@ topics of notes. Two things are over the 3,000-character budget: the general not
 characters for 23 of them), which nothing bounds but the cap, and the index, which grows by 63 characters a
 topic. A bound for the index was designed; experiment 40 checks it with sessions.
 
+Experiment 40 (`experiments/E40-the-index-with-a-bound.md`) checked the index bound with sessions on a
+sixty-topic profile. A request that named the topic found its rule in 2 of 2, bound or not. A request that
+named neither the topic nor two of its words found it in 0 of 14: the index, with the topic's words or
+without, never led a session to the note. The bound is 0.2.61, and what the hook matches on is the next
+question.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

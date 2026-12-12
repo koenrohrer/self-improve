@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.60",
+ "plugin_version": "0.2.61",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4098,6 +4098,45 @@
    },
    "decision": "over 3,000 at every size; a bound for the index is designed and goes to a session check (experiment 40); the always-loaded files are a stated limit",
    "plan_committed_before_run": "ba5a2f8"
+  },
+  "E40": {
+   "question": "with a bounded index, is a note of an older topic still found, when the hook names the file and when only the index can lead to it",
+   "sessions": 18,
+   "turns": 18,
+   "hook_speaks_applied": {
+    "released": [
+     2,
+     2
+    ],
+    "bound": [
+     2,
+     2
+    ]
+   },
+   "hook_quiet_applied": {
+    "released": [
+     0,
+     6
+    ],
+    "bound": [
+     0,
+     6
+    ],
+    "bound_sonnet": [
+     0,
+     2
+    ]
+   },
+   "index_alone_led_to_the_note": [
+    0,
+    14
+   ],
+   "index_chars_at_60_topics": {
+    "released": 3988,
+    "bound": 2110
+   },
+   "decision": "both conditions hold; the bound is released as 0.2.61",
+   "plan_committed_before_run": "f4202a9"
   }
  }
 }

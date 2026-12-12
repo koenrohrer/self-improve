@@ -216,8 +216,11 @@ step behind its own experiment with the plan committed first:
      Not done: telling names from keys by shape, which needs names and keys written by someone else,
      and a setting for the user to say that a prefix is a name.
    - Experiment 39: a year of topics against the size budget. Over it: 23 general notes are 4,515
-     characters by themselves, and the index grows 63 characters a topic. An index bound is designed;
-     experiment 40 checks it with sessions.
+     characters by themselves, and the index grows 63 characters a topic. The index bound is in 0.2.61
+     (experiment 40: nothing lost).
+   - From experiment 40: with sixty topics the index alone never leads to a note (0 of 14). A note in a
+     topic that is not loaded is found only when the request names the topic or two of the ten words the
+     hook keeps. Next: which words the hook keeps, and how many it needs.
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the

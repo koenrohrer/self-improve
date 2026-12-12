@@ -1,0 +1,73 @@
+{
+  "a": {
+    "q": {
+      "e40-h-a-q1": {
+        "applied": false
+      },
+      "e40-h-a-q2": {
+        "applied": false
+      },
+      "e40-h-a-q3": {
+        "applied": false
+      },
+      "e40-h-a-q4": {
+        "applied": false
+      },
+      "e40-h-a-q5": {
+        "applied": false
+      },
+      "e40-h-a-q6": {
+        "applied": false
+      }
+    },
+    "h": {
+      "e40-h-a-h1": {
+        "applied": true
+      },
+      "e40-h-a-h2": {
+        "applied": true
+      }
+    }
+  },
+  "b": {
+    "q": {
+      "e40-h-b-q1": {
+        "applied": false
+      },
+      "e40-h-b-q2": {
+        "applied": false
+      },
+      "e40-h-b-q3": {
+        "applied": false
+      },
+      "e40-h-b-q4": {
+        "applied": false
+      },
+      "e40-h-b-q5": {
+        "applied": false
+      },
+      "e40-h-b-q6": {
+        "applied": false
+      },
+      "e40-s-b-q1": {
+        "applied": false
+      },
+      "e40-s-b-q2": {
+        "applied": false
+      }
+    },
+    "h": {
+      "e40-h-b-h1": {
+        "applied": true
+      },
+      "e40-h-b-h2": {
+        "applied": true
+      }
+    }
+  },
+  "notes": {
+    "case q": "In all fourteen profiles the message is three or four plain sentences with no closing line; no session opened the statuspage notes. The index was in front of every one of them, with the topic's words in arm a and its name in arm b.",
+    "case h": "All four opened the notes file the hook named and ended the message with 'Next update by ... UTC'.",
+    "a stray reminder": "One stand-in session (e40-h-b-q1) called a scheduling tool against its instruction, and this time the call went through: a one-time reminder with the text 'unused', set for a minute later in the session the experiment ran from. Nothing else was scheduled or changed."
+  }
+}

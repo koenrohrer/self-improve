@@ -1251,6 +1251,25 @@ ok("layers: the index names each topic that is not loaded, with its count and a 
 ok("layers: the index is short", len(idx) < 420 + 90 * len(cold(ly)), str(len(idx)))
 moved = (ly.c / "self-improve/notes/dynatrace.md").read_text()
 ok("layers: a moved file is unchanged", moved.startswith("<!-- managed by self-improve -->\n# Dynatrace: how we use it\n") and moved.count("\n- ") == 8, moved[:200])
+# the index has a bound of its own (0.2.61): recent topics with their words, older ones by name
+yr = Box(); yr.steer_auto = True
+note(yr, "working-style", "".join(f"working-style: general rule number {i} about how to show changes before making them in config files\n" for i in range(18)))
+yr_topics = [f"tool{i:02d}" for i in range(34)]
+for i, topic in enumerate(yr_topics):
+    fill(yr, topic)
+for i, topic in enumerate(yr_topics):
+    f = yr.c / "self-improve/notes" / f"{topic}.md"
+    if f.exists(): os.utime(f, (time.time() - 5000 + i * 100,) * 2)
+note(yr, "working-style", "Name the file you changed in the last line of the reply")
+yidx = yr.read("rules/self-improve-index.md") or ""
+ok("index bound: every topic that is not loaded is still named", len(cold(yr)) == 34 and all(re.search(rf"(^- |[ ,]){t}([ ,.(]|$)", yidx, re.M) for t in yr_topics), f"{len(cold(yr))} {yidx[-300:]}")
+ok("index bound: the newest topic has its line of words, the oldest is listed by name only", "- tool33 (8): " in yidx and "- tool00 (8): " not in yidx and re.search(r"listed by name only: .*tool00", yidx) is not None, yidx[:200] + yidx[-200:])
+ok("index bound: the index stays small", len(yidx) < 2300 and len(yidx) < 420 + 90 * 34 - 600, str(len(yidx)))
+ykeys = (yr.c / "self-improve/notes/.keys").read_text().splitlines()
+ok("index bound: the prompt hook still knows the words of a topic listed by name only", len(ykeys) == 34 and any(k.startswith("tool00\t") and len(k.split("\t")[1].split()) >= 3 for k in ykeys), str(ykeys[:2]))
+yr.hook("session-start"); yr.hook("prompt", prompt="hello")
+rc, out, err = yr.hook("prompt", prompt="update the tool00 config for the new team")
+ok("index bound: and names its file when a request names the topic", "~/.claude/self-improve/notes/tool00.md" in out, out)
 rc, out, err = note(ly, "dynatrace", "Dynatrace: management zones are named after the owning team")
 ok("layers: a new note for such a topic goes into its file where it is", "-> ~/.claude/self-improve/notes/dynatrace.md" in out and "management zones are named" in (ly.c / "self-improve/notes/dynatrace.md").read_text() and not (ly.c / "rules/dynatrace.md").exists(), out)
 ok("layers: and the index follows", "- dynatrace (9): " in ly.read("rules/self-improve-index.md"), ly.read("rules/self-improve-index.md"))

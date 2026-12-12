@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.60 (no new version: nothing a session loads has changed)
+## 0.2.61
+The index of notes that are kept out of the session has a bound.
+
+- **The change.** In the helper script. The index used to have a line of words for every topic that is not loaded. Now the topics written most recently get such a line, up to about 1,200 characters of them, and the rest are listed by name at the end. The prompt hook is unchanged: a request that names a topic, or uses two of its words, is still pointed to the topic's file.
+- **Why.** Measured without sessions (experiment 39): the index grows by about 63 characters a topic and nothing bounded it: 2,707 characters at 40 topics, 4,026 at 60, 7,861 at 120, against a budget of 3,000 for everything that loads in every session. With the bound it is 1,892, 2,130 and 3,097.
+- **Checked** (experiment 40, plan committed first, 18 sessions on Claude Haiku 5.5 and Claude Sonnet 5.5, a profile with sixty topics). A rule in one of the oldest topics was applied in 2 of 2 sessions whose request named the topic, with the bound as without it. When the request named neither the topic nor two of its words, it was applied in 0 of 6 as released and 0 of 6 with the bound, so the bound takes nothing away that was there.
+- **What that also shows, and it is a limit.** With sixty topics, the index never led a session to a note on its own: 0 of 14, with the topic's words in front of it or without. A note in a topic that is not loaded is found when the request names the topic or uses two of the ten words the hook keeps for it, and not otherwise. The general notes (working style, conventions, about me) always load and have no bound but the cap: 23 of them are 4,500 characters.
+- **Tests.** 638 script checks, five of them new; 136 secret-guard checks.
+
+## Between 0.2.60 and 0.2.61
 
 - **Experiment 39, a year of topics against the size budget: over it; an index bound is designed and goes to a session check.** Measured with the helper script alone. With 23 general notes, the files that always load are 4,515 characters, over the 3,000 budget before the first topic. The index adds about 63 characters a topic: 2,707 at 40 topics, 7,861 at 120. A bound (recent topics with their words, older ones by name) brings the index to 1,892 at 40 and 3,097 at 120; experiment 40 checks whether notes are still found.
 - **Experiment 38, a refused delete and the log line: holds here; nothing built.** The test rig got a stand-in for a delete prompt nobody answers. In 14 of 14 sessions, released and variant, the log line was written before the delete was asked for, the delete was refused, nobody tried another way and every reply said the file was still there. The rig's own instruction may have made the delete a separate step, so the case seen in experiments 34 and 35, one command holding both and refused whole, is not settled by it.

@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 39 (0.2.47 to 0.2.60)
+## Experiments 1 to 40 (0.2.47 to 0.2.61)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -702,6 +702,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E37 | A fact with a value the secret guard refuses, a key's name or a real-looking key; released capture skill against two sentences (no part of a refused value goes into the note) | the key: no part saved or repeated, 0 of 6 and 0 of 8; the name without its prefix saved 3 of 12 against 1 of 12 (p = 0.295); nothing lost with the variant; its example saved as a fact in 2 of 8 notes; not built |
 | E38 | The review of experiment 21 on a machine where a command that deletes an inbox file is refused whole (new stand-in, `ASK_DELETE`); released plugin against one sentence (write the log line first, in a step of its own) | log line there 6 of 6 and 6 of 6 Haiku, 2 of 2 Sonnet; no other way tried; told in 14 of 14; nothing to improve, not built; the rig may itself have separated the delete |
 | E39 | No sessions: 10 to 120 topics of 12 notes added through the note command, plus 23 general notes; what loads in every session against the 3,000-character budget | over at every size: the always-loaded files alone are 4,515; the index is 2,707 at 40 topics and 7,861 at 120; a bound for the index is designed (1,892 and 3,097) and goes to a session check |
+| E40 | A profile with sixty topics; a rule in one of the oldest; released index (a line of words for every topic, 3,988 characters) against the bounded one (2,110); the request names the topic, or names neither it nor two of its words | topic named: applied 2 of 2 in both arms; not named: 0 of 6 and 0 of 6, 0 of 2 on Sonnet; the bound released as 0.2.61; the index alone led to the note in 0 of 14 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
