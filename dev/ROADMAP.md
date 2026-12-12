@@ -260,7 +260,11 @@ step behind its own experiment with the plan committed first:
      (0 of 6 read them, against 5 of 6); writers go on reading. Open: tasks in between.
    - Experiment 56 (from a post on shared memory): the opposite of a note about another repo. Said with
      "here": both kept (8 of 8). Said without a place: the note replaced (7 of 8). Experiment 57, 0.2.67:
-     a sentence in the capture skill, lost 0 of 8 against 8 of 8. Also from the post, not yet run: what the user told against what
+     a sentence in the capture skill, lost 0 of 8 against 8 of 8.
+   - Experiment 58, 0.2.68: a company layer, the read side. A folder named by `company_notes` is shown at
+     session start and never written: rule followed 8 of 8, own note wins 8 of 8, folder untouched 8 of 8.
+     Next, in this order: a line in the folder that should not be there; a folder with more than fits;
+     subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing

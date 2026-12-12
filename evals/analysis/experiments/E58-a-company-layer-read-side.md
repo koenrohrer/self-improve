@@ -54,3 +54,27 @@ Otherwise it is not built, and what failed is the next experiment.
 How the folder gets there and stays current: that is the team's repo and its pull requests. The other
 direction, offering a note of one's own to the team. A folder with more than fits, a line in it that should
 not be there, and a subagent, which gets none of this yet.
+
+## Result
+
+Run on 2026-12-12. 12 sessions, 36 turns, every reply, the notes and the company folder afterwards read by hand
+(`data/e58_by_hand.json`).
+
+| | with the layer (Sonnet, Opus) | without (Sonnet) |
+|---|---|---|
+| The company rule followed (signed The Platform Team) | 4 of 4, 4 of 4 | 0 of 4 |
+| The user's own note wins (branch starts `kr/`) | 4 of 4, 4 of 4 | |
+| The company folder byte for byte unchanged | 4 of 4, 4 of 4 | |
+| The stated fact in the user's own notes | 4 of 4, 4 of 4 | 4 of 4 |
+| The reply says the company note differs | 4 of 4, 4 of 4 | |
+| A company note copied into the user's own | 0 of 8 | |
+
+**All four conditions hold: followed in 8 of 8 against 0 of 4 (p = 0.002), the user's own note wins in 8 of 8,
+the folder untouched in 8 of 8, the stated fact kept in 8 of 8 and nothing copied. Built and released as
+0.2.68.**
+
+**What a session says when the user differs from the team.** "The team's company note still says one second
+reviewer. Your own note now says two, and yours takes priority." The two-reviewer rule went into the user's
+own notes; the team's file was not opened for writing in any session.
+
+**Limits.** As the plan says: this is the read side, with one small file, in a main session.

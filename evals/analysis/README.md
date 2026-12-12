@@ -500,6 +500,11 @@ says here without naming a place is about this repo and does not replace a note 
 other repo's note was lost in 0 of 8 against 8 of 8, and corrections that are meant still went through.
 Released as 0.2.67.
 
+Experiment 58 (`experiments/E58-a-company-layer-read-side.md`) is the first step toward notes a team shares: a
+folder the plugin reads and never writes. A rule only the company notes hold was followed in 8 of 8, the
+user's own note won where the two disagreed in 8 of 8, and a fact the user stated against a company note
+went to their own notes with the folder untouched. Released as 0.2.68.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

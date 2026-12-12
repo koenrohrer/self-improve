@@ -811,6 +811,34 @@ mode_prompt() {
   return 0
 }
 
+# ---------- the team's shared notes ----------
+# A folder named by the setting `company_notes` (a clone of a team repo, say) holds notes the whole team shares.
+# The plugin reads it at the start of a session and never writes to it: a change goes in the way the team
+# changes that repo. What fits in 3,000 characters is shown; the other files are named.
+company_block() {
+  local dir f name body total=0 shown=0 rest=""
+  setting company_notes ""; dir="$V"
+  [ -n "$dir" ] || return 0
+  case "$dir" in "~"|"~/"*) dir="$H${dir#\~}" ;; esac
+  dir="${dir//\\//}"; dir="${dir%/}"
+  [ -d "$dir" ] || return 0
+  for f in "$dir"/*.md; do
+    [ -f "$f" ] || continue
+    name="${f##*/}"
+    body=""; IFS= read -r -d '' -n 3001 body < "$f" || true     # no more than can be shown: a huge file costs nothing
+    body="${body%$'\n'}"
+    if [ $((total + ${#body})) -le 3000 ]; then
+      [ "$shown" = 0 ] && printf '%s\n' "self-improve: company notes, shared by the user's team and kept in $dir. They hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins. That folder is the team's: never write to it. If the user states something that differs from a company note, save it as their own note in the usual way and say in one line that the company note says otherwise."
+      printf '\n[%s]\n%s\n' "$name" "$body"
+      total=$((total + ${#body})); shown=$((shown + 1))
+    else
+      rest+="${rest:+, }$name"
+    fi
+  done
+  [ -n "$rest" ] && printf '\n%s\n' "More company notes, not shown here: $rest. Read one from that folder when your task is about it."
+  return 0
+}
+
 # ---------- SessionStart ----------
 mode_session_start() {
   read_input
@@ -877,6 +905,7 @@ mode_session_start() {
 
   jfield transcript_path; own_memory "$DIR" "$V"
   if [ "$AM" = on ] && ! repo_off "$DIR"; then printf '%s\n' "$AM_LINE"; fi
+  company_block
 
   if [ "$first_run" = 0 ]; then
     jfield source

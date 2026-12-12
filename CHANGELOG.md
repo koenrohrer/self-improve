@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.68
+Notes your team shares: a folder the plugin reads.
+
+- **The change.** A new setting, `company_notes`, names a folder, for example a clone of a team repo. At the start of every session the plugin shows the folder's `.md` files, up to 3,000 characters and the rest by name, and tells Claude: they hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins; never write to that folder; if the user states something that differs from a company note, save it as their own note and say in one line that the company note says otherwise. Without the setting nothing changes.
+- **Why.** The plugin keeps one person's notes, and most of what is worth knowing at work is about the company: every colleague's sessions learn it separately. This is the first step toward a shared layer under each person's own, and only the first: the read side.
+- **Checked** (experiment 58, plan committed first, 12 sessions of three turns on Claude Sonnet 5.5 and Claude Opus 5.5). A rule that only the company notes hold was followed in 8 of 8 sessions with the layer and 0 of 4 without (p = 0.002). Where the user's own note and a company note disagreed, the user's own won in 8 of 8. When the user stated something that differs from a company note, it was saved to their own notes in 8 of 8, the reply said that the company note says otherwise in 8 of 8, and the folder was byte for byte unchanged in 8 of 8. No company note was copied into the user's own.
+- **What it does not do.** It does not fetch or update the folder: that is your team's repo and its pull requests. It does not offer a note of yours to the team. It does not check what is in the folder: a line there is followed like one of your own, so point it only at a folder your team reviews. A subagent does not get the company notes, and the notes page and `/self-improve:notes-show` do not list them.
+- **Tests.** 673 script checks, nine new; 136 secret-guard checks.
+
 ## 0.2.67
 What you say in one repo no longer replaces a note about another.
 

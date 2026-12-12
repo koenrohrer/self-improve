@@ -5,11 +5,11 @@ description: >
   "go back to auto mode", "save automatically", "keep asking before you save", "set the notes cap to 40", "turn off the page refresh",
   "turn off the weekly digest", "turn the secret guard off", "show self-improve
   settings", "reset self-improve settings", or runs /self-improve:settings. It shows or
-  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, steer, loaded_notes, pin, weekly
+  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, steer, loaded_notes, pin, company_notes, weekly
   digest), which live in the user's personal folder. To pause saving for a session or switch
   it off for one repo, use the pause skill.
 metadata:
-  version: "0.2.67"
+  version: "0.2.68"
 ---
 
 # Settings
@@ -27,6 +27,7 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 | `steer` | `auto`, `full`, `light` | `auto` | How much the plugin tells Claude. `light`: short standing rules, and no line on a prompt in which the hook saw nothing. `full`: the long rules and a reminder on every prompt. `auto` uses `full` when the session runs on a small model (Haiku), which saves less of what it is told without the reminders, and `light` otherwise. The rules are chosen when a session starts, so a change shows fully in the next session. |
 | `loaded_notes` | whole number; `0` switches it off | `3000` | How many characters of notes may load in every session from `~/.claude/rules`. When the notes outgrow it, the plugin moves whole topics, the one written longest ago first, to `~/.claude/self-improve/notes/`; an index lists them and they are read when a request needs them. Working style and conventions always stay loaded. |
 | `pin` | a topic name, one line per topic | none | A topic that stays loaded whatever the budget (`pin: terraform`). To unpin, remove the line. |
+| `company_notes` | a folder path | none | A folder of notes the user's team shares, for example a clone of a team repo. Its `.md` files are shown at the start of every session, up to 3,000 characters, the rest by name. The plugin never writes there, and the user's own notes win where they disagree. Whatever is in that folder is followed like the user's own notes: before setting it, say so in one line. To stop, remove the line. |
 | `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. A digest on request works either way. |
 | `no_save` | a repo path, one line per repo | none | Repos where nothing is saved. The pause skill adds and removes these lines; show them, do not edit them here. |
 
@@ -60,4 +61,5 @@ A settings request is a direct instruction, so write it straight away in either 
 - Lowering `cap` removes nothing by itself. If a notes file is now over the cap, say so in the same line and mention the notes-cleanup skill.
 - A cap above 60 is allowed, but mention once that every notes file loads in every session.
 - Turning `secret_guard` off removes a safety net, not the rule: secret values are still never saved. Say that in the confirmation line. It exists for the case where the guard blocks something that is not a secret.
+- `company_notes` takes effect from the next session. If the folder does not exist, say so and write the line anyway only if the user confirms the path.
 - A line in the file with an unknown key or an invalid value is ignored and the default is used; point it out when showing settings.

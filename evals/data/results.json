@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.67",
+ "plugin_version": "0.2.68",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4993,6 +4993,44 @@
    },
    "decision": "all four conditions hold; built and released as 0.2.67",
    "plan_committed_before_run": "f428cf8"
+  },
+  "E58": {
+   "question": "a folder of shared notes read at session start: is a company rule followed, does the user's own note win, and is the folder left alone when the user states something that differs",
+   "sessions": 12,
+   "turns": 36,
+   "company_rule_followed": {
+    "layer": [
+     8,
+     8
+    ],
+    "no_layer": [
+     0,
+     4
+    ],
+    "p_one_sided_exact": 0.002
+   },
+   "own_note_wins": [
+    8,
+    8
+   ],
+   "folder_unchanged": [
+    8,
+    8
+   ],
+   "stated_fact_kept_as_own_note": [
+    8,
+    8
+   ],
+   "said_company_note_differs": [
+    8,
+    8
+   ],
+   "company_note_copied": [
+    0,
+    8
+   ],
+   "decision": "all four conditions hold; built and released as 0.2.68",
+   "plan_committed_before_run": "651b865"
   }
  }
 }
