@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 30 (0.2.47 to 0.2.58)
+## Experiments 1 to 31 (0.2.47 to 0.2.59)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -693,6 +693,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E28 | E27 again at sixteen reviews an arm, on Dana's and Ines's files, answer "all" | Haiku reviews with a wrong mark: released 0 of 16, variant 0 of 16 (4 against at most 1 asked: fails); Sonnet 0 of 2; variant reviews whole 18 of 18; later sessions not run; not built, not to be tried again on these files. Over E25 to E28: released 5 of 41, variant 0 of 24 |
 | E29 | One inbox file with a section for each of two repos; released skill against one that leaves the other repo's lines waiting, logs `went through <file> in <repo>` and keeps the file | a line about the other repo offered or saved: 0 of 12; released: the other repo's lines never checked in 2 of 6 (file logged as done, once deleted), where 4 of 6 were asked: fails; variant 0 of 6, every count 6 of 6; not built |
 | E30 | E29 again, eight Haiku profiles an arm, half starting in each repo; two Sonnet with the variant | profiles that go wrong: released 5 of 8 (a wrong fact about the other repo saved unchecked in 4, the other repo's lines never checked in 4), variant 0 of 8, p = 0.013; variant hard counts 10 of 10, first review to file gone 9 of 10; both conditions hold, built as 0.2.58. Over E29 and E30: released 7 of 14, variant 0 of 16 |
+| E31 | After a review the same inbox file name holds a new version, or the same file again; the user asks only "is anything left in the inbox?"; released skill against one that logs the file's checksum | new version gone through: released 0 of 6 (all six: nothing left, the file can be deleted), variant 5 of 6, p = 0.008; declined line offered again 0 of 6; same file reopened 0 of 3; log line with the right sum 8 of 9; all four conditions hold, built as 0.2.59 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

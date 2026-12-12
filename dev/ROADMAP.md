@@ -198,7 +198,8 @@ step behind its own experiment with the plan committed first:
    - Notes in the plugin's own format (header, dates, sources), more than two repos, and a user who accepts a
      convention that later turns out wrong for them.
    Queue after experiment 30, in this order, each with its plan committed first:
-   - A new version of an inbox file that nobody announces: the `went through` line keeps it closed.
+   - Done in 0.2.59 (experiment 31): a new version of an inbox file that nobody announces. The log line
+     carries the file's checksum; 5 of 6 saw the new version, against 0 of 6.
    - A taken fact that later turns out wrong: is the note replaced, and does `not checked` go?
    - A file whose lines do not say which repo they are about.
    - A line saved in part; a fact refused as an instruction (seen once each).

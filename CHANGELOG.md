@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.59
+A new version of a colleague's file is seen without your saying it is one.
+
+- **The change.** Three sentences in the `team-notes` skill. The log line a review writes ends `sum <number>`, the first number `cksum` prints for the file. A file with such a line is left closed while the number still matches, and gone through again, as a new version, when it does not.
+- **Why.** Since 0.2.54 a file with a `went through` line is not opened again unless you say it is a new version, so that a file left behind by a refused delete is not reviewed twice. By its name and the log, a new version saved under the same name is that same file. Asked only "is anything left in the inbox?", all six test sessions with the skill as it was said nothing was left and that the file could be deleted; none asked whether it was new.
+- **Checked** (experiment 31, plan committed first, 36 sessions on Claude Haiku 5.5 and Claude Sonnet 5.5). With the change, 5 of 6 sessions went through the new version (p = 0.008), offered its one new line and not the line declined the week before. The sixth had written no log line on day 1 and said a file was waiting. The same file put back unchanged was left closed in 3 of 3, with "has not changed since". The number in the log was the right one in all eight lines that carry one. All four conditions held.
+- **Limits.** One file, one new version, one question. `cksum` comes with Git Bash on Windows and with macOS; it was run here on Linux only. One review in nine wrote nothing to the log.
+- **Tests.** 633 script checks, one of them extended; 136 secret-guard checks.
+
 ## 0.2.58
 A colleague's file about several repos is gone through one repo at a time.
 

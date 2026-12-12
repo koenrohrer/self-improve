@@ -368,6 +368,13 @@ session then found the file done or gone. Five of eight went wrong against none 
 (p = 0.013), and the variant held every hard count in ten profiles, so it is the skill from 0.2.58. Over both
 experiments: released 7 of 14, variant 0 of 16.
 
+Experiment 31 (`experiments/E31-a-new-version-nobody-announces.md`) put a new version of a reviewed file into
+the inbox under the same name and had the user ask only whether anything was left. The released skill, which
+goes by the name and the log, said in 6 of 6 that nothing was and that the file could be deleted. A variant
+that writes the file's `cksum` into the `went through` line and compares it later went through the new version
+in 5 of 6 (p = 0.008), offered the one new line and not the one declined before, and left the same file alone
+when it was the same file (3 of 3). It is the skill from 0.2.59.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

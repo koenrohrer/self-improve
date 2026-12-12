@@ -1343,7 +1343,8 @@ ok("skills: team-notes is there, refuses instructions, saves nothing before the 
    and "Sort every line into one of five kinds" in tn and "(from <name>, not checked)" in tn and "Leave it out and count it" in tn
    and "with the line's first five words and no more" in tn and "Outside this skill the inbox is never read" in tn
    and "a line the user did not take is not an answer to anything" in tn
-   and "inbox: went through <file name> in <repo>" in tn and "Leave its lines about another repo alone" in tn and "the file is not finished" in tn, str(names))
+   and "inbox: went through <file name> in <repo>" in tn and "Leave its lines about another repo alone" in tn and "the file is not finished" in tn
+   and "(from <name>) sum <number>" in tn and "cksum < <the file>" in tn and "unless its `sum` no longer matches" in tn, str(names))
 rc, out, err = sx.hook("prompt", prompt="look back over this week")
 ok("prompt: a request to look back is addressed to the plugin", out.startswith("self-improve: this request is addressed to the plugin"), out)
 # ---- Claude Code's own memory on the notes page (0.2.42)

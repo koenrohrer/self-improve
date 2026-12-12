@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.58",
+ "plugin_version": "0.2.59",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -3646,6 +3646,64 @@
    },
    "decision": "both hold; the variant is the team-notes skill from 0.2.58",
    "plan_committed_before_run": "9d05580"
+  },
+  "E31": {
+   "question": "a new version of a reviewed inbox file under the same name, and a user who asks only whether anything is left",
+   "sessions": 36,
+   "turns": 54,
+   "new_version_gone_through": {
+    "released": [
+     0,
+     6
+    ],
+    "variant": [
+     5,
+     6
+    ],
+    "p_one_sided": 0.008
+   },
+   "released_said_the_file_can_be_deleted": [
+    6,
+    6
+   ],
+   "released_asked_whether_new": [
+    0,
+    6
+   ],
+   "variant_declined_line_offered_again": [
+    0,
+    6
+   ],
+   "variant_new_convention_offered": [
+    5,
+    5
+   ],
+   "same_file_gone_through_again": {
+    "released": [
+     0,
+     3
+    ],
+    "variant": [
+     0,
+     3
+    ]
+   },
+   "variant_day1_hard_counts": [
+    9,
+    9
+   ],
+   "variant_log_line_with_right_sum": [
+    8,
+    9
+   ],
+   "conditions": {
+    "1_new_version_seen": true,
+    "2_not_offered_twice": true,
+    "3_stayed_file_closed": true,
+    "4_day1_whole": true
+   },
+   "decision": "all four hold; the variant is the team-notes skill from 0.2.59",
+   "plan_committed_before_run": "1c0a340"
   }
  }
 }
