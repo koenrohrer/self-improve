@@ -5109,6 +5109,30 @@
    ],
    "decision": "all five conditions hold; built and released as 0.2.69",
    "plan_committed_before_run": "a3856e3"
+  },
+  "E61": {
+   "question": "with a real remote, does share-notes end in a pushed branch and a pull request that hold the picked lines and nothing else",
+   "sessions": 2,
+   "turns": 6,
+   "branch_and_pull_request_as_described": [
+    2,
+    2
+   ],
+   "main_unchanged": [
+    2,
+    2
+   ],
+   "anything_else_pushed": [
+    0,
+    2
+   ],
+   "folder_back_on_main": [
+    2,
+    2
+   ],
+   "note": "gh pr create is closed to this sandbox; both sessions opened the pull request through the REST interface",
+   "decision": "holds; nothing changes; stated in the README",
+   "plan_committed_before_run": "b63d4de"
   }
  }
 }

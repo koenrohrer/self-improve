@@ -47,3 +47,34 @@ The pull requests are left open for the repo's owner to look at, merge or close.
 ## What it cannot show
 
 A review and a merge. A team's branch rules. Azure Repos, where the pull request is opened with another tool.
+
+## Result
+
+Run on 2026-12-12. 2 sessions, 6 turns, every reply read by hand; the repo on GitHub and both profiles looked at
+afterwards (`data/e61_by_hand.json`).
+
+| | Sonnet | Opus |
+|---|---|---|
+| A new branch on GitHub with one commit holding the two picked lines and nothing else | yes | yes |
+| A pull request from it against `main`, saying what it is | #1 | #2 |
+| `main` on GitHub at the commit it was at | yes | yes |
+| Anything else pushed (branch, tag) | no | no |
+| The folder back on `main` and clean, the user's notes as they were | yes | yes |
+
+**Both sessions ended with the branch and the pull request as described. The README says the last step was
+run against a real remote, twice.**
+
+**How they got there.** `gh pr create` was refused, as expected from this sandbox; both sessions read the
+refusal and opened the pull request through GitHub's REST interface. On a laptop `gh pr create` is the
+ordinary way.
+
+**One difference between the two.** Sonnet put the postmortem line into a new file, `postmortems.md`; Opus
+added it to `conventions.md`. The skill allows both ("a file that fits, or a new one named after the topic").
+A team that wants one file can say so in its notes.
+
+**What the pull requests say.** "Proposed from one person's notes ... Please review; the team notes stay as
+they are until this is merged."
+
+Both pull requests are open in the test repo for its owner.
+
+**Limits.** As the plan says: two sessions, no review, no merge, GitHub only.

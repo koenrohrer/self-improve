@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.69 (no new version: nothing a session loads has changed)
+
+- **Experiment 61: the last step of share-notes, with a real remote.** In a clone of a private GitHub repo with made-up notes, one session on Sonnet and one on Opus offered, took the pick, and on "push the branch and open the pull request" did so: one commit with the two picked lines on a new branch, a pull request against `main`, `main` as it was, nothing else pushed. Nothing changed in the plugin.
+
 ## 0.2.69
 Offering your notes to the team: a new skill, share-notes.
 

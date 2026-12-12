@@ -514,6 +514,10 @@ colleague would need too and puts what the user picks on a branch of the team's 
 the right four of eight, none of the user's own, wrote nothing before the pick, and left the branch that
 sessions read as it was. Released as 0.2.69.
 
+Experiment 61 (`experiments/E61-the-last-step-with-a-real-remote.md`) ran the last step of share-notes against
+a real, private GitHub repo: both sessions pushed their branch and opened a pull request that holds the two
+picked lines and nothing else, with the team's main branch as it was.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
