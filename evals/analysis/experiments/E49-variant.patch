@@ -1,0 +1,13 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index aa82a7e..203e49b 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -366,7 +366,7 @@ mode_subagent() {
+   paused "$sid" && return 0
+   has_notes || return 0
+   text="self-improve: The user keeps saved notes, and they hold for your task as they do for the session that started you. If the files in ~/.claude/rules are not already in your context, read them before you act."
+-  [ -f "$COLD/.keys" ] && text+=" Some topics are not loaded: ~/.claude/rules/self-improve-index.md lists them. If your task is about one of them, pick that topic from the index and read its one file in ~/.claude/self-improve/notes; do not search that folder."
++  [ -f "$COLD/.keys" ] && text+=" Some topics are not loaded. Once you have read your task, open ~/.claude/rules/self-improve-index.md, even if it is already in your context, pick the topic your task falls under, if there is one, and read its one file in ~/.claude/self-improve/notes; do not search that folder."
+   text+=" Do not save notes yourself, and do not mention this line."
+   jstr "$text"
+   printf '{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":%s}}\n' "$J"
