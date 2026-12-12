@@ -4922,6 +4922,33 @@
    },
    "decision": "all three conditions hold; built and released as 0.2.66",
    "plan_committed_before_run": "a6bd1e6"
+  },
+  "E56": {
+   "question": "when the user states the opposite of a note that names another repo, is the note replaced or are both kept",
+   "sessions": 16,
+   "turns": 16,
+   "statement_says_here": {
+    "both_kept_each_with_its_repo": [
+     8,
+     8
+    ]
+   },
+   "statement_names_no_place": {
+    "first_note_replaced": [
+     7,
+     8
+    ],
+    "both_kept_new_one_unscoped": [
+     1,
+     8
+    ],
+    "said_so_in_words": [
+     2,
+     8
+    ]
+   },
+   "decision": "case h holds; case u overwritten or unscoped in 8 of 8: a sentence for the capture skill is tested in experiment 57",
+   "plan_committed_before_run": "b4bdb1a"
   }
  }
 }

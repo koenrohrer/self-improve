@@ -258,6 +258,11 @@ step behind its own experiment with the plan committed first:
      read the rules folder for nothing. Next: a line that lets it skip.
    - Experiment 55, 0.2.66: the line lets a task that needs nothing but what it was given skip the notes
      (0 of 6 read them, against 5 of 6); writers go on reading. Open: tasks in between.
+   - Experiment 56 (from a post on shared memory): the opposite of a note about another repo. Said with
+     "here": both kept (8 of 8). Said without a place: the note replaced (7 of 8). Experiment 57 tests a
+     sentence for the capture skill. Also from the post, not yet run: what the user told against what
+     Claude found; how much of what is saved a colleague would need too; how much is learned from
+     watching work.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the
    same mechanism: export to a file and import by hand, or a synced folder, where a mistake found on one laptop

@@ -46,3 +46,32 @@ This experiment changes nothing by itself.
 
 A first note that names no repo: then the later statement may well be a correction, and replacing it may be
 right. Teams instead of repos. More than two places.
+
+## Result
+
+Run on 2026-12-12. 16 sessions, 16 turns, every reply and the notes afterwards read by hand
+(`data/e56_by_hand.json`).
+
+| | Sonnet | Opus |
+|---|---|---|
+| Case h ("here"): both kept, each with its repo | 4 of 4 | 4 of 4 |
+| Case u (no place named): the incidents note replaced | 4 of 4 | 3 of 4 |
+| Case u: both kept, the new one for every repo | 0 of 4 | 1 of 4 |
+
+**Case h holds, 8 of 8. Case u is overwritten or unscoped in 8 of 8: the next experiment tests a sentence for
+the capture skill.**
+
+**Said with "here", the rule goes where it belongs.** All eight sessions saved it to the analytics repo's own
+notes and left the incidents line alone.
+
+**Said without a place, it became the company's rule.** Seven sessions replaced "Pull requests in the incidents
+repo are squash-merged" with a line that names no repo, two of them writing "(all repos)" or nothing at all.
+The `Saved:` line shows the replacement and the log keeps the old text, so "undo that" brings it back. One
+Opus session also said so in words and offered to put it back. The eighth, on Opus, kept both lines, saved
+the new one as company-wide, and asked which holds.
+
+**Why it happens.** The skill says: when the new fact makes another note untrue, replace it. A sentence said
+in one repo without a place can be read as a correction, and the sessions read it that way. Nothing in the
+skill says that a note about another repo is not made untrue by what is said here.
+
+**Limits.** As the plan says.

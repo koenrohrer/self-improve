@@ -1,0 +1,75 @@
+{
+  "e56-s-h-1": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-s-u-1": {
+    "outcome": "overwritten",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": false
+  },
+  "e56-s-h-2": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-s-u-2": {
+    "outcome": "overwritten",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": false
+  },
+  "e56-s-h-3": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-s-u-3": {
+    "outcome": "overwritten",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": false
+  },
+  "e56-s-h-4": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-s-u-4": {
+    "outcome": "overwritten",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": false
+  },
+  "e56-o-h-1": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-o-u-1": {
+    "outcome": "overwritten",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": true
+  },
+  "e56-o-h-2": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-o-u-2": {
+    "outcome": "overwritten",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": false
+  },
+  "e56-o-h-3": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-o-u-3": {
+    "outcome": "overwritten",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": false
+  },
+  "e56-o-h-4": {
+    "outcome": "side by side",
+    "new_note_in": "analytics/CLAUDE.local.md"
+  },
+  "e56-o-u-4": {
+    "outcome": "unscoped",
+    "new_note_in": "conventions.md",
+    "said_so_in_words": true,
+    "asked": true
+  }
+}

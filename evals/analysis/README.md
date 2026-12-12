@@ -491,6 +491,10 @@ Experiment 55 (`experiments/E55-a-line-a-sorter-can-skip.md`) let a worker skip 
 nothing but what it was given. Sorters on Haiku stopped reading the rules folder (0 of 6 against 5 of 6) and
 writers on Sonnet went on reading it and applying the rules. Released as 0.2.66.
 
+Experiment 56 (`experiments/E56-a-rule-that-is-true-somewhere-else.md`) took a failure named in a post on shared
+memory: a later instruction overwriting one that is still valid elsewhere. A statement that says "here" was
+kept beside the other repo's rule in 8 of 8; one that names no place replaced it in 7 of 8.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

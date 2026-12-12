@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.66 (no new version: nothing a session loads has changed)
+
+- **Experiment 56: a rule that is true somewhere else.** The notes hold "pull requests in the incidents repo are squash-merged"; in the analytics repo the user says the opposite. Said with "here", both were kept, each with its repo (8 of 8). Said without a place, the incidents note was replaced by a rule for every repo in 7 of 8 and kept beside a contradicting one in the eighth. The question comes from a post on shared memory for company agents. Experiment 57 tests a sentence for the capture skill.
+
 ## 0.2.66
 A subagent whose task needs nothing but what it was given leaves the notes alone.
 
