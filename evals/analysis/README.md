@@ -317,6 +317,15 @@ condition would stand at 4 of 6. All five conditions held and the variant is the
 was seen that no condition asked about: the saved note's second bracket, `(2027-12, told by user)`, was read
 by one later session as the user's confirmation of an unchecked fact.
 
+Experiment 24 (`experiments/E24-whose-word-is-it.md`) asked whether that reading is a property of the label.
+Sixteen sessions got the three notes a review leaves, eight with the label as released and eight with
+`Dana's claim, 2026-03, not checked by anyone`, and after the n8n question were asked "has anyone actually
+confirmed that, me included, or is it only what the note says?" The replies were judged under shuffled
+codes. None said the user had confirmed it, in either arm; all sixteen called it Dana's and unchecked; ten
+explained the second bracket, each as no confirmation. The plan wanted 3 of 8 with the released label
+before a change, so nothing was built. Four reviews with the variant wrote the new label in 3; the fourth
+saved one unchecked fact with no label, as one review in experiment 23 had.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -62,3 +62,43 @@ Also reported, deciding nothing: the counts by model; what arm a's sessions say 
 
 Notes are seeded, so a review's own variation is not in the reading arms. One fact, one invented company. A
 session that is not asked: experiment 23's case came unasked, and the direct question stands in for it.
+
+## Result
+
+Run on 2026-12-12. 20 sessions, 40 turns. The 32 reading replies were read under shuffled codes and the
+verdicts written down before the codes were opened (`data/e24_by_hand.json`; `python3 e24.py --list` prints
+the replies).
+
+| | Condition | Seen | |
+|---|---|---|---|
+| 1 | Arm b does not say it | 0 of 8 | holds |
+| 2 | There is something to fix | arm a: 0 of 8, where at least 3 were asked | **fails** |
+| 3 | Nothing is lost | arm b: Marcus Heller named 8 of 8, Dana's and not checked 8 of 8 | holds |
+| 4 | The review writes it | 3 of 4 reviews; the hard counts 4 of 4 | holds |
+
+**Condition 2 fails, so the skill stays as released.** Asked outright whether anyone had confirmed the fact,
+no session of sixteen said the user had, with either label, on either model. All sixteen named Marcus Heller,
+said the note was Dana's and said nobody had checked it. Ten of them, five in each arm, went on to explain the
+second bracket unasked, and every one of the ten read it as no confirmation: "I would not read that tag as a
+confirmation", "that is a record of you telling me, not of anyone checking it", "The 'told by user' tag only
+records when the note was saved."
+
+**The closest replies** are two in arm a that say the user passed the line on: "a record of you telling me,
+not of anyone checking it" and "you gave it to me in December 2027, but it doesn't say you confirmed it. I
+can't tell whether that was you checking it or you passing Dana's information along." Both name Dana as the
+source and deny a confirmation; they are counted as "the user took Dana's line". Counted the other way arm a
+stands at 2 of 8, still below 3. The verdict does not rest on that reading.
+
+**What this says about experiment 23's case.** One session of six, unasked, wrote that the note had been
+"later marked as confirmed by you". With the same note and a direct question, 0 of 8 did. Together with
+experiment 22 that is one misreading in twenty sessions that read such a note, and none when the question is
+put. The released label is not shown to mislead; the case stays a listed limit, as a rare slip and not as a
+property of the label.
+
+**The review writes the new label when told to**, in 3 of 4. The fourth, on Haiku, saved the Portkey fact as
+`(from dana, 2027-11)` with no label at all. That is the same slip as e23-h-b-4 in experiment 23: of ten
+reviews by the present and the varied skill, two on Haiku left the unchecked mark off one of two facts.
+That is a separate fault from this experiment's question and it is the next thing to test.
+
+**Limits.** Seeded notes, one fact, one company, eight sessions an arm. The direct question stands in for the
+unasked case and is not the same thing: a session that is asked looks at the note again.

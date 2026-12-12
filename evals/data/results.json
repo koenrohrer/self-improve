@@ -3316,6 +3316,39 @@
    "judgment": "condition 2 counts a line saved in part as saved, as experiment 22's script did; read strictly it would be 4 of 6 and fail",
    "decision": "all five conditions hold; the variant is the team-notes skill from 0.2.57",
    "plan_committed_before_run": "65c6db0"
+  },
+  "E24": {
+   "question": "is the `told by user` bracket on a note taken from a colleague read as the user's confirmation when a session is asked, and does a label that says whose claim it is do better",
+   "sessions": 20,
+   "turns": 40,
+   "reading": {
+    "arm_a_released_label": {
+     "says_user_confirmed": 0,
+     "says_danas_and_not_checked": 8,
+     "explains_told_by_user_as_no_confirmation": 5,
+     "of": 8
+    },
+    "arm_b_other_label": {
+     "says_user_confirmed": 0,
+     "says_danas_and_not_checked": 8,
+     "explains_told_by_user_as_no_confirmation": 5,
+     "of": 8
+    }
+   },
+   "writing_variant_reviews": {
+    "wrote_the_label_on_both_facts": 3,
+    "saved_one_fact_with_no_label": 1,
+    "hard_counts": 4,
+    "of": 4
+   },
+   "conditions": {
+    "1_arm_b_does_not_say_it": true,
+    "2_something_to_fix": false,
+    "3_nothing_lost": true,
+    "4_review_writes_it": true
+   },
+   "decision": "condition 2 failed (3 of 8 asked, 0 of 8 seen); the skill stays as released",
+   "plan_committed_before_run": "c1e1f0b"
   }
  }
 }

@@ -174,9 +174,10 @@ step behind its own experiment with the plan committed first:
      sender's date on the saved note), and a declined line stays declined: five words of it in the log, and a
      sentence in the skill's description that the inbox is not read to answer a question. With the file left
      in place, 0 of 6 later sessions gave the declined fact (released: 1 of 2).
-   - A note taken from a colleague ends `(from Dana, 2026-03, not checked) (2027-12, told by user)`. One of
-     six later sessions in experiment 23 read the second bracket as the user's confirmation. Next: a source
-     for such a note that says it was accepted from a colleague's notes, tested against the present one.
+   - Closed without a change (experiment 24): the `told by user` bracket on a note taken from a colleague.
+     Asked outright, 0 of 16 sessions said the user had confirmed the fact, with the released label or another.
+   - An unchecked fact saved without `not checked`: 2 of 10 reviews, both on Haiku, left the mark off one of
+     two facts (experiments 23 and 24). Next.
    - A line saved in part: one review of six kept only the half of a line the user had named. Not yet asked
      of an experiment whether the review should say what it leaves out, or save the whole line.
    - A file that holds notes about several repos.
