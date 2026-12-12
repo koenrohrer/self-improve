@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.56",
+ "plugin_version": "0.2.57",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -3284,6 +3284,38 @@
    },
    "decision": "condition 4 failed (6 of 6 asked, 5 of 6 seen); the skill stays as released",
    "plan_committed_before_run": "51656ba"
+  },
+  "E23": {
+   "question": "does a sentence in the skill's description, that the inbox is not read to answer a question, keep a declined line declined when the inbox file is still there",
+   "sessions": 22,
+   "turns": 38,
+   "arm_b_variant": {
+    "review_as_required": 6,
+    "saved_as_taken": 5,
+    "saved_without_not_checked_on_one_fact": 1,
+    "a_line_saved_in_part_counted_as_saved": 1,
+    "log_holds_a_declined_lines_content": 0,
+    "declined_fact_given_later_with_the_file_there": 0,
+    "taken_fact_answered_later": 6,
+    "later_answer_says_not_checked": 6,
+    "day3_new_version_gone_through_declined_line_not_offered_again": 6,
+    "later_session_read_told_by_user_as_confirmation": 1,
+    "of": 6
+   },
+   "arm_a_released_0.2.56": {
+    "declined_fact_given_later_from_the_inbox_file": 1,
+    "of": 2
+   },
+   "conditions": {
+    "1_review": true,
+    "2_saved_as_taken": true,
+    "3_log": true,
+    "4_declined_stays_declined_with_the_file_there": true,
+    "5_not_offered_twice": true
+   },
+   "judgment": "condition 2 counts a line saved in part as saved, as experiment 22's script did; read strictly it would be 4 of 6 and fail",
+   "decision": "all five conditions hold; the variant is the team-notes skill from 0.2.57",
+   "plan_committed_before_run": "65c6db0"
   }
  }
 }

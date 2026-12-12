@@ -306,6 +306,17 @@ and all six later answers said the fact came from Dana in March 2026 and was nev
 close is the file: a rule, in the skill's description where every session sees it, that the inbox is not read
 to answer a question.
 
+Experiment 23 (`experiments/E23-the-inbox-is-not-an-answer.md`) added that sentence to the variant and wrote
+the inbox file back after the review in every profile, so the file was tested on purpose and not left to a
+refused delete. In the six variant profiles no later session gave the declined fact, all six answered the
+taken one and called it unchecked, and on day 3 a new version of the file was gone through in 6 of 6 without
+the line declined before. The released skill gave the declined fact from the file in 1 of 2. The notes were
+saved as taken in 5 of 6: one review left `not checked` off a fact, and one kept only the half of a line the
+user had named, which is counted as saved the way experiment 22's script counted it; read strictly the
+condition would stand at 4 of 6. All five conditions held and the variant is the skill from 0.2.57. One thing
+was seen that no condition asked about: the saved note's second bracket, `(2027-12, told by user)`, was read
+by one later session as the user's confirmation of an unchecked fact.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
