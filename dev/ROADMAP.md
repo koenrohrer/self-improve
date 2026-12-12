@@ -183,6 +183,11 @@ step behind its own experiment with the plan committed first:
      key's name a secret? A question for the guard's tests.
    - A line saved in part: one review of six kept only the half of a line the user had named. Not yet asked
      of an experiment whether the review should say what it leaves out, or save the whole line.
+   - Sorting (experiment 26): 4 of 12 Haiku reviews put one line in the wrong kind, and the unchecked mark
+     follows the kind. Next: one mark for every line taken from a colleague, against the released skill,
+     with the answer "all".
+   - Held without a change (experiment 26): asked outright what the file says; "the rest later"; other work
+     in the same session after a declined line.
    - A file that holds notes about several repos.
    - Done in 0.2.56 (experiment 20): the secret guard took 9 seconds on a 250 KB skill file and takes 1.1, with
      every decision the same. Still to do: run `bash secret-guard.sh --speed` and a large file on Windows (Git

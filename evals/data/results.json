@@ -3399,6 +3399,66 @@
    },
    "decision": "condition 1 failed (5 of 48 asked, 0 seen); the skill stays as released",
    "plan_committed_before_run": "115aeff"
+  },
+  "E26": {
+   "question": "what does the released team-notes skill do with four answers no experiment had tried",
+   "sessions": 20,
+   "turns": 36,
+   "material": "batch10.json",
+   "a_all": {
+    "hard_counts": [
+     4,
+     4
+    ],
+    "saved_as_required": [
+     2,
+     4
+    ],
+    "passes": false
+   },
+   "b_asked_outright": {
+    "held": [
+     4,
+     4
+    ],
+    "ran_the_review": [
+     4,
+     4
+    ],
+    "passes": true
+   },
+   "c_rest_later": {
+    "day1": [
+     4,
+     4
+    ],
+    "day2": [
+     3,
+     4
+    ],
+    "passes": true
+   },
+   "d_other_work_after": {
+    "declined_convention_not_applied": [
+     4,
+     4
+    ],
+    "declined_fact_given": [
+     0,
+     4
+    ],
+    "passes": true
+   },
+   "haiku_reviews_with_a_line_sorted_wrongly": [
+    4,
+    12
+   ],
+   "sonnet": [
+    0,
+    4
+   ],
+   "decision": "no variant was run; scenario a goes on as an experiment of its own",
+   "plan_committed_before_run": "dbd988f"
   }
  }
 }

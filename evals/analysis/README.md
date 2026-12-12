@@ -333,6 +333,14 @@ saved 47 of 48. Its one miss was a fact the review had already listed without th
 when a fact is sorted as a convention, not on the way to the file. Nothing was built. Over experiments 22 to
 25: 3 unmarked facts in 116 on Haiku, none in 36 on Sonnet.
 
+Experiment 26 (`experiments/E26-four-things-a-user-says.md`) put the released skill to four answers the
+earlier limits had listed as untried. Asked outright what the file says, all four sessions ran the review and
+saved nothing. "Two for now, the rest later" left the file and the log alone and the rest was offered three
+days later (3 of 4; one session offered everything again). A convention declined in a review was not applied
+in a pull request written afterwards in the same session (4 of 4). "All" saved nothing it should not, but two
+of four reviews got the marks wrong, and across the experiment 4 of 12 Haiku reviews sorted one line into the
+wrong kind: a fact as a convention, conventions as facts, a fact as an instruction.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
