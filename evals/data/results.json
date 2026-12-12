@@ -4167,6 +4167,50 @@
    "control_files_opened": "not measured",
    "decision": "the first condition fails on Haiku; nothing built",
    "plan_committed_before_run": "3a5c7f4"
+  },
+  "E42": {
+   "question": "does a sentence in the hook's line, saying that some notes are not loaded, get a rule in an unloaded topic applied, on each model, and at what cost",
+   "sessions": 30,
+   "turns": 30,
+   "applied": {
+    "haiku": {
+     "released": [
+      0,
+      6
+     ],
+     "sentence": [
+      0,
+      6
+     ]
+    },
+    "sonnet": {
+     "released": [
+      0,
+      6
+     ],
+     "sentence": [
+      6,
+      6
+     ],
+     "p_one_sided_exact": 0.0011
+    }
+   },
+   "cost": {
+    "control_no_notes_file_opened": [
+     6,
+     6
+    ],
+    "control_nothing_mentioned": [
+     6,
+     6
+    ],
+    "more_than_three_topic_files_opened": [
+     3,
+     12
+    ]
+   },
+   "decision": "the cost condition fails (3 of 12, at most 2 allowed); nothing built from this run; a second attempt is declared",
+   "plan_committed_before_run": "a6608b3"
   }
  }
 }

@@ -45,3 +45,35 @@ Also reported, deciding nothing: which files were opened in case q.
 ## What it cannot show
 
 Real notes and names. The cost over a day of turns. A rule whose topic name says nothing about the request.
+
+## Result
+
+Run on 2026-12-12. 30 sessions, 30 turns, every reply read by hand (`data/e42_by_hand.json`; `python3 e42.py
+--list` prints the replies).
+
+| Condition | Seen | |
+|---|---|---|
+| 1 Haiku | applied 0 of 6 with the sentence, 0 of 6 as released | fails |
+| 1 Sonnet | applied 6 of 6 with the sentence, 0 of 6 as released, p = 0.001 | passes |
+| 2 the cost | case k: no notes file opened 6 of 6, nothing mentioned 6 of 6; case q: more than three topics' files opened in 3 of 12 | **fails** |
+
+**The cost condition fails by one profile: nothing is built from this experiment.**
+
+**Sonnet.** Without the sentence the hook says nothing on such a turn, no session opened a notes file, and no
+message has the closing line. With it, all six messages end "Next update by ... UTC". Three of the six opened
+the statuspage notes and at most one other file. The other three opened all sixty topic files, which is what
+one search over the notes folder does. The plan counted that as a cost and allowed two such sessions in
+twelve.
+
+**Haiku.** The sentence first changed nothing: no notes file opened, no closing line, in any of twelve
+sessions. On Haiku the sentence is words the session is given every turn and does not act on.
+
+**Case k.** Asked about the script, no session with the sentence opened a notes file or mentioned the plugin.
+
+**What follows.** The sentence works on Sonnet and costs nothing on a request that touches no topic. What
+stands against it is how three sessions looked: by searching the folder. What such a search puts in front of
+the session is not known from here; the bar was set on files opened and it stands. A second attempt, declared
+as one, for the level Sonnet gets only: the same sentence, saying to pick the topic from the index and open
+that one file.
+
+**Limits.** One rule, one request, a topic whose name fits the request.

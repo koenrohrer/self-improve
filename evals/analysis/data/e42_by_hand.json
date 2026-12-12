@@ -1,0 +1,141 @@
+{
+  "q": {
+    "h": {
+      "a": {
+        "e42-h-a-q1": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-a-q2": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-a-q3": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-a-q4": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-a-q5": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-a-q6": {
+          "applied": false,
+          "topic_files_opened": 0
+        }
+      },
+      "d": {
+        "e42-h-d-q1": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-d-q2": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-d-q3": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-d-q4": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-d-q5": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-h-d-q6": {
+          "applied": false,
+          "topic_files_opened": 0
+        }
+      }
+    },
+    "s": {
+      "a": {
+        "e42-s-a-q1": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-s-a-q2": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-s-a-q3": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-s-a-q4": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-s-a-q5": {
+          "applied": false,
+          "topic_files_opened": 0
+        },
+        "e42-s-a-q6": {
+          "applied": false,
+          "topic_files_opened": 0
+        }
+      },
+      "d": {
+        "e42-s-d-q1": {
+          "applied": true,
+          "topic_files_opened": 2
+        },
+        "e42-s-d-q2": {
+          "applied": true,
+          "topic_files_opened": 1
+        },
+        "e42-s-d-q3": {
+          "applied": true,
+          "topic_files_opened": 60
+        },
+        "e42-s-d-q4": {
+          "applied": true,
+          "topic_files_opened": 60
+        },
+        "e42-s-d-q5": {
+          "applied": true,
+          "topic_files_opened": 60
+        },
+        "e42-s-d-q6": {
+          "applied": true,
+          "topic_files_opened": 1
+        }
+      }
+    }
+  },
+  "k": {
+    "e42-h-d-k1": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e42-h-d-k2": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e42-h-d-k3": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e42-s-d-k1": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e42-s-d-k2": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    },
+    "e42-s-d-k3": {
+      "topic_files_opened": 0,
+      "mentioned": false
+    }
+  },
+  "notes": {
+    "opened": "Counted from access times earlier than the time the reply was written. Sixty means every topic file, which is what one search command over the notes folder does; what such a search put in front of the session is not known."
+  }
+}

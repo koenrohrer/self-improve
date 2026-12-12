@@ -425,6 +425,11 @@ names no unloaded topic, that such notes exist and where their topics are listed
 nothing, 0 of 6 in every arm. On Sonnet, where the hook says nothing else on such a turn, both profiles
 applied the rule. Not built; the next experiment runs both models with both arms alongside.
 
+Experiment 42 (`experiments/E42-the-sentence-on-both-models.md`) ran the sentence on both models with both
+arms alongside. On Sonnet the rule was applied in 6 of 6 with it and 0 of 6 without; on Haiku in none, with
+the sentence first or last. Three Sonnet sessions looked by searching the whole notes folder, which the
+plan's cost bar did not allow, so it was not built from this run.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
