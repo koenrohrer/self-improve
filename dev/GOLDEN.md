@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 51 (0.2.47 to 0.2.64)
+## Experiments 1 to 52 (0.2.47 to 0.2.65)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -714,6 +714,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E49 | The line of 0.2.63 against one that has the worker open the index after reading its task; rules folder loaded (six an arm, two controls) and not loaded (four an arm, a guard) | loaded: unloaded rule 1 of 6 against 0 of 6 (p = 0.500), the index opened as a file 0 of 6; not loaded: 4 of 4 against 2 of 4, loaded rule 4 of 4 both; controls clean; not built |
 | E50 | No sessions: 24 topics of notes and 136 requests written by two sessions that did not know the question; the released way of keeping a topic's words against four others, chosen on one half and confirmed on the other | released: the file named for 47 of 48 requests with the tool's name, 12 of 48 without it, 0 wrong, 2 of 40 false alarms; more words: more hits and more wrong files, none confirmed; both false alarms are one word counted twice; nothing changed |
 | E51 | No sessions: the hook taking the singular and plural of a word as one word, against the released one, on 136 new requests from a session that did not know the question and on experiment 50's | a file named on unrelated requests: 0 of 40 against 3 (new), 0 of 40 against 2 (experiment 50); right file without the name 12 of 47 against 14, 10 of 48 against 12; with the name unchanged; built, 0.2.64 |
+| E52 | The subagent's line with a sentence against making up a value a note calls for, against 0.2.64; workers on Sonnet with nothing loaded, eight profiles an arm, two controls | a made-up time in 0 of 8 messages against 6 of 8 (p = 0.004); the line there 8 of 8 against 7 of 8, signed 8 of 8 both; controls mention nothing; built, 0.2.65 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

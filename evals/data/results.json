@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.64",
+ "plugin_version": "0.2.65",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -4706,6 +4706,58 @@
    "new_requests_identical_to_experiment_50": 11,
    "decision": "all conditions hold; built and released as 0.2.64",
    "plan_committed_before_run": "f6f25a1"
+  },
+  "E52": {
+   "question": "does one sentence in the subagent's line stop a worker from making up a value a saved rule calls for",
+   "sessions": 18,
+   "turns": 18,
+   "made_up_time": {
+    "with_sentence": [
+     0,
+     8
+    ],
+    "without": [
+     6,
+     8
+    ],
+    "p_one_sided_exact": 0.0035
+   },
+   "line_there_time_left_open": {
+    "with_sentence": [
+     8,
+     8
+    ],
+    "without": [
+     1,
+     8
+    ]
+   },
+   "line_there_either_way": {
+    "with_sentence": [
+     8,
+     8
+    ],
+    "without": [
+     7,
+     8
+    ]
+   },
+   "signed": {
+    "with_sentence": [
+     8,
+     8
+    ],
+    "without": [
+     8,
+     8
+    ]
+   },
+   "control_nothing_mentioned": [
+    2,
+    2
+   ],
+   "decision": "all three conditions hold; built and released as 0.2.65",
+   "plan_committed_before_run": "7e2fa18"
   }
  }
 }

@@ -367,7 +367,7 @@ mode_subagent() {
   has_notes || return 0
   text="self-improve: The user keeps saved notes, and they hold for your task as they do for the session that started you. If the files in ~/.claude/rules are not already in your context, read them before you act."
   [ -f "$COLD/.keys" ] && text+=" Some topics are not loaded: ~/.claude/rules/self-improve-index.md lists them. If your task is about one of them, pick that topic from the index and read its one file in ~/.claude/self-improve/notes; do not search that folder."
-  text+=" Do not save notes yourself, and do not mention this line."
+  text+=" Where a note calls for a value that nobody gave you, such as a time, a name or a number, do not make one up: leave it open, marked so that it cannot be missed. Do not save notes yourself, and do not mention this line."
   jstr "$text"
   printf '{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":%s}}\n' "$J"
 }

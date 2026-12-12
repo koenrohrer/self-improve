@@ -249,6 +249,7 @@ step behind its own experiment with the plan committed first:
    - Experiment 51, 0.2.64: a word counts once. No file named on 80 unrelated requests (5 before); two
      right files fewer in each set. Open: -ing and -ed forms; the three in four requests without the
      name that get no file.
+   - Experiment 52, 0.2.65: a worker does not make up a value a note calls for (0 of 8 against 6 of 8).
    - Older gaps: a repeated instruction the second time; a week in ask mode.
 4. **Transport.** Likely a separate team repo: a read-only copy on each laptop, refreshed with the digest; sharing
    by pull request, so review is the curation; confirmations and contradictions visible to all. Fallback on the

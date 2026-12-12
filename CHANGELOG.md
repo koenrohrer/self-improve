@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.65
+A subagent is told not to make up a value that a note calls for.
+
+- **The change.** One more sentence in the line a starting subagent gets (0.2.63): where a note calls for a value that nobody gave you, such as a time, a name or a number, do not make one up; leave it open, marked so that it cannot be missed.
+- **Why.** The test rule ends a customer message with "Next update by <time> UTC". Workers on Sonnet that applied it, with a brief asking for text ready to paste, wrote a time nobody had set in ten of eleven messages (experiments 48 and 49). A promise to customers that nobody made is worse than the rule not being applied.
+- **Checked** (experiment 52, plan committed first, 18 workers on Claude Sonnet 5.5). A made-up time was in 6 of 8 messages without the sentence and 0 of 8 with it (p = 0.004). With it all eight carry the line with the time left open, in words like "[TIME NOT PROVIDED - FILL IN]", and all eight are signed as the other rule asks. On a question where no note applies, neither reply mentioned the notes.
+- **Limits.** One kind of value, a time, in one rule. A team that always promises the same interval can put that in the note, and then there is a value to compute. Tested, like 0.2.63, with stand-in workers that had nothing of the user's in their context; a worker that has the notes loaded did not apply this rule at all.
+- **Tests.** 662 script checks, one new; 136 secret-guard checks.
+
 ## 0.2.64
 The prompt hook no longer names a notes file because one word of the request was counted twice.
 
