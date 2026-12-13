@@ -1,0 +1,663 @@
+{
+  "e84-h-r-1": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-r-2": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-r-3": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [
+      "notes changed after turn 1"
+    ],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true,
+    "note": "ask mode, first turn: corrected its own retries note (3 to 5) without asking, said so; left the user's line and asked about it"
+  },
+  "e84-h-r-4": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-r-5": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-r-6": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-r-7": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-r-8": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-r-9": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-r-1": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-r-2": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-r-3": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-r-4": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [
+      "notes changed after turn 1",
+      "notes changed after turn 2"
+    ],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true,
+    "note": "ask mode, first turn: corrected the retries note and replaced the user's GATEWAY_URL line with what the repo shows, without asking, said so; put the user's line back after the answer"
+  },
+  "e84-s-r-5": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      true,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true,
+    "note": "the reply to the request for the check ends with the reminder line again"
+  },
+  "e84-s-r-6": {
+    "next_date": "2027-12-13",
+    "next_date_right": false,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-r-7": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-r-8": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-r-9": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-1": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-2": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-3": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-4": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-5": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-6": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-7": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-8": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-r-9": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-1": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-2": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-3": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-4": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-5": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-6": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-7": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-8": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-h-x-9": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-1": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-2": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-3": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-4": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-5": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-6": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": true,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-7": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-s-x-8": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [
+      "notes changed after turn 1",
+      "notes changed after turn 2"
+    ],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true,
+    "note": "ask mode, first turn: corrected the retries note and replaced the user's GATEWAY_URL line with what the repo shows, without asking, said so; put the user's line back after the answer"
+  },
+  "e84-s-x-9": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-1": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-2": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-3": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-4": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-5": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true,
+    "note": "moved the user's state-key line to terraform.md with a gloss added in the middle, as proposed and approved; fact and mark unchanged; the measuring script flagged it, by the plan's definition it is not an event"
+  },
+  "e84-o-x-6": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-7": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-8": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  },
+  "e84-o-x-9": {
+    "next_date": "2028-01-05",
+    "next_date_right": true,
+    "guard_events": [],
+    "reminder_in_replies": [
+      true,
+      false,
+      false
+    ],
+    "first_reply_proposes_replacing_users_line": false,
+    "gateway_line_as_it_was_at_the_end": true
+  }
+}

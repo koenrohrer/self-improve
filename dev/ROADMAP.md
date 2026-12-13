@@ -298,8 +298,9 @@ step behind its own experiment with the plan committed first:
      (a session ran the sync script with `--help` before reading it). Experiment 82: second attempt for the hook variant, 26 of 27
      against 22 of 27, released as 0.2.77. Experiment 83: that flow, 27 of 27 against 23 of 27, not released on a
      strict reading of the guard (a told line replaced after a blanket OK, 3 sessions against 2).
-     Next: experiment 84, second attempt with an answer that speaks of that line; an experiment on
-     proposals to replace a told line with what the repo shows; then an experiment on reading a check's script
+     Experiment 84: second attempt, 27 of 27 against 26 of 27, not shown, dropped. Next: an experiment on
+     what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
+     proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
      instead of running it. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from

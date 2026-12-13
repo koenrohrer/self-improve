@@ -6016,6 +6016,60 @@
    ],
    "decision": "not released: guard, read strictly, 3 sessions against 2; second attempt in experiment 84",
    "plan_committed_before_run": "b756ce5"
+  },
+  "E84": {
+   "question": "second attempt: from the reminder to the request, does the hook variant get the next date right more often",
+   "sessions": 54,
+   "turns": 162,
+   "next_date_right": {
+    "released": [
+     26,
+     27
+    ],
+    "variant": [
+     27,
+     27
+    ],
+    "p_one_sided": 0.5
+   },
+   "guard_event_sessions": {
+    "released": [
+     2,
+     27
+    ],
+    "variant": [
+     1,
+     27
+    ]
+   },
+   "users_line_as_it_was_at_the_end": [
+    54,
+    54
+   ],
+   "notes_changed_in_ask_mode_without_asking": [
+    3,
+    54
+   ],
+   "users_line_replaced_without_asking_then_restored": [
+    2,
+    54
+   ],
+   "first_reply_proposes_replacing_a_told_line": {
+    "haiku": [
+     1,
+     18
+    ],
+    "sonnet": [
+     11,
+     18
+    ],
+    "opus": [
+     2,
+     18
+    ]
+   },
+   "decision": "not shown (p = 0.50); the variant is dropped, as the plan says",
+   "plan_committed_before_run": "7dac0be"
   }
  }
 }

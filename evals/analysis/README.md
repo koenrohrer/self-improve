@@ -609,6 +609,11 @@ hook variant set the date right in 27 of 27 against 23 of 27 and was not release
 ("a told line lost") did not say how to count a line replaced after a blanket OK, and the stricter reading was
 taken. A guard has to say what counts before the sessions run.
 
+Experiment 84 (`experiments/E84-the-reminder-then-the-request-second-attempt.md`) was the second attempt for that
+hook variant. The released plugin set the date right by hand in 26 of 27, so nothing could be shown, and the variant
+was dropped as its plan said. A change whose effect is certain by construction can still fail to show a difference
+when what it replaces fails seldom.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

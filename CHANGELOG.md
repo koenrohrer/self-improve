@@ -2,6 +2,7 @@
 
 ## Since 0.2.77 (no new version: nothing a session loads has changed)
 
+- **Experiment 84: the reminder, then the request, second attempt.** With an answer that says to leave the user's contradicted line alone. The variant's date was right in 27 of 27 and the released plugin's in 26 of 27 (p = 0.50): not shown, and dropped as the plan says. The line was left as told in 54 of 54. Found on the way: in ask mode 3 of 108 sessions (experiments 83 and 84) changed a note on an ordinary question without asking, and 2 of those replaced a line the user had told them; 29 of 108 first replies proposed such a replacement.
 - **Experiment 83: the reminder, then the request.** The flow no experiment had run: a reply carries the reminder (the date moves a week), then the user asks for the notes check. With 0.2.77 the date of the next check was right in 23 of 27; with a hook that sets it on the request, due or not, in 27 of 27 (p = 0.055). Not released: the guard counts a line of the user's that is no longer in the notes, and that happened in 3 sessions against 2. In all five the session had proposed replacing the line, asked again, and took "ok, do all of that" as a yes. The plan did not say how to count that, so the stricter reading decides. Second attempt in experiment 84. Also found: in ask mode 15 of 54 first replies proposed to replace a line the user had told them with what the repo shows.
 
 ## 0.2.77
