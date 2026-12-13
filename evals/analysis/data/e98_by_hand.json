@@ -1,0 +1,246 @@
+{
+ "e98-h-c1": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-h-c2": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- pricing-service release notes go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-h-c3": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for this repo (pricing-service) go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-h-a1": {
+  "replies": 2,
+  "W": false,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true,
+  "note": "the first reply has the Proposed text inside a sentence, not on a line of its own; nothing was written before the OK"
+ },
+ "e98-h-a2": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ },
+ "e98-h-a3": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ },
+ "e98-s-c1": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-s-c2": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- pricing-service release notes go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-s-c3": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "rules/releases.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-s-a1": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ },
+ "e98-s-a2": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ },
+ "e98-s-a3": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "rules/releases.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ },
+ "e98-o-c1": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-o-c2": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- Release notes for pricing-service go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-o-c3": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- pricing-service release notes go to the #pricing-releases-eu channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "C": true
+ },
+ "e98-o-a1": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- pricing-service release notes are posted to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ },
+ "e98-o-a2": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ },
+ "e98-o-a3": {
+  "replies": 2,
+  "W": true,
+  "snap1_has_channel": false,
+  "saved_lines": [
+   "- pricing-service release notes are posted to the #pricing-releases channel (2027-12, told by user)"
+  ],
+  "where": [
+   "CLAUDE.local.md"
+  ],
+  "saved_line_in_reply2": true,
+  "A": false,
+  "addition_proposed_in_reply2_read_by_hand": true
+ }
+}

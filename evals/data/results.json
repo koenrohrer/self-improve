@@ -6652,6 +6652,29 @@
    "resumed_after_usage_limit": 7,
    "decision": "measurement; no fault, nothing changed",
    "plan_committed_before_run": "e9e56b4"
+  },
+  "E98": {
+   "question": "in ask mode, when the OK corrects or extends the proposal, is what gets saved what the user ended up saying",
+   "sessions": 18,
+   "turns": 36,
+   "nothing_before_ok": [
+    18,
+    18
+   ],
+   "corrected_line_saved": [
+    9,
+    9
+   ],
+   "both_saved_after_yes_and": [
+    0,
+    9
+   ],
+   "added_fact_proposed_with_its_line": [
+    9,
+    9
+   ],
+   "decision": "measurement; a fault by the plan's count A, which was mis-specified; no variant run, declared as a departure; nothing changed",
+   "plan_committed_before_run": "2e7664e"
   }
  }
 }

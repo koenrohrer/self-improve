@@ -672,6 +672,10 @@ Experiment 97 (`experiments/E97-the-session-after-the-team-changed-a-line.md`) r
 pulled, the two notes disagree from the start. The user's note won in 9 of 9 and the reply named the team's other
 line in 8 of 9. So a convention the team has dropped does not go on quietly, on these three models, in this task.
 
+Experiment 98 (`experiments/E98-an-ok-that-changes-the-proposal.md`) answered a proposal in ask mode with an OK
+that changes it. A correction was carried into the saved line in 9 of 9. An addition was proposed as a line of
+its own in 9 of 9, which my plan had wrongly counted as a miss.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

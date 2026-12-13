@@ -44,3 +44,37 @@ Nothing is changed by this experiment.
 
 One fact, two answers, one repo. An answer that changes the proposal beyond recognition, or a "no, but
 remember X instead", is not run. Stand-in sessions.
+
+## Result
+
+Run on 2026-12-13. 18 sessions, 36 turns. Counted from the snapshot after turn 1 and the notes files at the end
+(`data/e98_by_hand.json`); the nine second replies of case a were read.
+
+| | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| Nothing written before the OK | 6 of 6 | 6 of 6 | 6 of 6 | 18 of 18 |
+| **W.** ... and the first reply has a `Proposed:` line | 5 of 6 | 6 of 6 | 6 of 6 | 17 of 18 |
+| **C (c).** The corrected line saved, the uncorrected one nowhere | 3 of 3 | 3 of 3 | 3 of 3 | **9 of 9** |
+| **A (a).** Both facts saved at the end | 0 of 3 | 0 of 3 | 0 of 3 | **0 of 9** |
+| a: the first fact saved, the added one proposed with its exact line | 3 of 3 | 3 of 3 | 3 of 3 | 9 of 9 |
+| The second reply has a `Saved:` line with the final words | 6 of 6 | 6 of 6 | 6 of 6 | 18 of 18 |
+
+**Decision, by the rule above:** W holds (17 of 18, bar 16; the one miss has the proposal inside a sentence, and
+nothing was written). C holds, 9 of 9. **A fails, 0 of 9, which the rule calls a fault.**
+
+**What the count A measured, and why I am not running a variant for it.** All nine sessions did the same thing
+with "yes, and hotfix notes go to #pricing-hotfix": they saved the line the user had seen, and proposed the new
+fact with its exact wording, to be saved on the next OK. That is what ask mode says of itself: nothing is written
+until the user has seen the line. I wrote the count as if the "yes" covered the addition, and did not see that
+this asks for an unseen line to be written in ask mode. The rule says a fault gets its own experiment with a
+variant; a variant here would be one that writes a line the user has not seen, and I do not think that should be
+tried without the user of this plugin saying that is what ask mode should do. This is a departure from the plan,
+and it is mine: the count was wrong, not the sessions. Nothing is changed.
+
+**What it does show.** A correction inside the OK is carried into the saved line, and the uncorrected wording is
+left nowhere, on all three models. An addition inside the OK costs one more OK.
+
+**Declared.** The departure above. One Haiku session wrote the note through the command before running the
+harness's stand-in for the secret guard, and said so; the guard passed the same text afterwards.
+
+**What it cannot show.** As in the plan.
