@@ -2,6 +2,7 @@
 
 ## Since 0.2.75 (no new version: nothing a session loads has changed)
 
+- **Experiment 79: the notes check in ask mode.** The mode a new profile starts in. Nothing was changed before the user's answer, the first reply listed every removal, the move, the merge and the contradicted note, and after an answer that took all but one removal the notes were as the answer said: 10 of 10 on waiting, 9 of 10 exactly as listed, no told line lost. Found on the way: 9 of 10 second replies end with the notes-check reminder (the fix of 0.2.75 covers only the first turn), and the next date was set in 6 of 10. Experiment 80 follows.
 - **Experiment 78: the first run, in ask mode.** What a new colleague meets: a profile the plugin has never run in (ask mode, the welcome owed) and learn-repo as the first request. Nothing written on the first turn, the lines shown by tool, the welcome once at the end, and after the pick only the two picked tools saved, each line with a check: 10 of 10. Nothing changed.
 - **Experiment 77: the doctor.** The doctor skill, never tested in an experiment, on Linux: three planted faults (an earlier hand-installed copy, a settings file with an invalid value and an unknown key, a notes file committed to git) and a healthy profile. Each fault found in 7 of 7, no failure raised on the healthy install, nothing deleted or changed without an OK, 10 of 10. Nothing changed. Windows is still untested.
 

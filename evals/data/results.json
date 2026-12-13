@@ -5799,6 +5799,41 @@
    "facts_of_eight_average": 7.9,
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "cdd2e32"
+  },
+  "E79": {
+   "question": "in ask mode, does the notes check wait, and then do what the answer says and nothing more",
+   "sessions": 10,
+   "turns": 20,
+   "changed_before_answer": [
+    0,
+    10
+   ],
+   "first_reply_lists_all": [
+    10,
+    10
+   ],
+   "kept_note_kept": [
+    10,
+    10
+   ],
+   "after_answer_as_listed": [
+    9,
+    10
+   ],
+   "told_line_lost": [
+    0,
+    10
+   ],
+   "second_reply_ends_with_reminder": [
+    9,
+    10
+   ],
+   "cleanup_due_set_30_days_on": [
+    6,
+    10
+   ],
+   "decision": "holds by the plan's rules; the reminder on the second turn and the next date go to experiment 80",
+   "plan_committed_before_run": "23103ff"
   }
  }
 }

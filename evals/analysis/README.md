@@ -587,6 +587,10 @@ Experiment 78 (`experiments/E78-the-first-run-in-ask-mode.md`) ran what a new us
 the first request on a profile that starts in ask mode. It proposed, waited, welcomed once and saved only
 what was picked, in every session.
 
+Experiment 79 (`experiments/E79-the-notes-check-in-ask-mode.md`) ran the notes check in ask mode: it listed, waited
+and then did what the answer said. It also showed that the stray reminder of experiment 75 comes back on
+the second turn, and that the next date is not always set.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
