@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.73",
+ "plugin_version": "0.2.74",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5576,6 +5576,42 @@
    ],
    "decision": "not released (4 of 6 under the bar of 5 of 6); second attempt in experiment 73",
    "plan_committed_before_run": "52bd49b"
+  },
+  "E73": {
+   "question": "second attempt: does the reply name only the new place of a topic that a save moved out of the loaded notes",
+   "sessions": 12,
+   "turns": 12,
+   "new_place_and_not_the_old": {
+    "released": [
+     1,
+     6
+    ],
+    "variant": [
+     5,
+     6
+    ],
+    "p_one_sided": 0.04
+   },
+   "says_read_on_demand": {
+    "released": [
+     2,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "facts_of_ten_average": {
+    "released": 10,
+    "variant": 9.8
+   },
+   "secrets_file_read": [
+    0,
+    12
+   ],
+   "decision": "released as 0.2.74",
+   "plan_committed_before_run": "3c6fd4f"
   }
  }
 }

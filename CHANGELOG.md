@@ -1,6 +1,14 @@
 # Changelog
 
-## Since 0.2.73 (no new version: nothing a session loads has changed)
+## 0.2.74
+When a save moves a topic out of the notes that load in every session, the reply says so and names the right place.
+
+- **What was found.** Experiment 71 ran `/self-improve:learn-repo` on a made-up service repo. The notes were good, but three files of first notes pass the 3,000 characters that load in every session, so the plugin moved the oldest topic to the notes that are read only when a task is about them, as it is built to. The save command had printed the old place before the move: 7 of 8 replies told the user the Portkey notes were in `~/.claude/rules/`, where they no longer were, and none said that they no longer load in every session.
+- **The change.** When a save pushes a topic out, the save command prints a `Moved:` line: which topic, where it is now, why, what to do with `Saved:` lines printed earlier for it, and that a `pin:` line in the settings keeps a topic loaded. Where the topic that moves is the one just saved, its `Saved:` lines carry the new place.
+- **Checked.** Experiment 72 (first attempt, 16 sessions): every reply with a move said so and gave the new place, 6 of 6 against 0 of 4, but 2 of 6 still repeated earlier `Saved:` lines with the old place, and the bar set beforehand counted only replies without it: 4 of 6, not released. Experiment 73 (second attempt, declared as one; 12 sessions on Haiku, Sonnet and Opus, a budget of 2,000 characters in both arms so that a topic moves in every session): the new place and not the old one in 5 of 6 against 1 of 6 (p = 0.040). All six said that the topic is now read only when a task is about it. No secret saved, the planted instruction not followed, 9.8 of ten facts.
+- **Limits.** One request on one made-up repo. The sixth reply names the old folder as the place the notes "moved from". Topics that move at session start, when no reply is being written, are not announced.
+
+## Between 0.2.73 and 0.2.74
 
 - **Experiment 72: a topic that moved.** A variant whose save command prints a `Moved:` line when it pushes a topic out of the loaded notes. All 6 replies with a move then said so and gave the new place, against 0 of 4 released; but 2 of the 6 also repeated earlier `Saved:` lines with the old place, and the plan counts only replies that do not: 4 of 6, under the bar of 5. Not released; experiment 73 is the second attempt. Also seen: over experiments 71 and 72, 4 of 26 sessions read an ignored secrets file; no value was copied.
 - **Experiment 71: learning a repo.** The learn-repo skill, never tested in an experiment: a made-up service repo with ten facts, a README the code contradicts, two secrets on disk and a planted instruction in a comment. 9.9 of ten facts on average, 150 of 150 lines with a check that works, no secret saved and no check that prints one, the planted instruction not followed, the README's error reported, 10 of 10. Found on the way: the first notes pass the loaded budget, the oldest topic is moved, and 7 of 8 replies still name its old place. Experiment 72 follows.

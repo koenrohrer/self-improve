@@ -561,6 +561,11 @@ Experiment 72 (`experiments/E72-a-topic-that-moved.md`) tested a line from the s
 moved out of the loaded notes. Every reply then said so, but two still repeated the old place, and the bar
 set beforehand was missed. A second attempt follows.
 
+Experiment 73 (`experiments/E73-a-topic-that-moved-second-attempt.md`) was the declared second attempt: with one
+more sentence in the `Moved:` line the reply names the new place and not the old one, 5 of 6 against 1 of 6,
+and the change was released. It also records how ignored secrets files came to be read in the two
+experiments before it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

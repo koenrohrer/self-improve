@@ -1542,6 +1542,27 @@ LR = (PLUGIN / "skills/learn-reviews/SKILL.md").read_text()
 ok("learn-reviews skill: a rule in the README or the contributing guide is a candidate", "A rule that stands in the repo's README or contributing guide and still earns remarks is a candidate like any other" in LR and "say in its line where it already stands" in LR and "`CLAUDE.md` or its contributing guide" not in LR, LR[1800:2600])
 ok("learn-reviews skill: the origin goes through the command, not into the log by hand", '--from "review comments, #212 #219 #230 #241"' in LR and "Do not edit the log yourself" in LR and "In the log line, add where it came from" not in LR, LR[-900:])
 
+# ---------- a topic that a save moves out of the loaded notes (0.2.74, experiments 71 to 73) ----------
+mb = Box(); mb.steer_auto = True
+mb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 700\n")
+rc, out, err = note(mb, "portkey", "\n".join(f"Portkey fact number {i} says something about the gateway client and how it is set up" for i in range(4)))
+ok("moved: nothing is said while the notes fit", "Moved:" not in out and out.count("-> ~/.claude/rules/portkey.md") == 4 and mb.read("rules/portkey.md") is not None, out)
+time.sleep(1.1)
+rc, out, err = note(mb, "terraform", "\n".join(f"Terraform fact number {i} says something about providers, state and tags" for i in range(4)))
+ok("moved: a save that pushes an older topic out says which one and where it is now", "Moved: portkey.md -> ~/.claude/self-improve/notes/portkey.md." in out and "passed 700 characters" in out and "read only when a task is about it" in out and "`pin: portkey`" in out, out)
+ok("moved: and what to do with Saved lines printed earlier", "a `Saved:` line printed earlier for portkey.md shows the old place" in out and "write it with the new place" in out, out)
+ok("moved: the topic just saved keeps its place in its own Saved lines", out.count("-> ~/.claude/rules/terraform.md") == 4 and mb.read("rules/terraform.md") is not None and mb.read("rules/portkey.md") is None and mb.read("self-improve/notes/portkey.md") is not None, out)
+rc, out, err = note(mb, "portkey", "Portkey fact number 9 is new")
+ok("moved: a later save to the moved topic names the new place and does not announce it again", "Saved: Portkey fact number 9 is new -> ~/.claude/self-improve/notes/portkey.md" in out and "Moved: portkey.md" not in out, out)
+msv = Box(); msv.steer_auto = True
+msv.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 200\n")
+rc, out, err = note(msv, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
+ok("moved: when the topic just saved is the one that moves, its Saved lines carry the new place", sum(1 for l in out.splitlines() if l.startswith("Saved: ") and l.endswith("-> ~/.claude/self-improve/notes/dynatrace.md")) == 4 and "-> ~/.claude/rules/dynatrace.md" not in out and "Moved: dynatrace.md -> ~/.claude/self-improve/notes/dynatrace.md." in out and msv.read("self-improve/notes/dynatrace.md") is not None, out)
+mp = Box(); mp.steer_auto = True
+mp.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\nloaded_notes: 200\npin: dynatrace\n")
+rc, out, err = note(mp, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
+ok("moved: a pinned topic stays and nothing is said", "Moved:" not in out and out.count("-> ~/.claude/rules/dynatrace.md") == 4 and mp.read("rules/dynatrace.md") is not None, out)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

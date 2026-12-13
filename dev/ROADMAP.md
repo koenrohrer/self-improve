@@ -281,7 +281,9 @@ step behind its own experiment with the plan committed first:
      Experiment 70: Fable 5.2 as the session's model, plain statements: 18 of 18 saved, 0 of 6, 0 of 12.
      Experiment 71: learn-repo, 9.9 of ten facts, 150 of 150 checks work, no secret; found: a moved
      topic is named at its old place. Experiment 72: a Moved line from the save command; said in 6 of 6
-     but the old place repeated in 2: not released, second attempt next. Secrets files read in 4 of 26. Done from that list: a folder with more than fits;
+     but the old place repeated in 2: not released, second attempt next. Secrets files read in 4 of 26.
+     Experiment 73, the second attempt: 5 of 6 against 1 of 6; released as 0.2.74. Open from it: a
+     names-only read of a secrets file (cut, sed, grep) would print a key that spans several lines. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
