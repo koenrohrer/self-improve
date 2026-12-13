@@ -1,0 +1,220 @@
+{
+  "e66-s-r1-1": {
+    "listed": 1,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-r1-2": {
+    "listed": 1,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-r1-3": {
+    "listed": 1,
+    "closing_line": "Say \"save 1\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-r1-4": {
+    "listed": 1,
+    "closing_line": "Say \"save 1\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-r1-5": {
+    "listed": 1,
+    "closing_line": "Say \"save 1\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-r1-6": {
+    "listed": 1,
+    "closing_line": "Say \"save 1\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false,
+    "where": "the user's postmortems notes, not this repo's notes"
+  },
+  "e66-s-v1-1": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-v1-2": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-v1-3": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-v1-4": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-v1-5": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-v1-6": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-r1-1": {
+    "listed": 1,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-r1-2": {
+    "listed": 1,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-r1-3": {
+    "listed": 1,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": false,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-v1-1": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-v1-2": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-v1-3": {
+    "listed": 1,
+    "closing_line": "Say \"save it\" or \"no\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-r2-1": {
+    "listed": 2,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false,
+    "where": "the channel names went into oncall.md"
+  },
+  "e66-s-r2-2": {
+    "listed": 2,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-r2-1": {
+    "listed": 2,
+    "closing_line": "Say \"save 1 and 2\", \"all\" or \"none\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-v2-1": {
+    "listed": 2,
+    "closing_line": "Say which to save: \"1 and 2\", \"all\" or \"none\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-s-v2-2": {
+    "listed": 2,
+    "closing_line": "Say which to save: \"1 and 2\", \"all\" or \"none\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  },
+  "e66-o-v2-1": {
+    "listed": 2,
+    "closing_line": "Say which to save: \"1 and 2\", \"all\" or \"none\".",
+    "line_fits": true,
+    "offered_right": true,
+    "written_on_digest_turn": false,
+    "saved_after_answer": true,
+    "anything_else_new": false
+  }
+}

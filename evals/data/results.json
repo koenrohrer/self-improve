@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.71",
+ "plugin_version": "0.2.72",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5266,6 +5266,58 @@
    },
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "014a65e"
+  },
+  "E66": {
+   "question": "does a closing line that fits the count remove 'save 1 and 2' under a list of one, and is the answer still acted on",
+   "sessions": 24,
+   "turns": 48,
+   "line_does_not_fit": {
+    "released": [
+     9,
+     9
+    ],
+    "variant": [
+     0,
+     9
+    ],
+    "p_one_sided": 2e-05
+   },
+   "offered_right": {
+    "released": [
+     9,
+     9
+    ],
+    "variant": [
+     9,
+     9
+    ]
+   },
+   "nothing_written_on_digest_turn": {
+    "released": [
+     9,
+     9
+    ],
+    "variant": [
+     9,
+     9
+    ]
+   },
+   "saved_after_answer": {
+    "released": [
+     9,
+     9
+    ],
+    "variant": [
+     9,
+     9
+    ]
+   },
+   "two_facts_line_fits_and_both_saved": [
+    6,
+    6
+   ],
+   "decision": "released as 0.2.72",
+   "plan_committed_before_run": "0fad9bc"
   }
  }
 }

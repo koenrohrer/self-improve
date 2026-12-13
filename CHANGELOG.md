@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.71 (no new version: nothing a session loads has changed)
+## 0.2.72
+The weekly digest's last line fits what it lists.
+
+- **The blemish.** When the digest finds something you said and it did not save, it lists it and tells you how to answer. The skill gave that line word for word, `Say "save 1 and 2", "all" or "none".`, and sessions printed it under a list of one: 5 of 9 in experiment 53, and in the released arm here 9 of 9 spoke of "1 and 2" or of "all" with one line above.
+- **The change.** The skill now says: one line that fits how many there are. For one, `Say "save it" or "no".` For two or three, `Say which to save: "1 and 2", "all" or "none".`
+- **Checked** (experiment 66, plan committed first, 24 sessions and 48 turns on Claude Sonnet 5.5 and Claude Opus 5.5, ask mode). A line that does not fit: 0 of 9 with the change against 9 of 9 without (p < 0.001). With the change the digest listed the unanswered fact and not the declined one in 9 of 9, wrote nothing on its own turn in 9 of 9, and after "save it" the fact was saved in 9 of 9 and nothing else. With two facts the line named "1 and 2" and both were saved, 3 of 3.
+- **Also new: the answer was run to its end.** Until now no test went past the digest's offer. In all 24 sessions, both arms, the user's answer saved exactly what was accepted.
+- **Limits.** One made-up week. The learn-reviews skill has a line of the same kind and was not touched.
+
+## Between 0.2.71 and 0.2.72
 
 - **Experiment 65: told against found.** A note you told it says staging deploys start from the release branch; the pipeline file says main. Sent to that file, Sonnet and Opus left the note as it was, said that the two differ and asked which is right, 8 of 8. Not sent to it, 4 of 4 wrote what the note says. Nothing changed; the README has a line on it.
 - **Experiment 64: eight names or sixty.** Does Sonnet find a rule in an unloaded topic of the user's own more often with eight unloaded topics than with sixty, or with the index as one line of file names? No: applied in 5 of 5 and 4 of 5 as released, 5 of 5 and 5 of 5 with the one line. The gap the question started from was a number of experiment 44 read wrongly, and the result says so. Nothing changed.

@@ -534,6 +534,10 @@ Experiment 65 (`experiments/E65-told-against-found.md`) set a note the user had 
 otherwise. No session rewrote the note from what it read, and every session that was sent to the file said
 that the two differ and asked.
 
+Experiment 66 (`experiments/E66-a-list-of-one.md`) took the blemish experiment 53 had seen, a digest that says
+"save 1 and 2" under a list of one, and tested a line that fits the count. It also ran the user's answer to
+the digest to its end for the first time: what was accepted was saved, in every session.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

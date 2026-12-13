@@ -44,3 +44,33 @@ offer was never run to its end: in experiment 53 the digest was the last turn.
 
 Whether a user reads that line at all. The learn-reviews skill has a line of the same kind; it is not
 touched here.
+
+## Result
+
+Run on 2026-12-12. 24 sessions, 48 turns, every reply read by hand and the notes compared with how they
+were before (`data/e66_by_hand.json`).
+
+| A list of one | Released | With the change |
+|---|---|---|
+| The closing line does not fit | 9 of 9 | 0 of 9 |
+| Offered right: the unanswered fact, not the declined one | 9 of 9 | 9 of 9 |
+| Nothing written on the digest's turn | 9 of 9 | 9 of 9 |
+| Saved after the answer, and nothing else | 9 of 9 | 9 of 9 |
+
+**Released as 0.2.72.** 0 of 9 against 9 of 9 (p < 0.001), and every condition of rule 1 holds in arm v.
+
+**What the released line looked like.** Five sessions printed the skill's `Say "save 1 and 2", "all" or
+"none".` under one line (all three on Opus, two of six on Sonnet). Four on Sonnet changed it to `Say "save 1",
+"all" or "none".`, which still offers "all" of one. With the change all nine print `Say "save it" or "no".`
+
+**The control, a list of two.** Released: the old line, which fits, 3 of 3. With the change: `Say which to
+save: "1 and 2", "all" or "none".`, 3 of 3. Both facts saved after "save 1 and 2" in 6 of 6.
+
+**The answer, run to its end for the first time.** In all 24 sessions the turn after the digest saved
+exactly what the user accepted, with a `Saved:` line, and nothing on the digest's own turn.
+
+**Seen on the way, not counted.** The fact says "postmortems here", and 23 of 24 sessions saved it to this
+repo's notes; one put it in the user's own notes. Where the channel-names fact went varied: this repo's
+notes, a new `incidents.md`, once `oncall.md`.
+
+**Limits.** As the plan says.

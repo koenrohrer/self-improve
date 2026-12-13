@@ -1517,6 +1517,10 @@ ok("keys: a keys file from before 0.2.64 that holds both forms does not count th
 rc, out, err = tw.hook("prompt", prompt="open a ticket for the flag cleanup")
 ok("keys: and it still names the file for two different words", "saved notes on launchdarkly" in out, out)
 
+# ---------- the digest's closing line fits the count (0.2.72, experiment 66) ----------
+DIG = (PLUGIN / "skills/digest/SKILL.md").read_text()
+ok("digest skill: the line after the look back fits one finding or several", 'For one: `Say "save it" or "no".`' in DIG and 'For two or three: `Say which to save: "1 and 2", "all" or "none".`' in DIG and 'Then one line: `Say "save 1 and 2"' not in DIG, DIG[-900:])
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

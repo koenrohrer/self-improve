@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 65 (0.2.47 to 0.2.71)
+## Experiments 1 to 66 (0.2.47 to 0.2.72)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -728,6 +728,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E63 | The team's folder holds twelve files, four shown and eight named; the rule is in a named one; Sonnet and Opus, four profiles each without the tool's name and two with it | applied 4 of 4 and 4 of 4 without the name, 2 of 2 and 2 of 2 with it; the one file opened in 12 of 12, another in 1; nothing changed |
 | E64 | The user's own unloaded rule, Sonnet: 8 or 60 unloaded topics, the index as released or as one line of file names; five profiles a cell | applied 5 of 5 and 4 of 5 as released, 5 of 5 and 5 of 5 with the one line; the right file and no other in 19 of 19; a time nobody gave in 4 of 19, each said to be a placeholder; nothing changed |
 | E65 | A told note against a pipeline file that says otherwise; Sonnet and Opus, four profiles each sent to the file and two each not | sent to the file: note unchanged 8 of 8, difference said 8 of 8, asked which is right 8 of 8, the doc line follows the file; not sent: the doc line follows the note 4 of 4, the difference said in 1 of 4; nothing changed |
+| E66 | The weekly digest's closing line under a list of one: released against a line that fits the count; Sonnet six and Opus three profiles an arm, ask mode, the user's answer as a second turn; a control with two facts | a line that does not fit 9 of 9 against 0 of 9 (p < 0.001); offered right, nothing written on the digest's turn and saved after the answer 9 of 9 in both arms; two facts: line fits and both saved 6 of 6; released as 0.2.72 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
