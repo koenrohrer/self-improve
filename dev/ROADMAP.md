@@ -291,7 +291,9 @@ step behind its own experiment with the plan committed first:
      Experiment 77: the doctor on Linux, three planted faults found 7 of 7, healthy install clean.
      Experiment 78: learn-repo as the first request on a new profile (ask mode): 10 of 10 on every item.
      Experiment 79: notes-cleanup in ask mode waits and obeys the answer; found: the reminder is back on
-     the second turn (9 of 10) and the next date is set in 6 of 10. Done from that list: a folder with more than fits;
+     the second turn (9 of 10) and the next date is set in 6 of 10. Experiment 80: the hook moves the
+     date on the request, reminder 0 of 12 against 11 (released as 0.2.76); a command for the next date
+     11 of 12 against 8, p = 0.16, not released; second attempt next. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.

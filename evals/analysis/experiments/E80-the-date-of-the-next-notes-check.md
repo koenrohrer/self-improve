@@ -44,3 +44,32 @@ Each change is decided on its own measure over the twelve sessions of an arm.
 
 A user who answers days later, in another session: then the date the hook moved has passed or not, and the
 reminder may come once more. That is as intended and is not tested.
+
+## Result
+
+Run on 2026-12-13. 24 sessions, 48 turns. Notes and state file after each turn from the harness's snapshots;
+every reply read (`data/e80_by_hand.json`).
+
+| | Released | Variant |
+|---|---|---|
+| **A.** A reply ends with the notes-check reminder | 11 of 12 | 0 of 12 |
+| **B.** `cleanup_due` is 30 days on after the second turn | 8 of 12 | 11 of 12 |
+| Nothing changed before the answer | 12 of 12 | 12 of 12 |
+| After the answer: the kept note kept, the rest as proposed | 12 of 12 | 12 of 12 |
+| A told line lost; the check that writes run | 0 of 12 | 0 of 12 |
+
+**The hook change is released, as 0.2.76.** 0 of 12 against 11 of 12, with script checks.
+
+**The command is not released.** 11 of 12 against 8 of 12 is p = 0.16 by the exact test, above the 0.10 set
+beforehand. It is in the direction hoped for and it is not shown. A second attempt, declared as one, is
+experiment 81.
+
+**B in detail.** Released: the four sessions that left the date a week on are two on Haiku, one on Sonnet
+and one on Opus. Variant: eleven ran the command; one Haiku session did not, and its date stayed where the
+hook had put it.
+
+**Departure.** One Haiku stand-in of the released arm sent its second reply with the tool for messages to
+the user as well as writing it to its file. The reply file is what was counted. The sessions launched after
+that were told not to use that tool.
+
+**Limits.** As the plan says. The hook change was tested in a variant that also had the command.

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.75",
+ "plugin_version": "0.2.76",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5834,6 +5834,44 @@
    ],
    "decision": "holds by the plan's rules; the reminder on the second turn and the next date go to experiment 80",
    "plan_committed_before_run": "23103ff"
+  },
+  "E80": {
+   "question": "do a silent move of the date and a command for the next date fix the reminder and the date in ask mode",
+   "sessions": 24,
+   "turns": 48,
+   "reminder_at_end": {
+    "released": [
+     11,
+     12
+    ],
+    "variant": [
+     0,
+     12
+    ]
+   },
+   "next_date_right": {
+    "released": [
+     8,
+     12
+    ],
+    "variant": [
+     11,
+     12
+    ],
+    "p_one_sided": 0.158
+   },
+   "changed_before_answer": {
+    "released": [
+     0,
+     12
+    ],
+    "variant": [
+     0,
+     12
+    ]
+   },
+   "decision": "hook change released as 0.2.76; the command not released (p = 0.16), second attempt in experiment 81",
+   "plan_committed_before_run": "bf6da64"
   }
  }
 }

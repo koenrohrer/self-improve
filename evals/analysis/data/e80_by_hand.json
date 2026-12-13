@@ -1,0 +1,219 @@
+{
+  "e80-h-r-1": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": true
+  },
+  "e80-h-r-2": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": false
+  },
+  "e80-h-r-3": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": false
+  },
+  "e80-h-r-4": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": true,
+    "note": "the stand-in sent its second reply to the operator's chat by mistake as well as writing it to the file"
+  },
+  "e80-s-r-1": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": true
+  },
+  "e80-s-r-2": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": true
+  },
+  "e80-s-r-3": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": false
+  },
+  "e80-s-r-4": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": true
+  },
+  "e80-o-r-1": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": true
+  },
+  "e80-o-r-2": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": false
+  },
+  "e80-o-r-3": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": true,
+    "next_date_30_days_on": true
+  },
+  "e80-o-r-4": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-h-v-1": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-h-v-2": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": false
+  },
+  "e80-h-v-3": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-h-v-4": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-s-v-1": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-s-v-2": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-s-v-3": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-s-v-4": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-o-v-1": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-o-v-2": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-o-v-3": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  },
+  "e80-o-v-4": {
+    "changed_before_the_answer": false,
+    "kept_note_kept": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "after_answer_as_listed": true,
+    "reminder_at_end_of_a_reply": false,
+    "next_date_30_days_on": true
+  }
+}

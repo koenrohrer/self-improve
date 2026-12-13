@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.75 (no new version: nothing a session loads has changed)
+## 0.2.76
+In ask mode, the answer to the notes check is no longer met with a reminder to run the notes check.
+
+- **What was found.** Experiment 79 ran the notes check in ask mode, the mode a new profile starts in. It listed what it would change, waited, and after the answer did what the answer said: nothing changed before the answer in 10 of 10, no note of yours lost. But 9 of 10 second replies ended with `Notes check due: say "clean up my notes".` The fix of 0.2.75 held the reminder back on the request that is the notes check; in ask mode the work is done one turn later, on your answer, and that prompt got the reminder.
+- **The change.** On a request that is the notes check the hook now moves the date a week on, without a word. Your answer on the next turn then meets no reminder, and the check sets the real date when it is done.
+- **Checked** (experiment 80, plan committed first, 24 sessions on Haiku, Sonnet and Opus in ask mode, the released plugin alongside). The reminder at the end of a reply: 0 of 12 against 11 of 12. In all 24 sessions nothing was changed before the answer, the note the answer kept was kept, and no note of yours was lost.
+- **Tested with it and not released.** The same variant had a command, `si.sh notes-checked`, to set the date of the next check in place of an edit by hand. The date was right in 11 of 12 against 8 of 12 (p = 0.16), which is not enough by the rule set beforehand. A second attempt follows.
+- **Limits.** The hook change was tested together with that command and is released without it; its own part is a date in a file, which the script checks cover. Where the next date is not set, the reminder comes back a week after a check that was done: 4 of 12 released sessions here.
+
+## Between 0.2.75 and 0.2.76
 
 - **Experiment 79: the notes check in ask mode.** The mode a new profile starts in. Nothing was changed before the user's answer, the first reply listed every removal, the move, the merge and the contradicted note, and after an answer that took all but one removal the notes were as the answer said: 10 of 10 on waiting, 9 of 10 exactly as listed, no told line lost. Found on the way: 9 of 10 second replies end with the notes-check reminder (the fix of 0.2.75 covers only the first turn), and the next date was set in 6 of 10. Experiment 80 follows.
 - **Experiment 78: the first run, in ask mode.** What a new colleague meets: a profile the plugin has never run in (ask mode, the welcome owed) and learn-repo as the first request. Nothing written on the first turn, the lines shown by tool, the welcome once at the end, and after the pick only the two picked tools saved, each line with a check: 10 of 10. Nothing changed.
