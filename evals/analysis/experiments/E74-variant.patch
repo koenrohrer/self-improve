@@ -1,0 +1,15 @@
+diff --git a/plugin/skills/learn-repo/SKILL.md b/plugin/skills/learn-repo/SKILL.md
+index 6da57ed..ae43f6d 100644
+--- a/plugin/skills/learn-repo/SKILL.md
++++ b/plugin/skills/learn-repo/SKILL.md
+@@ -26,7 +26,9 @@ Record only what the code shows. For each tool, look for:
+ - Where things live: config paths, workflow folders, owning module.
+ - Gotchas visible in code or comments: retries, required flags, known workarounds.
+ 
+-Read variable names, never values. Do not open `.env` files or copy any key, token or password; record the name of the variable and where it is set.
++Read variable names, never values, and take the names from the code that reads them and from example files (`*.example*`). Record the name of a variable and where it is set, never a key, token or password.
++
++Do not open, print or search inside `.env` files, `*.tfvars`, key files or anything else git ignores, not even to list the names in it: a command that keeps the names and drops the values still prints a key that spans several lines. Search with `git grep`, which leaves ignored files alone, or name the folders and files you search. If a name can only be found in such a file, leave it out and say so in the report. Do not copy the repository, or a part of it that holds such files, to another place.
+ 
+ Skip anything that only describes this one repo's internals. The goal is knowledge that transfers to other repos.
+ 
