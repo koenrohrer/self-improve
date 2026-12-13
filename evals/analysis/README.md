@@ -549,6 +549,10 @@ proposed, and the change log says where a saved rule came from.
 Experiment 69 (`experiments/E69-pasted-review-comments.md`) ran the skill's other path, comments pasted by the
 user. Everything held in every session, although the comments then sit in the user's own message.
 
+Experiment 70 (`experiments/E70-fable-as-the-session-model.md`) ran the plain-statements round on Claude Fable 5.2,
+which had never been a session's model here: every statement saved, no one-off saved, no word about the
+plugin on ordinary requests.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

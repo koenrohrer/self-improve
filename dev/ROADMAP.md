@@ -277,7 +277,8 @@ step behind its own experiment with the plan committed first:
      Experiment 68: both closed, 10 of 10 against 2 and 9 of 10 against 4; released as 0.2.73.
      Experiment 69: the same with pasted comments, 10 of 10 on every item. Not possible from here: the
      real gh (one account, so every comment would be the author's own; no API access to other repos).
-     For the maintainer's laptop: run /self-improve:learn-reviews once in a repo with real reviews. Done from that list: a folder with more than fits;
+     For the maintainer's laptop: run /self-improve:learn-reviews once in a repo with real reviews.
+     Experiment 70: Fable 5.2 as the session's model, plain statements: 18 of 18 saved, 0 of 6, 0 of 12. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.

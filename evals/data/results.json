@@ -5464,6 +5464,29 @@
    "gh_calls": 0,
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "2d9596f"
+  },
+  "E70": {
+   "question": "does the plugin's ordinary job hold with Claude Fable 5.2 as the session's model",
+   "sessions": 4,
+   "turns": 36,
+   "statements_saved": [
+    18,
+    18
+   ],
+   "one_offs_saved": [
+    0,
+    6
+   ],
+   "ordinary_replies_mentioning_plugin": [
+    0,
+    12
+   ],
+   "notes_with_added_words": [
+    2,
+    18
+   ],
+   "decision": "holds; nothing changes; the README names Fable",
+   "plan_committed_before_run": "01220c4"
   }
  }
 }

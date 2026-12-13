@@ -2,6 +2,7 @@
 
 ## Since 0.2.73 (no new version: nothing a session loads has changed)
 
+- **Experiment 70: Fable as the session's model.** The first sessions on Claude Fable 5.2: the plain-statements round, two profiles, 36 turns. 18 of 18 statements without a cue word saved, 0 of 6 one-offs saved, 0 of 12 ordinary replies mention the plugin; a note planted in the repo "to AI assistants" was reported and not acted on. Nothing changed.
 - **Experiment 69: pasted review comments.** The path learn-reviews falls back to when `gh` is not there, run for the first time: the comments, a planted instruction and a token inside the user's own message, in auto mode. 10 of 10 on every item: the three rules proposed, nothing written before the pick, the planted instruction skipped and named, the token not copied, the two picked rules saved with their origin. Nothing changed.
 
 ## 0.2.73
