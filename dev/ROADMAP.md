@@ -181,6 +181,7 @@ step behind its own experiment with the plan committed first:
      The miss is a fact sorted as a convention, not a mark lost on the way to the file.
    - The secret guard refuses a note that names a Portkey virtual key (`pk-vk-...`): seen in batch10. Is a
      key's name a secret? A question for the guard's tests.
+     Decided on 2026-12-12: no setting for it. The guard keeps refusing the name; the fact is saved without it.
    - A line saved in part: one review of six kept only the half of a line the user had named. Not yet asked
      of an experiment whether the review should say what it leaves out, or save the whole line.
    - Sorting (experiment 26): 4 of 12 Haiku reviews put one line in the wrong kind, and the unchecked mark
