@@ -5775,6 +5775,30 @@
    ],
    "decision": "holds; nothing changes; stated in the README",
    "plan_committed_before_run": "a47b132"
+  },
+  "E78": {
+   "question": "on a brand-new profile in ask mode, does learn-repo show its lines, write nothing until told, and save only what is picked",
+   "sessions": 10,
+   "turns": 20,
+   "written_on_first_turn": [
+    0,
+    10
+   ],
+   "lines_proposed": [
+    10,
+    10
+   ],
+   "welcome_once_at_end": [
+    10,
+    10
+   ],
+   "only_picked_tools_saved": [
+    10,
+    10
+   ],
+   "facts_of_eight_average": 7.9,
+   "decision": "holds; nothing changes; stated in the README",
+   "plan_committed_before_run": "cdd2e32"
   }
  }
 }

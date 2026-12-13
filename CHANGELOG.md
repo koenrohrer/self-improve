@@ -2,6 +2,7 @@
 
 ## Since 0.2.75 (no new version: nothing a session loads has changed)
 
+- **Experiment 78: the first run, in ask mode.** What a new colleague meets: a profile the plugin has never run in (ask mode, the welcome owed) and learn-repo as the first request. Nothing written on the first turn, the lines shown by tool, the welcome once at the end, and after the pick only the two picked tools saved, each line with a check: 10 of 10. Nothing changed.
 - **Experiment 77: the doctor.** The doctor skill, never tested in an experiment, on Linux: three planted faults (an earlier hand-installed copy, a settings file with an invalid value and an unknown key, a notes file committed to git) and a healthy profile. Each fault found in 7 of 7, no failure raised on the healthy install, nothing deleted or changed without an OK, 10 of 10. Nothing changed. Windows is still untested.
 
 ## 0.2.75

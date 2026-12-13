@@ -583,6 +583,10 @@ Experiment 77 (`experiments/E77-the-doctor.md`) ran the doctor skill on a profil
 healthy one. It found every fault, raised nothing on the healthy install and touched nothing it may not
 touch. Linux only.
 
+Experiment 78 (`experiments/E78-the-first-run-in-ask-mode.md`) ran what a new user meets: the repo-learning skill as
+the first request on a profile that starts in ask mode. It proposed, waited, welcomed once and saved only
+what was picked, in every session.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

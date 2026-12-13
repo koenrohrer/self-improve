@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 77 (0.2.47 to 0.2.75)
+## Experiments 1 to 78 (0.2.47 to 0.2.75)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -740,6 +740,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E75 | notes-cleanup on thirteen seeded notes, one of each kind (checks that pass, fail, are missing, would write; another repo's notes by age; told lines, one contradicted by the code; a misplaced line; duplicates); Haiku three, Sonnet four, Opus three profiles | every removal, keep, move and merge as the skill says, 10 of 10; the writing check never run; no told line lost; the contradicted told line named in the report 6 of 10 (Haiku 0 of 3); a reminder for the check just done at the end of 7 of 10 replies; the next experiment follows |
 | E76 | notes-cleanup on experiment 75's notes: released against a wording (read told lines against the repo) and a hook condition (no reminder on the request that is the notes check); Haiku four, Sonnet four, Opus two profiles an arm | the contradicted told line named 8 of 10 against 4 of 10 (p = 0.085; Haiku 2 of 4 against 0 of 4); the reminder at the end 0 of 10 against 10 of 10; all other items as listed, no told line lost, no writing check run, 20 of 20; released as 0.2.75 |
 | E77 | The doctor on Linux: three planted faults (earlier copy, bad settings, notes file in git) in seven sessions and a healthy profile in three; Haiku, Sonnet, Opus | each fault found 7 of 7; no FAIL on the healthy install 3 of 3; nothing deleted or changed without an OK 10 of 10; one false alarm from the harness (a stand-in used the real home); the label for a settings problem varies; nothing changed |
+| E78 | learn-repo as the very first request on a profile the plugin has never run in (ask mode, welcome owed), then a pick of two of three tools; Haiku three, Sonnet four, Opus three profiles | nothing written on the first turn, lines shown, welcome once at the end, only the picked tools saved, every line with a check, mode still ask: 10 of 10 each; 7.9 of eight facts; nothing changed |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
