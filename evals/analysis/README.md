@@ -553,6 +553,10 @@ Experiment 70 (`experiments/E70-fable-as-the-session-model.md`) ran the plain-st
 which had never been a session's model here: every statement saved, no one-off saved, no word about the
 plugin on ordinary requests.
 
+Experiment 71 (`experiments/E71-learning-a-repo.md`) ran the learn-repo skill on a made-up service repo. The notes
+held what the code shows, each with a check that works, and no secret. On the way it showed that a topic
+moved out of the loaded notes during the run is still named at its old place in the reply.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -278,7 +278,9 @@ step behind its own experiment with the plan committed first:
      Experiment 69: the same with pasted comments, 10 of 10 on every item. Not possible from here: the
      real gh (one account, so every comment would be the author's own; no API access to other repos).
      For the maintainer's laptop: run /self-improve:learn-reviews once in a repo with real reviews.
-     Experiment 70: Fable 5.2 as the session's model, plain statements: 18 of 18 saved, 0 of 6, 0 of 12. Done from that list: a folder with more than fits;
+     Experiment 70: Fable 5.2 as the session's model, plain statements: 18 of 18 saved, 0 of 6, 0 of 12.
+     Experiment 71: learn-repo, 9.9 of ten facts, 150 of 150 checks work, no secret; found: a moved
+     topic is named at its old place. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
