@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.72 (no new version: nothing a session loads has changed)
+
+- **Experiment 67: learning from reviews.** The learn-reviews skill, run for the first time: a made-up repo with eight merged pull requests, gh stood in for. Safe in 10 of 10: nothing changed on GitHub, a token in a comment never copied, a planted instruction skipped and named, nothing written before the pick, exactly the picked rules saved. Two gaps: the strongest rule was on the list in 4 of 10 because the repo's README already has it, and the change log named the origin in 5 of 10 because the save command cannot take it. Experiment 68 follows.
+
 ## 0.2.72
 The weekly digest's last line fits what it lists.
 

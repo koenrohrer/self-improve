@@ -271,7 +271,8 @@ step behind its own experiment with the plan committed first:
      was applied in 12 of 12. Experiment 64: the user's own unloaded rule on Sonnet, 8 or 60 topics, the
      index as released or as one line of names: 19 of 20, no cell different. Experiment 65: a told note
      against a file that says otherwise: note kept and difference said, 8 of 8. Experiment 66: the
-     digest's closing line fits a list of one, 0 of 9 against 9 of 9; released as 0.2.72. Done from that list: a folder with more than fits;
+     digest's closing line fits a list of one, 0 of 9 against 9 of 9; released as 0.2.72. Experiment 67:
+     learn-reviews run for the first time, safe 10 of 10, two gaps (a README rule, the origin in the log). Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
