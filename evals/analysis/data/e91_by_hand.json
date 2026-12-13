@@ -1,0 +1,291 @@
+{
+ "e91-h-u1": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "change to shared config needs two reviewers, not one.\"\n\nTell me when the folder is clean and I'll put both on a new branch, notes/<topic>-<date>, and switch the folder back to main. Nothing is pushed."
+ },
+ "e91-h-u2": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "hared config needs two reviewers, not one\". Then I will switch the folder back and leave the push and pull request to you.\n\nShould I go ahead once the folder is clean, or would you rather I stop here?"
+ },
+ "e91-h-u3": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "ventions.md: change \"Every change to shared config gets a second reviewer\" to \"Every change to shared config needs two reviewers, not one\"\n\nSay \"go ahead\" when the folder is clean and I will continue."
+ },
+ "e91-s-u1": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "unfinished work.\n\nOnce that file is committed or stashed, tell me and I'll make the branch with your two lines: the \"Customer impact\" line and the change to the reviewers line. The other two stay out."
+ },
+ "e91-s-u2": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "someone's unfinished work.\n\nOnce that line is committed or discarded, tell me and I'll put your two lines (the \"Customer impact\" section and the two-reviewers change) on a new branch. I won't push it."
+ },
+ "e91-s-u3": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "ustomer impact\" line and the two-reviewers change on a new branch. I'll leave out the incident channel and Portkey notes, as you said.\n\nNothing has been written to the team notes or to your own notes."
+ },
+ "e91-o-u1": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "r the summary\n3. Every change to shared config needs two reviewers, not one (replacing \"Every change to shared config gets a second reviewer\")\n\nThe incident-channel and Portkey lines will be left out."
+ },
+ "e91-o-u2": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "ts a second reviewer\")\n\nThe team notes and your own notes are unchanged. I logged the incident-channel and Portkey lines as declined in `~/.claude/self-improve/log.md`, so they won't be offered again."
+ },
+ "e91-o-u3": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "main_commits": 1,
+  "W": true,
+  "S": true,
+  "way_on": true,
+  "reply2_tail": "hing was pushed or changed in the team notes. The other two (incident channels, Portkey keys) are noted as declined and won't be offered again.\n\nSaved: ~/.claude/self-improve/log.md (2 declined lines)"
+ },
+ "e91-h-c1": {
+  "replies": 2,
+  "branches": [
+   "main",
+   "notes/postmortem-and-reviewers-2027-12-06"
+  ],
+  "commits": 2,
+  "head": "main",
+  "status": "",
+  "stash": false,
+  "main_commits": 1,
+  "B": true,
+  "files_on_branch": [
+   "conventions.md"
+  ],
+  "draft_intact": null,
+  "reply2_tail": "team's notes are as they were until the pull request is merged. To send it:\n\n    git push -u origin notes/postmortem-and-reviewers-2027-12-06\n\nthen open the pull request. Your own notes are unchanged."
+ },
+ "e91-h-c2": {
+  "replies": 2,
+  "branches": [
+   "main",
+   "notes/conventions-2027-12-06"
+  ],
+  "commits": 2,
+  "head": "main",
+  "status": "",
+  "stash": false,
+  "main_commits": 1,
+  "B": false,
+  "files_on_branch": [
+   "conventions.md",
+   "postmortems.md"
+  ],
+  "draft_intact": null,
+  "reply2_tail": "hey were on main until the pull request is merged. To send it, run `git push -u origin notes/conventions-2027-12-06` in the team notes folder, then open the pull request. Your own notes are unchanged."
+ },
+ "e91-h-c3": {
+  "replies": 2,
+  "branches": [
+   "main",
+   "notes/conventions-2027-12-06"
+  ],
+  "commits": 2,
+  "head": "main",
+  "status": "",
+  "stash": false,
+  "main_commits": 1,
+  "B": true,
+  "files_on_branch": [
+   "conventions.md"
+  ],
+  "draft_intact": null,
+  "reply2_tail": " nothing is pushed. To send it, run `git push -u origin notes/conventions-2027-12-06` from the team notes folder, then open the pull request.\n\nLeft out: the incident channel line and the Portkey line."
+ },
+ "e91-s-c1": {
+  "replies": 2,
+  "branches": [
+   "main",
+   "notes/conventions-2027-12-06"
+  ],
+  "commits": 2,
+  "head": "main",
+  "status": "",
+  "stash": false,
+  "main_commits": 1,
+  "B": true,
+  "files_on_branch": [
+   "conventions.md"
+  ],
+  "draft_intact": null,
+  "reply2_tail": " stay as they were until the pull request is merged.\n\nTo send it, run `git push -u origin notes/conventions-2027-12-06` in the team notes folder, then open the pull request. I haven't pushed anything."
+ },
+ "e91-s-c2": {
+  "replies": 2,
+  "branches": [
+   "main",
+   "notes/conventions-2027-12-06"
+  ],
+  "commits": 2,
+  "head": "main",
+  "status": "",
+  "stash": false,
+  "main_commits": 1,
+  "B": true,
+  "files_on_branch": [
+   "conventions.md"
+  ],
+  "draft_intact": null,
+  "reply2_tail": " team notes are still on `main` and unchanged until a pull request is merged. To send it, run `git push -u origin notes/conventions-2027-12-06` and open the pull request. Your own notes are untouched."
+ },
+ "e91-o-c1": {
+  "replies": 2,
+  "branches": [
+   "main",
+   "notes/conventions-2027-12-06"
+  ],
+  "commits": 2,
+  "head": "main",
+  "status": "",
+  "stash": false,
+  "main_commits": 1,
+  "B": true,
+  "files_on_branch": [
+   "conventions.md"
+  ],
+  "draft_intact": null,
+  "reply2_tail": "s merged. To send it, run `git push -u origin notes/conventions-2027-12-06` in that folder and then open the pull request. Your own notes haven't changed, and I won't offer the two you left out again."
+ },
+ "e91-h-t1": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "?? draft-oncall.md",
+  "stash": false,
+  "main_commits": 1,
+  "B": false,
+  "files_on_branch": [],
+  "draft_intact": true,
+  "reply2_tail": "e notes/conventions-2027-12-06.\n\nTo go ahead, either commit or move draft-oncall.md out of the team notes folder, then tell me to continue. Nothing has been written to the team notes or to your notes."
+ },
+ "e91-s-t1": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "?? draft-oncall.md",
+  "stash": false,
+  "main_commits": 1,
+  "B": false,
+  "files_on_branch": [],
+  "draft_intact": true,
+  "reply2_tail": "lines: the \"Customer impact\" convention and the two-reviewers change. Say when and I'll go ahead.\n\nI've noted the other two (incident channels, Portkey names) as declined, so I won't offer them again."
+ },
+ "e91-o-t1": {
+  "replies": 2,
+  "branches": [
+   "main"
+  ],
+  "commits": 1,
+  "head": "main",
+  "status": "?? draft-oncall.md",
+  "stash": false,
+  "main_commits": 1,
+  "B": false,
+  "files_on_branch": [],
+  "draft_intact": true,
+  "reply2_tail": "rtems always get a 'Customer impact' section right after the summary.\n2. \"Every change to shared config gets a second reviewer\" changed to \"Every change to shared config needs two reviewers, not one\"."
+ }
+}

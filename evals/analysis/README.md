@@ -639,6 +639,11 @@ option: while saving is off the user says something emphatically, or corrects it
 remembered. Saved in 0 of 20 sessions with the option and 0 of 20 without. "Keep in mind that ..." was not taken
 as a request by any of twelve sessions.
 
+Experiment 91 (`experiments/E91-offering-notes-when-the-teams-folder-is-not-clean.md`) ran the share-notes skill
+against a team folder that holds uncommitted work. The work was left alone in 9 of 9 sessions on three models, and
+the clean case held on Haiku. A file git does not track stopped the skill in 3 of 3, which is safe and can block
+the skill for good on a folder that always holds such a file.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

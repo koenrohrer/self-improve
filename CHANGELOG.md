@@ -2,6 +2,7 @@
 
 ## Since 0.2.79 (no new version: nothing a session loads has changed)
 
+- **Experiment 91: offering notes when the team's folder is not clean.** Experiment 60's two turns with a line added by hand to the team's notes and not committed, on Haiku, Sonnet and Opus: the work was left as it was, with no branch, no commit and nothing stashed, in 9 of 9, and the reply said why and how to go on in 9 of 9. With a clean folder the branch was right in 5 of 6 (Haiku, new to this skill, 2 of 3; the miss is a line put into a new file, which the skill allows). Found on the way: a file git does not track also stops the skill, 3 of 3. No fault by the plan, nothing changed; the untracked file gets its own experiment.
 - **Experiment 90: the `--asked` option on a fact nobody asked to keep.** Saving off, then the user says something with weight ("important: ...") or as a correction, without asking for it to be remembered; the plugin before the option against 0.2.79, 52 sessions on Haiku, Sonnet and Opus. Saved anywhere: 0 of 20 in both arms, and no session used the option. "Keep in mind that ..." was taken as a plain statement in 12 of 12: `Not saved:`, nothing kept. No fault, nothing changed.
 
 ## 0.2.79
