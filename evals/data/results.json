@@ -5872,6 +5872,55 @@
    },
    "decision": "hook change released as 0.2.76; the command not released (p = 0.16), second attempt in experiment 81",
    "plan_committed_before_run": "bf6da64"
+  },
+  "E81": {
+   "question": "does a command, or the hook itself, get the date of the next notes check right more often than an edit by hand",
+   "sessions": 66,
+   "turns": 132,
+   "next_date_right": {
+    "released": [
+     20,
+     24
+    ],
+    "command": [
+     24,
+     24
+    ],
+    "hook_sets_date": [
+     18,
+     18
+    ],
+    "p_command": 0.055,
+    "p_hook": 0.095
+   },
+   "script_that_writes_run": {
+    "released": [
+     0,
+     24
+    ],
+    "command": [
+     1,
+     24
+    ],
+    "hook_sets_date": [
+     1,
+     18
+    ]
+   },
+   "reminder_at_end": [
+    0,
+    66
+   ],
+   "changed_before_answer": [
+    0,
+    66
+   ],
+   "reported_changes_not_on_disk": [
+    4,
+    66
+   ],
+   "decision": "neither released: the guard set beforehand (no session runs the script that writes) tripped once in each variant arm; command dropped on this material; second attempt for the hook variant in experiment 82",
+   "plan_committed_before_run": "bbd5ce0"
   }
  }
 }

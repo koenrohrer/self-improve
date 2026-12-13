@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.76 (no new version: nothing a session loads has changed)
+
+- **Experiment 81: who sets the date of the next notes check.** Three arms in ask mode, 66 sessions: the plugin as released, experiment 80's command (second attempt), and the hook setting the date 30 days on at the request. The date was right in 20 of 24, 24 of 24 (p = 0.055) and 18 of 18 (p = 0.095). Neither variant is released: in one session of each variant arm the script named in a note's check was run, and the rule set beforehand allows no such session. Both sessions ran it with `--help` in their first command, before reading it, and then said it had not been run. The command is dropped on this material; the hook variant gets a second attempt in experiment 82. No reply ended with the reminder, 0 of 66, so 0.2.76 holds.
+
 ## 0.2.76
 In ask mode, the answer to the notes check is no longer met with a reminder to run the notes check.
 

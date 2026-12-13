@@ -595,6 +595,10 @@ Experiment 80 (`experiments/E80-the-date-of-the-next-notes-check.md`) tested two
 The hook change removed the stray reminder and was released. The command that sets the next date came out
 at 11 of 12 against 8 of 12, short of the rule, and was not.
 
+Experiment 81 (`experiments/E81-who-sets-the-date-of-the-next-notes-check.md`) ran the command a second time and a
+hook that sets the date itself. Both met their bar on the date; neither was released, because one session in
+each variant arm ran the script that writes, which the rule set beforehand does not allow.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
