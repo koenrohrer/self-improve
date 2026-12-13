@@ -9,7 +9,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.78"
+  version: "0.2.79"
 ---
 
 # Capture knowledge
@@ -76,6 +76,7 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
 - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.
 - `--remove "<part of the line>"`: for "forget that" and for "undo that" after a save.
 - `--ok`: in ask mode, after the user has agreed to what was proposed.
+- `--asked`: while saving is paused or switched off for the repo, for the one thing the user asked in so many words to be remembered ("remember this one though"). Without it the command declines. It prints the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`; end your reply with both.
 
 What it prints is what happened. End your reply with its `Saved:`, `Proposed:` or `Removed:` lines, one per change, as printed. If it prints `Not saved:` with a reason, tell the user in one line. If it lists the other notes of the file, read them: when the new fact makes one of them untrue, run the command again with `--replace`. A note that names another repo, team or system is not made untrue by something the user says here without naming a place: take it as said about this repo, save it for this repo, leave the other note as it is, and say in one line that the other note still stands. Replace such a note only when the user says the new rule holds there too. If it says the file is over the cap, first merge lines that say the same thing or remove the least useful "found by Claude" line, never a "told by user" line, and mention the notes-cleanup skill; a merge must leave each rule covering exactly what it covered before.
 

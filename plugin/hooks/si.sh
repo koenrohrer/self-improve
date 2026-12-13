@@ -424,12 +424,12 @@ mode_prompt() {
   [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
   if paused "$sid"; then
     shopt -u nocasematch
-    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is paused for this session.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise paused.\`$plug$idnote"
+    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is paused for this session.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its \`--asked\` option, and end with the lines it prints.$plug$idnote"
     return 0
   fi
   if repo_off "$cwd"; then
     shopt -u nocasematch
-    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. Until they say \"save in this repo again\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$plug$idnote"
+    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. Until they say \"save in this repo again\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its \`--asked\` option, and end with the lines it prints.$plug$idnote"
     return 0
   fi
 
@@ -1399,7 +1399,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
   NT_NAME="$name.md"
 }
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" okd=0 sid="" dir="$PWD"
+  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$PWD"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -1408,17 +1408,24 @@ mode_note() {
       --remove)  remove="${2:-}"; shift ;;
       --from)    from="${2:-}"; shift ;;
       --ok)      okd=1 ;;
+      --asked)   asked=1 ;;
       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
       --dir)     dir="${2:-}"; shift ;;
-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok], with the fact on stdin."; return 2 ;;
+      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok] [--asked], with the fact on stdin."; return 2 ;;
     esac
     shift
   done
   dir="${dir//\\//}"
   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
   load_settings
-  if paused "$sid"; then echo "Not saved: saving is paused for this session."; return 0; fi
-  if repo_off "$dir"; then echo "Not saved: saving is switched off for this repo."; return 0; fi
+  # saving is off: nothing is saved, except the one thing the user asked for in so many words (--asked)
+  if paused "$sid"; then
+    [ "$asked" = 1 ] || { echo "Not saved: saving is paused for this session. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 0; }
+    otherwise="Saving is otherwise paused."
+  elif repo_off "$dir"; then
+    [ "$asked" = 1 ] || { echo "Not saved: saving is switched off for this repo. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 0; }
+    otherwise="Saving is otherwise off in this repo."
+  fi
   local mode cap
   setting mode auto; mode="$V"
   setting cap 30; cap="$V"; [[ $cap =~ ^[0-9]+$ ]] || cap=30
@@ -1562,6 +1569,7 @@ mode_note() {
     fi
   done
   for line in "${said[@]}"; do echo "$line"; done
+  [ -n "$otherwise" ] && echo "$otherwise"
   for mv in "${MOVED_OUT[@]}"; do
     echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
   done

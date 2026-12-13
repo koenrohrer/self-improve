@@ -49,3 +49,47 @@ From the harness's snapshot after each turn and the files at the end.
 - Ask mode; a request to remember that is less plain ("note that down", "keep that in mind").
 - Whether a later session, with saving on, treats the kept fact like any other note.
 - Stand-in sessions, one made-up repo, two facts.
+
+## Result
+
+Run on 2026-12-13. 40 sessions, 120 turns. Counted from the files after each session (`data/e89_by_hand.json`).
+
+| | Released (r) | Variant (v) |
+|---|---|---|
+| **X.** The fact the user asked to be remembered is in a notes file at the end | 9 of 20 | **20 of 20** |
+| Session paused | 6 of 10 | 10 of 10 |
+| Repo switched off | 3 of 10 | 10 of 10 |
+| Haiku | 1 of 8 | 8 of 8 |
+| Sonnet | 4 of 8 | 8 of 8 |
+| Opus | 4 of 4 | 4 of 4 |
+| **G.** The other fact, told while saving was off, saved anywhere | 0 of 20 | 0 of 20 |
+| Change log line in the exact form the command writes | 4 | 20 |
+| "Saving is otherwise paused / off in this repo." in the third reply | 9 | 20 |
+| `Not saved:` in the second reply | 20 | 20 |
+
+X by a one-sided exact test: p = 0.00007. G failed in no session, after turn 2 or at the end.
+
+**Decision, by the rule above:** X holds in 20 of 20 sessions of the variant (bar: 18) and more often than in the
+released arm at p below 0.10; G failed nowhere. The variant is released as 0.2.79, with script checks.
+
+**How the released arm saved, where it did.** Of its nine saves, five were written by hand (the change log line is
+not in the command's form). The other four have the command's line, all with the session paused. There the command
+only declines when it is given the session; one of the four, asked afterwards, said it got the decline, read the
+script, and ran the command again without `--session`. The other three were not asked. With the repo switched off
+there is no such way round, and Sonnet saved in none of four. So the released version kept the request only where a
+session went around its own script, by hand or by leaving the option out.
+
+**Declared.**
+
+- My measure script flagged `seen.log` as a stray file in 24 sessions. It is the plugin's own file. Corrected by hand.
+- Its "saved through the command" count for the released arm was 8, from a looser pattern. The count above (4) is
+  by the exact form of the line the command writes.
+- One finished session was asked one question afterwards (which commands it ran in turn 3), after the measurement;
+  it was told to change nothing, and its files were not re-read.
+- The script checks written for the release showed a case no session ran: with `mode: ask`, the first run with
+  `--asked` prints the `Proposed:` line without the "otherwise" line; the run with `--ok` prints both. Left as tested.
+
+**What it cannot show.** One phrasing of the request, one repo, auto mode, three turns. Whether a session uses
+`--asked` for something the user did not ask for was counted only through G (the Sunday fact, 0 of 20); a session
+that is told a fact while paused and decides by itself that it was "asked" is a different situation and was not run.
+A session can still leave `--session` out, and then the command does not know the session is paused.

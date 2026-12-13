@@ -629,6 +629,11 @@ Experiment 88 (`experiments/E88-saving-switched-off.md`) counted the pause skill
 saved, in 18 of 18 sessions. The skill's one exception failed in 4 of 9: the skill allows it and the note command
 declines it, so the sessions that keep to the command lose the request.
 
+Experiment 89 (`experiments/E89-the-one-thing-to-remember-while-saving-is-off.md`) tested the fix for experiment 88's
+fault: the note command takes `--asked` for the one thing the user asks to be remembered while saving is off, and
+its decline names the option. The fact was kept in 20 of 20 sessions against 9 of 20 (p = 0.00007), and the fact
+told without such a request was saved in none of 40. Released as 0.2.79.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

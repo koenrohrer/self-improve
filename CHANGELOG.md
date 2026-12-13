@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.78 (no new version: nothing a session loads has changed)
+## 0.2.79
+"Remember this one though" now works while saving is off.
+
+- **What was found.** With a session paused or a repo switched off, the pause skill and the reminder both say that a thing you explicitly ask to be remembered is still saved. The note command declined it like everything else. Experiment 88 counted the request kept in 5 of 9 sessions; experiment 89, in 9 of 20 (Haiku 1 of 8). Where it was kept, the session had written the note by hand or run the command without the session's name.
+- **The change.** The note command takes `--asked`. With it, the one thing is saved while saving is off, and the command prints `Saving is otherwise paused.` or `Saving is otherwise off in this repo.` after the `Saved:` line. Without it the command declines as before, and the decline now names the option. Both reminders, the pause skill and the capture-knowledge skill name it too.
+- **The evidence.** Experiment 89, 40 sessions on Haiku, Sonnet and Opus, half with the session paused and half with the repo off: the asked-for fact was kept in 20 of 20 against 9 of 20 (p = 0.00007). A fact told one turn earlier, without such a request, was saved nowhere in 40 of 40.
+- **Not covered.** With `mode: ask` the first run prints the `Proposed:` line without the "otherwise" line; the run after your OK prints both. A session that leaves the session's name out of the command is not known to be paused; that was so before.
+- Script checks: 729 (11 new).
+
+## Between 0.2.78 and 0.2.79
 
 - **Experiment 88: saving switched off.** A session paused and a repo switched off, counted on Haiku, Sonnet and Opus. What the user told meanwhile was saved nowhere, at any point, in 18 of 18 sessions, also not after saving was on again; the reply said `Not saved:` each time; facts told afterwards were saved. One fault: the pause skill says a thing the user explicitly asks to be remembered is saved even while paused, and the note command declines it. 4 of 9 sessions told the user it could not be saved; the other 5 wrote the file by hand. An experiment on that follows.
 - **Experiment 87: skill upkeep in ask mode.** Three of experiment 85's situations with `mode: ask`, two turns each, 27 sessions. Nothing of the plugin's was written before the OK in 27 of 27, the first reply proposed and showed the diff or the whole new skill in 27 of 27, and the change was made after the OK in 27 of 27. No fault, nothing changed.

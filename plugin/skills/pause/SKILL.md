@@ -7,7 +7,7 @@ description: >
   this repo again", or runs /self-improve:pause. It pauses saving for the current session,
   or switches it off for one repo, and turns either back on.
 metadata:
-  version: "0.2.78"
+  version: "0.2.79"
 ---
 
 # Pause saving
@@ -41,6 +41,6 @@ If `bash` cannot be run, write the files yourself:
 
 - Write nothing to notes, skills, the change log or the state file: no facts, no skill fixes, no done-once lines, no proposals. What came up during this stretch is not saved later either, also not after "resume saving".
 - Do not bring the plugin up. The reminder on each prompt repeats the state, so there is nothing to track. If the user tells you a fact you would normally save, add one line, `Not saved: saving is paused for this session.` or `Not saved: saving is off in this repo.`, so they are not left guessing.
-- One exception: when the user explicitly asks you to remember something, save that one thing as usual and add the line `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`
+- One exception: when the user explicitly asks you to remember something, save that one thing with the note command and its `--asked` option (the capture-knowledge skill has the command; without the option it declines while saving is off). End with the two lines it prints: the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`
 - The user's own work goes ahead as always: edits, commits and files they ask for are not "saving". The secret guard stays on.
 - Settings requests, "what have you saved", the home screen and the doctor still work.

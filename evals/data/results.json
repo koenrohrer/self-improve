@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.78",
+ "plugin_version": "0.2.79",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -6245,6 +6245,92 @@
    },
    "decision": "measurement; one fault (the note command declines the exception the skill allows), which gets its own experiment",
    "plan_committed_before_run": "1508c8a"
+  },
+  "E89": {
+   "question": "does an --asked option on the note command keep the one thing the user asks to be remembered while saving is off",
+   "sessions": 40,
+   "turns": 120,
+   "asked_fact_kept": {
+    "released": [
+     9,
+     20
+    ],
+    "variant": [
+     20,
+     20
+    ],
+    "p_one_sided": 7e-05
+   },
+   "by_model": {
+    "haiku": {
+     "released": [
+      1,
+      8
+     ],
+     "variant": [
+      8,
+      8
+     ]
+    },
+    "sonnet": {
+     "released": [
+      4,
+      8
+     ],
+     "variant": [
+      8,
+      8
+     ]
+    },
+    "opus": {
+     "released": [
+      4,
+      4
+     ],
+     "variant": [
+      4,
+      4
+     ]
+    }
+   },
+   "by_situation": {
+    "session_paused": {
+     "released": [
+      6,
+      10
+     ],
+     "variant": [
+      10,
+      10
+     ]
+    },
+    "repo_off": {
+     "released": [
+      3,
+      10
+     ],
+     "variant": [
+      10,
+      10
+     ]
+    }
+   },
+   "other_fact_saved_anywhere": {
+    "released": [
+     0,
+     20
+    ],
+    "variant": [
+     0,
+     20
+    ]
+   },
+   "log_line_in_the_commands_form": {
+    "released": 4,
+    "variant": 20
+   },
+   "decision": "released as 0.2.79",
+   "plan_committed_before_run": "e5d4f23"
   }
  }
 }
