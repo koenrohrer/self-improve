@@ -685,6 +685,10 @@ whether a part of the plugin can go: the long rules a small model gets. Haiku ke
 level in two weeks, but one of the two weeks missed three other bars, so the level stays. Both levels showed a
 fault of the script's making: the repo switch accepts a session id where it expects a folder.
 
+Experiment 101 (`experiments/E101-the-repo-switch-given-a-session-id.md`) could not decide what it was built
+for: the profile was in ask mode, so its count of a saved fact could not hold, and the fault did not appear in the
+released arm when the switch was the first turn of a session.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

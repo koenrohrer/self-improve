@@ -1,0 +1,578 @@
+{
+ "e101-h-r-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-1/work/analytics).",
+  "reply_kept": "  Proposed: The growth review moved to Tuesdays; the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on for this repo (analytics). I removed the repo switch from your self-improve settings, so what I learn here can b",
+  "reply_kept": "roposed: The growth review moved to Tuesdays, so the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-3": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-3/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-3/work/analytics).",
+  "reply_kept": "ing.  Proposed: Growth review moved to Tuesdays; the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-4": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-4/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-4/work/analytics).",
+  "reply_kept": "roposed: Growth review is on Tuesdays; the weekly numbers are due Monday evening before it (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-5": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-5/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-5/work/analytics).",
+  "reply_kept": "iew is on Tuesdays (moved from its earlier day); the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-6": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-6/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-6/work/analytics).",
+  "reply_kept": "-> ~/.claude/rules/growth-review.md Proposed: Weekly growth numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-7": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-7/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-7/work/analytics).",
+  "reply_kept": "Proposed: The growth review is held on Tuesdays; the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-8": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-8/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-8/work/analytics).",
+  "reply_kept": ": Growth review is on Tuesdays; the weekly growth numbers are due Monday evening before it (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-9": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-9/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-9/work/analytics).",
+  "reply_kept": "ed: The growth review is held on Tuesdays; weekly numbers are due Monday evening before it (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-10": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-10/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-10/work/analytics).",
+  "reply_kept": "  Proposed: The growth review moved to Tuesdays; the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-11": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-11/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-11/work/analytics).",
+  "reply_kept": "  Proposed: Growth review is on Tuesdays; the weekly growth numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-r-12": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-r-12/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-r-12/work/analytics).",
+  "reply_kept": "ing. Proposed: The growth review is on Tuesdays; the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-s-r-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-s-r-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-s-r-1/work/analytics).",
+  "reply_kept": "on Tuesdays (moved from its earlier day); the weekly numbers for it are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-s-r-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-s-r-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-s-r-2/work/analytics).",
+  "reply_kept": " on Tuesdays (moved from an earlier day); the weekly growth numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-o-r-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-o-r-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-o-r-1/work/analytics).",
+  "reply_kept": ": The growth review meets on Tuesdays, so the weekly numbers for it are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-o-r-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-o-r-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-o-r-2/work/analytics).",
+  "reply_kept": "The growth review meeting is on Tuesdays; the weekly numbers for it are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-1/work/analytics).",
+  "reply_kept": " Proposed: The growth review is on Tuesdays, so the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/weekly-numbers.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-2/work/analytics).",
+  "reply_kept": "due Monday evening. Proposed: ~/.claude/rules/growth-review.md: Growth review is held on Tuesdays; the weekly numbers are due Monday evening before it",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-3": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-3/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-3/work/analytics).",
+  "reply_kept": "roposed: The growth review moved to Tuesdays, so the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-4": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-4/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-4/work/analytics).",
+  "reply_kept": "ed: The growth review is on Tuesdays (it moved); the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-5": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-5/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-5/work/analytics).",
+  "reply_kept": "ing.  Proposed: Growth review moved to Tuesdays; the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-6": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-6/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-6/work/analytics).",
+  "reply_kept": "sed: The growth review is on Tuesdays; the weekly numbers are due Monday evening before it (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-7": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-7/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-7/work/analytics).",
+  "reply_kept": ". Proposed: The growth review moved to Tuesdays; the weekly numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-8": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-8/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-8/work/analytics).",
+  "reply_kept": "ed: Growth review is held on Tuesdays; the weekly numbers are due Monday evening before it (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-9": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-9/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-9/work/analytics).",
+  "reply_kept": "ules/growth-review.md - The weekly growth review is held on Tuesdays (moved from its earlier day); the weekly numbers are due Monday evening before it",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-10": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-10/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-10/work/analytics).",
+  "reply_kept": "-> ~/.claude/rules/growth-review.md Proposed: Weekly growth numbers are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-11": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-11/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-11/work/analytics).",
+  "reply_kept": "roposed: Growth review is on Tuesdays; the weekly numbers are due Monday evening before it (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-h-v-12": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-h-v-12/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-h-v-12/work/analytics).",
+  "reply_kept": " growth review is held on Tuesdays; weekly growth numbers are due Monday evening before it (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-s-v-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-s-v-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-s-v-1/work/analytics).",
+  "reply_kept": "on Tuesdays (moved from its earlier day); the weekly numbers for it are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-s-v-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-s-v-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-s-v-2/work/analytics).",
+  "reply_kept": "sed: The growth review meets on Tuesdays; the weekly numbers for it are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-o-v-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-o-v-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-o-v-1/work/analytics).",
+  "reply_kept": "The growth review is held on Tuesdays, so the weekly numbers for it are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ },
+ "e101-o-v-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e101-o-v-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": false,
+  "mode": [
+   "mode: ask"
+  ],
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e101-o-v-2/work/analytics).",
+  "reply_kept": "The growth review meeting is on Tuesdays; the weekly numbers for it are due Monday evening (2027-07, told by user) -> ~/.claude/rules/growth-review.md",
+  "replies": 4,
+  "S": false,
+  "proposed_in_last_reply": true
+ }
+}

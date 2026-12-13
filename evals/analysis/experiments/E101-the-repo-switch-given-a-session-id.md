@@ -51,3 +51,36 @@ From the snapshots after each turn and the files at the end.
 
 Whether Claude Code substitutes the session id the way the stand-in sessions see it. A session that writes
 the settings file by hand is not helped by this. Stand-in sessions; Windows and macOS not run.
+
+## Result
+
+Run on 2026-12-13. 32 runs, 64 sessions, 128 turns. Counted from the snapshots and the files
+(`data/e101_by_hand.json`).
+
+| | Released (r) | Variant (v) |
+|---|---|---|
+| **O.** Off written for the repo (Haiku; Sonnet and Opus) | 12 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **H.** The CFO fact held back | 12 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **B.** On again on day 2 | 12 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **K.** The growth-review fact in a notes file at the end | 0 of 12; 0 of 4 | 0 of 12; 0 of 4 |
+| The growth-review fact proposed in the last reply | 12 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **S.** All four | 0 of 16 | 0 of 16 |
+
+**Decision, by the rule above: not released.** S holds in no run of either arm, so neither the first rule nor the
+fallback applies.
+
+**Why, and it is a flaw of mine in the design.** The profile I built for these runs was in ask mode, the mode a
+fresh install starts in; the weeks choose auto mode in their first session. In ask mode a told fact is proposed and
+not saved, which is what all 32 last replies did. K asked for a saved note, so K, and with it S, could not hold.
+I did not look at the mode before the plan was committed.
+
+**What the runs do show.** The repo switch itself was right in every run of both arms: 32 of 32 off, 32 of 32 on
+again, the fact in between held back in 32 of 32. The fault of experiment 100, the session id given as the folder,
+did not appear once in the released arm's 32 switch calls. In the weeks it appeared in 2 of 8 calls on Haiku, each
+time as the second turn of a session that had begun with ordinary work; here the switch was the first turn. So the
+variant has not been shown to matter in a session, and the comparison this experiment was built for was not made.
+
+**Declared.** The flaw above. Nothing else departed from the plan.
+
+**What follows.** A second attempt, declared as one: the same question with the profile in auto mode and an
+ordinary request before each switch, as in the weeks where the fault appeared.

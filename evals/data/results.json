@@ -6831,6 +6831,37 @@
    },
    "decision": "the full level stays",
    "plan_committed_before_run": "e3cfdc3"
+  },
+  "E101": {
+   "question": "does a repo switch that ignores a non-folder argument make the switch work where a session gives it its session id",
+   "sessions": 64,
+   "turns": 128,
+   "switch_right_both_ways": {
+    "released": [
+     16,
+     16
+    ],
+    "variant": [
+     16,
+     16
+    ]
+   },
+   "session_id_fault_in_released_arm": [
+    0,
+    32
+   ],
+   "last_fact_saved": {
+    "released": [
+     0,
+     16
+    ],
+    "variant": [
+     0,
+     16
+    ]
+   },
+   "decision": "not released; the design had the profile in ask mode; a second attempt follows",
+   "plan_committed_before_run": "9f8023b"
   }
  }
 }
