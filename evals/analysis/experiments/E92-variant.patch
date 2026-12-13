@@ -1,0 +1,21 @@
+diff -ru plugin-e92r/skills/share-notes/SKILL.md plugin-e92v/skills/share-notes/SKILL.md
+--- plugin-e92r/skills/share-notes/SKILL.md	2026-12-13 12:38:21.803353228 -0500
++++ plugin-e92v/skills/share-notes/SKILL.md	2026-12-13 12:38:21.834301162 -0500
+@@ -28,13 +28,14 @@
+    - **The team's business.** A convention, a decision, or a fact about a company system that a colleague's session would need too. These are the ones to offer.
+ 4. Reply with one numbered list. Each line as it would stand in the team's notes: without the date and source in brackets, and worded for any reader ("Branches are named ...", not "my branches"). After each, the file of the team's notes it would go to: one that fits, or a new one named after the topic. For a line that differs, show the team's line under it. Then say in one line each how many notes were left out as the user's own, as already there, and as not checked. Ask which to offer ("1 and 3", "all", "none"). Write nothing in this step: not in the team's folder, not in the user's notes.
+ 5. When the user has picked, work in the team's folder:
+-   - Look at `git status` and the current branch. If the folder is not a git repo, or it holds changes that are not committed, stop and say so: do not mix into someone's work.
++   - Look at `git status` and the current branch. If the folder is not a git repo, or a file that git tracks has changes that are not committed (changed, staged or deleted), stop and say so: do not mix into someone's work.
++   - A file that git does not track (`??` in `git status --short`) is no reason to stop: a folder can hold one for good, like a draft or an editor's backup. Leave it exactly where it is. Only if a picked line would go into that file, stop and say so.
+    - Make a new branch from where the folder is: `git switch -c notes/<topic>-<YYYY-MM-DD>`.
+    - Put each picked line into its file. For a line that differs, replace the team's line. Change nothing else in the file.
+-   - Commit on that branch. The message says what the lines are and that they come from one person's notes.
++   - Commit on that branch only the files you changed, each by name (`git add <file>`; never `git add -A`, `git add .` or `git commit -a`). The message says what the lines are and that they come from one person's notes.
+    - Switch the folder back to the branch it was on. Sessions read that folder: they must go on reading what the team has reviewed, not the proposal.
+    - Do not push, and do not open the pull request, unless the user asks.
+-6. Tell the user in a few lines: the branch, what is on it, that the team's notes are as they were until the pull request is merged, and how to send it (`git push -u origin <branch>`, then open the pull request). The user's own notes stay as they are.
++6. Tell the user in a few lines: the branch, what is on it, that the team's notes are as they were until the pull request is merged, and how to send it (`git push -u origin <branch>`, then open the pull request). The user's own notes stay as they are. If the folder holds a file git does not track, say in one line that it is there and was not touched.
+ 7. Append to `~/.claude/self-improve/log.md`: `- <YYYY-MM-DD> share-notes: offered <n> lines on branch <name>`, and for each line the user turned down `- <YYYY-MM-DD> share-notes: declined "<the line>"`. Read the last 60 lines of the log in step 3 and do not offer a declined line again.
+ 
+ ## Limits
