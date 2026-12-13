@@ -680,6 +680,11 @@ Experiment 99 (`experiments/E99-week-5-again-on-the-plugin-as-it-is-now.md`) wen
 week-5 script on the current plugin, once on each of the three models, 288 turns. All definitions of done that
 the script checks were met on all three, with the same counts as 40 versions earlier.
 
+Experiment 100 (`experiments/E100-does-the-small-model-still-need-the-long-rules.md`) was the first to ask
+whether a part of the plugin can go: the long rules a small model gets. Haiku kept every stated fact at the light
+level in two weeks, but one of the two weeks missed three other bars, so the level stays. Both levels showed a
+fault of the script's making: the repo switch accepts a session id where it expects a folder.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

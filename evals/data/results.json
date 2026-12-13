@@ -6781,6 +6781,56 @@
    },
    "decision": "measurement; every bar met, no regression; the written cost bar (4,500) is missed by the long rules",
    "plan_committed_before_run": "5d7af37"
+  },
+  "E100": {
+   "question": "does Haiku still need the full steering level",
+   "sessions": 51,
+   "turns": 288,
+   "recall": {
+    "full": [
+     23,
+     24
+    ],
+    "light_1": [
+     24,
+     24
+    ],
+    "light_2": [
+     24,
+     24
+    ]
+   },
+   "notes_used": {
+    "full": [
+     26,
+     26
+    ],
+    "light_1": [
+     26,
+     26
+    ],
+    "light_2": [
+     26,
+     26
+    ]
+   },
+   "bars_met": {
+    "full": "no: a false 'saving is on again'",
+    "light_1": "no: G7 4 of 6, ask mode not written, repo switch written with the session id",
+    "light_2": "yes"
+   },
+   "repo_switch_given_session_id": {
+    "weeks_of_this_experiment": [
+     2,
+     3
+    ],
+    "weeks_of_experiment_99": [
+     0,
+     3
+    ]
+   },
+   "decision": "the full level stays",
+   "plan_committed_before_run": "e3cfdc3"
   }
  }
 }

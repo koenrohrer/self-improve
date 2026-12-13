@@ -313,6 +313,7 @@ step behind its own experiment with the plan committed first:
      Experiment 97: the session after, the team's other line named 8 of 9, no fault.
      Experiment 98: ask mode, an OK that corrects (saved as corrected, 9 of 9) or adds (the addition proposed, 9 of 9).
      Experiment 99: the week-5 script on 0.2.82 on three models, every bar met; the long rules are over the written cost bar.
+     Experiment 100: Haiku at the light level, recall 24 of 24 twice, one week of two missed three other bars: the full level stays.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
