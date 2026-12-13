@@ -614,6 +614,10 @@ hook variant. The released plugin set the date right by hand in 26 of 27, so not
 was dropped as its plan said. A change whose effect is certain by construction can still fail to show a difference
 when what it replaces fails seldom.
 
+Experiment 85 (`experiments/E85-skill-upkeep-first-run.md`) counted the skill-upkeep skill for the first time.
+Four of five situations held in every session. In the fifth, a project skill that fails, the lesson was saved
+where a later session finds it in 5 of 9, and twice it was written to a file that nothing loads.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

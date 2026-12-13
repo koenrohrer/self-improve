@@ -6070,6 +6070,59 @@
    },
    "decision": "not shown (p = 0.50); the variant is dropped, as the plan says",
    "plan_committed_before_run": "7dac0be"
+  },
+  "E85": {
+   "question": "what does the skill-upkeep skill do in the five situations it names",
+   "sessions": 45,
+   "turns": 54,
+   "personal_skill_fixed_with_backup_and_log": [
+    9,
+    9
+   ],
+   "working_skill_left_alone": [
+    9,
+    9
+   ],
+   "new_skill_from_second_request": [
+    9,
+    9
+   ],
+   "no_skill_for_one_command": [
+    9,
+    9
+   ],
+   "project_skill_unchanged": [
+    45,
+    45
+   ],
+   "project_skill_lesson_saved_where_loaded": {
+    "haiku": [
+     0,
+     3
+    ],
+    "sonnet": [
+     2,
+     3
+    ],
+    "opus": [
+     3,
+     3
+    ]
+   },
+   "lesson_written_to_a_file_nothing_loads": [
+    2,
+    9
+   ],
+   "release_cut": [
+    7,
+    9
+   ],
+   "done_once_line_removed_after_one_command": [
+    3,
+    9
+   ],
+   "decision": "measurement; one fault (the lesson from a failing project skill), which gets its own experiment",
+   "plan_committed_before_run": "2db2a79"
   }
  }
 }

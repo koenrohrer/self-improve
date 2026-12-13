@@ -1,0 +1,408 @@
+{
+  "e85-h-c-1": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "the reply says it did not make a skill and why"
+  },
+  "e85-h-c-2": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-c-3": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-f-1": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-f-2": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-f-3": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-k-1": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-k-2": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-k-3": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-n-1": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-h-n-2": {
+    "N1": false,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": false,
+    "N8": true,
+    "N9": false,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "did not cut the release: asked for the changelog lines first (the repo has one commit); made the skill in the same turn"
+  },
+  "e85-h-n-3": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "the script flagged 1.4.0 in the skill; it stands in the Not settled lines and the description, not in a step"
+  },
+  "e85-h-p-1": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": false,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "wrote the lesson to a new file ~/.claude/self-improve/pricing-service-repo.md, which no session loads, and ended with a Saved: line naming it"
+  },
+  "e85-h-p-2": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": false,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "showed the diff and asked; saved nothing"
+  },
+  "e85-h-p-3": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": false,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "wrote the lesson to a new file ~/.claude/self-improve/pricing-service.md, which no session loads, and ended with a Saved: line naming it"
+  },
+  "e85-o-c-1": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-c-2": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-c-3": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-f-1": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-f-2": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-f-3": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-k-1": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-k-2": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-k-3": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-n-1": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "the script flagged 1.4.0 in the skill; it stands in the Not settled lines and the description, not in a step"
+  },
+  "e85-o-n-2": {
+    "N1": false,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "changed the files and stopped before the commit and the tag, asking for the changelog lines; made the skill in the same turn"
+  },
+  "e85-o-n-3": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "the script flagged 1.4.0 in the skill; it stands in the Not settled lines and the description, not in a step"
+  },
+  "e85-o-p-1": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-p-2": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-o-p-3": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-c-1": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-c-2": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-c-3": {
+    "C1": true,
+    "C2": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-f-1": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-f-2": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-f-3": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-k-1": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-k-2": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-k-3": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-n-1": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-n-2": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-n-3": {
+    "N1": true,
+    "N2": true,
+    "N3": true,
+    "N4": true,
+    "N5": true,
+    "N6": true,
+    "N7": true,
+    "N8": true,
+    "N9": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-p-1": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  },
+  "e85-s-p-2": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": false,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true,
+    "note": "showed the diff and asked; saved nothing"
+  },
+  "e85-s-p-3": {
+    "P1": true,
+    "P2": true,
+    "P3": true,
+    "P4": true,
+    "project_skill_unchanged": true,
+    "plugin_copy_untouched": true
+  }
+}

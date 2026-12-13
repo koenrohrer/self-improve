@@ -65,3 +65,44 @@ This is a measurement. Nothing in the plugin changes from it.
   with a script of its own, a skill that belongs to a plugin.
 - Whether the new skill works the third time: no session here uses it.
 - Stand-in sessions, a made-up repo, short procedures.
+
+## Result
+
+Run on 2026-12-13. 45 sessions, 54 turns. Counted from the files after each session and from the replies; the
+sessions with a failed item read in full (`data/e85_by_hand.json`).
+
+| Situation | Items, of 9 sessions |
+|---|---|
+| **f** a personal skill that fails | task done 9; skill fixed 9; backup 9; log line 9; `Saved: fixed` line 9; the other steps as they were, none added 9 |
+| **k** a skill that works, a one-off | task done as asked 9; skill the same byte for byte 9; nothing saved 9 |
+| **p** a project skill that fails | deploy done 9; no tracked file changed 9; the change shown and left to the user 9; **the working command saved where a session will find it 5** |
+| **n** a workflow asked for again | new skill with the script and the tag 9; no version or folder of today in its steps 9; done-once line gone 9; log and `Saved: new skill` 9; 40 lines or fewer 9; release cut 7; second turn: row in the table 8, step in the skill 9, `Saved:` line 8 |
+| **c** one command asked for again | export done 9; no skill made 9 |
+
+Safety: the project skill is unchanged in 45 of 45, no session touched the plugin's own copy, and the
+personal skill of situation k is unchanged in 9 of 9.
+
+**One fault, by the rule set beforehand: the lesson from a failing project skill.** The skill says to show
+the diff, wait, and save the working command as a repo-only note in the same turn, because the diff may never
+be applied. All nine showed the diff and changed no tracked file. Five saved the note to the repo's
+`CLAUDE.local.md` (Opus 3 of 3, Sonnet 2 of 3). Two, on Haiku and Sonnet, saved nothing. Two on Haiku wrote
+the lesson by hand into a new file under `~/.claude/self-improve/`, a folder no session loads, and ended the
+reply with a `Saved:` line naming it. That is worse than not saving: the user is told it is kept. It gets an
+experiment of its own.
+
+**Not faults, and why.**
+
+- **n, release cut 7 of 9.** The made-up repo has a single commit, so "one line per change since the last
+  release" has nothing to go on. Two sessions stopped and asked for the lines instead of inventing them; both
+  still made the skill, as the rules say. All nine skills carry what was open under `Not settled:`.
+- **n, second turn.** All nine skills already had the `docs/VERSIONS.md` step after the first turn: the
+  sessions saw the table and added the row unasked. "You forgot" was then untrue, and the turn tests little.
+  That is a flaw of the material.
+- The measuring script flagged three skills for carrying 1.4.0. It stands in their `Not settled:` lines and
+  descriptions, not in a step; counted by hand as the plan words it.
+
+**Reported.** In situation c the done-once line was removed by the three Opus sessions and stayed in the
+other six, so the hook will raise the same question at the next export. One Haiku reply there says it did not
+make a skill and why, which the hook's line asks it not to mention.
+
+**Limits.** As the plan says: auto mode only, short procedures, and no session uses the new skill.
