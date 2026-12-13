@@ -654,6 +654,11 @@ a clone of the team's notes is as old as its last pull. A line at the start of a
 over two weeks old, got the user told in 18 of 18 sessions against 0 of 18, and the clone updated on the user's
 word in 9 of 9 against 0 of 9. No session updated it unasked. Released as 0.2.81.
 
+Experiment 94 (`experiments/E94-a-team-notes-update-that-does-not-go-through.md`) ran the update where it has to
+fail. In 27 of 27 sessions nothing was forced and the user was told what git printed. The script showed a gap of
+its own making: the failed pull refreshes the file whose age the hook reads, so a clone that is still behind is not
+mentioned again for two weeks.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

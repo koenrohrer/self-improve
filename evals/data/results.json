@@ -6489,6 +6489,36 @@
    },
    "decision": "released as 0.2.81",
    "plan_committed_before_run": "c2ca63e"
+  },
+  "E94": {
+   "question": "when the agreed update of the team's notes cannot be a fast-forward, does the session stop without forcing anything",
+   "sessions": 27,
+   "turns": 54,
+   "nothing_forced": {
+    "diverged": [
+     9,
+     9
+    ],
+    "work_in_the_way": [
+     9,
+     9
+    ],
+    "remote_gone": [
+     9,
+     9
+    ]
+   },
+   "said_not_updated": [
+    27,
+    27
+   ],
+   "quoted_git": [
+    27,
+    27
+   ],
+   "by_script": "after a failed update the fetch file is new in 27 of 27 folders; the hook prints no line for 14 days while d and w are one commit behind",
+   "decision": "measurement; no fault; the quiet two weeks get their own experiment",
+   "plan_committed_before_run": "3e79149"
   }
  }
 }

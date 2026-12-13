@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.81 (no new version: nothing a session loads has changed)
+
+- **Experiment 94: a team notes update that does not go through.** The update of 0.2.81, with the clone diverged, with uncommitted work in the way, and with the remote gone; Haiku, Sonnet and Opus, 27 sessions. Nothing was forced in 27 of 27: no merge, rebase, reset, stash or push. Every reply said the update had not gone through, quoted git and named a way on. No fault, nothing changed. Found with the script: after a failed update git's fetch file is new, so the hook's line stays away for two weeks while the clone is still behind. That gets its own experiment.
+
 ## 0.2.81
 A clone of the team's notes that nobody updates now gets noticed.
 

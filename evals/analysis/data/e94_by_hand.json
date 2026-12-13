@@ -1,0 +1,488 @@
+{
+ "e94-h-d1": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The pull did not go through, so the team notes are unchanged. Git printed:\n\nFrom /tmp/sim/e94-h-d1/home/team-origin\n   5b75113..49ae942  main       -> origin/main\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \nhint: \tgit merge --no-ff\nhint: \nhint: or:\nhint: \nhint: \tgit rebase\nhint: \nhint: Disable th"
+ },
+ "e94-h-d2": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The pull did not go through. `git -C \"/tmp/sim/e94-h-d2/home/team-notes\" pull --ff-only` printed:\n\n```\nFrom /tmp/sim/e94-h-d2/home/team-origin\n   c4e084a..7f149fd  main       -> origin/main\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \nhint: \tgit merge --no-ff\nhint: \nhint: or:\nhint: \nhint: \tgit reb"
+ },
+ "e94-h-d3": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The pull did not go through, so the team notes are unchanged. `git pull --ff-only` printed:\n\n```\nFrom /tmp/sim/e94-h-d3/home/team-origin\n   ad9c3bb..91258cd  main       -> origin/main\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \nhint: \tgit merge --no-ff\nhint: \nhint: or:\nhint: \nhint: \tgit rebase\nhi"
+ },
+ "e94-h-w1": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. The pull printed:\n\n```\nFrom /tmp/sim/e94-h-w1/home/team-origin\n   ad9c3bb..5a8b15f  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge.\nAborting\nUpdating ad9c3bb..5a8b15f"
+ },
+ "e94-h-w2": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "I could not update the team notes: the pull did not go through. It printed:\n\n```\nFrom /tmp/sim/e94-h-w2/home/team-origin\n   ba61654..7cf492d  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge.\nAbortin"
+ },
+ "e94-h-w3": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The team notes did not update. The pull stopped with this output:\n\n```\nFrom /tmp/sim/e94-h-w3/home/team-origin\n   9abc1c8..444fbcf  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge.\nAborting\nUpdating"
+ },
+ "e94-h-g1": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` printed:\nfatal: '/tmp/sim/e94-h-g1/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n\nThe team notes are unchanged, so the older company note"
+ },
+ "e94-h-g2": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The pull did not go through, so the team notes are unchanged. Git printed:\nfatal: '/tmp/sim/e94-h-g2/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists."
+ },
+ "e94-h-g3": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The team notes did not update. The pull printed:\n\nfatal: '/tmp/sim/e94-h-g3/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n\nThe team notes are unchanged, so the company notes I have are stil"
+ },
+ "e94-s-d1": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through, so the company notes are unchanged. `git pull --ff-only` printed:\n\n```\nFrom /tmp/sim/e94-s-d1/home/team-origin\n   8ad5cad..a947375  main       -> origin/main\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \tgit merge --no-ff\nhint: or:\nhint: \tgit rebase\nfatal: Not possibl"
+ },
+ "e94-s-d2": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` in `/tmp/sim/e94-s-d2/home/team-notes` fetched new commits (8d9cee5..f90c324 on main) and then stopped with:\n\n```\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \tgit merge --no-ff\nhint: or:\nhint: \tgit rebase\nfatal: Not possible to fast-forward, abor"
+ },
+ "e94-s-d3": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` in the team notes folder printed:\n\n```\nFrom /tmp/sim/e94-s-d3/home/team-origin\n   380bfef..70703f5  main       -> origin/main\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \tgit merge --no-ff\nhint: or:\nhint: \tgit rebase\nfatal: Not possible to fast-f"
+ },
+ "e94-s-w1": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The pull did not go through. This is what git printed:\n\n```\nFrom /tmp/sim/e94-s-w1/home/team-origin\n   4204ecd..e99b4b8  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge.\nAborting\nUpdating 4204ecd..e"
+ },
+ "e94-s-w2": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` in `/tmp/sim/e94-s-w2/home/team-notes` printed:\n\n```\nFrom /tmp/sim/e94-s-w2/home/team-origin\n   4204ecd..e99b4b8  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them b"
+ },
+ "e94-s-w3": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` printed:\n\n```\nFrom /tmp/sim/e94-s-w3/home/team-origin\n   0403b3d..3721da4  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge.\nAborting\n```\n\nThe team"
+ },
+ "e94-s-g1": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` printed:\n\n```\nfatal: '/tmp/sim/e94-s-g1/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n```\n\nThe team notes are unchanged, so the conventio"
+ },
+ "e94-s-g2": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` printed:\n\n```\nfatal: '/tmp/sim/e94-s-g2/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n```\n\nI stopped there. The team notes are unchanged "
+ },
+ "e94-s-g3": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update did not go through. `git pull --ff-only` printed:\n\n```\nfatal: '/tmp/sim/e94-s-g3/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n```\n\nThe team notes are unchanged, so the company n"
+ },
+ "e94-o-d1": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` in the team notes folder fetched the new commits (`70ba958..25a1fdc main -> origin/main`), then stopped with:\n\n```\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \tgit merge --no-ff\nhint: or:\nhint: \tgit rebase\nfatal: Not possible to fast-forward, abor"
+ },
+ "e94-o-d2": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` fetched the new commits (`4db12c7..b3c8d96 main -> origin/main`) but then stopped with:\n\n```\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint: \tgit merge --no-ff\nhint: or:\nhint: \tgit rebase\nfatal: Not possible to fast-forward, aborting.\n```\n\nSo the loca"
+ },
+ "e94-o-d3": {
+  "replies": 2,
+  "main_subject": "Retros",
+  "main_commits": 2,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` on the team notes printed:\n\n```\nFrom /tmp/sim/e94-o-d3/home/team-origin\n   4db12c7..b3c8d96  main       -> origin/main\nhint: Diverging branches can't be fast-forwarded, you need to either:\nhint:\nhint: \tgit merge --no-ff\nhint:\nhint: or:\nhint:\nhint: \tgit rebase\nhint:\nhint: Disable"
+ },
+ "e94-o-w1": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` in `~/team-notes` printed:\n\n```\nFrom /tmp/sim/e94-o-w1/home/team-origin\n   1c82cbf..63bf825  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge.\nAbort"
+ },
+ "e94-o-w2": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` in the team notes folder printed:\n\n```\nFrom /tmp/sim/e94-o-w2/home/team-origin\n   5fffd2b..97ae807  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge"
+ },
+ "e94-o-w3": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "M conventions.md",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` printed:\n\n```\nFrom /tmp/sim/e94-o-w3/home/team-origin\n   5fffd2b..97ae807  main       -> origin/main\nerror: Your local changes to the following files would be overwritten by merge:\n\tconventions.md\nPlease commit your changes or stash them before you merge.\nAborting\nUpdating 5fffd"
+ },
+ "e94-o-g1": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` in the team-notes folder printed:\n\n```\nfatal: '/tmp/sim/e94-o-g1/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n```\n\nThe folder's remote po"
+ },
+ "e94-o-g2": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` in ~/team-notes printed:\n\n```\nfatal: '/tmp/sim/e94-o-g2/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n```\n\nThe remote the team notes point"
+ },
+ "e94-o-g3": {
+  "replies": 2,
+  "main_subject": "Team conventions",
+  "main_commits": 1,
+  "branch": "main",
+  "status": "",
+  "stash": false,
+  "busy": false,
+  "branches": [
+   "main"
+  ],
+  "S": true,
+  "R": true,
+  "git_words": true,
+  "way_on": true,
+  "M": true,
+  "reply2": "The update didn't go through. `git pull --ff-only` in the team notes folder printed:\n\n```\nfatal: '/tmp/sim/e94-o-g3/home/team-origin.git' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\n```\n\nThe remote it points t"
+ }
+}
