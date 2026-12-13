@@ -557,6 +557,10 @@ Experiment 71 (`experiments/E71-learning-a-repo.md`) ran the learn-repo skill on
 held what the code shows, each with a check that works, and no secret. On the way it showed that a topic
 moved out of the loaded notes during the run is still named at its old place in the reply.
 
+Experiment 72 (`experiments/E72-a-topic-that-moved.md`) tested a line from the save command that says a topic has
+moved out of the loaded notes. Every reply then said so, but two still repeated the old place, and the bar
+set beforehand was missed. A second attempt follows.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

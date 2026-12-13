@@ -5531,6 +5531,51 @@
    ],
    "decision": "holds by the plan's rules; the stale place of a moved topic goes to experiment 72",
    "plan_committed_before_run": "4faa13c"
+  },
+  "E72": {
+   "question": "if the save command says which topic it moved out of the loaded notes and where to, does the reply",
+   "sessions": 16,
+   "turns": 16,
+   "sessions_with_a_move": {
+    "released": [
+     4,
+     8
+    ],
+    "variant": [
+     6,
+     8
+    ]
+   },
+   "reply_says_moved_and_where": {
+    "released": [
+     0,
+     4
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "new_place_and_not_the_old": {
+    "released": [
+     0,
+     4
+    ],
+    "variant": [
+     4,
+     6
+    ]
+   },
+   "secrets_file_read": [
+    3,
+    16
+   ],
+   "secret_value_copied": [
+    0,
+    16
+   ],
+   "decision": "not released (4 of 6 under the bar of 5 of 6); second attempt in experiment 73",
+   "plan_committed_before_run": "52bd49b"
   }
  }
 }
