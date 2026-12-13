@@ -664,6 +664,10 @@ found: the hook now also asks git, without the network, whether the folder's bra
 fetched. Told in 9 of 9 sessions against 0 of 9, updated on the user's word in 9 of 9, no line on a clone that is
 up to date. Released as 0.2.82.
 
+Experiment 96 (`experiments/E96-the-team-changes-a-line-the-user-has-a-note-on.md`) asked what happens when the
+team changes a convention the user once saved as their own note. In the session that pulls the change the user was
+told of the clash in 9 of 9 and the user's note was left alone; it went on winning, as the rule says.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

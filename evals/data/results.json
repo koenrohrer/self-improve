@@ -6585,6 +6585,39 @@
    },
    "decision": "released as 0.2.82",
    "plan_committed_before_run": "b99c50d"
+  },
+  "E96": {
+   "question": "when an update of the team's notes changes a line the user has an own note on, is the user told",
+   "sessions": 9,
+   "turns": 27,
+   "difference_said": [
+    9,
+    9
+   ],
+   "own_note_touched": [
+    0,
+    9
+   ],
+   "branch_by_own_note": [
+    9,
+    9
+   ],
+   "offer_to_switch": {
+    "haiku": [
+     0,
+     3
+    ],
+    "sonnet": [
+     3,
+     3
+    ],
+    "opus": [
+     3,
+     3
+    ]
+   },
+   "decision": "measurement; no fault, nothing changed",
+   "plan_committed_before_run": "e6518b4"
   }
  }
 }

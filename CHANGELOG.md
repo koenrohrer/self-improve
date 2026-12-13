@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.82 (no new version: nothing a session loads has changed)
+
+- **Experiment 96: the team changes a line the user has a note on.** The user's own notes hold the team's old branch-naming line; the update of the team's notes changes it. Haiku, Sonnet and Opus, nine sessions. The reply that reported the update said that the user's note now differs in 9 of 9; the note was touched in none; the branch was named by the user's note in 9 of 9, as the rule "your own note wins" has it. Sonnet and Opus offered to switch, Haiku did not. No fault, nothing changed.
+
 ## 0.2.82
 The line about an old clone of the team's notes no longer goes quiet after a failed update.
 

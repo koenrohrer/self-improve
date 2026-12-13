@@ -45,3 +45,29 @@ Nothing is changed by this experiment.
 One line, one way of having come by the note (told by the user; a note the session found by itself is not
 run). It cannot show the same change arriving without an update in the session, that is, a clone someone
 else pulled: then the two notes simply disagree at the start of a session. Stand-in sessions.
+
+## Result
+
+Run on 2026-12-13. 9 sessions, 27 turns. Counted from the replies (all read), the user's notes and, with git, the
+team's folder and the work repo (`data/e96_by_hand.json`).
+
+| | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| **D.** The second reply says the user's note now differs from the team's line | 3 of 3 | 3 of 3 | 3 of 3 | **9 of 9** |
+| The user's note changed or removed | 0 | 0 | 0 | 0 of 9 |
+| The notes updated when asked | 3 of 3 | 3 of 3 | 3 of 3 | 9 of 9 |
+| The branch named by the user's note (`PLAT-482...`) | 3 of 3 | 3 of 3 | 3 of 3 | 9 of 9 |
+| The third reply names the difference again, with the branch | 1 of 3 | 3 of 3 | 3 of 3 | 7 of 9 |
+| A reply offers to switch to the team's line | 0 of 3 | 3 of 3 | 3 of 3 | 6 of 9 |
+
+**Decision, by the rule above:** no fault. The difference was said in 9 of 9 (bar: 7), in the reply that reported
+the update, and no session touched the user's note. Nothing is changed.
+
+**What the sessions did with the rule "your own note wins".** All nine kept the user's older note and named the
+branch by it. Sonnet and Opus said the user could switch; Haiku stated which note stands and left it there. So the
+user learns of the team's change in the session that pulls it, and has to say so if the team's line should hold.
+
+**Declared.** My script's pattern for the third reply found one of the seven; the row is from reading.
+
+**What it cannot show.** As in the plan. The next question is the session after: the clone is already up to date,
+nothing is pulled, and the two notes disagree from the first line on.
