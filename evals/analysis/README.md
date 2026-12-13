@@ -566,6 +566,10 @@ more sentence in the `Moved:` line the reply names the new place and not the old
 and the change was released. It also records how ignored secrets files came to be read in the two
 experiments before it.
 
+Experiment 74 (`experiments/E74-names-from-a-secrets-file.md`) went after a risk the three before it had pointed
+at: listing variable names from a secrets file would print a key that spans several lines. No session read
+such a file at all, in either arm, so nothing was released.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

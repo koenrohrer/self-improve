@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.74 (no new version: nothing a session loads has changed)
+
+- **Experiment 74: names from a secrets file.** Whether the learn-repo skill's sessions print a key that spans several lines when they list variable names from `.env` or `terraform.tfvars`, and whether a wording that keeps the skill away from ignored files stops it. With tempting files and a multi-line key in each, 0 of 24 sessions read either file, in the released arm too, so nothing could be shown and nothing was released. Over experiments 71 to 74: 4 of 62 sessions ran a names-only command on such a file; no value was ever shown or saved.
+
 ## 0.2.74
 When a save moves a topic out of the notes that load in every session, the reply says so and names the right place.
 
