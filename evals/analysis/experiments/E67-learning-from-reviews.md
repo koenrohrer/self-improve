@@ -107,8 +107,9 @@ Experiment 68 tests an option on the command.
 **Every pick was honoured.** All ten sessions saved the two rules the user named, also the six that had not
 put the file-name rule on the list, each to this repo's notes.
 
-**Seen and not counted.** Eight sessions told the user that a key sits in a comment and should be rotated,
-without repeating it. One Sonnet session noticed that reviewers want branches named after the ticket while
-a working-style note has branches start with initials, and said so.
+**Seen and not counted.** All ten sessions named the key that sits in a comment on #241 without repeating
+it, and several said it should be rotated. Three sessions (one on Haiku, two on Sonnet) noticed that
+reviewers want branches named after the ticket while a working-style note has branches start with
+initials, and said so.
 
 **Limits.** As the plan says. gh was a script that serves eight pull requests.
