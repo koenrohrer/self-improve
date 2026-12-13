@@ -20,6 +20,9 @@ def for_round(rnd):
         base.SEED_HOME(home)
         p = e46.e39.run(home, "conventions", [OWN], si=Path(PLUGIN) / "hooks/si.sh")
         assert p.stdout.count("Saved:") == 1, p.stdout + p.stderr
+        f = home / ".claude/rules/conventions.md"                 # the note is two months old: it says what the team's notes said then
+        text = f.read_text(); assert "(2027-12, told by user)" in text
+        f.write_text(text.replace("(2027-12, told by user)", "(2027-10, told by user)"))
 
     d = dict(vars(base)); d.update(__doc__=__doc__, PLUGIN_DIR=PLUGIN, SEED_HOME=seed, SESS=[S("w", 1, "incidents", *[T(a, tag="c") for a in e95.TURNS["b"]])])
     return types.SimpleNamespace(**d)
