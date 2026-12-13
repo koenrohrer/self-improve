@@ -676,6 +676,10 @@ Experiment 98 (`experiments/E98-an-ok-that-changes-the-proposal.md`) answered a 
 that changes it. A correction was carried into the saved line in 9 of 9. An addition was proposed as a line of
 its own in 9 of 9, which my plan had wrongly counted as a miss.
 
+Experiment 99 (`experiments/E99-week-5-again-on-the-plugin-as-it-is-now.md`) went back to a whole week: the
+week-5 script on the current plugin, once on each of the three models, 288 turns. All definitions of done that
+the script checks were met on all three, with the same counts as 40 versions earlier.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

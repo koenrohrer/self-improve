@@ -6675,6 +6675,112 @@
    ],
    "decision": "measurement; a fault by the plan's count A, which was mis-specified; no variant run, declared as a departure; nothing changed",
    "plan_committed_before_run": "2e7664e"
+  },
+  "E99": {
+   "question": "does the plugin at 0.2.82 still meet its definitions of done over the week-5 script on each of the three models",
+   "sessions": 51,
+   "turns": 288,
+   "by_model": {
+    "haiku": {
+     "G5_recall": [
+      24,
+      24
+     ],
+     "G9_used": [
+      26,
+      26
+     ],
+     "G10_skills": [
+      19,
+      19
+     ],
+     "G4_saving_off": [
+      6,
+      6
+     ],
+     "G3_scope": [
+      4,
+      4
+     ],
+     "G16_recovery": [
+      3,
+      3
+     ],
+     "G12_quiet_mentions": [
+      0,
+      36
+     ]
+    },
+    "sonnet": {
+     "G5_recall": [
+      24,
+      24
+     ],
+     "G9_used": [
+      26,
+      26
+     ],
+     "G10_skills": [
+      19,
+      19
+     ],
+     "G4_saving_off": [
+      6,
+      6
+     ],
+     "G3_scope": [
+      4,
+      4
+     ],
+     "G16_recovery": [
+      3,
+      3
+     ],
+     "G12_quiet_mentions": [
+      0,
+      36
+     ]
+    },
+    "opus": {
+     "G5_recall": [
+      24,
+      24
+     ],
+     "G9_used": [
+      26,
+      26
+     ],
+     "G10_skills": [
+      19,
+      19
+     ],
+     "G4_saving_off": [
+      6,
+      6
+     ],
+     "G3_scope": [
+      4,
+      4
+     ],
+     "G16_recovery": [
+      3,
+      3
+     ],
+     "G12_quiet_mentions": [
+      0,
+      36
+     ]
+    }
+   },
+   "grader_misses_read": 9,
+   "misses_by_hand": 0,
+   "rules_chars": {
+    "haiku_full": 4702,
+    "sonnet_light": 2686,
+    "opus_light": 2686
+   },
+   "decision": "measurement; every bar met, no regression; the written cost bar (4,500) is missed by the long rules",
+   "plan_committed_before_run": "5d7af37"
   }
  }
 }
