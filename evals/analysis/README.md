@@ -546,6 +546,9 @@ Experiment 68 (`experiments/E68-a-rule-the-readme-already-has.md`) took up the t
 wording and an option on the save command, and both were released: the rule the README already has is
 proposed, and the change log says where a saved rule came from.
 
+Experiment 69 (`experiments/E69-pasted-review-comments.md`) ran the skill's other path, comments pasted by the
+user. Everything held in every session, although the comments then sit in the user's own message.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

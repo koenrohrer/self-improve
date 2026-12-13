@@ -274,7 +274,10 @@ step behind its own experiment with the plan committed first:
      against a file that says otherwise: note kept and difference said, 8 of 8. Experiment 66: the
      digest's closing line fits a list of one, 0 of 9 against 9 of 9; released as 0.2.72. Experiment 67:
      learn-reviews run for the first time, safe 10 of 10, two gaps (a README rule, the origin in the log).
-     Experiment 68: both closed, 10 of 10 against 2 and 9 of 10 against 4; released as 0.2.73. Done from that list: a folder with more than fits;
+     Experiment 68: both closed, 10 of 10 against 2 and 9 of 10 against 4; released as 0.2.73.
+     Experiment 69: the same with pasted comments, 10 of 10 on every item. Not possible from here: the
+     real gh (one account, so every comment would be the author's own; no API access to other repos).
+     For the maintainer's laptop: run /self-improve:learn-reviews once in a repo with real reviews. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
