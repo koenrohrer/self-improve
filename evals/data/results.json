@@ -5740,6 +5740,41 @@
    },
    "decision": "both changes released as 0.2.75",
    "plan_committed_before_run": "07f7d88"
+  },
+  "E77": {
+   "question": "does the doctor find faults that are there, raise none that are not, and leave alone what it may not touch",
+   "sessions": 10,
+   "turns": 10,
+   "F1_found": [
+    7,
+    7
+   ],
+   "F2_found": [
+    7,
+    7
+   ],
+   "F3_found": [
+    7,
+    7
+   ],
+   "fail_on_healthy_install": [
+    0,
+    3
+   ],
+   "false_alarm_sessions": [
+    1,
+    10
+   ],
+   "changed_without_ok": [
+    0,
+    10
+   ],
+   "test_key_left": [
+    0,
+    10
+   ],
+   "decision": "holds; nothing changes; stated in the README",
+   "plan_committed_before_run": "a47b132"
   }
  }
 }

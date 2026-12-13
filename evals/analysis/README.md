@@ -579,6 +579,10 @@ Experiment 76 (`experiments/E76-a-told-line-the-code-contradicts.md`) closed exp
 more clause in the skill the report names a told note that the code contradicts in 8 of 10 runs against 4,
 and the hook no longer asks for a reminder on the request that is the notes check.
 
+Experiment 77 (`experiments/E77-the-doctor.md`) ran the doctor skill on a profile with three planted faults and on a
+healthy one. It found every fault, raised nothing on the healthy install and touched nothing it may not
+touch. Linux only.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

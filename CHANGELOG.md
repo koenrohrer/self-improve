@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.75 (no new version: nothing a session loads has changed)
+
+- **Experiment 77: the doctor.** The doctor skill, never tested in an experiment, on Linux: three planted faults (an earlier hand-installed copy, a settings file with an invalid value and an unknown key, a notes file committed to git) and a healthy profile. Each fault found in 7 of 7, no failure raised on the healthy install, nothing deleted or changed without an OK, 10 of 10. Nothing changed. Windows is still untested.
+
 ## 0.2.75
 The notes check reports a note of yours that the code contradicts, and no longer ends with a reminder to run the notes check.
 
