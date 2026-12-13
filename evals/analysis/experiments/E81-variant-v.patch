@@ -1,0 +1,47 @@
+diff -ru plugin-e81r/hooks/si.sh plugin-e81v/hooks/si.sh
+--- plugin-e81r/hooks/si.sh	2026-12-13 01:29:28.955901339 -0500
++++ plugin-e81v/hooks/si.sh	2026-12-13 01:29:28.962206255 -0500
+@@ -9,6 +9,7 @@
+ #   si.sh pause|resume <session> pause or resume saving for one session
+ #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
+ #   si.sh repo-notes [dir]       say whether CLAUDE.local.md may be written in this repo, and make git ignore it
++#   si.sh notes-checked          the notes check is done: set the next one 30 days out
+ #   si.sh --self-test            check the helpers
+ #   si.sh --speed                time one prompt hook call on this machine
+ #
+@@ -1334,6 +1335,15 @@
+ }
+ 
+ # ---------- pause / resume / repo switches ----------
++mode_notes_checked() {  # the notes check is done: the next one is due in 30 days
++  today
++  if [ ! -f "$STATE" ]; then echo "self-improve: no state file yet, nothing written"; return 0; fi
++  read_lines "$STATE"; ST=("${L[@]}")
++  add_days "$T" 30
++  if state_set cleanup_due "$OUT" "$CLEANUP_NOTE"; then echo "Next notes check: $OUT"
++  else echo "self-improve: the state file could not be written"; return 1; fi
++}
++
+ mode_pause() {  # mode_pause paused|resumed SESSION
+   clean_id "${2:-}"
+   if [ -z "$ID" ]; then echo "self-improve: no session id given, nothing written"; return 1; fi
+@@ -1988,6 +1998,7 @@
+   repo-on)       mode_repo on "${2:-}" ;;
+   repo-notes)    mode_repo_notes "${2:-}" ;;
+   own-memory)    mode_own_memory "${2:-}" ;;
++  notes-checked) mode_notes_checked ;;
+   note)          shift; mode_note "$@" ;;
+   sessions)      shift; mode_sessions "$@" ;;
+   --self-test)   self_test ;;
+diff -ru plugin-e81r/skills/notes-cleanup/SKILL.md plugin-e81v/skills/notes-cleanup/SKILL.md
+--- plugin-e81r/skills/notes-cleanup/SKILL.md	2026-12-13 01:29:28.956201170 -0500
++++ plugin-e81v/skills/notes-cleanup/SKILL.md	2026-12-13 01:29:28.964347300 -0500
+@@ -40,7 +40,7 @@
+ 
+ After the notes are done (in ask mode: once the user has answered), update `~/.claude/rules/self-improve-state.md` if it exists:
+ 
+-- set the date on the `cleanup_due` line to 30 days from today, keeping the rest of the line
++- run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" notes-checked`: it sets the next notes check 30 days from today and prints the date. Do not edit that line by hand
+ - under `## Done once`, remove lines dated more than 90 days ago; a workflow not repeated in that time is not worth a skill
+ 
+ A managed notes file that has no fact lines left holds nothing: delete it and say so in the summary. This is not deleting a note.
