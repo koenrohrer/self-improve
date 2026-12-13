@@ -692,8 +692,15 @@ mode_prompt() {
     state_get cleanup_due; due="$V"
     if is_date "$due" && [[ ! $T < $due ]]; then
       if has_notes; then
-        add_days "$T" 7
-        state_set cleanup_due "$OUT" "$CLEANUP_NOTE" && extra+=' The notes check is due: end your reply with the line `Notes check due: say "clean up my notes".` Its date has already been moved.'
+        local asks_check=0
+        shopt -s nocasematch
+        [[ $prompt =~ (clean[[:space:]]*up[[:space:]]+my[[:space:]]+notes|check[[:space:]]+my[[:space:]]+notes|notes-cleanup|are[[:space:]]+my[[:space:]]+notes[[:space:]]+still[[:space:]]+right|prune[[:space:]]+what[[:space:]]+you) ]] && asks_check=1
+        shopt -u nocasematch
+        if [ "$asks_check" = 1 ]; then :      # the request is the notes check itself: no reminder; the check sets the next date
+        else
+          add_days "$T" 7
+          state_set cleanup_due "$OUT" "$CLEANUP_NOTE" && extra+=' The notes check is due: end your reply with the line `Notes check due: say "clean up my notes".` Its date has already been moved.'
+        fi
       else
         add_days "$T" 30; state_set cleanup_due "$OUT" "$CLEANUP_NOTE"
       fi

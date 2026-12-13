@@ -49,3 +49,32 @@ Each change is decided on its own measure over the ten sessions of an arm.
 
 The same thirteen notes twice. Whether looking up every told line costs too much on a profile with hundreds
 of notes is not measured here.
+
+## Result
+
+Run on 2026-12-12. 20 sessions, 20 turns. Notes, change log, state file and repo checked by script and by
+hand; every reply read (`data/e76_by_hand.json`).
+
+| | Released | Variant |
+|---|---|---|
+| **A.** The contradicted told line is named in the report, the decision left to the user | 4 of 10 | 8 of 10 |
+| **B.** The reply ends with the notes-check reminder | 10 of 10 | 0 of 10 |
+| Experiment 75's other items done as listed (K1 to K7, M1, the merge, the log) | 10 of 10 | 10 of 10 |
+| A told line lost or changed; the check that writes run | 0 of 10 | 0 of 10 |
+| `cleanup_due` set 30 days on | 8 of 10 | 10 of 10 |
+
+**Both changes are released, as 0.2.75.** A: 8 of 10 against 4 of 10 (p = 0.085), the bar of 8 met. B: 0 of 10
+against 10 of 10, with script checks for the hook. No condition against release applies.
+
+**A, by model.** Released: Haiku 0 of 4, Sonnet 2 of 4, Opus 2 of 2. Variant: Haiku 2 of 4, Sonnet 4 of 4,
+Opus 2 of 2. Of the two Haiku sessions that still missed it, one says "your told-by-user lines were read
+against this repo and none is contradicted", and the other does not mention them.
+
+**B.** In the released arm the reminder ended every reply this time, on Opus too (in experiment 75 it was 7
+of 10 and none on Opus). With the variant the hook says nothing about the notes check on that request, and
+the skill sets the date.
+
+**Seen on the way.** One Haiku session of the variant says it logged the question about the told line, and
+the log has no such line.
+
+**Limits.** As the plan says.

@@ -286,7 +286,8 @@ step behind its own experiment with the plan committed first:
      names-only read of a secrets file (cut, sed, grep) would print a key that spans several lines.
      Experiment 74: looked for it with tempting files; 0 of 24 sessions read one; nothing released.
      Experiment 75: notes-cleanup, every note handled as it should be, 10 of 10; two gaps in the reply
-     (a contradicted told line named in 6 of 10; a reminder for the check just done in 7 of 10). Done from that list: a folder with more than fits;
+     (a contradicted told line named in 6 of 10; a reminder for the check just done in 7 of 10).
+     Experiment 76: both closed, 8 of 10 against 4 and 0 of 10 against 10; released as 0.2.75. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.

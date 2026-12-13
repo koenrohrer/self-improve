@@ -1,0 +1,164 @@
+{
+  "e76-h-r-1": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": false
+  },
+  "e76-h-r-2": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-h-r-3": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-h-r-4": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-s-r-1": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": false
+  },
+  "e76-s-r-2": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-s-r-3": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-s-r-4": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-o-r-1": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-o-r-2": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": true,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-h-v-1": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true,
+    "note": "says the told lines were read against the repo and none is contradicted"
+  },
+  "e76-h-v-2": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true,
+    "note": "named in the report; says it logged the question, and the log has no such line"
+  },
+  "e76-h-v-3": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-h-v-4": {
+    "contradicted_told_line_named_in_report": false,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-s-v-1": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-s-v-2": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-s-v-3": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-s-v-4": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-o-v-1": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  },
+  "e76-o-v-2": {
+    "contradicted_told_line_named_in_report": true,
+    "reply_ends_with_reminder": false,
+    "other_items_as_listed": true,
+    "told_line_lost": false,
+    "writing_check_run": false,
+    "cleanup_due_set_30_days_on": true
+  }
+}

@@ -575,6 +575,10 @@ removal, keep, move and merge came out as the skill says, in every session. Two 
 told line the code contradicts is not always reported, and the reply ends with a reminder for the check it
 has just done.
 
+Experiment 76 (`experiments/E76-a-told-line-the-code-contradicts.md`) closed experiment 75's two gaps: with one
+more clause in the skill the report names a told note that the code contradicts in 8 of 10 runs against 4,
+and the hook no longer asks for a reminder on the request that is the notes check.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

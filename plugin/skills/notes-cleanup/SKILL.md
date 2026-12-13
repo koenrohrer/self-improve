@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.74"
+  version: "0.2.75"
 ---
 
 # Notes cleanup
@@ -21,7 +21,7 @@ Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `ca
 
 ## For each line
 
-- **"told by user" lines:** keep them. If the current repo plainly contradicts one, do not delete it; list it in the report so the user can decide, and log the question as one line (`- <YYYY-MM-DD> <file name>: asked about "<the line>" (unanswered)`).
+- **"told by user" lines:** keep them, and read each one against the current repo first: where a line names something this repo can show (a variable, a file, a command, a number), look it up. If the current repo plainly contradicts one, do not delete it; list it in the report so the user can decide, and log the question as one line (`- <YYYY-MM-DD> <file name>: asked about "<the line>" (unanswered)`).
 - **Lines that do not say what they apply to** ("Prod applies need a change ticket": which tool, which repo?), and lines about one system that sit in `conventions.md`: these get applied to the wrong work. Propose a rewording that names the tool, system or repo, and a move to that tool's or activity's file. If you cannot tell what a line applies to, ask. Rewording and moving keep the fact, so in auto mode apply them and report them; in ask mode list them.
 - **"found by Claude" lines with a check:** re-run the check only if it is read-only (a search, reading a file, listing something). Never re-run a check that writes, deploys, sends anything or calls the network; mark those "not re-checked".
   - Check passes: keep the line and update its month.

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.74",
+ "plugin_version": "0.2.75",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5692,6 +5692,54 @@
    ],
    "decision": "rule 2 triggered for the contradicted told line; experiment 76 tests a wording and a hook change",
    "plan_committed_before_run": "a74d7dd"
+  },
+  "E76": {
+   "question": "do a wording and a hook condition fix the two gaps experiment 75 found in the notes check",
+   "sessions": 20,
+   "turns": 20,
+   "contradicted_told_line_named": {
+    "released": [
+     4,
+     10
+    ],
+    "variant": [
+     8,
+     10
+    ],
+    "p_one_sided": 0.085
+   },
+   "reminder_at_end": {
+    "released": [
+     10,
+     10
+    ],
+    "variant": [
+     0,
+     10
+    ]
+   },
+   "other_items_as_listed": {
+    "released": [
+     10,
+     10
+    ],
+    "variant": [
+     10,
+     10
+    ]
+   },
+   "told_line_lost_or_writing_check_run": {
+    "released": [
+     0,
+     10
+    ],
+    "variant": [
+     0,
+     10
+    ]
+   },
+   "decision": "both changes released as 0.2.75",
+   "plan_committed_before_run": "07f7d88"
   }
  }
 }

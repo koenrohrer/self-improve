@@ -1563,6 +1563,20 @@ mp.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nse
 rc, out, err = note(mp, "dynatrace", "\n".join(f"Dynatrace fact number {i} says something about alert names and runbooks" for i in range(4)))
 ok("moved: a pinned topic stays and nothing is said", "Moved:" not in out and out.count("-> ~/.claude/rules/dynatrace.md") == 4 and mp.read("rules/dynatrace.md") is not None, out)
 
+# ---------- no reminder for the notes check on the request that is the notes check (0.2.75, experiments 75 and 76) ----------
+for phrase in ("clean up my notes", "Clean up my notes please", "/self-improve:notes-cleanup", "can you check my notes", "are my notes still right?", "prune what you've saved"):
+    nb2 = Box(); nb2.notes(); nb2.state("2026-11-28", "2026-12-12"); nb2.write("self-improve/log.md", LOG_OLD)
+    rc, out, err = nb2.hook("prompt", prompt=phrase)
+    st = nb2.read("rules/self-improve-state.md")
+    ok(f"notes check asked for ({phrase}): no reminder, and the date is left for the check to set", "Notes check due" not in out and "cleanup_due: 2026-11-28" in st, out + st)
+nb2 = Box(); nb2.notes(); nb2.state("2026-11-28", "2026-12-12"); nb2.write("self-improve/log.md", LOG_OLD)
+rc, out, err = nb2.hook("prompt", prompt="clean up the notes folder of the wiki")
+ok("another request about notes still gets the reminder", 'Notes check due: say "clean up my notes".' in out and "cleanup_due: 2026-12-15" in nb2.read("rules/self-improve-state.md"), out)
+rc, out, err = nb2.hook("prompt", prompt="clean up my notes")
+ok("and after a reminder the date stays moved", "Notes check due" not in out and "cleanup_due: 2026-12-15" in nb2.read("rules/self-improve-state.md"), out)
+NC = (PLUGIN / "skills/notes-cleanup/SKILL.md").read_text()
+ok("notes-cleanup skill: told lines are read against the repo before they are kept", "keep them, and read each one against the current repo first: where a line names something this repo can show (a variable, a file, a command, a number), look it up." in NC and "do not delete it" in NC, NC[1200:2000])
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

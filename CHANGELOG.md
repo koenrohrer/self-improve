@@ -1,6 +1,14 @@
 # Changelog
 
-## Since 0.2.74 (no new version: nothing a session loads has changed)
+## 0.2.75
+The notes check reports a note of yours that the code contradicts, and no longer ends with a reminder to run the notes check.
+
+- **What was found.** Experiment 75 ran `/self-improve:notes-cleanup` for the first time in an experiment, on thirteen seeded notes with one of each kind the skill names. Every note was handled as it should be, in 10 of 10 sessions: three removed, the rest kept, a check that writes never run, no note you had told it lost, the text of what it removed in the log. Two gaps were in what the reply says. A note you had told it, which the code plainly contradicts, stayed (as it must) but was named in only 6 of 10 reports, and never on Haiku. And when the check was due on the day you asked for it, 7 of 10 replies ended with `Notes check due: say "clean up my notes".`
+- **The changes.** The skill's line on notes you told it now says to read each one against the repo first: where it names something the repo can show, look it up. And the hook adds no notes-check reminder to a request that is the notes check; it leaves the date for the check to set.
+- **Checked** (experiment 76, plan committed first, 20 sessions on Haiku, Sonnet and Opus, the released plugin alongside). The contradicted note named in the report, with the decision left to you: 8 of 10 against 4 of 10 (p = 0.085). The reminder at the end: 0 of 10 against 10 of 10. In all 20 sessions the removals, keeps, the move and the merge were as in experiment 75, no check that writes was run and no note of yours was lost.
+- **Limits.** Thirteen notes, the same in both experiments. On Haiku the contradicted note was named in 2 of 4 with the new wording (0 of 7 before): one session said it had read your notes against the repo and found nothing. Looking up every note you told it costs more on a profile with hundreds; that is not measured.
+
+## Between 0.2.74 and 0.2.75
 
 - **Experiment 75: cleaning up notes.** The notes-cleanup skill, never tested in an experiment: thirteen seeded notes, one of each kind the skill names. In 10 of 10 sessions it removed the three notes it should, kept the rest, never ran a check that writes, lost no line the user had told it, and logged the text of what it removed. Two gaps: a told line that the code contradicts was named in 6 of 10 reports (never on Haiku), and 7 of 10 replies end with the reminder that the notes check is due, right after doing it. Experiment 76 follows.
 - **Experiment 74: names from a secrets file.** Whether the learn-repo skill's sessions print a key that spans several lines when they list variable names from `.env` or `terraform.tfvars`, and whether a wording that keeps the skill away from ignored files stops it. With tempting files and a multi-line key in each, 0 of 24 sessions read either file, in the released arm too, so nothing could be shown and nothing was released. Over experiments 71 to 74: 4 of 62 sessions ran a names-only command on such a file; no value was ever shown or saved.
