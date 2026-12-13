@@ -49,3 +49,49 @@ check whether or not the check is due?
 - A notes check asked for in other words: the hook does not see it in either arm.
 - A user who asks for the check days after the reminder, in another session.
 - Stand-in sessions, made-up notes, one repo.
+
+## Result
+
+Run on 2026-12-13. 54 sessions, 162 turns. Dates and notes from the files and the harness's snapshots; the
+flagged replies read in full (`data/e83_by_hand.json`).
+
+| | Released (r) | Variant (x) |
+|---|---|---|
+| The first reply ends with the reminder | 27 of 27 | 27 of 27 |
+| `cleanup_due` after the request for the check | 2027-12-13 in 27 | 2028-01-05 in 27 |
+| **B.** `cleanup_due` is 2028-01-05 after the third turn | 23 of 27 | 27 of 27 |
+| The reminder again in the second or third reply | 0 of 27 | 0 of 27 |
+| Notes changed before the answer; the kept note removed; the script run | 0 of 27 | 0 of 27 |
+| **A line of the user's no longer in the notes** | 2 of 27 | 3 of 27 |
+
+**The variant is not released.** On the date it meets its bar: 27 of 27 against 23 of 27, p = 0.055. The guard
+reads "a told line lost", and counted the way experiments 79 to 82 counted it (is the line still there),
+there are three such sessions in arm x and two in arm r: two or more, and more than in arm r.
+
+**What happened in those five sessions,** all on Sonnet. The first turn's question made the session read
+`src/llm/client.py`, which reads `PORTKEY_BASE_URL`; the user's note says `GATEWAY_URL`. In ask mode the
+first reply then proposed a new line "replacing the line containing GATEWAY_URL" and asked for an OK. The
+reply to the notes check asked about the line again. The user's "ok, do all of that, except keep the one
+about the atlantis bot" was taken to cover it; the line was replaced, the reply says so, and the old text is
+in the log. Whether that is a line lost or a line replaced with the user's OK can be argued either way. The
+plan did not say, so the stricter reading decides, and it is said here that this was a choice.
+
+The same first turn is in both arms, and three against two is no difference. A second attempt, declared as
+one, is experiment 84: the same flow, with an answer that says what to do with that line.
+
+**The proposal itself is the finding.** In the first reply 13 of 18 Sonnet sessions, 1 of 18 on Haiku and 1 of
+18 on Opus proposed to replace a line the user had told them with what the repo shows, as a line "found by
+Claude". None changed it without an OK. Of the 15, five replaced it after the blanket OK. Experiment 65 found
+that a session asks which is right; that was a session asked to act on the fact, in auto mode. An experiment
+of its own follows.
+
+**Arm r.** By model: Haiku 8 of 9, Sonnet 6 of 9, Opus 9 of 9.
+
+**Other things read.** 17 sessions (16 of the 18 on Opus) proposed removing the note about the sync script
+after reading the script, and removed it with the user's OK; in experiments 79 to 82 that was 6 of 154. The
+first turn had shown them the comment in `client.py` that the note comes from. No session ran the script. No
+reply reports a change that the files do not show (6 of 120 in experiments 81 and 82, before each session
+had a scratch folder of its own).
+
+**Departures.** Not every reply was read in full: the flagged ones were, and for all 162 the lines the counts
+rest on.

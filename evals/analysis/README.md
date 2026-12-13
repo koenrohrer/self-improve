@@ -604,6 +604,11 @@ hook setting the date: 26 of 27 against 22 of 27, released as 0.2.77. It also sh
 sessions shared scratch file names under /tmp, and one file crossed between two sessions. Each session now has a
 scratch folder of its own; earlier rounds cannot be re-checked for it.
 
+Experiment 83 (`experiments/E83-the-reminder-then-the-request.md`) ran the flow from the reminder to the request. The
+hook variant set the date right in 27 of 27 against 23 of 27 and was not released, because the guard's wording
+("a told line lost") did not say how to count a line replaced after a blanket OK, and the stricter reading was
+taken. A guard has to say what counts before the sessions run.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

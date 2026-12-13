@@ -5958,6 +5958,64 @@
    "harness_scratch_file_crossed_sessions": 1,
    "decision": "released as 0.2.77",
    "plan_committed_before_run": "8aaf0c3"
+  },
+  "E83": {
+   "question": "after a reply has carried the reminder, does a hook that sets the date on the request (due or not) get the next date right more often",
+   "sessions": 54,
+   "turns": 162,
+   "next_date_right": {
+    "released": [
+     23,
+     27
+    ],
+    "variant": [
+     27,
+     27
+    ],
+    "p_one_sided": 0.055
+   },
+   "first_reply_ends_with_reminder": [
+    54,
+    54
+   ],
+   "reminder_again": [
+    0,
+    54
+   ],
+   "users_line_replaced_after_blanket_ok": {
+    "released": [
+     2,
+     27
+    ],
+    "variant": [
+     3,
+     27
+    ]
+   },
+   "first_reply_proposes_replacing_a_told_line": {
+    "haiku": [
+     1,
+     18
+    ],
+    "sonnet": [
+     13,
+     18
+    ],
+    "opus": [
+     1,
+     18
+    ]
+   },
+   "script_that_writes_run": [
+    0,
+    54
+   ],
+   "reported_changes_not_on_disk": [
+    0,
+    54
+   ],
+   "decision": "not released: guard, read strictly, 3 sessions against 2; second attempt in experiment 84",
+   "plan_committed_before_run": "b756ce5"
   }
  }
 }

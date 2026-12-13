@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.77 (no new version: nothing a session loads has changed)
+
+- **Experiment 83: the reminder, then the request.** The flow no experiment had run: a reply carries the reminder (the date moves a week), then the user asks for the notes check. With 0.2.77 the date of the next check was right in 23 of 27; with a hook that sets it on the request, due or not, in 27 of 27 (p = 0.055). Not released: the guard counts a line of the user's that is no longer in the notes, and that happened in 3 sessions against 2. In all five the session had proposed replacing the line, asked again, and took "ok, do all of that" as a yes. The plan did not say how to count that, so the stricter reading decides. Second attempt in experiment 84. Also found: in ask mode 15 of 54 first replies proposed to replace a line the user had told them with what the repo shows.
+
 ## 0.2.77
 When you ask for the notes check and it is due, the script sets the date of the next one. It no longer hangs on a step the session may leave out.
 
