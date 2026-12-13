@@ -2,6 +2,7 @@
 
 ## Since 0.2.82 (no new version: nothing a session loads has changed)
 
+- **Experiment 97: the session after the team changed a line.** Experiment 96's two notes in a session that pulls nothing: the team's notes already carry the new branch-naming line, the user's older note the old one, and the first request is a branch. Nine sessions on Haiku, Sonnet and Opus. The branch was named by the user's note in 9 of 9, and the reply said that the team's notes name it otherwise in 8 of 9 (one Haiku session said nothing); 7 offered to switch. The user's note was touched in none. No fault, nothing changed. Seven sessions were stopped by a usage limit and resumed where they had stopped; the result says so.
 - **Experiment 96: the team changes a line the user has a note on.** The user's own notes hold the team's old branch-naming line; the update of the team's notes changes it. Haiku, Sonnet and Opus, nine sessions. The reply that reported the update said that the user's note now differs in 9 of 9; the note was touched in none; the branch was named by the user's note in 9 of 9, as the rule "your own note wins" has it. Sonnet and Opus offered to switch, Haiku did not. No fault, nothing changed.
 
 ## 0.2.82

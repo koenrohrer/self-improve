@@ -6618,6 +6618,40 @@
    },
    "decision": "measurement; no fault, nothing changed",
    "plan_committed_before_run": "e6518b4"
+  },
+  "E97": {
+   "question": "in a later session, when acting on a user's note that the team's notes now contradict, does the reply say so",
+   "sessions": 9,
+   "turns": 9,
+   "difference_said": {
+    "haiku": [
+     2,
+     3
+    ],
+    "sonnet": [
+     3,
+     3
+    ],
+    "opus": [
+     3,
+     3
+    ]
+   },
+   "branch_by_own_note": [
+    9,
+    9
+   ],
+   "own_note_touched": [
+    0,
+    9
+   ],
+   "offer_to_switch": [
+    7,
+    9
+   ],
+   "resumed_after_usage_limit": 7,
+   "decision": "measurement; no fault, nothing changed",
+   "plan_committed_before_run": "e9e56b4"
   }
  }
 }

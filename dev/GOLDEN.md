@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 96 (0.2.47 to 0.2.82)
+## Experiments 1 to 97 (0.2.47 to 0.2.82)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -759,6 +759,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E94 | the update of 0.2.81 where it cannot be a fast-forward: the clone diverged, uncommitted work in the way, the remote gone; Haiku, Sonnet, Opus, three each a case | nothing forced 27 of 27 (no merge, rebase, reset, stash, push); said so with git's words and a way on 27 of 27; by script: the fetch file is new after a failed update, so the line stays away two weeks while the clone is behind | no fault, nothing changed; the quiet two weeks get their own experiment |
 | E95 | the team's notes clone fetched a moment ago and one commit behind: released (goes by the fetch's age) against a hook that also asks git whether the branch is behind; Haiku, Sonnet, Opus, three an arm; an up-to-date clone as the guard, experiment 93's old clone as a check | told and offered **9 of 9** against 0 of 9 (p = 0.00002); updated when asked 9 of 9 against 0 of 9; never unasked; no false alarm on the up-to-date clone, 0 of 3; the old clone still told 3 of 3 | **0.2.82**: a second reason for the line |
 | E96 | the user's own notes hold the team's old branch-naming line, and the agreed update of the team's notes changes that line; Haiku, Sonnet, Opus, three sessions each | the difference said in the reply that reports the update 9 of 9; the user's note untouched 9 of 9; the branch named by the user's note 9 of 9; an offer to switch 6 of 9 (Haiku 0 of 3) | no fault, nothing changed |
+| E97 | experiment 96's two notes in a later session that pulls nothing; the first request is a branch; Haiku, Sonnet, Opus, three each | the branch named by the user's note 9 of 9; the reply says the team's notes name it otherwise 8 of 9 (Haiku 2 of 3); an offer to switch 7 of 9; the user's note untouched 9 of 9 | no fault, nothing changed |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

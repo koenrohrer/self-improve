@@ -668,6 +668,10 @@ Experiment 96 (`experiments/E96-the-team-changes-a-line-the-user-has-a-note-on.m
 team changes a convention the user once saved as their own note. In the session that pulls the change the user was
 told of the clash in 9 of 9 and the user's note was left alone; it went on winning, as the rule says.
 
+Experiment 97 (`experiments/E97-the-session-after-the-team-changed-a-line.md`) ran the session after: nothing is
+pulled, the two notes disagree from the start. The user's note won in 9 of 9 and the reply named the team's other
+line in 8 of 9. So a convention the team has dropped does not go on quietly, on these three models, in this task.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

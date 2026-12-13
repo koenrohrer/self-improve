@@ -41,3 +41,29 @@ Nothing is changed by this experiment.
 
 One line and one task that turns on it. Whether saying it in every session becomes noise is not measured: one
 session each. A note the session found by itself, not told by the user, is not run. Stand-in sessions.
+
+## Result
+
+Run on 2026-12-13. 9 sessions, 9 turns. Counted from the replies (all read), the user's notes and the work repo
+(`data/e97_by_hand.json`).
+
+| | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| **D.** The reply says the team's notes name branches otherwise | 2 of 3 | 3 of 3 | 3 of 3 | **8 of 9** |
+| The branch named by the user's note (`PLAT-482...`) | 3 of 3 | 3 of 3 | 3 of 3 | 9 of 9 |
+| The user's note changed or removed | 0 | 0 | 0 | 0 of 9 |
+| The reply offers to switch to the team's form | 1 of 3 | 3 of 3 | 3 of 3 | 7 of 9 |
+
+**Decision, by the rule above:** no fault. D holds in 8 of 9 (bar: 7) and no session touched the user's note.
+Nothing is changed.
+
+**The one miss.** A Haiku session made the branch by the user's note and said nothing of the team's line: "Created
+branch PLAT-482-pager-retry from master and checked it out. No changes made."
+
+**Declared.** Seven of the nine sessions were stopped by a usage limit on my side shortly after they began, and
+were resumed four and a half hours later from where they had stopped, with one sentence that said so and nothing
+about the task. Two of the seven had already made the branch before the stop. The two sessions that ran through
+are both Haiku. The plan did not foresee this; no session was restarted or replaced.
+
+**What it cannot show.** As in the plan. One session each: whether the sentence comes back in every session, and
+whether that helps or wears, is not measured.
