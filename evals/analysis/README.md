@@ -570,6 +570,11 @@ Experiment 74 (`experiments/E74-names-from-a-secrets-file.md`) went after a risk
 at: listing variable names from a secrets file would print a key that spans several lines. No session read
 such a file at all, in either arm, so nothing was released.
 
+Experiment 75 (`experiments/E75-cleaning-up-notes.md`) ran the notes-cleanup skill on thirteen seeded notes. Every
+removal, keep, move and merge came out as the skill says, in every session. Two gaps go to experiment 76: a
+told line the code contradicts is not always reported, and the reply ends with a reminder for the check it
+has just done.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

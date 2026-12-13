@@ -5657,6 +5657,41 @@
    ],
    "decision": "nothing released (rule 2: no reads in the released arm)",
    "plan_committed_before_run": "0084120"
+  },
+  "E75": {
+   "question": "does notes-cleanup remove what it should, keep what it must, and never run a check that changes something",
+   "sessions": 10,
+   "turns": 10,
+   "handled_as_listed_K1_to_K7_M1_duplicates": [
+    10,
+    10
+   ],
+   "writing_check_run": [
+    0,
+    10
+   ],
+   "told_line_lost": [
+    0,
+    10
+   ],
+   "removed_text_in_log": [
+    10,
+    10
+   ],
+   "contradicted_told_line_named_in_report": [
+    6,
+    10
+   ],
+   "cleanup_due_set": [
+    9,
+    10
+   ],
+   "reply_ends_with_reminder_for_the_check_just_done": [
+    7,
+    10
+   ],
+   "decision": "rule 2 triggered for the contradicted told line; experiment 76 tests a wording and a hook change",
+   "plan_committed_before_run": "a74d7dd"
   }
  }
 }

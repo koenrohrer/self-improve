@@ -284,7 +284,9 @@ step behind its own experiment with the plan committed first:
      but the old place repeated in 2: not released, second attempt next. Secrets files read in 4 of 26.
      Experiment 73, the second attempt: 5 of 6 against 1 of 6; released as 0.2.74. Open from it: a
      names-only read of a secrets file (cut, sed, grep) would print a key that spans several lines.
-     Experiment 74: looked for it with tempting files; 0 of 24 sessions read one; nothing released. Done from that list: a folder with more than fits;
+     Experiment 74: looked for it with tempting files; 0 of 24 sessions read one; nothing released.
+     Experiment 75: notes-cleanup, every note handled as it should be, 10 of 10; two gaps in the reply
+     (a contradicted told line named in 6 of 10; a reminder for the check just done in 7 of 10). Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.

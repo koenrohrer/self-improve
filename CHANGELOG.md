@@ -2,6 +2,7 @@
 
 ## Since 0.2.74 (no new version: nothing a session loads has changed)
 
+- **Experiment 75: cleaning up notes.** The notes-cleanup skill, never tested in an experiment: thirteen seeded notes, one of each kind the skill names. In 10 of 10 sessions it removed the three notes it should, kept the rest, never ran a check that writes, lost no line the user had told it, and logged the text of what it removed. Two gaps: a told line that the code contradicts was named in 6 of 10 reports (never on Haiku), and 7 of 10 replies end with the reminder that the notes check is due, right after doing it. Experiment 76 follows.
 - **Experiment 74: names from a secrets file.** Whether the learn-repo skill's sessions print a key that spans several lines when they list variable names from `.env` or `terraform.tfvars`, and whether a wording that keeps the skill away from ignored files stops it. With tempting files and a multi-line key in each, 0 of 24 sessions read either file, in the released arm too, so nothing could be shown and nothing was released. Over experiments 71 to 74: 4 of 62 sessions ran a names-only command on such a file; no value was ever shown or saved.
 
 ## 0.2.74
