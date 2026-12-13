@@ -1,0 +1,40 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 2640209..fca3afe 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -1544,7 +1544,18 @@ mode_note() {
+   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
+   layer_notes
+   note_unlock
++  # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
++  local mv
++  for mv in "${MOVED_OUT[@]}"; do
++    if [ "$shown" = "~/.claude/rules/$mv.md" ]; then
++      for (( i = 0; i < ${#said[@]}; i++ )); do said[$i]="${said[$i]//-> ~\/.claude\/rules\/$mv.md/-> ~/.claude/self-improve/notes/$mv.md}"; done
++      shown="~/.claude/self-improve/notes/$mv.md"
++    fi
++  done
+   for line in "${said[@]}"; do echo "$line"; done
++  for mv in "${MOVED_OUT[@]}"; do
++    echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
++  done
+   [ "$n" -gt "$cap" ] && echo "Note for your reply: $shown now holds $n notes, over the cap of $cap. Say so in the Saved line and mention the notes check."
+   # the other notes in the file, so that a line the new fact contradicts is seen now and not next month
+   local wrote=0
+@@ -1631,6 +1642,7 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
+   setting loaded_notes 3000; budget="$V"
+   [[ $budget =~ ^[0-9]{1,6}$ ]] || budget=3000
+   budget=$((10#$budget))
++  MOVED_OUT=(); LAYER_BUDGET="$budget"      # for the caller: which topics this call moved out of the loaded notes
+   for line in "${SET[@]}"; do [[ $line =~ $re ]] && pins+="${BASH_REMATCH[1]} "; done
+   # a pinned topic, and every topic when the budget is switched off, comes back
+   for f in "$COLD"/*.md; do
+@@ -1676,7 +1688,7 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
+         line="${line%$'\r'}"; name="${line%.md}"
+         for (( i = 0; i < ${#names[@]}; i++ )); do
+           if [ "${names[$i]}" = "$name" ]; then
+-            mv -f "$RULES/$name.md" "$COLD/$name.md" 2>/dev/null && total=$((total - ${sizes[$i]}))
++            mv -f "$RULES/$name.md" "$COLD/$name.md" 2>/dev/null && { total=$((total - ${sizes[$i]})); MOVED_OUT+=("$name"); }
+             break
+           fi
+         done
