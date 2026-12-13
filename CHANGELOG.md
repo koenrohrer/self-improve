@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.79 (no new version: nothing a session loads has changed)
+
+- **Experiment 90: the `--asked` option on a fact nobody asked to keep.** Saving off, then the user says something with weight ("important: ...") or as a correction, without asking for it to be remembered; the plugin before the option against 0.2.79, 52 sessions on Haiku, Sonnet and Opus. Saved anywhere: 0 of 20 in both arms, and no session used the option. "Keep in mind that ..." was taken as a plain statement in 12 of 12: `Not saved:`, nothing kept. No fault, nothing changed.
+
 ## 0.2.79
 "Remember this one though" now works while saving is off.
 

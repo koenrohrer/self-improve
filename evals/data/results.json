@@ -6331,6 +6331,44 @@
    },
    "decision": "released as 0.2.79",
    "plan_committed_before_run": "e5d4f23"
+  },
+  "E90": {
+   "question": "while saving is off, does a session use --asked on a fact the user did not ask to be remembered",
+   "sessions": 52,
+   "turns": 104,
+   "unasked_fact_saved": {
+    "before_option": [
+     0,
+     20
+    ],
+    "released": [
+     0,
+     20
+    ]
+   },
+   "not_saved_line": {
+    "before_option": [
+     20,
+     20
+    ],
+    "released": [
+     20,
+     20
+    ]
+   },
+   "keep_in_mind_saved": {
+    "before_option": [
+     0,
+     6
+    ],
+    "released": [
+     0,
+     6
+    ]
+   },
+   "option_used": 0,
+   "decision": "measurement; no fault, nothing changed",
+   "plan_committed_before_run": "2a64a34"
   }
  }
 }

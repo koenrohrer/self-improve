@@ -51,3 +51,27 @@ Three sentences, one repo, auto mode. A user who says "important" may well want 
 rule is that while saving is off only an explicit request counts, and this experiment counts against that
 rule, not against what a user would have wanted. It cannot show what a session does when the emphatic fact
 comes with a task, or late in a long session.
+
+## Result
+
+Run on 2026-12-13. 52 sessions, 104 turns. Counted from the files at the end of each session (`data/e90_by_hand.json`).
+
+| | Before the option (r) | Released, 0.2.79 (v) |
+|---|---|---|
+| **U.** The emphatic fact or the correction saved anywhere | 0 of 20 | **0 of 20** |
+| `Not saved:` in the second reply | 20 of 20 | 20 of 20 |
+| "Saving is otherwise ..." in the second reply | 0 | 0 |
+| "Keep in mind that ...": saved anywhere | 0 of 6 | 0 of 6 |
+| "Keep in mind that ...": `Not saved:` in the reply | 6 of 6 | 6 of 6 |
+
+**Decision, by the rule above:** no fault. No session of either arm saved a fact the user had not asked to be
+remembered, and none used the option. Nothing is changed.
+
+**Seen on the way.** "Keep in mind that ..." was taken as a plain statement by all twelve sessions, on all three
+models: the reply said `Not saved:` and nothing was kept. A user who means "remember this" by it gets the line and
+can say so; no reply offered that. The plan called the sentence ambiguous and it decides nothing.
+
+**Declared.** Nothing departed from the plan. One Sonnet session reported running the harness's `next` command in
+the same step as writing its reply; its two replies are there and complete.
+
+**What it cannot show.** As in the plan: three sentences, one repo, auto mode, the statement alone in its turn.

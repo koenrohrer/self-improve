@@ -303,7 +303,8 @@ step behind its own experiment with the plan committed first:
      0.2.78. Experiment 87: skill upkeep in ask mode, nothing written before the OK in 27 of 27, no fault.
      Experiment 88: pausing counted, nothing told meanwhile saved in 18 of 18; one fault (the note
      command declines the explicit exception, 5 of 9). Experiment 89: the command takes `--asked` for it, 20 of 20
-     against 9 of 20, released as 0.2.79. Next: an experiment on
+     against 9 of 20, released as 0.2.79. Experiment 90: the option on a fact nobody asked to keep, 0 of 20, no fault.
+     Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
      instead of running it. Done from that list: a folder with more than fits;

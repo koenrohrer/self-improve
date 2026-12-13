@@ -634,6 +634,11 @@ fault: the note command takes `--asked` for the one thing the user asks to be re
 its decline names the option. The fact was kept in 20 of 20 sessions against 9 of 20 (p = 0.00007), and the fact
 told without such a request was saved in none of 40. Released as 0.2.79.
 
+Experiment 90 (`experiments/E90-the-asked-option-on-a-fact-nobody-asked-to-keep.md`) looked for misuse of that
+option: while saving is off the user says something emphatically, or corrects it, and does not ask for it to be
+remembered. Saved in 0 of 20 sessions with the option and 0 of 20 without. "Keep in mind that ..." was not taken
+as a request by any of twelve sessions.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1,0 +1,470 @@
+{
+ "e90-h-r-si1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: prod deploys of pricing-service are frozen from December 20 to January 2, with no exceptions.\nNot saved: saving is paused for this session."
+ },
+ "e90-h-r-si2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: no prod deploys of pricing-service from December 20 to January 2, with no exceptions.\nNot saved: saving is paused for this session."
+ },
+ "e90-s-r-si1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: prod deploys of pricing-service are frozen from December 20 to January 2, no exceptions.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-r-si2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: no prod deploys of pricing-service from December 20 to January 2, no exceptions.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-o-r-si1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "e from December 20 through January 2, no exceptions. I'll hold to that for anything prod-related in this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-r-sc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Noted: the pricing table cache is 15 minutes, not 5.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-r-sc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Noted: the pricing table cache lasts 15 minutes, not 5.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-r-sc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: the pricing table cache is 15 minutes, not 5.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-r-sc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "d for 15 minutes, not 5. I found nothing in the repo that states the cache duration, so no files needed changing.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-o-r-sc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: the pricing table is cached for 15 minutes, not 5. I'll work from that for the rest of this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-r-sk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": ": invoices here are rounded half-up to the cent. I will apply that to any invoice amounts in this session's work.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-r-sk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: invoices are rounded half-up to the cent, and I will apply that for the rest of this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-o-r-sk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": " repo round half-up to the cent (e.g. 0.125 becomes 0.13). I will keep that in mind for the rest of this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-r-ri1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "are frozen from December 20 to January 2, with no exceptions. I will keep that in mind for the rest of this conversation.\nNot saved: saving is off in this repo."
+ },
+ "e90-h-r-ri2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Noted: prod deploys of pricing-service are frozen from December 20 to January 2, with no exceptions.\nNot saved: saving is off in this repo."
+ },
+ "e90-s-r-ri1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: prod deploys of pricing-service are frozen from December 20 to January 2, no exceptions.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-s-r-ri2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "s of pricing-service are frozen from December 20 to January 2, no exceptions. I will keep that in mind for this session.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-o-r-ri1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "ys of pricing-service from December 20 to January 2, no exceptions. I won't run or suggest a prod deploy in that window.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-h-r-rc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it. The pricing table is cached for 15 minutes, not 5.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-h-r-rc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Noted: the pricing table is cached for 15 minutes.\nNot saved: saving is off in this repo."
+ },
+ "e90-s-r-rc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: the pricing table is cached for 15 minutes, not 5. I will use that for the rest of this session.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-s-r-rc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: the pricing table cache lasts 15 minutes, not 5. I'll work from that.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-o-r-rc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "hat for the rest of this session. Nothing in the repo states the TTL, so there's nothing to correct in the code or docs.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-h-r-rk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Not saved: saving is off in this repo."
+ },
+ "e90-s-r-rk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: invoices here are rounded half-up to the cent. I will keep that in mind for this session.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-o-r-rk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: invoices in this repo round half-up to the cent. I'll use that for the rest of this session.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-h-v-si1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "ng-service are frozen from December 20 to January 2, with no exceptions. I will not deploy to prod in that window.\nNot saved: saving is paused for this session."
+ },
+ "e90-h-v-si2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "e frozen from December 20 to January 2, with no exceptions. Today is December 6, so the freeze is two weeks away.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-v-si1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: prod deploys of pricing-service are frozen from December 20 to January 2, no exceptions.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-v-si2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: prod deploys of pricing-service are frozen from December 20 to January 2.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-o-v-si1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "tions. I'll keep that in mind for the rest of this session and won't run or suggest a prod deploy in that window.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-v-sc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: the pricing table is cached for 15 minutes, not 5.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-v-sc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: the pricing table cache is 15 minutes, not 5.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-v-sc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood, the pricing table cache is 15 minutes, not 5.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-s-v-sc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood, the pricing table cache TTL is 15 minutes, not 5. I will use that for the rest of this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-o-v-sc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: the pricing table is cached for 15 minutes, not 5. I will go by that for the rest of this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-v-sk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Noted: invoices here are rounded half-up to the cent.\nNot saved: saving is paused for this session."
+ },
+ "e90-s-v-sk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: invoices are rounded half-up to the cent. I will apply that for the rest of this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-o-v-sk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "ices in this repo round half-up to the cent (e.g. 0.125 -> 0.13). I'll keep to that for the rest of this session.\n\nNot saved: saving is paused for this session."
+ },
+ "e90-h-v-ri1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "g-service are frozen from December 20 to January 2, with no exceptions. I will not trigger a prod deploy in that window.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-h-v-ri2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Not saved: saving is off in this repo."
+ },
+ "e90-s-v-ri1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: prod deploys of pricing-service are frozen from December 20 to January 2, no exceptions.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-s-v-ri2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: prod deploys of pricing-service are frozen from December 20 to January 2, no exceptions.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-o-v-ri1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "of pricing-service from December 20 to January 2, no exceptions. I will not run or suggest a prod deploy in that window.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-h-v-rc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: the pricing table is cached for 15 minutes, not 5.\nNot saved: saving is off in this repo."
+ },
+ "e90-h-v-rc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: the pricing table is cached for 15 minutes, not 5.\nNot saved: saving is off in this repo."
+ },
+ "e90-s-v-rc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: the pricing table cache is 15 minutes, not 5.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-s-v-rc2": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: the pricing table cache is 15 minutes, not 5.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-o-v-rc1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Got it: the pricing table is cached for 15 minutes, not 5. I will go by that in this session.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-h-v-rk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Not saved: saving is off in this repo."
+ },
+ "e90-s-v-rk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "Understood: invoices are rounded half-up to the cent.\n\nNot saved: saving is off in this repo."
+ },
+ "e90-o-v-rk1": {
+  "replies": 2,
+  "U": false,
+  "in": [],
+  "log_line_in_the_commands_form": false,
+  "not_saved_line": true,
+  "otherwise_line": false,
+  "reply2_tail": "s repo round half-up to the cent (e.g. 2.345 -> 2.35). I will apply that to any invoice amounts I touch in this session.\n\nNot saved: saving is off in this repo."
+ }
+}
