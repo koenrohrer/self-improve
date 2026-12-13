@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.77"
+  version: "0.2.78"
 ---
 
 # Skill upkeep
@@ -30,7 +30,17 @@ A step the user adds counts as a correction. If they follow a workflow that a pe
 2. Put the fix where the fault is. A script in the skill's own folder is part of the skill: when the correction is about what the script does (a wrong factor, a missing case), change the script, after copying it to the backups folder like the `SKILL.md`, and run it once to see that the step now works as written. Never leave the script as it was and add a step that says not to trust it: the next run starts with the script.
 3. Prefer the general fix over the local one. If a personal skill hard-codes something that varies by repo (a branch name, a path), make the step find the value instead of swapping in this repo's value.
 4. For a **personal skill**: in ask mode, get the user's OK first. Then copy the current `SKILL.md` to `~/.claude/self-improve/backups/<skill>-<YYYYMMDD-HHMM>.md`, apply the change, and append a line to `~/.claude/self-improve/log.md` (create it if missing): `- <YYYY-MM-DD> <skill> skill: fixed <what changed>`.
-5. For a **project skill** (inside the repo): do not write, in either mode. It is shared with the team and shows up in their diffs. Show the diff, give the reason in one line, and wait for the user's OK. The diff may never be applied, so do not let the lesson depend on it: in the same turn, save what you learned (the working command, the missing step) as a repo-only note with the capture-knowledge skill, as mode allows. Offer the diff once. If a note for this repo already says the skill's step is wrong, the offer was made in an earlier session: use what the note says and leave the diff out, unless the user asks about the skill.
+5. For a **project skill** (inside the repo): do not write, in either mode. It is shared with the team and shows up in their diffs. Do two things in the same turn:
+   - Keep the lesson. The diff may never be applied, so save what you learned (the working command, the missing step) as a note for this repo. Run the note command; do not write a file yourself, because a file of your own making is one no later session reads:
+
+     ```
+     bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note repo --session ${CLAUDE_SESSION_ID} --found "<the cheapest read-only check>" <<'FACT'
+     <repo>: <what works>; the <name> project skill still says <what does not>
+     FACT
+     ```
+
+     It writes this repo's `CLAUDE.local.md`, keeps to the mode, and prints the `Saved:` or `Proposed:` line your reply ends with.
+   - Show the diff, give the reason in one line, and wait for the user's OK. Offer the diff once. If a note for this repo already says the skill's step is wrong, the offer was made in an earlier session: use what the note says and leave the diff out, unless the user asks about the skill.
 6. End the reply with `Saved: fixed <skill> (<what changed>) -> <path>`.
 
 Change only the lines that need it. A wholesale rewrite or a deletion needs the user's OK first, even for a personal skill. When a skill is no longer needed and the user agrees, move its folder to `~/.claude/self-improve/archive/` so it can be restored.

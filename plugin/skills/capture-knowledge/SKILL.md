@@ -9,7 +9,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.77"
+  version: "0.2.78"
 ---
 
 # Capture knowledge

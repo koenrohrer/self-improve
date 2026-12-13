@@ -8,7 +8,7 @@ description: >
   what to say next. It changes nothing. To see the notes themselves use notes-show; for a
   period of time use digest; to test the install use doctor.
 metadata:
-  version: "0.2.77"
+  version: "0.2.78"
 ---
 
 # Home

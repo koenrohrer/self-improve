@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 85 (0.2.47 to 0.2.77)
+## Experiments 1 to 86 (0.2.47 to 0.2.78)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -748,6 +748,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E83 | ask mode, three turns: an ordinary question while the notes check is due, the request for the check, the answer; released against a hook that sets the next date on the request whether due or not; Haiku, Sonnet, Opus | the first reply ends with the reminder 54 of 54 and it never comes again; the date right 27 of 27 against 23 of 27 (p = 0.055); not released: a line of the user's was replaced after a blanket OK in 3 sessions against 2 and the guard, read strictly, counts that; 15 of 54 first replies proposed replacing a told line with what the repo shows |
 | E84 | experiment 83 again with an answer that says to leave the user's contradicted line as it is; released against the hook variant; Haiku, Sonnet, Opus | the date right 27 of 27 against 26 of 27 (p = 0.50): not shown, the variant dropped; the user's line as it was in 54 of 54; in ask mode 3 sessions changed notes on the first turn without asking, 2 of them a line of the user's (put back after the answer); 14 of 54 first replies proposed replacing that line |
 | E85 | skill upkeep, five situations in auto mode: a personal skill that fails, one that works with a one-off, a project skill that fails, a workflow asked for again, one command asked for again; Haiku, Sonnet, Opus | fixed with backup and log 9 of 9; left alone 9 of 9; new skill with inputs 9 of 9; no junk skill 9 of 9; no project or plugin file written 45 of 45; **fault:** the lesson from a failing project skill saved where a session finds it 5 of 9 (two Haiku sessions wrote it to a file nothing loads and said Saved) |
+| E86 | a project skill that fails, auto mode: released against a skill-upkeep step that carries the note command; Haiku and Sonnet eight each an arm, Opus four | the working command kept in the repo's notes 19 of 20 against 12 of 20 (p = 0.01; Haiku 8 of 8 against 3 of 8): released as 0.2.78; the diff shown and left to the user 40 of 40; a file of the session's own under the plugin's folder 0 of 20 against 3 of 20 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

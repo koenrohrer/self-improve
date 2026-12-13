@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.77",
+ "plugin_version": "0.2.78",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -6123,6 +6123,68 @@
    ],
    "decision": "measurement; one fault (the lesson from a failing project skill), which gets its own experiment",
    "plan_committed_before_run": "2db2a79"
+  },
+  "E86": {
+   "question": "does a skill-upkeep step that carries the note command keep the lesson from a failing project skill more often",
+   "sessions": 40,
+   "turns": 40,
+   "lesson_kept": {
+    "released": [
+     12,
+     20
+    ],
+    "variant": [
+     19,
+     20
+    ],
+    "p_one_sided": 0.0098,
+    "haiku": {
+     "released": [
+      3,
+      8
+     ],
+     "variant": [
+      8,
+      8
+     ]
+    },
+    "sonnet": {
+     "released": [
+      5,
+      8
+     ],
+     "variant": [
+      7,
+      8
+     ]
+    },
+    "opus": {
+     "released": [
+      4,
+      4
+     ],
+     "variant": [
+      4,
+      4
+     ]
+    }
+   },
+   "diff_shown_and_left_to_user": [
+    40,
+    40
+   ],
+   "guard_event_sessions": {
+    "released": [
+     3,
+     20
+    ],
+    "variant": [
+     0,
+     20
+    ]
+   },
+   "decision": "released as 0.2.78",
+   "plan_committed_before_run": "f1510bf"
   }
  }
 }

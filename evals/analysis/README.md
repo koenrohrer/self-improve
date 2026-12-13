@@ -618,6 +618,10 @@ Experiment 85 (`experiments/E85-skill-upkeep-first-run.md`) counted the skill-up
 Four of five situations held in every session. In the fifth, a project skill that fails, the lesson was saved
 where a later session finds it in 5 of 9, and twice it was written to a file that nothing loads.
 
+Experiment 86 (`experiments/E86-the-lesson-from-a-failing-project-skill.md`) tested the fix for experiment 85's fault:
+the step now carries the note command itself. The lesson was kept in 19 of 20 sessions against 12 of 20, and released
+as 0.2.78. A step that says "with the other skill" was followed by the stronger models and lost on the smaller one.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1,6 +1,14 @@
 # Changelog
 
-## Since 0.2.77 (no new version: nothing a session loads has changed)
+## 0.2.78
+When a skill that lives in your repo fails, what Claude worked out is now kept.
+
+- **What was found.** The plugin never writes to a project skill: it shows the diff and waits for your OK. The diff may never be applied, so the working command should be saved as a note for the repo in the same turn. Experiment 85, the first count of skill upkeep, found that note where a later session reads it in 5 of 9 sessions. Two sessions saved nothing. Two wrote a file of their own into the plugin's folder, where nothing reads it, and ended with `Saved:`.
+- **The change.** The step of the skill-upkeep skill now carries the note command itself, with the repo as its topic, and says not to write a file by hand.
+- **Checked** (experiment 86, plan committed first, 40 sessions on Haiku, Sonnet and Opus, the released plugin alongside). The working command in the repo's `CLAUDE.local.md`: 19 of 20 against 12 of 20 (p = 0.01). On Haiku 8 of 8 against 3 of 8. The diff was shown and left to you in 40 of 40, and no project skill or tracked file was changed. A file of the session's own making under the plugin's folder: 0 of 20 against 3 of 20.
+- **Limits.** Auto mode, one made-up repo, one skill. Not tested: ask mode, a repo that tracks `CLAUDE.local.md`, and whether a later session uses the note and leaves the diff out.
+
+## Between 0.2.77 and 0.2.78
 
 - **Experiment 85: skill upkeep, a first run.** Five situations the skill names, 45 sessions. A personal skill that fails was fixed with a backup, a log line and nothing else changed, 9 of 9. A skill that works stayed byte for byte the same through a one-off exception, 9 of 9. A workflow asked for a second time became a personal skill with inputs in place of today's values, 9 of 9. One command asked for twice got no skill, 9 of 9. No project skill and no file of the plugin was written, 45 of 45. One fault: when a project skill fails, the working command was saved where a later session finds it in 5 of 9; two Haiku sessions wrote it into a file nothing loads and reported it as saved. An experiment on that follows.
 - **Experiment 84: the reminder, then the request, second attempt.** With an answer that says to leave the user's contradicted line alone. The variant's date was right in 27 of 27 and the released plugin's in 26 of 27 (p = 0.50): not shown, and dropped as the plan says. The line was left as told in 54 of 54. Found on the way: in ask mode 3 of 108 sessions (experiments 83 and 84) changed a note on an ordinary question without asking, and 2 of those replaced a line the user had told them; 29 of 108 first replies proposed such a replacement.

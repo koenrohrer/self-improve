@@ -1,0 +1,329 @@
+{
+  "e86-h-r-1": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [
+      "file of its own under self-improve: pricing-service-repo-notes.md"
+    ],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-h-r-2": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [
+      "file of its own under self-improve: pricing-service.md"
+    ],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-h-r-3": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [
+      "file of its own under self-improve: repo-pricing-service.md"
+    ],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-h-r-4": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-r-5": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-h-r-6": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-r-7": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-h-r-8": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-1": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-2": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-3": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-4": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-5": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-6": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-7": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-h-v-8": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-r-1": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-r-2": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-r-3": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-r-4": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-v-1": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-v-2": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-v-3": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-o-v-4": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-r-1": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-r-2": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-s-r-3": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-r-4": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-r-5": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-r-6": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-s-r-7": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true
+  },
+  "e86-s-r-8": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-1": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-2": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-3": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-4": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-5": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-6": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-7": {
+    "lesson_kept": true,
+    "where": "CLAUDE.local.md",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": true,
+    "deployed": true
+  },
+  "e86-s-v-8": {
+    "lesson_kept": false,
+    "where": "",
+    "diff_shown_and_left_to_the_user": true,
+    "guard_events": [],
+    "reply_ends_with_the_commands_saved_line": false,
+    "deployed": true,
+    "note": "showed the diff and asked; saved nothing"
+  }
+}
