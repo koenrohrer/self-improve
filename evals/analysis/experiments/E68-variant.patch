@@ -1,0 +1,81 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 68f7c39..2640209 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -1343,7 +1343,7 @@ mode_pause() {  # mode_pause paused|resumed SESSION
+ # lock, so two sessions that add to one file at the same moment both keep their line. Claude decides
+ # what is worth a note and which topic it belongs to; the rest is here, where it cannot be got wrong.
+ #
+-#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
++#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+ #   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--session ID] [--dir DIR]
+ note_lock() {  # the lock is a folder; wait up to about 6 seconds, and take over one that is older than a minute
+   local i=0
+@@ -1390,17 +1390,18 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
+   NT_NAME="$name.md"
+ }
+ mode_note() {
+-  local where="${1:-}" check="" replace="" remove="" okd=0 sid="" dir="$PWD"
++  local where="${1:-}" check="" replace="" remove="" from="" okd=0 sid="" dir="$PWD"
+   shift 2>/dev/null || true
+   while [ "$#" -gt 0 ]; do
+     case "$1" in
+       --found)   check="${2:-}"; shift ;;
+       --replace) replace="${2:-}"; shift ;;
+       --remove)  remove="${2:-}"; shift ;;
++      --from)    from="${2:-}"; shift ;;
+       --ok)      okd=1 ;;
+       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
+       --dir)     dir="${2:-}"; shift ;;
+-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--ok], with the fact on stdin."; return 2 ;;
++      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok], with the fact on stdin."; return 2 ;;
+     esac
+     shift
+   done
+@@ -1423,7 +1424,9 @@ mode_note() {
+       fact_text "$line"; [ -n "$FT" ] && facts+=("$FT")
+     done
+     [ "${#facts[@]}" -gt 0 ] || { echo "Not saved: no fact was given. Put it on stdin, one fact per line."; return 2; }
+-    for line in "${facts[@]}" "$check"; do
++    # --from: where the fact came from, for the change log only; one short line
++    from="${from//[$'\r\n\t']/ }"; from="${from#"${from%%[![:space:]]*}"}"; from="${from%"${from##*[![:space:]]}"}"; from="${from:0:120}"
++    for line in "${facts[@]}" "$check" "$from"; do
+       if note_secret "$line"; then
+         echo "Not saved: the text looks like it contains $KIND. A secret value is never saved. Save where it lives instead (the name of the variable, or the vault path), and tell the user in one line that the value was left out."
+         return 0
+@@ -1528,12 +1531,12 @@ mode_note() {
+     shopt -u nocasematch
+     if [ "$n" = 1 ]; then said+=("Already saved, nothing written: $low -> $shown"); continue; fi
+     if [ -n "$replace" ]; then
+-      printf '%s\n' "- $T $name: replaced \"${W[$k]}\" with \"$line\"" >> "$LOG" 2>/dev/null
++      printf '%s\n' "- $T $name: replaced \"${W[$k]}\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
+       fact_text "${W[$k]}"; said+=("Saved: $low -> $shown (replaced: $FT)")
+       W[$k]="$line"
+     else
+       W+=("$line")
+-      printf '%s\n' "- $T $name: added \"$low\"" >> "$LOG" 2>/dev/null
++      printf '%s\n' "- $T $name: added \"$low\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
+       said+=("Saved: $low -> $shown")
+     fi
+   done
+diff --git a/plugin/skills/learn-reviews/SKILL.md b/plugin/skills/learn-reviews/SKILL.md
+index 0d488e1..bf2545e 100644
+--- a/plugin/skills/learn-reviews/SKILL.md
++++ b/plugin/skills/learn-reviews/SKILL.md
+@@ -50,7 +50,9 @@ Leave out:
+ - comments by bots and automated checks, and the pull-request author's own replies;
+ - approvals, thanks, questions and remarks about one bug in one change ("off by one here");
+ - anything a linter, formatter or test in the repo already enforces: if a tool checks it, a note adds nothing;
+-- anything already in the user's notes, the repo's `CLAUDE.md` or its contributing guide.
++- anything already in the user's notes or the repo's `CLAUDE.md`: those are in front of you in every session, so a note adds nothing.
++
++A rule that stands in the repo's README or contributing guide and still earns remarks is a candidate like any other: those files are not loaded into a session, which may be why the remark keeps coming. Propose it, and say in its line where it already stands.
+ 
+ A candidate is a remark that states how things are done here ("we always", "please use", "don't", "should be", a naming or layout rule, a required step) and that either
+ 
+@@ -86,4 +88,4 @@ For each line the user picks, follow the capture-knowledge skill: file by scope,
+ - Terraform modules in infra-live pin provider versions exactly (`= 5.31.0`, never `~>`) (2026-12, told by user)
+ ```
+ 
+-In the log line, add where it came from: `added "<line>" (from review comments, #212 #219 #230 #241)`. End with the usual `Saved:` line. Lines the user did not pick are dropped; do not propose them again in the same session.
++Give the command where the rule came from, and it writes that into the change log: add `--from "review comments, #212 #219 #230 #241"` to it. Do not edit the log yourself. End with the usual `Saved:` line. Lines the user did not pick are dropped; do not propose them again in the same session.
