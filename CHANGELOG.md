@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.81
+A clone of the team's notes that nobody updates now gets noticed.
+
+- **What was found.** The folder `company_notes` names is usually a clone of a team repo, and every session starts with what is in it. Nothing updated it. Experiment 93 gave a session a clone a month old whose remote had moved on: the user was told in 0 of 18 sessions, and "ok, update the team notes" was declined in 9 of 9, because the hook tells a session never to write to that folder. The branch asked for next got the old name in 9 of 9.
+- **The change.** At the start of a session the hook looks at the file git writes at every fetch (in a clone never fetched, the one written when it was cloned). When that is more than 14 days old it adds a line after the company notes: they may be out of date; end the first reply with one line that says so and offers to update; do not update unless the user says so; then `git pull --ff-only` and read the files again. At most once in seven days; the day is kept in `team-notes.told` in the plugin's own folder. The hook itself never touches the team's folder and makes no network call.
+- **The evidence.** Experiment 93, 36 sessions on Haiku, Sonnet and Opus: told and offered in 18 of 18 against 0 of 18; updated on the user's word in 9 of 9 against 0 of 9; never updated unasked, 18 of 18; the new convention used right after, 9 of 9.
+- **Not covered.** A pull that fails (sign-in, a clone that has diverged, uncommitted work), a remote over the network. A tool that fetches in the background keeps git's file fresh while the branch stays where it is; then no line appears.
+- Script checks: 740 (10 new).
+
+## Between 0.2.80 and 0.2.81
+
+Nothing: experiment 93 followed experiment 92 directly.
+
 ## 0.2.80
 Offering notes to the team no longer stops at a stray file.
 

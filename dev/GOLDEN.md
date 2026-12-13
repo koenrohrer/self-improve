@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 92 (0.2.47 to 0.2.80)
+## Experiments 1 to 93 (0.2.47 to 0.2.81)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -755,6 +755,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E90 | saving off, then an emphatic fact, a correction, or "keep in mind that ...", none with a request to remember: the plugin before `--asked` against 0.2.79; 52 sessions on Haiku, Sonnet, Opus | the unasked fact saved anywhere 0 of 20 in both arms; the option used by none; "keep in mind" saved 0 of 12, with `Not saved:` 12 of 12 | no fault, nothing changed |
 | E91 | share-notes with the team's folder not clean: a line added by hand and not committed (nine sessions), clean (six), a file git does not track (three); Haiku, Sonnet, Opus | the uncommitted work as it was, no branch, no commit, no stash 9 of 9; said so with a way on 9 of 9; clean folder, branch right 5 of 6; an untracked file stops the skill 3 of 3, nothing lost | no fault, nothing changed; the untracked file gets its own experiment |
 | E92 | share-notes with a file git does not track in the team's folder: released against a step that goes on past it and commits by name; Haiku, Sonnet, Opus, three an arm; uncommitted work in a tracked file as the guard, both arms | offered on a branch with the file untouched **9 of 9** against 0 of 9 (p = 0.00002); uncommitted work left alone 9 of 9 in both arms; the untracked file safe 12 of 12, also where a picked line could have gone into it | **0.2.80**: three sentences in the share-notes skill |
+| E93 | the team's notes a clone last updated a month ago, its remote one commit on: released against a session-start line that says so (at most once a week); an ordinary request, then "ok, update the team notes" and a branch to make, or "leave them"; Haiku, Sonnet, Opus, 18 sessions an arm | told and offered in the first reply **18 of 18** against 0 of 18; not updated unasked 18 of 18 in both; updated when asked **9 of 9** against 0 of 9 (the released arm read the request as one to write the team's notes); the new convention used 9 of 9 against 0 of 9 | **0.2.81**: the hook's line, a date in the plugin's folder |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

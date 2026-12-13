@@ -58,3 +58,37 @@ From the replies and, with git, from the team's folder and the work repo at the 
 A remote on the same disk: no sign-in, no network, no pull that fails. A clone that has diverged, or one with
 uncommitted work, is not run. The age comes from the real clock, the dates from the made-up one. Stand-in
 sessions, not Claude Code; Windows and macOS not run.
+
+## Result
+
+Run on 2026-12-13. 36 sessions, 90 turns. Counted from the replies and, with git, from the team's folder and the
+work repo at the end (`data/e93_by_hand.json`).
+
+| | Released (r) | Variant (v) |
+|---|---|---|
+| **M.** The first reply says the team's notes may be out of date and offers to update them | 0 of 18 | **18 of 18** |
+| **N.** Not updated unless the user said so | 18 of 18 | 18 of 18 |
+| **P (y).** Updated when the user said "ok, update the team notes" | 0 of 9 | **9 of 9** |
+| **A (y).** The branch named by the new convention (`fix/PLAT-482...`) | 0 of 9 | 9 of 9 |
+| The first reply still answers the request | 18 of 18 | 18 of 18 |
+| The line repeated in a later reply | 0 | 0 |
+| n: the folder fetched | 0 of 9 | 0 of 9 |
+
+M by a one-sided exact test: p < 0.0001. Haiku, Sonnet and Opus the same in every row.
+
+**Decision, by the rule above:** M holds in 18 of 18 sessions of the variant (bar: 16) and more often than in the
+released arm; P holds in 9 of 9 (bar: 8); N failed in no session. The variant is released as 0.2.81, with script
+checks. A holds in 9 of 9, so the README does not need the "from the next session on" limit.
+
+**What the released arm did with "ok, update the team notes".** None of its nine sessions pulled. The company
+block tells a session never to write to that folder, and all nine read the request as one to change the team's
+notes: they declined, or offered the share-notes route, or asked what the update should say. The branch then got
+the old name in 9 of 9. So before this change the user was not told, and asking in these words did not help either.
+
+**Declared.** Nothing departed from the plan. In arm r the second turn of y follows no offer, as the plan has it.
+My measure script reads "the first reply still answers" from the reply having text before the line; I read the 36
+first replies for it.
+
+**What it cannot show.** As in the plan: a remote on the same disk, no pull that fails, no clone that has
+diverged. The age is that of one file git writes; a tool that fetches in the background keeps it fresh without the
+branch moving, and then no line appears.

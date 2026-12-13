@@ -306,6 +306,7 @@ step behind its own experiment with the plan committed first:
      against 9 of 20, released as 0.2.79. Experiment 90: the option on a fact nobody asked to keep, 0 of 20, no fault.
      Experiment 91: share-notes with uncommitted work in the team's folder, left alone 9 of 9; an untracked file stops it 3 of 3.
      Experiment 92: the skill goes on past an untracked file, 9 of 9 against 0 of 9, released as 0.2.80.
+     Experiment 93: a team notes clone nobody updates; a line at session start, told 18 of 18, updated when asked 9 of 9, released as 0.2.81.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

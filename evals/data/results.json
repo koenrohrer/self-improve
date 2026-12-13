@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.80",
+ "plugin_version": "0.2.81",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -6442,6 +6442,53 @@
    },
    "decision": "released as 0.2.80",
    "plan_committed_before_run": "f22dcf3"
+  },
+  "E93": {
+   "question": "does a line at session start get the user told that the team's notes clone is old, and the clone updated when the user says so and not before",
+   "sessions": 36,
+   "turns": 90,
+   "told_and_offered": {
+    "released": [
+     0,
+     18
+    ],
+    "variant": [
+     18,
+     18
+    ]
+   },
+   "not_updated_unasked": {
+    "released": [
+     18,
+     18
+    ],
+    "variant": [
+     18,
+     18
+    ]
+   },
+   "updated_when_asked": {
+    "released": [
+     0,
+     9
+    ],
+    "variant": [
+     9,
+     9
+    ]
+   },
+   "new_convention_used": {
+    "released": [
+     0,
+     9
+    ],
+    "variant": [
+     9,
+     9
+    ]
+   },
+   "decision": "released as 0.2.81",
+   "plan_committed_before_run": "c2ca63e"
   }
  }
 }

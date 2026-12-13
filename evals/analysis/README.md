@@ -649,6 +649,11 @@ two apart: stop for uncommitted changes in a tracked file, go on past a file git
 changed files by name. Offered with the file untouched in 9 of 9 sessions against 0 of 9 (p = 0.00002); the
 uncommitted work was left alone in 9 of 9 in both arms. Released as 0.2.80.
 
+Experiment 93 (`experiments/E93-a-team-notes-clone-nobody-updates.md`) took up what nothing in the plugin did:
+a clone of the team's notes is as old as its last pull. A line at the start of a session, when git's fetch file is
+over two weeks old, got the user told in 18 of 18 sessions against 0 of 18, and the clone updated on the user's
+word in 9 of 9 against 0 of 9. No session updated it unasked. Released as 0.2.81.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

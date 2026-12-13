@@ -854,6 +854,23 @@ company_block() {
     fi
   done
   [ -n "$rest" ] && printf '\n%s\n' "More company notes, not shown here: $rest. Read one from that folder when your task is about it."
+  company_stale "$dir"
+  return 0
+}
+
+# A clone that nobody updates goes on showing what the team has since changed. The plugin does not update it:
+# it says so, at most once a week, and Claude updates it when the user says so. The age is that of the file git
+# writes at every fetch, or, in a clone never fetched since, of the one written when it was cloned.
+company_stale() {
+  local dir="$1" stamp told=""
+  [ -d "$dir/.git" ] || return 0
+  stamp="$dir/.git/FETCH_HEAD"; [ -f "$stamp" ] || stamp="$dir/.git/refs/remotes/origin/HEAD"
+  [ -f "$stamp" ] || return 0                                   # no remote: nothing to be behind
+  [ -n "$(find "$stamp" -mtime +14 2>/dev/null)" ] || return 0
+  [ -f "$SI/team-notes.told" ] && { IFS= read -r told < "$SI/team-notes.told" || true; }
+  if is_date "$told"; then add_days "$told" 7; [[ $T < $OUT ]] && return 0; fi
+  printf '%s\n' "$T" > "$SI/team-notes.told" 2>/dev/null || return 0
+  printf '\n%s\n' "The folder $dir was last updated from its remote more than two weeks ago, so the company notes above may be out of date. End your first reply in this session with one line that says so and offers to update them. Do not update them unless the user says so. When the user does, run \`git -C \"$dir\" pull --ff-only\`, then read the folder's .md files again: the lines above are the old ones. If the pull does not go through, say what it printed and stop."
   return 0
 }
 

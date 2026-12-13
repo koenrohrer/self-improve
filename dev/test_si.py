@@ -1518,6 +1518,38 @@ cb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nse
 rc, out, err = cb.hook("session-start")
 ok("company notes: a folder that is not there says nothing and breaks nothing", rc == 0 and "company notes" not in out and err == "", out + err)
 
+# ---------- a team notes clone nobody updates (0.2.81, experiment 93) ----------
+STALE = "was last updated from its remote more than two weeks ago"
+cb.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {team}\n")
+rc, out, err = cb.hook("session-start")
+ok("stale team notes: a folder that is no git repo gets no line", "[conventions.md]" in out and STALE not in out, out)
+so = Box(); so.hook("session-start")
+up = so.home / "up"; up.mkdir(); (up / "conventions.md").write_text("# Team conventions\n- Branch names start with the ticket number\n")
+git(up, "init", "-q", "-b", "main"); git(up, "add", "-A"); git(up, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "one")
+git(so.home, "clone", "-q", "--bare", str(up), str(so.home / "origin.git")); git(so.home, "clone", "-q", str(so.home / "origin.git"), str(so.home / "team"))
+steam2 = so.home / "team"
+so.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {steam2}\n")
+rc, out, err = so.hook("session-start")
+ok("stale team notes: a fresh clone gets no line", "[conventions.md]" in out and STALE not in out and so.read("self-improve/team-notes.told") is None, out)
+stamp = steam2 / ".git/refs/remotes/origin/HEAD"; month = time.time() - 30 * 86400; os.utime(stamp, (month, month))
+rc, out, err = so.hook("session-start")
+ok("stale team notes: a clone not updated for a month gets the line, after the notes", rc == 0 and err == "" and STALE in out and out.index(STALE) > out.index("[conventions.md]") and "Do not update them unless the user says so" in out and f'git -C "{steam2}" pull --ff-only' in out and "read the folder's .md files again" in out, out + err)
+ok("stale team notes: the day it was said is kept in the plugin's folder, nothing in the team's", (so.read("self-improve/team-notes.told") or "").strip() == TODAY and subprocess.run(["git", "status", "--porcelain"], cwd=steam2, capture_output=True, text=True).stdout == "")
+ok("stale team notes: not said again the same day", STALE not in so.hook("session-start")[1])
+ok("stale team notes: not said again six days later", STALE not in so.run("session-start", stdin=json.dumps({"session_id": "s6", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-14"})[1])
+ok("stale team notes: said again after a week", STALE in so.run("session-start", stdin=json.dumps({"session_id": "s7", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-15"})[1])
+git(steam2, "pull", "-q", "--ff-only")
+ok("stale team notes: after a pull the line is gone, however old the clone", (steam2 / ".git/FETCH_HEAD").exists() and STALE not in so.run("session-start", stdin=json.dumps({"session_id": "s8", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-30"})[1])
+os.utime(steam2 / ".git/FETCH_HEAD", (month, month))
+ok("stale team notes: a last fetch a month back counts the same", STALE in so.run("session-start", stdin=json.dumps({"session_id": "s9", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-30"})[1])
+sl = Box(); sl.hook("session-start"); loc = sl.home / "team"; loc.mkdir(); (loc / "conventions.md").write_text("# Team conventions\n- One line\n")
+git(loc, "init", "-q", "-b", "main"); git(loc, "add", "-A"); git(loc, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "one")
+for f in (loc / ".git").rglob("*"):
+    if f.is_file(): os.utime(f, (month, month))
+sl.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {loc}\n")
+rc, out, err = sl.hook("session-start")
+ok("stale team notes: a repo without a remote has nothing to be behind", "[conventions.md]" in out and STALE not in out, out)
+
 # ---------- said here is about here (0.2.67, experiment 57) ----------
 CAP = (PLUGIN / "skills/capture-knowledge/SKILL.md").read_text()
 ok("capture skill: a note that names another repo is not replaced by something said here without a place", "A note that names another repo, team or system is not made untrue by something the user says here without naming a place" in CAP and "Replace such a note only when the user says the new rule holds there too." in CAP)
