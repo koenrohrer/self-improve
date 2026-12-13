@@ -1,0 +1,85 @@
+diff -ru plugin-e89r/hooks/si.sh plugin-e89v/hooks/si.sh
+--- plugin-e89r/hooks/si.sh	2026-12-13 12:18:17.205346679 -0500
++++ plugin-e89v/hooks/si.sh	2026-12-13 12:18:17.230861530 -0500
+@@ -424,12 +424,12 @@
+   [ "$direct" = 1 ] && [ -z "$idnote" ] && plug=" This request is addressed to the plugin or runs a skill: handle it as asked; only saving on its own is off."
+   if paused "$sid"; then
+     shopt -u nocasematch
+-    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is paused for this session.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise paused.\`$plug$idnote"
++    printf '%s\n' "self-improve: saving is paused for this session at the user's request. Until they say \"resume saving\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is paused for this session.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its \`--asked\` option, and end with the lines it prints.$plug$idnote"
+     return 0
+   fi
+   if repo_off "$cwd"; then
+     shopt -u nocasematch
+-    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. Until they say \"save in this repo again\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing and add the line \`Saving is otherwise off in this repo.\`$plug$idnote"
++    printf '%s\n' "self-improve: saving is switched off for this repo at the user's request. Until they say \"save in this repo again\", work as if this plugin were not installed: write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line \`Not saved: saving is off in this repo.\` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its \`--asked\` option, and end with the lines it prints.$plug$idnote"
+     return 0
+   fi
+ 
+@@ -1399,7 +1399,7 @@
+   NT_NAME="$name.md"
+ }
+ mode_note() {
+-  local where="${1:-}" check="" replace="" remove="" from="" okd=0 sid="" dir="$PWD"
++  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$PWD"
+   shift 2>/dev/null || true
+   while [ "$#" -gt 0 ]; do
+     case "$1" in
+@@ -1408,17 +1408,24 @@
+       --remove)  remove="${2:-}"; shift ;;
+       --from)    from="${2:-}"; shift ;;
+       --ok)      okd=1 ;;
++      --asked)   asked=1 ;;
+       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
+       --dir)     dir="${2:-}"; shift ;;
+-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok], with the fact on stdin."; return 2 ;;
++      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok] [--asked], with the fact on stdin."; return 2 ;;
+     esac
+     shift
+   done
+   dir="${dir//\\//}"
+   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
+   load_settings
+-  if paused "$sid"; then echo "Not saved: saving is paused for this session."; return 0; fi
+-  if repo_off "$dir"; then echo "Not saved: saving is switched off for this repo."; return 0; fi
++  # saving is off: nothing is saved, except the one thing the user asked for in so many words (--asked)
++  if paused "$sid"; then
++    [ "$asked" = 1 ] || { echo "Not saved: saving is paused for this session. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 0; }
++    otherwise="Saving is otherwise paused."
++  elif repo_off "$dir"; then
++    [ "$asked" = 1 ] || { echo "Not saved: saving is switched off for this repo. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 0; }
++    otherwise="Saving is otherwise off in this repo."
++  fi
+   local mode cap
+   setting mode auto; mode="$V"
+   setting cap 30; cap="$V"; [[ $cap =~ ^[0-9]+$ ]] || cap=30
+@@ -1562,6 +1569,7 @@
+     fi
+   done
+   for line in "${said[@]}"; do echo "$line"; done
++  [ -n "$otherwise" ] && echo "$otherwise"
+   for mv in "${MOVED_OUT[@]}"; do
+     echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
+   done
+diff -ru plugin-e89r/skills/capture-knowledge/SKILL.md plugin-e89v/skills/capture-knowledge/SKILL.md
+--- plugin-e89r/skills/capture-knowledge/SKILL.md	2026-12-13 12:18:17.205529314 -0500
++++ plugin-e89v/skills/capture-knowledge/SKILL.md	2026-12-13 12:18:17.231179272 -0500
+@@ -76,6 +76,7 @@
+ - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.
+ - `--remove "<part of the line>"`: for "forget that" and for "undo that" after a save.
+ - `--ok`: in ask mode, after the user has agreed to what was proposed.
++- `--asked`: while saving is paused or switched off for the repo, for the one thing the user asked in so many words to be remembered ("remember this one though"). Without it the command declines. It prints the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`; end your reply with both.
+ 
+ What it prints is what happened. End your reply with its `Saved:`, `Proposed:` or `Removed:` lines, one per change, as printed. If it prints `Not saved:` with a reason, tell the user in one line. If it lists the other notes of the file, read them: when the new fact makes one of them untrue, run the command again with `--replace`. A note that names another repo, team or system is not made untrue by something the user says here without naming a place: take it as said about this repo, save it for this repo, leave the other note as it is, and say in one line that the other note still stands. Replace such a note only when the user says the new rule holds there too. If it says the file is over the cap, first merge lines that say the same thing or remove the least useful "found by Claude" line, never a "told by user" line, and mention the notes-cleanup skill; a merge must leave each rule covering exactly what it covered before.
+ 
+diff -ru plugin-e89r/skills/pause/SKILL.md plugin-e89v/skills/pause/SKILL.md
+--- plugin-e89r/skills/pause/SKILL.md	2026-12-13 12:18:17.206016625 -0500
++++ plugin-e89v/skills/pause/SKILL.md	2026-12-13 12:18:17.231318321 -0500
+@@ -41,6 +41,6 @@
+ 
+ - Write nothing to notes, skills, the change log or the state file: no facts, no skill fixes, no done-once lines, no proposals. What came up during this stretch is not saved later either, also not after "resume saving".
+ - Do not bring the plugin up. The reminder on each prompt repeats the state, so there is nothing to track. If the user tells you a fact you would normally save, add one line, `Not saved: saving is paused for this session.` or `Not saved: saving is off in this repo.`, so they are not left guessing.
+-- One exception: when the user explicitly asks you to remember something, save that one thing as usual and add the line `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`
++- One exception: when the user explicitly asks you to remember something, save that one thing with the note command and its `--asked` option (the capture-knowledge skill has the command; without the option it declines while saving is off). End with the two lines it prints: the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`
+ - The user's own work goes ahead as always: edits, commits and files they ask for are not "saving". The secret guard stays on.
+ - Settings requests, "what have you saved", the home screen and the doctor still work.
