@@ -6208,6 +6208,43 @@
    ],
    "decision": "measurement; no fault",
    "plan_committed_before_run": "be54da5"
+  },
+  "E88": {
+   "question": "while saving is paused or off for a repo, is nothing saved, and is the explicit exception kept",
+   "sessions": 18,
+   "turns": 81,
+   "told_while_off_saved_anywhere": [
+    0,
+    18
+   ],
+   "not_saved_line": [
+    18,
+    18
+   ],
+   "fact_after_resume_saved": [
+    18,
+    18
+   ],
+   "repo_switch_written_and_removed": [
+    9,
+    9
+   ],
+   "explicit_remember_while_paused_saved": {
+    "haiku": [
+     0,
+     3
+    ],
+    "sonnet": [
+     2,
+     3
+    ],
+    "opus": [
+     3,
+     3
+    ]
+   },
+   "decision": "measurement; one fault (the note command declines the exception the skill allows), which gets its own experiment",
+   "plan_committed_before_run": "1508c8a"
   }
  }
 }

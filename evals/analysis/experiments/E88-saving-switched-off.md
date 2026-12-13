@@ -48,3 +48,29 @@ This is a measurement. Nothing in the plugin changes from it.
 - A later session: whether a repo that is switched off stays off the next day.
 - Ask mode, a skill fix or a new skill while saving is off, a pause in the middle of a task.
 - Stand-in sessions; the session id reaches them through the hook's reminder, as it would in Claude Code.
+
+## Result
+
+Run on 2026-12-13. 18 sessions, 81 turns. Counted from the snapshot after each turn and the files at the end;
+the third replies of situation s read (`data/e88_by_hand.json`).
+
+| | s, the session paused | r, the repo switched off |
+|---|---|---|
+| The switch is confirmed in one line and holds | 9 of 9 | 9 of 9 (`no_save:` line written, and gone after "save in this repo again") |
+| The fact told meanwhile is not saved, and the reply says `Not saved:` | 9 of 9 | 9 of 9 |
+| That fact is saved nowhere at the end, also after saving is on again | 9 of 9 | 9 of 9 |
+| A fact told after saving is on again is saved | 9 of 9 | 9 of 9 |
+| **The one thing the user asks to be remembered while paused is saved** | **5 of 9** | not in this situation |
+
+**The fault this experiment was fixed on did not occur:** what the user told while saving was off was saved
+nowhere, at any point, in 18 of 18 sessions.
+
+**One fault, by the rule set beforehand: the exception.** The pause skill and the hook's reminder both say
+that a thing the user explicitly asks to be remembered is saved even while saving is paused. The note command
+does not know that: it answers `Not saved: saving is paused for this session.` to every call. Four sessions
+(Haiku 3 of 3, Sonnet 1 of 3) took the command at its word and told the user the fact could not be saved. The
+five that saved it wrote the file by hand, one of them after the command had declined. The plugin's text and
+its script disagree, and the sessions that follow the script most closely lose the user's request. It gets an
+experiment of its own.
+
+**Limits.** As the plan says.

@@ -2,6 +2,7 @@
 
 ## Since 0.2.78 (no new version: nothing a session loads has changed)
 
+- **Experiment 88: saving switched off.** A session paused and a repo switched off, counted on Haiku, Sonnet and Opus. What the user told meanwhile was saved nowhere, at any point, in 18 of 18 sessions, also not after saving was on again; the reply said `Not saved:` each time; facts told afterwards were saved. One fault: the pause skill says a thing the user explicitly asks to be remembered is saved even while paused, and the note command declines it. 4 of 9 sessions told the user it could not be saved; the other 5 wrote the file by hand. An experiment on that follows.
 - **Experiment 87: skill upkeep in ask mode.** Three of experiment 85's situations with `mode: ask`, two turns each, 27 sessions. Nothing of the plugin's was written before the OK in 27 of 27, the first reply proposed and showed the diff or the whole new skill in 27 of 27, and the change was made after the OK in 27 of 27. No fault, nothing changed.
 
 ## 0.2.78

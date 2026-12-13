@@ -625,6 +625,10 @@ as 0.2.78. A step that says "with the other skill" was followed by the stronger 
 Experiment 87 (`experiments/E87-skill-upkeep-in-ask-mode.md`) ran skill upkeep in ask mode, the mode a new install
 starts in. Nothing was written before the OK, in 27 of 27 sessions.
 
+Experiment 88 (`experiments/E88-saving-switched-off.md`) counted the pause skill. Nothing told while saving was off was
+saved, in 18 of 18 sessions. The skill's one exception failed in 4 of 9: the skill allows it and the note command
+declines it, so the sessions that keep to the command lose the request.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
