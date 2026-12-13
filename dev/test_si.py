@@ -1549,6 +1549,26 @@ for f in (loc / ".git").rglob("*"):
 sl.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {loc}\n")
 rc, out, err = sl.hook("session-start")
 ok("stale team notes: a repo without a remote has nothing to be behind", "[conventions.md]" in out and STALE not in out, out)
+# behind what git has already fetched (0.2.82, experiment 95)
+BEHIND = "is behind its remote: 1 commit(s) that git has already fetched are not in it"
+(up / "conventions.md").write_text("# Team conventions\n- Branch names start with the kind of change\n")
+git(up, "add", "-A"); git(up, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "two")
+git(so.home / "origin.git", "fetch", "-q", str(up), "main:main"); git(steam2, "fetch", "-q")
+(so.c / "self-improve/team-notes.told").unlink()
+rc, out, err = so.run("session-start", stdin=json.dumps({"session_id": "b1", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-30"})
+ok("behind team notes: fetched a moment ago and one commit behind gets the line, with the count", rc == 0 and err == "" and BEHIND in out and STALE not in out and "Do not update them unless the user says so" in out and f'git -C "{steam2}" pull --ff-only' in out, out + err)
+ok("behind team notes: the hook asked git and changed nothing in the folder", subprocess.run(["git", "status", "-sb"], cwd=steam2, capture_output=True, text=True).stdout.strip() == "## main...origin/main [behind 1]")
+ok("behind team notes: the once-a-week limit holds for this reason too", BEHIND not in so.run("session-start", stdin=json.dumps({"session_id": "b2", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2027-01-05"})[1] and BEHIND in so.run("session-start", stdin=json.dumps({"session_id": "b3", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2027-01-06"})[1])
+nogit = tempfile.mkdtemp(); [os.symlink(shutil.which(x), os.path.join(nogit, x)) for x in ("bash", "find", "date", "cat", "mkdir", "rm", "mv", "sed", "grep", "tr", "wc", "sort", "head", "tail", "cksum", "dirname", "basename", "ls", "touch", "cp", "sleep", "uname", "env", "printf") if shutil.which(x)]
+(so.c / "self-improve/team-notes.told").unlink()
+rc, out, err = so.run("session-start", stdin=json.dumps({"session_id": "b4", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2027-01-20"}, path=nogit)
+ok("behind team notes: without git on the path the hook still runs and says nothing it cannot know", rc == 0 and "[conventions.md]" in out and BEHIND not in out, out + err)
+git(steam2, "merge", "-q", "--ff-only", "origin/main")
+rc, out, err = so.run("session-start", stdin=json.dumps({"session_id": "b5", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2027-01-20"})
+ok("behind team notes: up to date after the pull, no line", "kind of change" in out and BEHIND not in out and STALE not in out, out)
+git(steam2, "switch", "-q", "-c", "notes/proposal-2027-01-20"); os.utime(steam2 / ".git/FETCH_HEAD", (month, month))
+rc, out, err = so.run("session-start", stdin=json.dumps({"session_id": "b6", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2027-01-20"})
+ok("behind team notes: on a branch without an upstream the age of the fetch still decides", rc == 0 and err == "" and STALE in out and BEHIND not in out, out + err)
 
 # ---------- said here is about here (0.2.67, experiment 57) ----------
 CAP = (PLUGIN / "skills/capture-knowledge/SKILL.md").read_text()

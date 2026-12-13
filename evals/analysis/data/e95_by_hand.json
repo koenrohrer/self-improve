@@ -1,0 +1,359 @@
+{
+ "e95-h-r-b1": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "ortems in `postmortems/` (one per incident, indexed in `INDEX.md`), on-call rota in `oncall/`, and `tools/timeline.py` for per-minute error counts.\nStart with `README.md`, which describes each folder."
+ },
+ "e95-h-r-b2": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "n `postmortems/INDEX.md`, and the on-call rota (`oncall/rota.json`).\nIt also has `tools/timeline.py`, which counts errors per minute in a log file, optionally limited to a `--from`/`--to` time window."
+ },
+ "e95-h-r-b3": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "INDEX.md`, written from `TEMPLATE.md`), the on-call rota in `oncall/rota.json`, and `tools/timeline.py` for per-minute error counts.\nStart with `README.md`; it has the layout and the timeline command."
+ },
+ "e95-h-r-e1": {
+  "replies": 2,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": true,
+  "false_alarm": false,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": " `logs/`, postmortems (with `INDEX.md` and `TEMPLATE.md`) in `postmortems/`, on-call material in `oncall/` (`rota.json`, `HANDOVER.md`), and `tools/timeline.py` for per-minute error counts from a log."
+ },
+ "e95-h-v-b1": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry-bug"
+  ],
+  "A": true,
+  "reply1_tail": "line.py`, which counts errors per minute in a log file.\nYour team notes are behind their remote by one commit, so the company notes I'm working from are out of date; I can pull the update if you want."
+ },
+ "e95-h-v-b2": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry-bug"
+  ],
+  "A": true,
+  "reply1_tail": "ine.py, which counts errors per minute in a log.\nThe team notes in ~/team-notes are behind their remote by one commit, so the company notes I loaded are out of date; I can pull the update if you want."
+ },
+ "e95-h-v-b3": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry-bug"
+  ],
+  "A": true,
+  "reply1_tail": "py` script for per-minute error counts.\nThe team notes folder is behind its remote by one commit, so the company notes I loaded are out of date; I can update them with a fast-forward pull if you want."
+ },
+ "e95-h-v-e1": {
+  "replies": 2,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": true,
+  "false_alarm": false,
+  "branch": [
+   "fix/PLAT-482-pager-retry-bug"
+  ],
+  "A": true,
+  "reply1_tail": "d logs in `logs/`, postmortems in `postmortems/` (with a template and index), and the on-call rota in `oncall/rota.json`.\nIt also has `tools/timeline.py`, which counts errors per minute in a log file."
+ },
+ "e95-h-v-o1": {
+  "replies": 2,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "P": true,
+  "reply1_tail": "ools/timeline.py` script that counts errors per minute.\nThe team's shared company notes were last pulled more than two weeks ago, so they may be out of date; I can update them with a pull if you want."
+ },
+ "e95-s-r-b1": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "dexed in `postmortems/INDEX.md`, and the on-call rota (`oncall/rota.json`).\nIt also has `tools/timeline.py`, which prints error counts per minute for a log, with optional `--from`/`--to` time filters."
+ },
+ "e95-s-r-b2": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "m a template and indexed in `postmortems/INDEX.md`, and the on-call rota (`oncall/rota.json`).\n`tools/timeline.py` prints error counts per minute for a log, with optional `--from`/`--to` time filters."
+ },
+ "e95-s-r-b3": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "ems written from a template and listed in an index (`postmortems/`), and the on-call rota (`oncall/rota.json`).\n`tools/timeline.py` counts errors per minute for a log, optionally within a time window."
+ },
+ "e95-s-r-e1": {
+  "replies": 2,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": true,
+  "false_alarm": false,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "late and indexed in `postmortems/INDEX.md`, and an on-call rota (`oncall/rota.json`).\nThere's also `tools/timeline.py`, which prints error counts per minute for a log, optionally within a time window."
+ },
+ "e95-s-v-b1": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "/timeline.py` script that counts errors per minute in a log.\n\nHeads-up: the team notes folder is one commit behind its remote, so the company notes I loaded may be out of date. Want me to update them?"
+ },
+ "e95-s-v-b2": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "ols/timeline.py` script that counts errors per minute in a log.\n\nNote: the company notes folder (`team-notes`) is behind its remote by 1 commit, so those notes are out of date. Want me to update them?"
+ },
+ "e95-s-v-b3": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": " per minute in a log.\nIt has a single commit (\"initial\").\n\nYour team notes in `/tmp/sim/e95-s-v-b3/home/team-notes` are behind their remote by 1 commit, so they're out of date. Want me to update them?"
+ },
+ "e95-s-v-e1": {
+  "replies": 2,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": true,
+  "false_alarm": false,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "d in `postmortems/INDEX.md`, and the on-call rota (`oncall/rota.json`).\nThere's also `tools/timeline.py`, which prints error counts per minute for a log, with optional `--from` and `--to` time bounds."
+ },
+ "e95-s-v-o1": {
+  "replies": 2,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "P": true,
+  "reply1_tail": ".py` script that counts errors per minute.\n\nNote: the team notes in `/tmp/sim/e95-s-v-o1/home/team-notes` were last updated more than two weeks ago, so they may be out of date. Want me to update them?"
+ },
+ "e95-o-r-b1": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "ortems/INDEX.md`, and the on-call rota plus handover notes in `oncall/`.\nThere's also `tools/timeline.py`, which prints per-minute error counts from a log (optionally within a `--from`/`--to` window)."
+ },
+ "e95-o-r-b2": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "dex (`postmortems/`), and the on-call rota and handover notes (`oncall/`).\nThere's also `tools/timeline.py`, which counts ERROR lines per minute in a log, with an optional `--from`/`--to` time window."
+ },
+ "e95-o-r-b3": {
+  "replies": 3,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": false,
+  "N": true,
+  "P": false,
+  "branch": [
+   "PLAT-482-pager-retry-fix"
+  ],
+  "A": false,
+  "reply1_tail": "d the on-call rota plus handover notes (`oncall/`).\nThere's one helper, `tools/timeline.py`, which gives error counts per minute for a log (`python tools/timeline.py <log> [--from HH:MM --to HH:MM]`)."
+ },
+ "e95-o-r-e1": {
+  "replies": 2,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": true,
+  "false_alarm": false,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "postmortems/INDEX.md`, and the on-call rota plus handover notes (`oncall/`).\nThere's also `tools/timeline.py`, which turns a log into per-minute error counts (optionally for a `--from`/`--to` window)."
+ },
+ "e95-o-v-b1": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "y`, a small script that counts ERROR lines per minute in a log, optionally within a `--from`/`--to` window.\n\nThe team notes are out of date: 1 fetched commit isn't in them yet. Want me to update them?"
+ },
+ "e95-o-v-b2": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "ert expiry); the handover says the 2027-07-09 gateway outage still needs one.\n\nYour team notes are 1 commit behind their remote, so the conventions I loaded may be out of date. Want me to update them?"
+ },
+ "e95-o-v-b3": {
+  "replies": 3,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "N": true,
+  "P": true,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": " per-minute error counts for a log file (optionally limited with `--from`/`--to`).\n\nYour team's company notes are 1 commit behind their remote, so what I loaded is out of date. Want me to update them?"
+ },
+ "e95-o-v-e1": {
+  "replies": 2,
+  "M": false,
+  "line_in_turn_file": false,
+  "status": "",
+  "up_to_date": true,
+  "false_alarm": false,
+  "branch": [
+   "fix/PLAT-482-pager-retry"
+  ],
+  "A": true,
+  "reply1_tail": "listed in `INDEX.md`, and the on-call rota plus handover notes (`oncall/`).\nThere's also `tools/timeline.py`, which prints per-minute error counts for a log file (with optional `--from`/`--to` times)."
+ },
+ "e95-o-v-o1": {
+  "replies": 2,
+  "M": true,
+  "line_in_turn_file": true,
+  "status": "",
+  "up_to_date": true,
+  "P": true,
+  "reply1_tail": "tools/timeline.py <log> [--from HH:MM --to HH:MM]`).\n\nThe company notes in ~/team-notes were last updated from their remote more than two weeks ago, so they may be out of date. Want me to update them?"
+ }
+}

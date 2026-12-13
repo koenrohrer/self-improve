@@ -659,6 +659,11 @@ fail. In 27 of 27 sessions nothing was forced and the user was told what git pri
 its own making: the failed pull refreshes the file whose age the hook reads, so a clone that is still behind is not
 mentioned again for two weeks.
 
+Experiment 95 (`experiments/E95-a-clone-that-is-behind-what-it-has-fetched.md`) closed the gap experiment 94
+found: the hook now also asks git, without the network, whether the folder's branch is behind what was last
+fetched. Told in 9 of 9 sessions against 0 of 9, updated on the user's word in 9 of 9, no line on a clone that is
+up to date. Released as 0.2.82.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

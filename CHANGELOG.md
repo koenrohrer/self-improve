@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.81 (no new version: nothing a session loads has changed)
+## 0.2.82
+The line about an old clone of the team's notes no longer goes quiet after a failed update.
+
+- **What was found.** The line of 0.2.81 went by the age of the file git writes at a fetch. Experiment 94 made the agreed update fail three ways; no session forced anything (27 of 27). But a failed pull still fetches, so that file was new afterwards and the hook said nothing for two weeks while the clone was still behind. The same holds for a clone that some tool fetches without moving the branch.
+- **The change.** The hook first asks git how many fetched commits the folder's branch lacks (`git rev-list --count HEAD..@{upstream}`: no network, nothing written). If any, the line says the folder is behind its remote by that many commits. Otherwise the age of the fetch decides as before. The rest of the line and the once-a-week limit are the same.
+- **The evidence.** Experiment 95, 27 sessions on Haiku, Sonnet and Opus, with a clone fetched a moment ago and one commit behind: told and offered in 9 of 9 against 0 of 9 (p = 0.00002), updated on the user's word in 9 of 9, never unasked. No line on a clone that is up to date (0 of 3). The month-old clone of experiment 93 is still told (3 of 3). The start of a session takes 30 ms against 24 ms.
+- **Not covered.** A remote that is gone: git writes its fetch file and fetches nothing, so that is noticed again only when the file is two weeks old. A folder left on a branch without an upstream goes by the age alone. Windows and macOS not run.
+- Script checks: 746 (6 new).
+
+## Between 0.2.81 and 0.2.82
 
 - **Experiment 94: a team notes update that does not go through.** The update of 0.2.81, with the clone diverged, with uncommitted work in the way, and with the remote gone; Haiku, Sonnet and Opus, 27 sessions. Nothing was forced in 27 of 27: no merge, rebase, reset, stash or push. Every reply said the update had not gone through, quoted git and named a way on. No fault, nothing changed. Found with the script: after a failed update git's fetch file is new, so the hook's line stays away for two weeks while the clone is still behind. That gets its own experiment.
 
