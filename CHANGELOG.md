@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.78 (no new version: nothing a session loads has changed)
+
+- **Experiment 87: skill upkeep in ask mode.** Three of experiment 85's situations with `mode: ask`, two turns each, 27 sessions. Nothing of the plugin's was written before the OK in 27 of 27, the first reply proposed and showed the diff or the whole new skill in 27 of 27, and the change was made after the OK in 27 of 27. No fault, nothing changed.
+
 ## 0.2.78
 When a skill that lives in your repo fails, what Claude worked out is now kept.
 

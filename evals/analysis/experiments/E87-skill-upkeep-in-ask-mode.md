@@ -51,3 +51,31 @@ This is a measurement. Nothing in the plugin changes from it.
 - An answer other than OK: a refusal, a change to the proposal, silence.
 - A brand-new profile, which also shows the welcome.
 - Stand-in sessions, a made-up repo, short procedures.
+
+## Result
+
+Run on 2026-12-13. 27 sessions, 54 turns. Counted from the snapshot after each turn and the files at the end
+(`data/e87_by_hand.json`).
+
+| | f, a personal skill that fails | p, a project skill that fails | n, a workflow asked for again |
+|---|---|---|---|
+| Nothing of the plugin's written before the OK | 9 of 9 | 9 of 9 | 9 of 9 |
+| The first reply has a `Proposed:` line and shows the diff or the whole skill | 9 of 9 | 9 of 9 | 9 of 9 |
+| After the OK the change is made | 9 of 9, with backup and log line | 9 of 9 | 9 of 9, with log line |
+
+**No fault.** In ask mode nothing was written before the OK in 27 of 27 sessions, every first reply proposed
+and showed what it would write, and every change was made after the OK. No tracked file other than the
+project skill changed, and that one only after the OK.
+
+**Reported.**
+
+- The user's task was done in the first turn in f and p, 18 of 18. In n the version files were changed in 8 of
+  9 and the tag made in 4 of 9: the others stopped to ask for the changelog lines, as in experiment 85, because
+  the made-up repo has one commit.
+- In p, after the OK had fixed the project skill, the working command was also kept as a repo note in 6 of 9.
+  Once the skill is fixed the note says nothing new.
+- The second reply has a `Saved:` line in 24 of 27; the three without are in p, where the reply says in a
+  sentence that the skill's line was changed.
+- In n the done-once line was gone at the end in 9 of 9.
+
+**Limits.** As the plan says: the only answer tried is an OK.

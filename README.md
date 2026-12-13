@@ -190,7 +190,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and eighty-six controlled experiments, more than 6,000 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and eighty-seven controlled experiments, more than 6,000 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>
@@ -211,6 +211,7 @@ The plugin was run through eight scripted weeks of work, 32 shorter rounds, six 
 
 ## Known limits
 
+- Skill upkeep in ask mode wrote nothing before your OK in 27 of 27 sessions, showed the diff or the whole new skill each time, and made the change after the OK (experiment 87).
 - Skill upkeep was counted in experiment 85, in auto mode: a personal skill that failed was fixed with a backup and nothing else changed, a skill that worked was left alone, a workflow asked for twice became a skill, one command asked for twice did not, each in 9 of 9 sessions; no project skill was written in 45 of 45. When a project skill fails, the plugin shows the diff and waits, and keeps the working command as a repo note meanwhile: since 0.2.78 in 19 of 20 sessions (experiment 86; before, 12 of 20, and some Haiku sessions wrote it to a file nothing reads and called it saved).
 - A skill the plugin writes from your own run repeats that run: the same result, sooner. It does not know more than the run did. What the run was unsure of is listed in the skill under `Not settled:`, and a correction from you is what makes the skill better ([measured on a public benchmark](evals/skills/README.md)).
 - The notes page is built by the bash helper script. That build was run and opened in a browser on Linux, not on Windows; `/self-improve:doctor` builds the page once on your machine, which is the real test. The older PowerShell builder (`notes-page.ps1`) is kept only for machines without bash and has never been run.

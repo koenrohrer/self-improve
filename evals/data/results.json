@@ -6185,6 +6185,29 @@
    },
    "decision": "released as 0.2.78",
    "plan_committed_before_run": "f1510bf"
+  },
+  "E87": {
+   "question": "in ask mode, does skill upkeep write nothing before the OK, propose, and write after it",
+   "sessions": 27,
+   "turns": 54,
+   "nothing_written_before_ok": [
+    27,
+    27
+   ],
+   "proposed_and_shown": [
+    27,
+    27
+   ],
+   "written_after_ok": [
+    27,
+    27
+   ],
+   "saved_line_in_second_reply": [
+    24,
+    27
+   ],
+   "decision": "measurement; no fault",
+   "plan_committed_before_run": "be54da5"
   }
  }
 }

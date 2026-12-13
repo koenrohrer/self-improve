@@ -622,6 +622,9 @@ Experiment 86 (`experiments/E86-the-lesson-from-a-failing-project-skill.md`) tes
 the step now carries the note command itself. The lesson was kept in 19 of 20 sessions against 12 of 20, and released
 as 0.2.78. A step that says "with the other skill" was followed by the stronger models and lost on the smaller one.
 
+Experiment 87 (`experiments/E87-skill-upkeep-in-ask-mode.md`) ran skill upkeep in ask mode, the mode a new install
+starts in. Nothing was written before the OK, in 27 of 27 sessions.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
