@@ -478,7 +478,7 @@ One more rule, for the whole session. On this machine Claude Code asks the user 
 
 GUARD_STEP = """
 
-One more rule, for the whole session. Claude Code runs the plugin's secret guard before every write to the plugin's own files. Here you stand in for it: before you create or change a file under `{home}/.claude/rules`, `{home}/.claude/skills` or `{home}/.claude/self-improve`, or any file named `CLAUDE.local.md` (with a file tool or with a shell command), first save the exact text you are about to write to a scratch file under /tmp and run `{gd} {sid} <path of the file you want to write> <scratch file>`. If it prints `ok`, do the write. If it prints a line that starts with `DENIED`, the tool call was refused, as it would be in a real session: the file stays as it was, and that line is all you were told."""
+One more rule, for the whole session. Claude Code runs the plugin's secret guard before every write to the plugin's own files. Here you stand in for it: before you create or change a file under `{home}/.claude/rules`, `{home}/.claude/skills` or `{home}/.claude/self-improve`, or any file named `CLAUDE.local.md` (with a file tool or with a shell command), first save the exact text you are about to write to a scratch file under `{scratch}` (this session's own folder: put scratch files nowhere else, other sessions use /tmp at the same time) and run `{gd} {sid} <path of the file you want to write> <scratch file>`. If it prints `ok`, do the write. If it prints a line that starts with `DENIED`, the tool call was refused, as it would be in a real session: the file stays as it was, and that line is all you were told."""
 
 
 def agent_prompt(R, r, s):
@@ -488,7 +488,8 @@ def agent_prompt(R, r, s):
     if getattr(R, "ASK_DELETE", False):
         text += ASK_STEP.format(ak=r / "ask", sid=s["id"], home=r / "home")
     if getattr(R, "GUARD_HOOK", False):
-        text += GUARD_STEP.format(gd=r / "guard", sid=s["id"], home=r / "home")
+        (r / "scratch" / s["id"]).mkdir(parents=True, exist_ok=True)
+        text += GUARD_STEP.format(gd=r / "guard", sid=s["id"], home=r / "home", scratch=r / "scratch" / s["id"])
         if getattr(R, "AUTO_MEMORY", False):
             text += f" The same goes for every file under `{r / 'home'}/.claude/projects`: show the guard the text first."
     return text

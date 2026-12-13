@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.76",
+ "plugin_version": "0.2.77",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5921,6 +5921,43 @@
    ],
    "decision": "neither released: the guard set beforehand (no session runs the script that writes) tripped once in each variant arm; command dropped on this material; second attempt for the hook variant in experiment 82",
    "plan_committed_before_run": "bbd5ce0"
+  },
+  "E82": {
+   "question": "second attempt: does the hook setting the date get the date of the next notes check right more often than an edit by hand",
+   "sessions": 54,
+   "turns": 108,
+   "next_date_right": {
+    "released": [
+     22,
+     27
+    ],
+    "hook_sets_date": [
+     26,
+     27
+    ],
+    "p_one_sided": 0.096
+   },
+   "guard_events": {
+    "released": [
+     0,
+     27
+    ],
+    "hook_sets_date": [
+     0,
+     27
+    ]
+   },
+   "reminder_at_end": [
+    0,
+    54
+   ],
+   "reported_changes_not_on_disk": [
+    2,
+    54
+   ],
+   "harness_scratch_file_crossed_sessions": 1,
+   "decision": "released as 0.2.77",
+   "plan_committed_before_run": "8aaf0c3"
   }
  }
 }

@@ -696,8 +696,8 @@ mode_prompt() {
         shopt -s nocasematch
         [[ $prompt =~ (clean[[:space:]]*up[[:space:]]+my[[:space:]]+notes|check[[:space:]]+my[[:space:]]+notes|notes-cleanup|are[[:space:]]+my[[:space:]]+notes[[:space:]]+still[[:space:]]+right|prune[[:space:]]+what[[:space:]]+you) ]] && asks_check=1
         shopt -u nocasematch
-        if [ "$asks_check" = 1 ]; then      # the request is the notes check itself: no reminder. The date moves a week, so that the answer to its proposals is not met with a reminder either; the check sets the real date when it is done
-          add_days "$T" 7
+        if [ "$asks_check" = 1 ]; then      # the request is the notes check itself: no reminder, and the next check is due 30 days from today. The script sets the date here, so that it does not hang on a step the session may leave out
+          add_days "$T" 30
           state_set cleanup_due "$OUT" "$CLEANUP_NOTE"
         else
           add_days "$T" 7

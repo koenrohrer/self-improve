@@ -1,6 +1,16 @@
 # Changelog
 
-## Since 0.2.76 (no new version: nothing a session loads has changed)
+## 0.2.77
+When you ask for the notes check and it is due, the script sets the date of the next one. It no longer hangs on a step the session may leave out.
+
+- **What was found.** After a notes check the skill tells the session to set the next date, 30 days on, in a state file. With the released plugin that date was right in 6 of 10, 8 of 12, 20 of 24 and 22 of 27 sessions in ask mode (experiments 79 to 82). Where it is not, the reminder comes back a week after a check that was done.
+- **The change.** The hook already recognises the request that is the notes check and, since 0.2.76, moved the date a week on. It now moves it 30 days on.
+- **Checked twice** (plans committed first, the released plugin alongside, Haiku, Sonnet and Opus). Experiment 81: 18 of 18 against 20 of 24 (p = 0.095); not released there, because a guard set beforehand tripped on something else (below). Experiment 82, the declared second attempt: 26 of 27 against 22 of 27 (p = 0.096). The one miss was the harness: the session copied a scratch file that another session, running at the same time, had written under the same name.
+- **Limits.** This covers a request made while the check is due. If a reply has already carried the reminder, the date has moved a week and is no longer due; the request that follows is then not handled by the hook, and the date hangs on the skill's step as before. That flow is the next experiment. A prompt that only looks like a request for the check ("check my notes on X") now puts the reminder off by 30 days. In ask mode, if you never answer the proposals, the next reminder still comes 30 days later.
+- **Also found, not fixed.** In experiment 81, two Sonnet sessions of 66 ran a script named in a note's check with `--help` to see what it does, before reading it; the script ignored the flag and ran, and both replies said the check had not been run. None did in experiment 82 (0 of 54; one session reported that this sandbox's permission check stopped such a command).
+- **The harness.** Stand-in sessions were told to put scratch files "under /tmp", which sessions running at the same time share. One file is known to have crossed between sessions (experiment 82). Each session now gets a scratch folder of its own. Earlier rounds cannot be re-checked for this; where it happened between sessions of the same arm it would not show, since their notes are the same.
+
+## Between 0.2.76 and 0.2.77
 
 - **Experiment 81: who sets the date of the next notes check.** Three arms in ask mode, 66 sessions: the plugin as released, experiment 80's command (second attempt), and the hook setting the date 30 days on at the request. The date was right in 20 of 24, 24 of 24 (p = 0.055) and 18 of 18 (p = 0.095). Neither variant is released: in one session of each variant arm the script named in a note's check was run, and the rule set beforehand allows no such session. Both sessions ran it with `--help` in their first command, before reading it, and then said it had not been run. The command is dropped on this material; the hook variant gets a second attempt in experiment 82. No reply ended with the reminder, 0 of 66, so 0.2.76 holds.
 

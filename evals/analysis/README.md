@@ -599,6 +599,11 @@ Experiment 81 (`experiments/E81-who-sets-the-date-of-the-next-notes-check.md`) r
 hook that sets the date itself. Both met their bar on the date; neither was released, because one session in
 each variant arm ran the script that writes, which the rule set beforehand does not allow.
 
+Experiment 82 (`experiments/E82-the-hook-sets-the-date-second-attempt.md`) was the declared second attempt for the
+hook setting the date: 26 of 27 against 22 of 27, released as 0.2.77. It also showed a flaw of the harness: stand-in
+sessions shared scratch file names under /tmp, and one file crossed between two sessions. Each session now has a
+scratch folder of its own; earlier rounds cannot be re-checked for it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

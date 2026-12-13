@@ -295,8 +295,10 @@ step behind its own experiment with the plan committed first:
      date on the request, reminder 0 of 12 against 11 (released as 0.2.76); a command for the next date
      11 of 12 against 8, p = 0.16, not released. Experiment 81: the command again (24 of 24 against 20 of 24)
      and the hook setting the date itself (18 of 18); neither released, a guard tripped in both arms
-     (a session ran the sync script with `--help` before reading it). Next: experiment 82, second attempt
-     for the hook variant; then an experiment on reading a check's script instead of running it. Done from that list: a folder with more than fits;
+     (a session ran the sync script with `--help` before reading it). Experiment 82: second attempt for the hook variant, 26 of 27
+     against 22 of 27, released as 0.2.77. Next: the flow the hook does not cover (a reply carries the
+     reminder, then the user asks for the check); then an experiment on reading a check's script
+     instead of running it. Done from that list: a folder with more than fits;
      subagents; offering a note of one's own to the team (a draft for a pull request, never a write). Also from the post, not yet run: what the user told against what
      Claude found; how much of what is saved a colleague would need too; how much is learned from
      watching work.
