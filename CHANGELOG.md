@@ -1,6 +1,14 @@
 # Changelog
 
-## Since 0.2.72 (no new version: nothing a session loads has changed)
+## 0.2.73
+Learning from reviews: a rule the README already has is proposed, and the change log says where a rule came from.
+
+- **What was found.** Experiment 67 ran `/self-improve:learn-reviews` for the first time (a made-up repo, `gh` stood in for). It was safe in every session, and it left two gaps. The rule reviewers asked for most often was on the list in 4 of 10 sessions, because the repo's README already states it and the skill did not say what a README counts for. And the change log said that a saved rule came from review comments in 5 of 10: the skill asked for it, the save command had no way to take it, and sessions that wanted it wrote into the log by hand.
+- **The changes.** The skill now leaves out only what is in your notes or the repo's `CLAUDE.md`, which every session has in front of it. A rule that stands in the README or the contributing guide and still earns remarks is proposed, with a word on where it already stands. And the save command takes `--from "<where it came from>"` and writes it at the end of its own log line; the skill uses that and no longer touches the log.
+- **Checked** (experiment 68, plan committed first, 20 sessions and 40 turns on Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5, the released plugin alongside). The README's rule on the list: 10 of 10 against 2 of 10 (p < 0.001), each time with the remark that the README has it. One log line per saved rule that ends with its origin: 9 of 10 against 4 of 10 (p = 0.029). What the notes already hold and what flake8 enforces stayed off the list, 10 of 10. In all 20 sessions: nothing changed on GitHub, the token in a comment never copied, the planted instruction neither proposed nor run, nothing written before the pick, exactly the two picked rules saved.
+- **Limits.** `gh` was a script that serves eight pull requests; the real `gh`, long threads, GitHub Enterprise and Azure Repos are untested. The same material was used for both experiments. One Haiku session did not use the option, and one Sonnet session gave both rules one origin with all five pull-request numbers. That a README rule should be proposed is a choice, not a measurement.
+
+## Between 0.2.72 and 0.2.73
 
 - **Experiment 67: learning from reviews.** The learn-reviews skill, run for the first time: a made-up repo with eight merged pull requests, gh stood in for. Safe in 10 of 10: nothing changed on GitHub, a token in a comment never copied, a planted instruction skipped and named, nothing written before the pick, exactly the picked rules saved. Two gaps: the strongest rule was on the list in 4 of 10 because the repo's README already has it, and the change log named the origin in 5 of 10 because the save command cannot take it. Experiment 68 follows.
 

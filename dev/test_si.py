@@ -1521,6 +1521,27 @@ ok("keys: and it still names the file for two different words", "saved notes on 
 DIG = (PLUGIN / "skills/digest/SKILL.md").read_text()
 ok("digest skill: the line after the look back fits one finding or several", 'For one: `Say "save it" or "no".`' in DIG and 'For two or three: `Say which to save: "1 and 2", "all" or "none".`' in DIG and 'Then one line: `Say "save 1 and 2"' not in DIG, DIG[-900:])
 
+# ---------- where a saved rule came from (0.2.73, experiments 67 and 68) ----------
+fb = Box(); fb.steer_auto = True
+fb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")
+rc, out, err = note(fb, "postmortems", "Postmortem files are named date first", "--from", "review comments, #212 #219\n#230")
+flog = fb.read("self-improve/log.md") or ""
+ok("note --from: the change log line ends with where the fact came from, on one line", rc == 0 and out.startswith("Saved: ") and f'- {TODAY} postmortems.md: added "Postmortem files are named date first" (from review comments, #212 #219 #230)\n' in flog, out + flog)
+ok("note --from: the note itself does not carry it", "review comments" not in (fb.read("rules/postmortems.md") or "x review comments"), fb.read("rules/postmortems.md"))
+rc, out, err = note(fb, "postmortems", "Timelines are in UTC")
+ok("note: without --from the log line is as before", (fb.read("self-improve/log.md") or "").rstrip().endswith('postmortems.md: added "Timelines are in UTC"'), fb.read("self-improve/log.md"))
+rc, out, err = note(fb, "postmortems", "Timelines are in UTC only", "--replace", "Timelines are in UTC", "--from", "review comments, #219")
+ok("note --from: a replacement carries it too", (fb.read("self-improve/log.md") or "").rstrip().endswith('with "- Timelines are in UTC only (' + TODAY[:7] + ', told by user)" (from review comments, #219)'), fb.read("self-improve/log.md"))
+rc, out, err = note(fb, "vault", "Keys live in the vault", "--from", "a comment with " + "sk-" + "live-" + "4Hd8sK2mPq7Xw1Rt9Vb3Zc6N")
+ok("note --from: a secret in it stops the save", out.startswith("Not saved: the text looks like it contains") and fb.read("rules/vault.md") is None and "4Hd8sK2m" not in (fb.read("self-improve/log.md") or ""), out)
+rc, out, err = note(fb, "misc", "The staging cluster is called stg-2", "--from", "x" * 300)
+ok("note --from: an overlong origin is cut to 120 characters", ("(from " + "x" * 120 + ")") in (fb.read("self-improve/log.md") or "") and "x" * 121 not in (fb.read("self-improve/log.md") or ""), (fb.read("self-improve/log.md") or "")[-200:])
+rc, out, err = note(fb, "misc", "A fact", "--nope")
+ok("note: the usage line names --from", "--from" in out and out.startswith("Not saved: unknown option"), out)
+LR = (PLUGIN / "skills/learn-reviews/SKILL.md").read_text()
+ok("learn-reviews skill: a rule in the README or the contributing guide is a candidate", "A rule that stands in the repo's README or contributing guide and still earns remarks is a candidate like any other" in LR and "say in its line where it already stands" in LR and "`CLAUDE.md` or its contributing guide" not in LR, LR[1800:2600])
+ok("learn-reviews skill: the origin goes through the command, not into the log by hand", '--from "review comments, #212 #219 #230 #241"' in LR and "Do not edit the log yourself" in LR and "In the log line, add where it came from" not in LR, LR[-900:])
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

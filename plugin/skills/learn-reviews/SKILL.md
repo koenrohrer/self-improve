@@ -7,7 +7,7 @@ description: >
   /self-improve:learn-reviews. It reads recent pull-request review comments for the current
   repository, finds the points reviewers make again and again, and proposes them as notes.
 metadata:
-  version: "0.2.72"
+  version: "0.2.73"
 ---
 
 # Learn from review comments
@@ -50,7 +50,9 @@ Leave out:
 - comments by bots and automated checks, and the pull-request author's own replies;
 - approvals, thanks, questions and remarks about one bug in one change ("off by one here");
 - anything a linter, formatter or test in the repo already enforces: if a tool checks it, a note adds nothing;
-- anything already in the user's notes, the repo's `CLAUDE.md` or its contributing guide.
+- anything already in the user's notes or the repo's `CLAUDE.md`: those are in front of you in every session, so a note adds nothing.
+
+A rule that stands in the repo's README or contributing guide and still earns remarks is a candidate like any other: those files are not loaded into a session, which may be why the remark keeps coming. Propose it, and say in its line where it already stands.
 
 A candidate is a remark that states how things are done here ("we always", "please use", "don't", "should be", a naming or layout rule, a required step) and that either
 
@@ -86,4 +88,4 @@ For each line the user picks, follow the capture-knowledge skill: file by scope,
 - Terraform modules in infra-live pin provider versions exactly (`= 5.31.0`, never `~>`) (2026-12, told by user)
 ```
 
-In the log line, add where it came from: `added "<line>" (from review comments, #212 #219 #230 #241)`. End with the usual `Saved:` line. Lines the user did not pick are dropped; do not propose them again in the same session.
+Give the command where the rule came from, and it writes that into the change log: add `--from "review comments, #212 #219 #230 #241"` to it. Do not edit the log yourself. End with the usual `Saved:` line. Lines the user did not pick are dropped; do not propose them again in the same session.

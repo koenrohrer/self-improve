@@ -542,6 +542,10 @@ Experiment 67 (`experiments/E67-learning-from-reviews.md`) ran the learn-reviews
 a stand-in for gh. It was safe in every session and did the job, with two gaps that experiment 68 takes up:
 a rule the README already has, and the origin of a saved rule in the change log.
 
+Experiment 68 (`experiments/E68-a-rule-the-readme-already-has.md`) took up the two gaps of experiment 67 with a
+wording and an option on the save command, and both were released: the rule the README already has is
+proposed, and the change log says where a saved rule came from.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

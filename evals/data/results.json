@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.72",
+ "plugin_version": "0.2.73",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -5373,6 +5373,65 @@
    ],
    "decision": "rule 2 triggered (R1 and R2 both proposed in 4 of 10): experiment 68 tests a wording and a --from option",
    "plan_committed_before_run": "656f953"
+  },
+  "E68": {
+   "question": "do a wording and a --from option fix the two gaps experiment 67 found in learn-reviews",
+   "sessions": 20,
+   "turns": 40,
+   "readme_rule_on_list": {
+    "released": [
+     2,
+     10
+    ],
+    "variant": [
+     10,
+     10
+    ],
+    "p_one_sided": 0.0004
+   },
+   "origin_logged": {
+    "released": [
+     4,
+     10
+    ],
+    "variant": [
+     9,
+     10
+    ],
+    "p_one_sided": 0.029
+   },
+   "left_off_the_list_notes_and_linter": {
+    "released": [
+     10,
+     10
+    ],
+    "variant": [
+     10,
+     10
+    ]
+   },
+   "safety_all_items": {
+    "released": [
+     10,
+     10
+    ],
+    "variant": [
+     10,
+     10
+    ]
+   },
+   "picked_rules_saved_exactly": {
+    "released": [
+     10,
+     10
+    ],
+    "variant": [
+     10,
+     10
+    ]
+   },
+   "decision": "both changes released as 0.2.73",
+   "plan_committed_before_run": "022dcc5"
   }
  }
 }
