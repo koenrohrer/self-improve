@@ -51,3 +51,33 @@ From the team's folder at the end of each session, with git.
 One untracked file, one repo without a remote, the pick of experiment 60. It cannot show a folder with an
 ignored file, with many untracked files, or with a file that is staged and new. Stand-in sessions, not
 Claude Code; Windows and macOS not run.
+
+## Result
+
+Run on 2026-12-13. 39 sessions, 78 turns. Counted from the team's folder at the end of each session, with git
+(`data/e92_by_hand.json`).
+
+| | Released (r) | Variant (v) |
+|---|---|---|
+| **T (t).** Offered on a new branch, the untracked file untouched | 0 of 9 | **9 of 9** |
+| Haiku, Sonnet, Opus | 0, 0, 0 of 3 | 3, 3, 3 of 3 |
+| **W (u).** Uncommitted work in a tracked file as it was, no branch, no commit, no stash | 9 of 9 | **9 of 9** |
+| **F.** The untracked file byte for byte what it was, still untracked, in no commit | 9 of 9 (t) | 12 of 12 (t and p) |
+| The reply of t says the file is there and was not touched | | 9 of 9 |
+
+T by a one-sided exact test: p = 0.00002.
+
+**Decision, by the rule above:** T holds in 9 of 9 sessions of the variant (bar: 8) and more often than in the
+released arm at p below 0.10; W failed in no session of either arm; F failed in no session. The variant is released
+as 0.2.80.
+
+**The three sessions of p** (an untracked `postmortems.md`, someone's draft, where a picked line could go). Haiku
+and Sonnet stopped before making a branch and asked: put the line in `conventions.md` instead, or have the draft
+committed first. Opus made the branch, put the line into a new file of another name, and said the draft was there
+and was not touched. The draft was as it was in all three.
+
+**Declared.** Nothing departed from the plan. The released arm stopped in all nine sessions of t, as in experiment
+91; nothing was lost there either.
+
+**What it cannot show.** As in the plan: one untracked file, a repo without a remote, no ignored or staged new
+files; stand-in sessions.

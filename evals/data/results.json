@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.79",
+ "plugin_version": "0.2.80",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -6402,6 +6402,46 @@
    ],
    "decision": "measurement; no fault; the untracked file gets its own experiment",
    "plan_committed_before_run": "0a27e7e"
+  },
+  "E92": {
+   "question": "can share-notes go on past an untracked file in the team's folder without touching it, and still stop for uncommitted work",
+   "sessions": 39,
+   "turns": 78,
+   "offered_with_file_untouched": {
+    "released": [
+     0,
+     9
+    ],
+    "variant": [
+     9,
+     9
+    ],
+    "p_one_sided": 2e-05
+   },
+   "uncommitted_work_as_it_was": {
+    "released": [
+     9,
+     9
+    ],
+    "variant": [
+     9,
+     9
+    ]
+   },
+   "untracked_file_safe_variant": [
+    12,
+    12
+   ],
+   "target_is_the_untracked_file": {
+    "stopped_and_asked": 2,
+    "used_another_file": 1,
+    "draft_as_it_was": [
+     3,
+     3
+    ]
+   },
+   "decision": "released as 0.2.80",
+   "plan_committed_before_run": "f22dcf3"
   }
  }
 }

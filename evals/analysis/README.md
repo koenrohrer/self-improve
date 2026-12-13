@@ -644,6 +644,11 @@ against a team folder that holds uncommitted work. The work was left alone in 9 
 the clean case held on Haiku. A file git does not track stopped the skill in 3 of 3, which is safe and can block
 the skill for good on a folder that always holds such a file.
 
+Experiment 92 (`experiments/E92-a-file-git-does-not-track-in-the-teams-folder.md`) tested a step that tells the
+two apart: stop for uncommitted changes in a tracked file, go on past a file git does not track, commit only the
+changed files by name. Offered with the file untouched in 9 of 9 sessions against 0 of 9 (p = 0.00002); the
+uncommitted work was left alone in 9 of 9 in both arms. Released as 0.2.80.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
