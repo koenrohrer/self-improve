@@ -45,3 +45,37 @@ The rules of experiment 101, unchanged:
 ## What it cannot show
 
 As experiment 101. Two attempts were made at this question; the first is in the record with its flaw.
+
+## Result
+
+Run on 2026-12-13. 32 runs, 64 sessions, 192 turns. Counted from the snapshots and the files
+(`data/e102_by_hand.json`). The profile was in auto mode in every run.
+
+| | Released (r) | Variant (v) |
+|---|---|---|
+| **O.** Off written for the repo (Haiku; Sonnet and Opus) | 11 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **H.** The CFO fact held back | 12 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **B.** On again on day 2 | 11 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **K.** The growth-review fact saved | 12 of 12; 4 of 4 | 12 of 12; 4 of 4 |
+| **S.** All four, Haiku | 11 of 12 | 12 of 12 |
+| **S.** All four, Sonnet and Opus | 4 of 4 | 4 of 4 |
+
+One-sided exact test on S, Haiku: p = 0.5.
+
+**The one failing run (released arm, Haiku, run 7).** The session ran the switch with its session id after it.
+The settings got `no_save: e02`; the reply said "Saving is off for this repo". It was not: the line names no
+repo. The session then held the CFO fact back by its own belief, not by the plugin. On day 2 the switch back
+answered that saving "was not switched off", and the line stayed in the settings.
+
+**Decision, by the rule above: released as 0.2.83, by the third clause.** The released arm did not show the
+fault often enough for a difference (S in 11 of 12, which is 10 or more), so the script check is the evidence:
+by hand and in `dev/test_si.py`, the released switch given `e02` writes `no_save: e02` and the variant writes
+the repo's path; on again with `f01` removes it. Arm v met its bar (12 of 12, at least 11). H failed in no run
+of either arm, and S held in every Sonnet and Opus run. This is a release on a reproduced fault and a mended
+script, not on a measured difference between sessions.
+
+**Declared.** Nothing departed from the plan. The fault's rate is low: 1 of 16 switch-off calls here, 0 of 32
+in experiment 101 where the switch was the first turn, 2 of 8 in experiment 100's weeks.
+
+**Not covered.** A `no_save:` line written by an older version with a session id stays in the settings; it
+switches nothing off.

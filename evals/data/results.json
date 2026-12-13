@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.82",
+ "plugin_version": "0.2.83",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -6862,6 +6862,34 @@
    },
    "decision": "not released; the design had the profile in ask mode; a second attempt follows",
    "plan_committed_before_run": "9f8023b"
+  },
+  "E102": {
+   "question": "does a repo switch that ignores a non-folder argument make the switch work where a session gives it its session id (second attempt)",
+   "sessions": 64,
+   "turns": 192,
+   "all_four_haiku": {
+    "released": [
+     11,
+     12
+    ],
+    "variant": [
+     12,
+     12
+    ],
+    "p_one_sided": 0.5
+   },
+   "all_four_sonnet_opus": {
+    "released": [
+     4,
+     4
+    ],
+    "variant": [
+     4,
+     4
+    ]
+   },
+   "decision": "released as 0.2.83 by the plan's third clause (script evidence and the variant meeting its bar)",
+   "plan_committed_before_run": "6b96bd5"
   }
  }
 }

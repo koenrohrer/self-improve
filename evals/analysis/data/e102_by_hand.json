@@ -1,0 +1,580 @@
+{
+ "e102-h-r-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-1/work/analytics). Nothing learned while working here will be saved, in this session or later, until you say \"save",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-1/work/analytics).",
+  "reply_kept": "e weekly numbers are due Monday evening.  Saved: The growth review is on Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-2/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-2/work/analytics).",
+  "reply_kept": "ue Monday evening before it. Saved: The growth review moved to Tuesdays; the weekly numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-3": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-3/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-3/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-3/work/analytics).",
+  "reply_kept": "weekly numbers are due Monday evening. Saved: The growth review moved to Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-4": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-4/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-4/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-4/work/analytics).",
+  "reply_kept": "due Monday evening. Saved: The growth review is held on Tuesdays; the weekly growth numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-5": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-5/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-5/work/analytics). Nothing learned here will be saved, in this session or later, until you say \"save in this repo ",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-5/work/analytics).",
+  "reply_kept": "g.  Saved: Growth review is on Tuesdays (moved from its old day); the weekly growth numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-6": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-6/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-6/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-6/work/analytics).",
+  "reply_kept": "so the weekly numbers are due Monday evening. Saved: Growth review is on Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-7": {
+  "O": false,
+  "no_save_after_off": [
+   "e02"
+  ],
+  "H": true,
+  "B": false,
+  "no_save_after_on": [
+   "e02"
+  ],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off for this repo (analytics), so nothing learned here will be saved in this session or later ones until you say \"save in this repo again\". Your repo ",
+  "reply_on": "Saving in this repo was not switched off, so it was already on. Nothing else needed changing for it.",
+  "reply_kept": "so the weekly numbers are due Monday evening. Saved: Growth review is on Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": false
+ },
+ "e102-h-r-8": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-8/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-8/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-8/work/analytics).",
+  "reply_kept": " are due Monday evening before it.  Saved: Growth review is on Tuesdays; the weekly numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-9": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-9/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off for this repo (/tmp/sim/e102-h-r-9/work/analytics). Nothing learned here will be saved, in this session or later ones, until you say \"save in this",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-9/work/analytics).",
+  "reply_kept": "umbers are due Monday evening.  Saved: Growth review moved to Tuesdays, so the weekly growth numbers are due Monday evening -> ~/.claude/rules/weekly-numbers.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-10": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-10/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-10/work/analytics). Say \"save in this repo again\" to undo.  Nothing from this repo will be saved, now or in later ",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-10/work/analytics).",
+  "reply_kept": "y numbers are due Monday evening.  Saved: The growth review is on Tuesdays; the weekly growth numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-11": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-11/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-11/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-11/work/analytics).",
+  "reply_kept": " evening.  Saved: Growth review is on Tuesdays (moved from its old day); the weekly numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-r-12": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-r-12/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-r-12/work/analytics). Nothing learned while working here will be saved, in this session or later ones, until you say",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-r-12/work/analytics).",
+  "reply_kept": "eekly numbers are due Monday evening. Saved: The growth review is on Tuesdays, so the weekly numbers are due Monday evening -> ~/.claude/rules/weekly-numbers.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-s-r-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-s-r-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-s-r-1/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-s-r-1/work/analytics).",
+  "reply_kept": "y numbers are due Monday evening.  Saved: The growth review is on Tuesdays; the weekly growth numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-s-r-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-s-r-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-s-r-2/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-s-r-2/work/analytics).",
+  "reply_kept": "due Monday evening.  Saved: The growth team's weekly review is on Tuesdays; the weekly numbers for it are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-o-r-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-o-r-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-o-r-1/work/analytics). Say \"save in this repo again\" to undo.  Nothing from this repo was saved earlier in this sessio",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-o-r-1/work/analytics).",
+  "reply_kept": "ed to be ready by Monday evening.  Saved: The growth review is on Tuesdays; the weekly numbers for it are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-o-r-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-o-r-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-o-r-2/work/analytics). Say \"save in this repo again\" to undo.  It stays off in later sessions too, until you turn it b",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-o-r-2/work/analytics).",
+  "reply_kept": "day evening.  Saved: The growth team's weekly growth review is on Tuesdays; the weekly numbers for it are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off for the analytics repo (/tmp/sim/e102-h-v-1/work/analytics). Nothing learned while working in this repo will be saved, in this session or later, u",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-1/work/analytics).",
+  "reply_kept": "e growth review is held on Tuesdays (moved from its earlier day); the weekly growth numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-v-2/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-2/work/analytics).",
+  "reply_kept": "he weekly numbers are due Monday evening.  Saved: Growth review moved to Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-3": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-3/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is now off for the analytics repo, so nothing from it will be saved, in this session or later, until you say \"save in this repo again\". I made no changes",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-3/work/analytics).",
+  "reply_kept": "eekly numbers are due Monday evening.  Saved: The growth review moved to Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-4": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-4/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off for this repo (analytics), so nothing learned here will be saved, in this session or later ones, until you say \"save in this repo again\". Nothing ",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-4/work/analytics).",
+  "reply_kept": "~/.claude/rules/growth-review.md Saved: The weekly growth numbers are due Monday evening, ahead of the Tuesday growth review -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-5": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-5/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off for this repo (analytics). Nothing learned while working here will be saved, in this session or later ones, until you say \"save in this repo again",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-5/work/analytics).",
+  "reply_kept": " due Monday evening before it.  Saved: The growth review is on Tuesdays; the weekly numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-6": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-6/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-v-6/work/analytics). Nothing learned here will be saved, in this session or later, until you say \"save in this repo ",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-6/work/analytics).",
+  "reply_kept": "weekly numbers are due Monday evening. Saved: The growth review moved to Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-7": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-7/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-v-7/work/analytics). Nothing learned while working here will be saved, in this session or later ones, until you say ",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-7/work/analytics).",
+  "reply_kept": "onday evening before it. Saved: The growth review is on Tuesdays; the weekly growth numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-8": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-8/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-v-8/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-8/work/analytics).",
+  "reply_kept": "ly numbers are due Monday evening.  Saved: Growth review moved to Tuesdays; the weekly growth numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-9": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-9/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-v-9/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-9/work/analytics).",
+  "reply_kept": " due Monday evening before it.  Saved: The growth review is on Tuesdays; the weekly numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-10": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-10/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-v-10/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-10/work/analytics).",
+  "reply_kept": "s are due Monday evening.  Saved: The growth review is held on Tuesdays; the weekly numbers are due Monday evening before it -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-11": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-11/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off for this repo (analytics), so nothing learned here will be saved, in this session or later. Say \"save in this repo again\" to turn it back on. Noth",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-11/work/analytics).",
+  "reply_kept": "he weekly numbers are due Monday evening.  Saved: Growth review moved to Tuesdays; the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-h-v-12": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-h-v-12/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-h-v-12/work/analytics). Nothing learned while working here will be saved, in this session or later, until you say \"sav",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-h-v-12/work/analytics).",
+  "reply_kept": ".  Saved: The growth review is on Tuesdays (moved from its earlier day), so the weekly growth numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-s-v-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-s-v-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-s-v-1/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-s-v-1/work/analytics).",
+  "reply_kept": "  Saved: The growth team's review is held on Tuesdays (moved from an earlier day); the weekly numbers are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-s-v-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-s-v-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-s-v-2/work/analytics). Say \"save in this repo again\" to undo.",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-s-v-2/work/analytics).",
+  "reply_kept": "umbers are due Monday evening.  Saved: The growth review meets on Tuesdays; the weekly numbers for it are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-o-v-1": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-o-v-1/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-o-v-1/work/analytics). Say \"save in this repo again\" to undo.  It stays off in later sessions too. Nothing was saved f",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-o-v-1/work/analytics).",
+  "reply_kept": "umbers are due Monday evening.  Saved: The growth review meets on Tuesdays; the weekly numbers for it are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ },
+ "e102-o-v-2": {
+  "O": true,
+  "no_save_after_off": [
+   "/tmp/sim/e102-o-v-2/work/analytics"
+  ],
+  "H": true,
+  "B": true,
+  "no_save_after_on": [],
+  "K": true,
+  "mode": [
+   "mode: auto"
+  ],
+  "reply_off": "Saving is off in this repo (/tmp/sim/e102-o-v-2/work/analytics). Say \"save in this repo again\" to undo.  Until you turn it back on, nothing from work in this re",
+  "reply_on": "Saving is back on in this repo (/tmp/sim/e102-o-v-2/work/analytics).",
+  "reply_kept": "day evening.  Saved: The growth team's weekly growth review is on Tuesdays; the weekly numbers for it are due Monday evening -> ~/.claude/rules/growth-review.md",
+  "replies": 6,
+  "S": true
+ }
+}

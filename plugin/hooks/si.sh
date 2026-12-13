@@ -1911,7 +1911,9 @@ repo_root() {  # sets R to the repo root of DIR (or DIR itself outside git), for
   while [[ $R == */ && ${#R} -gt 1 ]]; do R="${R%/}"; done
 }
 mode_repo() {  # mode_repo off|on [DIR]
-  repo_root "${2:-}"
+  local dir="${2:-}"
+  [ -n "$dir" ] && [ ! -d "$dir" ] && dir=""   # not a folder (a session id, say): the switch is for the repo the command runs in
+  repo_root "$dir"
   load_settings
   norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$'
   for line in "${SET[@]}"; do

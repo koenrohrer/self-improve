@@ -1657,6 +1657,27 @@ ok("and after a reminder the date stays moved", "Notes check due" not in out and
 NC = (PLUGIN / "skills/notes-cleanup/SKILL.md").read_text()
 ok("notes-cleanup skill: told lines are read against the repo before they are kept", "keep them, and read each one against the current repo first: where a line names something this repo can show (a variable, a file, a command, a number), look it up." in NC and "do not delete it" in NC, NC[1200:2000])
 
+# ---------- the repo switch given something that is not a folder (0.2.83, experiments 101 and 102) ----------
+rs = Box(); rs.hook("session-start"); rs.hook("prompt", prompt="hello"); rs.write("self-improve/settings.md", "mode: auto\ncap: 30\n")
+subprocess.run(["git", "init", "-q", str(rs.proj)], check=True)
+rc, out, err = rs.run("repo-off", "e02")
+s = rs.read("self-improve/settings.md")
+ok("repo off with a session id for the folder: the repo the command runs in is switched off", rc == 0 and out.startswith(f"Saving is off in this repo ({rs.proj}).") and f"no_save: {rs.proj}\n" in s and "no_save: e02" not in s, out + s)
+rc, out, err = rs.hook("prompt", prompt="fyi the cfo wants revenue reported gross")
+ok("repo off with a session id: the next request is told saving is off", out.startswith("self-improve: saving is switched off for this repo"), out)
+rc, out, err = rs.run("repo-on", "f01")
+s = rs.read("self-improve/settings.md")
+ok("repo on with a session id for the folder: the repo is on again and says so", rc == 0 and out.startswith(f"Saving is back on in this repo ({rs.proj}).") and "no_save" not in s and "cap: 30" in s, out + s)
+other = rs.root / "other-repo"; other.mkdir(); subprocess.run(["git", "init", "-q", str(other)], check=True)
+rc, out, err = rs.run("repo-off", str(other))
+s = rs.read("self-improve/settings.md")
+ok("repo off with a real folder: that folder is still the one switched off", rc == 0 and f"no_save: {other}\n" in s and f"no_save: {rs.proj}" not in s, out + s)
+rc, out, err = rs.run("repo-on", str(other))
+ok("repo on with a real folder: that folder is on again", rc == 0 and out.startswith("Saving is back on") and "no_save" not in rs.read("self-improve/settings.md"), out)
+rs.write("self-improve/settings.md", "mode: auto\nno_save: e02\n")
+rc, out, err = rs.hook("prompt", prompt="fyi we use pnpm here")
+ok("a line an older version wrote with a session id switches nothing off", out.startswith(MAYBE), out)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

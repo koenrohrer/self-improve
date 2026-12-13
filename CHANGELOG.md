@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.82 (no new version: nothing a session loads has changed)
+## 0.2.83
+Switching saving off for a repo no longer goes wrong when the command is given a session id.
+
+- **What was found.** In experiment 100 a small model twice ran the repo switch with its session id after it, as the pause command beside it in the same table takes one. The switch took the id for the folder: it wrote `no_save: e02`, which names no repo, and answered "Saving is off in this repo (e02)." The repo stayed on, and "save in this repo again" answered that it was not off.
+- **The change.** An argument to `repo-off` or `repo-on` that is not a folder is ignored, and the switch is for the repo the command runs in. A real folder as the argument works as before.
+- **The evidence.** By script: the released switch writes `no_save: e02` and the new one the repo's path, and on again removes it. Experiment 102, 64 sessions, with an ordinary request before each switch: the fault appeared in 1 of 12 Haiku runs of the released arm (the reply said saving was off; it was not, and the next day's "on again" answered it had never been off) and in none of 12 with the change; off, held back, on again and kept in 16 of 16 against 15 of 16. Two sessions do not make a difference by the test (p = 0.5), so by the plan's own clause the release rests on the script evidence and on the changed arm meeting its bar. Experiment 101 asked the same first and could not decide: its profile was in ask mode, my flaw.
+- **Not covered.** A `no_save:` line an older version wrote with a session id stays in the settings file; it switches nothing off and can be deleted by hand. Windows and macOS not run.
+- Script checks: 752 (6 new).
+
+## Between 0.2.82 and 0.2.83
 
 - **Experiment 101: the repo switch given a session id.** A switch that ignores an argument that is not a folder, against the released one; saving switched off for a repo on one day and on again the next, 32 runs. Not released: the count needed the fact told after the switch to be saved, and the profile I built was in ask mode, where it is proposed; that was my flaw in the design. The switch itself was right in 32 of 32 runs of both arms, and the fault of experiment 100 did not appear once in the released arm. A second attempt follows, with auto mode and an ordinary request before each switch.
 - **Experiment 100: does the small model still need the long rules?** The first experiment to ask whether a part can go. The week-5 script on Haiku, once at the full level it gets (4,702 characters of rules and a line on every prompt) and twice at the light level every other model gets. Stated facts kept: 24 of 24 in both light runs, 23 of 24 at the full level. One light run met every bar; the other missed three (a stale value left in a note, ask mode never written, the repo switch written wrong), so by the rule set beforehand the full level stays. Found at both levels: asked to switch saving in a repo off or on, Haiku gave the command its session id, the script took that for a folder, and the switch did not happen though the reply said it had. That gets its own experiment.
