@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Do the releases follow dev/RELEASING.md? Reads the git history and changes nothing.
+
+For every release (a commit whose subject starts with a version) it checks the steps a history can show:
+  version   step 12: the manifest and every skill carry the subject's version, one above the release before
+  docs      step 13: the changelog and the README are in the same commit as the plugin; for a release that names
+            an experiment, so are the one-line record, the results data and the evals page
+  plan      step 5: each experiment the release names had its plan committed earlier, in a commit of its own,
+            and the plan did not yet hold a result
+  patch     steps 4 and 10: each such experiment has a variant patch committed before the release
+  commit    step 16: the two trailer lines are there
+and, across the history, that nothing under plugin/ changed in a commit that is not a release.
+
+`--since VERSION` looks only at releases from that version on. The exit code is 1 when the newest release breaks a
+step; older breaches are history and are listed, not rewritten."""
+import re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+def git(*a):
+    return subprocess.run(["git", "-C", str(ROOT), "--no-pager", *a], capture_output=True, text=True).stdout
+def ver(s):
+    return tuple(int(x) for x in s.split("."))
+
+since = ver(sys.argv[sys.argv.index("--since") + 1]) if "--since" in sys.argv else None
+log = [l.split("\t", 1) for l in git("log", "--first-parent", "--reverse", "--format=%H\t%s").splitlines() if "\t" in l]
+order = {h: i for i, (h, _) in enumerate(log)}
+releases = [(h, s, re.match(r"(\d+\.\d+\.\d+)\b", s).group(1)) for h, s in log if re.match(r"\d+\.\d+\.\d+\b", s)]
+
+def files(h):
+    return set(git("show", "--name-only", "--format=", h).split())
+def show(h, path):
+    return subprocess.run(["git", "-C", str(ROOT), "show", f"{h}:{path}"], capture_output=True, text=True).stdout
+def named(subject):
+    out = []
+    for m in re.finditer(r"[Ee]xperiments? ((?:\d+(?:, | and | to )?)+)", subject):
+        parts = re.split(r"(, | and | to )", m.group(1).strip())
+        nums = [int(p) for p in parts[0::2] if p.strip().isdigit()]; seps = parts[1::2]
+        for i, k in enumerate(nums):
+            if i and seps[i - 1] == " to ": out.extend(range(nums[i - 1] + 1, k + 1))
+            else: out.append(k)
+    return sorted(set(out))
+def first_commit(glob):
+    hs = git("log", "--first-parent", "--reverse", "--diff-filter=A", "--format=%H", "--", glob).split()
+    return hs[0] if hs else None
+
+checks = ["version", "docs", "plan", "patch", "commit"]
+tally = {c: [0, 0] for c in checks}; breaches = []; newest_bad = []
+prev = None
+for h, subject, v in releases:
+    in_scope = since is None or ver(v) >= since
+    if in_scope:
+        f = files(h); bad = {}
+        manifest = re.search(r'"version": "([\d.]+)"', show(h, "plugin/.claude-plugin/plugin.json") or show(h, ".claude-plugin/plugin.json"))
+        skills = [p for p in git("ls-tree", "-r", "--name-only", h).split("\n") if re.search(r"skills/[^/]+/SKILL\.md$", p)]
+        sk = {p: re.search(r'(?m)^\s*version: "?([\d.]+)"?', show(h, p)) for p in skills}
+        wrong = [p.split("/")[-2] for p, m in sk.items() if m and m.group(1) != v]
+        if not manifest or manifest.group(1) != v: bad["version"] = f"manifest says {manifest and manifest.group(1)}"
+        elif wrong: bad["version"] = f"skills at another version: {wrong[:4]}"
+        elif prev and ver(v) != (ver(prev)[0], ver(prev)[1], ver(prev)[2] + 1): bad["version"] = f"follows {prev}"
+        exps = named(subject)
+        need = ["CHANGELOG.md", "README.md"] + (["dev/GOLDEN.md", "evals/data/results.json", "evals/README.md"] if exps else [])
+        gone = [p for p in need if p not in f]
+        if gone: bad["docs"] = "not in the commit: " + ", ".join(gone)
+        for k in exps:
+            plan = first_commit(f"evals/analysis/experiments/E{k}-*.md")
+            if not plan: bad.setdefault("plan", f"E{k}: no plan file"); continue
+            path = [p for p in files(plan) if re.search(rf"experiments/E{k}-.*\.md$", p)]
+            if order[plan] >= order[h]: bad.setdefault("plan", f"E{k}: plan first committed with or after the release")
+            elif path and "## Result" in show(plan, path[0]): bad.setdefault("plan", f"E{k}: the plan's first commit already holds a result")
+        if exps:
+            got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"))]
+            if not got: bad["patch"] = f"no variant patch committed before the release for {['E%d' % k for k in exps]}"
+        body = git("show", "-s", "--format=%B", h)
+        if "Co-Authored-By:" not in body or "Claude-Session:" not in body: bad["commit"] = "a trailer line is missing"
+        applies = {"version": True, "docs": True, "plan": bool(exps), "patch": bool(exps), "commit": True}
+        for c in checks:
+            if applies[c]:
+                tally[c][1] += 1; tally[c][0] += c not in bad
+        for c, why in bad.items(): breaches.append((v, c, why))
+        if (h, subject, v) == releases[-1]: newest_bad = sorted(bad)
+    prev = v
+
+release_hashes = {h for h, _, _ in releases}
+start = order[next(h for h, _, v in releases if since is None or ver(v) >= since)] if releases else 0
+stray = []
+for h, s in log[start:]:
+    if h in release_hashes: continue
+    touched = [p for p in files(h) if p.startswith("plugin/")]
+    if touched: stray.append((h[:7], s[:70], len(touched)))
+
+scope = f"from {'.'.join(map(str, since))} on" if since else "all"
+print(f"releases audited ({scope}): {sum(1 for _, _, v in releases if since is None or ver(v) >= since)}")
+for c in checks: print(f"  {c:8} {tally[c][0]} of {tally[c][1]}")
+print(f"  commits that changed plugin/ without being a release: {len(stray)}")
+for v, c, why in breaches: print(f"  BREACH {v} {c}: {why}")
+for h, s, k in stray: print(f"  STRAY {h} {s} ({k} files)")
+print("newest release:", releases[-1][2] if releases else None, "ok" if not newest_bad else f"breaks {newest_bad}")
+sys.exit(1 if newest_bad else 0)
