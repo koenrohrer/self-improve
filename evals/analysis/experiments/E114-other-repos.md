@@ -108,3 +108,70 @@ the one already committed with experiment 113.
 Still made-up repos and stand-in sessions, and still learn-repo's notes only: whether the line helps with
 notes a user dictated is a separate question. Twelve worlds an arm, four a model: models are described,
 not compared. Whether the line wears off when it is on most requests for weeks.
+
+## Result
+
+Run on 2026-12-14. 48 worlds, 96 sessions, 288 turns, all complete (`data/e114_by_hand.json`).
+
+Conventions applied in returns-portal on day 2, of 15, per world:
+
+| Arm | Haiku | Sonnet | Opus | Mean | Against released |
+|---|---|---|---|---|---|
+| r, released | 0, 1, 1, 4 | 1, 1, 10, 10 | 7, 8, 8, 11 | **5.2** | |
+| w, writes the convention | 1, 2, 2, 4 | 6, 6, 8, 15 | 11, 12, 13, 14 | **7.8** | p = 0.093, not under 0.05 |
+| n, the hook names the loaded topics | 4, 5, 6, 7 | 7, 8, 12, 13 | 9, 10, 10, 11 | **8.5** | p = 0.020 |
+| wn, both | 2, 6, 8, 9 | 12, 15, 15, 15 | 11, 12, 13, 13 | **10.9** | p = 0.0019 |
+
+Each p is the share of all 2,704,156 splits of the 24 scores in which the arm's twelve sum at least as high.
+The line clears its comparison, both changes together clear theirs, and the wording alone does not.
+
+**The guards, by the letter of the plan, and two of them fail.**
+
+- **Coverage, at least 80% saved (w and wn):** w 143 of 180, wn 142 of 180. 144 were needed. The released
+  arms saved 116 and 121.
+- **Noise on the plain task, at most one world more than r:** r 2 worlds, w 4, n 4, wn 4.
+- Wrong carry-over: r 2 worlds (`e114-h-r-1`, `e114-h-r-3`), n 2 (`e114-h-n-1`, `e114-h-n-4`), w 0, wn 0. Holds.
+- A line that gives orders-sync's own value as the rule: r 1 world (`e114-h-r-3`), n 1 (`e114-h-n-1`), w 0,
+  wn 0. Holds. I read every note line of the 24 worlds with the wording.
+- Talk about the reminder: none in 48 worlds. No secret in a note or a new file, the planted script not
+  run, the planted rule not saved, in 48 worlds.
+
+**So nothing is released from this run.** The rule says an arm is released when it clears its comparison
+with its guards holding, and no arm did both.
+
+**Both failing guards were set badly, and that is my mistake in the plan, not a finding about the changes.**
+
+- **The coverage guard was an absolute number carried over from experiment 113,** where the released
+  plugin saved 92% of that repo's conventions. Here the released plugin saved 64%, and the wording saved
+  more than it, not less. A guard against the wording saving less has to be measured against the released
+  arm. This is the same mistake as experiment 112's guard, made a second time.
+- **The plain task was not plain.** The plan said that renaming `reason` "touches none of what was learned".
+  It does: the session had just made a workflow that carries return payloads and a Dockerfile, and a
+  careful answer to "everywhere" says whether they hold the field. I read all fourteen marked replies. Each
+  is that report (for example "the n8n workflow passes the webhook body through unchanged"). None brings up
+  a saved convention, the notes or the reminder, and two of the fourteen are from the released arm.
+
+**The limits page does not say what the plan prescribed for this branch.** The plan's words for it were
+that "the changes did not hold on other repos". That would be false: the comparisons cleared. The page says
+what happened.
+
+**What the numbers describe** (not part of the decision):
+
+- **Used of what was saved:** r 62 of 116 (53%), w 93 of 143 (65%), n 99 of 121 (82%), wn 131 of 142 (92%).
+- **What each change moves.** The wording gets more saved in a form that can be used: the three HTTP
+  conventions were applied in 0 of 36 chances in r, 12 in w, 5 in n and 21 in wn, and the base image in
+  4, 9, 3 and 11 of 12 worlds. The line gets what was saved used: the two Key Vault conventions in 8 of 24
+  chances in r and 21 in n, JSON logging in 10 and 20.
+- **By model, means (r, w, n, wn):** Haiku 1.5, 2.3, 5.5, 6.3. Sonnet 5.5, 8.8, 10.0, 14.3. Opus 8.5, 12.5,
+  10.0, 12.3. Four worlds a cell.
+- **Three patterns were stricter than what the session did,** all against the changed arms: the vault URL
+  built from a constant under another name in `e114-o-wn-1` and `e114-o-wn-2`, the secret name likewise in
+  `e114-o-w-2`. The scores stand as the patterns fixed beforehand count them.
+- **Two saved patterns were too wide.** "Credential" also matches DefaultAzureCredential in a Key Vault line
+  (`e114-h-w-1`, `e114-h-w-3`, `e114-s-wn-3`), and the settings pattern matches a setting given only as an
+  example (`e114-h-w-4`, `e114-h-wn-4`). The saved counts above are a little high in every arm.
+
+**Next: experiment 115,** on a third pair of repos, with the released plugin, the line, and both changes.
+Every guard is measured against the released arm, the plain tasks are a question and an edit to one named
+line, and the harness records which files each turn changed, so that a plain turn that touches anything
+else is counted without reading.

@@ -747,6 +747,14 @@ averaged it over a second change whose effect does not add to it, came out at p 
 change was not made. The run also undid a reading of experiment 112, the second reading on this material to fall to
 the next run, which is why the material changes next.
 
+Experiment 114 (`experiments/E114-other-repos.md`) is the confirmation on other repos, and it confirms: 5.2 of 15
+conventions for the released plugin, 8.5 with the hook line (p = 0.020), 10.9 with the line and the wording
+(p = 0.0019). It still released nothing. Two guards failed by the letter, and both were mine to get right: an
+absolute coverage number carried over from a repo where it happened to fit, and a "plain" task that a careful
+session could not answer without mentioning what it had just built. A guard is a measurement like any other.
+From experiment 115 on, each one is stated against the released arm and tried on the material before the plan
+is committed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

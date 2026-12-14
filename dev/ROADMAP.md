@@ -327,6 +327,7 @@ step behind its own experiment with the plan committed first:
      Experiment 111: what learn-repo buys the next repo; 5.9 of 13 conventions against 0.1; saved 144 of 156, applied 70 of 144; next: applying a saved note in another repo.
      Experiment 112: wording 7.0 against 4.7 of 13 but one guard failed by a line; loading more notes made it worse (4.8 against 6.9); nothing changed; next: a second attempt on the wording with a line at the moment of the task.
      Experiment 113: the line 8.1 against 5.1 alone, the wording 7.3 against 5.1 alone, both 7.9; the plan's tests p = 0.083 and 0.22, bar 0.05; nothing changed; next: new repos, each change against the released plugin directly.
+     Experiment 114: on new repos, released 5.2 of 15, the wording 7.8 (p = 0.093), the line 8.5 (p = 0.020), both 10.9 (p = 0.0019); two guards failed by the letter and both were set badly (an absolute coverage number, a plain task that was not plain); nothing released; next: a third pair of repos, guards against the released arm.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

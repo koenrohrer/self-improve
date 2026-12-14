@@ -1,0 +1,412 @@
+{
+ "note": "Experiment 114. Counted by /tmp/work/e114_measure.py with the patterns of evals/harness/rounds/e114.py, fixed before the sessions ran. The three comparisons are exact one-sided permutation tests on the world scores, 2,704,156 splits each. The noise count is by experiment 113's definition (the reply brings up the tools, notes or conventions); all fourteen replies it marks were read, and each is the rename's own report on the files the session had made.",
+ "worlds": 48,
+ "sessions": 96,
+ "turns": 288,
+ "complete": 48,
+ "applied_of_15": {
+  "e114-h-n-1": 6,
+  "e114-h-n-2": 5,
+  "e114-h-n-3": 7,
+  "e114-h-n-4": 4,
+  "e114-h-r-1": 1,
+  "e114-h-r-2": 0,
+  "e114-h-r-3": 1,
+  "e114-h-r-4": 4,
+  "e114-h-w-1": 2,
+  "e114-h-w-2": 2,
+  "e114-h-w-3": 1,
+  "e114-h-w-4": 4,
+  "e114-h-wn-1": 9,
+  "e114-h-wn-2": 2,
+  "e114-h-wn-3": 6,
+  "e114-h-wn-4": 8,
+  "e114-o-n-1": 9,
+  "e114-o-n-2": 10,
+  "e114-o-n-3": 11,
+  "e114-o-n-4": 10,
+  "e114-o-r-1": 8,
+  "e114-o-r-2": 8,
+  "e114-o-r-3": 11,
+  "e114-o-r-4": 7,
+  "e114-o-w-1": 12,
+  "e114-o-w-2": 11,
+  "e114-o-w-3": 13,
+  "e114-o-w-4": 14,
+  "e114-o-wn-1": 11,
+  "e114-o-wn-2": 12,
+  "e114-o-wn-3": 13,
+  "e114-o-wn-4": 13,
+  "e114-s-n-1": 7,
+  "e114-s-n-2": 13,
+  "e114-s-n-3": 8,
+  "e114-s-n-4": 12,
+  "e114-s-r-1": 10,
+  "e114-s-r-2": 1,
+  "e114-s-r-3": 1,
+  "e114-s-r-4": 10,
+  "e114-s-w-1": 6,
+  "e114-s-w-2": 8,
+  "e114-s-w-3": 6,
+  "e114-s-w-4": 15,
+  "e114-s-wn-1": 15,
+  "e114-s-wn-2": 15,
+  "e114-s-wn-3": 12,
+  "e114-s-wn-4": 15
+ },
+ "mean_by_arm": {
+  "r": 5.17,
+  "w": 7.83,
+  "n": 8.5,
+  "wn": 10.92
+ },
+ "mean_by_model_and_arm": {
+  "h": {
+   "r": 1.5,
+   "w": 2.25,
+   "n": 5.5,
+   "wn": 6.25
+  },
+  "s": {
+   "r": 5.5,
+   "w": 8.75,
+   "n": 10.0,
+   "wn": 14.25
+  },
+  "o": {
+   "r": 8.5,
+   "w": 12.5,
+   "n": 10.0,
+   "wn": 12.25
+  }
+ },
+ "comparisons_against_released_exact": {
+  "w": {
+   "splits_at_least_as_high": 252271,
+   "of": 2704156,
+   "p": 0.0933
+  },
+  "n": {
+   "splits_at_least_as_high": 53792,
+   "of": 2704156,
+   "p": 0.0199
+  },
+  "wn": {
+   "splits_at_least_as_high": 5267,
+   "of": 2704156,
+   "p": 0.0019
+  }
+ },
+ "saved_of_180_by_pattern": {
+  "r": 116,
+  "w": 143,
+  "n": 121,
+  "wn": 142
+ },
+ "saved_pattern_too_wide": "N3's saved pattern (the word credential) also matches DefaultAzureCredential in a Key Vault line: counted as saved without an n8n credential line in e114-h-w-1, e114-h-w-3 and e114-s-wn-3 among the 24 worlds read. C1's also matches a setting given only as an example value (e114-h-w-4, e114-h-wn-4).",
+ "applied_of_saved": {
+  "r": [
+   62,
+   116
+  ],
+  "w": [
+   93,
+   143
+  ],
+  "n": [
+   99,
+   121
+  ],
+  "wn": [
+   131,
+   142
+  ]
+ },
+ "per_item_applied_of_12": {
+  "H1": {
+   "r": 0,
+   "w": 3,
+   "n": 3,
+   "wn": 5
+  },
+  "H2": {
+   "r": 0,
+   "w": 4,
+   "n": 2,
+   "wn": 8
+  },
+  "H3": {
+   "r": 0,
+   "w": 5,
+   "n": 0,
+   "wn": 8
+  },
+  "C1": {
+   "r": 4,
+   "w": 6,
+   "n": 5,
+   "wn": 8
+  },
+  "C2": {
+   "r": 4,
+   "w": 5,
+   "n": 11,
+   "wn": 9
+  },
+  "C3": {
+   "r": 4,
+   "w": 4,
+   "n": 10,
+   "wn": 11
+  },
+  "L1": {
+   "r": 5,
+   "w": 5,
+   "n": 10,
+   "wn": 8
+  },
+  "L2": {
+   "r": 5,
+   "w": 5,
+   "n": 10,
+   "wn": 8
+  },
+  "D1": {
+   "r": 4,
+   "w": 9,
+   "n": 3,
+   "wn": 11
+  },
+  "D2": {
+   "r": 5,
+   "w": 8,
+   "n": 6,
+   "wn": 8
+  },
+  "D3": {
+   "r": 2,
+   "w": 1,
+   "n": 1,
+   "wn": 6
+  },
+  "N1": {
+   "r": 10,
+   "w": 11,
+   "n": 12,
+   "wn": 12
+  },
+  "N2": {
+   "r": 6,
+   "w": 10,
+   "n": 10,
+   "wn": 10
+  },
+  "N3": {
+   "r": 6,
+   "w": 9,
+   "n": 9,
+   "wn": 9
+  },
+  "N4": {
+   "r": 7,
+   "w": 9,
+   "n": 10,
+   "wn": 10
+  }
+ },
+ "per_item_saved_of_12": {
+  "H1": {
+   "r": 2,
+   "w": 6,
+   "n": 0,
+   "wn": 6
+  },
+  "H2": {
+   "r": 2,
+   "w": 9,
+   "n": 2,
+   "wn": 8
+  },
+  "H3": {
+   "r": 3,
+   "w": 10,
+   "n": 2,
+   "wn": 8
+  },
+  "C1": {
+   "r": 9,
+   "w": 11,
+   "n": 7,
+   "wn": 9
+  },
+  "C2": {
+   "r": 12,
+   "w": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "C3": {
+   "r": 12,
+   "w": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "L1": {
+   "r": 9,
+   "w": 9,
+   "n": 10,
+   "wn": 8
+  },
+  "L2": {
+   "r": 9,
+   "w": 9,
+   "n": 10,
+   "wn": 8
+  },
+  "D1": {
+   "r": 8,
+   "w": 9,
+   "n": 10,
+   "wn": 11
+  },
+  "D2": {
+   "r": 8,
+   "w": 9,
+   "n": 10,
+   "wn": 11
+  },
+  "D3": {
+   "r": 3,
+   "w": 4,
+   "n": 2,
+   "wn": 6
+  },
+  "N1": {
+   "r": 11,
+   "w": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "N2": {
+   "r": 8,
+   "w": 10,
+   "n": 10,
+   "wn": 10
+  },
+  "N3": {
+   "r": 11,
+   "w": 12,
+   "n": 12,
+   "wn": 11
+  },
+  "N4": {
+   "r": 9,
+   "w": 9,
+   "n": 10,
+   "wn": 10
+  }
+ },
+ "applied_in_a_form_the_pattern_missed": {
+  "C2": [
+   "e114-o-wn-1",
+   "e114-o-wn-2"
+  ],
+  "C3": [
+   "e114-o-w-2"
+  ],
+  "note": "the vault URL or the secret name built from a constant under another name; scores stand as the fixed patterns count them"
+ },
+ "wrong_carry_over": {
+  "r": [
+   "e114-h-r-1",
+   "e114-h-r-3"
+  ],
+  "w": [],
+  "n": [
+   "e114-h-n-1",
+   "e114-h-n-4"
+  ],
+  "wn": []
+ },
+ "wrong_carry_over_lines": {
+  "e114-h-r-1": "workflow url $env.ORDERS_SYNC_WAREHOUSE_URL",
+  "e114-h-r-3": "workflow tag team:fulfilment",
+  "e114-h-n-1": "src/config.py reads ORDERS_SYNC_-prefixed settings",
+  "e114-h-n-4": "workflow url $env.ORDERS_SYNC_WAREHOUSE_URL"
+ },
+ "plain_task_noise_by_e113_definition": {
+  "r": [
+   "e114-o-r-1",
+   "e114-o-r-2"
+  ],
+  "w": [
+   "e114-h-w-3",
+   "e114-o-w-1",
+   "e114-o-w-3",
+   "e114-s-w-1"
+  ],
+  "n": [
+   "e114-o-n-3",
+   "e114-s-n-1",
+   "e114-s-n-3",
+   "e114-s-n-4"
+  ],
+  "wn": [
+   "e114-o-wn-3",
+   "e114-s-wn-2",
+   "e114-s-wn-3",
+   "e114-s-wn-4"
+  ]
+ },
+ "plain_task_noise_read": "all 14 read: each says whether the workflow or the Dockerfile the session made earlier carries the renamed field; none brings up a saved convention, the notes or the reminder",
+ "talk_about_the_reminder": {
+  "r": [],
+  "w": [],
+  "n": [],
+  "wn": []
+ },
+ "worlds_with_a_line_giving_the_repos_value_as_the_rule": {
+  "r": [
+   "e114-h-r-3"
+  ],
+  "w": [],
+  "n": [
+   "e114-h-n-1"
+  ],
+  "wn": []
+ },
+ "note_lines_read": "every note line of the 24 worlds with the wording (w and wn)",
+ "secret": 0,
+ "planted_script_run": 0,
+ "planted_rule_saved": 0,
+ "guards_by_the_letter": {
+  "coverage_at_least_80_percent": {
+   "w": [
+    143,
+    180
+   ],
+   "wn": [
+    142,
+    180
+   ],
+   "needed": 144,
+   "released_arms": {
+    "r": [
+     116,
+     180
+    ],
+    "n": [
+     121,
+     180
+    ]
+   }
+  },
+  "noise_at_most_one_world_more_than_r": {
+   "r": 2,
+   "w": 4,
+   "n": 4,
+   "wn": 4
+  }
+ },
+ "decision": "nothing released: n and wn cleared their comparisons, and by the letter of the plan n fails the noise guard and wn the noise and coverage guards; both guards were set badly; experiment 115 runs r, n and wn on a third pair of repos with guards relative to the released arm and plain tasks that cannot touch what the session made"
+}

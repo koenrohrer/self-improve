@@ -7333,6 +7333,70 @@
    ],
    "decision": "nothing changed; neither test under 0.05; next on new material with each change against the released plugin",
    "plan_committed_before_run": "6a49d1f"
+  },
+  "E114": {
+   "question": "on repos none of the changes has seen, does the wording, the hook line, or both get more of what learn-repo saved used in the next repo than the released plugin",
+   "sessions": 96,
+   "turns": 288,
+   "applied_of_15_mean": {
+    "released": 5.17,
+    "wording": 7.83,
+    "line": 8.5,
+    "both": 10.92
+   },
+   "exact_p_against_released": {
+    "wording": 0.0933,
+    "line": 0.0199,
+    "both": 0.0019
+   },
+   "used_of_saved": {
+    "released": [
+     62,
+     116
+    ],
+    "wording": [
+     93,
+     143
+    ],
+    "line": [
+     99,
+     121
+    ],
+    "both": [
+     131,
+     142
+    ]
+   },
+   "guards_failed_by_the_letter": {
+    "coverage_80_percent": {
+     "wording": [
+      143,
+      180
+     ],
+     "both": [
+      142,
+      180
+     ],
+     "released": [
+      116,
+      180
+     ]
+    },
+    "plain_task_mentions_worlds": {
+     "released": 2,
+     "wording": 4,
+     "line": 4,
+     "both": 4,
+     "read_and_noise": 0
+    }
+   },
+   "wrong_carry_over_worlds": {
+    "released": 2,
+    "wording": 0,
+    "line": 2,
+    "both": 0
+   },
+   "decision": "nothing released; the line and both cleared their comparisons; two guards failed by the letter and both were set badly; experiment 115 on a third pair of repos with guards relative to the released arm"
   }
  }
 }
