@@ -7225,6 +7225,65 @@
    ],
    "decision": "payoff shown; nothing changed; next: applying a saved note in another repo",
    "plan_committed_before_run": "57de3aa"
+  },
+  "E112": {
+   "question": "does writing the convention, or loading more notes, get what learn-repo saved used in another repo",
+   "sessions": 72,
+   "turns": 180,
+   "applied_of_13_mean": {
+    "released": 5.89,
+    "wording": 7.89,
+    "loading": 3.56,
+    "both": 6.11
+   },
+   "wording": {
+    "with": 7.0,
+    "without": 4.72,
+    "p": 0.04,
+    "coverage": [
+     215,
+     234
+    ],
+    "wrong_carry_over": [
+     0,
+     18
+    ],
+    "lines_giving_the_repos_value_as_the_rule": {
+     "with": [
+      1,
+      18
+     ],
+     "without": [
+      5,
+      18
+     ]
+    }
+   },
+   "loading": {
+    "with": 4.83,
+    "without": 6.89,
+    "p": 0.952,
+    "portkey_five_applied": {
+     "released": [
+      15,
+      45
+     ],
+     "loading": [
+      2,
+      45
+     ],
+     "wording": [
+      20,
+      45
+     ],
+     "both": [
+      8,
+      45
+     ]
+    }
+   },
+   "decision": "nothing changed; loading dropped; wording gets a second attempt with a line at the moment of the task",
+   "plan_committed_before_run": "5ea9e31"
   }
  }
 }

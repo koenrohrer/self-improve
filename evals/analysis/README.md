@@ -735,6 +735,12 @@ otherwise know, against 0.1. The loss is not in what gets saved (92%) but in wha
 causes that are the plugin's own: notes worded as one repo's facts under a rule that keeps a repo's facts to that
 repo, and a loading budget that one learning session already exceeds.
 
+Experiment 112 (`experiments/E112-using-what-a-repo-taught.md`) tested the two explanations experiment 111 had
+only read off its sessions. One held: notes written as conventions were used more (7.0 against 4.7 of 13). The other
+was wrong in direction: loading every note made them used less, because a note that is out of the session comes with
+a line telling the session to read it before acting, and a loaded note comes with nothing. The run changed no code
+and corrected a belief, which is what the plan-first rule is for.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

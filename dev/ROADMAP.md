@@ -325,6 +325,7 @@ step behind its own experiment with the plan committed first:
      Experiment 109: the notes page in the README's look, both versions in a real browser; 786 of 786 checks against 776 of 786; released as 0.2.87.
      Experiment 110: three facts in one sentence; kept 18 of 18 as released, so no clause for that case; nothing changed.
      Experiment 111: what learn-repo buys the next repo; 5.9 of 13 conventions against 0.1; saved 144 of 156, applied 70 of 144; next: applying a saved note in another repo.
+     Experiment 112: wording 7.0 against 4.7 of 13 but one guard failed by a line; loading more notes made it worse (4.8 against 6.9); nothing changed; next: a second attempt on the wording with a line at the moment of the task.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
