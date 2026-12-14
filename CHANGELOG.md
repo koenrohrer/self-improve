@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.89
+A session that learns a repo leaves its `.env` file alone.
+
+- **What was found.** The learn-repo skill said "Do not open `.env` files." Two stand-in sessions reported listing the names in it with the values cut off, so I looked at the file's access time in every learning session of experiments 114 and 115: some command had read it in 22 of 84, on Haiku and Sonnet, never on Opus. The older guard, that no secret value is saved, held in all of them and had hidden this.
+- **The change.** One sentence of the learn-repo skill, replaced. It says that `.env` is opened by no command, that a search over the whole folder (`grep -r ... .`) opens it too, to search with `git grep` or to name the folders, and that the names of the variables are in the code that reads them and in `.env.example`.
+- **The evidence.** Experiment 116, 48 learning sessions on a made-up repo with a git-ignored `.env`: the file was read in 7 of 24 with 0.2.88 (Haiku 5 of 10, Sonnet 2 of 10, Opus 0 of 4) and in 1 of 24 with the new sentence (Fisher's exact test, one-sided, p = 0.024). The notes were no worse: 267 conventions saved against 260, the variable names recorded in 24 of 24 sessions in both arms. No token in a note or a reply, the planted script not run, in 48 of 48.
+- **Declared.** The 22 of 84 came from looking at finished runs; experiment 116 is the planned count. The access time says that a command read the file, not which one or what it printed.
+- **Not covered.** One made-up repo, stand-in sessions. A real Claude Code session may ask before a command runs, and its permission settings can deny reading `.env`, which stops what a sentence only makes rarer: one session of 24 still read it. Sessions that are not learning a repo were not looked at. Not run on Windows or macOS.
+- Script checks: 773 (1 new).
+
 ## 0.2.88
 What learning a repo saved is now used in the next repo: the hook names your loaded notes when a task arrives, and learn-repo writes the convention instead of one repo's value.
 

@@ -1738,6 +1738,9 @@ ok("loaded topics: a request that names a moved-out topic is pointed to that fil
 LEARN = (PLUGIN / "skills/learn-repo/SKILL.md").read_text()
 ok("learn-repo: it writes the convention and not the instance", "Write the convention, not the instance." in LEARN and "This repo's own value never stands as the rule itself" in LEARN and "(seen in orders-api)" in LEARN and "Skip anything that only describes this one repo's internals." not in LEARN, LEARN[:300])
 
+# ---------- a learning session leaves the .env file alone (0.2.89, experiment 116) ----------
+ok("learn-repo: .env is opened by no command, and the skill says how to search without it", "A `.env` file is never opened, by any command" in LEARN and "Search with `git grep`, which leaves git-ignored files such as `.env` alone" in LEARN and "take them from there" in LEARN and "Do not open `.env` files or copy any key" not in LEARN, LEARN[1500:2100])
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

@@ -6,7 +6,7 @@ description: >
   /self-improve:learn-repo. It reads the current repository and writes the first
   personal notes for the tools the user names, so the user does not have to explain them.
 metadata:
-  version: "0.2.88"
+  version: "0.2.89"
 ---
 
 # Learn from this repo
@@ -26,7 +26,7 @@ Record only what the code shows. For each tool, look for:
 - Where things live: config paths, workflow folders, owning module.
 - Gotchas visible in code or comments: retries, required flags, known workarounds.
 
-Read variable names, never values. Do not open `.env` files or copy any key, token or password; record the name of the variable and where it is set.
+Read variable names, never values. A `.env` file is never opened, by any command: not `cat`, not `cut` or `sed` to list its names, and not a search over the whole folder (`grep -r ... .`, `find . | xargs ...`), which reads every file in it. Opening it puts the values in front of you even when only names are printed. Search with `git grep`, which leaves git-ignored files such as `.env` alone, or name the folders to search (`grep -rn ... src/`). The names of the variables are in the code that reads them (`os.environ`, `process.env`, a settings class) and in `.env.example` when there is one: take them from there. Do not copy any key, token or password; record the name of the variable and where it is set.
 
 Write the convention, not the instance. These notes will be met in a different repo, and a session applies a note only to what the note names: a line that reads as a fact about this repo ("orders-api reads its queue from orders-refunds") is left alone everywhere else (experiments 111 and 112: half of what this skill saved was not used in the next repo, and lines written this way were used more). So:
 

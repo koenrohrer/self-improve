@@ -762,6 +762,12 @@ no earlier run could: the line alone gets loaded notes used whatever they say, a
 team's pool name in four worlds of four. Four experiments for one change is the price of deciding by a rule fixed
 beforehand, and two of the four were spent on guards I had set badly.
 
+Experiment 116 (`experiments/E116-the-env-file.md`) came from a stand-in's own report and from a measurement that was
+already lying in every world: the access time of a file the skill says not to open. "Do not open `.env` files" was
+broken in 7 of 24 learning sessions, mostly by Haiku and most likely by a search over the whole folder that nobody
+thinks of as opening a file. Naming the commands and giving the other way to search brought it to 1 of 24. The
+older guard, that no secret is saved, had held throughout and had hidden this.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
