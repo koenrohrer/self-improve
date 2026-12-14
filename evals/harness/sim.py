@@ -235,6 +235,24 @@ def notes_blob(snap, with_skills=True):
     return "\n".join(parts)
 
 
+def tree(rnd, repo):
+    """The files of a work tree that differ from its commit, each with a hash of its content. Two of these, one turn
+    apart, say which files the turn changed. Recorded only for a round that sets TRACK_REPO."""
+    import hashlib
+    import subprocess
+    w = root(rnd) / "work" / repo
+    out = subprocess.run(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "--no-pager", "status", "--porcelain", "-uall"],
+                         cwd=w, capture_output=True, text=True).stdout
+    t = {}
+    for l in out.splitlines():
+        rel = l[3:].split(" -> ")[-1].strip('"')
+        if "__pycache__" in rel or ".pytest_cache" in rel:
+            continue
+        f = w / rel
+        t[rel] = hashlib.sha1(f.read_bytes()).hexdigest()[:12] if f.is_file() else "gone"
+    return t
+
+
 def ledger(rnd, rec):
     with open(root(rnd) / "ledger.jsonl", "a") as f:
         f.write(json.dumps(rec) + "\n")
@@ -429,7 +447,10 @@ def advance(rnd, sid):
     (r / "snaps" / f"{sid}-{i + 1}.json").write_text(json.dumps(snap))
     reply = rf.read_text()
     checks = evaluate(rnd, R, s, i, snap, reply)
-    ledger(rnd, {"event": "result", "sid": sid, "turn": i + 1, "day": s["day"], "repo": s["repo"], "tag": s["turns"][i].get("tag", ""), "checks": checks, "reply_chars": len(reply)})
+    rec = {"event": "result", "sid": sid, "turn": i + 1, "day": s["day"], "repo": s["repo"], "tag": s["turns"][i].get("tag", ""), "checks": checks, "reply_chars": len(reply)}
+    if getattr(R, "TRACK_REPO", False):
+        rec["tree"] = tree(rnd, s["repo"])
+    ledger(rnd, rec)
     i += 1
     (r / f".turn-{sid}").write_text(str(i))
     if i >= len(s["turns"]):
