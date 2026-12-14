@@ -1,0 +1,44 @@
+diff -ruN a/hooks/si.sh b/hooks/si.sh
+--- a/hooks/si.sh	2026-12-14 00:48:43.517403595 -0500
++++ b/hooks/si.sh	2026-12-14 00:48:43.615186016 -0500
+@@ -808,7 +808,7 @@
+   # The light level: when the hook saw nothing in the request, it says nothing. Paused sessions and repos
+   # where saving is off keep their line, which is what tells Claude not to save.
+   steer_level "$sid"
+-  local late=""
++  local late="" quiet_was=0
+   if [ "$line" = "$QUIET" ] && [ "$STEER" = light ]; then
+     line=""
+     # Notes that are not loaded, and a request that named none of their topics: say that they are there. With
+@@ -817,6 +817,31 @@
+     if [ "$cold_quiet" = 1 ] && [ -z "$extra" ]; then
+       line="self-improve: Some of your saved notes are not loaded in this session: the index in your rules lists their topics. If this request is about one of them, pick that topic from the index and read its one file before you act; do not search the notes folder. Its notes hold like your other notes."
+     fi
++    quiet_was=1
++  fi
++  # Notes that ARE loaded got no line of their own, and were passed over where unloaded ones, which come with the
++  # sentence above, were read and followed (experiment 112: all five conventions of a topic applied in 6 of 6
++  # worlds when its notes were out of the session, in 1 of 6 when they were loaded). So a request the hook saw
++  # nothing else in names the loaded topics, on both levels.
++  if [ "$unread" = 0 ] && [ -z "$extra" ] && { [ "$quiet_was" = 1 ] || [ "$line" = "$QUIET" ]; }; then
++    local wf wname wfirst wn=() wmore=0 wlist=""
++    for wf in "$RULES"/*.md; do
++      [ -f "$wf" ] || continue
++      wname="${wf##*/}"; wname="${wname%.md}"
++      case "$wname" in self-improve-*|working-style|conventions|about-me) continue ;; esac
++      IFS= read -r wfirst < "$wf" 2>/dev/null || true
++      [[ $wfirst == "<!-- managed by self-improve"* ]] || continue
++      if [ "${#wn[@]}" -lt 8 ]; then wn+=("$wname"); else wmore=$((wmore + 1)); fi
++    done
++    if [ "${#wn[@]}" -gt 0 ]; then
++      for (( i = 0; i < ${#wn[@]}; i++ )); do
++        if [ "$i" = 0 ]; then wlist="${wn[0]}"
++        elif [ "$i" = $(( ${#wn[@]} - 1 )) ] && [ "$wmore" = 0 ]; then wlist+=" and ${wn[$i]}"
++        else wlist+=", ${wn[$i]}"; fi
++      done
++      [ "$wmore" -gt 0 ] && wlist+=" and $wmore more"
++      line="${line:-self-improve:} You have saved notes on $wlist in your rules. If this task touches one of them, read those notes again before you act and follow the conventions they show here too, with this repo's own names: a note about a tool holds wherever the tool is used, also when it names the repo it was seen in. Do not mention this reminder in your reply."
++    fi
+   fi
+   # A session that turned out to run on a small model after it started with the short rules gets the long ones once.
+   if [ "$STEER" = full ] && [ "$STEER_WHY" = model ] && [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid.full" ] && [ -s "$FULL_RULES" ]; then
