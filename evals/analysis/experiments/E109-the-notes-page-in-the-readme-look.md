@@ -99,3 +99,67 @@ bar.
 
 One browser engine (Chrome), on Linux. Not Windows, not Safari, not Firefox. Not whether the drop-in is
 pleasant on a slow machine. Not how the page looks with a real profile: the profiles are made up.
+
+## Result
+
+Run on 2026-12-13 with `dev/test_page.py` at commit `f1a4ac0` on both copies (`data/e109_by_hand.json`).
+No sessions.
+
+| | 0.2.86 as released | the variant |
+|---|---|---|
+| the 750 checks that existed | 750 of 750 | 750 of 750 |
+| the 36 new checks (N1 to N7) | 26 of 36 | 36 of 36 |
+| all | 776 of 786 | 786 of 786 |
+
+The ten the released page fails, each read in the output:
+
+- **N1:** the capture of the whole page (2,240 px high, dark theme) ends in a white pixel, (255, 255, 255). A1 is real.
+- **N2:** "Nothing has changed yet." is 85 px high at a line height of 19.5 px: four lines. A2 is real.
+- **N3:** six checks, three at each of 1280 and 390 px: no three ways, no tray, no button. A3, by construction.
+- **N5:** at 320 px the filter button "No source 1" runs past the right edge of the typical page. This one I
+  had not seen before the plan; the check found it.
+- **N6:** the file paths under each window title are set in the pixel face (three listed, each over 40
+  characters).
+
+N4 (motion) and N7 (size) pass on the released page because it has no motion and is the size it is.
+
+On the variant: N7, the template is 129,968 bytes, 5,234 more than before, under the 6,000 allowed. N8,
+`dev/build.py` now prints thirteen pairs of text colour and ground per theme and stops under 4.5: the lowest
+is 4.92 in the light theme (labels on the paper at its far corner) and 7.14 in the dark one.
+
+No existing check was changed. The plan allowed changing two that assert empty-page wording; neither needed
+it, because the sentences they look for are still on the page.
+
+## Decision
+
+By the first clause: every existing check and N1 to N8 pass on the variant. Released as **0.2.87**: the
+patch applied to `plugin/` and compared with the tested copy, byte for byte; the template built again from
+the source is the same file.
+
+## Declared
+
+- **The head is laid out differently, which the plan said it would not be.** The plan listed "the layout of
+  head, side column and list" under not changed. In the variant the title is larger (55 px from 44 at full
+  width), the sentence under it runs the full width with the count in the stronger voice, and the legend has
+  its own line. The side column and the list are where they were. I should have written the plan after
+  drawing the head, or left the head out of that list.
+- **Two changes are in the variant that the plan does not list.** On phones of 360 px and under, the filter
+  buttons lose their cubes so the row fits (N5 found the overflow, and it is there on the released page too).
+  A repo folder's name next to a window title was shown in capitals because the label was; it is now shown
+  as it is spelled.
+- **The new checks were tried on both copies while the variant was being drawn**, before the patch was
+  committed. That is how the 320 px fault was found and fixed in time. The judged run after the commit
+  therefore confirms the variant; it did not surprise it.
+- N8 lives in `dev/build.py`, not in the browser test: the build stops if a pair falls under 4.5.
+- One refactor in the test: the long-text profile became a function so a second scenario can open it at
+  320 px. Its checks are unchanged.
+- An unused colour (`--soft`, the title's old blurred shadow) was removed from the palette.
+- Looked at by me, in both themes at 1280 and 390 px: the typical page, the empty page, a page with one
+  skill and no notes, a row hovered and a row open, a pressed filter button, the page at 1000 px, and one
+  frame in the middle of the drop-in. On the blue bar a cube gets an outline in the bar's text colour;
+  without it the blue cube of the light theme would sink into the bar.
+
+## What this did not show
+
+Chrome on Linux only. Not Windows, Safari or Firefox. The PowerShell fallback fills the same template and
+was not run. Whether the page now looks right next to the README is for the owner to say.

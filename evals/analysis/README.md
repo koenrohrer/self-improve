@@ -718,6 +718,12 @@ themselves. The plans did come first, 39 of 39; a patch of what was tested was k
 since 0.2.72; two releases since 0.2.47 left a doc behind. The audit that found this now runs before every push,
 after being wrong twice itself.
 
+Experiment 109 (`experiments/E109-the-notes-page-in-the-readme-look.md`) is the first on a thing a person looks at
+rather than a thing a model reads. What could be counted was counted in a real browser on both versions: 750 existing
+checks on each, and 36 new ones of which the released page failed ten. Three of the faults were seen by eye before the
+plan; a fourth (a filter button past the edge at 320 px) was found by the check written for the variant. Whether the
+page looks right is not something the method can settle, and the result says so.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

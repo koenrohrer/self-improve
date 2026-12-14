@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.86",
+ "plugin_version": "0.2.87",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -7079,6 +7079,42 @@
    "todays_releases_follow_every_step": true,
    "decision": "nothing in the plugin changed; the audit runs before every push",
    "plan_committed_before_run": "4160546"
+  },
+  "E109": {
+   "question": "can the notes page take the README's design choices and lose three faults without breaking a check",
+   "sessions": 0,
+   "turns": 0,
+   "existing_checks": {
+    "released": [
+     750,
+     750
+    ],
+    "variant": [
+     750,
+     750
+    ]
+   },
+   "new_checks": {
+    "released": [
+     26,
+     36
+    ],
+    "variant": [
+     36,
+     36
+    ]
+   },
+   "template_bytes": {
+    "released": 124734,
+    "variant": 129968
+   },
+   "lowest_text_contrast": {
+    "light": 4.92,
+    "dark": 7.14
+   },
+   "decision": "released as 0.2.87",
+   "plan_committed_before_run": "ea9be50",
+   "patch_committed_before_run": "f1a4ac0"
   }
  }
 }

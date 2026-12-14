@@ -21,21 +21,23 @@
      Value: text is the darkest step, structure a lighter chromatic blue, labels a muted blue,
      so the eye reads facts first, then frame, then metadata. Neutrals are tinted toward amber
      so paper and accent belong to the same family. */
-  :root { --paper: #f6f2e9; --raise: #fdfaf4; --text: #0f1c60; --ink: #2348ce; --mute: #4f628e; --amber: #f2ab19; --paper2: #e2e8f3; --well: #e8edf5; --hi: #ffffff; --lo: rgba(15,28,96,.30); --cast: #2348ce; --ext: #0f1c60; --soft: rgba(15,28,96,.22); --glow: rgba(242,171,25,.16); --lamp: rgba(242,171,25,.55); --bevel-hi: rgba(255,255,255,.38); --bevel-lo: rgba(0,0,0,.4); --grain-a: .06; --c1: #2e5bda; --c2: #1a379e; --c3: #0d195d; --a1: #fcd679; --a2: #f2ab19; --a3: #c76b00;
-    --hole: var(--paper);
+  :root { --paper: #f6f2e9; --raise: #fdfaf4; --text: #0f1c60; --ink: #2348ce; --mute: #4f628e; --amber: #f2ab19; --paper2: #e2e8f3; --well: #e8edf5; --hi: #ffffff; --lo: rgba(15,28,96,.30); --cast: #2348ce; --ext: #0f1c60; --glow: rgba(242,171,25,.16); --lamp: rgba(242,171,25,.55); --bevel-hi: rgba(255,255,255,.38); --bevel-lo: rgba(0,0,0,.4); --grain-a: .06; --c1: #2e5bda; --c2: #1a379e; --c3: #0d195d; --a1: #fcd679; --a2: #f2ab19; --a3: #c76b00;
     --m50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/%3E%3C/svg%3E");
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     --pix: "Departure Mono", "Cascadia Mono", Consolas, monospace;
     --mono: "Plex Mono", "Cascadia Mono", Consolas, monospace; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #070d25; --raise: #0d1631; --text: #eee7d9; --ink: #81a9fd; --mute: #94a4c8; --amber: #f5af20; --paper2: #020417; --well: #03061a; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --soft: rgba(0,0,0,.6); --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: #f3eee3; --c2: #afbfd5; --c3: #6780b1; --a1: #ffdd80; --a2: #f5af20; --a3: #c16300; } }
-  :root[data-theme="dark"] { --paper: #070d25; --raise: #0d1631; --text: #eee7d9; --ink: #81a9fd; --mute: #94a4c8; --amber: #f5af20; --paper2: #020417; --well: #03061a; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --soft: rgba(0,0,0,.6); --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: #f3eee3; --c2: #afbfd5; --c3: #6780b1; --a1: #ffdd80; --a2: #f5af20; --a3: #c16300; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #070d25; --raise: #0d1631; --text: #eee7d9; --ink: #81a9fd; --mute: #94a4c8; --amber: #f5af20; --paper2: #020417; --well: #03061a; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: #f3eee3; --c2: #afbfd5; --c3: #6780b1; --a1: #ffdd80; --a2: #f5af20; --a3: #c16300; } }
+  :root[data-theme="dark"] { --paper: #070d25; --raise: #0d1631; --text: #eee7d9; --ink: #81a9fd; --mute: #94a4c8; --amber: #f5af20; --paper2: #020417; --well: #03061a; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: #f3eee3; --c2: #afbfd5; --c3: #6780b1; --a1: #ffdd80; --a2: #f5af20; --a3: #c16300; }
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
-  body { margin: 0; background: var(--paper); color: var(--text); font: 400 14px/1.6 var(--mono); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--text); font: 400 14px/1.6 var(--mono); -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--ink); color: var(--paper); }
   .frame { max-width: 1200px; margin: 0 auto; padding: 0 clamp(.75rem, 2.5vw, 2rem) 4rem; }
+  /* Two voices. Pixel capitals are the frame: section names, counts, keys to press. Words that are data
+     (who said it, when, a path, a status) are set as words, in the text face. */
   .lab { font: 11px/1.4 var(--pix); text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
+  .sub { font: 400 12px/1.45 var(--mono); color: var(--mute); }
 
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--ink); }
   .bar-right { display: flex; align-items: center; gap: 1rem; }
@@ -46,24 +48,25 @@
 
   .head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-bottom: 1px solid var(--ink); }
   .head-main { padding: 32px 32px 32px 0; }
-  .title { font: 400 44px/1.05 var(--pix); margin: 0 0 24px; letter-spacing: -.01em; color: var(--ink); }
+  .title { font: 400 55px/1.05 var(--pix); margin: 0; letter-spacing: -.01em; color: var(--ink); }
   .cursor { display: inline-block; width: .5em; height: .82em; margin-left: .12em; background: var(--amber); vertical-align: -.06em; animation: blink 1.1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .lede { margin: 0; max-width: 30em; overflow-wrap: anywhere; }
-  .g { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; color: inherit; }
-  .g-you { background: currentColor; }
-  .g-claude { background: linear-gradient(var(--hole), var(--hole)) center / 34% 34% no-repeat, var(--amber); box-shadow: inset 0 0 0 1px currentColor; }
-  .g-none { background: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 1px currentColor; }
+  .lede { margin: 0; flex: 1 0 100%; color: var(--mute); overflow-wrap: anywhere; }
+  .lede b { font-weight: 500; color: var(--text); }
+  /* The sign for a note is a cube, here and in the trays: light for what you said, amber for what Claude
+     proved, hollow for a line with no source. A skill the plugin fixed is your cube with an amber top. */
+  .gl { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; overflow: visible; flex: none; }
+  .gl polygon { stroke-linejoin: round; }
+  .gl-o { fill: none; stroke: var(--mute); stroke-width: 1; stroke-dasharray: 1.6 1.4; }
 
   .map { border-left: 1px solid var(--ink); padding: 16px 0 24px 24px; }
   .map-head { display: flex; justify-content: space-between; margin: 0 0 .9rem; }
   .map-name { font: 400 14px/1.2 var(--mono); color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .map-name:hover { text-decoration: underline; }
   .cell-off { opacity: .18; }
-  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin: 1.2rem 0 0; padding-top: .9rem; border-top: 1px dotted var(--ink); }
-  .legend .g { margin-right: .45rem; color: var(--text); }
-  .legend .g-empty { color: var(--mute); }
-  .g-empty { background: radial-gradient(circle, currentColor 0 .8px, transparent 1.1px); box-shadow: inset 0 0 0 1px currentColor; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-size: 13px; line-height: 1.4; }
+  .legend span { white-space: nowrap; }
+  .legend .gl { margin-right: .5rem; }
   .dith { border-bottom: 1px solid var(--ink); }
   .dith i { display: block; height: 6px; background: var(--ink); -webkit-mask-size: 8px 8px; mask-size: 8px 8px; }
   .d1 { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/%3E%3C/svg%3E"); }
@@ -84,7 +87,7 @@
   .log li { display: grid; grid-template-columns: 3.6rem 1fr; gap: .6rem; padding: .45rem 0; border-top: 1px dotted var(--ink); font-size: 13px; line-height: 1.5; }
   .log li:first-child { border-top: 0; padding-top: 0; }
   .log.plain li { grid-template-columns: 1fr; }
-  .log time { padding-top: .2em; }
+  .log time { padding-top: .1em; }
   .log li > span { overflow-wrap: anywhere; min-width: 0; }
   .help { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: var(--mute); }
   .seal { display: block; width: 104px; height: 104px; margin-top: .4rem; color: var(--ink); }
@@ -94,73 +97,78 @@
   .seal:hover .seal-ring { transform: rotate(90deg); }
 
   .files { padding: 24px 0 0 24px; min-width: 0; }
-  .win { border: 1px solid var(--ink); margin: 0 0 24px; background: var(--raise); --hole: var(--raise); }
+  .win { border: 1px solid var(--ink); margin: 0 0 24px; background: var(--raise); }
   .win-bar { display: grid; grid-template-columns: minmax(0, auto) minmax(16px, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--ink); }
   .win-name { font: 400 22px/1.1 var(--pix); margin: 0; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
-  .win-tag { white-space: nowrap; }
+  .win-tag { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; min-width: 0; }
+  .win-tag .sub { overflow: hidden; text-overflow: ellipsis; max-width: 16em; }
   .win-grip { height: 11px; background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 3px); }
   .win-meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 6px 12px; border-bottom: 1px solid var(--ink); }
-  .win-path { overflow-wrap: anywhere; text-transform: none; letter-spacing: 0; }
+  .win-path { overflow-wrap: anywhere; min-width: 0; }
   .link { font: 11px/1.4 var(--pix); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: none; border: 0; padding: .35rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   .link:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
   .link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   .row { border-top: 1px dotted var(--ink); }
   .row:first-of-type { border-top: 0; }
-  .row-sum { display: grid; grid-template-columns: 1.6rem 10px minmax(0, 1fr) 4.6rem 4.6rem; gap: 12px; align-items: start; padding: 12px; cursor: pointer; list-style: none; }
+  .row-sum { display: grid; grid-template-columns: 1.6rem 14px minmax(0, 1fr) 4.6rem 4.8rem; gap: 12px; align-items: start; padding: 12px; cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
-  .row-sum:hover, .row[open] > .row-sum, .row-hit > .row-sum { background: var(--ink); color: var(--paper); --hole: var(--ink); }
-  .row-sum:hover .lab, .row[open] > .row-sum .lab, .row-hit > .row-sum .lab { color: inherit; }
+  .row-sum:hover, .row[open] > .row-sum, .row-hit > .row-sum { background: var(--ink); color: var(--paper); }
+  .row-sum:hover .lab, .row[open] > .row-sum .lab, .row-hit > .row-sum .lab,
+  .row-sum:hover .sub, .row[open] > .row-sum .sub, .row-hit > .row-sum .sub { color: inherit; }
+  /* On the blue bar a cube gets an outline in the bar's text colour, so a blue cube does not sink into it. */
+  .row-sum:hover .gl polygon, .row[open] > .row-sum .gl polygon, .row-hit > .row-sum .gl polygon, .chip[aria-pressed="true"] .gl polygon { stroke: currentColor; stroke-width: .8; }
   .row-fact { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; min-width: 0; }
   .row-fact code, .log code { font: inherit; font-weight: 500; border-bottom: 1px dotted currentColor; }
-  .row-g { margin-top: .44rem; }
+  .row-g { margin-top: .3rem; }
   .row-sum .lab { padding-top: .32rem; }
-  .row-more { padding: 12px 12px 16px calc(1.6rem + 10px + 36px); border-top: 1px solid var(--ink); }
+  .row-sum .sub { padding-top: .22rem; }
+  .row-more { padding: 12px 12px 16px calc(1.6rem + 14px + 36px); border-top: 1px solid var(--ink); }
   .proof { margin: 0 0 12px; overflow-wrap: anywhere; color: var(--mute); }
   .proof-cmd { font-weight: 500; color: var(--text); }
   .acts { display: flex; flex-wrap: wrap; gap: .5rem; }
   .none { padding: 16px 12px; margin: 0; color: var(--mute); }
 
   /* Skills: one more window. Blue is a skill you wrote; amber marks what the plugin created or fixed. */
-  .row-sk > .row-sum { grid-template-columns: 1.6rem 10px minmax(0, 1fr) calc(9.2rem + 12px); }
-  .g-fix { background: linear-gradient(90deg, var(--amber) 50%, var(--hole) 50%); box-shadow: inset 0 0 0 1px currentColor; }
+  .row-sk > .row-sum { grid-template-columns: 1.6rem 14px minmax(0, 1fr) calc(9.4rem + 12px); }
   .sk-body { min-width: 0; }
   .sk-name { display: block; font-size: 15px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
   .sk-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
   .row[open] .sk-desc { display: block; }
   .sk-meta { flex-wrap: wrap; row-gap: 2px; }
   .sk-tally { display: flex; gap: 16px; white-space: nowrap; }
-  .sk-tally .g { margin-right: .45rem; color: var(--text); }
+  .sk-tally .gl { margin-right: .45rem; }
   .hidden { display: none !important; }
 
   /* Filter by source, the plugin's status, workflows seen once. */
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { font: 11px/1 var(--pix); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: var(--raise);
-    border: 1px solid var(--ink); border-radius: 0; padding: .45rem .5rem; min-height: 28px; cursor: pointer; }
-  .chip .g { margin-right: .4rem; }
-  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); --hole: var(--ink); }
+  .chip { font: 500 12px/1 var(--mono); color: var(--ink); background: var(--raise);
+    border: 1px solid var(--ink); border-radius: 0; padding: .4rem .55rem; min-height: 28px; cursor: pointer; }
+  .chip .gl { margin-right: .4rem; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
   .stat { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: .35rem .6rem; margin: 0; font-size: 13px; line-height: 1.5; }
-  .stat dt { padding-top: .2em; }
+  .stat dt { padding-top: .1em; }
   .stat dd { margin: 0; overflow-wrap: anywhere; }
   .stat .due { font-weight: 500; }
   .stale { margin: 0; padding: .6rem .8rem; border-bottom: 1px solid var(--ink); border-left: 6px solid var(--amber); font-size: 13px; overflow-wrap: anywhere; }
   .more { margin: 2px 0 0; }
   noscript p { margin: 1rem 0; padding: .8rem; border: 1px solid var(--ink); }
 
-  .toast.lab { color: var(--paper); }
   .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--ink); color: var(--paper);
-    padding: .6rem .9rem; border: 1px solid var(--paper); opacity: 0; pointer-events: none; transition: opacity .12s steps(2); max-width: calc(100vw - 2rem); }
+    font: 500 13px/1.45 var(--mono); padding: .6rem .9rem; border: 1px solid var(--paper); opacity: 0; pointer-events: none; transition: opacity .12s steps(2); max-width: calc(100vw - 2rem); }
   .toast-on { opacity: 1; }
 
   /* Depth. One light, from the top left: warm where it lands, cool in the shade.
      Raised things (windows, keys, filled slots) catch a highlight on the top-left edge and
      cast a dithered shadow down-right. Sunken things (the slot tray, the filter box, an
      opened row) reverse it. Amber is the only thing that emits light. */
+  /* The ground is painted for the whole page, not fixed to the window: a capture of the full page keeps it. */
   body { background: radial-gradient(1100px 620px at 8% -8%, var(--glow), transparent 62%),
-      linear-gradient(155deg, var(--paper) 0%, var(--paper) 45%, var(--paper2) 100%) fixed; }
+      linear-gradient(155deg, var(--paper) 0%, var(--paper) 45%, var(--paper2) 100%); }
   body::before { content: ""; position: fixed; inset: 0; background: var(--grain); opacity: var(--grain-a); pointer-events: none; z-index: 0; }
   .frame { position: relative; z-index: 1; }
-  .title { text-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext), 10px 14px 18px var(--soft); }
+  /* The title is cut, not lit: a stepped side in the darker blue and no soft shadow. One step per pixel of the face. */
+  .title { text-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext), 4px 4px 0 var(--ext), 5px 5px 0 var(--ext); }
   .cursor { box-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext), 0 0 22px var(--lamp); }
   .win { position: relative; top: 0; left: 0; box-shadow: inset 1px 1px 0 var(--hi); transition: top .14s ease-out, left .14s ease-out; }
   .win::after { content: ""; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: var(--cast);
@@ -176,8 +184,8 @@
   .toast { box-shadow: 4px 4px 0 var(--lo); }
 
   .head { display: block; }
-  .head-main { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px 48px; padding: 32px 0 28px; }
-  .legend { margin: 0; padding: 0; border: 0; }
+  .head-main { display: flex; flex-wrap: wrap; gap: 18px 48px; padding: 36px 0 26px; }
+  .title { flex: 1 0 100%; }
   .map { border-left: 0; border-top: 1px solid var(--ink); padding: 16px 0 20px; }
   .trays { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px 44px; }
   .tray { max-width: 430px; min-width: 0; }
@@ -191,22 +199,38 @@
   .cube { cursor: pointer; transition: transform .1s ease-out; outline: none; }
   .cube:hover, .cube:focus-visible { transform: translateY(-3px); }
   .cube:focus-visible .f-t { stroke: var(--text); stroke-width: 1; }
-  .cube-you .f-t { fill: var(--c1); } .cube-you .f-l { fill: var(--c2); } .cube-you .f-r { fill: var(--c3); }
-  .cube-claude { filter: drop-shadow(0 0 3px var(--lamp)); }
-  .cube-claude .f-t { fill: var(--a1); } .cube-claude .f-l { fill: var(--a2); } .cube-claude .f-r { fill: var(--a3); }
-  .cube-none .f-t { fill: var(--raise); stroke: var(--mute); stroke-width: .6; } .cube-none .f-l { fill: var(--paper2); stroke: var(--mute); stroke-width: .6; } .cube-none .f-r { fill: var(--mute); }
+  .cube-you .f-t, .gl-you .f-t { fill: var(--c1); } .cube-you .f-l, .gl-you .f-l, .gl-fix .f-l { fill: var(--c2); } .cube-you .f-r, .gl-you .f-r, .gl-fix .f-r { fill: var(--c3); }
+  .cube-claude, .legend .gl-claude, .way .gl-claude { filter: drop-shadow(0 0 3px var(--lamp)); }
+  .cube-claude .f-t, .gl-claude .f-t, .gl-fix .f-t { fill: var(--a1); } .cube-claude .f-l, .gl-claude .f-l { fill: var(--a2); } .cube-claude .f-r, .gl-claude .f-r { fill: var(--a3); }
+  .cube-none .f-t, .gl-none .f-t { fill: var(--raise); stroke: var(--mute); stroke-width: .6; } .cube-none .f-l, .gl-none .f-l { fill: var(--paper2); stroke: var(--mute); stroke-width: .6; } .cube-none .f-r, .gl-none .f-r { fill: var(--mute); }
+  /* Blocks drop into their trays once, when the page is first opened. */
+  @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
+  .trays-in .cube { animation: drop .3s cubic-bezier(.2, .8, .3, 1) backwards; animation-delay: calc(var(--i, 0) * 26ms); }
+  .tray-none { max-width: 270px; }
+  .tray-none .map-name { color: var(--mute); }
+
+  /* With no notes yet: the three ways a note gets here. */
+  .way { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 16px; padding: 16px 12px; border-top: 1px dotted var(--ink); }
+  .way:first-of-type { border-top: 0; }
+  .way-g { grid-row: span 2; padding-top: 2px; white-space: nowrap; }
+  .way .gl { width: 22px; height: 22px; }
+  .way-h { font: 400 22px/1.1 var(--pix); color: var(--ink); margin: 0; }
+  .way p { margin: 0; text-wrap: pretty; }
+  .way-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 12px 16px; border-top: 1px solid var(--ink); background: var(--well); box-shadow: inset 0 3px 0 var(--lo); }
+  .way-act p { margin: 0; color: var(--mute); font-size: 13px; }
 
   @media (max-width: 860px) {
     .head, .body { grid-template-columns: minmax(0, 1fr); }
     .head-main { padding: 24px 0 20px; }
-    .title { font-size: 33px; }
+    .title { font-size: 33px; text-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext); }
     .map { padding: 16px 0 8px; }
     .rail, .rail-in { display: contents; }
     .rb-filter { order: 0; position: sticky; top: 0; z-index: 5; margin: 0; padding: 10px 0; background: var(--paper); border-bottom: 1px solid var(--ink); }
     .rb-filter h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .chips { flex-wrap: nowrap; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
-    .chip { flex: none; }
+    .chip { flex: none; padding: .4rem .4rem; }
+    .chip .gl { margin-right: .3rem; }
     html { scroll-padding-top: 6.5rem; }
     .files { padding: 1.2rem 0 0; order: 1; }
     .rail-block:not(.rb-filter) { order: 2; margin: 0; padding: 1.2rem 0; border-top: 1px solid var(--ink); }
@@ -215,16 +239,24 @@
     .win-bar { grid-template-columns: minmax(0, 1fr) auto; }
     .win-grip { display: none; }
     .seal { display: none; }
-    .row-sum { grid-template-columns: 1.6rem 10px minmax(0, 1fr); row-gap: .25rem; }
+    .row-sum { grid-template-columns: 1.6rem 14px minmax(0, 1fr); row-gap: .1rem; }
     .row-src { grid-column: 3; }
     .row-date { grid-column: 3; display: none; }
-    .row-sk > .row-sum { grid-template-columns: 1.6rem 10px minmax(0, 1fr); }
+    .row-sum .sub { padding-top: 0; }
+    .row-sk > .row-sum { grid-template-columns: 1.6rem 14px minmax(0, 1fr); }
+    .way { grid-template-columns: 30px minmax(0, 1fr); gap: 4px 12px; }
+    .way .gl { width: 14px; height: 14px; }
+    .way-g { white-space: normal; line-height: 1; }
     .row-more { padding-left: 12px; }
     .bar-snap { display: none; }
   }
+  @media (max-width: 360px) { .chip .gl { display: none; } }
+  @media (min-width: 861px) and (max-width: 1179px) {
+    .title { font-size: 44px; text-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext), 4px 4px 0 var(--ext); }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .cursor { animation: none; }
+    .cursor, .trays-in .cube { animation: none; }
     .seal-ring, .toast, .win, .win::after, .key, .cube { transition: none; }
     .win:hover, .win:focus-within { top: 0; left: 0; }
   }
@@ -306,7 +338,7 @@
     </main>
   </div>
 </div>
-<div class="toast lab" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 (function () {
@@ -467,9 +499,9 @@
   var toastTimer;
   function toast(msg) {
     var t = document.getElementById('toast');
-    t.textContent = msg; t.className = 'toast lab toast-on';
+    t.textContent = msg; t.className = 'toast toast-on';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = 'toast lab'; }, 2600);
+    toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
   }
   function copy(text, msg) {
     function fallback() {
@@ -527,22 +559,34 @@
   document.getElementById('capnote').textContent = cap + ' per file';
   var lede = document.getElementById('lede');
   var skillCount = !hasSkills ? '' : (skills.length ? plural(skills.length, 'skill') : 'no skills yet');
+  /* The count is said first and plainly; what to do with the page follows in the quieter voice. */
+  function say(a, b) { lede.appendChild(el('b', null, a)); lede.appendChild(document.createTextNode(' ' + b)); }
   if (!groups.length && !skills.length) {
-    lede.textContent = 'Nothing saved yet. Tell Claude how your company uses a tool, or ask it to learn this repo, and the notes appear here.';
+    say('Nothing saved yet.', 'Tell Claude how your company uses a tool, or ask it to learn this repo, and the notes appear here.');
   } else if (!groups.length) {
-    lede.textContent = 'No notes yet and ' + skillCount + '. Open a skill to see where it is saved and what the plugin did to it.';
+    say('No notes yet and ' + skillCount + '.', 'Open a skill to see where it is saved and what the plugin did to it.');
   } else {
-    lede.textContent = plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') +
-      '. Open a row to see where a note came from, or to change or remove it.';
+    say(plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') + '.',
+      'Open a row to see where a note came from, or to change or remove it.');
   }
   if (hasSkills) document.getElementById('nomatch').textContent = 'No notes or skills match that filter.';
 
   var map = document.getElementById('map'), files = document.getElementById('files'), cells = {};
-  if (!groups.length) { map.appendChild(el('p', 'help', 'No files yet.')); files.appendChild(el('p', 'none', skills.length ? 'No notes yet.' : 'Nothing to show yet.')); }
-
-  var trays = el('div', 'trays'); if (groups.length) map.appendChild(trays);
+  /* Blocks drop in when the page is opened, not when it reloads itself after a change. */
+  var fresh = true;
+  try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
+  var trays = el('div', fresh ? 'trays trays-in' : 'trays'); map.appendChild(trays);
   var NS = 'http://www.w3.org/2000/svg';
   function sv(tag, attrs) { var x = document.createElementNS(NS, tag); for (var k in attrs) x.setAttribute(k, attrs[k]); return x; }
+  /* The sign for a note, a small cube: you, claude, none (no source), fix (yours, amber top) or empty (a free slot). */
+  function glyph(kind, cls) {
+    var s = sv('svg', { 'class': 'gl gl-' + kind + (cls ? ' ' + cls : ''), viewBox: '0 0 14 14', 'aria-hidden': 'true', focusable: 'false' });
+    if (kind === 'empty') { s.appendChild(sv('polygon', { 'class': 'gl-o', points: '7,4 13,7 7,10 1,7' })); return s; }
+    s.appendChild(sv('polygon', { 'class': 'f-l', points: '1,4 7,7 7,13.5 1,10.5' }));
+    s.appendChild(sv('polygon', { 'class': 'f-r', points: '7,7 13,4 13,10.5 7,13.5' }));
+    s.appendChild(sv('polygon', { 'class': 'f-t', points: '7,.5 13,4 7,7 1,4' }));
+    return s;
+  }
   /* One tray per file: every slot is a socket, every note a block. Faces are shaded for a light from the top left.
      A tray shows at most 60 slots and 240 blocks, so a very large cap or file keeps a readable shape; the list
      below always has every note. The blocks are a shortcut for the mouse; the keyboard goes through the list. */
@@ -567,7 +611,7 @@
       var c = i % cols, r = Math.floor(i / cols), f = i < n ? g.facts[i] : null;
       var A = [c + k, r + k], B = [c + 1 - k, r + k], D = [c + 1 - k, r + 1 - k], E = [c + k, r + 1 - k];
       if (!f) { if (i < cap) s.appendChild(sv('polygon', { 'class': 'sock', points: quad(P(A[0], A[1]), P(B[0], B[1]), P(D[0], D[1]), P(E[0], E[1])) })); continue; }
-      var grp = sv('g', { 'class': 'cube cube-' + f.kind });
+      var grp = sv('g', { 'class': 'cube cube-' + f.kind, style: '--i:' + Math.min(i, 30) });
       var ti = sv('title', {}); ti.textContent = pad(i + 1) + ' ' + short(f.text, 160); grp.appendChild(ti);
       grp.appendChild(sv('polygon', { 'class': 'f-l', points: quad(P(E[0], E[1], -ch), P(D[0], D[1], -ch), P(D[0], D[1]), P(E[0], E[1])) }));
       grp.appendChild(sv('polygon', { 'class': 'f-r', points: quad(P(D[0], D[1], -ch), P(B[0], B[1], -ch), P(B[0], B[1]), P(D[0], D[1])) }));
@@ -578,6 +622,34 @@
     return s;
   }
   function fill(n) { return pad(n) + '/' + pad(cap) + (n > cap ? ' over' : (n === cap ? ' full' : '')); }
+
+  if (!groups.length) {
+    var t0 = el('div', 'tray tray-none'), h0 = el('div', 'tray-head');
+    h0.appendChild(el('span', 'map-name', 'no notes file yet')); h0.appendChild(el('span', 'lab', '00/' + pad(cap)));
+    t0.appendChild(h0); t0.appendChild(tray({ name: 'No notes file yet', facts: [] }, 0)); trays.appendChild(t0);
+  }
+  /* Nothing saved yet: the three ways a note gets here, and one thing to copy. Older data has no skills key,
+     and then the page does not mention skills. */
+  if (!total) {
+    var ww = el('section', 'win'); ww.id = 'wstart';
+    var wbar = el('div', 'win-bar');
+    wbar.appendChild(el('h2', 'win-name', 'start here')); wbar.appendChild(el('div', 'win-grip')); wbar.appendChild(el('span', 'lab win-tag', hasSkills ? '3 ways in' : '2 ways in'));
+    ww.appendChild(wbar);
+    [['you', 1, 'You tell it', 'A rule you state once becomes one line in a notes file. The next session has it.'],
+     ['claude', 1, 'It works it out', 'A command fails and Claude finds why. The cause is saved with a command that proves it.'],
+     ['you', 2, 'You ask twice', 'The same routine in two sessions becomes a skill, with your corrections in it.']].forEach(function (k, ki) {
+      if (ki === 2 && !hasSkills) return;
+      var w = el('div', 'way'), gsp = el('span', 'way-g');
+      for (var c = 0; c < k[1]; c++) gsp.appendChild(glyph(k[0]));
+      w.appendChild(gsp); w.appendChild(el('h3', 'way-h', k[2])); w.appendChild(el('p', null, k[3]));
+      ww.appendChild(w);
+    });
+    var act = el('div', 'way-act');
+    act.appendChild(el('p', null, 'Or start from what the repo already shows. In Claude Code, in that repo, say:'));
+    act.appendChild(button('key', 'Copy "learn this repo"', function () { copy('learn this repo', 'Copied. Paste it into Claude Code.'); }));
+    ww.appendChild(act);
+    files.appendChild(ww);
+  }
 
   groups.forEach(function (g, gi) {
     var n = g.facts.length;
@@ -593,10 +665,11 @@
     var win = el('section', 'win'); win.id = 'w' + gi;
     var bar = el('div', 'win-bar');
     bar.appendChild(el('h2', 'win-name', g.name)); bar.appendChild(el('div', 'win-grip'));
-    var right = el('span', 'lab win-tag', (g.tag ? g.tag + '  ' : '') + fill(n)); bar.appendChild(right);
+    var right = el('span', 'win-tag'); if (g.tag) right.appendChild(el('span', 'sub', g.tag));
+    right.appendChild(el('span', 'lab', fill(n))); bar.appendChild(right);
     win.appendChild(bar);
     var meta = el('div', 'win-meta');
-    meta.appendChild(el('span', 'lab win-path', g.path));
+    meta.appendChild(el('span', 'sub win-path', g.path));
     if (g.path) meta.appendChild(button('link', 'Copy path', function () { copy(g.path, 'File path copied'); }));
     win.appendChild(meta);
     if (!n) win.appendChild(el('p', 'none', 'No notes in this file.'));
@@ -607,10 +680,10 @@
       d.setAttribute('data-kind', f.kind);
       var s = el('summary', 'row-sum');
       s.appendChild(el('span', 'lab', pad(fi + 1)));
-      s.appendChild(el('span', 'g row-g g-' + f.kind));
+      s.appendChild(glyph(f.kind, 'row-g'));
       var fact = rich(el('span', 'row-fact'), f.text); fact.setAttribute('data-fact', f.text); s.appendChild(fact);
-      s.appendChild(el('span', 'lab row-src', f.kind === 'you' ? 'You' : (f.kind === 'claude' ? 'Claude' : 'No source')));
-      s.appendChild(el('span', 'lab row-date', month(f.month)));
+      s.appendChild(el('span', 'sub row-src', f.kind === 'you' ? 'You' : (f.kind === 'claude' ? 'Claude' : 'No source')));
+      s.appendChild(el('span', 'sub row-date', month(f.month)));
       d.appendChild(s);
       var more = el('div', 'row-more');
       var p = el('p', 'proof');
@@ -643,12 +716,12 @@
     if (skills.length) {
       var smeta = el('div', 'win-meta sk-meta');
       var dir = (/^(.*[^\\\/])[\\\/]+[^\\\/]+[\\\/]+[^\\\/]+$/.exec(skills[0].path) || [])[1];
-      smeta.appendChild(el('span', 'lab win-path', dir || 'Your own skills'));
+      smeta.appendChild(el('span', 'sub win-path', dir || 'Your own skills'));
       if (made || mended) {
-        var tally = el('span', 'lab sk-tally');
-        [[made, 'g-claude', 'created'], [mended, 'g-fix', 'fixed']].forEach(function (k) {
+        var tally = el('span', 'sub sk-tally');
+        [[made, 'claude', 'created'], [mended, 'fix', 'fixed']].forEach(function (k) {
           if (!k[0]) return;
-          var t = el('span'); t.appendChild(el('span', 'g ' + k[1])); t.appendChild(document.createTextNode(pad(k[0]) + ' ' + k[2])); tally.appendChild(t);
+          var t = el('span'); t.appendChild(glyph(k[1])); t.appendChild(document.createTextNode(pad(k[0]) + ' ' + k[2])); tally.appendChild(t);
         });
         smeta.appendChild(tally);
       }
@@ -663,12 +736,12 @@
       d.setAttribute('data-kind', 'skill');
       var sum = el('summary', 'row-sum');
       sum.appendChild(el('span', 'lab', pad(si + 1)));
-      sum.appendChild(el('span', 'g row-g ' + (s.mark === 'created' ? 'g-claude' : (s.mark === 'fixed' ? 'g-fix' : 'g-you'))));
+      sum.appendChild(glyph(s.mark === 'created' ? 'claude' : (s.mark === 'fixed' ? 'fix' : 'you'), 'row-g'));
       var body = el('span', 'sk-body');
       body.appendChild(el('span', 'sk-name', s.name));
       body.appendChild(el('span', 'sk-desc', s.desc || 'No description found in its SKILL.md.'));
       sum.appendChild(body);
-      if (label) sum.appendChild(el('span', 'lab row-src', label));
+      if (label) sum.appendChild(el('span', 'sub row-src', label));
       d.appendChild(sum);
       var more = el('div', 'row-more');
       if (s.path) {
@@ -694,10 +767,10 @@
     files.appendChild(sw);
   }
   if (groups.length) {
-    var legend = el('div', 'legend lab');
-    [['g-you', 'You said it', 1], ['g-claude', 'Claude proved it', 1], ['g-none', 'No source', by.none], ['g-empty', 'Free slot', 1]].forEach(function (k) {
+    var legend = el('div', 'legend');
+    [['you', 'you said it', 1], ['claude', 'Claude proved it', 1], ['none', 'no source', by.none], ['empty', 'free slot', 1]].forEach(function (k) {
       if (!k[2]) return;
-      var s = el('span'); s.appendChild(el('span', 'g ' + k[0])); s.appendChild(document.createTextNode(k[1])); legend.appendChild(s);
+      var s = el('span'); s.appendChild(glyph(k[0])); s.appendChild(document.createTextNode(k[1])); legend.appendChild(s);
     });
     document.querySelector('.head-main').appendChild(legend);
   }
@@ -711,7 +784,7 @@
 
   /* Status: what the home screen says, for someone who only has the page open. */
   var stat = document.getElementById('stat'), today0 = new Date(); today0.setHours(0, 0, 0, 0);
-  function statRow(k, v, cls) { stat.appendChild(el('dt', 'lab', k)); stat.appendChild(el('dd', cls || null, v)); }
+  function statRow(k, v, cls) { stat.appendChild(el('dt', 'sub', k)); stat.appendChild(el('dd', cls || null, v)); }
   if (data.mode) statRow('Mode', data.mode === 'ask' ? 'ask: Claude proposes, you confirm' : 'auto: Claude saves and tells you');
   var cd = day(data.cleanupDue), dd = day(data.digestDue);
   if (cd) statRow('Notes check', cd.time <= today0.getTime() ? 'due: say "clean up my notes"' : cd.text, cd.time <= today0.getTime() ? 'due' : null);
@@ -723,7 +796,7 @@
   data.once.forEach(function (l) {
     var m = /^\s*-\s*(\d{4}-\d{2}-\d{2})\s+asked:\s*"(.*)"\s*(?:\(repo:\s*([^)]*)\))?\s*$/.exec(l), d = m && day(m[1]);
     if (!m) return;
-    var li = el('li'), t = el('time', 'lab', d ? d.short : ''); if (d) t.setAttribute('datetime', d.iso);
+    var li = el('li'), t = el('time', 'sub', d ? d.short : ''); if (d) t.setAttribute('datetime', d.iso);
     li.appendChild(t); li.appendChild(el('span', null, m[2] + (m[3] ? ' (' + m[3].trim() + ')' : '')));
     once.appendChild(li); seen++;
   });
@@ -736,10 +809,10 @@
   var log = document.getElementById('log');
   var entries = data.log.filter(function (l) { return l.trim() && !/^\s*#/.test(l) && !NOCHANGE.test(l) && /[^\s\-*]/.test(l); })
     .map(function (l) { return l.replace(/^\s*[-*]\s*/, ''); }).slice(-8).reverse();
-  if (!entries.length) log.appendChild(el('li', null, 'Nothing has changed yet.'));
+  if (!entries.length) { log.className = 'log plain'; log.appendChild(el('li', null, 'Nothing has changed yet.')); }
   entries.forEach(function (l) {
     var li = el('li'), m = /^(\d{4}-\d{2}-\d{2})\s+(.*)$/.exec(l), d = m && day(m[1]), text = d ? m[2] : l, sp;
-    if (d) { var t = el('time', 'lab', d.short); t.setAttribute('datetime', d.iso); li.appendChild(t); }
+    if (d) { var t = el('time', 'sub', d.short); t.setAttribute('datetime', d.iso); li.appendChild(t); }
     else li.appendChild(el('span'));
     sp = rich(el('span'), short(text, 240)); if (text.length > 240) sp.title = text;
     li.appendChild(sp); log.appendChild(li);
@@ -762,10 +835,10 @@
     document.getElementById('nomatch').classList.toggle('hidden', any || !active);
   }
   if (total) {
-    [['all', 'All', total, ''], ['you', 'You', by.you, 'g-you'], ['claude', 'Claude', by.claude, 'g-claude'], ['none', 'No source', by.none, 'g-none']].forEach(function (k) {
+    [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', 'Claude', by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {
       if (!k[2] && k[0] !== 'all') return;
       var c = button('chip', '', function () { source = k[0]; paintChips(); apply(); });
-      if (k[3]) c.appendChild(el('span', 'g ' + k[3]));
+      if (k[3]) c.appendChild(glyph(k[3]));
       c.appendChild(document.createTextNode(k[1] + ' ' + k[2]));
       c.setAttribute('data-src', k[0]); chips.appendChild(c); chipEls.push(c);
     });

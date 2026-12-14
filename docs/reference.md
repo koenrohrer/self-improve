@@ -39,7 +39,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 - `/self-improve:learn-repo portkey n8n` writes first notes from the current repo.
 - `/self-improve:learn-reviews` (or "learn from our reviews") proposes notes from what reviewers keep saying in pull requests.
 - `/self-improve:notes-show` shows what is saved.
-- `/self-improve:notes-page` builds the HTML page and opens it. It shows every note with its source, notes kept in other repos, your skills, the plugin's status and recent changes. Each note has buttons that copy a removal or change request to paste back into Claude Code.
+- `/self-improve:notes-page` builds the HTML page and opens it. It shows every note with its source, notes kept in other repos, your skills, the plugin's status and recent changes. Before anything is saved it shows the three ways a note gets there and one sentence to copy. Each note has buttons that copy a removal or change request to paste back into Claude Code.
 - `/self-improve:notes-cleanup` re-checks and prunes, about once a month.
 - `/self-improve:look-back` goes through last week's sessions for anything that was said and not saved.
 - `/self-improve:share-notes`, or "which of my notes should go to the team notes?", offers your team the notes a colleague would need too and puts what you pick on a branch of the team's notes (needs `company_notes` in the settings).

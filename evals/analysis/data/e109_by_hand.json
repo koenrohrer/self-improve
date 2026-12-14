@@ -1,0 +1,42 @@
+{
+ "note": "dev/test_page.py at commit f1a4ac0 on two copies of the plugin: 0.2.86 as released and the same with E109-variant.patch. 750 checks existed before the experiment; the scenario 'readme-look' adds 36.",
+ "released_0.2.86": {
+  "passed": 776,
+  "checks": 786,
+  "scenarios": 38,
+  "new_checks": [
+   26,
+   36
+  ],
+  "failed": [
+   "look: a capture of the whole page is dark to the bottom in the dark theme",
+   "look: no text over 40 characters is set in the pixel face",
+   "look typical @320: no sideways scroll",
+   "look empty @1280: names the three ways a note gets here",
+   "look empty @1280: one empty tray and no block",
+   "look empty @1280: its button copies the words to say",
+   "look empty: 'Nothing has changed yet.' is not broken into a column",
+   "look empty @390: names the three ways a note gets here",
+   "look empty @390: one empty tray and no block",
+   "look empty @390: its button copies the words to say"
+  ]
+ },
+ "variant": {
+  "passed": 786,
+  "checks": 786,
+  "scenarios": 38,
+  "new_checks": [
+   36,
+   36
+  ],
+  "failed": []
+ },
+ "template_bytes": {
+  "released": 124734,
+  "variant": 129968
+ },
+ "lowest_text_contrast": {
+  "light": 4.92,
+  "dark": 7.14
+ }
+}
