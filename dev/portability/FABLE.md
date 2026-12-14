@@ -122,7 +122,7 @@ notes do not come through that hook today; if they must on Codex, the limit beco
 
 These all ride on the prompt hook's output: the reminder that a request may state a fact, the
 several-sentences clause (0.2.85), the repeat-workflow line, the pointer to notes that are not loaded,
-the one sentence naming the loaded topics (0.2.88, worth 57% to 84% used in experiment 115), the pause
+the one sentence naming the loaded topics (0.2.88; together with the wording change it shipped with, saved notes were used in 84% of chances against 57%, experiment 115), the pause
 line and the session id. The hook still runs on Copilot, so its bookkeeping (the done-once list) can work;
 its words do not arrive. Copilot support is therefore a smaller product, and the docs have to say which
 parts are missing. It is not a configuration of the same product.
@@ -142,8 +142,8 @@ Copilot is set to. Two consequences:
 
 ### F6. Fifteen skill texts name Claude Code throughout. Medium.
 
-The skills and standing rules use `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_SESSION_ID}` 14 times, name
-`~/.claude/...` paths about 80 times and are called as `/self-improve:<name>`. Three hand-kept copies
+The skills and standing rules use `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_SESSION_ID}` on 14 lines, name
+`~/.claude/...` paths 97 times and are called as `/self-improve:<name>`. Three hand-kept copies
 would drift within a week: a release already has twenty steps and the version in sixteen places.
 
 Recommendation: one source and a build step that writes each host's copy, with a check that the Claude
