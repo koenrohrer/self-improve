@@ -11,7 +11,8 @@ Run: python3 dev/test_page.py [-v] [-k word] [--shots DIR]
 import json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent / "plugin"
+# SI_PLUGIN_ROOT points the tests at a copy of the plugin (an experiment's variant next to the released one).
+ROOT = Path(os.environ.get("SI_PLUGIN_ROOT") or Path(__file__).resolve().parent.parent / "plugin").resolve()
 SI = ROOT / "hooks/si.sh"
 TEMPLATE = ROOT / "skills/notes-page/scripts/notes-page.template.html"
 MARK = "<!-- managed by self-improve -->"
