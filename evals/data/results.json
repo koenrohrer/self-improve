@@ -7284,6 +7284,55 @@
    },
    "decision": "nothing changed; loading dropped; wording gets a second attempt with a line at the moment of the task",
    "plan_committed_before_run": "5ea9e31"
+  },
+  "E113": {
+   "question": "does a line naming the loaded topics when a task arrives get loaded notes used in another repo, and does the wording hold on a second attempt",
+   "sessions": 72,
+   "turns": 216,
+   "applied_of_13_mean": {
+    "released": 5.11,
+    "wording": 7.33,
+    "line": 8.11,
+    "both": 7.89
+   },
+   "plan_tests": {
+    "wording_p": 0.225,
+    "line_p": 0.083,
+    "bar": 0.05
+   },
+   "pairwise_against_released_exact_p": {
+    "wording": 0.148,
+    "line": 0.013,
+    "both": 0.037
+   },
+   "portkey_five_applied": {
+    "released": [
+     2,
+     45
+    ],
+    "wording": [
+     23,
+     45
+    ],
+    "line": [
+     32,
+     45
+    ],
+    "both": [
+     24,
+     45
+    ]
+   },
+   "wrong_carry_over_with_the_line": [
+    0,
+    18
+   ],
+   "plain_task_noise": [
+    0,
+    36
+   ],
+   "decision": "nothing changed; neither test under 0.05; next on new material with each change against the released plugin",
+   "plan_committed_before_run": "6a49d1f"
   }
  }
 }

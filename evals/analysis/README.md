@@ -741,6 +741,12 @@ was wrong in direction: loading every note made them used less, because a note t
 a line telling the session to read it before acting, and a loaded note comes with nothing. The run changed no code
 and corrected a belief, which is what the plan-first rule is for.
 
+Experiment 113 (`experiments/E113-pointing-at-loaded-notes.md`) is a result the rule made uncomfortable. A line
+that points at loaded notes took a session from 5.1 to 8.1 of 13 conventions, and the test fixed beforehand, which
+averaged it over a second change whose effect does not add to it, came out at p = 0.083 against a bar of 0.05. The
+change was not made. The run also undid a reading of experiment 112, the second reading on this material to fall to
+the next run, which is why the material changes next.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

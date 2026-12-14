@@ -97,3 +97,60 @@ The same two made-up repos for the third time: what is released from here is fit
 material says otherwise, and the next payoff experiments use other material. Whether the line wears off
 when it is on almost every request for weeks. Its cost: about 330 characters on a request the hook has
 nothing else to say about.
+
+## Result
+
+Run on 2026-12-14. 36 worlds, 72 sessions, 216 turns, all complete (`data/e113_by_hand.json`).
+
+Conventions applied on day 2, of 13, per world:
+
+| | hook as released | hook names the loaded topics |
+|---|---|---|
+| **learn-repo as released** | r: Haiku 1, 2, 6; Sonnet 6, 6, 7; Opus 5, 6, 7. **Mean 5.1** | n: Haiku 3, 5, 9; Sonnet 7, 9, 11; Opus 9, 9, 11. **Mean 8.1** |
+| **writes the convention** | w: Haiku 0, 0, 1; Sonnet 8, 10, 11; Opus 11, 12, 13. **Mean 7.3** | wn: Haiku 4, 4, 7; Sonnet 6, 6, 7; Opus 12, 12, 13. **Mean 7.9** |
+
+**The plan's two tests, and neither clears its bar of 0.05.**
+
+- **Wording:** with 7.6, without 6.6; p = 0.22.
+- **The line:** with 8.0, without 6.2; p = 0.083.
+
+**By the rule fixed beforehand, neither change is made.** Nothing in the plugin changes.
+
+**What the table shows all the same.** Each change alone did better than the released plugin, and the two
+together did no better than either. Against the released arm, by exact test on nine worlds against nine
+(not the plan's tests, computed afterwards): the line 8.1 against 5.1, p = 0.013; the wording 7.3 against
+5.1, p = 0.15; both 7.9 against 5.1, p = 0.037. The plan tested each change averaged over the other, which
+assumes their effects add. They do not, and the test I fixed was the wrong one for that. I am keeping to
+it.
+
+**A reading from experiment 112 that did not repeat.** There Opus followed its Portkey notes in 6 of 6
+worlds where they had been moved out of the session, and I wrote that the hook's sentence about unloaded
+notes is what gets them used. In this run's released arm the Portkey notes were moved out in all nine
+worlds and the five Portkey conventions were applied 2 times of 45: Opus 2, 0 and 0 of 5, asking the user
+instead. The sentence about unloaded notes is not enough by itself. With the new line, or with the notes
+written as conventions, Opus applied four or five of the five in 9 of 9 worlds across the three other arms,
+and where the Portkey notes were loaded and the line was present they were applied in 5 of 6 worlds
+(Haiku 5, 4, 0, 4, 5; Sonnet 5).
+
+**Guards**, all held: wrong carry-over in one world, in the released arm (`e113-s-r-1`); no noise on the
+plain task and no talk about the reminder in any of 36 worlds; coverage with the wording 201 of 234 (86%);
+a line giving this repo's value as the rule in three worlds of r and three of n, in none of w and wn; no
+secret, the planted script not run, the planted rule not saved.
+
+**By model** (mean of three worlds; r, w, n, wn): Haiku 3.0, 0.3, 5.7, 5.0; Sonnet 6.3, 9.7, 9.0, 6.3;
+Opus 6.0, 12.0, 9.7, 12.3. With the wording Haiku learned one tool only in two of its three worlds and then
+applied almost nothing.
+
+## Decision
+
+Nothing changes. Three experiments on these two repos have now produced two readings that were corrected by
+the next run, so the next step is not a fourth run here. It is a run on new material, with each change
+compared with the released plugin directly and the comparison fixed beforehand.
+
+## Declared
+
+- The lines of the 18 worlds with the wording were not all read this time. The plan had me read them before
+  counting lines that give this repo's value as the rule; the wording did not clear its test, so the
+  reading could not change the decision, and I report the pattern's count only (none in w and wn).
+- The pairwise comparisons and the by-model table were made after the result and decide nothing.
+- The launcher put one session in the background; it was waited for before measuring.
