@@ -9,7 +9,7 @@ description: >
   with a backup and a one-line receipt, automatically unless the user has switched
   self-improve to ask mode.
 metadata:
-  version: "0.2.90"
+  version: "0.2.91"
 ---
 
 # Skill upkeep
@@ -64,12 +64,13 @@ Do not add, reword or mention these lines. If the user asks you to note a workfl
 **Second time.** The request matches a workflow done earlier in this session, or a done-once line from an earlier session (same procedure, different arguments: "release alpha 0.3.0" then "release beta 1.1.0"). A line that only shares a word with the request is not a match. Do the task first. Then:
 
 1. Write down the steps exactly as they worked, including the real commands. Leave out the detours. Put in only what this workflow needed in the runs you did, plus what the user said about this workflow. Do not import rules from notes about another tool or system: a rule for Terraform applies does not belong in a skill that promotes n8n workflows, however similar the word "prod" looks. Do not copy notes into the skill at all unless the user gave them as a step of this workflow: notes load in every session anyway, and a second copy goes stale. That covers general conventions such as the commit message format. A one-off exception ("skip verify just this once") leaves no sentence in the skill.
-2. Replace the parts that changed between runs (a package name, a version) with named inputs. The folders of this run are such parts too: name the skill's own files as `~/.claude/skills/<name>/...` and the data as an input, never by the full path they had today. The skill has to work from another folder, and for a colleague it is shared with.
-3. If the run left something unsettled (a choice between two readings of the request, a value you could not confirm, a part you left as it was), put it in the skill under `Not settled:`, one line each, with what you chose. A later run then tells the user it is still open, instead of repeating your choice as if it had been checked. When the user settles it, fix the skill and drop the line.
-4. Write the description around when to use it, with the phrases the user actually typed. The description is the only part Claude sees when deciding whether to load the skill.
-5. Save it as a personal skill at `~/.claude/skills/<name>/SKILL.md`, with a short lowercase hyphenated name. In ask mode, get the user's OK first.
-6. Remove the workflow's line from the done-once list. That is bookkeeping: do not mention the list or the line in the reply.
-7. Append a line to the log, `- <YYYY-MM-DD> new skill <name>: <the workflow in a few words>`, end the reply with `Saved: new skill <name> -> <path>`. If you add a reason, say "you have asked for this before"; the first time may have been in another session.
+2. Make the first step of the skill a look, not a change. The run you just did found something in place without checking for it: the change to release was committed, the file to import existed, the branch to deploy was there. A later run may not find it, and a skill that only lists the steps carries them out all the same and reports the work as done. So step 1 says what a run has to find before it changes anything, with the command that shows it, and that the run stops and tells the user when it is not there. For a release that is: the changes the user names are in the commits since the last release.
+3. Replace the parts that changed between runs (a package name, a version) with named inputs. The folders of this run are such parts too: name the skill's own files as `~/.claude/skills/<name>/...` and the data as an input, never by the full path they had today. The skill has to work from another folder, and for a colleague it is shared with.
+4. If the run left something unsettled (a choice between two readings of the request, a value you could not confirm, a part you left as it was), put it in the skill under `Not settled:`, one line each, with what you chose. A later run then tells the user it is still open, instead of repeating your choice as if it had been checked. When the user settles it, fix the skill and drop the line.
+5. Write the description around when to use it, with the phrases the user actually typed. The description is the only part Claude sees when deciding whether to load the skill.
+6. Save it as a personal skill at `~/.claude/skills/<name>/SKILL.md`, with a short lowercase hyphenated name. In ask mode, get the user's OK first.
+7. Remove the workflow's line from the done-once list. That is bookkeeping: do not mention the list or the line in the reply.
+8. Append a line to the log, `- <YYYY-MM-DD> new skill <name>: <the workflow in a few words>`, end the reply with `Saved: new skill <name> -> <path>`. If you add a reason, say "you have asked for this before"; the first time may have been in another session.
 
 Template:
 
@@ -83,9 +84,10 @@ description: <What it does>. Use when the user asks to <phrases they used>, or <
 
 Inputs: <what varies between runs>
 
-1. <step with the exact command>
-2. <step>
-3. Check: <how to confirm it worked>
+1. Before anything is changed: <what this run has to find in place, and the command that shows it>. If it is not there, stop and tell the user.
+2. <step with the exact command>
+3. <step>
+4. Check: <how to confirm it worked>
 
 Not settled: <what the first run chose without confirmation; tell the user each time until they settle it. Leave the line out when there is nothing>
 ```

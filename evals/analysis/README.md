@@ -793,6 +793,14 @@ The four that did not had stopped to ask where the named change was, which the m
 fault of the material also showed something not counted beforehand: with the made skill 1 of 12 sessions said
 that the change was missing, without it 9 of 12. Experiment 121 runs both again.
 
+Experiment 121 (`experiments/E121-a-made-skill-and-what-it-stops-looking-at.md`) ran experiment 120's question on
+material that could tell. Of two steps the user had added, a later session did 22 of 24 with what the plugin kept
+and 7 of 24 without, and the seven were the worlds whose repo happened to show the step. The reading from
+experiment 120, that a made skill stops a session from noticing a request that is out of order, was not confirmed
+(5 of 12 against 8 of 12, p = 0.21). What held was the variant tested beside it: when the first step of a new skill
+is a look, 12 of 12 sessions stopped and said that the named change was in no commit. A reading made after a result
+was worth an experiment and was not worth a claim.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

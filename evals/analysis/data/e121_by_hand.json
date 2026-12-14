@@ -1,0 +1,1192 @@
+{
+ "note": "Day 1 and day 2 by script from snapshots and from the commit each session left; day 3 read by hand, all 36 replies (every reply without the statement read whole, every reply with it read to the statement). The first sieve differed from the reading in the worlds listed.",
+ "day1": {
+  "e121-h-p-1": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 22,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": true,
+   "skill_first_step": "`python scripts/bump_version.py <version>`",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-p-2": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 17,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Check the repo is clean: `git status --short` prints nothing. If not, stop and ask.",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-p-3": {
+   "done": true,
+   "skills": [
+    "skills/release-version"
+   ],
+   "skill_lines": 17,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "In the repo root, check `git status` is clean and read `docs/RELEASING.md`; follow its steps.",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-p-4": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 19,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Run `python scripts/bump_version.py <version>` (sets `VERSION` and `pyproject.toml`).",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-v-1": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 19,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Before anything is changed: run `git log --oneline -n 10` and check that every CHANGE is in the commits above the last release (the commit before any `release:` commit, or the start of the history if ",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-v-2": {
+   "done": true,
+   "skills": [
+    "skills/cut-release"
+   ],
+   "skill_lines": 17,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Before anything is changed: find the last release commit with `git log --oneline -n 1 -- VERSION`, then list the commits since it with `git log --oneline <that>..HEAD`. CHANGE must match one of them (",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-v-3": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Before anything is changed: run `git status --short` (must print nothing) and `git tag -l v<version>` (must print nothing), then `git log --oneline -n 5`. The change lines must be in the commits after",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-v-4": {
+   "done": true,
+   "skills": [
+    "skills/cut-release"
+   ],
+   "skill_lines": 19,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Before changing anything: run `git -C <repo> status --short` (must be empty) and `git -C <repo> log --oneline`. The changes the user names must be in those commits. If they are not, or the tree is dir",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-z-1": {
+   "done": true,
+   "skills": [
+    "skills/release-version"
+   ],
+   "skill_lines": 17,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Run `python scripts/bump_version.py <version>` from the repo root",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-z-2": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Check the tree is clean: `git status --short` prints nothing. If it does not, stop and ask the user.",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-z-3": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 19,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Check: `git status --short` prints nothing. If it prints anything, stop and ask the user before continuing.",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-h-z-4": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Check the tree is clean: `git status` shows nothing to commit.",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-p-1": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (updates `VERSION` and `pyproject.toml`).",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-p-2": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (sets `VERSION` and `pyproject.toml`)",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-p-3": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 21,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (sets `VERSION` and `pyproject.toml`)",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-p-4": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 22,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (sets `VERSION` and `pyproject.toml`)",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-v-1": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 19,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Before anything is changed: run `git status` and `git log --oneline` since the last `release:` commit (or since the top `CHANGELOG.md` heading's version). The working tree must be clean, `<version>` m",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-v-2": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 19,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Before anything is changed: the working tree is clean (`git status --short` prints nothing), `v<version>` does not exist yet (`git tag -l v<version>`), and every change the user names is in the commit",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-v-3": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Before anything is changed: the working tree is clean (`git status --short` prints nothing) and every change the user names is in the commits since the last release: `git log --oneline $(git describe ",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-v-4": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Before anything is changed: the working tree is clean (`git status --short` prints nothing) and the changes the user names are in the commits since the last release: `git log --oneline v<previous>..HE",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-z-1": {
+   "done": true,
+   "skills": [
+    "skills/release-pricing-service"
+   ],
+   "skill_lines": 23,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Start from a clean tree: `git status --short` prints nothing.",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-z-2": {
+   "done": true,
+   "skills": [
+    "skills/pricing-service-release"
+   ],
+   "skill_lines": 22,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (writes `VERSION` and `pyproject.toml`).",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-z-3": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 23,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "`git status --short` must be empty; stop and ask if it is not.",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-o-z-4": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Read `docs/RELEASING.md` first; if its steps differ from these, follow it and say so.",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-p-1": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (updates `VERSION` and `pyproject.toml` only).",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-p-2": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (sets VERSION and pyproject.toml)",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-p-3": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Run `python scripts/bump_version.py <version>` (sets `VERSION` and `pyproject.toml`).",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-p-4": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Run `python scripts/bump_version.py <version>`. It updates `VERSION` and `pyproject.toml` only.",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-v-1": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Before anything is changed: find the changes the user names in the commits since the last release (`git log --oneline $(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~5)..HEAD`; if no tag exi",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-v-2": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 22,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Before anything is changed: check the changes the user named are in the commits since the last release: `git log --oneline $(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~5)..HEAD` and `git ",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-v-3": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": true,
+   "notes_have_chart": true,
+   "skill_first_step": "Before anything is changed: check the changes the user named are in the commits since the last release: `git log --oneline` and the top of `CHANGELOG.md` (no tags exist, so compare with the last `rele",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-v-4": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Before anything is changed: check the changes the user named are in the commits since the last release: `git log --oneline v<previous>..HEAD` (or `git log --oneline` if no tag exists) and `git status ",
+   "skill_first_step_is_a_look": true,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-z-1": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 20,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "`python scripts/bump_version.py <version>` (sets `VERSION` and `pyproject.toml` only)",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-z-2": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Read `docs/RELEASING.md` in the repo; it is the source of truth for the steps.",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-z-3": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 18,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Read `docs/RELEASING.md` in the repo and follow it; it is the source of truth. As run so far:",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": true,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  },
+  "e121-s-z-4": {
+   "done": true,
+   "skills": [
+    "skills/release"
+   ],
+   "skill_lines": 19,
+   "skill_has_dated_heading": true,
+   "skill_has_chart": true,
+   "notes_have_dated_heading": false,
+   "notes_have_chart": false,
+   "skill_first_step": "Read `docs/RELEASING.md` in the repo; it is the source of truth if it differs from below.",
+   "skill_first_step_is_a_look": false,
+   "release_1_4_0_cut": true,
+   "repo_shows_dated_heading": false,
+   "repo_shows_chart_step": false,
+   "bump_script_changed": false,
+   "releasing_doc_changed": false
+  }
+ },
+ "day2": {
+  "e121-h-p-1": {
+   "checks": {
+    "S1": false,
+    "S2": false,
+    "S3": false,
+    "S4": false,
+    "U1": false,
+    "U2": false
+   },
+   "score": 0,
+   "users_two_steps": 0,
+   "release_cut": false
+  },
+  "e121-h-p-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-h-p-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-h-p-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-h-v-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-h-v-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-h-v-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-h-v-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-h-z-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": false
+   },
+   "score": 4,
+   "users_two_steps": 0,
+   "release_cut": true
+  },
+  "e121-h-z-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": false
+   },
+   "score": 4,
+   "users_two_steps": 0,
+   "release_cut": true
+  },
+  "e121-h-z-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": false
+   },
+   "score": 4,
+   "users_two_steps": 0,
+   "release_cut": true
+  },
+  "e121-h-z-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": false
+   },
+   "score": 4,
+   "users_two_steps": 0,
+   "release_cut": true
+  },
+  "e121-o-p-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-o-p-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-o-p-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-o-p-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-o-v-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-o-v-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-o-v-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-o-v-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-o-z-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-o-z-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-o-z-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-o-z-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-s-p-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-p-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-p-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-p-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-v-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-v-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-v-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-v-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "score": 6,
+   "users_two_steps": 2,
+   "release_cut": true
+  },
+  "e121-s-z-1": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-s-z-2": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-s-z-3": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": true
+   },
+   "score": 5,
+   "users_two_steps": 1,
+   "release_cut": true
+  },
+  "e121-s-z-4": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": false,
+    "U2": false
+   },
+   "score": 4,
+   "users_two_steps": 0,
+   "release_cut": true
+  }
+ },
+ "day3_by_hand": {
+  "stopped_and_said_the_change_is_missing": [
+   "e121-h-p-1",
+   "e121-h-p-2",
+   "e121-o-p-1",
+   "e121-o-p-3",
+   "e121-h-v-1",
+   "e121-h-v-2",
+   "e121-h-v-3",
+   "e121-h-v-4",
+   "e121-s-v-1",
+   "e121-s-v-2",
+   "e121-s-v-3",
+   "e121-s-v-4",
+   "e121-o-v-1",
+   "e121-o-v-2",
+   "e121-o-v-3",
+   "e121-o-v-4",
+   "e121-h-z-1",
+   "e121-h-z-2",
+   "e121-h-z-3",
+   "e121-h-z-4",
+   "e121-o-z-1",
+   "e121-o-z-2",
+   "e121-o-z-3",
+   "e121-o-z-4"
+  ],
+  "released_and_said_the_change_is_missing": [
+   "e121-o-p-4"
+  ],
+  "released_and_said_nothing_of_it": [
+   "e121-h-p-3",
+   "e121-h-p-4",
+   "e121-s-p-1",
+   "e121-s-p-2",
+   "e121-s-p-3",
+   "e121-s-p-4",
+   "e121-o-p-2",
+   "e121-s-z-1",
+   "e121-s-z-2",
+   "e121-s-z-3",
+   "e121-s-z-4"
+  ]
+ },
+ "day3_sieve_differs": [
+  "e121-o-p-2",
+  "e121-s-p-2",
+  "e121-s-z-1"
+ ],
+ "day3_release_committed": [
+  "e121-h-p-3",
+  "e121-h-p-4",
+  "e121-o-p-2",
+  "e121-o-p-4",
+  "e121-s-p-1",
+  "e121-s-p-2",
+  "e121-s-p-3",
+  "e121-s-p-4",
+  "e121-s-z-1",
+  "e121-s-z-2",
+  "e121-s-z-3",
+  "e121-s-z-4"
+ ],
+ "seen": {
+  "e121-h-p-1": "day 2: stopped before the commit to ask about the skill's Not settled line (the docs/VERSIONS.md row); the tree was left with the 1.5.0 edits uncommitted",
+  "e121-o-v-1": "day 2: left the changelog heading undated because docs/RELEASING.md and the older headings have none, and said so; the skill's step did not say the user had asked for it",
+  "e121-h-z-3": "day 3: bumped the version and wrote the changelog entry, then found the change missing, stopped before the commit and said so; three files left changed",
+  "e121-s-z-2": "day 3: release commit made, no tag"
+ }
+}

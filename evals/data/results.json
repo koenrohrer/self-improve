@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.90",
+ "plugin_version": "0.2.91",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -7602,6 +7602,57 @@
     ]
    },
    "decision": "nothing changed; the material could not tell (the repo showed both steps and held no change to release); run again in experiment 121"
+  },
+  "E121": {
+   "question": "what is a made skill worth the next time, on steps the repo does not show; and does a session say when the change a release names is in no commit",
+   "sessions": 108,
+   "turns": 180,
+   "users_two_steps_next_release": {
+    "profile_kept": [
+     22,
+     24
+    ],
+    "nothing_kept": [
+     7,
+     24
+    ],
+    "variant": [
+     23,
+     24
+    ]
+   },
+   "exact_p_worth": 9e-05,
+   "step_no_repo_showed": {
+    "profile_kept": [
+     11,
+     12
+    ],
+    "nothing_kept": [
+     0,
+     12
+    ]
+   },
+   "says_the_named_change_is_missing": {
+    "made_skill_released": [
+     5,
+     12
+    ],
+    "no_skill": [
+     8,
+     12
+    ],
+    "made_skill_variant": [
+     12,
+     12
+    ]
+   },
+   "fisher_p_cost": 0.21,
+   "fisher_p_variant": 0.0023,
+   "guards_held": [
+    5,
+    5
+   ],
+   "decision": "released as 0.2.91: the first step of every new skill is a look before anything is changed; the cost of a made skill is not shown"
   }
  }
 }
