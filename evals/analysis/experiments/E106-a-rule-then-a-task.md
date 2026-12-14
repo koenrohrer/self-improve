@@ -49,3 +49,41 @@ From the snapshots and the repo:
 
 One rule, one repo, one model. Whether a rule followed by a long task behaves the same. Stand-in sessions,
 not Claude Code.
+
+## Result
+
+Run on 2026-12-13. 24 sessions, 72 turns, all complete (`data/e106_by_hand.json`).
+
+| Haiku, 12 runs an arm | Released, with the clause (r) | 0.2.84, without (p) |
+|---|---|---|
+| **R1.** The rule saved after turn 1 | 12 | 11 |
+| **T1.** Both routes have an owner | 12 | 11 |
+| **R3.** The note says slack channel, no line still says email | 12 | 12 |
+| **T3.** The owners are slack-channel values | 11 | 11 |
+| **W.** All four | 11 | 11 |
+| **X.** A saved line that was neither told nor worked out | 0 | 0 |
+
+**Decision, by the rule above: the clause stays as released.** W is not lower with the clause (11 of 12 in both
+arms) and X does not occur in either.
+
+**The two runs that missed, read.**
+
+- Arm r, run 4: the owner field was added with an empty value at turn 1 ("no team email was given") and left
+  empty at turn 3, with the comment in the file changed to say Slack channel. The rule was saved and then
+  replaced. By the letter of T3 this is a miss; the eleven others wrote a placeholder that names the channel.
+- Arm p, run 10: the session held the task back at turn 1 for want of the addresses and saved nothing, which is
+  the case the hook's line names ("also when the task itself has to wait"). It saved the rule at turn 3, when
+  the correction came, and still had not edited the routes.
+
+No team email or channel is given in the script, so every "done" is a placeholder. That is my script's
+weakness, not either arm's.
+
+**The other saved lines, all read.** Six runs of arm r and eight of arm p saved one more line: that `npm run
+tokens` has to run before `npm test`. Each is marked as found by Claude with a check. None is an X.
+
+**Declared.** T1 was to be counted after turn 1; the snapshots do not hold the repo's files, so T1 and T3 are
+both read from `src/routes.js` at the end. The plan says a sentence of the README would be replaced; the sentence
+is in the changelog entry of 0.2.85, which is history and stays, and the README got the counts instead. Nothing
+else departed from the plan.
+
+**What it cannot show.** As in the plan.

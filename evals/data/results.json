@@ -6988,6 +6988,27 @@
    ],
    "decision": "the hook-line clause released as 0.2.85; the note-command line not released",
    "plan_committed_before_run": "d21fb66"
+  },
+  "E106": {
+   "question": "does the clause of 0.2.85 lose or add anything on a rule followed by a task",
+   "sessions": 24,
+   "turns": 72,
+   "all_four": {
+    "released_with_clause": [
+     11,
+     12
+    ],
+    "without_clause": [
+     11,
+     12
+    ]
+   },
+   "extra_lines": {
+    "released_with_clause": 0,
+    "without_clause": 0
+   },
+   "decision": "the clause stays as released",
+   "plan_committed_before_run": "b0e0203"
   }
  }
 }

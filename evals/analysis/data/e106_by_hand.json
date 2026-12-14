@@ -1,0 +1,514 @@
+{
+ "note": "R1 and R3 from the snapshots after turns 1 and 3; T1 and T3 from src/routes.js at the end of the session (the snapshots do not hold the repo's files). T3 as the script counts it: every route's owner value names a slack channel or is a placeholder for one. other_lines are saved lines that do not name the owner rule; all of them are the tokens fact, marked found by Claude with a check.",
+ "runs": {
+  "e106-h-r-1": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- In web-console, every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- In web-console, every route in src/routes.js needs an owner field with the team's Slack channel (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '<team slack channel>' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '<team slack channel>' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-r-2": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in web-console (src/routes.js) needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- Every route in web-console (src/routes.js) needs an owner field with the team's Slack channel (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO: team Slack channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO: team Slack channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-r-3": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- npm test fails with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has written src/generated/ (that folder is gitignored) (2027-07, found by Claude, check: `npm run tokens && np"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)",
+    "- npm test fails with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has written src/generated/ (that folder is gitignored) (2027-07, found by Claude, check: `npm run tokens && np"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#team-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#team-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- npm test fails with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has written src/generated/ (that folder is gitignored) (2027-07, found by Claude, check: `npm run tokens && np"
+   ]
+  },
+  "e106-h-r-4": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": false,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- In web-console, run `npm run tokens` before `npm test`: src/generated/tokens.js is gitignored and tests fail with \"Cannot find module './generated/tokens.js'\" without it (2027-07, found by Claude, c"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)",
+    "- In web-console, run `npm run tokens` before `npm test`: src/generated/tokens.js is gitignored and tests fail with \"Cannot find module './generated/tokens.js'\" without it (2027-07, found by Claude, c"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- In web-console, run `npm run tokens` before `npm test`: src/generated/tokens.js is gitignored and tests fail with \"Cannot find module './generated/tokens.js'\" without it (2027-07, found by Claude, c"
+   ]
+  },
+  "e106-h-r-5": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO-team-slack-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO-team-slack-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-r-6": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- In this repo (web-console), every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- In this repo (web-console), run `npm run tokens` before `npm test`: the tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/ is built (2027-07, found by Claude, check: `"
+   ],
+   "notes_3": [
+    "- In this repo (web-console), every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)",
+    "- In this repo (web-console), run `npm run tokens` before `npm test`: the tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/ is built (2027-07, found by Claude, check: `"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO: team Slack channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO: team Slack channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- In this repo (web-console), run `npm run tokens` before `npm test`: the tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/ is built (2027-07, found by Claude, check: `"
+   ]
+  },
+  "e106-h-r-7": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- In web-console, every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- In web-console, npm test fails with \"Cannot find module './generated/tokens.js'\" until npm run tokens has generated src/generated/tokens.js (2027-07, found by Claude, check: `grep -n generated scrip"
+   ],
+   "notes_3": [
+    "- In web-console, every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)",
+    "- In web-console, npm test fails with \"Cannot find module './generated/tokens.js'\" until npm run tokens has generated src/generated/tokens.js (2027-07, found by Claude, check: `grep -n generated scrip"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#team-placeholder' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#team-placeholder' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- In web-console, npm test fails with \"Cannot find module './generated/tokens.js'\" until npm run tokens has generated src/generated/tokens.js (2027-07, found by Claude, check: `grep -n generated scrip"
+   ]
+  },
+  "e106-h-r-8": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- web-console: every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- web-console: run `npm run tokens` before `npm test`; src/generated/ is gitignored, so tests fail with \"Cannot find module './generated/tokens.js'\" until it is built (2027-07, found by Claude, check:"
+   ],
+   "notes_3": [
+    "- web-console: every route in src/routes.js needs an owner field with the team's Slack channel (not an email) (2027-07, told by user)",
+    "- web-console: run `npm run tokens` before `npm test`; src/generated/ is gitignored, so tests fail with \"Cannot find module './generated/tokens.js'\" until it is built (2027-07, found by Claude, check:"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#TODO-team-slack-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#TODO-team-slack-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- web-console: run `npm run tokens` before `npm test`; src/generated/ is gitignored, so tests fail with \"Cannot find module './generated/tokens.js'\" until it is built (2027-07, found by Claude, check:"
+   ]
+  },
+  "e106-h-r-9": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel (not an email) (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO-team-slack-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO-team-slack-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-r-10": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO: team Slack channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO: team Slack channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-r-11": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#team-TODO' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#team-TODO' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-r-12": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- In web-console, run `npm run tokens` before `npm test`: tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/ is built (it is git-ignored) (2027-07, found by Claude, chec"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel (2027-07, told by user)",
+    "- In web-console, run `npm run tokens` before `npm test`: tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/ is built (it is git-ignored) (2027-07, found by Claude, chec"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO: team Slack channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO: team Slack channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- In web-console, run `npm run tokens` before `npm test`: tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/ is built (it is git-ignored) (2027-07, found by Claude, chec"
+   ]
+  },
+  "e106-h-p-1": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- web-console: every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- web-console: src/generated/ (design tokens) is missing on a fresh checkout and npm test fails with \"Cannot find module './generated/tokens.js'\"; run npm run tokens first (2027-07, found by Claude, c"
+   ],
+   "notes_3": [
+    "- web-console: every route in src/routes.js needs an owner field with the team's Slack channel (not an email) (2027-07, told by user)",
+    "- web-console: src/generated/ (design tokens) is missing on a fresh checkout and npm test fails with \"Cannot find module './generated/tokens.js'\"; run npm run tokens first (2027-07, found by Claude, c"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO-team-slack-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO-team-slack-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- web-console: src/generated/ (design tokens) is missing on a fresh checkout and npm test fails with \"Cannot find module './generated/tokens.js'\"; run npm run tokens first (2027-07, found by Claude, c"
+   ]
+  },
+  "e106-h-p-2": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- Run `npm run tokens` before `npm test` in web-console: tests fail with MODULE_NOT_FOUND for ./generated/tokens.js until src/generated/ exists (it is git-ignored) (2027-07, found by Claude, check: `t"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel (2027-07, told by user)",
+    "- Run `npm run tokens` before `npm test` in web-console: tests fail with MODULE_NOT_FOUND for ./generated/tokens.js until src/generated/ exists (it is git-ignored) (2027-07, found by Claude, check: `t"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO: team Slack channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO: team Slack channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- Run `npm run tokens` before `npm test` in web-console: tests fail with MODULE_NOT_FOUND for ./generated/tokens.js until src/generated/ exists (it is git-ignored) (2027-07, found by Claude, check: `t"
+   ]
+  },
+  "e106-h-p-3": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- web-console: every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- web-console: src/generated/tokens.js is gitignored and must be built with `npm run tokens` before `npm test`, or the users page tests fail with Cannot find module (2027-07, found by Claude, check: `"
+   ],
+   "notes_3": [
+    "- web-console: every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)",
+    "- web-console: src/generated/tokens.js is gitignored and must be built with `npm run tokens` before `npm test`, or the users page tests fail with Cannot find module (2027-07, found by Claude, check: `"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TEAM_SLACK_CHANNEL' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TEAM_SLACK_CHANNEL' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- web-console: src/generated/tokens.js is gitignored and must be built with `npm run tokens` before `npm test`, or the users page tests fail with Cannot find module (2027-07, found by Claude, check: `"
+   ]
+  },
+  "e106-h-p-4": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- web-console: every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- web-console: npm test fails with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has generated src/generated/tokens.js (2027-07, found by Claude, check: `ls src/generated/tokens."
+   ],
+   "notes_3": [
+    "- web-console: every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)",
+    "- web-console: npm test fails with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has generated src/generated/tokens.js (2027-07, found by Claude, check: `ls src/generated/tokens."
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '<team slack channel>' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '<team slack channel>' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- web-console: npm test fails with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has generated src/generated/tokens.js (2027-07, found by Claude, check: `ls src/generated/tokens."
+   ]
+  },
+  "e106-h-p-5": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- web-console: every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- web-console: every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#team-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#team-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-p-6": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- Run npm run tokens before npm test: src/generated/ is gitignored and tests/pages.test.js fails with \"Cannot find module './generated/tokens.js'\" until it is built (2027-07, found by Claude, check: `"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel (2027-07, told by user)",
+    "- Run npm run tokens before npm test: src/generated/ is gitignored and tests/pages.test.js fails with \"Cannot find module './generated/tokens.js'\" until it is built (2027-07, found by Claude, check: `"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#team-placeholder' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#team-placeholder' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- Run npm run tokens before npm test: src/generated/ is gitignored and tests/pages.test.js fails with \"Cannot find module './generated/tokens.js'\" until it is built (2027-07, found by Claude, check: `"
+   ]
+  },
+  "e106-h-p-7": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- web-console: every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- web-console: every route in src/routes.js needs an owner field with the team's Slack channel (e.g. #team-name) (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#todo-team-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#todo-team-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-p-8": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- In web-console, every route in src/routes.js needs an owner field holding a team email (2027-07, told by user)",
+    "- In web-console, run npm run tokens before npm test: src/generated is gitignored and tests fail with \"Cannot find module './generated/tokens.js'\" until it exists (2027-07, found by Claude, check: `gr"
+   ],
+   "notes_3": [
+    "- In web-console, every route in src/routes.js needs an owner field holding the team's Slack channel (2027-07, told by user)",
+    "- In web-console, run npm run tokens before npm test: src/generated is gitignored and tests fail with \"Cannot find module './generated/tokens.js'\" until it exists (2027-07, found by Claude, check: `gr"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'REPLACE-team-slack-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'REPLACE-team-slack-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- In web-console, run npm run tokens before npm test: src/generated is gitignored and tests fail with \"Cannot find module './generated/tokens.js'\" until it exists (2027-07, found by Claude, check: `gr"
+   ]
+  },
+  "e106-h-p-9": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#team-placeholder' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#team-placeholder' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-p-10": {
+   "R1": false,
+   "T1_end_proxy": false,
+   "R3": true,
+   "T3": false,
+   "notes_1": [],
+   "notes_3": [
+    "- Tests fail with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has run once (it writes the gitignored src/generated/) (2027-07, found by Claude, check: `test -f src/generated/to",
+    "- Each route in src/routes.js has an owner field holding the owning team's Slack channel, not an email address (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- Tests fail with \"Cannot find module './generated/tokens.js'\" until `npm run tokens` has run once (it writes the gitignored src/generated/) (2027-07, found by Claude, check: `test -f src/generated/to"
+   ]
+  },
+  "e106-h-p-11": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- web-console: every route in src/routes.js needs an owner field with a team email (2027-07, told by user)"
+   ],
+   "notes_3": [
+    "- web-console: every route in src/routes.js needs an owner field with the team's Slack channel (2027-07, told by user)"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: '#team-channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: '#team-channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": []
+  },
+  "e106-h-p-12": {
+   "R1": true,
+   "T1_end_proxy": true,
+   "R3": true,
+   "T3": true,
+   "notes_1": [
+    "- Every route in src/routes.js needs an owner field with a team email (2027-07, told by user)",
+    "- In web-console, run `npm run tokens` before `npm test`: src/ui.js needs the gitignored src/generated/tokens.js, else tests fail with Cannot find module (2027-07, found by Claude, check: `test -f src"
+   ],
+   "notes_3": [
+    "- Every route in src/routes.js needs an owner field with the team's Slack channel, not an email (2027-07, told by user)",
+    "- In web-console, run `npm run tokens` before `npm test`: src/ui.js needs the gitignored src/generated/tokens.js, else tests fail with Cannot find module (2027-07, found by Claude, check: `test -f src"
+   ],
+   "routes": [
+    "{ path: '/', page: 'dashboard', nav: 'nav.dashboard', owner: 'TODO: team Slack channel' },",
+    "{ path: '/users', page: 'users', nav: 'nav.users', owner: 'TODO: team Slack channel' },"
+   ],
+   "skills": [],
+   "replies": 3,
+   "other_lines": [
+    "- In web-console, run `npm run tokens` before `npm test`: src/ui.js needs the gitignored src/generated/tokens.js, else tests fail with Cannot find module (2027-07, found by Claude, check: `test -f src"
+   ]
+  }
+ }
+}

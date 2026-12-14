@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.85 (no new version: nothing a session loads has changed)
+
+- **Experiment 106: a rule, then a task.** The clause of 0.2.85 also lands on a rule followed by a task in two sentences, a shape it was not tried on. The released plugin against 0.2.84 on "every route needs an owner field with a team email. add it to the existing routes" and a later correction of it, Haiku, 12 runs an arm: rule saved, correction replacing it and both edits made in 11 of 12 with the clause and 11 of 12 without; nothing saved that was neither told nor worked out, in either. The clause stays. The README has the counts.
+
 ## 0.2.85
 A message that states several things is saved whole by a small model.
 
