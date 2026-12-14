@@ -143,7 +143,7 @@ Copilot is set to. Two consequences:
 ### F6. Fifteen skill texts name Claude Code throughout. Medium.
 
 The skills and standing rules use `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_SESSION_ID}` on 14 lines, name
-`~/.claude/...` paths 97 times and are called as `/self-improve:<name>`. Three hand-kept copies
+`~/.claude/...` paths 80 times and are called as `/self-improve:<name>`. Three hand-kept copies
 would drift within a week: a release already has twenty steps and the version in sixteen places.
 
 Recommendation: one source and a build step that writes each host's copy, with a check that the Claude
