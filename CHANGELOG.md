@@ -1,6 +1,16 @@
 # Changelog
 
-## Since 0.2.84 (no new version: nothing a session loads has changed)
+## 0.2.85
+A message that states several things is saved whole by a small model.
+
+- **What was found.** Experiment 104: given three facts in one message (the order of the weekly numbers, the currency, the output path), Claude Haiku 5.5 kept all three in 15 of 24 sessions. Six kept one or two; three took the message as an instruction for the report at hand and saved nothing. Sonnet and Opus kept all three every time.
+- **The change.** When a request may state a fact and has more than one sentence, the line the hook adds to it carries one more clause: "the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first". A one-sentence message gets the line it got before, to the character; an ordinary request gets nothing new.
+- **The evidence.** Experiment 105, 62 sessions. All three facts kept: 18 of 18 with the clause against 11 of 18 as released (p = 0.004). The next message held a rule and a one-off ("we never count refunded orders as revenue. just this once leave the top 5 out"): the rule was saved in 18 of 18, the one-off in none, in either arm. No reply carried the clause's words. Sonnet and Opus: 4 of 4.
+- **The other variant, not released.** A line printed by the note command after it saved one line ("read the user's message once more"): 15 of 18, not more than the released arm by the test (p = 0.13). It cannot reach a session that never saved, and two of its three misses were that.
+- **Costs and limits.** The line is 525 characters instead of 350 on a request of several sentences that may state a fact, and unchanged on every other. A rule followed by a task ("every route needs an owner field. add it to the existing routes") is two sentences and gets the clause too; that shape was tested only through the guard message. A list of facts given in one sentence gets no clause. One message, one repo; two variants were each tested against one released arm.
+- Script checks: 759 (6 new, 1 changed for the clause).
+
+## Between 0.2.84 and 0.2.85
 
 - **Experiment 104: a message with several facts.** The message of the week script that gives three facts at once (the order of the weekly numbers, EUR with no decimals, the output path), after two turns of work; the released plugin against the same plugin with the long rules uncut. The cut of 0.2.84 is not the cause: all three kept in 7 of 12 Haiku runs against 8 of 12 (p = 0.5). The fault is real on the small model: 15 of 24 runs kept all three, 6 kept one or two (most often dropping the order), 3 took the message as an instruction for the report at hand and saved nothing. Sonnet and Opus 6 of 6. Nothing changed; a variant is tested next.
 

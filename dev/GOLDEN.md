@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 104 (0.2.47 to 0.2.84)
+## Experiments 1 to 105 (0.2.47 to 0.2.85)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -767,6 +767,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E102 | experiment 101 again, mended: auto mode, an ordinary request before each switch; released against a repo switch that ignores a non-folder argument; Haiku 12 an arm, Sonnet and Opus 2 each | all four (off written, held back, on again, kept): Haiku 11 of 12 against 12 of 12 (p = 0.5), Sonnet and Opus 4 of 4 both; the one failing run wrote `no_save: e02` and said saving was off | released as 0.2.83 by the plan's third clause: the script reproduces the fault and the variant met its bar |
 | E103 | the week-5 script on Haiku, once as released (long rules 4,703 characters) and twice with them cut to 4,496, no instruction taken out | both cut weeks met every bar; recall 23 of 24 each against 24 of 24 (p = 0.44); the same check missed in both: of three facts in one message one was saved at that turn | released as 0.2.84; the limit is 4,500 again; the several-facts message gets its own experiment |
 | E104 | one message with three facts (order, currency, output path) after two turns of work; released (cut long rules) against the uncut text, Haiku 12 an arm; Sonnet and Opus 3 each | all three kept: Haiku 7 of 12 against 8 of 12 (p = 0.5), Sonnet 3 of 3, Opus 3 of 3; of the 9 Haiku misses 6 kept one or two facts and 3 none | the cut stays; a fault on the small model, a variant tested in E105 |
+| E105 | the three-fact message, then a rule with a one-off as a guard; released against (a) a clause in the hook's line on a several-sentence message and (b) a line from the note command after one saved line; Haiku 18 an arm, Sonnet and Opus 2 each on a and b | all three kept: 11 of 18 released, 18 of 18 with a (p = 0.004), 15 of 18 with b (p = 0.13); the one-off saved 0 of 62; Sonnet and Opus 8 of 8 | a released as 0.2.85; b not |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

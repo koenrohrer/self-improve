@@ -660,7 +660,8 @@ for words in ["every route needs an owner field with a team email. add it to the
               "the owner field should be the team's slack channel, not an email. change them", "the incident number goes in INCIDENT now, not in REASON",
               "all dashboards get a team tag, fix the ones without"]:
     rc, out, err = pb.hook("prompt", prompt=words)
-    ok(f"round 4: a rule given with a task gets the reminder ('{words[:30]}')", out.startswith(MAYBE + "state a fact") and "save it with the capture-knowledge skill, in this same turn (also when the task itself has to wait), and end with the Saved: or Proposed: line" in out, out)
+    # since 0.2.85 a message of two sentences (the rule, then the task) also carries the several-sentences clause
+    ok(f"round 4: a rule given with a task gets the reminder ('{words[:30]}')", out.startswith(MAYBE + "state a fact") and "save it with the capture-knowledge skill" in out and ", in this same turn (also when the task itself has to wait), and end with the Saved: or Proposed: line" in out and ("several sentences" in out) == (". " in words), out)
 for words in ["run all the tests", "list every route with a budget over 500", "show me each service and its replica count", "why is this not in the changelog"]:
     rc, out, err = pb.hook("prompt", prompt=words)
     ok(f"round 4: '{words[:30]}' stays an ordinary request", out.startswith(QUIET), out)
@@ -1678,6 +1679,21 @@ ok("repo on with a real folder: that folder is on again", rc == 0 and out.starts
 rs.write("self-improve/settings.md", "mode: auto\nno_save: e02\n")
 rc, out, err = rs.hook("prompt", prompt="fyi we use pnpm here")
 ok("a line an older version wrote with a session id switches nothing off", out.startswith(MAYBE), out)
+
+# ---------- a message of several sentences that may state a fact (0.2.85, experiments 104 and 105) ----------
+CLAUSE = "; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first"
+sev = Box(); sev.hook("session-start"); sev.hook("prompt", prompt="hello")
+rc, one, err = sev.hook("prompt", prompt="fyi we use pnpm here")
+ok("several sentences: a one-sentence fact gets the line without the clause", one.startswith(MAYBE + "state a fact") and "several sentences" not in one and "save it with the capture-knowledge skill, in this same turn" in one, one)
+rc, out, err = sev.hook("prompt", prompt="for the weekly numbers: revenue first, then active customers, then the top 5 customers. amounts in EUR with no decimals. and the file goes to out/weekly-<monday>.md")
+ok("several sentences: a fact message of three sentences gets the clause, in one line", out.startswith(MAYBE + "state a fact") and ("save it with the capture-knowledge skill" + CLAUSE + ", in this same turn") in out and out.count("\n") == 1, out)
+ok("several sentences: the clause is the only difference from the one-sentence line", out.replace(CLAUSE, "") == one, out)
+rc, out, err = sev.hook("prompt", prompt="we deploy on tuesdays; never on fridays")
+ok("several sentences: a semicolon between two statements counts", "several sentences" in out, out)
+rc, out, err = sev.hook("prompt", prompt="fyi we use pnpm here.  ")
+ok("several sentences: a full stop at the end of one sentence does not count", out.startswith(MAYBE + "state a fact") and "several sentences" not in out, out)
+rc, out, err = sev.hook("prompt", prompt="run the tests. then show me the diff")
+ok("several sentences: an ordinary request of two sentences gets no clause", "several sentences" not in out, out)
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:

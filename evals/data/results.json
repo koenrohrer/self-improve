@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.84",
+ "plugin_version": "0.2.85",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -100,7 +100,7 @@
    "id": "G14",
    "group": "Experience",
    "label": "Size and speed limits",
-   "bar": "Standing rules at most 4,750 characters (4,500 until 0.2.47; raised for one sentence that experiment 4 showed to be worth it), the per-prompt line at most 350, loaded notes at most 4,000, the prompt hook at most 50 ms on Linux."
+   "bar": "Standing rules at most 4,500 characters (4,750 from 0.2.48 to 0.2.83, for one sentence that experiment 4 showed to be worth it; experiment 103 cut the text back), the per-prompt line at most 350, loaded notes at most 4,000, the prompt hook at most 50 ms on Linux."
   },
   {
    "id": "G15",
@@ -6957,6 +6957,37 @@
    },
    "decision": "the cut stays; a fault on the small model is established; a variant is tested in experiment 105",
    "plan_committed_before_run": "eea2ac7"
+  },
+  "E105": {
+   "question": "does a clause in the hook's line, or a line from the note command, make a small model keep all of a several-fact message without saving a one-off",
+   "sessions": 62,
+   "turns": 248,
+   "all_three_kept_haiku": {
+    "released": [
+     11,
+     18
+    ],
+    "hook_line_clause": [
+     18,
+     18
+    ],
+    "p_hook_line": 0.0038,
+    "note_command_line": [
+     15,
+     18
+    ],
+    "p_note_command": 0.1321
+   },
+   "one_off_saved": [
+    0,
+    62
+   ],
+   "sonnet_opus_all_three": [
+    8,
+    8
+   ],
+   "decision": "the hook-line clause released as 0.2.85; the note-command line not released",
+   "plan_committed_before_run": "d21fb66"
   }
  }
 }

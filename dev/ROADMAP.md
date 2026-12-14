@@ -318,6 +318,7 @@ step behind its own experiment with the plan committed first:
      Experiment 102: the second attempt; the fault once in 12 released runs, never with the change; released as 0.2.83 on the script evidence.
      Experiment 103: the long rules cut to 4,496 characters; every bar met in two weeks, one three-fact message saved in part in both; released as 0.2.84.
      Experiment 104: a three-fact message kept whole in 15 of 24 Haiku runs, cut or uncut alike; a fault, nothing changed yet.
+     Experiment 105: a clause in the hook's line on a several-sentence message, 18 of 18 against 11 of 18, no one-off saved; released as 0.2.85.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

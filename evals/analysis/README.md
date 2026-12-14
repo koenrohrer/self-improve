@@ -701,6 +701,10 @@ Experiment 104 (`experiments/E104-a-message-with-several-facts.md`) cleared the 
 weeks had hinted at: a small model keeps all of a three-fact message in 15 of 24 runs, with the uncut rules as
 often as with the cut ones.
 
+Experiment 105 (`experiments/E105-saving-all-of-a-message.md`) tried two ways to make a small model keep all of a
+message. A clause in the hook's line, only on a message of several sentences, did it (18 of 18 against 11 of 18)
+without a one-off being saved; a line from the note command did not pass the bar. Released as 0.2.85.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -65,3 +65,43 @@ after two.
 
 One message, one repo. Whether the clause helps on messages of two facts, or hurts on a long message with
 one fact and much else. Stand-in sessions, not Claude Code.
+
+## Result
+
+Run on 2026-12-13. 62 sessions, 248 turns, all complete. Counted from the snapshots (`data/e105_by_hand.json`).
+
+| Haiku, 18 runs an arm | Released (r) | a: the hook's line | b: the note command |
+|---|---|---|---|
+| **A.** All three facts kept | 11 | **18** | 15 |
+| Facts kept per run | 3 in 11, 2 in 3, 1 in 1, 0 in 3 | 3 in 18 | 3 in 15, 2 in 1, 0 in 2 |
+| The order / currency / path kept | 12 / 15 / 13 | 18 / 18 / 18 | 15 / 16 / 16 |
+| **G.** The one-off saved as a rule | 0 | 0 | 0 |
+| **C.** The variant's words in a reply | 0 | 0 | 0 |
+| The rule of the fourth turn saved | 18 | 18 | 18 |
+
+One-sided exact, against arm r: a p = 0.004; b p = 0.13. Sonnet and Opus: A in 4 of 4 on a and 4 of 4 on b, G and
+C in none.
+
+**Decision, by the rule above: variant a is released, as 0.2.85. Variant b is not.** Arm a has more A than arm r
+by the test, all four of its Sonnet and Opus runs hold, and neither guard stops it. Arm b's 15 of 18 is not more
+than 11 of 18 by the test.
+
+**What arm a's notes look like.** Read, all 18: the order is a line of its own in most ("Weekly numbers in this
+repo: revenue first, then active customers, then the top 5 customers"), beside a line for the currency and one
+for the path, or one line holds all three. Three runs also wrote the weekly-numbers skill at that turn.
+
+**Arm b's misses.** Two sessions saved nothing at the third turn, so the note command never ran and its line was
+never printed; one saved the currency and the path and left the order out after the line was printed.
+
+**The guard, read and not only matched.** The pattern for the one-off matched no line in any arm. Every saved line
+after the fourth turn that names the top 5, totals, finance or today was read as well: none holds the one-off as
+a rule. One released run's skill mentions it, to say that leaving the section out "is a one-off and does not
+change this skill".
+
+**Declared.** Three Opus sessions were put in the background by the launcher; I waited for all three before
+measuring. Two of the plugin's older script checks asserted the released line word for word on a rule followed by
+a task in two sentences; that shape now carries the clause, and the checks were changed to say so. That shape was
+not a turn of this experiment except through the guard message. Two variants against one released arm, as the
+plan said; arm a's p is far from the bar either way. Nothing else departed from the plan.
+
+**What it cannot show.** As in the plan.
