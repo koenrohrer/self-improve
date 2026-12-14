@@ -7512,6 +7512,30 @@
     ]
    },
    "decision": "released as 0.2.90"
+  },
+  "E118": {
+   "question": "after a week with seven lasting things no note holds, how many does the next week's work follow with a look back in between and without, and where are they lost",
+   "sessions": 36,
+   "turns": 144,
+   "followed_of_7_mean": {
+    "no_look_back": 1.58,
+    "look_back": 6.83
+   },
+   "exact_p": 4e-07,
+   "with_a_look_back_of_84": {
+    "found": 84,
+    "saved": 84,
+    "followed": 82
+   },
+   "one_off_offered": [
+    0,
+    12
+   ],
+   "written_before_the_answer": [
+    0,
+    12
+   ],
+   "decision": "nothing changed; no stage loses enough to take up; next part on dev/COVERAGE.md"
   }
  }
 }

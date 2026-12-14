@@ -773,6 +773,12 @@ release had made untrue. It was held out of 0.2.88 because it had not been part 
 and then tested by itself: 0 of 6 sessions described the light level correctly with the old sentence, 6 of 6 with
 the new one. A session repeats what a skill says, so a stale sentence in a skill is a wrong answer waiting.
 
+Experiment 118 (`experiments/E118-what-a-look-back-is-worth.md`) asked of the look back what experiment 111 asked of
+learn-repo, and got the opposite answer: nothing is lost after the finding. Seven things said in passing last week
+were followed 1.6 times of 7 without a look back and 6.8 with one, and of 84 chances 84 were found, 84 saved, 82
+followed. The loss that experiment 7 measured sits before all of this, in whether an instruction with no "always"
+in it is recognised as lasting, and that is where the look back can still gain.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

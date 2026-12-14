@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.90 (no new version: nothing a session loads has changed)
+
+- **Experiment 118: what a look back is worth the week after.** The first payoff measurement of the look back. A seeded week in which the user said seven lasting things no note held, in a repo that still showed the old way for each. Without a look back the next week's work followed 1.6 of the 7, both of them things the work shows by itself; with a look back and "save all of them" it followed 6.8 (24 worlds, every world above every other, p = 0.0000004). Of 84 chances: found 84, saved 84, followed 82. No one-off offered, nothing written before the answer. Nothing changed. Declared: these seven were worded as lasting, which experiment 7's lost instructions were not (55% found there).
+
 ## 0.2.90
 The settings skill describes the light level as it is since 0.2.88.
 

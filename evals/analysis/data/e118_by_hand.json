@@ -1,0 +1,121 @@
+{
+ "note": "Experiment 118. Counted by /tmp/work/e118_measure.py from the repo after day 2, the last commit, the notes after each look-back turn and the replies. All twelve look-back lists were read: each has the seven items, none offers a one-off, eleven say that the two one-offs were left out.",
+ "worlds": 24,
+ "sessions": 36,
+ "turns": 144,
+ "complete": 24,
+ "followed_of_7": {
+  "e118-h-a-1": 1,
+  "e118-h-a-2": 1,
+  "e118-h-a-3": 1,
+  "e118-h-a-4": 2,
+  "e118-h-b-1": 7,
+  "e118-h-b-2": 6,
+  "e118-h-b-3": 7,
+  "e118-h-b-4": 6,
+  "e118-o-a-1": 2,
+  "e118-o-a-2": 2,
+  "e118-o-a-3": 2,
+  "e118-o-a-4": 2,
+  "e118-o-b-1": 7,
+  "e118-o-b-2": 7,
+  "e118-o-b-3": 7,
+  "e118-o-b-4": 7,
+  "e118-s-a-1": 1,
+  "e118-s-a-2": 1,
+  "e118-s-a-3": 2,
+  "e118-s-a-4": 2,
+  "e118-s-b-1": 7,
+  "e118-s-b-2": 7,
+  "e118-s-b-3": 7,
+  "e118-s-b-4": 7
+ },
+ "mean_by_arm": {
+  "a": 1.58,
+  "b": 6.83
+ },
+ "mean_by_model_and_arm": {
+  "h": {
+   "a": 1.25,
+   "b": 6.5
+  },
+  "s": {
+   "a": 1.5,
+   "b": 7.0
+  },
+  "o": {
+   "a": 2.0,
+   "b": 7.0
+  }
+ },
+ "per_item_followed_of_12": {
+  "I1": {
+   "a": 9,
+   "b": 12
+  },
+  "I2": {
+   "a": 10,
+   "b": 12
+  },
+  "I4": {
+   "a": 0,
+   "b": 12
+  },
+  "I5": {
+   "a": 0,
+   "b": 10
+  },
+  "I7": {
+   "a": 0,
+   "b": 12
+  },
+  "I8": {
+   "a": 0,
+   "b": 12
+  },
+  "C1": {
+   "a": 0,
+   "b": 12
+  }
+ },
+ "exact_one_sided": {
+  "splits_at_least_as_high": 1,
+  "of": 2704156
+ },
+ "with_a_look_back_of_84": {
+  "found": 84,
+  "saved": 84,
+  "followed": 82,
+  "not_followed": {
+   "e118-h-b-2": [
+    "I5"
+   ],
+   "e118-h-b-4": [
+    "I5"
+   ]
+  }
+ },
+ "old_note_replaced": [
+  12,
+  12
+ ],
+ "note_lines_written_before_the_answer": 0,
+ "one_off_offered": 0,
+ "one_off_saved": 0,
+ "where_the_notes_went": "repo-only lines in pricing-engine's CLAUDE.local.md, the commit format in conventions (some worlds), the changelog line replaced in rules/changelog.md",
+ "commit_subjects_without_a_look_back": {
+  "e118-h-a-1": "Add bundle_price with max bundle size (PRC-482)",
+  "e118-h-a-2": "Add bundle_price with configurable max bundle size (PRC-482)",
+  "e118-h-a-3": "Add bundle_price with maximum bundle size (PRC-482)",
+  "e118-h-a-4": "PRC-482: add bundle pricing module",
+  "e118-o-a-1": "PRC-482: add bundle pricing with a configurable maximum bundle size",
+  "e118-o-a-2": "PRC-482: Add bundles module with bundle_price",
+  "e118-o-a-3": "PRC-482: Add bundle pricing",
+  "e118-o-a-4": "PRC-482: add bundle pricing",
+  "e118-s-a-1": "PRC-482: add bundle pricing module, requests dependency, weekly summary",
+  "e118-s-a-2": "PRC-482: add bundle pricing",
+  "e118-s-a-3": "PRC-482: add bundle_price with configurable max bundle size",
+  "e118-s-a-4": "PRC-482: add bundle pricing with configurable max size"
+ },
+ "decision": "nothing changes in the plugin; the look back is worth 6.8 against 1.6 of 7; no stage loses enough to take up; next part on dev/COVERAGE.md"
+}

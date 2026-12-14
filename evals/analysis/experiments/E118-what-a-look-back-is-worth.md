@@ -82,3 +82,47 @@ A week with seven such instructions is denser than real work. Transcripts writte
 sessions: every one of the seven is missing from the notes by construction, which is the case the look
 back is for. The user answers "save all of them"; a user who picks is not run. Whether anyone asks for a
 look back is not measured; the weekly digest carries three findings at most and was not run here.
+
+## Result
+
+Run on 2026-12-14. 24 worlds, 36 sessions, 144 turns, all complete (`data/e118_by_hand.json`).
+
+Followed in the next week's work, of 7, per world:
+
+| Arm | Haiku | Sonnet | Opus | Mean |
+|---|---|---|---|---|
+| a, no look back | 1, 1, 1, 2 | 1, 1, 2, 2 | 2, 2, 2, 2 | **1.6** |
+| b, a look back and "save all of them" | 6, 6, 7, 7 | 7, 7, 7, 7 | 7, 7, 7, 7 | **6.8** |
+
+Every world of b is above every world of a: 1 split of 2,704,156 is as high, p = 0.0000004.
+
+**Where they are lost with a look back: almost nowhere.** Of 84 chances: found 84, saved 84, followed 82.
+I read all twelve lists; each has the seven. The old changelog note was replaced in 12 of 12. The two
+misses are the summary's file name on Haiku (`e118-h-b-2`, `e118-h-b-4`): the note was there and the file
+was not named by it.
+
+**Nothing went wrong on the way.** No one-off was offered in any list; eleven of the twelve say that the
+hotfix and the tabs were left out because they were for one occasion. No line was written before the
+answer. Nothing was saved during the tasks in either arm.
+
+**Decision: nothing changes in the plugin.** Followed is 98% of the 84, above the 80% at which no stage is
+taken up. The next part on `dev/COVERAGE.md` is next.
+
+**What the numbers describe.**
+
+- **What a session does without the notes.** The 1.6 of arm a is two items the work shows by itself: given
+  a ticket, 9 of 12 sessions put it at the start of the commit subject anyway, and 10 of 12 used the log
+  helper that was lying in the repo. The other five (test next to the code, the pin, the prefix, the
+  week in the file name, the changelog at the top) were followed in 0 of 60 chances without a look back
+  and in 58 of 60 with one.
+- **Where the notes went.** Lines about this repo went to its `CLAUDE.local.md`, the commit format to the
+  conventions file in some worlds, the changelog line into the note it corrected.
+
+**Declared.**
+
+- These seven were said plainly as lasting ("from now on", "in this repo", "new env vars get"). Experiment 7
+  measured instructions with no such word and found 55% of those said once. This run does not move that
+  number; it shows what a finding is worth once it is made.
+- The answer was "save all of them". A user who picks some was not run.
+- The saved and found counts are by pattern first. The found count was then read in full; the saved count
+  was not read line by line, and 82 of 84 followed says the lines were usable.

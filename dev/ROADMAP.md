@@ -331,6 +331,7 @@ step behind its own experiment with the plan committed first:
      Experiment 115: third pair of repos, guards against the released arm; both changes 10.5 of 15 against 5.9 (p = 0.0016), the line alone 6.8 (p = 0.24) and the other team's names copied in 4 of 4 Haiku worlds; every guard held for both; released as 0.2.88; next: the settings skill's sentence on the light level, and whether a learning session opens .env.
      Experiment 116: a learning session read the repo's .env in 7 of 24 worlds with the released skill (Haiku 5 of 10) and in 1 of 24 with a sentence that names the commands and the other way to search (p = 0.024); released as 0.2.89; next: the settings skill's sentence (experiment 117).
      Experiment 117: the settings skill's sentence on the light level, 0 of 6 against 6 of 6 sessions saying what the plugin does now; released as 0.2.90; next: what look-back and share-notes are worth.
+     Experiment 118: a look back is worth 6.8 against 1.6 of 7 things said in passing last week; found 84, saved 84, followed 82 of 84; nothing changed; next: share-notes as one chain, then the open lines of dev/COVERAGE.md.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

@@ -15,7 +15,7 @@ commit as its result.
 |---|---|---|---|
 | capture-knowledge | E1 to E6, E8, E36, E37, E56, E57, E104 to E107, E110 | rounds (a saved note is used: criterion G9), E40 to E45 | no open question |
 | learn-repo | E71, E74, E78, E116 | E111 to E115 | notes the user dictated, with the same hook line |
-| look-back | round 37, E7, E11 | **open** | E118: found, saved and followed the week after |
+| look-back | round 37, E7, E11 | E118 (6.8 against 1.6 of 7) | an instruction with no word like "always", said once: found about half the time (E7) |
 | share-notes | E60, E61, E91, E92, E96, E97 | E58 and E62 measure the reading side only | **open**: one chain, my notes to a colleague's session |
 | skill-upkeep | E85 to E87, rounds (G10, G11) | **open** | does the third request use the skill, and is the work right |
 | learn-reviews | E67 to E69 | **open** | is the next change made the way reviewers ask |
@@ -46,7 +46,7 @@ commit as its result.
 | Next to Claude Code's own memory | round 30 | **open** | **open**: a fact held in both, then changed |
 | A session that changes model | script checks only | **open** | **open**: rules and cues after a switch to a small model |
 | The note command and its options | script checks, E72, E73, E89 | not applicable | no open question |
-| The sessions extract (look-back's input) | script checks, E7 | part of look-back | with E118 |
+| The sessions extract (look-back's input) | script checks, E7, E118 | part of look-back | no open question |
 
 ## Not runnable from here
 
