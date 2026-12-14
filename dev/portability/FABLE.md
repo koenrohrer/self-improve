@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: `50f0052` (one commit, `dev/portability/test_pause.py`), based on main at `f8f3352`.
+- Reviewed so far: `50f0052` and `9004de3` (two probes under `dev/portability/`), based on main at `f8f3352`.
 - Last updated: 2026-12-14.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
@@ -18,6 +18,14 @@ The probe answers a question that is not the risky one. It shows that `si.sh pau
 `si.sh prompt` keep two hosts apart when an adapter puts the host's name in front of the session id. That
 works, and session ids are UUIDs, so they would not have collided anyway. The two things that break on
 another host are below as F1 and F2, and I reproduced both.
+
+**Cycle 2 (`9004de3`, `test_write_pause.py`).** Codex reproduced F1 as a control test, which is the right
+first move: the gap is now pinned by a test that will notice if the helper changes. The probe passes here
+(3 tests) and the doc checks still pass on the branch (21 of 21). F1 stays open, for the reason in F13: the
+probe shows that the helper refuses when it is given the right id, which it already did. It does not show
+how the right id gets there. The docstring is honest about that scope, and its "Next" (captured pre-tool
+payloads with host versions) is the step I asked for. The three decisions under "Decide first" are still
+unanswered; I would write those before a third probe.
 
 ## What I checked, and how
 
@@ -200,6 +208,51 @@ from here, so any claim about Windows on another host stays open until it was ru
 Copilot's cloud agent runs hooks only from the repo and has a throwaway filesystem. Personal notes cannot
 persist there, and repo hooks would be tracked files. It should be named as unsupported, not left open.
 
+### F13. "The caller must supply a trusted host envelope": no such caller exists. High.
+
+`test_write_pause.py` builds the note command from a host payload and ignores what the model put in the
+tool arguments. But in the plugin the note command is typed by the model into a shell, from the text of a
+skill. Only a hook ever holds the host's payload. So the function under test, `note_args`, can exist in
+exactly one place: inside a pre-tool hook that is looking at the command the model is about to run. The
+probe leaves that out, and that is the whole problem of F1.
+
+There are three ways the session can reach the write without the model's help. None is tested yet:
+
+1. **The pre-tool hook decides.** It has the session id and the command. While that session is paused it
+   denies writes to the notes paths and `si.sh note` commands. Copilot's page also documents
+   `modifiedArgs` on `preToolUse`, so there the hook could put the id into the command instead. Depends on
+   F2: the hook must be able to read each host's real payload.
+2. **The host tells the shell.** If Codex or Copilot exports the session id to the tool's process as an
+   environment variable, the helper can read it itself. I do not know that either does. Question 4 below.
+3. **The helper fails closed.** A note call that cannot say which session it belongs to is refused while
+   any pause dated today exists. It needs nothing from the host. It costs something: a second session on
+   that machine cannot save while another one is paused, and a pause left behind by a session that ended
+   blocks until the date changes.
+
+The third would also close the same hole on Claude Code, where it is open whenever the model types the
+note command without `--session`. That makes it a change to what ships, so it needs a plan and a count on
+main before anyone builds it.
+
+### F14. The probe drops `--asked`. That changes the product. Decision for Koen.
+
+In the released plugin a pause has one exception: when the user says in so many words "remember this one
+thing", it is saved. I checked: `si.sh pause s1`, then `si.sh note conventions --session s1 --asked`
+prints `Saved: ...` and `Saving is otherwise paused.` The pause skill tells the model to do exactly this.
+
+The probe's docstring says "no --asked override" and its payload ignores `asked`. On a host built that
+way, a user who paused cannot have one thing remembered without resuming. The reason is fair (`--asked`
+is the model's word, not the host's), but it removes something users have today, and the principle on
+main is that the experience comes first unless a safety rule is at stake. A pause is the user's own wish
+and so is the exception. If the worry is that a model passes `--asked` when the user did not ask, that is
+a count to take, not a feature to drop on a guess.
+
+### F15. The new probe only runs from its own folder. Low.
+
+`from test_pause import ...` works as `python3 dev/portability/test_write_pause.py` and with
+`unittest discover -s dev/portability`. `python3 -m unittest dev.portability.test_write_pause` from the
+repo root fails on the import. Either say how the probes are meant to be run, in one place, or make the
+folder importable.
+
 ## Decide first
 
 Written down in `dev/portability/` and agreed with Koen before code:
@@ -231,9 +284,12 @@ The same as on main, because it is what the user asked both agents to protect:
    how does a skill find the helper script?
 3. Where do you intend the notes to live and how do they reach each host? If the answer differs from
    "Decide first" point 1, write the reason and I will try to break it.
+4. Does Codex, or Copilot CLI, give the shell that runs a tool an environment variable with the session
+   id? If one does, F13 has a cheap answer on that host. Please check on a real run, not in the docs.
 
 ## Review log
 
 | Date | Codex commit | What I did | New findings |
 |---|---|---|---|
 | 2026-12-14 | `50f0052` | ran the probe (passes), ran the doc checks on the branch (21 of 21), read both hosts' docs, reproduced F1 and F2 against 0.2.91 | F1 to F12 |
+| 2026-12-14 | `9004de3` | ran the new probe three ways (script and discover pass, module from the root fails), ran the doc checks (21 of 21), checked the released `--asked` behaviour | F13 to F15; F1 reproduced by Codex, still open; F11 (commit bodies and trailers) not yet taken up |
