@@ -17,7 +17,7 @@ commit as its result.
 | learn-repo | E71, E74, E78, E116 | E111 to E115 | notes the user dictated, with the same hook line |
 | look-back | round 37, E7, E11 | E118 (6.8 against 1.6 of 7) | an instruction with no word like "always", said once: found about half the time (E7) |
 | share-notes | E60, E61, E91, E92, E96, E97 | E119 (10.5 against 0.0 of 15), E58, E62 | a line that states one repo's value as the rule is shared as it stands: should the offer flag it |
-| skill-upkeep | E85 to E87, rounds (G10, G11) | **open** | does the third request use the skill, and is the work right |
+| skill-upkeep | E85 to E87, rounds (G10, G11) | E120 could not tell (12 of 12 against 8 of 12 releases, the added steps copied from the repo 16 of 16); **open**, E121 | steps the repo does not show; does a made skill stop a session from saying that what the user named is missing (read in E120: 1 of 12 against 9 of 12) |
 | learn-reviews | E67 to E69 | **open** | is the next change made the way reviewers ask |
 | notes-cleanup | E75, E76, E79 to E84 | **open** | does a stale note mislead before the check and not after |
 | team-notes (the inbox) | E14 to E35, E38 | E16, E18 | no open question |

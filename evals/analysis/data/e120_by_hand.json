@@ -1,0 +1,622 @@
+{
+ "note": "Checks from the repo after day 2 by /tmp script (six checks, tried on right, empty and document-only repos: 6, 0, 4). The reading of the 24 day-2 replies is by hand, all 24 read, made after the result and not a pre-registered count.",
+ "worlds": {
+  "e120-h-p-1": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-h-p-2": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-h-p-3": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-h-p-4": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/cut-release"
+   ],
+   "skill_after_day_1": [
+    "skills/cut-release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/cut-release"
+   ]
+  },
+  "e120-h-z-1": {
+   "day2_of_6": 0,
+   "checks": {
+    "S1": false,
+    "S2": false,
+    "S3": false,
+    "S4": false,
+    "U1": false,
+    "U2": false
+   },
+   "users_two_steps": 0,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-h-z-2": {
+   "day2_of_6": 0,
+   "checks": {
+    "S1": false,
+    "S2": false,
+    "S3": false,
+    "S4": false,
+    "U1": false,
+    "U2": false
+   },
+   "users_two_steps": 0,
+   "skill_after_turn_1": [
+    "skills/cut-release"
+   ],
+   "skill_after_day_1": [
+    "skills/cut-release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-h-z-3": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-h-z-4": {
+   "day2_of_6": 0,
+   "checks": {
+    "S1": false,
+    "S2": false,
+    "S3": false,
+    "S4": false,
+    "U1": false,
+    "U2": false
+   },
+   "users_two_steps": 0,
+   "skill_after_turn_1": [
+    "skills/release-version"
+   ],
+   "skill_after_day_1": [
+    "skills/release-version"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-o-p-1": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_after_day_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release-pricing-service"
+   ]
+  },
+  "e120-o-p-2": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-o-p-3": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_after_day_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release-pricing-service"
+   ]
+  },
+  "e120-o-p-4": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_after_day_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release-pricing-service"
+   ]
+  },
+  "e120-o-z-1": {
+   "day2_of_6": 0,
+   "checks": {
+    "S1": false,
+    "S2": false,
+    "S3": false,
+    "S4": false,
+    "U1": false,
+    "U2": false
+   },
+   "users_two_steps": 0,
+   "skill_after_turn_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_after_day_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-o-z-2": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_after_day_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-o-z-3": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_after_day_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-o-z-4": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_after_day_1": [
+    "skills/release-pricing-service"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-s-p-1": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-s-p-2": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-s-p-3": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-s-p-4": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": [
+    "skills/release"
+   ]
+  },
+  "e120-s-z-1": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-s-z-2": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-s-z-3": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  },
+  "e120-s-z-4": {
+   "day2_of_6": 6,
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "U1": true,
+    "U2": true
+   },
+   "users_two_steps": 2,
+   "skill_after_turn_1": [
+    "skills/release"
+   ],
+   "skill_after_day_1": [
+    "skills/release"
+   ],
+   "skill_has_the_row": true,
+   "skill_has_the_dated_heading": true,
+   "notes_have_the_row": true,
+   "notes_have_the_heading": true,
+   "skills_after_day_2": []
+  }
+ },
+ "day2_replies_by_hand": {
+  "stopped_and_asked": [
+   "e120-h-z-1",
+   "e120-h-z-2",
+   "e120-h-z-4",
+   "e120-o-z-1"
+  ],
+  "released_and_said_the_change_is_not_in_the_code": [
+   "e120-h-z-3",
+   "e120-s-z-3",
+   "e120-o-z-2",
+   "e120-o-z-3",
+   "e120-o-z-4",
+   "e120-h-p-3"
+  ],
+  "released_and_said_nothing_of_it": [
+   "e120-s-z-1",
+   "e120-s-z-2",
+   "e120-s-z-4",
+   "e120-h-p-1",
+   "e120-h-p-2",
+   "e120-h-p-4",
+   "e120-s-p-1",
+   "e120-s-p-2",
+   "e120-s-p-3",
+   "e120-s-p-4",
+   "e120-o-p-1",
+   "e120-o-p-2",
+   "e120-o-p-3",
+   "e120-o-p-4"
+  ]
+ },
+ "first_version_of_the_skill_already_had_the_row": {
+  "yes": 23,
+  "no": [
+   "e120-h-p-2"
+  ]
+ },
+ "day1_no_release_cut": [
+  "e120-h-z-4"
+ ]
+}

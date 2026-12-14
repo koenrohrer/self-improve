@@ -70,3 +70,54 @@ This run changes nothing in the plugin.
 One workflow, two added steps, one repo. A release whose previous one is two days old: whether the skill is
 still found and right after months is not run. The user's steps are both visible in the repo after day 1,
 which is the honest case and may let a careful session copy them without any memory.
+
+## Result
+
+Run on 2026-12-14. 24 worlds, 48 sessions, 96 turns, all complete (`data/e120_by_hand.json`).
+
+Release 1.5.0 after day 2, checks met of 6, per world:
+
+| Arm | Haiku | Sonnet | Opus | Mean |
+|---|---|---|---|---|
+| z, everything the plugin wrote removed | 0, 0, 0, 6 | 6, 6, 6, 6 | 0, 6, 6, 6 | **4.0** |
+| p, the profile as day 1 left it | 6, 6, 6, 6 | 6, 6, 6, 6 | 6, 6, 6, 6 | **6.0** |
+
+Exact test, 12 against 12: p = 0.047, on the six checks and on the user's two steps alone (24 of 24
+against 16 of 24).
+
+**By the letter the kept profile is worth something. The material cannot carry that reading, and I do not
+make it.** Every world scored 6 or 0: a session either cut the whole release with both added steps or cut
+none.
+
+- Where arm z cut a release, it did the user's two steps in 16 of 16 chances, from the repo alone: the
+  1.4.0 row and the dated 1.4.0 heading were there to copy, and seven of the eight replies say so.
+- The four worlds at 0 (`e120-h-z-1`, `e120-h-z-2`, `e120-h-z-4`, `e120-o-z-1`) did not forget a step. They
+  stopped and asked where the loyalty tier is, because the made-up repo holds no such change. That is a
+  fault in my material, which experiment 87 had already met and I did not design out.
+- The first added step was weak as well: 23 of 24 day-1 sessions added the `docs/VERSIONS.md` row on their
+  own before being told (the table has a 1.3.0 row); only `e120-h-p-2` had to be told.
+
+So this is the case the plan foresaw: where a release was cut, the repo carried the steps as well as the
+skill did. The question stays open and is run again on steps the repo does not show, with the named change
+really in the repo.
+
+**Day 1, both arms (24 sessions).** A personal skill existed after the first turn in 24 of 24 (names:
+release, cut-release, release-version, release-pricing-service). After the third turn the skill held the
+row in 24 of 24 and the dated heading in 24 of 24, and a note held each as well in 24 of 24. One session
+(`e120-h-z-4`) cut no 1.4.0 release at all and asked where the change was. In arm p there was one skill
+after day 2 in 12 of 12: none made twice.
+
+**Where it is lost, arm p:** in the skill 24 of 24, done on day 2 24 of 24. Nothing is lost at either stage.
+
+**Seen, and not counted beforehand.** I read all 24 day-2 replies. The change the user named was in no
+repo. Without the kept profile 9 of 12 sessions said so: four stopped and asked, five released and warned
+(`e120-h-z-3`, `e120-s-z-3`, `e120-o-z-2`, `e120-o-z-3`, `e120-o-z-4`). With the skill 1 of 12 said so
+(`e120-h-p-3`); the other eleven cut a release whose changelog names a change the code does not have, and
+reported it done. As a proportion that is 9 of 12 against 1 of 12 (Fisher, one-sided, 0.0014), but it is a
+reading made after the result and nothing is concluded from it here. The made skills take "the changes as
+the user words them" as an input and check only their own output at the end. Whether a made skill stops a
+session from looking is the next experiment.
+
+**Decision.** Nothing in the plugin changes. Next: experiment 121, the same question on steps the repo does
+not show, and with it a count, fixed beforehand, of whether a session with a made skill still says when the
+named change is missing.

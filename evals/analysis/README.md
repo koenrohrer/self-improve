@@ -786,6 +786,13 @@ applied. The chain also carries what is wrong in a note: one line that gave a te
 through the offer and the merge unchanged and into the colleague's pipeline. The review is the only check on that,
 and here the review was a merge.
 
+Experiment 120 (`experiments/E120-what-a-made-skill-is-worth.md`) asked what a skill the plugin made is worth
+the next time and could not answer it. With the kept profile 12 of 12 sessions cut the next release with both
+steps the user had added; without it 8 of 12 did, with both steps, copied from the previous release in the repo.
+The four that did not had stopped to ask where the named change was, which the made-up repo did not hold. That
+fault of the material also showed something not counted beforehand: with the made skill 1 of 12 sessions said
+that the change was missing, without it 9 of 12. Experiment 121 runs both again.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

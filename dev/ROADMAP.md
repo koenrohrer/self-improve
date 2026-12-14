@@ -333,6 +333,7 @@ step behind its own experiment with the plan committed first:
      Experiment 117: the settings skill's sentence on the light level, 0 of 6 against 6 of 6 sessions saying what the plugin does now; released as 0.2.90; next: what look-back and share-notes are worth.
      Experiment 118: a look back is worth 6.8 against 1.6 of 7 things said in passing last week; found 84, saved 84, followed 82 of 84; nothing changed; next: share-notes as one chain, then the open lines of dev/COVERAGE.md.
      Experiment 119: share-notes as one chain; a colleague with only the team's folder applied 10.5 of 15 against 0.0; 144 offered, 143 arrived, 122 applied; nothing changed; seen: a line with one repo's value as the rule is shared as it stands; next: the open lines of dev/COVERAGE.md, skill-upkeep first.
+     Experiment 120: what a made skill is worth the next time; 12 of 12 against 8 of 12 releases cut, but the added steps were done 16 of 16 without the profile where a release was cut, and the four misses asked where the named change was; the material could not tell; seen: with the skill 1 of 12 said the named change is missing, without 9 of 12; nothing changed; next: experiment 121 on both.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

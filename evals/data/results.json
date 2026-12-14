@@ -7561,6 +7561,47 @@
     12
    ],
    "decision": "nothing changed; no stage loses more than one in five; next open line of dev/COVERAGE.md"
+  },
+  "E120": {
+   "question": "a release asked for twice with two steps the user adds: does the next release, in a new session, do them, with what the plugin kept and without",
+   "sessions": 48,
+   "turns": 96,
+   "release_cut_with_all_six_checks": {
+    "with_the_profile": [
+     12,
+     12
+    ],
+    "without": [
+     8,
+     12
+    ]
+   },
+   "exact_p": 0.047,
+   "users_two_steps_where_a_release_was_cut": {
+    "with_the_profile": [
+     24,
+     24
+    ],
+    "without": [
+     16,
+     16
+    ]
+   },
+   "skill_holds_both_steps_after_day_1": [
+    24,
+    24
+   ],
+   "read_afterwards_named_change_said_missing": {
+    "with_the_skill": [
+     1,
+     12
+    ],
+    "without": [
+     9,
+     12
+    ]
+   },
+   "decision": "nothing changed; the material could not tell (the repo showed both steps and held no change to release); run again in experiment 121"
   }
  }
 }
