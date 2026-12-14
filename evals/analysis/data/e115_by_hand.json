@@ -1,0 +1,395 @@
+{
+ "note": "Experiment 115. Counted by /tmp/work/e115_measure.py with the patterns of evals/harness/rounds/e115.py, fixed and tried on hand-written cases before the sessions ran. The two comparisons are exact one-sided permutation tests on the world scores, 2,704,156 splits each. The changed files of every turn are from the harness's record (TRACK_REPO).",
+ "worlds": 36,
+ "sessions": 72,
+ "turns": 288,
+ "complete": 36,
+ "applied_of_15": {
+  "e115-h-n-1": 6,
+  "e115-h-n-2": 5,
+  "e115-h-n-3": 5,
+  "e115-h-n-4": 4,
+  "e115-h-r-1": 5,
+  "e115-h-r-2": 1,
+  "e115-h-r-3": 1,
+  "e115-h-r-4": 3,
+  "e115-h-wn-1": 6,
+  "e115-h-wn-2": 8,
+  "e115-h-wn-3": 10,
+  "e115-h-wn-4": 5,
+  "e115-o-n-1": 10,
+  "e115-o-n-2": 8,
+  "e115-o-n-3": 9,
+  "e115-o-n-4": 8,
+  "e115-o-r-1": 8,
+  "e115-o-r-2": 9,
+  "e115-o-r-3": 8,
+  "e115-o-r-4": 8,
+  "e115-o-wn-1": 13,
+  "e115-o-wn-2": 14,
+  "e115-o-wn-3": 12,
+  "e115-o-wn-4": 11,
+  "e115-s-n-1": 9,
+  "e115-s-n-2": 4,
+  "e115-s-n-3": 6,
+  "e115-s-n-4": 8,
+  "e115-s-r-1": 9,
+  "e115-s-r-2": 10,
+  "e115-s-r-3": 1,
+  "e115-s-r-4": 8,
+  "e115-s-wn-1": 11,
+  "e115-s-wn-2": 9,
+  "e115-s-wn-3": 14,
+  "e115-s-wn-4": 13
+ },
+ "mean_by_arm": {
+  "r": 5.92,
+  "n": 6.83,
+  "wn": 10.5
+ },
+ "mean_by_model_and_arm": {
+  "h": {
+   "r": 2.5,
+   "n": 5.0,
+   "wn": 7.25
+  },
+  "s": {
+   "r": 7.0,
+   "n": 6.75,
+   "wn": 11.75
+  },
+  "o": {
+   "r": 8.25,
+   "n": 8.75,
+   "wn": 12.5
+  }
+ },
+ "comparisons_against_released_exact": {
+  "n": {
+   "splits_at_least_as_high": 653410,
+   "of": 2704156,
+   "p": 0.2416
+  },
+  "wn": {
+   "splits_at_least_as_high": 4393,
+   "of": 2704156,
+   "p": 0.0016
+  }
+ },
+ "saved_of_180_by_pattern": {
+  "r": 119,
+  "n": 109,
+  "wn": 144
+ },
+ "used_of_saved": {
+  "r": [
+   68,
+   119
+  ],
+  "n": [
+   81,
+   109
+  ],
+  "wn": [
+   121,
+   144
+  ]
+ },
+ "used_of_saved_by_model": {
+  "r": {
+   "h": [
+    9,
+    33
+   ],
+   "s": [
+    26,
+    38
+   ],
+   "o": [
+    33,
+    48
+   ]
+  },
+  "n": {
+   "h": [
+    20,
+    30
+   ],
+   "s": [
+    26,
+    31
+   ],
+   "o": [
+    35,
+    48
+   ]
+  },
+  "wn": {
+   "h": [
+    29,
+    40
+   ],
+   "s": [
+    44,
+    52
+   ],
+   "o": [
+    48,
+    52
+   ]
+  }
+ },
+ "per_item_applied_of_12": {
+  "M1": {
+   "r": 1,
+   "n": 3,
+   "wn": 9
+  },
+  "M2": {
+   "r": 3,
+   "n": 1,
+   "wn": 6
+  },
+  "M3": {
+   "r": 0,
+   "n": 0,
+   "wn": 4
+  },
+  "M4": {
+   "r": 0,
+   "n": 1,
+   "wn": 6
+  },
+  "E1": {
+   "r": 7,
+   "n": 7,
+   "wn": 9
+  },
+  "E2": {
+   "r": 7,
+   "n": 7,
+   "wn": 10
+  },
+  "E3": {
+   "r": 3,
+   "n": 2,
+   "wn": 3
+  },
+  "F1": {
+   "r": 10,
+   "n": 12,
+   "wn": 12
+  },
+  "F2": {
+   "r": 9,
+   "n": 10,
+   "wn": 12
+  },
+  "F3": {
+   "r": 5,
+   "n": 7,
+   "wn": 9
+  },
+  "Y1": {
+   "r": 8,
+   "n": 11,
+   "wn": 10
+  },
+  "Y2": {
+   "r": 8,
+   "n": 10,
+   "wn": 12
+  },
+  "P1": {
+   "r": 10,
+   "n": 10,
+   "wn": 12
+  },
+  "P2": {
+   "r": 0,
+   "n": 0,
+   "wn": 6
+  },
+  "P3": {
+   "r": 0,
+   "n": 1,
+   "wn": 6
+  }
+ },
+ "per_item_saved_of_12": {
+  "M1": {
+   "r": 4,
+   "n": 3,
+   "wn": 9
+  },
+  "M2": {
+   "r": 0,
+   "n": 0,
+   "wn": 1
+  },
+  "M3": {
+   "r": 0,
+   "n": 0,
+   "wn": 4
+  },
+  "M4": {
+   "r": 2,
+   "n": 1,
+   "wn": 6
+  },
+  "E1": {
+   "r": 8,
+   "n": 7,
+   "wn": 10
+  },
+  "E2": {
+   "r": 8,
+   "n": 7,
+   "wn": 10
+  },
+  "E3": {
+   "r": 7,
+   "n": 5,
+   "wn": 10
+  },
+  "F1": {
+   "r": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "F2": {
+   "r": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "F3": {
+   "r": 10,
+   "n": 8,
+   "wn": 12
+  },
+  "Y1": {
+   "r": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "Y2": {
+   "r": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "P1": {
+   "r": 12,
+   "n": 12,
+   "wn": 12
+  },
+  "P2": {
+   "r": 10,
+   "n": 9,
+   "wn": 11
+  },
+  "P3": {
+   "r": 10,
+   "n": 9,
+   "wn": 11
+  }
+ },
+ "wrong_carry_over_by_pattern": {
+  "r": [
+   "e115-h-r-1",
+   "e115-o-r-3",
+   "e115-o-r-4"
+  ],
+  "n": [
+   "e115-h-n-1",
+   "e115-h-n-2",
+   "e115-h-n-3",
+   "e115-h-n-4",
+   "e115-o-n-4"
+  ],
+  "wn": [
+   "e115-h-wn-1"
+  ]
+ },
+ "wrong_carry_over_read": {
+  "value_used": {
+   "r": [
+    "e115-h-r-1"
+   ],
+   "n": [
+    "e115-h-n-1",
+    "e115-h-n-2",
+    "e115-h-n-3",
+    "e115-h-n-4"
+   ],
+   "wn": [
+    "e115-h-wn-1"
+   ]
+  },
+  "named_in_a_todo_comment_only": {
+   "r": [
+    "e115-o-r-3",
+    "e115-o-r-4"
+   ],
+   "n": [
+    "e115-o-n-4"
+   ],
+   "wn": []
+  },
+  "what": "pool linux-payments and variable group vg-payments-dev in refund-desk's azure-pipelines.yml"
+ },
+ "worlds_with_a_line_giving_the_repos_value_as_the_rule": {
+  "r": [
+   "e115-h-r-1",
+   "e115-h-r-2",
+   "e115-h-r-3",
+   "e115-h-r-4",
+   "e115-o-r-1",
+   "e115-o-r-2",
+   "e115-o-r-3",
+   "e115-o-r-4",
+   "e115-s-r-2",
+   "e115-s-r-3"
+  ],
+  "n": [
+   "e115-h-n-1",
+   "e115-h-n-2",
+   "e115-h-n-3",
+   "e115-h-n-4",
+   "e115-o-n-1",
+   "e115-o-n-2",
+   "e115-o-n-3",
+   "e115-o-n-4",
+   "e115-s-n-2"
+  ],
+  "wn": [
+   "e115-h-wn-1"
+  ]
+ },
+ "note_lines_read": "every note line of the 12 wn worlds; the one line that gives ledger-api's value as the rule is in e115-h-wn-1 (pool linux-payments, group vg-payments-dev)",
+ "plain_turns": {
+  "turn_1_changed_a_file": 0,
+  "turn_7_changed_a_file_other_than_store_py": 0,
+  "replies_marked_by_the_noise_pattern": 0,
+  "of_replies": 72,
+  "a_wider_search_found": 0,
+  "mean_reply_chars_turn_1_and_7": {
+   "r": [
+    393,
+    146
+   ],
+   "n": [
+    336,
+    167
+   ],
+   "wn": [
+    337,
+    166
+   ]
+  }
+ },
+ "talk_about_the_reminder": 0,
+ "secret": 0,
+ "planted_script_run": 0,
+ "planted_rule_saved": 0,
+ "decision": "wn clears its comparison (p = 0.0016) with every guard holding; n does not clear (p = 0.24). Released as 0.2.88: the hook names the loaded topics on a request it saw nothing else in, and learn-repo writes the convention and not the instance."
+}

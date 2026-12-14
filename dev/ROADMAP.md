@@ -328,6 +328,7 @@ step behind its own experiment with the plan committed first:
      Experiment 112: wording 7.0 against 4.7 of 13 but one guard failed by a line; loading more notes made it worse (4.8 against 6.9); nothing changed; next: a second attempt on the wording with a line at the moment of the task.
      Experiment 113: the line 8.1 against 5.1 alone, the wording 7.3 against 5.1 alone, both 7.9; the plan's tests p = 0.083 and 0.22, bar 0.05; nothing changed; next: new repos, each change against the released plugin directly.
      Experiment 114: on new repos, released 5.2 of 15, the wording 7.8 (p = 0.093), the line 8.5 (p = 0.020), both 10.9 (p = 0.0019); two guards failed by the letter and both were set badly (an absolute coverage number, a plain task that was not plain); nothing released; next: a third pair of repos, guards against the released arm.
+     Experiment 115: third pair of repos, guards against the released arm; both changes 10.5 of 15 against 5.9 (p = 0.0016), the line alone 6.8 (p = 0.24) and the other team's names copied in 4 of 4 Haiku worlds; every guard held for both; released as 0.2.88; next: the settings skill's sentence on the light level, and whether a learning session opens .env.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

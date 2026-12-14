@@ -6,7 +6,7 @@ description: >
   /self-improve:learn-repo. It reads the current repository and writes the first
   personal notes for the tools the user names, so the user does not have to explain them.
 metadata:
-  version: "0.2.87"
+  version: "0.2.88"
 ---
 
 # Learn from this repo
@@ -28,7 +28,12 @@ Record only what the code shows. For each tool, look for:
 
 Read variable names, never values. Do not open `.env` files or copy any key, token or password; record the name of the variable and where it is set.
 
-Skip anything that only describes this one repo's internals. The goal is knowledge that transfers to other repos.
+Write the convention, not the instance. These notes will be met in a different repo, and a session applies a note only to what the note names: a line that reads as a fact about this repo ("orders-api reads its queue from orders-refunds") is left alone everywhere else (experiments 111 and 112: half of what this skill saved was not used in the next repo, and lines written this way were used more). So:
+
+- Put a placeholder where the value changes from service to service and give this repo's value as the example: "queues are named `<team>-<purpose>` (here: orders-refunds)". This repo's own value never stands as the rule itself: it comes after "here:", or it is left out.
+- Keep the exact number or version the code has ("the base image is pinned to python:3.12.4-slim", "timeout 30 s"). A note that says "an exact version" cannot be followed.
+- Start the line with the tool, not with the repo. Name the repo once, at the end, as the place it was seen: "(seen in orders-api)".
+- What is plainly this repo's own choice (its business rules, its thresholds, which model it calls) is not a convention. Leave it out.
 
 ## How to save
 

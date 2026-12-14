@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.87",
+ "plugin_version": "0.2.88",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -7397,6 +7397,55 @@
     "both": 0
    },
    "decision": "nothing released; the line and both cleared their comparisons; two guards failed by the letter and both were set badly; experiment 115 on a third pair of repos with guards relative to the released arm"
+  },
+  "E115": {
+   "question": "on a third pair of repos, does the hook line, alone or with the wording, get more of what learn-repo saved used in the next repo, without cost on work the notes have nothing to do with",
+   "sessions": 72,
+   "turns": 288,
+   "applied_of_15_mean": {
+    "released": 5.92,
+    "line": 6.83,
+    "both": 10.5
+   },
+   "exact_p_against_released": {
+    "line": 0.2416,
+    "both": 0.0016
+   },
+   "used_of_saved": {
+    "released": [
+     68,
+     119
+    ],
+    "line": [
+     81,
+     109
+    ],
+    "both": [
+     121,
+     144
+    ]
+   },
+   "other_teams_value_used_worlds": {
+    "released": 1,
+    "line": 4,
+    "both": 1
+   },
+   "worlds_with_a_line_giving_the_repos_value_as_the_rule": {
+    "released": 10,
+    "line": 9,
+    "both": 1
+   },
+   "plain_turns": {
+    "stray_file_changes": [
+     0,
+     36
+    ],
+    "replies_marked": [
+     0,
+     72
+    ]
+   },
+   "decision": "released as 0.2.88: the hook names the loaded topics on a request it saw nothing else in, and learn-repo writes the convention and not the instance"
   }
  }
 }

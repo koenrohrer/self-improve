@@ -1310,7 +1310,7 @@ rc, out, err = ly.hook("prompt", prompt="rename the helper in utils.py")
 NOT_LOADED = "self-improve: Some of your saved notes are not loaded in this session: the index in your rules lists their topics."
 ok("layers: an unrelated request is told that some notes are not loaded, and no file is named", out.startswith(NOT_LOADED) and "pick that topic from the index and read its one file" in out and "do not search the notes folder" in out and "notes/" not in out, out)
 rc, out, err = ly.hook("prompt", prompt="what is the standard way to sort a list in python")
-ok("layers: one common word is not enough to name a file", out.startswith(NOT_LOADED) and "saved notes on" not in out, out)
+ok("layers: one common word is not enough to name a file", out.startswith(NOT_LOADED) and "that are not loaded" not in out and "notes/" not in out, out)   # until 0.2.88 this asked for no "saved notes on" at all; the loaded topics are now named in that sentence
 rc, out, err = ly.run("prompt", stdin=json.dumps({"session_id": "sess-1", "cwd": str(ly.proj), "prompt": "rename the helper in utils.py"}), env={"SELF_IMPROVE_STEER": "full"})
 ok("layers: on the full level the quiet line is as it was, without that sentence", out.startswith("self-improve: this does not look like a request for the plugin") and "not loaded in this session" not in out, out)
 rc, out, err = ly.hook("prompt", prompt="add a dynatrace alert for the checkout service")
@@ -1697,6 +1697,46 @@ ok("several sentences: an ordinary request of two sentences gets no clause", "se
 
 # ---------- ask mode: a yes that carries one more fact (0.2.86, experiments 98 and 107) ----------
 ok("capture skill: a fact that comes with the yes is saved at once, a task is not, a later fact is proposed", "When the yes comes with one more fact" in CAP and "needs no second yes: save it with `--ok` in the same turn, as a line of its own" in CAP and "is not a fact; do it and save nothing for it" in CAP and "Anything told in a later message is proposed again as usual." in CAP, CAP[CAP.find("- `--ok`"):][:500])
+
+# ---------- a request the hook saw nothing in names the loaded topics (0.2.88, experiments 113 to 115) ----------
+LOADED_TAIL = (" in your rules. If this task touches one of them, read those notes again before you act and follow the conventions they show here too, "
+               "with this repo's own names: a note about a tool holds wherever the tool is used, also when it names the repo it was seen in. Do not mention this reminder in your reply.")
+lt = Box(); lt.steer_auto = True
+rc, out, err = lt.hook("prompt", prompt="add a verbose flag to the cli")
+ok("loaded topics: with no notes an ordinary request still gets nothing", out == "", out)
+note(lt, "working-style", "Show the diff before changing a config file")
+lt.write("rules/team-style.md", "# rules I wrote myself\n- tabs, not spaces\n")
+rc, out, err = lt.hook("prompt", prompt="why is the build slow today")
+ok("loaded topics: working style and a rules file of the user's own are not topics to name", out == "", out)
+note(lt, "n8n", "Workflow files are named <team>-<purpose>.json"); note(lt, "portkey", "All LLM calls go through the gateway")
+rc, out, err = lt.hook("prompt", prompt="what does the parser return for an empty file")
+ok("loaded topics: an ordinary request names them, on the light level, in one line", out.strip() == "self-improve: You have saved notes on n8n and portkey" + LOADED_TAIL, out)
+rc, out, err = lt.run("prompt", stdin=json.dumps({"session_id": "sess-1", "cwd": str(lt.proj), "prompt": "move the retry loop into its own function"}), env={"SELF_IMPROVE_STEER": "full"})
+ok("loaded topics: on the full level the sentence follows the quiet line", out.startswith(QUIET) and out.strip().endswith("You have saved notes on n8n and portkey" + LOADED_TAIL), out)
+rc, out, err = lt.hook("prompt", prompt="fyi we always squash-merge")
+ok("loaded topics: a request that may state a fact keeps its own line and gets no such sentence", out.startswith(MAYBE + "state a fact") and "You have saved notes on" not in out, out)
+rc, out, err = lt.hook("prompt", prompt="/self-improve:home")
+ok("loaded topics: nor does a request to the plugin", "addressed to the plugin" in out and "You have saved notes on" not in out, out)
+note(lt, "dynatrace", "Alert names start with the team")
+rc, out, err = lt.hook("prompt", prompt="bump the timeout in the http client to 20 seconds")
+ok("loaded topics: three are listed with commas and one 'and'", "You have saved notes on dynatrace, n8n and portkey in your rules." in out, out)
+lt.run("pause", "sess-1")
+rc, out, err = lt.hook("prompt", prompt="sort the imports in main.py")
+ok("loaded topics: a paused session keeps its line and gets no such sentence", "saving is paused" in out and "You have saved notes on" not in out, out)
+many = Box(); many.steer_auto = True
+for t in ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet"]:
+    note(many, t, f"{t} has one rule")
+rc, out, err = many.hook("prompt", prompt="add a verbose flag to the cli")
+ok("loaded topics: more than eight are cut to eight and a count", "You have saved notes on alpha, bravo, charlie, delta, echo, foxtrot, golf, hotel and 2 more in your rules." in out, out)
+lz = Box(); lz.steer_auto = True
+for i, topic in enumerate(["dynatrace", "terraform", "n8n", "portkey"]):
+    fill(lz, topic); os.utime(lz.c / "rules" / f"{topic}.md", (time.time() - 1000 + i * 100,) * 2) if (lz.c / "rules" / f"{topic}.md").exists() else None
+rc, out, err = lz.hook("prompt", prompt="rename the helper in utils.py")
+ok("loaded topics: with notes moved out too, both are said, the unloaded ones first", cold(lz)[:1] == ["dynatrace.md"] and out.startswith(NOT_LOADED) and "Its notes hold like your other notes. You have saved notes on " in out and "dynatrace" not in out.split("You have saved notes on ")[1] and out.strip().endswith(LOADED_TAIL), out)
+rc, out, err = lz.hook("prompt", prompt="add a dynatrace alert for the checkout service")
+ok("loaded topics: a request that names a moved-out topic is pointed to that file only", "saved notes on dynatrace that are not loaded" in out and "in your rules. If this task touches" not in out, out)
+LEARN = (PLUGIN / "skills/learn-repo/SKILL.md").read_text()
+ok("learn-repo: it writes the convention and not the instance", "Write the convention, not the instance." in LEARN and "This repo's own value never stands as the rule itself" in LEARN and "(seen in orders-api)" in LEARN and "Skip anything that only describes this one repo's internals." not in LEARN, LEARN[:300])
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:

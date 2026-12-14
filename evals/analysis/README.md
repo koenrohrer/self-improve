@@ -755,6 +755,13 @@ session could not answer without mentioning what it had just built. A guard is a
 From experiment 115 on, each one is stated against the released arm and tried on the material before the plan
 is committed.
 
+Experiment 115 (`experiments/E115-a-third-pair.md`) is the clean run. With guards stated against the released arm and
+tried on the material first, the line and the wording together took a new repo from 5.9 to 10.5 of 15 conventions
+(p = 0.0016) and every guard held, so both shipped as 0.2.88. It also showed why the two belong together, which
+no earlier run could: the line alone gets loaded notes used whatever they say, and on Haiku that meant the other
+team's pool name in four worlds of four. Four experiments for one change is the price of deciding by a rule fixed
+beforehand, and two of the four were spent on guards I had set badly.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
