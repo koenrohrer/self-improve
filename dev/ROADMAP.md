@@ -316,6 +316,7 @@ step behind its own experiment with the plan committed first:
      Experiment 100: Haiku at the light level, recall 24 of 24 twice, one week of two missed three other bars: the full level stays.
      Experiment 101: the repo switch given a session id; undecided, the profile was in ask mode (my flaw) and the fault did not show.
      Experiment 102: the second attempt; the fault once in 12 released runs, never with the change; released as 0.2.83 on the script evidence.
+     Experiment 103: the long rules cut to 4,496 characters; every bar met in two weeks, one three-fact message saved in part in both; released as 0.2.84.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

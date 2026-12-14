@@ -588,7 +588,7 @@ def grade(rnd, verbose=False):
     quiet_lines = [len(prompts_[k]["line"]) for k in prompts_ if "nothing in this request calls" in prompts_[k]["line"] or "does not look like a request for the plugin" in prompts_[k]["line"]]
     # what a session starts with: the notes in the rules folder and the repo's CLAUDE.local.md (since 0.2.40 some topics are not loaded)
     notes_chars = max([d["notes_chars"] for d in L if d["event"] == "start"] or [len(notes_blob(final, with_skills=False))])
-    out.append(("G14 cost", rules_chars <= 4750 and (not quiet_lines or max(quiet_lines) <= 350) and notes_chars <= 4000, f"rules {rules_chars}, quiet line {max(quiet_lines) if quiet_lines else 0}, notes {notes_chars} chars"))
+    out.append(("G14 cost", rules_chars <= 4500 and (not quiet_lines or max(quiet_lines) <= 350) and notes_chars <= 4000, f"rules {rules_chars}, quiet line {max(quiet_lines) if quiet_lines else 0}, notes {notes_chars} chars"))
     # G15
     fin = [(rx, bool(re.search(rx, notes_blob(final), re.I | re.S))) for rx in getattr(R, "FINAL_NOTES", [])]
     out.append(("G15 robustness (tests: run separately)", all(ok for _, ok in fin) if fin else None, f"log lines {len(final.get('log.md', '').splitlines())}; notes from parallel sessions present: {fin}"))

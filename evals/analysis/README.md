@@ -693,6 +693,10 @@ Experiment 102 (`experiments/E102-the-repo-switch-given-a-session-id-second-atte
 experiment 101's question. The fault showed once in 12 released runs and never with the change; the release rests on
 the script that reproduces it, by the plan's own clause, and not on a difference between sessions.
 
+Experiment 103 (`experiments/E103-the-long-rules-cut-under-4500.md`) cut the long rules to the 4,500 characters
+GOLDEN names. Both cut weeks met every bar and were released; both saved only one of three facts given in one
+message, which the bar allows and which the next experiment takes up.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

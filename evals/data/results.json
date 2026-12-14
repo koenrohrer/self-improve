@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.83",
+ "plugin_version": "0.2.84",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -6890,6 +6890,43 @@
    },
    "decision": "released as 0.2.83 by the plan's third clause (script evidence and the variant meeting its bar)",
    "plan_committed_before_run": "6b96bd5"
+  },
+  "E103": {
+   "question": "can the long rules be cut to 4,500 characters, no instruction removed, without the small model losing anything the week measures",
+   "sessions": 51,
+   "turns": 288,
+   "recall": {
+    "released": [
+     24,
+     24
+    ],
+    "cut_week_1": [
+     23,
+     24
+    ],
+    "cut_week_2": [
+     23,
+     24
+    ],
+    "p_one_sided": 0.44
+   },
+   "notes_used": {
+    "released": [
+     26,
+     26
+    ],
+    "cut": [
+     52,
+     52
+    ]
+   },
+   "every_bar_met": {
+    "released": true,
+    "cut_week_1": true,
+    "cut_week_2": true
+   },
+   "decision": "released as 0.2.84; the same three-fact message was saved in part in both cut weeks, within the bar",
+   "plan_committed_before_run": "c89a50c"
   }
  }
 }

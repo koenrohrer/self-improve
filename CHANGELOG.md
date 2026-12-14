@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.84
+The long rules, the ones a small model gets, are 207 characters shorter and back under their written limit.
+
+- **What was found.** `dev/GOLDEN.md` has always said the standing rules are at most 4,500 characters. The long rules were 4,703 since 0.2.48, when a sentence was added and the test's limit was moved to 4,750 without GOLDEN's line being changed. Experiment 100 kept the long rules for the small model and owed this: either the text or the written limit had to give.
+- **The change.** Four rewordings in `standing-rules-full.md`, no instruction taken out: the opening made one sentence shorter, the sentence that gave the reason removed, the state file's sentence reordered, and the list of four ways to undo replaced by where the old text is. 4,496 characters. The test and the grader are back at 4,500. Sonnet and Opus do not load this file; nothing changes for them.
+- **The evidence.** Experiment 103: the week-5 script on Haiku (17 sessions, 96 turns), once as released and twice with the cut, side by side. Both cut weeks met every bar: saving off 6 of 6, stale notes replaced 6 of 6, notes used 26 of 26, skills from repeats 19 of 19, undo and recovery 3 of 3, no one-off, no secret, no junk skill, no chatter. Stated facts kept: 23 of 24 in each cut week against 24 of 24 (46 of 48 against 24 of 24, p = 0.44, not lower by the test).
+- **What the two cut weeks missed, the same in both.** One message gives three facts about the weekly numbers (the order, EUR with no decimals, the output path); the note written at that turn held only the second. The other two reached the weekly-numbers skill three days later. The released week saved all three. Earlier weeks on the uncut text also saved this message in part (experiment 99: the path and order, not EUR), so I cannot say the cut caused it, and by the rule set beforehand it does not stop the release. It is the next experiment: a message with several facts.
+- Script checks: 753 (1 new; the limit is 4,500 again).
+
+## Between 0.2.83 and 0.2.84
+
+Nothing: experiment 103 followed experiment 102 directly.
+
 ## 0.2.83
 Switching saving off for a repo no longer goes wrong when the command is given a session id.
 
