@@ -33,7 +33,7 @@ def show(h, path):
     return subprocess.run(["git", "-C", str(ROOT), "show", f"{h}:{path}"], capture_output=True, text=True).stdout
 def named(subject):
     out = []
-    for m in re.finditer(r"[Ee]xperiments? (\d+(?:(?:, | and | to )\d+(?! (?:sessions|turns|runs|of)\b))*)", subject):
+    for m in re.finditer(r"[Ee]xperiments? (\d+(?:(?:, | and | to )\d+\b(?! (?:sessions|turns|runs|of)\b))*)", subject):
         parts = re.split(r"(, | and | to )", m.group(1).strip())
         nums = [int(p) for p in parts[0::2] if p.strip().isdigit()]; seps = parts[1::2]
         for i, k in enumerate(nums):

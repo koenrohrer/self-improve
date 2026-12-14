@@ -93,7 +93,9 @@ the commit's subject only; 29 of 40 subjects name none, so it checked 11 release
 it read the changelog entry too, with a pattern that lost a number followed by a comma ("experiment 31, plan
 committed first"), skipped eight releases and reported "31 of 31" and "19 of 31". I had written those numbers
 into the result before checking one claim in it against the history; that check is what showed the second
-fault. All three sets of numbers are in the data file. The lesson is the one experiment 101 already taught: a
+fault. After the result was pushed I tied the corrected script to named releases once more and found a third,
+harmless fault: it read "Experiment 102, 64 sessions" as also naming experiment 6. No count changes (those
+early plans are older than every release), and the pattern is mended. All three sets of numbers are in the data file. The lesson is the one experiment 101 already taught: a
 count that looks clean has to be tied to a case by hand before it is written down.
 
 **What it cannot show.** As in the plan. In short: the history shows that the plans came first and the docs went
