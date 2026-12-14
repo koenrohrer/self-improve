@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.86 (no new version: nothing a session loads has changed)
+
+- **Experiment 108: do the releases follow the release steps?** The owner asked for the steps every release follows; they are in `dev/RELEASING.md`, twenty of them. A script, `dev/release_audit.py`, then read the git history against the ones a history can show. Since experiments began (40 releases): version 40 of 40, docs in the same commit 38 of 40 (0.2.47 and 0.2.71 each left one out), the plan committed before the release 39 of 39, a variant patch kept 32 of 39 (no miss since 0.2.72), nothing under `plugin/` changed outside a release. Today's four releases follow all of it. The audit now runs before every push. The script itself was wrong twice before it was right, each time reading fewer releases than it reported; both are in the result.
+
 ## 0.2.86
 In ask mode, a yes that comes with one more fact saves that fact too.
 

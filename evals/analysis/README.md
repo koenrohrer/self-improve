@@ -713,6 +713,11 @@ Experiment 107 (`experiments/E107-a-yes-with-one-more-fact.md`) loosened ask mod
 word: a fact that comes with the yes is saved with it. 12 of 12 against 2 of 12, with every guard holding in both
 arms. Released as 0.2.86.
 
+Experiment 108 (`experiments/E108-do-the-releases-follow-the-steps.md`) turned the method on the releases
+themselves. The plans did come first, 39 of 39; a patch of what was tested was kept in 32 of 39, never missing
+since 0.2.72; two releases since 0.2.47 left a doc behind. The audit that found this now runs before every push,
+after being wrong twice itself.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

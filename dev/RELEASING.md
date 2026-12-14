@@ -74,8 +74,8 @@ too.
 
 14. **Run every check, and all of them pass.** *Today:* `python3 dev/test_si.py`,
     `python3 dev/test_secret_guard.py`, `bash plugin/hooks/si.sh --self-test`,
-    `claude plugin validate plugin`, `python3 dev/test_docs.py`; `python3 dev/test_page.py` when the notes
-    page changed.
+    `claude plugin validate plugin`, `python3 dev/test_docs.py`, `python3 dev/release_audit.py`;
+    `python3 dev/test_page.py` when the notes page changed.
 
 15. **Check what no test checks.**
     - No secret value and nothing shaped like a token anywhere in the repo.
@@ -116,5 +116,7 @@ too.
 
 `python3 dev/release_audit.py` reads the git history and checks, for every release, the steps a history
 can show: 5, 10 (the patch), 12, 13, 16, and that nothing under `plugin/` changed outside a release. It is
-run before every push together with `dev/test_docs.py`. What a history cannot show (7, 8, 15, 19) is in
+run before every push together with `dev/test_docs.py`, and it fails when the newest release breaks a step.
+Its first run (experiment 108) found the 40 releases since experiments began at 40 of 40 on the version, 38
+of 40 on the docs, 39 of 39 on the plan coming first and 32 of 39 on the patch, with no miss since 0.2.72. What a history cannot show (7, 8, 15, 19) is in
 each experiment's "Declared" section, which is where to look.

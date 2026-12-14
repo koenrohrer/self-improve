@@ -1,0 +1,105 @@
+{
+ "note": "The printed tallies of dev/release_audit.py after two corrections. A release's experiments are read from its subject and from its own changelog entry.",
+ "since_0.2.47": {
+  "releases": 40,
+  "version": [
+   40,
+   40
+  ],
+  "docs": [
+   38,
+   40
+  ],
+  "plan": [
+   39,
+   39
+  ],
+  "patch": [
+   32,
+   39
+  ],
+  "commit": [
+   40,
+   40
+  ],
+  "plugin_changed_outside_a_release": 0,
+  "names_no_experiment": [
+   "0.2.53"
+  ],
+  "docs_breaches": {
+   "0.2.47": "dev/GOLDEN.md not in the commit",
+   "0.2.71": "evals/README.md not in the commit"
+  },
+  "patch_breaches": [
+   "0.2.47",
+   "0.2.48",
+   "0.2.49",
+   "0.2.50",
+   "0.2.51",
+   "0.2.56",
+   "0.2.71"
+  ]
+ },
+ "whole_history": {
+  "releases": 79,
+  "version": [
+   79,
+   79
+  ],
+  "docs": [
+   62,
+   79
+  ],
+  "plan": [
+   39,
+   39
+  ],
+  "patch": [
+   32,
+   39
+  ],
+  "commit": [
+   79,
+   79
+  ],
+  "plugin_changed_outside_a_release": 0
+ },
+ "earlier_runs_of_the_script": [
+  {
+   "reading": "experiments taken from the commit subject only",
+   "since_0.2.47": {
+    "docs": [
+     40,
+     40
+    ],
+    "plan": [
+     11,
+     11
+    ],
+    "patch": [
+     6,
+     11
+    ]
+   },
+   "why_wrong": "29 of the 40 subjects name no experiment"
+  },
+  {
+   "reading": "subject and changelog entry, with a pattern that dropped a number followed by a comma",
+   "since_0.2.47": {
+    "docs": [
+     39,
+     40
+    ],
+    "plan": [
+     31,
+     31
+    ],
+    "patch": [
+     19,
+     31
+    ]
+   },
+   "why_wrong": "'experiment 31, plan committed first' was read as naming none; eight releases were skipped"
+  }
+ ]
+}

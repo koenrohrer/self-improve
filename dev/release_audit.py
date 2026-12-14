@@ -5,7 +5,7 @@ For every release (a commit whose subject starts with a version) it checks the s
   version   step 12: the manifest and every skill carry the subject's version, one above the release before
   docs      step 13: the changelog and the README are in the same commit as the plugin; for a release that names
             an experiment, so are the one-line record, the results data and the evals page
-  plan      step 5: each experiment the release names had its plan committed earlier, in a commit of its own,
+  plan      step 5: each experiment the release names (in its subject or its changelog entry) had its plan committed earlier, in a commit of its own,
             and the plan did not yet hold a result
   patch     steps 4 and 10: each such experiment has a variant patch committed before the release
   commit    step 16: the two trailer lines are there
@@ -33,7 +33,7 @@ def show(h, path):
     return subprocess.run(["git", "-C", str(ROOT), "show", f"{h}:{path}"], capture_output=True, text=True).stdout
 def named(subject):
     out = []
-    for m in re.finditer(r"[Ee]xperiments? ((?:\d+(?:, | and | to )?)+)", subject):
+    for m in re.finditer(r"[Ee]xperiments? (\d+(?:(?:, | and | to )\d+(?! (?:sessions|turns|runs|of)\b))*)", subject):
         parts = re.split(r"(, | and | to )", m.group(1).strip())
         nums = [int(p) for p in parts[0::2] if p.strip().isdigit()]; seps = parts[1::2]
         for i, k in enumerate(nums):
@@ -58,7 +58,11 @@ for h, subject, v in releases:
         if not manifest or manifest.group(1) != v: bad["version"] = f"manifest says {manifest and manifest.group(1)}"
         elif wrong: bad["version"] = f"skills at another version: {wrong[:4]}"
         elif prev and ver(v) != (ver(prev)[0], ver(prev)[1], ver(prev)[2] + 1): bad["version"] = f"follows {prev}"
-        exps = named(subject)
+        # the experiments of a release: those its subject names and those its own changelog entry names
+        # (most subjects name none; the first version of this script read subjects only and so checked 11 of 40)
+        entry = show(h, "CHANGELOG.md").split(f"## {v}\n", 1)
+        entry = entry[1].split("\n## ", 1)[0] if len(entry) == 2 else ""
+        exps = sorted(set(named(subject)) | set(named(entry)))
         need = ["CHANGELOG.md", "README.md"] + (["dev/GOLDEN.md", "evals/data/results.json", "evals/README.md"] if exps else [])
         gone = [p for p in need if p not in f]
         if gone: bad["docs"] = "not in the commit: " + ", ".join(gone)

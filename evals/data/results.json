@@ -7051,6 +7051,34 @@
    ],
    "decision": "released as 0.2.86",
    "plan_committed_before_run": "54e69f8"
+  },
+  "E108": {
+   "question": "do the releases follow the steps of dev/RELEASING.md that a git history can show",
+   "sessions": 0,
+   "turns": 0,
+   "since_0_2_47": {
+    "releases": 40,
+    "version": [
+     40,
+     40
+    ],
+    "docs_in_the_same_commit": [
+     38,
+     40
+    ],
+    "plan_first": [
+     39,
+     39
+    ],
+    "patch_kept": [
+     32,
+     39
+    ],
+    "plugin_changed_outside_a_release": 0
+   },
+   "todays_releases_follow_every_step": true,
+   "decision": "nothing in the plugin changed; the audit runs before every push",
+   "plan_committed_before_run": "4160546"
   }
  }
 }

@@ -13,6 +13,7 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
     python3 test_secret_guard.py   # the secret guard
     python3 test_page.py           # the notes page in a real browser
     python3 test_docs.py           # the docs keep step with the plugin: versions, changelog, experiment record, counts
+    python3 release_audit.py       # every release in the git history against the steps of RELEASING.md
 
 `test_page.py` builds the page with the real hook script from generated profiles (empty, full, over the cap, 900 notes, odd characters, hostile text, Windows line endings, broken data and more) and opens each one in Chrome at desktop and phone width. It needs `pip install playwright` and a Chrome or Chromium; without them it says so and exits. `--shots DIR` saves screenshots, `-k word` runs the scenarios whose name contains the word.
 

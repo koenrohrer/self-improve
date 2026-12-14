@@ -51,3 +51,50 @@ about one, each such case named.
 Steps the history does not hold: whether misses were read, whether the rule was followed in spirit, whether
 the hygiene checks of step 15 were made. Whether the plan was committed before the sessions ran: the
 history shows the order of commits, not of work. The audit and the list have the same author.
+
+## Result
+
+Run on 2026-12-13, on the history up to 0.2.86. No sessions (`data/e108_by_hand.json`).
+
+| Step the history can show | Since 0.2.47 (40 releases) | Whole history (79) |
+|---|---|---|
+| **version**: manifest and skills at the version, one above the last | 40 of 40 | 79 of 79 |
+| **docs**: changelog, README and the record in the same commit | 38 of 40 | 62 of 79 |
+| **plan**: each named experiment's plan committed earlier, without a result | 39 of 39 | 39 of 39 |
+| **patch**: a variant patch committed before the release | 32 of 39 | 32 of 39 |
+| **commit**: both trailer lines | 40 of 40 | 79 of 79 |
+| commits that changed `plugin/` without being a release | 0 | 0 |
+
+One release since 0.2.47 names no experiment anywhere: 0.2.53, "an install copies the plugin only". The plan and
+patch steps are not counted for it.
+
+**Today's four releases (0.2.83 to 0.2.86) follow every step the history shows.** So does every release since
+0.2.72.
+
+**What was not followed, by kind.**
+
+- **The patch, 7 of 39:** 0.2.47 to 0.2.51, 0.2.56 and 0.2.71. In those the variant was described in the plan and
+  built in a copy, and no patch file was kept. The plan came first in all 39, so the rule was fixed in time; what
+  the history cannot prove for those seven is that what shipped is byte for byte what was tested.
+- **The docs, twice since 0.2.47.** 0.2.47 left the one-line record out of its commit, and 0.2.71 the evals page.
+  Before 0.2.47, 15 of 39 releases went out without the changelog or the README in the same commit.
+
+**What follows, by the rule above.**
+
+- No breach in 0.2.83 to 0.2.86: nothing to mend there.
+- No step was broken in more than one release in five since 0.2.47 (the patch: 7 of 39), so the rule does not
+  make any of them a gate. The audit is put before every push all the same, in step 14 of `dev/RELEASING.md`:
+  the owner asked that the steps always be followed, it costs a second, and it fails when the newest release
+  breaks one. That goes further than the rule asked, in the direction of more checking, and is said here.
+- Older breaches stay as history. Nothing is rewritten.
+
+**Declared: the script was wrong twice before it was right.** First it took the experiments of a release from
+the commit's subject only; 29 of 40 subjects name none, so it checked 11 releases and reported "11 of 11". Then
+it read the changelog entry too, with a pattern that lost a number followed by a comma ("experiment 31, plan
+committed first"), skipped eight releases and reported "31 of 31" and "19 of 31". I had written those numbers
+into the result before checking one claim in it against the history; that check is what showed the second
+fault. All three sets of numbers are in the data file. The lesson is the one experiment 101 already taught: a
+count that looks clean has to be tied to a case by hand before it is written down.
+
+**What it cannot show.** As in the plan. In short: the history shows that the plans came first and the docs went
+along. It does not show that I read what I said I read.
