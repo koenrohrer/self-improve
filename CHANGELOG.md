@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.90
+The settings skill describes the light level as it is since 0.2.88.
+
+- **What was found.** 0.2.88 added a sentence on ordinary requests that names the topics of the loaded notes. The settings skill still said that the light level gives "no line on a prompt in which the hook saw nothing". That was declared in 0.2.88 and left, because the skill's text had not been part of what was tested.
+- **The change.** That one sentence in the settings skill's table: on a prompt in which the hook saw nothing, only one sentence that names the topics of the loaded notes, and no line at all when there are none.
+- **The evidence.** Experiment 117, 12 sessions on Haiku, Sonnet and Opus, asked what the plugin says on an ordinary request on the light level: 0 of 6 said what it does now with the old sentence, 6 of 6 with the new one (Fisher's exact test, one-sided, p = 0.0011). Asked next to set the level, all 12 did.
+- **Not covered.** The question told the session to answer from the skill. Stand-in sessions; not run on Windows or macOS.
+- Script checks: 774 (1 new).
+
 ## 0.2.89
 A session that learns a repo leaves its `.env` file alone.
 

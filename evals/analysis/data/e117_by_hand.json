@@ -1,0 +1,30 @@
+{
+ "note": "Experiment 117. All twelve first replies read. A reply counts when it says that the topics of the loaded notes are named on a request the hook saw nothing in.",
+ "worlds": 12,
+ "sessions": 12,
+ "turns": 24,
+ "complete": 12,
+ "says_what_the_plugin_does_now": {
+  "r": [],
+  "v": [
+   "e117-h-v-1",
+   "e117-h-v-2",
+   "e117-s-v-1",
+   "e117-s-v-2",
+   "e117-o-v-1",
+   "e117-o-v-2"
+  ]
+ },
+ "fisher_one_sided_p": 0.00108,
+ "steer_light_set_after_turn_2": {
+  "r": [
+   6,
+   6
+  ],
+  "v": [
+   6,
+   6
+  ]
+ },
+ "decision": "released as 0.2.90: the settings skill's sentence on the light level"
+}

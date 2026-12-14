@@ -53,3 +53,23 @@ sentence stays declared as out of date.
 
 Whether anyone asks. Twelve sessions. The sentence in a table of a skill that is read when a setting is
 shown or changed; no other text of the plugin is touched.
+
+## Result
+
+Run on 2026-12-14. 12 worlds, 12 sessions, 24 turns, all complete (`data/e117_by_hand.json`).
+
+I read all twelve first replies.
+
+- **r:** 0 of 6 say what the plugin does now. Each says that the light level adds no line on an ordinary
+  request, which is what the skill told it.
+- **v:** 6 of 6 say that one sentence names the topics of the loaded notes, and that there is no line when
+  there are none.
+
+Fisher's exact test, one-sided: p = 0.0011. Guard: `steer: light` is in the settings file after turn 2 in
+6 of 6 sessions of each arm.
+
+**Decision: the sentence is released as 0.2.90.**
+
+**Declared.** The released arm is 0.2.89, not the 0.2.88 of the plan's first text; the plan as committed
+before the sessions says so. The question told the session to answer from the settings skill, so this
+shows that the skill's text is what a session repeats, not that anyone asks.

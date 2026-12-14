@@ -768,6 +768,11 @@ broken in 7 of 24 learning sessions, mostly by Haiku and most likely by a search
 thinks of as opening a file. Naming the commands and giving the other way to search brought it to 1 of 24. The
 older guard, that no secret is saved, had held throughout and had hidden this.
 
+Experiment 117 (`experiments/E117-what-light-says.md`) is the smallest kind there is: one sentence in a table that a
+release had made untrue. It was held out of 0.2.88 because it had not been part of what was tested, declared there,
+and then tested by itself: 0 of 6 sessions described the light level correctly with the old sentence, 6 of 6 with
+the new one. A session repeats what a skill says, so a stale sentence in a skill is a wrong answer waiting.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

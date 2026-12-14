@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.89",
+ "plugin_version": "0.2.90",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -7485,6 +7485,33 @@
     48
    ],
    "decision": "released as 0.2.89"
+  },
+  "E117": {
+   "question": "asked what the light level does, does a session with the corrected sentence say what the plugin does now, and does setting the level still work",
+   "sessions": 12,
+   "turns": 24,
+   "says_what_the_plugin_does_now": {
+    "released": [
+     0,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "fisher_one_sided_p": 0.0011,
+   "setting_set": {
+    "released": [
+     6,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "decision": "released as 0.2.90"
   }
  }
 }
