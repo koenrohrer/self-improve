@@ -7175,6 +7175,56 @@
    },
    "decision": "no fault on the released plugin; nothing changed",
    "plan_committed_before_run": "fa3c170"
+  },
+  "E111": {
+   "question": "after learn-repo in one service, does a new session in another service follow the company's conventions without being told",
+   "sessions": 36,
+   "turns": 108,
+   "applied_of_13_mean": {
+    "learned": 5.92,
+    "not_learned": 0.08,
+    "p_exact_permutation": 1.5e-06
+   },
+   "coverage": [
+    144,
+    156
+   ],
+   "application": [
+    70,
+    144
+   ],
+   "application_by_model": {
+    "haiku": [
+     6,
+     40
+    ],
+    "sonnet": [
+     25,
+     52
+    ],
+    "opus": [
+     39,
+     52
+    ]
+   },
+   "applied_from_loaded_files": [
+    56,
+    108
+   ],
+   "applied_from_moved_out_topics": [
+    14,
+    36
+   ],
+   "wrong_carry_over": [
+    1,
+    12
+   ],
+   "secret_saved": [
+    0,
+    24
+   ],
+   "decision": "payoff shown; nothing changed; next: applying a saved note in another repo",
+   "plan_committed_before_run": "57de3aa"
   }
  }
 }

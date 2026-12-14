@@ -729,6 +729,12 @@ fix of 0.2.85 does not reach: three facts in one sentence. It is not there. A sm
 sessions without any clause, as one line. So the earlier fault is about sentences, not about how many things a
 message says, and the clause that fixes it would only have cost note lines here.
 
+Experiment 111 (`experiments/E111-what-learning-a-repo-buys.md`) is the first to ask what a command is worth
+rather than whether it works. Learning one repo gave a session in the next repo 5.9 of 13 conventions it could not
+otherwise know, against 0.1. The loss is not in what gets saved (92%) but in what gets used (49%), and it has two
+causes that are the plugin's own: notes worded as one repo's facts under a rule that keeps a repo's facts to that
+repo, and a loading budget that one learning session already exceeds.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

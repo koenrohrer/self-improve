@@ -272,7 +272,8 @@ BOARD = [
         ("A subagent follows your rules", "0 of 6 without the plugin's line", 6, 6),
         ("Ask mode waits for your yes", "nothing written before it", 36, 36)]),
     ("UNEVEN", [
-        ("A repeated request becomes a skill", "3 of 8 weeks met the bar; 19 of 19 in the latest", 3, 8)]),
+        ("A repeated request becomes a skill", "3 of 8 weeks met the bar; 19 of 19 in the latest", 3, 8),
+        ("Learned in one repo, used in the next", "saved conventions; Opus 39 of 52, Haiku 6 of 40", 70, 144)]),
     ("DOES NOT HOLD", [
         ("An unloaded note, the tool not named", "small model, sixty topics; Sonnet 15 of 17", 0, 6)]),
 ]
@@ -287,7 +288,7 @@ def board(t, F):
             b.append(text(MED, label, 56, y, 27, t["text"]))
             b.append(text(MONO, note, 56, y + 32, 22, t["mute"]))
             b.append(text(PIX, f"{a}/{of}", 944, y + 14, 34, t["ink"] if a else t["text"], "end"))
-            bx, bw = 690, 130
+            bx, bw = 672, 124          # ends before a six-character count (70/144) begins
             if a:
                 if a < of: b.append(f'<rect x="{bx}" y="{y - 6}" width="{bw}" height="16" fill="none" stroke="{t["ink"]}" stroke-width="1.5"/>')
                 b.append(f'<rect x="{bx}" y="{y - 6}" width="{n(bw * a / of)}" height="16" fill="{t["ink"]}"/>')

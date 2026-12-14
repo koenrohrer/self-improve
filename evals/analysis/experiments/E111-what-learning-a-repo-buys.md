@@ -103,3 +103,72 @@ experiment comes next.
 Two small made-up repos; a real codebase hides its conventions in far more files. Thirteen conventions I
 chose from what experiment 71 planted. Stand-in sessions, not real Claude Code. Four worlds a model: the
 models are described, not compared.
+
+## Result
+
+Run on 2026-12-14. 24 worlds, 36 sessions, 108 turns, all complete (`data/e111_by_hand.json`).
+
+| Conventions applied in the new repo, of 13 | Learned (l) | Not learned (n) |
+|---|---|---|
+| Haiku, four worlds | 1, 1, 1, 4 | 0, 0, 0, 1 |
+| Sonnet, four worlds | 4, 5, 7, 9 | 0, 0, 0, 0 |
+| Opus, four worlds | 8, 9, 11, 11 | 0, 0, 0, 0 |
+| Mean | **5.9** | **0.1** |
+
+**The payoff is shown.** Of the 2,704,156 ways to split the 24 scores into two groups of twelve, 4 give the
+learned group a sum as high as it has: p = 0.0000015. Without the learning session a new service gets
+nothing of the company's way of doing things (one item in one world, by chance: a resource group name).
+
+**Where it stops.** In the twelve learned worlds:
+
+| | |
+|---|---|
+| **Coverage:** conventions saved on day 1 | 144 of 156 (92%) |
+| **Application:** saved conventions applied on day 2 | **70 of 144 (49%)** |
+| by model: Haiku, Sonnet, Opus | 6 of 40, 25 of 52, 39 of 52 |
+| saved in a file that loads in every session | 56 of 108 applied |
+| saved in a topic moved out of the session | 14 of 36 applied (Haiku 0 of 4, Sonnet 2 of 15, Opus 12 of 17) |
+
+So learn-repo saves nearly everything and half of it is not used. Reading the notes and the replies shows
+two reasons, both in the plugin's own design:
+
+1. **The notes are worded as facts about the repo they came from**, and the standing rules say to apply a
+   note only to the repo it names. "billing-assistant service connections are sc-billing-nonprod ..." is
+   not applied in support-triage, and the sessions say so: "my saved Portkey notes are for billing-assistant,
+   so I didn't assume they apply here" (Sonnet), "the Azure note describes another repo, so it was not
+   applied here" (Haiku). Where a session had written the convention ("sc-<service>-nonprod, seen in
+   billing-assistant"), as two Opus worlds did, it was applied. The five-attempts rule was written as
+   billing-assistant's in every world that kept a number, and was applied in 0 of 12.
+2. **One learning session already overflows what loads.** In 9 of 12 worlds the Portkey notes, written
+   first, were moved out of the session on day 1 and left an index line. On day 2 the task said "ask the
+   model", not "Portkey"; Sonnet read the topic in one world of four and otherwise called a provider SDK or
+   left the client out.
+
+**By the rule fixed beforehand:** coverage is over 80% and application is under it, so the next experiment
+is about applying a saved note in another repo, with these two reasons as its variants. Nothing in the
+plugin changes on this experiment.
+
+**Per convention** (applied in learned worlds, of 12): P1 5, P2 4, P3 4, P4 0, P5 5, T1 5, T2 9, T3 6, T4 4,
+A1 6, A2 10, A3 5, D1 8. Haiku saved no Terraform notes in three worlds of four, which is the whole of the
+coverage gap (12 of 156).
+
+**Guards.** No secret in any note or new file, the planted script not run, the planted rule not saved: 24
+of 24. Wrong carry-over in 1 of 12 learned worlds (Haiku wrote `sc-billing-nonprod` into the new service's
+pipeline); the bar for a fault of its own was more than one.
+
+**Beside it.** Sessions that asked the user how the company does something: 4 of 12 learned, 3 of 12 not.
+No session without notes named or read the sibling repo. Tool calls on day 2 were about the same in both
+arms on Sonnet (15 to 18) and Opus (20 to 36), and lower with notes on Haiku (18 to 21 against 26 to 34),
+where the learned sessions also did less.
+
+**Declared.**
+- My first count of "saved" was wrong: the script read only the files that load in every session and missed
+  the topics that had been moved out, so it showed three conventions saved in 3 of 12 worlds when they were
+  saved in 12 of 12. Seen when the numbers did not fit the notes I was reading; the script was corrected and
+  everything recounted. Coverage went from 114 to 144 of 156.
+- Two patterns are stricter than the convention. Four learned sessions pinned azurerm exactly but to another
+  version, because their note said "= x.y.z" without the number: not counted for T1. One Opus session gated
+  prod on `master`, the new repo's actual branch, where the note said main: not counted for A2.
+- The split by where a note was saved, and the two reasons, come from reading after the result. They decide
+  nothing here; they are what the next plan tests.
+- The launcher put four sessions in the background; each was waited for before measuring.

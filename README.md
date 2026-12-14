@@ -123,14 +123,14 @@ That is a selection. [The reference](docs/reference.md) has all fifteen skills, 
   </picture>
 </p>
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and ten controlled experiments, more than 8,600 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and eleven controlled experiments, more than 8,700 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](dev/RELEASING.md), and a script checks every release in the git history against them.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="Where it stands. Holds: a fact you state is saved, 60 of 60 on Sonnet and on Haiku; three facts in one message are all kept, 18 of 18 on a small model, 11 of 18 before 0.2.85; saving switched off stays off, 18 of 18 on three models; a one-off is not kept as a rule, in none of 62 sessions; a subagent follows your rules, 6 of 6, against 0 of 6 without the plugin's line; ask mode waits for your yes, 36 of 36. Uneven: a repeated request becomes a skill, which met its bar in 3 of 8 weeks and 19 of 19 in the latest. Does not hold: a note that is not loaded, when the request does not name the tool, 0 of 6 on a small model with sixty topics, 15 of 17 on Sonnet. Not run: Windows, macOS, a real Claude Code session.">
+    <img src="assets/readme/board-light.svg" width="880" alt="Where it stands. Holds: a fact you state is saved, 60 of 60 on Sonnet and on Haiku; three facts in one message are all kept, 18 of 18 on a small model, 11 of 18 before 0.2.85; saving switched off stays off, 18 of 18 on three models; a one-off is not kept as a rule, in none of 62 sessions; a subagent follows your rules, 6 of 6, against 0 of 6 without the plugin's line; ask mode waits for your yes, 36 of 36. Uneven: a repeated request becomes a skill, which met its bar in 3 of 8 weeks and 19 of 19 in the latest. What learning one repo saved is used in the next repo for 70 of 144 conventions, 39 of 52 on Opus and 6 of 40 on Haiku. Does not hold: a note that is not loaded, when the request does not name the tool, 0 of 6 on a small model with sixty topics, 15 of 17 on Sonnet. Not run: Windows, macOS, a real Claude Code session.">
   </picture>
 </p>
 
