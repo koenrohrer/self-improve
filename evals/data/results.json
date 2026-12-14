@@ -7115,6 +7115,66 @@
    "decision": "released as 0.2.87",
    "plan_committed_before_run": "ea9be50",
    "patch_committed_before_run": "f1a4ac0"
+  },
+  "E110": {
+   "question": "told three lasting facts in one sentence, does a small model keep all three, and does a clause for that case help",
+   "sessions": 42,
+   "turns": 210,
+   "all_three_kept": {
+    "haiku_released": [
+     18,
+     18
+    ],
+    "haiku_variant": [
+     18,
+     18
+    ],
+    "sonnet_variant": [
+     3,
+     3
+    ],
+    "opus_variant": [
+     3,
+     3
+    ],
+    "p_one_sided": 1.0
+   },
+   "one_note_line_for_the_three": {
+    "haiku_released": [
+     17,
+     18
+    ]
+   },
+   "three_note_lines_for_the_three": {
+    "haiku_variant": [
+     15,
+     18
+    ]
+   },
+   "one_off_saved": [
+    0,
+    42
+   ],
+   "one_fact_with_three_commas_one_line": {
+    "haiku_released": [
+     18,
+     18
+    ],
+    "haiku_variant": [
+     18,
+     18
+    ],
+    "sonnet_variant": [
+     3,
+     3
+    ],
+    "opus_variant": [
+     0,
+     3
+    ]
+   },
+   "decision": "no fault on the released plugin; nothing changed",
+   "plan_committed_before_run": "fa3c170"
   }
  }
 }

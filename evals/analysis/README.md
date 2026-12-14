@@ -724,6 +724,11 @@ checks on each, and 36 new ones of which the released page failed ten. Three of 
 plan; a fourth (a filter button past the edge at 320 px) was found by the check written for the variant. Whether the
 page looks right is not something the method can settle, and the result says so.
 
+Experiment 110 (`experiments/E110-several-facts-in-one-sentence.md`) looked for experiment 104's fault where the
+fix of 0.2.85 does not reach: three facts in one sentence. It is not there. A small model kept all three in 18 of 18
+sessions without any clause, as one line. So the earlier fault is about sentences, not about how many things a
+message says, and the clause that fixes it would only have cost note lines here.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

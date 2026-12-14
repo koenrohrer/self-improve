@@ -323,6 +323,7 @@ step behind its own experiment with the plan committed first:
      Experiment 107: ask mode, a yes with one more fact saves it at once; 12 of 12 against 2 of 12, guards holding; released as 0.2.86.
      Experiment 108: the releases audited against dev/RELEASING.md; plans first 39 of 39, a patch kept 32 of 39 (none missing since 0.2.72); the audit runs before every push.
      Experiment 109: the notes page in the README's look, both versions in a real browser; 786 of 786 checks against 776 of 786; released as 0.2.87.
+     Experiment 110: three facts in one sentence; kept 18 of 18 as released, so no clause for that case; nothing changed.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

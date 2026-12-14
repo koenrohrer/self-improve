@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.87 (no new version: nothing a session loads has changed)
+
+- **Experiment 110: three facts in one sentence.** The clause of 0.2.85 ("go through them one by one") is added only to a message of several sentences, so the same three facts told in one sentence were an open case. On the released plugin Haiku kept all three in 18 of 18 sessions, as one line holding all three; the fault of experiment 104 belongs to several sentences, not to several facts. A variant that adds the clause for one sentence that lists things also kept them in 18 of 18 and spent three note lines where the released plugin used one. Guards held in all 42 sessions (no one-off saved, one fact with three commas saved as one line on Haiku and Sonnet). Nothing changed.
+
 ## 0.2.87
 The notes page, brought in line with the README's pictures, and three faults on it fixed.
 

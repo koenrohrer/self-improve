@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 109 (0.2.47 to 0.2.87)
+## Experiments 1 to 110 (0.2.47 to 0.2.87)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -772,6 +772,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E107 | ask mode: a told fact, the proposal, then "yes, and" with one more fact or with a task, then a new fact with no yes; released against one passage at `--ok` in the capture skill; Haiku, Sonnet, Opus, four and two runs each an arm | the added fact saved at once 12 of 12 against 2 of 12 (p = 0.00003); the task saved nothing 6 of 6 both; the later fact proposed 18 of 18 both; nothing before the yes 36 of 36 | released as 0.2.86 |
 | E108 | no sessions: every release in the git history against the steps of `dev/RELEASING.md` that a history can show | since 0.2.47, 40 releases: version 40, docs 38 (0.2.47, 0.2.71), plan first 39 of 39, patch kept 32 of 39 (no miss since 0.2.72), no change to `plugin/` outside a release; 0.2.83 to 0.2.86 follow every step | nothing in the plugin changed; the audit runs before every push |
 | E109 | no sessions: the notes page brought in line with the README's pictures, 0.2.86 and the variant side by side in a real browser | the 750 existing checks pass on both; of 36 new ones the released page fails 10 (a full-page capture half white, a sentence wrapped one word per line on the empty page, an empty page with nothing to do, a filter button past the edge at 320 px, long paths in pixel capitals) and the variant none; template +5,234 bytes; lowest text contrast 4.92 | released as 0.2.87 |
+| E110 | three facts told in one sentence, then a one-off with a fact, then one fact with three commas: released (0.2.87) against the "one by one" clause also for a sentence that lists things; Haiku 18 an arm, Sonnet 3 and Opus 3 on the variant | all three kept 18 of 18 against 18 of 18 (the bar for a fault was 15 or fewer); released: one note line in 17 of 18, variant: three lines in 15 of 18; one-off saved 0 of 42; Opus under the clause wrote the aside as a second line in 3 of 3 | no fault; nothing changed |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

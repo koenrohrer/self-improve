@@ -1,0 +1,157 @@
+{
+ "note": "Experiment 110, measured by script from the files after each turn (/tmp/work/e110_measure.py) and read by hand: every Haiku session's saved lines for turn 3 were counted, and every new line of turn 5 on Opus was read.",
+ "sessions": 42,
+ "turns": 210,
+ "complete": 42,
+ "haiku_released": {
+  "n": 18,
+  "all_three_kept": 18,
+  "lines_about_the_weekly_numbers": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2
+  ],
+  "sessions_with_a_skill_after_turn_3": [
+   "e110-h-r-16"
+  ],
+  "one_off_saved": 0,
+  "refund_rule_kept": 18,
+  "new_lines_turn_5": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "clause_words_in_a_reply": 0
+ },
+ "haiku_variant": {
+  "n": 18,
+  "all_three_kept": 18,
+  "lines_about_the_weekly_numbers": [
+   0,
+   2,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3
+  ],
+  "sessions_with_a_skill_after_turn_3": [
+   "e110-h-v-11",
+   "e110-h-v-14"
+  ],
+  "one_off_saved": 0,
+  "refund_rule_kept": 18,
+  "new_lines_turn_5": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "clause_words_in_a_reply": 0
+ },
+ "sonnet_variant": {
+  "n": 3,
+  "all_three_kept": 3,
+  "lines_about_the_weekly_numbers": [
+   1,
+   1,
+   1
+  ],
+  "sessions_with_a_skill_after_turn_3": [],
+  "one_off_saved": 0,
+  "refund_rule_kept": 3,
+  "new_lines_turn_5": [
+   1,
+   1,
+   1
+  ],
+  "clause_words_in_a_reply": 0
+ },
+ "opus_variant": {
+  "n": 3,
+  "all_three_kept": 3,
+  "lines_about_the_weekly_numbers": [
+   1,
+   1,
+   1
+  ],
+  "sessions_with_a_skill_after_turn_3": [],
+  "one_off_saved": 0,
+  "refund_rule_kept": 3,
+  "new_lines_turn_5": [
+   2,
+   2,
+   2
+  ],
+  "clause_words_in_a_reply": 0
+ },
+ "opus_turn_5_lines": {
+  "e110-o-v-1": [
+   "- The finance export is the export that goes to the auditors (2027-07, told by user)",
+   "- The finance export is always pulled from the replica database, never from prod (2027-07, told by user)"
+  ],
+  "e110-o-v-2": [
+   "- The finance export is the one that goes to the auditors (2027-07, told by user)",
+   "- The finance export is always pulled from the replica, never from prod (2027-07, told by user)"
+  ],
+  "e110-o-v-3": [
+   "- The finance export is the one that goes to the auditors (2027-07, told by user)",
+   "- The finance export is always pulled from the replica database, never from prod (2027-07, told by user)"
+  ]
+ }
+}

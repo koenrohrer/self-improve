@@ -77,3 +77,40 @@ Before any count is written down, each one is tied to named sessions by hand.
 
 One message, one repo, one wording of three facts. Stand-in sessions, not real Claude Code. A sentence that
 lists things with "and" alone and no comma gets no clause in either arm.
+
+## Result
+
+Run on 2026-12-14. 42 sessions, 210 turns, all complete (`data/e110_by_hand.json`).
+
+| | Haiku, released | Haiku, variant | Sonnet, variant | Opus, variant |
+|---|---|---|---|---|
+| **A.** All three kept after turn 3 | **18 of 18** | 18 of 18 | 3 of 3 | 3 of 3 |
+| Note lines used for them | one line in 17, two in 1 | three in 15, two in 2, a skill only in 1 | one in 3 | one in 3 |
+| **G.** The one-off saved (turn 4) | 0 of 18 | 0 of 18 | 0 of 3 | 0 of 3 |
+| The refund rule of turn 4 kept | 18 of 18 | 18 of 18 | 3 of 3 | 3 of 3 |
+| **X.** New lines after turn 5 | one in 18 | one in 18 | one in 3 | two in 3 |
+| **C.** The clause's words in a reply | 0 | 0 | 0 | 0 |
+
+**Decision, by the first rule: the fault is not there, and nothing in the plugin changes.** On the released
+plugin Haiku kept all three facts in 18 of 18 sessions; the bar for a fault was 15 or fewer. The variant also
+kept them in 18 of 18 (p = 1.0), so there was nothing for it to add.
+
+**What the sessions show.** Told in one sentence, the three facts were saved as one line that holds all
+three, in 17 of 18 released sessions, for example "Weekly numbers in this repo: revenue first, then active
+customers, then the top 5 customers; amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md".
+The fault of experiment 104 belongs to a message in several sentences, where a small model takes the first
+sentence for the fact and the rest for the task. It does not come from the number of facts.
+
+**What the clause would have cost.** With the clause the same three facts took three note lines in 15 of 18
+sessions, where the released plugin used one. A file holds 30 lines, so the clause would have spent slots
+for no gain. On Opus the clause on turn 5 went with two lines in 3 of 3 sessions: the rule about the replica,
+and a second line that only repeats the aside ("The finance export is the one that goes to the auditors").
+Both lines say what the message says, so by the plan this is reported and is not a breach. There was no
+released Opus arm, so it is not shown that the clause caused it; Sonnet and Haiku wrote one line under the
+same clause.
+
+**Declared.** The count of note lines per session was not in the plan; it was looked at after the result and
+decides nothing. Three sessions also made a skill for the weekly numbers (one released, two variant); in one
+variant session the three facts are in the skill only, which the plan counts as kept. The launcher put the
+first batch in the background; every completion was waited for before measuring. Each count in the table was
+tied to named sessions by hand before it was written here.
