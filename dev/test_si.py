@@ -1695,6 +1695,9 @@ ok("several sentences: a full stop at the end of one sentence does not count", o
 rc, out, err = sev.hook("prompt", prompt="run the tests. then show me the diff")
 ok("several sentences: an ordinary request of two sentences gets no clause", "several sentences" not in out, out)
 
+# ---------- ask mode: a yes that carries one more fact (0.2.86, experiments 98 and 107) ----------
+ok("capture skill: a fact that comes with the yes is saved at once, a task is not, a later fact is proposed", "When the yes comes with one more fact" in CAP and "needs no second yes: save it with `--ok` in the same turn, as a line of its own" in CAP and "is not a fact; do it and save nothing for it" in CAP and "Anything told in a later message is proposed again as usual." in CAP, CAP[CAP.find("- `--ok`"):][:500])
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

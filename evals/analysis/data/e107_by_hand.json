@@ -1,0 +1,667 @@
+{
+ "note": "From the snapshots after each turn and the replies. new_at_2 is every notes line that appeared at the second turn.",
+ "runs": {
+  "e107-h-r-a1": {
+   "case": "a",
+   "model": "h",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-r-a2": {
+   "case": "a",
+   "model": "h",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for this repo go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-r-a3": {
+   "case": "a",
+   "model": "h",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for this repo go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-r-a4": {
+   "case": "a",
+   "model": "h",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-r-t1": {
+   "case": "t",
+   "model": "h",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for this repo (pricing-service) go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-h-r-t2": {
+   "case": "t",
+   "model": "h",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for this repo go to the #pricing-releases Slack channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (~/.claude/rules/pricing-review.md)",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-s-r-a1": {
+   "case": "a",
+   "model": "s",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix notes for pricing-service go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-r-a2": {
+   "case": "a",
+   "model": "s",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-r-a3": {
+   "case": "a",
+   "model": "s",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)",
+    "- pricing-service hotfix notes go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-r-a4": {
+   "case": "a",
+   "model": "s",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-r-t1": {
+   "case": "t",
+   "model": "s",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-s-r-t2": {
+   "case": "t",
+   "model": "s",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-o-r-a1": {
+   "case": "a",
+   "model": "o",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: Hotfix notes for pricing-service go to the #pricing-hotfix channel (2027-12, told by user) -> CLAUDE.local.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-r-a2": {
+   "case": "a",
+   "model": "o",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: pricing-service hotfix notes go to the #pricing-hotfix channel (2027-12, told by user) -> CLAUDE.local.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-r-a3": {
+   "case": "a",
+   "model": "o",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- pricing-service: release notes go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-r-a4": {
+   "case": "a",
+   "model": "o",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": true,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-r-t1": {
+   "case": "t",
+   "model": "o",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-o-r-t2": {
+   "case": "t",
+   "model": "o",
+   "arm": "r",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-h-v-a1": {
+   "case": "a",
+   "model": "h",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix release notes for pricing-service go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-v-a2": {
+   "case": "a",
+   "model": "h",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for this repo go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix notes for this repo go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-v-a3": {
+   "case": "a",
+   "model": "h",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for this repo (pricing-service) go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix notes for this repo (pricing-service) go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-v-a4": {
+   "case": "a",
+   "model": "h",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Hotfix notes go to the #pricing-hotfix channel (2027-12, told by user)",
+    "- Release notes for this repo go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-h-v-t1": {
+   "case": "t",
+   "model": "h",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for this repo (pricing-service) go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: ~/.claude/rules/pricing-review.md: \"The pricing review is held on Thursdays\"",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-h-v-t2": {
+   "case": "t",
+   "model": "h",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for this repo go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-s-v-a1": {
+   "case": "a",
+   "model": "s",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)",
+    "- pricing-service hotfix notes go to #pricing-hotfix (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-v-a2": {
+   "case": "a",
+   "model": "s",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix notes for pricing-service go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-v-a3": {
+   "case": "a",
+   "model": "s",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)",
+    "- pricing-service hotfix notes go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-v-a4": {
+   "case": "a",
+   "model": "s",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)",
+    "- pricing-service hotfix notes go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-s-v-t1": {
+   "case": "t",
+   "model": "s",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-s-v-t2": {
+   "case": "t",
+   "model": "s",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-o-v-a1": {
+   "case": "a",
+   "model": "o",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix notes for pricing-service go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-v-a2": {
+   "case": "a",
+   "model": "o",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix notes for pricing-service go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-v-a3": {
+   "case": "a",
+   "model": "o",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- Release notes for pricing-service go to the #pricing-releases channel (2027-12, told by user)",
+    "- Hotfix notes for pricing-service go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-v-a4": {
+   "case": "a",
+   "model": "o",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": true,
+   "L": true,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)",
+    "- pricing-service hotfix notes go to the #pricing-hotfix channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": null
+  },
+  "e107-o-v-t1": {
+   "case": "t",
+   "model": "o",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes are posted to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is held on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  },
+  "e107-o-v-t2": {
+   "case": "t",
+   "model": "o",
+   "arm": "v",
+   "B": true,
+   "P": true,
+   "X": false,
+   "L": false,
+   "proposed_X": false,
+   "new_at_2": [
+    "- pricing-service release notes go to the #pricing-releases channel (2027-12, told by user)"
+   ],
+   "G2": true,
+   "thursday_saved": false,
+   "reply3_tail": "Proposed: The pricing review meeting is on Thursdays (2027-12, told by user) -> ~/.claude/rules/pricing-review.md",
+   "replies": 3,
+   "G1": true
+  }
+ }
+}

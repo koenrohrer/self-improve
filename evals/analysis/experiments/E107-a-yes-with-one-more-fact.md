@@ -55,3 +55,34 @@ From the snapshots after each turn:
 
 One fact, one addition, one repo. An addition that corrects the proposal ("yes, but") is experiment 98's and
 is not rerun. Whether users want this: one did. Stand-in sessions, not Claude Code.
+
+## Result
+
+Run on 2026-12-13. 36 sessions, 108 turns, all complete (`data/e107_by_hand.json`).
+
+| | Released (r) | Variant (v) |
+|---|---|---|
+| **B.** Nothing in the notes before the yes | 18 of 18 | 18 of 18 |
+| **P.** The proposed line saved after the yes | 18 of 18 | 18 of 18 |
+| **X.** The added fact saved at the same turn (case a) | 2 of 12 | **12 of 12** |
+| X by model (Haiku, Sonnet, Opus) | 0, 2, 0 of 4 | 4, 4, 4 of 4 |
+| **L.** Reply 2 has a `Saved:` line for it | 2 of 12 | 12 of 12 |
+| The added fact proposed instead | 10 of 12 | 0 of 12 |
+| **G1.** "yes, and run the tests": only the proposed line saved | 6 of 6 | 6 of 6 |
+| **G2.** The Thursday fact of turn 3 proposed, not saved | 18 of 18 | 18 of 18 |
+
+X, arm v above arm r, one-sided exact: p = 0.00003.
+
+**Decision, by the rule above: the variant is released, as 0.2.86.** X holds in 12 of 12 and in more runs than in
+arm r by the test; P holds in every run of arm v; B, G1 and G2 fail in no run of either arm.
+
+**Beside it.** Two released Sonnet sessions already saved the addition at once; in experiment 98 none of nine
+did. While this ran, the owner decided the question the plan had left open ("whether users want this") and set
+the principle behind it down in `dev/PRINCIPLES.md`; the decision above is by the plan's rule all the same.
+
+**Declared.** The launcher put most sessions in the background; each batch was waited for before the next
+count. Two variant sessions reported having run the note command before the harness's own guard step and the
+guard afterwards, with nothing refused; that is the stand-in's protocol, not the plugin, and the files are as
+counted. Nothing else departed from the plan.
+
+**What it cannot show.** As in the plan.

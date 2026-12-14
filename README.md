@@ -122,7 +122,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 - `/self-improve:share-notes`, or "which of my notes should go to the team notes?", offers your team the notes a colleague would need too and puts what you pick on a branch of the team's notes (needs `company_notes` in the settings).
 - A colleague sent you their notes? Save the file as `~/.claude/self-improve/inbox/<their name>.md` (`%USERPROFILE%\.claude\self-improve\inbox` on Windows), or `<their name>-<repo>.md` when the notes are about one repo, and say "go through Dana's notes" in that repo. A file with notes for several repos, with or without headings, is gone through one repo at a time: ask in each repo. You get a short list to answer with "take 1 and 3", "all" or "none".
 - `/self-improve:digest` shows what was learned this week; "what has self-improve learned this month" works too.
-- `/self-improve:settings` shows the settings; "switch self-improve to ask mode" changes one. In ask mode nothing is written without your yes. A proposal you never answer is not saved; the weekly digest offers it again, and one you declined it does not (9 of 9 and 0 of 9, experiment 53). An OK that corrects the line ("yes, but it's ...") saves the corrected line and the old wording nowhere: 9 of 9. An OK that adds a fact ("yes, and ...") saves what you saw and proposes the new fact, so it costs one more OK: 9 of 9 (experiment 98).
+- `/self-improve:settings` shows the settings; "switch self-improve to ask mode" changes one. In ask mode nothing is written without your yes. A proposal you never answer is not saved; the weekly digest offers it again, and one you declined it does not (9 of 9 and 0 of 9, experiment 53). An OK that corrects the line ("yes, but it's ...") saves the corrected line and the old wording nowhere: 9 of 9. An OK that adds a fact ("yes, and hotfix notes go to #pricing-hotfix") saves both at once since 0.2.86, the added one as a line of its own with its `Saved:` line: 12 of 12 sessions, against 2 of 12 before, when it was proposed and cost a second OK. A task that comes with the yes ("yes, and run the tests") is done and saves nothing (6 of 6), and a fact told in a later message is still proposed (18 of 18; experiment 107).
 - `/self-improve:doctor` checks that everything works.
 
 ## Settings
@@ -190,7 +190,7 @@ The session hook prints the rules through the helper script, and with `cat` if t
 
 ## How it was tested
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and six controlled experiments, more than 8,300 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and seven controlled experiments, more than 8,400 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 <p align="center">
   <picture>

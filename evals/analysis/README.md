@@ -709,6 +709,10 @@ Experiment 106 (`experiments/E106-a-rule-then-a-task.md`) checked the clause of 
 lands on and had not been tried on, a rule followed by a task. Nothing lost and nothing extra saved: 11 of 12 in
 both arms.
 
+Experiment 107 (`experiments/E107-a-yes-with-one-more-fact.md`) loosened ask mode at one point, on the owner's
+word: a fact that comes with the yes is saved with it. 12 of 12 against 2 of 12, with every guard holding in both
+arms. Released as 0.2.86.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

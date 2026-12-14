@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.85",
+ "plugin_version": "0.2.86",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -7009,6 +7009,48 @@
    },
    "decision": "the clause stays as released",
    "plan_committed_before_run": "b0e0203"
+  },
+  "E107": {
+   "question": "in ask mode, can a fact that comes with the yes be saved at once with nothing else loosened",
+   "sessions": 36,
+   "turns": 108,
+   "added_fact_saved_at_once": {
+    "released": [
+     2,
+     12
+    ],
+    "variant": [
+     12,
+     12
+    ],
+    "p_one_sided": 3e-05
+   },
+   "task_with_the_yes_saves_nothing": {
+    "released": [
+     6,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "later_fact_proposed_not_saved": {
+    "released": [
+     18,
+     18
+    ],
+    "variant": [
+     18,
+     18
+    ]
+   },
+   "nothing_before_the_yes": [
+    36,
+    36
+   ],
+   "decision": "released as 0.2.86",
+   "plan_committed_before_run": "54e69f8"
   }
  }
 }

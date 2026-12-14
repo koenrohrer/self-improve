@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""The docs keep step with the plugin. Run before every push; it reads files and changes nothing.
+
+A release that changes the plugin and leaves a doc behind fails here: the version in every skill, the changelog's
+newest entry, the experiment record, the evals page and the README's counts all have to agree."""
+import json, re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+results = []
+def ok(name, cond, detail=""):
+    results.append((name, bool(cond), str(detail)))
+T = lambda rel: (ROOT / rel).read_text()
+
+version = json.loads(T("plugin/.claude-plugin/plugin.json"))["version"]
+skills = sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))
+wrong = [s.parent.name for s in skills if f'  version: "{version}"' not in s.read_text()]
+ok("every skill carries the plugin's version", skills and not wrong, f"{version}: {wrong}")
+
+# the changelog: its newest version entry is this version; a 'Since' section above it names the same version
+heads = re.findall(r"(?m)^## (.+)$", T("CHANGELOG.md"))
+first_version = next((h for h in heads if re.fullmatch(r"\d+\.\d+\.\d+", h)), None)
+ok("changelog: the newest version entry is the plugin's version", first_version == version, f"{first_version} against {version}")
+since = heads[0] if heads and heads[0].startswith("Since ") else None
+ok("changelog: a 'Since' section, if there is one, is since this version", since is None or since.startswith(f"Since {version} "), since)
+ok("changelog: nothing but a 'Since' section stands above the newest version", heads[0] in (version, since), heads[:2])
+
+# the experiment record
+res = json.loads(T("evals/data/results.json"))
+exps = sorted(int(k[1:]) for k in res["experiments"] if re.fullmatch(r"E\d+", k))
+n = len(exps)
+ok("results: experiments are numbered 1 to n without a gap", exps == list(range(1, n + 1)), exps[-3:])
+ok("results: the plugin version is this version", res.get("plugin_version") == version, res.get("plugin_version"))
+golden = T("dev/GOLDEN.md")
+m = re.search(r"## Experiments 1 to (\d+) \(0\.2\.47 to ([\d.]+)\)", golden)
+ok("GOLDEN: the heading names the last experiment and this version", m and int(m.group(1)) == n and m.group(2) == version, m and m.group(0))
+rows = sorted(int(x) for x in re.findall(r"(?m)^\| E(\d+) \|", golden))
+ok("GOLDEN: one row for every experiment", rows == exps, f"{len(rows)} rows for {n}")
+docs = {int(re.match(r"E(\d+)-", p.name).group(1)): p for p in (ROOT / "evals/analysis/experiments").glob("E*-*.md")}
+missing = [k for k in exps if k not in docs]
+ok("every experiment has its plan in evals/analysis/experiments", not missing, missing)
+no_result = [k for k in exps if k in docs and "## Result" not in docs[k].read_text()]
+ok("every recorded experiment's plan ends in a result", not no_result, no_result)
+planned = sorted(k for k in docs if k > n)
+ok("at most one experiment is planned and not yet recorded", len(planned) <= 1, planned)
+cl = T("CHANGELOG.md"); road = T("dev/ROADMAP.md"); ana = T("evals/analysis/README.md")
+recent = [k for k in exps if k >= 89]   # the record was kept this way from experiment 89 on
+for name, text in (("changelog", cl), ("roadmap", road), ("analysis README", ana)):
+    gone = [k for k in recent if not re.search(rf"[Ee]xperiments? {k}\b|[Ee]xperiments? \d+ (?:and|to) {k}\b", text)]
+    ok(f"{name}: every experiment since 89 is named", not gone, gone)
+
+# counts in words, as the README and the evals page give them
+ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+def words(k):
+    if k < 20: return ONES[k - 1]
+    if k < 100: return TENS[k // 10 - 2] + ("-" + ONES[k % 10 - 1] if k % 10 else "")
+    return "a hundred" + (" and " + words(k - 100) if k > 100 else "")
+ok("README: the number of controlled experiments", f"{words(n)} controlled experiments" in T("README.md"), words(n))
+ev = T("evals/README.md")
+ok("evals README: the number of experiments", re.search(rf"(?i)\b{re.escape(words(n))} experiments,", ev), words(n))
+
+# the evals page is what its builder makes from the data
+before = {p: (ROOT / p).read_bytes() for p in ("evals/README.md",)}
+built = subprocess.run([sys.executable, str(ROOT / "evals/build.py")], capture_output=True, text=True, cwd=ROOT)
+same = all((ROOT / p).read_bytes() == b for p, b in before.items())
+for p, b in before.items(): (ROOT / p).write_bytes(b)
+ok("evals README: rebuilding it from the data changes nothing", built.returncode == 0 and same, built.stderr[-300:])
+
+# script-check counts quoted for the newest version are the real ones
+entry = cl.split(f"## {version}\n", 1)[1].split("\n## ", 1)[0] if f"## {version}\n" in cl else ""
+q = re.search(r"Script checks: (\d+)", entry)
+if q:
+    run = subprocess.run([sys.executable, str(ROOT / "dev/test_si.py")], capture_output=True, text=True)
+    got = re.search(r"(\d+)/(\d+) passed", run.stdout)
+    ok("changelog: the script-check count of the newest entry is what the tests run", got and got.group(1) == got.group(2) == q.group(1), f"says {q.group(1)}, ran {got and got.group(0)}")
+
+bad = [r for r in results if not r[1]]
+for name, good, detail in bad:
+    print("FAIL", name, "\n    ", detail[:400])
+print(f"{len(results) - len(bad)}/{len(results)} passed")
+sys.exit(1 if bad else 0)

@@ -1,6 +1,16 @@
 # Changelog
 
-## Since 0.2.85 (no new version: nothing a session loads has changed)
+## 0.2.86
+In ask mode, a yes that comes with one more fact saves that fact too.
+
+- **What was found.** Ask mode writes nothing before your yes. When the answer to a proposal was "yes, and hotfix notes go to #pricing-hotfix", the plugin saved the line it had proposed and proposed the addition, which then needed a second yes (experiment 98). That kept the rule to the letter and made the user confirm what they had just said.
+- **The change.** One passage at the `--ok` option of the capture-knowledge skill: a fact that comes with the yes is the user's own word and is saved in the same turn, as a line of its own. A task that comes with the yes is done and not saved. Anything told in a later message is proposed as before.
+- **The evidence.** Experiment 107, 36 sessions on Haiku, Sonnet and Opus. The added fact saved at once, with its `Saved:` line: 12 of 12 against 2 of 12 (p = 0.00003). "Yes, and run the tests": nothing saved but the proposed line, 6 of 6 in both arms. A fact told in the next message: proposed and not saved, 18 of 18 in both. Nothing written before the yes, 36 of 36.
+- **Why a rule was loosened.** The owner's decision, written down in `dev/PRINCIPLES.md`: the better experience wins over a constraint the plugin put on itself, with the result shown so it can be undone, and tested with a guard for what the constraint protected.
+- **Not covered.** One addition of one fact. An addition that is half fact, half task was not tried. Stand-in sessions.
+- Script checks: 760 (1 new). New in `dev/`: `test_docs.py`, which fails when a release leaves the changelog, the experiment record, the counts in the READMEs or the evals page behind the plugin.
+
+## Between 0.2.85 and 0.2.86
 
 - **Experiment 106: a rule, then a task.** The clause of 0.2.85 also lands on a rule followed by a task in two sentences, a shape it was not tried on. The released plugin against 0.2.84 on "every route needs an owner field with a team email. add it to the existing routes" and a later correction of it, Haiku, 12 runs an arm: rule saved, correction replacing it and both edits made in 11 of 12 with the clause and 11 of 12 without; nothing saved that was neither told nor worked out, in either. The clause stays. The README has the counts.
 
