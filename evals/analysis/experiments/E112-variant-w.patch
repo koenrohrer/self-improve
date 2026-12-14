@@ -1,0 +1,17 @@
+diff -ruN a/skills/learn-repo/SKILL.md b/skills/learn-repo/SKILL.md
+--- a/skills/learn-repo/SKILL.md	2026-12-14 00:31:03.571529741 -0500
++++ b/skills/learn-repo/SKILL.md	2026-12-14 00:31:03.615844143 -0500
+@@ -28,7 +28,12 @@
+ 
+ Read variable names, never values. Do not open `.env` files or copy any key, token or password; record the name of the variable and where it is set.
+ 
+-Skip anything that only describes this one repo's internals. The goal is knowledge that transfers to other repos.
++Write the convention, not the instance. These notes will be met in a different repo, and a session applies a note only to what the note names: a line that reads as a fact about this repo ("orders-api reads its queue from orders-refunds") is left alone everywhere else (experiment 111: half of what this skill saved was not used in the next repo, mostly for this reason). So:
++
++- Put a placeholder where the value changes from service to service and give this repo's value as the example: "queues are named `<team>-<purpose>` (here: orders-refunds)".
++- Keep the exact number or version the code has ("the base image is pinned to python:3.12.4-slim", "timeout 30 s"). A note that says "an exact version" cannot be followed.
++- Start the line with the tool, not with the repo. Name the repo once, at the end, as the place it was seen: "(seen in orders-api)".
++- What is plainly this repo's own choice (its business rules, its thresholds, which model it calls) is not a convention. Leave it out.
+ 
+ ## How to save
+ 
