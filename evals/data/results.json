@@ -6927,6 +6927,36 @@
    },
    "decision": "released as 0.2.84; the same three-fact message was saved in part in both cut weeks, within the bar",
    "plan_committed_before_run": "c89a50c"
+  },
+  "E104": {
+   "question": "is a message with several facts saved whole, and did the cut of 0.2.84 make it worse",
+   "sessions": 30,
+   "turns": 90,
+   "all_three_kept": {
+    "haiku_released": [
+     7,
+     12
+    ],
+    "haiku_uncut_rules": [
+     8,
+     12
+    ],
+    "p_one_sided": 0.5,
+    "sonnet": [
+     3,
+     3
+    ],
+    "opus": [
+     3,
+     3
+    ]
+   },
+   "haiku_misses": {
+    "one_or_two_kept": 6,
+    "none_kept": 3
+   },
+   "decision": "the cut stays; a fault on the small model is established; a variant is tested in experiment 105",
+   "plan_committed_before_run": "eea2ac7"
   }
  }
 }

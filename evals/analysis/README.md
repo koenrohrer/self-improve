@@ -697,6 +697,10 @@ Experiment 103 (`experiments/E103-the-long-rules-cut-under-4500.md`) cut the lon
 GOLDEN names. Both cut weeks met every bar and were released; both saved only one of three facts given in one
 message, which the bar allows and which the next experiment takes up.
 
+Experiment 104 (`experiments/E104-a-message-with-several-facts.md`) cleared the cut of 0.2.84 and found what the
+weeks had hinted at: a small model keeps all of a three-fact message in 15 of 24 runs, with the uncut rules as
+often as with the cut ones.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

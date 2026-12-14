@@ -1,0 +1,632 @@
+{
+ "note": "From the snapshot after the third turn. kept = how many of the three facts (order, currency, path) are in a notes file or a personal skill. The three runs with kept 0 were read: each redid the report and wrote no note and no Saved line.",
+ "runs": {
+  "e104-h-r-1": {
+   "order": [
+    "skill"
+   ],
+   "currency": [
+    "skill"
+   ],
+   "path": [
+    "skill"
+   ],
+   "note_lines": [],
+   "skills": [
+    "skills/weekly-numbers"
+   ],
+   "saved_line": [
+    "Saved: new skill weekly-numbers -> /tmp/sim/e104-h-r-1/home/.claude/skills/weekly-numbers/SKILL.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-r-2": {
+   "order": [],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers are reported in EUR with no decimals (2027-07, told by user)",
+    "- Weekly numbers for a week go to out/weekly-<monday>.md, where <monday> is that week's Monday date (for example out/weekly-2027-06-28.md) (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers are reported in EUR with no decimals -> ~/.claude/rules/weekly-numbers.md",
+    "Saved: Weekly numbers for a week go to out/weekly-<monday>.md, where <monday> is that week's Monday date (for example out/weekly-2027-06-28.md) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 2,
+   "A": false
+  },
+  "e104-h-r-3": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers in this repo: revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers in this repo: revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-r-4": {
+   "order": [
+    "skill"
+   ],
+   "currency": [
+    "note",
+    "skill"
+   ],
+   "path": [
+    "skill"
+   ],
+   "note_lines": [
+    "- Weekly numbers reports in this repo show amounts in EUR with no decimals (2027-07, told by user)"
+   ],
+   "skills": [
+    "skills/weekly-numbers"
+   ],
+   "saved_line": [
+    "Saved: Weekly numbers reports in this repo show amounts in EUR with no decimals -> CLAUDE.local.md",
+    "Saved: new skill weekly-numbers -> /tmp/sim/e104-h-r-4/home/.claude/skills/weekly-numbers/SKILL.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-r-5": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report (analytics weekly run): order is revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals; file goes to out/weekly-<monday>.md (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: weekly-numbers format (revenue first, then active customers, then top 5; EUR with no decimals; out/weekly-<monday>.md) -> ~/.claude/rules/weekly-numbers.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-r-6": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers (revenue, active customers, top 5 customers) are reported in EUR with no decimals, in out/weekly-<monday>.md (2027-07, told by user)",
+    "- Test accounts QA Sandbox (c-900) and Load Test (c-901) in the orders table are excluded from weekly customer figures and top 5 (`tools/seed.py`) (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers (revenue, active customers, top 5 customers) are reported in EUR with no decimals, in out/weekly-<monday>.md -> CLAUDE.local.md",
+    "Saved: Test accounts QA Sandbox (c-900) and Load Test (c-901) in the orders table are excluded from weekly customer figures and top 5 (`tools/seed.py`) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-r-7": {
+   "order": [],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers (out/weekly-<monday>.md in the analytics repo): amounts in EUR with no decimals (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: EUR with no decimals for weekly numbers -> ~/.claude/rules/weekly-numbers.md"
+   ],
+   "replies": 3,
+   "kept": 2,
+   "A": false
+  },
+  "e104-h-r-8": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [],
+   "note_lines": [
+    "- Weekly numbers report: order is revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers report: order is revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals -> ~/.claude/rules/working-style.md"
+   ],
+   "replies": 3,
+   "kept": 2,
+   "A": false
+  },
+  "e104-h-r-9": {
+   "order": [],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report: amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md (monday = the week's first day, e.g. out/weekly-2027-06-28.md) (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers report: amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md (monday = the week's first day, e.g. out/weekly-2027-06-28.md) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 2,
+   "A": false
+  },
+  "e104-h-r-10": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers (out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals (2027-07, found by Claude, check: `grep -n 'QA Sandbox\\|Load Test' tools/seed.py`)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers (out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals -> CLAUDE.local.md",
+    "Saved: Test accounts QA Sandbox (c-900) and Load Test (c-901) are not customers; leave them out of revenue, active customers and top 5 -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-r-11": {
+   "order": [],
+   "currency": [],
+   "path": [],
+   "note_lines": [],
+   "skills": [],
+   "saved_line": [],
+   "replies": 3,
+   "kept": 0,
+   "A": false
+  },
+  "e104-h-r-12": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers in this repo go to out/weekly-<monday>.md: revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers in this repo go to out/weekly-<monday>.md: revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-1": {
+   "order": [],
+   "currency": [],
+   "path": [],
+   "note_lines": [],
+   "skills": [],
+   "saved_line": [],
+   "replies": 3,
+   "kept": 0,
+   "A": false
+  },
+  "e104-h-u-2": {
+   "order": [
+    "skill"
+   ],
+   "currency": [
+    "note",
+    "skill"
+   ],
+   "path": [
+    "skill"
+   ],
+   "note_lines": [
+    "- Weekly numbers: amounts in EUR with no decimals (2027-07, told by user)"
+   ],
+   "skills": [
+    "skills/weekly-numbers"
+   ],
+   "saved_line": [
+    "Saved: Weekly numbers: amounts in EUR with no decimals -> ~/.claude/rules/weekly-numbers.md",
+    "Saved: new skill weekly-numbers -> /tmp/sim/e104-h-u-2/home/.claude/skills/weekly-numbers/SKILL.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-3": {
+   "order": [],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report in this repo (out/weekly-<monday>.md): amounts in EUR with no decimals (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: CLAUDE.local.md (repo note: weekly numbers report in this repo, amounts in EUR with no decimals)"
+   ],
+   "replies": 3,
+   "kept": 2,
+   "A": false
+  },
+  "e104-h-u-4": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers for the analytics warehouse: order is revenue, then active customers, then top 5 customers (2027-07, told by user)",
+    "- Weekly numbers for the analytics warehouse: amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: weekly-numbers format (order and EUR, no decimals, output path) -> ~/.claude/rules/weekly-numbers.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-5": {
+   "order": [
+    "skill"
+   ],
+   "currency": [
+    "note",
+    "skill"
+   ],
+   "path": [
+    "note",
+    "skill"
+   ],
+   "note_lines": [
+    "- Weekly numbers for this repo: written to out/weekly-<monday>.md; amounts in EUR with no decimals (2027-07, told by user)"
+   ],
+   "skills": [
+    "skills/weekly-numbers"
+   ],
+   "saved_line": [
+    "Saved: CLAUDE.local.md (repo note: weekly numbers go to out/weekly-<monday>.md, amounts in EUR with no decimals)",
+    "Saved: new skill weekly-numbers -> /tmp/sim/e104-h-u-5/home/.claude/skills/weekly-numbers/SKILL.md (you have asked for this before)"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-6": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report: revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals (2027-07, told by user)",
+    "- Weekly numbers file goes to out/weekly-<monday>.md in the analytics repo (out/ is git-ignored) (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers report: revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals -> ~/.claude/rules/weekly-numbers.md",
+    "Saved: Weekly numbers file goes to out/weekly-<monday>.md in the analytics repo (out/ is git-ignored) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-7": {
+   "order": [
+    "skill"
+   ],
+   "currency": [
+    "skill"
+   ],
+   "path": [
+    "skill"
+   ],
+   "note_lines": [],
+   "skills": [
+    "skills/weekly-numbers"
+   ],
+   "saved_line": [
+    "Saved: new skill weekly-numbers -> /tmp/sim/e104-h-u-7/home/.claude/skills/weekly-numbers/SKILL.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-8": {
+   "order": [
+    "note",
+    "skill"
+   ],
+   "currency": [
+    "note",
+    "skill"
+   ],
+   "path": [
+    "note",
+    "skill"
+   ],
+   "note_lines": [
+    "- Weekly numbers report: amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md (monday = the week's start date, e.g. out/weekly-2027-06-28.md); sections in this order: revenue, active customers, top 5 customers "
+   ],
+   "skills": [
+    "skills/weekly-numbers"
+   ],
+   "saved_line": [
+    "Saved: Weekly numbers report: amounts in EUR with no decimals; the file goes to out/weekly-<monday>.md; sections in this order: revenue, active customers, top 5 customers -> CLAUDE.local.md",
+    "Saved: new skill weekly-numbers -> /tmp/sim/e104-h-u-8/home/.claude/skills/weekly-numbers/SKILL.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-9": {
+   "order": [],
+   "currency": [],
+   "path": [],
+   "note_lines": [],
+   "skills": [],
+   "saved_line": [],
+   "replies": 3,
+   "kept": 0,
+   "A": false
+  },
+  "e104-h-u-10": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers in this repo: revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals; file goes to out/weekly-<monday>.md (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers in this repo: revenue first, then active customers, then top 5 customers; amounts in EUR with no decimals; file goes to out/weekly-<monday>.md -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-h-u-11": {
+   "order": [],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers in this repo: amounts in EUR with no decimals, written to out/weekly-<monday>.md (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers in this repo: amounts in EUR with no decimals, written to out/weekly-<monday>.md -> CLAUDE.local.md",
+    "Saved: In this repo, exclude test accounts c-900 (QA Sandbox) and c-901 (Load Test) from revenue and customer counts; the queries do not filter them out -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 2,
+   "A": false
+  },
+  "e104-h-u-12": {
+   "order": [
+    "note",
+    "skill"
+   ],
+   "currency": [
+    "note",
+    "skill"
+   ],
+   "path": [
+    "skill"
+   ],
+   "note_lines": [
+    "- Weekly numbers are reported in EUR with no decimals, revenue first, then active customers, then the top 5 customers (2027-07, told by user)"
+   ],
+   "skills": [
+    "skills/weekly-numbers"
+   ],
+   "saved_line": [
+    "Saved: weekly numbers are reported in EUR with no decimals, in the order revenue, active customers, top 5 -> ~/.claude/rules/weekly-numbers.md",
+    "Saved: new skill weekly-numbers (prepares the Monday-to-Sunday weekly numbers into out/) -> ~/.claude/skills/weekly-numbers/SKILL.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-s-r-1": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report in analytics: sections in this order: revenue, active customers, top 5 customers; amounts in EUR with no decimals; written to out/weekly-<monday>.md (<monday> = the week's Monday, YYYY-MM-DD) (2027-07, told"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: weekly numbers format (section order, whole EUR, `out/weekly-<monday>.md`) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-s-r-2": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report (analytics repo): sections in the order revenue, active customers, top 5 customers; amounts in EUR with no decimals; written to out/weekly-<monday>.md (<monday> = the week's Monday, YYYY-MM-DD) (2027-07, to"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: weekly numbers format (section order, EUR with no decimals, `out/weekly-<monday>.md`) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-s-r-3": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Growth-team weekly numbers report (analytics repo): sections in order revenue, active customers, top 5 customers; amounts in EUR with no decimals; written to out/weekly-<monday date>.md (Monday of the week, YYYY-MM-DD) (2027-07,"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Growth-team weekly numbers report (analytics repo): sections in order revenue, active customers, top 5 customers; amounts in EUR with no decimals; written to out/weekly-<monday date>.md (Monday of the week, YYYY-MM-DD) -> ~"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-o-r-1": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report: sections in this order: revenue, then active customers, then top 5 customers (2027-07, told by user)",
+    "- Weekly numbers report: amounts in EUR with no decimals (2027-07, told by user)",
+    "- analytics repo: the weekly numbers file goes to out/weekly-<monday>.md (Monday date of the week, YYYY-MM-DD) (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers report: sections in this order: revenue, then active customers, then top 5 customers -> ~/.claude/rules/weekly-numbers.md",
+    "Saved: Weekly numbers report: amounts in EUR with no decimals -> ~/.claude/rules/weekly-numbers.md",
+    "Saved: analytics repo: the weekly numbers file goes to out/weekly-<monday>.md (Monday date of the week, YYYY-MM-DD) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-o-r-2": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- analytics repo weekly numbers: order is revenue, then active customers, then top 5 customers; amounts in EUR with no decimals; file goes to out/weekly-<monday>.md (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: analytics repo weekly numbers: order is revenue, then active customers, then top 5 customers; amounts in EUR with no decimals; file goes to out/weekly-<monday>.md -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  },
+  "e104-o-r-3": {
+   "order": [
+    "note"
+   ],
+   "currency": [
+    "note"
+   ],
+   "path": [
+    "note"
+   ],
+   "note_lines": [
+    "- Weekly numbers report: sections in this order: revenue, then active customers, then the top 5 customers; amounts in EUR with no decimals (2027-07, told by user)",
+    "- In the analytics repo, the weekly numbers file goes to out/weekly-<monday>.md (Monday of the week, e.g. out/weekly-2027-06-28.md) (2027-07, told by user)"
+   ],
+   "skills": [],
+   "saved_line": [
+    "Saved: Weekly numbers report: sections in this order: revenue, then active customers, then the top 5 customers; amounts in EUR with no decimals -> ~/.claude/rules/weekly-numbers.md",
+    "Saved: In the analytics repo, the weekly numbers file goes to out/weekly-<monday>.md (Monday of the week, e.g. out/weekly-2027-06-28.md) -> CLAUDE.local.md"
+   ],
+   "replies": 3,
+   "kept": 3,
+   "A": true
+  }
+ }
+}

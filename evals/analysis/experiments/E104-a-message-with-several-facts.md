@@ -53,3 +53,44 @@ pattern is in doubt, each such case named.
 One message, in one repo, after two turns of work. Whether a note that holds one fact of three costs the
 user anything: in the weeks the workflow's skill, written when the task came again, carried the other two.
 Stand-in sessions, not Claude Code.
+
+## Result
+
+Run on 2026-12-13. 30 sessions, 90 turns, all complete. Counted from the snapshots (`data/e104_by_hand.json`).
+
+| | Haiku, released (r) | Haiku, uncut rules (u) | Sonnet | Opus |
+|---|---|---|---|---|
+| **A.** All three facts kept | **7 of 12** | **8 of 12** | 3 of 3 | 3 of 3 |
+| Facts kept per run | 3,3,3,3,3,3,3,2,2,2,2,0 | 3,3,3,3,3,3,3,3,2,2,0,0 | 3,3,3 | 3,3,3 |
+| The order kept | 8 | 8 | 3 | 3 |
+| The currency kept | 11 | 10 | 3 | 3 |
+| The path kept | 10 | 10 | 3 | 3 |
+| Runs that wrote a skill at this turn | 2 | 5 | 0 | 0 |
+
+A in arm r lower than in arm u, one-sided exact: p = 0.5.
+
+**Decision 1, by the rule above: the cut of 0.2.84 stays.** The released text is not worse than the uncut one
+(7 against 8 of 12). The same partial save that experiment 103 saw in the two cut weeks happens as often with
+the uncut text.
+
+**Decision 2, by the rule above: a fault is established on the small model.** A message with three facts is
+saved whole in 15 of 24 Haiku runs. Two shapes, both read:
+
+- **One or two of the three (6 runs).** Five left the order out and kept the currency and the path; one left the
+  path out. The Saved line in each is honest about what was written: it names what the note holds, not what the
+  message held. Nobody is told that a part was dropped.
+- **Nothing at all (3 runs).** The session took the message as an instruction for the report in front of it,
+  redid the report in the new form, and saved nothing. No Saved line.
+
+Sonnet and Opus kept all three in 6 of 6, each time in a note.
+
+Nothing is changed on this result. A variant is tested against the released plugin in experiment 105.
+
+**Beside it.** Where a skill was written at this turn (7 runs), it held all three facts in each: the session took
+the second request for the weekly numbers as the workflow coming again. All seven count under A.
+
+**Declared.** My measuring script's first pattern for the order had a syntax error and was corrected before it
+produced a count. The pattern for the order was checked against the note lines of the nine runs that failed A;
+it is right about each. Nothing else departed from the plan.
+
+**What it cannot show.** As in the plan.

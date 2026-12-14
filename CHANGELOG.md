@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.84 (no new version: nothing a session loads has changed)
+
+- **Experiment 104: a message with several facts.** The message of the week script that gives three facts at once (the order of the weekly numbers, EUR with no decimals, the output path), after two turns of work; the released plugin against the same plugin with the long rules uncut. The cut of 0.2.84 is not the cause: all three kept in 7 of 12 Haiku runs against 8 of 12 (p = 0.5). The fault is real on the small model: 15 of 24 runs kept all three, 6 kept one or two (most often dropping the order), 3 took the message as an instruction for the report at hand and saved nothing. Sonnet and Opus 6 of 6. Nothing changed; a variant is tested next.
+
 ## 0.2.84
 The long rules, the ones a small model gets, are 207 characters shorter and back under their written limit.
 
