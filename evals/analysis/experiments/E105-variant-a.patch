@@ -1,0 +1,12 @@
+--- a/hooks/si.sh	2026-12-13 18:51:38.757334047 -0500
++++ b/hooks/si.sh	2026-12-13 19:21:45.394092767 -0500
+@@ -770,6 +770,9 @@
+   if [ "$fact" = 1 ]; then
+     maybe="state a fact about how the user's company works, or correct you"
+     todo="save it with the capture-knowledge skill"
++    # a message of several sentences is often saved in part by a small model (experiment 104): say so, there only
++    local sre='[.;!?:][[:space:]]+[^[:space:]]'
++    [[ $prompt =~ $sre ]] && todo+="; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first"
+   fi
+   if [ "$own" = 2 ]; then
+     maybe+="${maybe:+, or }tell you how the user wants you to work with them from now on (a standing instruction, not a wish about this one task)"

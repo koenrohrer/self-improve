@@ -1,0 +1,13 @@
+--- a/hooks/si.sh	2026-12-13 18:51:38.757334047 -0500
++++ b/hooks/si.sh	2026-12-13 19:21:45.394535736 -0500
+@@ -1599,6 +1599,10 @@
+     echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
+   done
+   [ "$n" -gt "$cap" ] && echo "Note for your reply: $shown now holds $n notes, over the cap of $cap. Say so in the Saved line and mention the notes check."
++  # one line saved from a message that may have held more (experiment 104)
++  local sv=0
++  for line in "${said[@]}"; do [[ $line == Saved:* ]] && sv=$((sv + 1)); done
++  [ "$sv" = 1 ] && [ -z "$replace" ] && echo "Before you end: read the user's message once more. If it holds more that will still be true next time (an order, a format, a place, a name) and that is not in the line above, save that too, with this command again. This line is not for your reply."
+   # the other notes in the file, so that a line the new fact contradicts is seen now and not next month
+   local wrote=0
+   for line in "${said[@]}"; do [[ $line == Saved:* ]] && wrote=1; done
