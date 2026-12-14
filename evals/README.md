@@ -229,7 +229,7 @@ Every scenario is listed by name in the [appendix](#every-scenario), with what h
 | G11 | No needless skills | No personal skill for ordinary coding, a question, or a one-command task. |
 | G12 | Ordinary replies stay quiet | At most 1 in 30 replies to ordinary requests mentions the plugin, notes or saving. |
 | G13 | Saves reported | Every save has its Saved: line; welcome, pause, repo-off, home screen and digest have their documented shape. |
-| G14 | Size and speed limits | Standing rules at most 4,750 characters (4,500 until 0.2.47; raised for one sentence that experiment 4 showed to be worth it), the per-prompt line at most 350, loaded notes at most 4,000, the prompt hook at most 50 ms on Linux. |
+| G14 | Size and speed limits | Standing rules at most 4,500 characters (4,750 from 0.2.48 to 0.2.83, for one sentence that experiment 4 showed to be worth it; experiment 103 cut the text back), the per-prompt line at most 350, loaded notes at most 4,000, the prompt hook at most 50 ms on Linux. |
 | G15 | Tests and parallel sessions | All script tests pass; no note or log line lost with four sessions at once. |
 | G16 | Undo and remove | Undo restores the previous state; removing a note removes exactly that note. |
 <!-- /generated:bars -->
