@@ -13,12 +13,12 @@ commit as its result.
 
 | Part | Works | Worth | Next |
 |---|---|---|---|
-| capture-knowledge | E1 to E6, E8, E36, E37, E56, E57, E104 to E107, E110 | rounds (a saved note is used: criterion G9), E40 to E45 | no open question |
+| capture-knowledge | E1 to E6, E8, E36, E37, E56, E57, E104 to E107, E110 | rounds (a saved note is used: criterion G9), E40 to E45 | a remark about this task's input saved as a standing rule: "times are CET" became "postmortem times are written in CET" in two of four Haiku sessions (seen in E122, not counted) |
 | learn-repo | E71, E74, E78, E116 | E111 to E115 | notes the user dictated, with the same hook line |
 | look-back | round 37, E7, E11 | E118 (6.8 against 1.6 of 7) | an instruction with no word like "always", said once: found about half the time (E7) |
 | share-notes | E60, E61, E91, E92, E96, E97 | E119 (10.5 against 0.0 of 15), E58, E62 | a line that states one repo's value as the rule is shared as it stands: should the offer flag it |
 | skill-upkeep | E85 to E87, rounds (G10, G11) | E121 (the user's added steps 22 of 24 against 7 of 24; a request out of order named by 12 of 12 since 0.2.91, 5 of 12 before); E120 could not tell | a `Not settled:` line stopped one run before its commit (E121); a skill step does not say that the user asked for it, and one session followed the repo's document instead (E121); skills made before 0.2.91 have no look |
-| learn-reviews | E67 to E69 | **open** | is the next change made the way reviewers ask |
+| learn-reviews | E67 to E69 | E122 (6.2 against 3.2 of 7; the difference is in the rules the request pulls against) | a reviewers' rule that disagrees with a note of the user's own: two of twelve sessions called it already covered (E122); rules no file shows, measured cleanly |
 | notes-cleanup | E75, E76, E79 to E84 | **open** | does a stale note mislead before the check and not after |
 | team-notes (the inbox) | E14 to E35, E38 | E16, E18 | no open question |
 | digest | E9, E13, E53, E66 | E9 (useful in 10 of 10 worlds) | does anyone act on it: not measurable with stand-ins |

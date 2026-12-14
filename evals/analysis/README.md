@@ -801,6 +801,14 @@ experiment 120, that a made skill stops a session from noticing a request that i
 is a look, 12 of 12 sessions stopped and said that the named change was in no commit. A reading made after a result
 was worth an experiment and was not worth a claim.
 
+Experiment 122 (`experiments/E122-what-learning-from-reviews-is-worth.md`) measured what learning from reviews is for.
+The repo was built as its merged pull requests left it, so it showed four of the five rules. Sessions without the
+notes still copied only two of them: the file name and the flag. The UTC timeline and the commit subject they got
+wrong in most worlds, because the request gave the times in CET and began with the ticket. With the notes all four
+were followed every time. So a note is needed where the request pulls against the repo, not only where the repo is
+silent. The fifth rule was spoiled by my own material: a seeded note already held the user's own branch rule, which
+disagrees with the reviewers'. Read the seed before writing what a repo does not show.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

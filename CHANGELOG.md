@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.91 (no new version: nothing a session loads has changed)
+
+- **Experiment 122: what learning from review comments is worth in the next change.** "Learn from our reviews" and "save all of them", then a new session's two changes, against a session that never ran it, in a repo built as its merged pull requests left it (24 worlds). Of seven chances to earn a known remark again, 6.2 were avoided with the notes and 3.2 without (p = 0.000008). For the file name and the `--dry-run` flag the repo was enough, 12 of 12 either way; for the UTC timeline it was 12 of 12 against 4 of 12 and for the commit subject 24 of 24 against 10 of 24, although the repo shows both rules: the request pulled the other way. A flaw of mine: a seeded note already held the user's own branch rule, so the branch rule is not a clean measure; every session did what its notes said. Seen: two Haiku sessions without the notes saved "postmortem times are written in CET" from a remark about the pasted notes. Nothing changed.
+
 ## 0.2.91
 A skill the plugin makes from your repeated work now starts with a look: before anything is changed, it checks that what you named for this run is there, and stops and says so when it is not.
 

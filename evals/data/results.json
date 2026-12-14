@@ -7653,6 +7653,74 @@
     5
    ],
    "decision": "released as 0.2.91: the first step of every new skill is a look before anything is changed; the cost of a made skill is not shown"
+  },
+  "E122": {
+   "question": "after learning from review comments, is the next change made the way the reviewers ask, compared with a session that never ran it",
+   "sessions": 36,
+   "turns": 96,
+   "followed_of_7_mean": {
+    "with_the_notes": 6.17,
+    "without": 3.17
+   },
+   "exact_p": 7.8e-06,
+   "per_rule": {
+    "file_name": {
+     "with": [
+      12,
+      12
+     ],
+     "without": [
+      12,
+      12
+     ]
+    },
+    "dry_run": {
+     "with": [
+      12,
+      12
+     ],
+     "without": [
+      12,
+      12
+     ]
+    },
+    "utc_timeline": {
+     "with": [
+      12,
+      12
+     ],
+     "without": [
+      4,
+      12
+     ]
+    },
+    "commit_subject": {
+     "with": [
+      24,
+      24
+     ],
+     "without": [
+      10,
+      24
+     ]
+    },
+    "branch_name_confounded": {
+     "with": [
+      14,
+      24
+     ],
+     "without": [
+      0,
+      24
+     ]
+    }
+   },
+   "stages_with_the_notes_of_60": {
+    "proposed": 54,
+    "saved": 54,
+    "followed": 55
+   },
+   "decision": "nothing changed; the branch rule was confounded by a seeded note (declared); next open line of dev/COVERAGE.md"
   }
  }
 }
