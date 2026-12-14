@@ -64,13 +64,14 @@ too.
 13. **Update every doc in the same commit as the plugin.** None is left for later:
     - the changelog: what was found, the change, the evidence with its counts, what is not covered, the
       script-check count; the experiments since the last version move under "Between";
-    - the README: what a user can now expect, and under the known limits where it still fails, with the
-      counts for both;
+    - the README and the pages it leads to: what a user can now expect, and under the known limits where it
+      still fails, with the counts for both; the README's pictures, redrawn when a number in them changed;
     - the experiment record: the result under the plan, the data file, the one-line record, the roadmap
       line, the analysis notes, the totals;
     - the evals page, rebuilt from the data.
-    *Today:* `CHANGELOG.md`, `README.md`, `dev/GOLDEN.md`, `dev/ROADMAP.md`, `evals/analysis/README.md`,
-    `evals/data/results.json`, `evals/analysis/data/`, and `python3 evals/build.py`.
+    *Today:* `CHANGELOG.md`, `README.md`, `docs/limits.md`, `docs/reference.md`, `dev/GOLDEN.md`,
+    `dev/ROADMAP.md`, `evals/analysis/README.md`, `evals/data/results.json`, `evals/analysis/data/`, then
+    `python3 evals/build.py` and `python3 dev/readme_art.py`.
 
 14. **Run every check, and all of them pass.** *Today:* `python3 dev/test_si.py`,
     `python3 dev/test_secret_guard.py`, `bash plugin/hooks/si.sh --self-test`,

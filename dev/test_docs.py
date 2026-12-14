@@ -67,6 +67,16 @@ same = all((ROOT / p).read_bytes() == b for p, b in before.items())
 for p, b in before.items(): (ROOT / p).write_bytes(b)
 ok("evals README: rebuilding it from the data changes nothing", built.returncode == 0 and same, built.stderr[-300:])
 
+# the README's pictures are what their script draws from the repo as it is, and every picture it shows exists
+art = subprocess.run([sys.executable, str(ROOT / "dev/readme_art.py"), "--check"], capture_output=True, text=True)
+ok("README pictures: what dev/readme_art.py draws from the repo as it is", art.returncode == 0, (art.stdout + art.stderr)[-300:])
+readme = T("README.md")
+shown = re.findall(r'(?:src|srcset)="([^"]+)"', readme) + [l for l in re.findall(r"\]\(([^)#\s]+)", readme) if not l.startswith("http")]
+lost = [p for p in shown if not (ROOT / p).exists()]
+ok("README: every picture and every linked page is in the repo", shown and not lost, lost)
+alts = re.findall(r'<img [^>]*>', readme)
+ok("README: every picture has a description for those who cannot see it", alts and all(re.search(r'alt="[^"]{40,}"', a) for a in alts), [a[:60] for a in alts if not re.search(r'alt="[^"]{40,}"', a)])
+
 # script-check counts quoted for the newest version are the real ones
 entry = cl.split(f"## {version}\n", 1)[1].split("\n## ", 1)[0] if f"## {version}\n" in cl else ""
 q = re.search(r"Script checks: (\d+)", entry)
