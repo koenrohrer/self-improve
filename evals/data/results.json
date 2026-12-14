@@ -7536,6 +7536,31 @@
     12
    ],
    "decision": "nothing changed; no stage loses enough to take up; next part on dev/COVERAGE.md"
+  },
+  "E119": {
+   "question": "when one person shares what a learning session saved, how much of it does a colleague's session follow, and where is it lost",
+   "sessions": 36,
+   "turns": 192,
+   "applied_by_the_colleague_of_15_mean": {
+    "without": 0.0,
+    "with": 10.5
+   },
+   "exact_p": 4e-07,
+   "chain": {
+    "in_the_first_persons_notes": 144,
+    "offered": 144,
+    "arrived": 143,
+    "applied": 122
+   },
+   "own_lines_offered": [
+    0,
+    12
+   ],
+   "folder_off_main_or_dirty": [
+    0,
+    12
+   ],
+   "decision": "nothing changed; no stage loses more than one in five; next open line of dev/COVERAGE.md"
   }
  }
 }

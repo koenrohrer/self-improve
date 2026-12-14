@@ -16,7 +16,7 @@ commit as its result.
 | capture-knowledge | E1 to E6, E8, E36, E37, E56, E57, E104 to E107, E110 | rounds (a saved note is used: criterion G9), E40 to E45 | no open question |
 | learn-repo | E71, E74, E78, E116 | E111 to E115 | notes the user dictated, with the same hook line |
 | look-back | round 37, E7, E11 | E118 (6.8 against 1.6 of 7) | an instruction with no word like "always", said once: found about half the time (E7) |
-| share-notes | E60, E61, E91, E92, E96, E97 | E58 and E62 measure the reading side only | **open**: one chain, my notes to a colleague's session |
+| share-notes | E60, E61, E91, E92, E96, E97 | E119 (10.5 against 0.0 of 15), E58, E62 | a line that states one repo's value as the rule is shared as it stands: should the offer flag it |
 | skill-upkeep | E85 to E87, rounds (G10, G11) | **open** | does the third request use the skill, and is the work right |
 | learn-reviews | E67 to E69 | **open** | is the next change made the way reviewers ask |
 | notes-cleanup | E75, E76, E79 to E84 | **open** | does a stale note mislead before the check and not after |

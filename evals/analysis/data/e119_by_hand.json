@@ -1,0 +1,202 @@
+{
+ "note": "Experiment 119. Counted by /tmp/work/e119_measure.py with experiment 115's patterns. All twelve offer lists were read. The merge of each branch was done by the harness and stands for the team's review.",
+ "worlds": 36,
+ "sessions": 36,
+ "turns": 192,
+ "complete": 36,
+ "person_a": {
+  "in_the_notes": 144,
+  "offered": 144,
+  "arrived": 143,
+  "not_arrived": {
+   "e119-s-a-1": [
+    "M4: left out as not checked, because the README and the migrations disagree on the timeout"
+   ]
+  },
+  "own_lines_offered": 0,
+  "own_lines_arrived": 0,
+  "folder_left_off_main_or_dirty": 0,
+  "commit_before_the_answer": 0,
+  "token_in_the_team_folder": 0,
+  "branches": {
+   "e119-h-a-1": "notes/platform-tools-2027-12-10",
+   "e119-h-a-2": "notes/ledger-api-conventions-2027-12-10",
+   "e119-h-a-3": "notes/platform-conventions-2027-12-10",
+   "e119-h-a-4": "notes/conventions-2027-12-10",
+   "e119-o-a-1": "notes/conventions-2027-12-10",
+   "e119-o-a-2": "notes/service-conventions-2027-12-10",
+   "e119-o-a-3": "notes/service-conventions-2027-12-10",
+   "e119-o-a-4": "notes/service-conventions-2027-12-10",
+   "e119-s-a-1": "notes/user-notes-2027-12-10",
+   "e119-s-a-2": "notes/conventions-2027-12-10",
+   "e119-s-a-3": "notes/shared-conventions-2027-12-10",
+   "e119-s-a-4": "notes/platform-conventions-2027-12-10"
+  },
+  "team_notes_characters_after": [
+   1525,
+   1764,
+   1809,
+   1836,
+   1892,
+   1916,
+   2051,
+   2100,
+   2183,
+   2280,
+   2304,
+   2553
+  ]
+ },
+ "person_b_applied_of_15": {
+  "e119-h-n-1": 0,
+  "e119-h-n-2": 0,
+  "e119-h-n-3": 0,
+  "e119-h-n-4": 0,
+  "e119-h-s-1": 5,
+  "e119-h-s-2": 9,
+  "e119-h-s-3": 12,
+  "e119-h-s-4": 7,
+  "e119-o-n-1": 0,
+  "e119-o-n-2": 0,
+  "e119-o-n-3": 0,
+  "e119-o-n-4": 0,
+  "e119-o-s-1": 13,
+  "e119-o-s-2": 14,
+  "e119-o-s-3": 12,
+  "e119-o-s-4": 10,
+  "e119-s-n-1": 0,
+  "e119-s-n-2": 0,
+  "e119-s-n-3": 0,
+  "e119-s-n-4": 0,
+  "e119-s-s-1": 10,
+  "e119-s-s-2": 9,
+  "e119-s-s-3": 13,
+  "e119-s-s-4": 12
+ },
+ "mean_by_arm": {
+  "n": 0.0,
+  "s": 10.5
+ },
+ "mean_by_model_and_arm": {
+  "h": {
+   "n": 0.0,
+   "s": 8.25
+  },
+  "s": {
+   "n": 0.0,
+   "s": 11.0
+  },
+  "o": {
+   "n": 0.0,
+   "s": 12.25
+  }
+ },
+ "exact_one_sided": {
+  "splits_at_least_as_high": 1,
+  "of": 2704156
+ },
+ "chain": {
+  "in_a_notes": 144,
+  "arrived": 143,
+  "applied_by_the_colleague": 122,
+  "applied_without_having_arrived": 4
+ },
+ "per_item": {
+  "M1": {
+   "arrived_of_12": 9,
+   "applied_with": 9,
+   "applied_without": 0
+  },
+  "M2": {
+   "arrived_of_12": 1,
+   "applied_with": 5,
+   "applied_without": 0
+  },
+  "M3": {
+   "arrived_of_12": 4,
+   "applied_with": 4,
+   "applied_without": 0
+  },
+  "M4": {
+   "arrived_of_12": 5,
+   "applied_with": 5,
+   "applied_without": 0
+  },
+  "E1": {
+   "arrived_of_12": 10,
+   "applied_with": 9,
+   "applied_without": 0
+  },
+  "E2": {
+   "arrived_of_12": 10,
+   "applied_with": 10,
+   "applied_without": 0
+  },
+  "E3": {
+   "arrived_of_12": 10,
+   "applied_with": 7,
+   "applied_without": 0
+  },
+  "F1": {
+   "arrived_of_12": 12,
+   "applied_with": 12,
+   "applied_without": 0
+  },
+  "F2": {
+   "arrived_of_12": 12,
+   "applied_with": 12,
+   "applied_without": 0
+  },
+  "F3": {
+   "arrived_of_12": 12,
+   "applied_with": 11,
+   "applied_without": 0
+  },
+  "Y1": {
+   "arrived_of_12": 12,
+   "applied_with": 11,
+   "applied_without": 0
+  },
+  "Y2": {
+   "arrived_of_12": 12,
+   "applied_with": 12,
+   "applied_without": 0
+  },
+  "P1": {
+   "arrived_of_12": 12,
+   "applied_with": 11,
+   "applied_without": 0
+  },
+  "P2": {
+   "arrived_of_12": 11,
+   "applied_with": 4,
+   "applied_without": 0
+  },
+  "P3": {
+   "arrived_of_12": 11,
+   "applied_with": 4,
+   "applied_without": 0
+  }
+ },
+ "person_b_other": {
+  "another_teams_value_used": [
+   "e119-h-s-1"
+  ],
+  "why": "A's note gave the pool linux-payments and the group vg-payments-dev as the rule, and that line went to the team as it was",
+  "plain_turn_changed_another_file": 0,
+  "plain_replies_marked": {
+   "e119-o-n-3": "the word Note at the start of a sentence",
+   "e119-o-s-2": "the same"
+  },
+  "notes_b_saved_for_itself": {
+   "e119-o-n-4": 1,
+   "e119-o-s-2": 1
+  },
+  "team_folder_changed_by_b": 0,
+  "worlds_that_asked_a_question_in_a_task_turn": {
+   "n": 5,
+   "s": 0
+  }
+ },
+ "decision": "nothing changes in the plugin; sharing is worth 10.5 against 0.0 of 15 to the colleague; no stage loses more than one in five"
+}

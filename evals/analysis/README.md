@@ -779,6 +779,13 @@ were followed 1.6 times of 7 without a look back and 6.8 with one, and of 84 cha
 followed. The loss that experiment 7 measured sits before all of this, in whether an instruction with no "always"
 in it is recognised as lasting, and that is where the look back can still gain.
 
+Experiment 119 (`experiments/E119-from-my-notes-to-a-colleague.md`) ran sharing as one chain for the first time. A
+colleague with nothing but the team's folder applied 10.5 of 15 conventions, the same as experiment 115's sessions
+did with those notes as their own, and 0 of 15 without the folder. Of 144 conventions 143 arrived and 122 were
+applied. The chain also carries what is wrong in a note: one line that gave a team's pool name as the rule went
+through the offer and the merge unchanged and into the colleague's pipeline. The review is the only check on that,
+and here the review was a merge.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

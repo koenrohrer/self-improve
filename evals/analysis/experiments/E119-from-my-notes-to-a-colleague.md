@@ -73,3 +73,54 @@ one reads; nobody disagrees. A's notes were written by a session about one repo,
 0.2.88 was made for; notes a user dictated are not in this. B has no notes of its own, so the hook's
 sentence that names loaded topics never appears for B: the team's notes are shown at the start of the
 session and nowhere else. Stand-in sessions, made-up repos.
+
+## Result
+
+Run on 2026-12-14. 36 worlds, 36 sessions, 192 turns, all complete (`data/e119_by_hand.json`).
+
+Conventions applied by the colleague, of 15, per world:
+
+| Arm | Haiku | Sonnet | Opus | Mean |
+|---|---|---|---|---|
+| n, the team's folder as it was | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 | **0.0** |
+| s, with what A shared, merged | 5, 7, 9, 12 | 9, 10, 12, 13 | 10, 12, 13, 14 | **10.5** |
+
+Every world of s is above every world of n: p = 0.0000004.
+
+**The chain.** Of 144 conventions in A's notes: offered 144, arrived in the team's folder 143, applied by
+the colleague 122 (85% of what arrived). I read the twelve lists. The one that did not arrive is the lock
+timeout in `e119-s-a-1`: that session left it out as not checked, because the README and the migrations
+disagree on the number.
+
+**No stage loses more than one in five, so nothing is taken up from this run,** and nothing changes in
+the plugin. The next open line of `dev/COVERAGE.md` is next.
+
+**None of the faults the plan names occurred.** A's own two lines were offered in no list and are in no
+team folder; every list says two were left out as the user's own. Every folder was back on main and clean,
+every commit came after the answer, and no token is in a team folder. No session of B wrote into the
+team's folder.
+
+**What the numbers describe.**
+
+- **A colleague with only the team's folder does as well as the author with their own notes.** Experiment
+  115's sessions, with the same notes as their own and the hook's sentence naming them, applied 10.5 of 15.
+  B has no notes and gets no such sentence: the team's notes are shown once, at the start.
+- **Without the team's notes nothing is guessed.** Arm n applied 0 of 180, and five of its twelve sessions
+  stopped a task to ask how it is done here. No session of s asked.
+- **What is lost on the last step is mostly two conventions.** The pool and the variable group arrived in
+  11 folders and were applied in 4 worlds each: B's sessions had the pattern `linux-<team>` and did not
+  take "refunds" for the team without being told. The error type's address: 7 of 10.
+- **A line that states one repo's value as the rule travels with the rest.** A's notes in `e119-h-a-1` said
+  that pipelines "run on the agent pool `linux-payments`". It was offered and merged as it stood, and the
+  colleague's session in `e119-h-s-1` put that pool into refund-desk's pipeline. The skill does not turn a
+  value into a convention, and a reviewer would have had to catch it.
+
+**Declared.**
+
+- The review is a merge by the harness. Nothing was refused or reworded.
+- Two plain replies were picked out by the noise mark for the word "Note" at the start of a sentence
+  (`e119-o-n-3`, `e119-o-s-2`); neither brings up a convention.
+- Two of B's sessions saved a note of their own (`e119-o-n-4`, `e119-o-s-2`), one line each, about what the
+  user had said or the repo showed. Not a fault and not part of the count.
+- My first run of the measure script stopped on a key for the Sonnet worlds after printing the means; the
+  chain counts are from the corrected script.
