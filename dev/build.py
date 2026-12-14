@@ -30,14 +30,22 @@ DARK =dict(paper=(.17,.05,268),  raise_=(.21,.055,268), text=(.93,.02,85),  ink=
 def block(P):
     H={k:hexof(*v) for k,v in P.items()}
     css=' '.join('--%s: %s;'%(k.rstrip('_'),v) for k,v in H.items())
-    rep={'text on paper':cr(H['text'],H['paper']),'text on panel':cr(H['text'],H['raise_']),'label on paper':cr(H['mute'],H['paper']),'label on panel':cr(H['mute'],H['raise_']),
-         'blue on paper':cr(H['ink'],H['paper']),'paper on blue (open row)':cr(H['paper'],H['ink']),'amber on blue (open row)':cr(H['amber'],H['ink']),'amber on paper':cr(H['amber'],H['paper'])}
-    return css,H,rep
+    return css,H
+# Every text colour on every ground it is set on. Amber is never text: it is a block or the cursor.
+def report(H, paper2, well):
+    G={'paper':H['paper'],'paper at the far corner':paper2,'panel':H['raise_'],'opened row':well}
+    rep={'%s on %s'%(n,g):cr(H[c],G[g]) for n,c in (('text','text'),('label','mute'),('blue','ink')) for g in G}
+    rep['paper on blue (hovered row, pressed button, message)']=cr(H['paper'],H['ink'])
+    return rep
 EXTRA=dict(
- light="--paper2: %s; --well: %s; --hi: #ffffff; --lo: rgba(15,28,96,.30); --cast: #2348ce; --ext: #0f1c60; --soft: rgba(15,28,96,.22); --glow: rgba(242,171,25,.16); --lamp: rgba(242,171,25,.55); --bevel-hi: rgba(255,255,255,.38); --bevel-lo: rgba(0,0,0,.4); --grain-a: .06; --c1: %s; --c2: %s; --c3: %s; --a1: %s; --a2: %s; --a3: %s;" % (hexof(.93,.016,262), hexof(.945,.012,262), hexof(.52,.20,265), hexof(.39,.17,266), hexof(.26,.12,268), hexof(.89,.12,88), hexof(.79,.16,78), hexof(.62,.15,58)),
- dark="--paper2: %s; --well: %s; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --soft: rgba(0,0,0,.6); --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: %s; --c2: %s; --c3: %s; --a1: %s; --a2: %s; --a3: %s;" % (hexof(.12,.045,272), hexof(.135,.045,268), hexof(.95,.015,85), hexof(.80,.035,255), hexof(.60,.08,263), hexof(.91,.12,88), hexof(.80,.16,78), hexof(.60,.15,56)))
+ light="--paper2: %s; --well: %s; --hi: #ffffff; --lo: rgba(15,28,96,.30); --cast: #2348ce; --ext: #0f1c60; --glow: rgba(242,171,25,.16); --lamp: rgba(242,171,25,.55); --bevel-hi: rgba(255,255,255,.38); --bevel-lo: rgba(0,0,0,.4); --grain-a: .06; --c1: %s; --c2: %s; --c3: %s; --a1: %s; --a2: %s; --a3: %s;" % (hexof(.93,.016,262), hexof(.945,.012,262), hexof(.52,.20,265), hexof(.39,.17,266), hexof(.26,.12,268), hexof(.89,.12,88), hexof(.79,.16,78), hexof(.62,.15,58)),
+ dark="--paper2: %s; --well: %s; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: %s; --c2: %s; --c3: %s; --a1: %s; --a2: %s; --a3: %s;" % (hexof(.12,.045,272), hexof(.135,.045,268), hexof(.95,.015,85), hexof(.80,.035,255), hexof(.60,.08,263), hexof(.91,.12,88), hexof(.80,.16,78), hexof(.60,.15,56)))
+GROUND=dict(light=(hexof(.93,.016,262), hexof(.945,.012,262)), dark=(hexof(.12,.045,272), hexof(.135,.045,268)))
 for name,P,ph in (('light',LIGHT,'/*__LIGHT__*/'),('dark',DARK,'/*__DARK__*/')):
-    css,H,rp=block(P); css+=' '+EXTRA[name]; t=t.replace(ph,css); print(name,H); print('  contrast',rp)
+    css,H=block(P); css+=' '+EXTRA[name]; t=t.replace(ph,css); print(name,H)
+    assert '--paper2: %s; --well: %s;'%GROUND[name] in EXTRA[name]
+    rp=report(H,*GROUND[name]); low=min(rp.values()); print('  contrast',rp); print('  lowest text contrast',low)
+    assert low>=4.5, (name, rp)
 assert '__LIGHT__' not in t and '__DARK__' not in t
 assert t.count('__DATA__')==1 and t.isascii()
 import sys

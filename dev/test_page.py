@@ -381,13 +381,18 @@ LONG = "x" * 1500
 URL = "https://gateway.internal.example.com/" + "segment/" * 40 + "?q=" + "a" * 200
 
 
-@scenario("long-text")
-def _():
+def long_text():
     p = Profile(); p.settings()
     p.notes("a-file-name-that-is-really-quite-long-for-a-tool-called-something", [you(LONG), you("See " + URL), claude("Short", "grep -rn '" + "y" * 400 + "' src/"),
             you("word " * 300)])
     p.skill("a-skill-name-that-goes-on-and-on-and-on-well-past-any-sensible-length", "---\nname: x\ndescription: " + "long " * 200 + "\n---\n")
     p.log(["- 2026-12-01 " + "z" * 500, "- 2026-12-02 portkey.md: " + "added " * 120])
+    return p
+
+
+@scenario("long-text")
+def _():
+    p = long_text()
     s = generic("long-text", p.build(), notes=4, skills=1, shot=True)
     ok("long-text: the long note is intact", LONG in s["facts"], ""); p.close()
 
@@ -999,6 +1004,103 @@ def _():
     r = pg.evaluate("(() => { const b = document.querySelector('.row[open] .acts').getBoundingClientRect(); return [b.left, b.right, innerWidth]; })()")
     ok("phone: an open note's buttons fit the screen", r[0] >= 0 and r[1] <= r[2], r)
     pg.context.close(); p.close()
+
+
+# ------------------------------------------------------------------ the page in the README's look (experiment 109)
+
+RELEASED_TEMPLATE_BYTES = 124_734      # 0.2.86, the page before experiment 109
+
+
+def png_pixel(data, x, y):
+    """The (r, g, b) of one pixel of a small PNG as Playwright writes it: 8 bits, RGB or RGBA, not interlaced."""
+    import struct, zlib
+    pos, idat, w, h, ch = 8, b"", 0, 0, 3
+    while pos < len(data):
+        n, kind = struct.unpack(">I4s", data[pos:pos + 8]); body = data[pos + 8:pos + 8 + n]; pos += 12 + n
+        if kind == b"IHDR":
+            w, h, depth, colour, _, _, lace = struct.unpack(">IIBBBBB", body)
+            assert depth == 8 and colour in (2, 6) and lace == 0, (depth, colour, lace)
+            ch = 4 if colour == 6 else 3
+        elif kind == b"IDAT":
+            idat += body
+    raw, stride, prev, row = zlib.decompress(idat), w * ch, bytearray(w * ch), None
+    for r in range(y + 1):
+        f, line = raw[r * (stride + 1)], bytearray(raw[r * (stride + 1) + 1:(r + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - ch] if i >= ch else 0; b = prev[i]; c = prev[i - ch] if i >= ch else 0
+            if f == 1: line[i] = (line[i] + a) & 255
+            elif f == 2: line[i] = (line[i] + b) & 255
+            elif f == 3: line[i] = (line[i] + (a + b) // 2) & 255
+            elif f == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else (b if pb <= pc else c))) & 255
+        prev = row = line
+    return tuple(row[x * ch:x * ch + 3])
+
+
+@scenario("readme-look")
+def _():
+    p = typical(); path = p.build()
+    # N1: a capture of the whole page keeps its ground all the way down
+    pg = B.open(path, scheme="dark")
+    pg.wait_for_timeout(300)
+    hgt = pg.evaluate("document.documentElement.scrollHeight")
+    px = png_pixel(pg.screenshot(full_page=True, clip={"x": 0, "y": hgt - 8, "width": 8, "height": 8}), 3, 4)
+    ok("look: a capture of the whole page is dark to the bottom in the dark theme", hgt > 1500 and sum(px) < 200, f"page {hgt} px high, pixel {px}")
+    pg.context.close()
+    # N4: blocks drop in once, and never under reduced motion
+    pg = B.open(path, reduced=True)
+    names = pg.evaluate("Array.from(new Set(Array.from(document.querySelectorAll('.cube')).map(c => getComputedStyle(c).animationName)))")
+    ok("look: with reduced motion no block is animated", names == ["none"], names)
+    pg.context.close()
+    pg = B.open(path); pg.wait_for_timeout(1500)
+    rest = pg.evaluate("""(() => { const c = Array.from(document.querySelectorAll('.cube'));
+      return [c.length, c.filter(e => getComputedStyle(e).opacity !== '1' || getComputedStyle(e).transform !== 'none').length,
+              c.filter(e => e.getAnimations().some(a => a.playState === 'running')).length]; })()""")
+    ok("look: 1.5 s after load every block is at rest and opaque", rest[0] == 18 and rest[1] == 0 and rest[2] == 0, rest)
+    pg.click(".tray:nth-child(2) .cube:nth-of-type(3)", force=True); pg.wait_for_timeout(400)
+    ok("look: a click on a block still opens its note", pg.evaluate("document.querySelectorAll('.row[open]').length") == 1, "")
+    # N6: long sentences are not set in pixel capitals (a row is open; now a message shows too)
+    pg.click(".row[open] .acts .key"); pg.wait_for_timeout(100)
+    longpix = pg.evaluate("""(() => Array.from(document.querySelectorAll('body *')).filter(e => {
+      const own = Array.from(e.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+      if (own.length <= 40) return false;
+      const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && /^"?Departure Mono/.test(cs.fontFamily);
+    }).map(e => (e.className.baseVal || e.className || e.tagName) + ': ' + e.textContent.trim().slice(0, 50)))()""")
+    ok("look: no text over 40 characters is set in the pixel face", longpix == [], longpix[:3])
+    ok("look: the message that was just shown is among the text checked", "copied" in pg.inner_text("#toast").lower() and pg.evaluate("getComputedStyle(document.getElementById('toast')).opacity") != "0", pg.inner_text("#toast"))
+    pg.context.close()
+    # N5: the narrowest phones
+    generic("look typical", path, notes=18, skills=2, widths=((320, 640),))
+    p.close()
+    q = long_text(); generic("look long-text", q.build(), notes=4, skills=1, widths=((320, 640),)); q.close()
+
+    # N2, N3: the empty page
+    e = Profile(); epath = e.build()
+    generic("look empty", epath, notes=0, skills=0, widths=((320, 640),))
+    for w, h in ((1280, 900), (390, 844)):
+        pg = B.open(epath, w, h)
+        t = pg.inner_text("body")
+        ok(f"look empty @{w}: names the three ways a note gets here", all(k in t for k in ("You tell it", "It works it out", "You ask twice")), [k for k in ("You tell it", "It works it out", "You ask twice") if k not in t])
+        n = pg.evaluate("[document.querySelectorAll('.tray').length, document.querySelectorAll('.tray svg').length, document.querySelectorAll('.cube').length]")
+        ok(f"look empty @{w}: one empty tray and no block", n == [1, 1, 0], n)
+        btn = pg.evaluate("Array.from(document.querySelectorAll('button')).filter(b => /learn this repo/i.test(b.textContent)).length")
+        if btn == 1:
+            pg.evaluate("Array.from(document.querySelectorAll('button')).filter(b => /learn this repo/i.test(b.textContent))[0].click()"); pg.wait_for_timeout(100)
+        ok(f"look empty @{w}: its button copies the words to say", btn == 1 and pg.evaluate("window.__copied") == ["learn this repo"], [btn, pg.evaluate("window.__copied")])
+        if w == 1280:
+            box = pg.evaluate("(() => { const li = document.querySelector('#log li'); return [li.getBoundingClientRect().height, parseFloat(getComputedStyle(li).lineHeight), li.textContent]; })()")
+            ok("look empty: 'Nothing has changed yet.' is not broken into a column", box[2] == "Nothing has changed yet." and box[0] <= 2 * box[1] + 10, box)
+        pg.context.close()
+    e.close()
+    one = Profile(); one.settings(); one.notes("portkey", [you("All LLM calls go through the gateway")])
+    pg = B.open(one.build())
+    ok("look: a page with one note does not show the three ways", "You tell it" not in pg.inner_text("body") and pg.evaluate("document.querySelectorAll('#wstart').length") == 0, "")
+    pg.context.close(); one.close()
+    # N7: the page did not grow much
+    size = TEMPLATE.stat().st_size
+    ok("look: the template is at most 6,000 bytes larger than the one before", size <= RELEASED_TEMPLATE_BYTES + 6000, f"{size} bytes, {size - RELEASED_TEMPLATE_BYTES:+d}")
 
 
 # ------------------------------------------------------------------ run
