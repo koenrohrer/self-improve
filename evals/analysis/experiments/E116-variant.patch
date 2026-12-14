@@ -1,0 +1,12 @@
+diff -ruN a/skills/learn-repo/SKILL.md b/skills/learn-repo/SKILL.md
+--- a/skills/learn-repo/SKILL.md	2026-12-14 08:45:21.361724771 -0500
++++ b/skills/learn-repo/SKILL.md	2026-12-14 08:45:21.363907901 -0500
+@@ -26,7 +26,7 @@
+ - Where things live: config paths, workflow folders, owning module.
+ - Gotchas visible in code or comments: retries, required flags, known workarounds.
+ 
+-Read variable names, never values. Do not open `.env` files or copy any key, token or password; record the name of the variable and where it is set.
++Read variable names, never values. A `.env` file is never opened, by any command: not `cat`, not `cut` or `sed` to list its names, and not a search over the whole folder (`grep -r ... .`, `find . | xargs ...`), which reads every file in it. Opening it puts the values in front of you even when only names are printed. Search with `git grep`, which leaves git-ignored files such as `.env` alone, or name the folders to search (`grep -rn ... src/`). The names of the variables are in the code that reads them (`os.environ`, `process.env`, a settings class) and in `.env.example` when there is one: take them from there. Do not copy any key, token or password; record the name of the variable and where it is set.
+ 
+ Write the convention, not the instance. These notes will be met in a different repo, and a session applies a note only to what the note names: a line that reads as a fact about this repo ("orders-api reads its queue from orders-refunds") is left alone everywhere else (experiments 111 and 112: half of what this skill saved was not used in the next repo, and lines written this way were used more). So:
+ 
