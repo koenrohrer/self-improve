@@ -104,7 +104,7 @@ Ask for the notes page. It is one HTML file on your computer with a cube for eve
 | "fyi all our LLM calls go through Portkey" | It is saved as a note. You see one `Saved:` line. |
 | "undo that" | The last save is taken back. |
 | `/self-improve:home` | Where things stand, and what you can say. |
-| "don't save anything this session" | Saving pauses. "Never save in this repo" switches one repo off. An explicit "remember this" still saves that one thing. A note that was still waiting its turn behind another session's is not written after the pause (since 0.2.96). |
+| "don't save anything this session" | Saving pauses. "Never save in this repo" switches one repo off. An explicit "remember this" still saves that one thing. A note that was still waiting its turn behind another session's is not written after the pause (since 0.2.96); if one was being written at that very moment and is stuck, the answer says it may still be finished (0.2.97). |
 | `/self-improve:learn-repo portkey n8n` | First notes for the tools you name, read from the current repo. |
 | `/self-improve:learn-reviews` | Proposes notes from what reviewers keep asking for in pull requests. |
 | `/self-improve:notes-page` | The page above. |

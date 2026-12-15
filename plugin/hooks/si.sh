@@ -1395,12 +1395,15 @@ mode_pause() {  # mode_pause paused|resumed SESSION
   today
   mkdir -p "$SI/paused" 2>/dev/null
   # A pause waits (two seconds at most) for a note that is being written at this moment, and the note command looks
-  # at the marker again once it holds the lock: so no note is written after this command has answered.
+  # at the marker again once it holds the lock: so no note is written after this command has answered. When the
+  # wait runs out (the other note is stuck), the pause still holds for everything that follows, and the answer
+  # says that the note in progress may still be finished: it cannot be taken back from here.
   local held=0 rc=0
   if [ "$1" = paused ] && note_lock 20; then held=1; fi
   if printf '%s %s\n' "$1" "$T" > "$SI/paused/$ID" 2>/dev/null; then
-    if [ "$1" = paused ]; then echo 'Saving paused for this session. Say "resume saving" to turn it back on.'
-    else echo 'Saving resumed.'; fi
+    if [ "$1" != paused ]; then echo 'Saving resumed.'
+    elif [ "$held" = 1 ]; then echo 'Saving paused for this session. Say "resume saving" to turn it back on.'
+    else echo 'Saving paused for this session. A note that was being written at that moment may still be finished; nothing new is saved. Say "resume saving" to turn it back on.'; fi
   else
     echo "self-improve: could not write the pause marker"; rc=1
   fi

@@ -23,7 +23,7 @@ Everything the plugin has, what each part does, the settings and where files go.
 | notes-show | Lists what has been saved, the latest changes and the current settings. |
 | notes-page | Builds one HTML page of everything saved and opens it in your browser. Once the page exists, a hook rebuilds it at the end of any turn that changed a note, a skill or the log. |
 | settings | Shows or changes the mode, the cap, the page refresh, the secret guard and the weekly digest. |
-| pause | "Don't save anything this session" pauses saving until the session ends or you say "resume saving". "Never save in this repo" switches it off for one repo until you say "save in this repo again". While saving is off, a fact you mention gets the one line `Not saved: ...`, and an explicit "remember this" still saves that one thing. |
+| pause | "Don't save anything this session" pauses saving until the session ends or you say "resume saving". "Never save in this repo" switches it off for one repo until you say "save in this repo again". While saving is off, a fact you mention gets the one line `Not saved: ...`, and an explicit "remember this" still saves that one thing. If a note was being written at the very moment of the pause and is stuck, the confirmation says it may still be finished. |
 | home | One short screen: mode, whether saving is on, counts, what is due, the latest saves and what you can say. |
 | doctor | Verifies the install and reports a short pass/fail list. |
 

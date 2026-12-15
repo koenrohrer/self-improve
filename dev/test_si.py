@@ -1828,6 +1828,13 @@ _r = _race(SI)
 ok("pause race: a note that was waiting for the lock when the session was paused is not written",
    _r["waiting_still"] and _r["note_out"].startswith("Not saved: saving is paused for this session") and _r["note_file"] is None and not _r["lock_left"], str(_r))
 ok("pause race: the pause still answers when the lock is not released, after about two seconds", _r["pause_out"].startswith("Saving paused") and 1.5 < _r["pause_secs"] < 4.5, str(_r["pause_secs"]))
+# 0.2.97, proposed by the portability work after it forced this case on 0.2.96: the answer says so
+ok("pause race: when the wait ran out, the answer says that the note in progress may still be finished, in one line",
+   "A note that was being written at that moment may still be finished; nothing new is saved." in _r["pause_out"] and _r["pause_out"].count("\n") == 1, _r["pause_out"])
+ok("pause race: a pause that got the lock says nothing of the kind", "may still be finished" not in _r["pause2_out"] and _r["pause2_out"].strip() == 'Saving paused for this session. Say "resume saving" to turn it back on.', _r["pause2_out"])
+_b7 = Box(); _rc7, _o7, _e7 = _b7.run("pause", "s7")
+ok("pause: with nothing else going on the answer is the plain one", _o7.strip() == 'Saving paused for this session. Say "resume saving" to turn it back on.', _o7)
+
 ok("pause race: a pause waits for a note that is being written and answers once it is done",
    not _r["marker_while_locked"] and _r["marker_after"] and _r["pause2_out"].startswith("Saving paused") and _r["pause2_after_release"] < 1.5 and not _r["lock_left2"], str(_r))
 ok("pause race: the one thing the user asked for is still saved, and the reply says saving is otherwise paused",

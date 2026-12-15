@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.96 (no new version: nothing a session loads has changed)
+## 0.2.97
+When a pause could not wait for a note in progress, it now says so.
+
+- **What was found.** 0.2.96 made pausing wait for a note that is being written, two seconds at most, and declared what that leaves: if the other note is stuck for longer, the pause answers anyway and that one note can still land. The portability work forced exactly that case on the released helper (a writer held inside its file rename): the pause answered "Saving paused" after about 2.1 seconds, and the note appeared afterwards, in 2 of 2 runs. Reproduced here with its script. The pause did hold for everything after it. What was wrong was the answer: it read like a promise that nothing more would be written.
+- **The change.** One branch in `si.sh`: when the wait ran out, the answer is "Saving paused for this session. A note that was being written at that moment may still be finished; nothing new is saved." A pause that got its turn answers as before. Proposed by Codex on its branch and agreed in the review (finding F40). A note that is already being written cannot be taken back from another process, so the honest answer is the fix.
+- **The evidence.** Three new script checks: the answer when the wait ran out names the note in progress, in one line; a pause that got the lock says nothing of the kind; an ordinary pause gives the plain answer. The script that forced the case, run against the new helper: the held pause gives the new answer and the control the old one. All 788 earlier checks pass. No sessions.
+- **Not covered.** Whether a model passes the longer answer on as it is (the pause skill tells it to give the command's one line as its confirmation; not run in a session). Linux only.
+- Script checks: 791 (3 new); secret-guard checks: 144.
+
+## Between 0.2.96 and 0.2.97
 
 - **Experiment 128: a line the user told, met at work.** Two lines the user told that the repo contradicts (a handover time, a reviewer), needed for a cheat sheet; released against one more sentence in the capture skill on when a told line may be replaced (20 worlds an arm, and 6 where the user says the line changed). Wrong in 4 of 20 worlds as released and 6 of 20 with the sentence (p = 0.86): not shown, nothing changes. Replacing the user's line without their word, which the sentence aimed at, happened in one world of forty. The common fault is another: nine of the ten wrong worlds wrote the told value into the sheet as it stood and said nothing, and two Sonnet replies say the notes "couldn't be checked against the repo" when both are in a README. Opus was wrong in none of eight. On the user's word the line was updated 12 of 12.
 
