@@ -267,7 +267,7 @@ enabled = false
     patch("trusted", command)
     patch("trusted", command, paused=False)
     paired_patches(home, env, work, command, server)
-    successive_patches(home, env, work, command, server)
+    successive_calls(home, env, work, command, server)
     modified = patch("modified", "exec " + command)
     require(modified["currentHash"] != hook["currentHash"], "patch command hash unchanged")
 
@@ -284,50 +284,83 @@ class TurnSink(guard.Sink):
         outputs = [item["output"] for item in body["input"]
                    if item.get("call_id") == call and "output" in item]
         prefix = "Command blocked by PreToolUse hook: " + server.expected
-        server.denied = len(outputs) == 1 and str(outputs[0]).startswith(prefix)
+        denied = len(outputs) == 1 and str(outputs[0]).startswith(prefix)
+        if not denied or not server.verify_call():
+            return self.send_error(400, "Unexpected patch result")
+        server.verified.append(call)
+        if server.remaining:
+            server.prepare(*server.remaining.pop(0))
+            return self.respond(body, server.command, server.call)
         message = dict(type="message", id="msg_" + call, role="assistant", status="completed",
                        content=[dict(type="output_text", text="Done.", annotations=[])])
         self.send_item(message, "resp_done_" + call)
 
 
-def successive_patches(home, env, work, command, server):
-    receipt = home / "patch-receipt"
-
+def successive_calls(home, env, work, command, server):
     def sequence(tid, hook, events):
+        receipt = home / ("receipt-codex-" + tid)
         seen = set()
-        steps = [(None, False), ("pause", True), (None, True), ("resume", False), ("pause", True)]
-        for i, (action, paused) in enumerate(steps):
+        # The first five turns isolate changes between turns. Then change
+        # state after each denial, before returning the next tool call.
+        steps = [[(None, False)], [("pause", True)], [(None, True)],
+                 [("resume", False)], [("pause", True)],
+                 [(None, True), ("resume", False), ("pause", True)],
+                 [("resume", False), ("pause", True), ("resume", False)],
+                 [(None, False, "shell"), ("pause", True), ("resume", False, "shell")],
+                 [(None, False), ("pause", True, "shell"), ("resume", False)]]
+
+        def prepare(call, action, paused, tool="patch"):
             if action:
                 result = subprocess.run(["bash", str(cli.HELPER), action, "codex-" + tid],
                                         cwd=work, env=env, capture_output=True, text=True,
                                         check=True, timeout=5)
                 require("Saving " + action + "d" in result.stdout, "state transition failed")
             receipt.unlink(missing_ok=True)
-            server.call = f"call_turn_{i}"
-            server.command = f"*** Begin Patch\n*** Add File: turn.txt\n+fixture {i}\n*** End Patch"
+            server.call = call
+            server.command = f"*** Begin Patch\n*** Add File: turn.txt\n+fixture {call}\n*** End Patch"
+            if tool == "shell":
+                server.command = f"printf '%s' {call}"
             server.expected = guard.REASON if paused else guard.CONTROL
+
+        def verify_call():
+            digest = hashlib.sha256(server.command.encode()).hexdigest()
+            return (receipt.is_file() and
+                    json.loads(receipt.read_text()) == [digest, server.expected == guard.REASON]
+                    and not (work / "turn.txt").exists())
+
+        server.prepare = prepare
+        server.verify_call = verify_call
+        for i, actions in enumerate(steps):
+            calls = [f"call_turn_{i}_{j}" for j in range(len(actions))]
+            server.remaining = [(call, *action) for call, action in zip(calls, actions)]
             server.requests = []
-            server.denied = False
+            server.verified = []
+            prepare(*server.remaining.pop(0))
             yield f"Run fixture turn {i}."
-            require(server.requests == [(tid, tid)] * 2 and server.denied, "wrong current denial")
-            event, = [e["params"] for e in events if e["method"] == "hook/completed"]
+            require(server.requests == [(tid, tid)] * (len(calls) + 1)
+                    and server.verified == calls, "wrong current denial or receipt")
+            completed = [e["params"] for e in events if e["method"] == "hook/completed"]
             turn, = [e["params"] for e in events if e["method"] == "turn/completed"]
-            run = event["run"]
             turn_id = turn["turn"]["id"]
             require(turn_id and turn_id not in seen and turn["turn"]["status"] == "completed"
-                    and event["threadId"] == turn["threadId"] == tid and event["turnId"] == turn_id
-                    and run["status"] == "blocked" and run["eventName"] == "preToolUse"
-                    and run["sourcePath"] == hook["sourcePath"], "wrong successive hook event")
+                    and turn["threadId"] == tid and len(completed) == len(calls), "wrong turn")
             seen.add(turn_id)
-            require(receipt.read_text() == hashlib.sha256(server.command.encode()).hexdigest()
-                    and not (work / "turn.txt").exists(), "wrong successive patch")
-            print("native patch turn", i, action or "unchanged", "hook denied")
+            for event in completed:
+                run = event["run"]
+                require(event["threadId"] == tid and event["turnId"] == turn_id
+                        and run["status"] == "blocked" and run["eventName"] == "preToolUse"
+                        and run["sourcePath"] == hook["sourcePath"], "wrong successive hook event")
+            print("tool turn", i, "verified denials", len(calls))
 
     original = server.command
+    # Reuse exclusive session receipts for both Bash and native edits.
+    (home / "paired").touch()
     server.RequestHandlerClass = TurnSink
     try:
         session(env, work, command, "trusted", event_name="preToolUse", sequence=sequence)
     finally:
+        (home / "paired").unlink()
+        del server.prepare, server.verify_call
         server.command = original
         server.RequestHandlerClass = guard.Sink
 
