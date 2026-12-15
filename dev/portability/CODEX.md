@@ -441,3 +441,30 @@ restriction stand.
 Next exercise two threads in one process with one paused. Use their actual
 session IDs to check independent helper writes in the disposable store,
 then reverse the paused thread. Keep host writes disabled.
+
+## Pause isolation during overlapping requests on 2026-12-15
+
+5011c6c extends `python3 dev/portability/probe_app_server.py` on Linux
+codex-cli 0.172.0-alpha.2 with branch helper blob
+da21b929337d702e68c4a1fecb5b02c20b5d6d1c. The loopback sink holds both
+requests while the harness matches their session headers to the two
+[app-server](https://developers.openai.com/codex/app-server/) thread IDs.
+The harness builds helper arguments through note_args and starts both
+ordinary saves together against one disposable conventions file.
+
+Three runs passed with two repository arrangements and both pause
+directions per run. In all 12 cases the peer saved, the paused attempt
+and retry were refused, and the retry left note and log byte-identical.
+After resume a new line appeared in both files without replaying the
+blocked line. No helper lock remained. A scratch mutation reversing the
+IDs supplied to note_args failed at the first paused save. The 28 CLI
+requests, nine unit tests and 12 helper self-tests also passed.
+
+D5 remains in force. The harness supplied the correct IDs and initiated
+the writes. This does not establish enforcement for host tool calls,
+direct edits or a pause racing a write already in progress. The branch
+helper predates D7. No model, VS Code or Copilot ran. No merge approval.
+
+Next test the pre-tool guard with paired synthetic tool requests carrying
+the peer's ID in nested arguments. Require the actual hook session to
+control the decision and verify denials before any shell runs.
