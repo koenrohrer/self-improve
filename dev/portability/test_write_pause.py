@@ -1,7 +1,7 @@
 """Offline F1 probe. Run python3 dev/portability/test_write_pause.py.
 
 The caller must supply a trusted host envelope. No model-provided arguments,
-session fallback or --asked override. This exercises a narrow helper path,
+session fallback or implicit --asked override. This exercises a narrow helper path,
 not arbitrary shell commands, direct edits or host hook delivery.
 Next: capture sanitized pre-tool envelopes with host versions and verify
 that direct writes cannot bypass a pause before enabling any host writes.
@@ -12,7 +12,10 @@ import subprocess
 import tempfile
 import unittest
 
-from test_pause import HELPER, prompt_input
+if __package__:
+    from .test_pause import HELPER, prompt_input
+else:
+    from test_pause import HELPER, prompt_input
 
 
 def note_args(host, envelope):
@@ -71,6 +74,21 @@ class WritePause(unittest.TestCase):
                 for data in self.snapshot():
                     self.assertIn(line.encode(), data)
                     self.assertNotIn(b"Use blue charts.", data)
+
+    def test_explicit_save_does_not_resume(self):
+        # Released helper contract only. No claim about who authorized the flag.
+        for host, key in (("codex", "session_id"), ("copilot", "sessionId")):
+            with self.subTest(host=host):
+                args = note_args(host, {key: "example", "cwd": str(self.home)})
+                self.helper("pause", host + "-example")
+                line = f"Use dotted lines for {host}."
+                self.helper(*args, "--asked", line=line)
+                saved = self.snapshot()
+                for data in saved:
+                    self.assertIn(line.encode(), data)
+                reply = self.helper(*args, line="Use solid lines.")
+                self.assertIn("saving is paused", reply)
+                self.assertEqual(saved, self.snapshot())
 
     def test_invalid_identity_stops_before_write(self):
         for fields in ({}, {"sessionId": ""}, {"session_id": "a.b"},
