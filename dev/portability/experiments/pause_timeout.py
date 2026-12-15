@@ -1,4 +1,5 @@
-"""Run with python3 pause_timeout.py DIR containing the two pinned scripts."""
+"""Run pause_timeout.py DIR for 0.2.96 or pause_timeout.py DIR --check-warning for 0.2.97."""
+import argparse
 from pathlib import Path
 import os
 import shutil
@@ -9,6 +10,7 @@ import time
 
 PINS = {"si.sh": "c62ea9dccae8e11a2b9a9e0952d876d86473f220",
         "secret-guard.sh": "71b5a45ab4f2fbd65b862b025656bd5f5447f180"}
+WARNING_PINS = {**PINS, "si.sh": "7d5c4bac27bd47564b766abc7b359e2168b403b5"}
 BARRIER = """#!/bin/bash
 if [[ ${!#} == "$HOME/.claude/rules/conventions.md" ]]; then
     touch "$HOME/ready"
@@ -27,10 +29,11 @@ def require(ok, label):
         raise RuntimeError(label)
 
 
-def trial(home, source, hold):
+def trial(home, source, hold, check_warning=False):
     hooks = home / "plugin/hooks"
     hooks.mkdir(parents=True)
-    for name, digest in PINS.items():
+    pins = WARNING_PINS if check_warning else PINS
+    for name, digest in pins.items():
         path = hooks / name
         shutil.copyfile(source / name, path)
         actual = subprocess.check_output(["git", "hash-object", path], text=True).strip()
@@ -51,6 +54,10 @@ def trial(home, source, hold):
                                capture_output=True, check=True, timeout=6)
         require(b"Saving paused" in reply.stdout and marker.read_bytes().startswith(b"paused"),
                 "no confirmed pause")
+        if check_warning:
+            require(len(reply.stdout.splitlines()) == 1, "expected one pause line")
+            require((b"may still be finished" in reply.stdout) == hold,
+                    "missing or spurious timeout warning")
         return round(time.monotonic() - start, 3)
 
     writer_env = env.copy()
@@ -89,15 +96,33 @@ def trial(home, source, hold):
     require(b"saving is paused" in after.stdout and before == (note.read_bytes(), log.read_bytes()),
             "follow-up changed store")
     require(not lock.exists(), "lock remained")
+    if check_warning:
+        other = b"charts use green labels."
+        allowed = subprocess.run(save[:-1] + ["other"], input=other + b"\n", cwd=home,
+                                 env=env, capture_output=True, check=True, timeout=6)
+        updated = (note.read_bytes(), log.read_bytes())
+        require(b"Saved:" in allowed.stdout and
+                all(line in data and other in data for data in updated),
+                "other session could not save independently")
+        retry = subprocess.run(save, input=b"charts use red labels.\n", cwd=home, env=env,
+                               capture_output=True, check=True, timeout=6)
+        require(b"saving is paused" in retry.stdout and
+                updated == (note.read_bytes(), log.read_bytes()) and not lock.exists(),
+                "other session disturbed the pause")
     return delay
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--check-warning", action="store_true")
+    args = parser.parse_args()
     late = 0
     for held in (False, True, True):
         with tempfile.TemporaryDirectory() as tmp:
-            duration = trial(Path(tmp), Path(sys.argv[1]).resolve(), held)
+            duration = trial(Path(tmp), args.source.resolve(), held, args.check_warning)
             print("late save" if held else "control", "pause seconds", duration)
             late += int(held)
-    if late:
-        sys.exit("Acknowledgment regression reproduced in both held cases")
+    if late and not args.check_warning:
+        sys.exit("Declared timeout limit reproduced in both held cases")
+    print("Timeout warnings and session isolation passed")
