@@ -430,12 +430,12 @@ class Sink(BaseHTTPRequestHandler):
             return
         self.respond(body, self.server.command)
 
-    def respond(self, body, command):
+    def respond(self, body, command, call_id="call_sample"):
         if command.startswith("*** Begin Patch"):
             if not any(t.get("name") == "apply_patch" and t["type"] == "custom" for t in body["tools"]):
                 self.send_error(400, "No native patch tool")
                 return
-            item = dict(id="ct_sample", call_id="call_sample", name="apply_patch",
+            item = dict(id="ct_" + call_id, call_id=call_id, name="apply_patch",
                         status="completed", type="custom_tool_call", input=command)
         else:
             if not any(t.get("name") == "exec_command" for t in body["tools"]):
@@ -443,10 +443,13 @@ class Sink(BaseHTTPRequestHandler):
                 return
             item = dict(id="fc_sample", call_id="call_sample", name="exec_command", status="completed",
                         type="function_call", arguments=json.dumps({"cmd": command}))
-        events = [dict(type="response.created", response={"id": "resp_sample"}),
+        self.send_item(item, "resp_" + call_id)
+
+    def send_item(self, item, response_id):
+        events = [dict(type="response.created", response={"id": response_id}),
                   dict(type="response.output_item.added", output_index=0, item=item),
                   dict(type="response.output_item.done", output_index=0, item=item),
-                  dict(type="response.completed", response={"id": "resp_sample", "status": "completed"})]
+                  dict(type="response.completed", response={"id": response_id, "status": "completed"})]
         data = "".join("data: " + json.dumps(e) + "\n\n" for e in events).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
