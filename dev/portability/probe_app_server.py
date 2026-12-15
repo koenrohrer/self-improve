@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from http.server import ThreadingHTTPServer
 
 import probe_codex_cli as cli
@@ -158,8 +159,10 @@ stream_max_retries = 0
 enabled = false
 """)
     command = shlex.join([sys.executable, str(Path(cli.__file__).resolve()), "--hook"])
-    def configure(cmd, event="SessionStart"):
+    def configure(cmd, event="SessionStart", timeout=None):
         handler = {"type": "command", "command": cmd}
+        if timeout:
+            handler["timeout"] = timeout
         (config / "hooks.json").write_text(json.dumps({"hooks": {
             event: [{"hooks": [handler]}]}}))
 
@@ -497,6 +500,13 @@ def boundary_hook():
     try:
         event = json.load(sys.stdin, object_pairs_hook=guard.unique_fields)
         tid, root, digest = json.loads((home / "binding").read_text())
+        fault = home / "prompt-fault"
+        if fault.exists():
+            (home / "fault-entered").touch()
+            if fault.read_text() == "timeout":
+                time.sleep(6)
+                (home / "fault-finished").touch()
+            sys.exit(1)
         if (event["hook_event_name"] != "UserPromptSubmit" or event["session_id"] != tid
                 or event["cwd"] != root or str(Path.cwd()) != root):
             return blocked
@@ -525,7 +535,7 @@ def prompt_boundary(home, env, command, server, configure, approve, roots):
     context = cli.frame(original.decode(), repo=True)
     digest = hashlib.sha256(context.encode()).hexdigest()
     cmd = shlex.join([sys.executable, str(Path(__file__).resolve()), "--boundary"])
-    configure(cmd, "UserPromptSubmit")
+    configure(cmd, "UserPromptSubmit", timeout=2)
     approve(session(env, root, cmd, "untrusted", event_name="userPromptSubmit", inspect_only=True))
     server.RequestHandlerClass = HistorySink
     server.requests = []
@@ -561,10 +571,51 @@ def prompt_boundary(home, env, command, server, configure, approve, roots):
                         "unexpected prompt history " + case)
             print("prompt boundary", case, "requests", int(allowed))
 
+    def failure(tid, hook, events):
+        (home / "binding").write_text(json.dumps([tid, str(root), digest]))
+        (home / "sent").unlink(missing_ok=True)
+        before = len(server.requests)
+        yield "Initial fixture."
+        require(len(server.requests) == before + 1, "missing initial request")
+        initial = server.requests[-1][1]["input"]
+        frame = json.dumps(context)[1:-1]
+        message, = [m for m in initial if frame in json.dumps(m)]
+        entered = home / "fault-entered"
+        entered.unlink(missing_ok=True)
+        (home / "prompt-fault").write_text(case)
+        started = time.monotonic()
+        yield f"Fixture {case}."
+        elapsed = time.monotonic() - started
+        event, = [e["params"] for e in events if e["method"] == "hook/completed"]
+        turn, = [e["params"] for e in events if e["method"] == "turn/completed"]
+        require(entered.exists() and event["threadId"] == turn["threadId"] == tid
+                and event["turnId"] == turn["turn"]["id"]
+                and event["run"]["eventName"] == "userPromptSubmit"
+                and event["run"]["status"] == "failed", "fault did not trigger")
+        if case == "timeout":
+            require(elapsed >= 1.8 and not (home / "fault-finished").exists(),
+                    "timeout did not interrupt fixture")
+        # Characterize this build. Revisit the risk if failure starts blocking.
+        require(len(server.requests) == before + 2, "review failed hook dispatch behavior")
+        headers, body = server.requests[-1]
+        raw = json.dumps(body)
+        require(headers.get("thread-id") == headers.get("session-id") == tid
+                and message in body["input"] and raw.count(frame) == 1
+                and f"<cwd>{other}</cwd>" in raw and f"Fixture {case}." in raw,
+                "review retained context after prompt failure")
+        print("prompt failure", case, "retained context sent")
+
     try:
         session(env, root, cmd, "trusted", event_name="userPromptSubmit", sequence=sequence,
                 turn_roots=[root, root, other, root, root, root])
+        note.write_bytes(original)
+        settings.write_bytes(enabled)
+        for case in ("exit1", "timeout"):
+            (home / "prompt-fault").unlink(missing_ok=True)
+            session(env, root, cmd, "trusted", event_name="userPromptSubmit", sequence=failure,
+                    turn_roots=[root, other])
     finally:
+        (home / "prompt-fault").unlink(missing_ok=True)
         note.write_bytes(original)
         settings.write_bytes(enabled)
         server.RequestHandlerClass = Sink
