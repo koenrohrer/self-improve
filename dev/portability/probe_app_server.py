@@ -41,7 +41,7 @@ class Sink(cli.Sink):
 
 
 def session(env, work, command, trust, roots=(), pending=None, *,
-            event_name="sessionStart", pause=False, sequence=None):
+            event_name="sessionStart", pause=False, sequence=None, turn_roots=()):
     with subprocess.Popen(["codex", "app-server"], env=env, cwd=work,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
@@ -104,8 +104,10 @@ def session(env, work, command, trust, roots=(), pending=None, *,
             if sequence:
                 for i, prompt in enumerate(sequence(tid, hook, notifications)):
                     notifications.clear()
-                    send("turn/start", {"threadId": tid, "input": [
-                        {"type": "text", "text": prompt}]}, 4 + i)
+                    params = {"threadId": tid, "input": [{"type": "text", "text": prompt}]}
+                    if turn_roots:
+                        params["cwd"] = str(turn_roots[i])
+                    send("turn/start", params, 4 + i)
                     until("method", "turn/completed")
                 return hook, tid, notifications
             if pause:
@@ -474,6 +476,90 @@ def pause_pair(home, env, roots, tids, label):
     print("helper pause isolation passed in both directions", label)
 
 
+class HistorySink(guard.Sink):
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.requests.append((self.headers, body))
+        key = str(len(self.server.requests))
+        message = dict(type="message", id="msg_" + key, role="assistant", status="completed",
+                       content=[dict(type="output_text", text="Done.", annotations=[])])
+        self.send_item(message, "resp_history_" + key)
+
+
+def history(home, env, command, server, roots, markers):
+    receipt = home / "ran"
+    server.requests = []
+    server.RequestHandlerClass = HistorySink
+
+    settings = home / ".claude/self-improve/settings.md"
+    enabled = settings.read_bytes()
+    seen = set()
+
+    def run(route, revoke=False):
+        def sequence(tid, hook, events):
+            require(tid and tid not in seen, "history thread reused")
+            seen.add(tid)
+            previous = None
+            for i, target in enumerate(route):
+                receipt.unlink(missing_ok=True)
+                if revoke and i:
+                    settings.write_text("deliver_codex: no\n")
+                before = len(server.requests)
+                prompt = f"Check fixture {i}."
+                yield prompt
+                require(len(server.requests) == before + 1, "unexpected history request count")
+                headers, body = server.requests[-1]
+                require(headers.get("thread-id") == headers.get("session-id") == tid,
+                        "wrong history request identity")
+                turn, = [e["params"] for e in events if e["method"] == "turn/completed"]
+                require(turn["threadId"] == tid and turn["turn"]["status"] == "completed",
+                        "history turn failed")
+                hooks = [e["params"] for e in events if e["method"] == "hook/completed"]
+                if i == 0:
+                    event, = hooks
+                    require(event["threadId"] == tid and event["turnId"] == turn["turn"]["id"]
+                            and event["run"]["eventName"] == "sessionStart"
+                            and event["run"]["status"] == "completed"
+                            and receipt.read_text() == hashlib.sha256(tid.encode()).hexdigest(),
+                            "missing startup receipt")
+                else:
+                    require(not hooks and not receipt.exists(), "hook ran again on cwd switch")
+                messages = body["input"]
+                user = [json.dumps(m) for m in messages if m.get("role") == "user"]
+                cwd = [m for m in user if "<cwd>" in m]
+                require(f"<cwd>{roots[target]}</cwd>" in cwd[-1] and prompt in user[-1],
+                        "wrong effective cwd or prompt")
+                raw = json.dumps(body)
+                source = route[0]
+                require(markers[1 - source] not in raw and cli.MARKER not in raw,
+                        "unexpected repo or personal context")
+                if settings.read_bytes() != enabled and not i:
+                    require(not any(marker in raw for marker in markers), "revoked fresh context")
+                    continue
+                require(raw.count(markers[source]) == 1, "review history behavior on this build")
+                note, = [m for m in messages if markers[source] in json.dumps(m)]
+                require(note.get("role") == "developer" and note.get("id"), "missing context ID")
+                if i:
+                    require(note == previous, "context changed across turns")
+                previous = note
+
+        session(env, roots[route[0]], command, "trusted", sequence=sequence,
+                turn_roots=[roots[index] for index in route])
+
+    try:
+        for origin in (0, 1):
+            target = 1 - origin
+            for revoke in (False, True):
+                run([origin, target], revoke)
+                run([target])
+                settings.write_bytes(enabled)
+                print("history retained after switch", origin, "revoked", revoke, "fresh isolated")
+    finally:
+        settings.write_bytes(enabled)
+        server.requests.clear()
+        server.RequestHandlerClass = Sink
+
+
 def paired(home, env, work, command, server):
     roots = [home / "garden", home / "garden tools"]
     markers = ["Fixture roses use green labels.", "Fixture lilies use blue labels."]
@@ -488,6 +574,7 @@ def paired(home, env, work, command, server):
                 for root, note in zip(roots, notes)}
     (home / "approved.json").write_text(json.dumps(manifest))
     original = [note.read_bytes() for note in notes]
+    history(home, env, command, server, roots, markers)
     seen = set()
     for tracked in (False, True):
         if tracked:
