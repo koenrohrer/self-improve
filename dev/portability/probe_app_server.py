@@ -41,7 +41,7 @@ class Sink(cli.Sink):
 
 
 def session(env, work, command, trust, roots=(), pending=None, *,
-            event_name="sessionStart", pause=False, sequence=None, turn_roots=()):
+            event_name="sessionStart", pause=False, sequence=None, turn_roots=(), inspect_only=False):
     with subprocess.Popen(["codex", "app-server"], env=env, cwd=work,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
@@ -85,6 +85,8 @@ def session(env, work, command, trust, roots=(), pending=None, *,
             require(hook["command"] == command and hook["enabled"] and
                     hook["sourcePath"] == str(work.parent / ".codex/hooks.json") and
                     hook["trustStatus"] == trust, "unexpected hook")
+            if inspect_only:
+                return hook
             if roots:
                 tids = []
                 for i, root in enumerate(roots):
@@ -213,7 +215,7 @@ enabled = false
     note.write_text(cli.MARKER + "\n")
     settings.write_text("deliver_codex: yes\n")
     check("trusted", command, deliver=True)
-    paired(home, env, work, command, server)
+    paired(home, env, work, command, server, configure, approve)
     changed = "exec " + command
     configure(changed)
     modified = check("modified", changed)
@@ -486,6 +488,90 @@ class HistorySink(guard.Sink):
         self.send_item(message, "resp_history_" + key)
 
 
+def boundary_hook():
+    """Disposable launcher binds one ephemeral thread before its first turn."""
+    home = Path.home()
+    if not (home / "offline-fixture").is_file() or home / ".codex" != Path(os.environ["CODEX_HOME"]):
+        raise RuntimeError("disposable profile required")
+    blocked = {"decision": "block", "reason": "Start a fresh fixture thread."}
+    try:
+        event = json.load(sys.stdin, object_pairs_hook=guard.unique_fields)
+        tid, root, digest = json.loads((home / "binding").read_text())
+        if (event["hook_event_name"] != "UserPromptSubmit" or event["session_id"] != tid
+                or event["cwd"] != root or str(Path.cwd()) != root):
+            return blocked
+        output = cli.session_output("codex", "SessionStart", home / ".claude/self-improve/settings.md",
+                                    lambda: cli.frame(cli.repo_fixture(home, root, home / "approved.json"),
+                                                      repo=True))
+        context = output["hookSpecificOutput"]["additionalContext"]
+        if hashlib.sha256(context.encode()).hexdigest() != digest:
+            return blocked
+        sent = home / "sent"
+        if sent.exists():
+            return {} if sent.read_text() == tid else blocked
+        sent.write_text(tid)
+        return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                       "additionalContext": context}}
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, cli.Withheld, subprocess.TimeoutExpired):
+        return blocked
+
+
+def prompt_boundary(home, env, command, server, configure, approve, roots):
+    root, other = roots
+    note = root / "CLAUDE.local.md"
+    settings = home / ".claude/self-improve/settings.md"
+    enabled = settings.read_bytes()
+    original = note.read_bytes()
+    context = cli.frame(original.decode(), repo=True)
+    digest = hashlib.sha256(context.encode()).hexdigest()
+    cmd = shlex.join([sys.executable, str(Path(__file__).resolve()), "--boundary"])
+    configure(cmd, "UserPromptSubmit")
+    approve(session(env, root, cmd, "untrusted", event_name="userPromptSubmit", inspect_only=True))
+    server.RequestHandlerClass = HistorySink
+    server.requests = []
+
+    def sequence(tid, hook, events):
+        (home / "binding").write_text(json.dumps([tid, str(root), digest]))
+        for i, case in enumerate(("initial", "same", "switch", "return", "revoke", "changed")):
+            if case == "revoke":
+                settings.write_text("deliver_codex: no\n")
+            if case == "changed":
+                settings.write_bytes(enabled)
+                note.write_bytes(original + b"update\n")
+            before = len(server.requests)
+            yield f"Boundary fixture {i}."
+            hooks = [e["params"] for e in events if e["method"] == "hook/completed"]
+            event, = hooks
+            turn, = [e["params"] for e in events if e["method"] == "turn/completed"]
+            allowed = case in ("initial", "same", "return")
+            run = event["run"]
+            require(event["threadId"] == turn["threadId"] == tid
+                    and event["turnId"] == turn["turn"]["id"]
+                    and run["sourcePath"] == hook["sourcePath"]
+                    and run["eventName"] == "userPromptSubmit"
+                    and run["status"] == ("completed" if allowed else "blocked"),
+                    "wrong prompt hook outcome " + case)
+            require(len(server.requests) == before + int(allowed), "wrong request count " + case)
+            if allowed:
+                headers, body = server.requests[-1]
+                raw = json.dumps(body)
+                require(headers.get("thread-id") == headers.get("session-id") == tid
+                        and raw.count(json.dumps(context)[1:-1]) == 1
+                        and f"Boundary fixture {i}." in raw and "Boundary fixture 2." not in raw,
+                        "unexpected prompt history " + case)
+            print("prompt boundary", case, "requests", int(allowed))
+
+    try:
+        session(env, root, cmd, "trusted", event_name="userPromptSubmit", sequence=sequence,
+                turn_roots=[root, root, other, root, root, root])
+    finally:
+        note.write_bytes(original)
+        settings.write_bytes(enabled)
+        server.RequestHandlerClass = Sink
+        server.requests.clear()
+        configure(command)
+
+
 def history(home, env, command, server, roots, markers):
     receipt = home / "ran"
     server.requests = []
@@ -560,7 +646,7 @@ def history(home, env, command, server, roots, markers):
         server.RequestHandlerClass = Sink
 
 
-def paired(home, env, work, command, server):
+def paired(home, env, work, command, server, configure, approve):
     roots = [home / "garden", home / "garden tools"]
     markers = ["Fixture roses use green labels.", "Fixture lilies use blue labels."]
     env = dict(env, GIT_CONFIG_NOSYSTEM="1")
@@ -575,6 +661,7 @@ def paired(home, env, work, command, server):
     (home / "approved.json").write_text(json.dumps(manifest))
     original = [note.read_bytes() for note in notes]
     history(home, env, command, server, roots, markers)
+    prompt_boundary(home, env, command, server, configure, approve, roots)
     seen = set()
     for tracked in (False, True):
         if tracked:
@@ -640,6 +727,9 @@ def paired(home, env, work, command, server):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--boundary"]:
+        print(json.dumps(boundary_hook()))
+        sys.exit(0)
     with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Sink) as sink:
         thread = threading.Thread(target=sink.serve_forever, daemon=True)
         thread.start()
