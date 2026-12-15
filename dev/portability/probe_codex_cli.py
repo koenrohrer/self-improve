@@ -297,6 +297,35 @@ enabled = false
     fresh("subdirectory", rose, child)
     fresh("nested repository", None, nested)
     fresh("outside git", None, work)
+    # Same Git history and even the same note bytes do not confer consent.
+    linked = home / "linked garden"
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=first, env=env, check=True,
+                       capture_output=True, timeout=6)
+
+    git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "--allow-empty", "-qm", "Synthetic root")
+    git("worktree", "add", "-q", "--detach", str(linked), "HEAD")
+    local = linked / "CLAUDE.local.md"
+    repo_paths[linked] = local
+    local.write_bytes(saved[0])
+    manifest = home / "approved.json"
+    other_host = home / ".copilot/approved.json"
+    other_host.parent.mkdir(exist_ok=True)
+    other_host.write_text(json.dumps({str(linked): approved[str(first)]}))
+    fresh("linked identical bytes with Copilot approval only", None, linked)
+    local.write_text(decoy)
+    digest = hashlib.sha256(local.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps({str(linked): digest}))
+    fresh("linked approved", decoy, linked)
+    fresh("original checkout revoked", None, first)
+    manifest.write_text(json.dumps(approved))
+    fresh("linked revoked", None, linked)
+    fresh("original checkout restored", rose, first)
+    if hashlib.sha256(local.read_bytes()).hexdigest() != digest:
+        raise RuntimeError("linked note changed")
+
     settings.write_text("deliver_codex: no\n")
     fresh("revoked repo", None, second)
     settings.write_text("deliver_codex: yes\n")
