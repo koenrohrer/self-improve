@@ -322,3 +322,32 @@ worktree root. A fixture hash cannot stand in for continuing consent
 after edits. Keep link, tracking and ignore checks. Treat changed text
 as untrusted even in an approved directory. A process able to rewrite
 the user's approval store is outside this fixture's threat model.
+
+## F41 transport check on 2026-12-15
+
+6b108fd extends `python3 dev/portability/probe_codex_cli.py`. On Linux
+codex-cli 0.172.0-alpha.2 all 26 loopback requests passed, as did nine
+offline tests and 12 helper self-tests. Branch standing rules blob
+653d76e9fe2b2551d395ae4ab98ad056fddfb2b4 and helper blob
+da21b929337d702e68c4a1fecb5b02c20b5d6d1c were read unchanged.
+
+Each positive case required the complete rules, a read-only instruction
+and an untrusted JSON string together in developer input. Only the exact
+rules block is exempt from the existing path check because the rules name
+the store. Removing the rules in a scratch copy failed at first delivery.
+
+A synthetic manual edit with a quote, newline, Unicode and fake hook
+instruction arrived intact at 4096 encoded bytes including rules and label.
+One more byte withheld the whole block. This local fixture cap is distinct
+from the [host's approximate token threshold](https://developers.openai.com/codex/hooks/#large-hook-output).
+No general guarantee about other inputs or hosts follows.
+
+D6 agrees with Fable. F41 remains open. Quoting preserves structure but
+does not change the developer role. The original rules assume Claude skills
+and saving, so keep this combination confined to the no-inference sink.
+No model, VS Code or Copilot ran. The temporary trust override and disabled
+project documents remain. No host writes or merge approval.
+
+Next check whether an overflow explanation can reach the user without
+entering the model request (F42). Before any model trial, commit the
+host-specific read-only rules patch, planted-line plan and decision rules.
