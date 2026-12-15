@@ -257,3 +257,27 @@ language undo, an installed plugin, Copilot or VS Code. D1 and D5 stand.
 Next use two disposable git repositories with distinct local markers
 and verify request isolation across root, subdirectory and unrelated
 working directories. Keep the outstanding pause warning proposal separate.
+
+## Repository isolation on 2026-12-15
+
+e3fca84 extends the same Linux CLI probe and branch helper above. All 24
+request checks passed, including 11 new cases. Nine offline unit tests and
+12 helper self-tests passed. The hook uses the [documented working
+directory](https://developers.openai.com/codex/hooks/) to resolve the
+nearest Git root. The harness approved exact roots and file hashes outside
+the repos for this regression only.
+
+- Root, sibling with a shared path prefix, first repo subdirectory and
+  sibling recheck each sent only their own marker once in developer input.
+- Nested Git root, non-repo directory, revoked consent, changed contents,
+  same-content symlink, removed ignore coverage and staged file sent none.
+- Removing the symlink check in a scratch copy failed at the linked note.
+
+D1 and D5 still match Fable. Keep repo context opt-in and host writes
+disabled. The fixture manifest is not a production consent scheme or a
+defense against concurrent file changes. This tests first requests only
+with project documents disabled and a temporary trust override. No model,
+VS Code or Copilot ran. The merge restriction stands.
+
+Next test linked Git worktrees with shared Git metadata and distinct local
+notes. Require separate approval per worktree in the fixture.
