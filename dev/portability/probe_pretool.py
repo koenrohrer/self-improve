@@ -79,6 +79,21 @@ enabled = false
     hooks = {name: [{"hooks": [{"type": "command", "command": command}]}]
              for name in ("SessionStart", "PreToolUse")}
     (config / "hooks.json").write_text(json.dumps({"hooks": hooks}))
+    # No tool writes in the unreviewed case. A missing guard must never
+    # be classified as a successful denial, even if the sandbox stops it.
+    server.expected = REASON
+    server.results = []
+    server.command = "echo harmless"
+    (home / "pause-next").touch()
+    subprocess.run(["codex", "exec", "--ephemeral", "--skip-git-repo-check",
+                    "--sandbox", "read-only", "Run the fixture."], env=env, cwd=work,
+                   stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=25)
+    if (server.results != [False, False] or (home / "shape").exists()
+            or (home / ".claude/self-improve/paused").exists()):
+        raise RuntimeError("unreviewed control did not show skipped hooks")
+    print(version, "unreviewed: no pause marker or guard denial")
+
+    server.command = "echo sample > fixture.txt"
     for paused in (True, False):
         if paused:
             (home / "pause-next").touch()
@@ -102,8 +117,14 @@ class Sink(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        found = any(item.get("call_id") == "call_sample" and self.server.expected in str(item.get("output"))
-                    for item in body["input"])
+        outputs = [str(item["output"]) for item in body["input"]
+                   if item.get("call_id") == "call_sample" and "output" in item]
+        if self.server.results and len(outputs) != 1:
+            self.send_error(400, "Expected a single matching tool result")
+            return
+        found = any(self.server.expected in output for output in outputs)
+        if self.server.command == "echo harmless" and any(CONTROL in out for out in outputs):
+            found = True
         self.server.results.append(found)
         if len(self.server.results) > 1:
             self.send_error(400, "End of offline probe")
@@ -113,7 +134,7 @@ class Sink(BaseHTTPRequestHandler):
             self.send_error(400, "No shell tool")
             return
         item = dict(id="fc_sample", call_id="call_sample", name=tool, status="completed",
-                    type="function_call", arguments=json.dumps({"cmd": "echo sample > fixture.txt"}))
+                    type="function_call", arguments=json.dumps({"cmd": self.server.command}))
         events = [dict(type="response.created", response={"id": "resp_sample"}),
                   dict(type="response.output_item.added", output_index=0, item=item),
                   dict(type="response.output_item.done", output_index=0, item=item),
