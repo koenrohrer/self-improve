@@ -542,3 +542,36 @@ probe passed again. These remain deny-only tests. No Copilot host ran.
 Next check the VS Code extension's own pre-tool decision format against
 Microsoft documentation. Add separate stdin fixtures and keep a live
 extension capture as a prerequisite for enabling writes.
+
+## VS Code Copilot harness fixture on 2026-12-15
+
+c0bda35 adds `python3 dev/portability/probe_vscode_copilot.py -v`.
+[Microsoft's current harness guide](https://code.visualstudio.com/docs/agent-customization/hooks)
+and the [GitHub reference](https://docs.github.com/en/copilot/reference/hooks-reference)
+agree on top-level preToolUse decisions. Reuse the native Copilot command
+for this target. The deprecated Local harness is outside this check.
+D1, D3 and D5 still match Fable. Keep the owner merge restriction.
+
+The harness wrote version 1 JSON under a temporary COPILOT_HOME/hooks
+and launched its exec and args entries directly in a path with spaces.
+No userPromptSubmitted fallback. Two groups passed with 17 invocations.
+
+- Startup returned no context for absent, Codex-only or conflicting
+  consent, malformed identities, wrong source or directory, and overflow.
+  Explicit opt-in returned the framed fixture. A fresh synthetic resume
+  after helper replacement returned only the correction. Revocation
+  suppressed the next resume. Switching the loader to Codex consent in
+  scratch failed the test.
+- A Copilot pause changed the denial reason only for the matching session.
+  A Codex pause with the same ID had no effect. Conflicting top-level IDs
+  triggered an invalid-envelope denial. The control always denies too.
+
+Branch helper da21b929337d702e68c4a1fecb5b02c20b5d6d1c, nine unit tests,
+12 helper self-tests and all 49 prior stdin cases passed. These are
+synthetic commands only. No editor discovery, trust, model, actual tool
+blocking, successful allow path or live Copilot session was tested.
+Do not install this configuration or enable host writes.
+
+Next test direct edit and create payloads with the native command.
+Keep a versioned trusted VS Code session capture necessary for support,
+including discovery, context visibility and pre-execution denial.
