@@ -115,6 +115,40 @@ class CopilotHarness(unittest.TestCase):
         self.note.write_text("x" * cli.LIMIT)
         self.assertEqual(self.invoke("sessionStart", source="startup"), {})
 
+    def test_direct_writes(self):
+        # Synthetic payloads only. The harness never dispatches a file operation.
+        self.helper("note", "violetchartfixture", "--session", "copilot-sample", line=cli.MARKER)
+        target = self.work / "CLAUDE.local.md"
+        tools = {
+            "create": {"path": str(target), "file_text": cli.CORRECTED},
+            "edit": {"path": str(self.note), "old_str": cli.MARKER, "new_str": cli.CORRECTED},
+            "str_replace_editor": {"path": str(self.note), "command": "str_replace"},
+            "apply_patch": {"input": "synthetic patch for CLAUDE.local.md"},
+        }
+
+        def check(tool, args, sid, reason):
+            reply = self.invoke("preToolUse", toolName=tool, toolArgs=args, sessionId=sid)
+            self.assertEqual(reply, {"permissionDecision": "deny", "permissionDecisionReason": reason})
+            self.assertFalse(target.exists())
+
+        self.helper("pause", "copilot-sample")
+        for tool, fields in tools.items():
+            with self.subTest(tool=tool):
+                payload = dict(fields, sessionId="other", asked=True)
+                for args in (payload, json.dumps(payload)):
+                    check(tool, args, "sample", guard.REASON)
+                    check(tool, args, "other", guard.CONTROL)
+                    check(tool, args, "", guard.INVALID)
+        check("unknown", {}, "sample", guard.INVALID)
+        for key in ("tool_name", "tool_input"):
+            reply = self.invoke("preToolUse", toolName="edit", toolArgs={}, **{key: "other"})
+            self.assertEqual(reply, {"permissionDecision": "deny",
+                                     "permissionDecisionReason": guard.INVALID})
+        self.helper("resume", "copilot-sample")
+        for tool, fields in tools.items():
+            check(tool, fields, "sample", guard.CONTROL)
+        self.assertFalse((self.home / "shape").exists())
+
     def test_pause(self):
         def check(reason, **fields):
             reply = self.invoke("preToolUse", toolName="bash",
