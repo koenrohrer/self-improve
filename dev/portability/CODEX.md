@@ -629,3 +629,27 @@ timeout protection, VS Code or live Copilot behavior. No merge approval.
 Next repeat native patch checks under exact hash trust in app-server,
 including an unreviewed control. Keep shell and native tool evidence
 separate and avoid retaining raw patch text.
+
+## Native patch trust in app-server (849903c)
+
+Run `python3 dev/portability/probe_app_server.py` on clean Linux.
+Codex 0.172.0-alpha.2 used a loopback responder, ephemeral threads and
+a disposable profile. The harness wrote the exact generated hook hash
+to temporary config. No interactive approval or model was involved.
+
+The trusted PreToolUse hook received the combined edit/add patch intact
+by digest. Both the paused thread and unpaused control produced blocked
+events on the correct turn with distinct denial reasons. Pausing a wrong
+ID in scratch failed the check. Unreviewed and modified commands produced
+neither receipt nor hook completion. Both hit a bubblewrap initialization
+failure during patch verification here. Unchanged files alone prove
+nothing about pause enforcement. The tool result echoed the synthetic
+patch, so the probe prints only outcomes.
+
+D5 stands with Fable. Keep host writes disabled. This tests denial only.
+Existing app-server delivery and overlap checks, CLI pre-tool suite,
+nine unit tests, 12 helper checks and three Copilot fixtures passed.
+VS Code and live Copilot remain unverified. No merge approval.
+
+Next overlap two native patch calls in one app-server, swap which thread
+is paused and verify separate receipts and denial reasons per turn.
