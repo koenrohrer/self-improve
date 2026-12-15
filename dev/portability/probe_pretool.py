@@ -96,7 +96,7 @@ def hook(mode):
     if host == "copilot":
         # Keep opaque argument keys out of diagnostic files and Codex fault injection.
         return deny(host, REASON if paused else CONTROL)
-    if event["tool_name"] == "apply_patch":
+    if event["tool_name"] == "apply_patch" and not (home / "paired").exists():
         digest = hashlib.sha256(event["tool_input"]["command"].encode()).hexdigest()
         (home / "patch-receipt").write_text(digest)
     if (home / "paired").exists():
@@ -413,7 +413,8 @@ class Sink(BaseHTTPRequestHandler):
             idx, = [i for i in (0, 1) if f"Run peer fixture {i}." in json.dumps(body["input"])]
             ids[idx] = tid
             barrier.wait(timeout=8)
-            return self.respond(body, peer_command(ids[1 - idx]))
+            make_command = getattr(self.server, "peer_command", peer_command)
+            return self.respond(body, make_command(ids[1 - idx]))
         if self.server.results and len(outputs) != 1:
             self.send_error(400, "Expected a single matching tool result")
             return
