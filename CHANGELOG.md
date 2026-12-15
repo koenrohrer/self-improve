@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.93
+A settings file saved with a byte-order mark keeps its first setting.
+
+- **What was found.** Some Windows tools put three invisible bytes at the start of a text file: PowerShell 5.1 when it writes UTF-8, and Notepad when asked for "UTF-8 with BOM". The helper then did not recognise the first line of `settings.md`, so a setting written there (`mode: ask`, `steer: full`) was silently ignored and the default applied. Found while checking how the portability work reads the same file. Notes files were not affected: a note was still added and the file still counted as managed.
+- **The change.** The helper drops a byte-order mark in front of any file it reads. One line in `si.sh`.
+- **The evidence.** Two new script checks that fail on 0.2.92 and pass now: `steer: full` and `mode: ask` on a first line behind the mark are read. The fix behaves the same under the C, POSIX and UTF-8 locales; an empty file and a file holding only the mark still give the defaults. No experiment: this is a defect in a script, shown by a failing check.
+- **Not covered.** Run on Linux with the bytes written by hand, not on a Windows machine. Other encodings a Windows tool may write (UTF-16) are still not read; the settings skill writes plain UTF-8.
+- Script checks: 779 (2 new).
+
 ## 0.2.92
 What you say about the material of one task is no longer saved as a rule. "Times are CET" about the notes for one postmortem stays with that postmortem.
 

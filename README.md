@@ -136,6 +136,8 @@ About two experiments in three changed nothing. That is the method doing its wor
 
 Every limit that is known is written down, with its counts: [what was tested, and the known limits](docs/limits.md).
 
+On Windows the helper has been checked by simulation on Linux, not yet on a Windows machine: where the files live, Windows line ends, and since 0.2.93 a settings file saved with a byte-order mark in front. Those checks are listed with the limits too.
+
 ## Safety
 
 - What you say about yourself is saved as an instruction ("No direct sun in activity suggestions, strictly"). When the reason you give is about your health, body, family, beliefs or money, the reason is left out. Every save shows as a `Saved:` line, "undo that" removes it, and "don't save personal things" is itself saved and followed.

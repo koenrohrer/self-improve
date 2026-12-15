@@ -1758,6 +1758,20 @@ _dont = _cap[_cap.index("Do not save:"):_cap.index("## Which topic")]
 ok("capture-knowledge: the do-not-save list names the material of the task at hand, and when it becomes a note", "- What only describes the material of the task at hand" in _dont and '"Times are CET" about the notes for one postmortem is not "postmortems are written in CET"' in _dont
    and "It becomes a note when the user says it holds beyond this task" in _dont, _dont[-700:])
 
+# ---------- a settings file saved with a byte-order mark (PowerShell 5.1, Notepad) keeps its first line (0.2.93) ----------
+with tempfile.TemporaryDirectory(prefix="si bom ") as _tb:
+    _h = Path(_tb); (_h / ".claude/self-improve").mkdir(parents=True)
+    _env = dict(os.environ, HOME=str(_h), USERPROFILE=str(_h))
+    _rules = lambda: subprocess.run(["bash", str(PLUGIN / "hooks/si.sh"), "rules"], input=json.dumps({"session_id": "bom1", "cwd": str(_h), "model": "claude-sonnet-5-5"}), capture_output=True, text=True, env=_env, cwd=_h).stdout
+    (_h / ".claude/self-improve/settings.md").write_bytes(b"steer: full\n")
+    _plain = _rules()
+    (_h / ".claude/self-improve/settings.md").write_bytes(b"\xef\xbb\xbfsteer: full\r\nmode: auto\r\n")
+    _bom = _rules()
+    ok("settings: a byte-order mark in front does not cost the setting on the first line", _plain == _bom and len(_bom) > 4000, f"plain {len(_plain)} chars, with the mark {len(_bom)}")
+    (_h / ".claude/self-improve/settings.md").write_bytes(b"\xef\xbb\xbfmode: ask\n")
+    _st = subprocess.run(["bash", str(PLUGIN / "hooks/si.sh"), "status"], capture_output=True, text=True, env=_env, cwd=_h).stdout
+    ok("settings: mode on a first line behind a byte-order mark is read", "mode: ask" in _st.splitlines()[0], _st[:120])
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

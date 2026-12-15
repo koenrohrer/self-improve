@@ -81,11 +81,13 @@ norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no
   [[ $N =~ ^([a-z]):(/.*)?$ ]] && N="/${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
   while [[ $N == */ && ${#N} -gt 1 ]]; do N="${N%/}"; done
 }
-read_lines() {  # read_lines FILE -> fills array L (CR stripped); empty when the file is missing
+read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order mark in front dropped); empty when the file is missing
   L=()
   [ -f "$1" ] || return 0
   local line
   while IFS= read -r line || [ -n "$line" ]; do L+=("${line%$'\r'}"); done < "$1"
+  [ ${#L[@]} -gt 0 ] && L[0]="${L[0]#$'\xef\xbb\xbf'}"
+  return 0
 }
 setting() {  # setting KEY DEFAULT -> sets V from settings.md (last matching line wins)
   V="$2"
