@@ -200,3 +200,14 @@ Next, preregister a disposable comparison of the unchanged helper and a
 patch rechecking pause after lock acquisition. Guard explicit one-save
 consent, independent sessions and repo-off behavior. Separately test a
 pause after that recheck before claiming atomic enforcement.
+
+## P1 queued writes on 2026-12-15
+
+[P1](experiments/P1.md) met its further-testing rule. The branch control
+saved 6/6 pending notes after a pause. The disposable variant saved 0/6.
+All 60 guard cases passed. D4 and D5 remain unchanged. No release or
+host writes are authorized by these findings.
+
+Next preregister P2 to force a pause after the second check but before
+the file update. Compare semantics with a design that serializes pause
+acknowledgment and note commit. Check for lock timeouts and deadlocks.
