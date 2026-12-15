@@ -1,6 +1,7 @@
 """Run on Linux with codex app-server in a clean environment without managed hooks.
 Only the exact synthetic command is approved in a temporary CODEX_HOME.
 """
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ import threading
 from http.server import ThreadingHTTPServer
 
 import probe_codex_cli as cli
+from test_write_pause import note_args
 
 
 def require(ok, reason):
@@ -27,15 +29,17 @@ class Sink(cli.Sink):
             return super().do_POST()
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         # Neither response may finish until both requests are in flight.
+        pair = self.server.pair
         try:
-            self.server.pair.wait(timeout=5)
             self.server.requests.append((self.headers, body))
+            pair.wait(timeout=8)
+            pair.wait(timeout=20)
         except threading.BrokenBarrierError:
             pass
         self.send_error(400, "End of paired probe")
 
 
-def session(env, work, command, trust, roots=()):
+def session(env, work, command, trust, roots=(), pending=None):
     with subprocess.Popen(["codex", "app-server"], env=env, cwd=work,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
@@ -88,6 +92,7 @@ def session(env, work, command, trust, roots=()):
                 for i, tid in enumerate(tids):
                     send("turn/start", {"threadId": tid, "input": [
                         {"type": "text", "text": f"Return fixture-{i}."}]}, 5 + i)
+                pending(tids)
                 for _ in roots:
                     until("method", "turn/completed")
                 return hook, tids, notifications
@@ -195,6 +200,56 @@ enabled = false
     require(modified["currentHash"] != hook["currentHash"], "command hash unchanged")
 
 
+def pause_pair(home, env, roots, tids, label):
+    """Harness writes only. Bind helper calls to live thread IDs before replying."""
+    args = [note_args("codex", {"session_id": tid, "cwd": str(root)})
+            for root, tid in zip(roots, tids)]
+    require(len(set(tids)) == 2, "expected distinct threads")
+    rules = home / ".claude/rules/conventions.md"
+    state = home / ".claude/self-improve"
+    log = state / "log.md"
+
+    def helper(i, *flags, line=""):
+        return subprocess.run(["bash", str(cli.HELPER), *flags], cwd=roots[i], env=env,
+                              input=line + "\n", text=True, capture_output=True,
+                              check=True, timeout=4).stdout
+
+    def snapshot():
+        return (rules.read_bytes() if rules.exists() else b"", log.read_bytes())
+
+    for paused in (0, 1):
+        peer = 1 - paused
+        sid = "codex-" + tids[paused]
+        require("Saving paused" in helper(paused, "pause", sid), "pause failed")
+        blocked = f"Fixture {label} {paused} uses red squares."
+        allowed = f"Fixture {label} {peer} uses green circles."
+        start = threading.Barrier(2)
+
+        def write(i, line):
+            start.wait(timeout=3)
+            return helper(i, *args[i], line=line)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            denied = pool.submit(write, paused, blocked)
+            saved = pool.submit(write, peer, allowed)
+            require("saving is paused" in denied.result(), "paused thread saved")
+            require("Saved:" in saved.result(), "peer could not save")
+        after = snapshot()
+        for data in after:
+            require(allowed.encode() in data and blocked.encode() not in data,
+                    "wrong note or log content")
+        retry = helper(paused, *args[paused], line=blocked)
+        require("saving is paused" in retry and snapshot() == after, "peer lifted pause")
+        require("Saving resumed" in helper(paused, "resume", sid), "resume failed")
+        resumed = f"Fixture {label} {paused} uses amber stars."
+        require("Saved:" in helper(paused, *args[paused], line=resumed), "resume ineffective")
+        for data in snapshot():
+            require(resumed.encode() in data and allowed.encode() in data and
+                    blocked.encode() not in data, "resume lost or replayed a note")
+        require(not (state / "note.lock").exists(), "leftover helper lock")
+    print("helper pause isolation passed in both directions", label)
+
+
 def paired(home, env, work, command, server):
     roots = [home / "garden", home / "garden tools"]
     markers = ["Fixture roses use green labels.", "Fixture lilies use blue labels."]
@@ -215,10 +270,21 @@ def paired(home, env, work, command, server):
             subprocess.run(["git", "add", "-f", "--", notes[0].name], cwd=roots[0],
                            env=env, check=True)
         order = [1, 0] if tracked else [0, 1]
-        server.pair = threading.Barrier(2)
+        server.pair = threading.Barrier(3)
         server.requests = []
+        ordered = [roots[i] for i in order]
+
+        def pending(tids):
+            server.pair.wait(timeout=8)
+            try:
+                require({h.get("session-id") for h, _ in server.requests} == set(tids),
+                        "pending session mismatch")
+                pause_pair(home, env, ordered, tids, "tracked" if tracked else "local")
+            finally:
+                server.pair.wait(timeout=20)
+
         try:
-            hook, tids, events = session(env, work, command, "trusted", [roots[i] for i in order])
+            hook, tids, events = session(env, work, command, "trusted", ordered, pending)
         finally:
             del server.pair
         require(len(set(tids)) == 2 and not seen.intersection(tids), "reused thread")
