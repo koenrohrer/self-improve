@@ -496,3 +496,35 @@ Next test a missing or conflicting top-level identity through the guard's
 stdin entry point. Require an explicit denial before reading pause state
 even when a plausible nested identity exists. A failed hook can let the
 host proceed.
+
+## Explicit identity denials on 2026-12-15
+
+a3d490f extends `python3 dev/portability/probe_pretool.py`. Add
+`--stdin-tests` for just the disposable command tests. The launcher
+selects the host output format and separates startup from pre-tool
+dispatch. Require one top-level session_id for the two snake_case
+fixtures. Reject duplicate JSON keys before identity selection.
+Nested arguments grant neither identity nor an explicit save exception.
+
+- Fourteen invalid inputs per host produced one explicit denial each
+  with exit zero. Five valid controls distinguished a paused session
+  from a control denial, including the same ID across hosts. Disabling
+  duplicate-key rejection in scratch failed the Codex test.
+- Linux codex-cli 0.172.0-alpha.2 reported explicit hook denials when
+  the harness removed the ID or added a conflicting alias inside the
+  hook. These were injected faults, not observed host defects. The
+  paired controls, app-server probe, 28 CLI request checks, nine unit
+  tests and 12 helper self-tests passed.
+- The [Codex hook](https://developers.openai.com/codex/hooks/) uses
+  nested output. The [Copilot CLI fixture](https://docs.github.com/en/copilot/reference/hooks-reference)
+  uses PascalCase PreToolUse input and a top-level decision. No live
+  Copilot, VS Code or model ran. No plugin or merge changes.
+
+D4 and D5 still agree with Fable. This deny-only fixture cannot protect
+against a skipped hook or timeout. The prior failure controls still
+reached sandbox initialization on timeout, exit 1, empty or invalid
+output. Keep writes disabled.
+
+Next test the native Copilot CLI camelCase preToolUse envelope separately,
+including string toolArgs and ambiguous top-level aliases. Keep VS Code
+extension output checks separate from CLI compatibility mode.
