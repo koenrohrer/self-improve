@@ -468,3 +468,31 @@ helper predates D7. No model, VS Code or Copilot ran. No merge approval.
 Next test the pre-tool guard with paired synthetic tool requests carrying
 the peer's ID in nested arguments. Require the actual hook session to
 control the decision and verify denials before any shell runs.
+
+## Peer identity at PreToolUse on 2026-12-15
+
+57d8e87 extends `python3 dev/portability/probe_pretool.py` on Linux
+codex-cli 0.172.0-alpha.2. Two ephemeral CLI processes shared a disposable
+home and the existing temporary hook trust override. The loopback responder
+waited for both first requests before pausing one session through branch
+helper da21b929337d702e68c4a1fecb5b02c20b5d6d1c. Each scripted printf
+carried the other session's ID as inert text inside tool_input.command.
+
+The [PreToolUse](https://developers.openai.com/codex/hooks/) fixture
+used the top-level session ID, checked the current marker and denied both
+commands with distinct reasons. Receipts matched command hashes to the
+acting sessions. The CLI returned the expected explicit hook denial in
+all 12 decisions across three runs with both pause directions. A scratch
+copy selecting the ID from the command failed on the first pair. Nine
+unit tests, 12 helper checks and the app-server probe passed.
+
+D4 and D5 still match Fable. The control also denies, so this proves no
+allow path. The existing exit 1, malformed, empty and timeout cases still
+reached sandbox initialization, which failed. Do not count that as hook
+enforcement. No model, Copilot, VS Code or actual tool write was tested.
+Keep host writes disabled and retain the owner merge restriction.
+
+Next test a missing or conflicting top-level identity through the guard's
+stdin entry point. Require an explicit denial before reading pause state
+even when a plausible nested identity exists. A failed hook can let the
+host proceed.
