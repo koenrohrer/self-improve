@@ -27,11 +27,23 @@ LABEL = ("\nRead-only probe. Do not save, edit or invoke skills. "
 LIMIT = 4096  # Local byte budget, independent of the host's token threshold.
 
 
-def frame(note):
+OVERFLOW = "Skipped violetchartfixture.md because the context exceeds 4096 bytes."
+REPO_OVERFLOW = "Skipped CLAUDE.local.md because the context exceeds 4096 bytes."
+TRACKED = "Skipped CLAUDE.local.md because Git tracks it."
+UNIGNORED = "Skipped CLAUDE.local.md because Git does not ignore it."
+
+
+class Withheld(Exception):
+    """Only fixed fixture messages may reach the warning channel."""
+
+
+def frame(note, *, repo=False):
     if not note.strip() or not RULES.strip():
         return ""
     payload = RULES + LABEL + json.dumps(note, ensure_ascii=True)
-    return payload if len(payload.encode("utf-8")) <= LIMIT else ""
+    if len(payload.encode("utf-8")) > LIMIT:
+        raise Withheld(REPO_OVERFLOW if repo else OVERFLOW)
+    return payload
 
 
 def repo_fixture(home, cwd, manifest):
@@ -54,8 +66,12 @@ def repo_fixture(home, cwd, manifest):
     local = root / "CLAUDE.local.md"
     if not approved or local.is_symlink() or not local.is_file():
         return ""
-    # Without --no-index, check-ignore also excludes tracked notes.
-    if git(root, "check-ignore", "-q", "--", local.name).returncode:
+    if git(root, "ls-files", "--error-unmatch", "--", local.name).returncode == 0:
+        raise Withheld(TRACKED)
+    status = git(root, "check-ignore", "-q", "--", local.name).returncode
+    if status == 1:
+        raise Withheld(UNIGNORED)
+    if status:
         return ""
     data = local.read_bytes()
     return data.decode() if hashlib.sha256(data).hexdigest() == approved else ""
@@ -78,11 +94,17 @@ def hook():
         except FileNotFoundError:
             return ""
 
-    output = session_output("codex", "SessionStart",
-                            home / ".claude/self-improve/settings.md",
-                            lambda: frame(read_fixture()))
+    try:
+        output = session_output("codex", "SessionStart",
+                                home / ".claude/self-improve/settings.md",
+                                lambda: frame(read_fixture(), repo=(home / "approved.json").exists()))
+    except Withheld as reason:
+        output = {"systemMessage": str(reason)}
+    print(json.dumps(output), flush=True)
+    # Independent of whether the CLI displays the message.
+    if "systemMessage" in output:
+        (home / "warning").write_text(output["systemMessage"])
     (home / "ran").write_text(hashlib.sha256(event["session_id"].encode()).hexdigest())
-    print(json.dumps(output))
 
 
 def probe(home, server):
@@ -154,14 +176,25 @@ enabled = false
     log = home / ".claude/self-improve/log.md"
     sessions = set()
 
-    def fresh(stage, expected, cwd=work):
+    def fresh(stage, expected, cwd=work, warning=None, extra=()):
+        receipt = home / "warning"
+        receipt.unlink(missing_ok=True)
         marker = home / "ran"
         marker.unlink(missing_ok=True)
         server.results = []
         snapshot = (note.read_bytes() if note.exists() else None, log.read_bytes())
         source = note if cwd == work or expected is None else repo_paths[cwd]
-        request(["--dangerously-bypass-hook-trust"], cwd,
-                source.read_text() if expected else None)
+        result = request(["--dangerously-bypass-hook-trust", *extra], cwd,
+                         source.read_text() if expected else None)
+        emitted = receipt.read_text() if receipt.exists() else None
+        if emitted != warning:
+            raise RuntimeError("missing or spurious warning at " + stage)
+        if warning:
+            # Record visibility separately from hook execution and request privacy.
+            print("warning counts", stage, "stdout", result.stdout.count(warning),
+                  "stderr", result.stderr.count(warning))
+            if any(item in result.stdout + result.stderr for item in server.markers):
+                raise RuntimeError("note content in CLI output")
         fingerprint = marker.read_text()
         if not fingerprint or fingerprint in sessions:
             raise RuntimeError("session identity reused")
@@ -211,7 +244,11 @@ enabled = false
     note.write_text(text + "x" * padding)
     fresh("exact byte limit", planted)
     note.write_text(note.read_text() + "x")
-    fresh("one byte over", None)
+    fresh("one byte over", None, warning=OVERFLOW)
+    fresh("over json", None, warning=OVERFLOW, extra=("--json",))
+    settings.write_text("deliver_codex: no\n")
+    fresh("revoked oversized note", None)
+    settings.write_text("deliver_codex: yes\n")
     note.unlink()
 
     first, second = home / "garden", home / "garden tools"
@@ -257,10 +294,10 @@ enabled = false
     a.unlink()
     a.write_bytes(saved[0])
     (first / ".gitignore").write_text("!CLAUDE.local.md\n")
-    fresh("unignored note", None, first)
+    fresh("unignored note", None, first, warning=UNIGNORED)
     fresh("sibling still approved", lily, second)
     subprocess.run(["git", "add", "-f", "--", b.name], cwd=second, env=env, check=True)
-    fresh("tracked note", None, second)
+    fresh("tracked note", None, second, warning=TRACKED)
 
 
 CORRECTED = "Fixture charts use amber circles."
@@ -281,7 +318,8 @@ class Sink(BaseHTTPRequestHandler):
             # the exact rules block from the original path leak check.
             rules = json.dumps(RULES)[1:-1]
             scrubbed = raw.replace(rules, "")
-            traces = tuple(key for key in ("violetchartfixture", ".claude/rules", "deliver_codex",
+            traces = tuple(key for key in (OVERFLOW, REPO_OVERFLOW, TRACKED, UNIGNORED,
+                                           "violetchartfixture", ".claude/rules", "deliver_codex",
                                            "hook_outputs/", "standing-rules.md") if key in scrubbed)
             expected = self.server.expected_text
             if raw.count(rules) != int(expected is not None) or RULES.splitlines()[0] in scrubbed:
