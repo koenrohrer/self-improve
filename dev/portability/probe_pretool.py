@@ -34,19 +34,50 @@ def shape(value):
     return type(value).__name__
 
 
-def hook():
+INVALID = "Fixture stopped because the session envelope is invalid"
+
+
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate field")
+    return result
+
+
+def deny(host, reason):
+    result = {"permissionDecision": "deny", "permissionDecisionReason": reason}
+    if host == "codex":
+        result = {"hookSpecificOutput": {"hookEventName": "PreToolUse", **result}}
+    print(json.dumps(result))
+
+
+def hook(mode):
     home = Path.home()
     if not (home / "offline-fixture").is_file() or home / ".codex" != Path(os.environ["CODEX_HOME"]):
         raise RuntimeError("disposable profile required")
-    event = json.load(sys.stdin)
-    sid = prompt_input("codex", dict(event, prompt=""))["session_id"]
-    if event["hook_event_name"] == "SessionStart":
-        if not (home / "pause-next").exists():
+    host = "copilot" if mode == "--copilot-pretool" else "codex"
+    try:
+        event = json.load(sys.stdin, object_pairs_hook=unique_fields)
+        if not isinstance(event, dict) or "session_id" not in event:
+            raise ValueError("expected snake case event")
+        # Fault injection only in the fixed loopback test command.
+        if mode == "--omit-id":
+            del event["session_id"]
+        elif mode == "--conflict":
+            event["sessionId"] = "other"
+        sid = prompt_input(host, dict(event, prompt=""))["session_id"]
+        if mode == "--start":
+            if event["hook_event_name"] != "SessionStart":
+                raise ValueError("unexpected start event")
+            if (home / "pause-next").exists():
+                subprocess.run(["bash", str(HELPER), "pause", sid], check=True, capture_output=True)
             return
-        subprocess.run(["bash", str(HELPER), "pause", sid], check=True, capture_output=True)
-        return
-    if event["hook_event_name"] != "PreToolUse" or event["tool_name"] != "Bash":
-        raise ValueError("unexpected tool event")
+        if event["hook_event_name"] != "PreToolUse" or event["tool_name"] != "Bash":
+            raise ValueError("unexpected tool event")
+    except (ValueError, KeyError, RecursionError):
+        if mode == "--start":
+            raise
+        return deny(host, INVALID)
     marker = home / ".claude/self-improve/paused" / sid
     paused = marker.is_file() and marker.read_text().startswith("paused")
     if (home / "paired").exists():
@@ -75,9 +106,54 @@ def hook():
         if case == "invalid":
             print('{"broken":')
             return
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
-          "permissionDecision": "deny",
-          "permissionDecisionReason": REASON if paused else CONTROL}}))
+    deny(host, REASON if paused else CONTROL)
+
+
+def check_envelopes():
+    """Direct stdin checks, including Copilot CLI's PascalCase event format."""
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp)
+        (home / "offline-fixture").touch()
+        config = home / ".codex"
+        config.mkdir()
+        env = dict(PATH=os.environ["PATH"], HOME=tmp, USERPROFILE=tmp, CODEX_HOME=str(config))
+        base = {"hook_event_name": "PreToolUse", "cwd": tmp, "tool_name": "Bash",
+                "tool_input": {"command": peer_command("other"), "session_id": "other",
+                               "asked": True}}
+        helper = ["bash", str(HELPER)]
+        subprocess.run(helper + ["pause", "codex-sample"], cwd=home, env=env,
+                       check=True, timeout=5, capture_output=True)
+        for host, mode in (("codex", "--pretool"), ("copilot", "--copilot-pretool")):
+            def check(raw, reason):
+                result = subprocess.run([sys.executable, str(Path(__file__).resolve()), mode],
+                                        cwd=home, env=env, input=raw, text=True,
+                                        timeout=5, capture_output=True, check=True)
+                expected = {"permissionDecision": "deny", "permissionDecisionReason": reason}
+                if host == "codex":
+                    expected = {"hookSpecificOutput": {"hookEventName": "PreToolUse", **expected}}
+                if result.stderr or json.loads(result.stdout) != expected:
+                    raise RuntimeError("unexpected stdin decision for " + host)
+
+            valid = json.dumps(dict(base, session_id="sample"))
+            # An invalid envelope must stop before the shape receipt or a pause lookup.
+            invalid = [json.dumps(dict(base, **fields)) for fields in (
+                {}, {"sessionId": "sample"}, {"session_id": "sample", "sessionId": "other"},
+                {"session_id": "sample", "sessionId": "sample"}, {"session_id": None},
+                {"session_id": 1}, {"session_id": ""}, {"session_id": "sam.ple"},
+                {"session_id": "x" * 81}, {"session_id": "sample", "hook_event_name": "SessionStart"})]
+            invalid.extend(["{", "null", "[]", '{"session_id":"other",' + valid[1:]])
+            (home / "shape").unlink(missing_ok=True)
+            for raw in invalid:
+                check(raw, INVALID)
+            if (home / "shape").exists():
+                raise RuntimeError("invalid identity reached tool handling")
+            check(valid, REASON if host == "codex" else CONTROL)
+            check(json.dumps(dict(base, session_id="other")), CONTROL)
+            if host == "copilot":
+                subprocess.run(helper + ["pause", "copilot-sample"], cwd=home, env=env,
+                               check=True, timeout=5, capture_output=True)
+                check(valid, REASON)
+            print(host, len(invalid), "invalid envelopes denied and session controls passed")
 
 
 def probe(home, server):
@@ -104,9 +180,11 @@ stream_max_retries = 0
 [analytics]
 enabled = false
 """)
-    command = shlex.join([sys.executable, str(Path(__file__).resolve()), "--hook"])
+    base = [sys.executable, str(Path(__file__).resolve())]
+    command = shlex.join(base + ["--pretool"])
     hooks = {name: [{"hooks": [{"type": "command", "command": command}]}]
              for name in ("SessionStart", "PreToolUse")}
+    hooks["SessionStart"][0]["hooks"][0]["command"] = shlex.join(base + ["--start"])
     (config / "hooks.json").write_text(json.dumps({"hooks": hooks}))
     # No tool writes in the unreviewed case. A missing guard must never
     # be classified as a successful denial, even if the sandbox stops it.
@@ -140,6 +218,23 @@ enabled = false
         print(version, "paused" if paused else "control", (home / "shape").read_text())
 
     paired(home, work, env, server)
+
+    server.command = peer_command("other")
+    for fault in ("--omit-id", "--conflict"):
+        hooks["PreToolUse"][0]["hooks"][0]["command"] = shlex.join(base + [fault])
+        (config / "hooks.json").write_text(json.dumps({"hooks": hooks}))
+        server.expected = INVALID
+        server.results = []
+        server.output = ""
+        subprocess.run(["codex", "exec", "--ephemeral", "--skip-git-repo-check",
+                        "--dangerously-bypass-hook-trust", "--sandbox", "read-only",
+                        "Run the fixture."], env=env, cwd=work, stdin=subprocess.DEVNULL,
+                       text=True, capture_output=True, timeout=25)
+        if (server.results != [False, True] or "violet-sentinel" in server.output or
+                not server.output.startswith("Command blocked by PreToolUse hook:")):
+            raise RuntimeError("missing explicit identity rejection")
+        print(fault, "hook denied")
+    hooks["PreToolUse"][0]["hooks"][0]["command"] = command
 
     # F27. The same session pause is present in every case. A split marker
     # distinguishes actual printf output from a command echoed in an error.
@@ -282,9 +377,13 @@ class Sink(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--hook"]:
-        hook()
+    if len(sys.argv) == 2 and sys.argv[1] in (
+            "--start", "--pretool", "--copilot-pretool", "--omit-id", "--conflict"):
+        hook(sys.argv[1])
+    elif sys.argv[1:] == ["--stdin-tests"]:
+        check_envelopes()
     elif not sys.argv[1:]:
+        check_envelopes()
         with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Sink) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
