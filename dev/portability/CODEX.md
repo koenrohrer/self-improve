@@ -413,3 +413,31 @@ and the owner merge restriction stand.
 Next check two simultaneous threads in one server with different repo
 markers. Require each completion, warning and request to match its own
 thread before relying on this signal in a shared editor process.
+
+## Concurrent app-server requests on 2026-12-15
+
+d98083f extends `python3 dev/portability/probe_app_server.py` on Linux
+codex-cli 0.172.0-alpha.2. Each pair shares one app-server and a disposable
+profile. The loopback handler waits for both requests before responding
+HTTP 400. This proves overlapping requests, not simultaneous hook execution.
+
+- Two Git roots with similar names got distinct synthetic notes from the
+  branch helper. Each thread sent only its own complete block once.
+- A fresh server reversed the order after the harness staged one note in
+  its disposable repository. Only that thread received the tracked-file
+  warning. Its request contained neither note. The peer kept its context.
+- Both pairs passed three consecutive reruns. Swapping expected projects
+  in a scratch copy failed on the first pair. The five sequential cases,
+  28 exec checks, nine unit tests and 12 helper checks passed too.
+
+Match [hook completions](https://developers.openai.com/codex/app-server/)
+by thread and turn. The fixture matched the request headers and distinct
+prompts independently of arrival order. Header names are observations for
+this build. Shared receipt files are unsuitable for concurrent attribution
+and are ignored in the paired checks. F42 still needs visible editor
+feedback. No model, Copilot or VS Code ran. D1, D5 and the merge
+restriction stand.
+
+Next exercise two threads in one process with one paused. Use their actual
+session IDs to check independent helper writes in the disposable store,
+then reverse the paused thread. Keep host writes disabled.
