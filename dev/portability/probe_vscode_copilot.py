@@ -91,6 +91,32 @@ class CopilotHarness(unittest.TestCase):
         self.assertEqual(len(reply.stdout.splitlines()), 1)
         return json.loads(reply.stdout)
 
+    def test_fresh_context_after_inverse_and_removal(self):
+        self.settings.write_text("deliver_copilot: yes\n")
+        args = ("note", "violetchartfixture", "--session", "copilot-writer")
+
+        def fresh(sid, expected, absent):
+            reply = self.invoke("sessionStart", source="new", sessionId=sid)
+            self.assertEqual(reply, {"additionalContext": cli.frame(self.note.read_text())})
+            self.assertIn(expected, reply["additionalContext"])
+            self.assertNotIn(absent, reply["additionalContext"])
+
+        self.helper(*args, line=cli.MARKER)
+        original = self.note.read_bytes()
+        fresh("first", cli.MARKER, cli.CORRECTED)
+        self.helper(*args, "--replace", cli.MARKER, line=cli.CORRECTED)
+        fresh("second", cli.CORRECTED, cli.MARKER)
+        # Explicit inverse edit only. No inference about natural-language undo.
+        self.helper(*args, "--replace", cli.CORRECTED, line=cli.MARKER)
+        self.assertEqual(self.note.read_bytes(), original)
+        fresh("third", cli.MARKER, cli.CORRECTED)
+        self.helper(*args, "--remove", cli.MARKER, "--ok")
+        self.assertFalse(self.note.exists())
+        for value in (cli.MARKER, cli.CORRECTED):
+            self.assertIn(value, self.log.read_text())
+        for source in ("new", "resume"):
+            self.assertEqual(self.invoke("sessionStart", source=source, sessionId="fourth"), {})
+
     def test_delivery(self):
         args = ("note", "violetchartfixture", "--session", "copilot-sample")
         self.helper(*args, line=cli.MARKER)
