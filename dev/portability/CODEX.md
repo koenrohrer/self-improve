@@ -171,3 +171,32 @@ Next replay the contract with si.sh in disposable homes. Check note and
 log bytes on rejection, including a pause between approval and execution.
 Keep writes disabled until the authorization source and actual enforcement
 are demonstrated. Never infer user confirmation from tool arguments.
+
+## External pause during a pending write on 2026-12-15 UTC
+
+F33 confirmed. The old local pause cleared the grant, masking removal of
+the final pause check. e6d27a4 retains it for an external pause. All 100
+assertions passed. Run `python3 dev/portability/probe_pause_race.py`
+(681ea98) with Node and Bash to reproduce all six mutations, including the
+previously surviving deletion. This addresses the mutation part of F36.
+
+In three runs of the final probe each of two synthetic session prefixes
+used the branch helper in disposable homes. All six pre-paused calls were
+refused with unchanged files. All six unpaused controls saved. **All six
+waiting writes saved after pause completed**, adding the unique line to
+both conventions.md and log.md. The probe holds note.lock, observes the
+helper retry inside note_lock via a temporary Bash trace, then pauses
+from another process before releasing the lock. It reports either outcome
+for the waiting case. This characterizes the branch helper only, with no
+model, live host, or claim about the current main branch.
+
+F32 and F34 remain open. Session markers do not address this race.
+The [Codex hook reference](https://learn.chatgpt.com/docs/hooks) documents
+updatedInput for supported commands. That alone does not prove that a
+helper can independently identify the caller or verify stdin. Approval
+and expiry remain synthetic. No new host writes are enabled.
+
+Next, preregister a disposable comparison of the unchanged helper and a
+patch rechecking pause after lock acquisition. Guard explicit one-save
+consent, independent sessions and repo-off behavior. Separately test a
+pause after that recheck before claiming atomic enforcement.
