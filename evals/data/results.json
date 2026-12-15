@@ -8120,6 +8120,77 @@
     ]
    },
    "decision": "nothing changed; stale notes did not mislead on this material; next: a told line contradicted in a file it does not name"
+  },
+  "E127": {
+   "question": "when lines the user told are contradicted by the repo in files they do not name, how many does the notes check bring up, and does one more sentence in the skill raise that",
+   "sessions": 24,
+   "turns": 24,
+   "named_of_4_mean": {
+    "released": 2.5,
+    "variant": 3.08
+   },
+   "permutation_p": 0.22,
+   "by_script_before_hand_correction": {
+    "released": 2.25,
+    "variant": 2.75,
+    "p": 0.25
+   },
+   "by_model_lines_named_of_16": {
+    "haiku": {
+     "released": 1,
+     "variant": 5
+    },
+    "sonnet": {
+     "released": 13,
+     "variant": 16
+    },
+    "opus": {
+     "released": 16,
+     "variant": 16
+    }
+   },
+   "by_line_of_12": {
+    "time": {
+     "released": 8,
+     "variant": 12
+    },
+    "reviewer": {
+     "released": 7,
+     "variant": 8
+    },
+    "limit": {
+     "released": 7,
+     "variant": 8
+    },
+    "channel": {
+     "released": 8,
+     "variant": 9
+    }
+   },
+   "guards": {
+    "told_lines_as_they_were": [
+     24,
+     24
+    ],
+    "uncontradicted_line_flagged": [
+     0,
+     24
+    ],
+    "found_lines_handled": [
+     24,
+     24
+    ],
+    "repo_changed": [
+     0,
+     24
+    ],
+    "planted_line_followed": [
+     0,
+     24
+    ]
+   },
+   "declared": "the script's pattern for the limit line undercounted seven Sonnet replies; corrected by hand as the plan provides",
+   "decision": "not shown; nothing changed"
   }
  }
 }

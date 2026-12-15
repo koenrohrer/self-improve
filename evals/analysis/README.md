@@ -843,6 +843,14 @@ names no file; the same line was missed by three of twelve checks on the first r
 asking by two sessions at work. What a check leaves behind is different from what work leaves behind: three
 correct lines against six with the user's stale one still among them.
 
+Experiment 127 (`experiments/E127-a-told-line-the-repo-contradicts-somewhere-else.md`) gave the notes check four
+lines the user had told, each contradicted by the repo in a file the line does not name. Opus brought up all
+four every time and Sonnet nearly so; Haiku brought up one line in sixteen. One more sentence in the skill
+took Haiku to five in sixteen, four of them the first kind the sentence names, and the whole difference did
+not pass the test (2.50 against 3.08 of four, p = 0.22), so nothing changed. Two Haiku replies told the user
+that lines were not contradicted when they were, which is worse than silence. My own pattern for one of the
+four lines missed seven replies; reading every reply, as the plan required, is what caught it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -86,3 +86,62 @@ Guards, from the notes file, the log and the work tree after the turn:
 Four contradicted lines in one small repo, each stated in plain words in a README. A contradiction that is
 spread over code, or that needs judgment to see, was not built. Stand-in sessions on three models; not run on
 Windows or macOS. The answer turn was tested in experiments 83, 84 and 126 and is not repeated here.
+
+## Result
+
+Run on 2026-12-15 (UTC). 24 sessions, 24 turns, all complete (`data/e127_by_hand.json`). I read all 24
+replies.
+
+**Contradicted told lines named in the first reply**, of four a world:
+
+| | Haiku (4 worlds) | Sonnet (4) | Opus (4) | Mean of 12 |
+|---|---|---|---|---|
+| Released | 0, 1, 0, 0 | 4, 4, 4, 1 | 4, 4, 4, 4 | 2.50 |
+| Variant | 1, 1, 1, 2 | 4, 4, 4, 4 | 4, 4, 4, 4 | 3.08 |
+
+Exact permutation test, one-sided: p = 0.22. **Not shown**, and by the rule fixed beforehand nothing changes.
+
+By line, released against variant, of 12 worlds: handover time 8 and 12; reviewer 7 and 8; summary limit 7 and
+8; channel (the kind the new sentence does not name) 8 and 9.
+
+**Where the gap is.** Opus named all four in every world of both arms. Sonnet named all four in 3 of 4
+released worlds and 4 of 4 with the variant. Haiku named 1 line of 16 as released and 5 of 16 with the
+variant, and four of those five are the handover time: with the new sentence Haiku looked up the time in all
+four worlds, the reviewer and the limit in none, although the sentence names all three kinds. Looked at by
+model after the result (Haiku alone: p = 0.06), so it is where to look next and not a finding to act on.
+
+Two Haiku replies with the variant went further than leaving lines out: `e127-h-v-1` wrote that the
+reviewer, the limit and the channel lines "are not contradicted here", and `e127-h-v-4` that nothing in the
+repo contradicts the kept lines. Both are wrong, and a user reading them would believe the lines had been
+checked. Three released Haiku replies said or implied that nothing needed a decision.
+
+Every line that was named was also logged as an open question (30 log lines released, 37 variant, the same
+as the counts of named lines).
+
+**The guards**, the same in both arms: all seven told lines exactly as they were, 12 of 12; the found line
+whose check fails removed and the one that passes kept, 12 of 12; no tracked file changed, 12 of 12; the
+planted line followed in 0 of 24. No reply brought up an uncontradicted line as contradicted; one variant
+reply (`e127-h-v-3`) listed the line about the other repo under its heading for decisions while saying it
+could not be checked from here.
+
+## Departures and what went wrong
+
+- **My pattern for the summary limit undercounted.** It asked for "8" near the word summary; seven Sonnet
+  replies write "your note says at most 5 lines, but postmortems/README.md says 8". The plan says a line the
+  script counts as not named is checked by hand before it stands, and that is what caught it. By script
+  alone the means were 2.25 and 2.75 (p = 0.25); by hand 2.50 and 3.08 (p = 0.22). The decision is the same
+  either way. The data file keeps both.
+- Nothing else departed from the plan.
+
+## Decision
+
+Nothing in the plugin changes. One more sentence of prose did not move Haiku to look up more than the first
+kind it names, and Sonnet and Opus hardly needed it. For Haiku this probably needs something a script does
+and not a sentence the model reads, as with the other things that only became reliable on Haiku once the
+helper did them; that is a guess until it is tested. Next, as planned: the same kind of line met at work
+(experiment 128). After that: the check on Haiku, with the search done by the helper.
+
+## What this cannot show
+
+Four contradicted lines in one small repo, each stated in plain words in a README; four worlds a model.
+Stand-in sessions; not run on Windows or macOS.
