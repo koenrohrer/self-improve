@@ -528,3 +528,17 @@ output. Keep writes disabled.
 Next test the native Copilot CLI camelCase preToolUse envelope separately,
 including string toolArgs and ambiguous top-level aliases. Keep VS Code
 extension output checks separate from CLI compatibility mode.
+
+## Native Copilot CLI input on 2026-12-15
+
+311c793 adds a separate launcher mode for the documented camelCase
+preToolUse shape. In the same disposable profile, both a string and
+an object for toolArgs left the acting session determined by sessionId.
+The helper's Copilot pause carried across the two CLI formats. Twelve
+invalid inputs and four session controls passed, bringing the direct
+stdin suite to 40 invalid cases and nine controls. The Codex transport
+probe passed again. These remain deny-only tests. No Copilot host ran.
+
+Next check the VS Code extension's own pre-tool decision format against
+Microsoft documentation. Add separate stdin fixtures and keep a live
+extension capture as a prerequisite for enabling writes.
