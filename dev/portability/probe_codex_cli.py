@@ -3,7 +3,7 @@
 Checks the real CLI's first request against a loopback-only HTTP sink.
 No model response, API key, personal profile or installed plugin is involved.
 Only run in a clean development environment without system-managed hooks.
-Next: use a scripted local response to capture the PreToolUse event shape.
+Normal unreviewed runs bracket the one-run trust override. No trust is persisted by this script.
 """
 import json
 import os
@@ -28,7 +28,7 @@ def hook():
     (home / "ran").touch()
     output = session_output("codex", "SessionStart",
                             home / ".claude/self-improve/settings.md",
-                            (home / ".claude/rules/conventions.md").read_text)
+                            (home / ".claude/rules/violetchartfixture.md").read_text)
     print(json.dumps(output))
 
 
@@ -59,12 +59,24 @@ enabled = false
 """)
     command = shlex.join([sys.executable, str(Path(__file__).resolve()), "--hook"])
     hooks = {"SessionStart": [{"hooks": [{"type": "command", "command": command}]}]}
+    # First establish what the CLI sends with no hooks or note store.
+    server.results = []
+    common = ["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only"]
+    def request(extra):
+        return subprocess.run(common + extra + ["Return the word ready."], env=env, cwd=work,
+                              stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=25)
+
+    request([])
+    print("baseline", server.results)
+    if server.results != [(0, 0, ())]:
+        raise RuntimeError("unexpected baseline or missing request")
     (config / "hooks.json").write_text(json.dumps({"hooks": hooks}))
-    subprocess.run(["bash", str(HELPER), "note", "conventions", "--session", "sample"],
+    subprocess.run(["bash", str(HELPER), "note", "violetchartfixture", "--session", "sample"],
                    cwd=work, env=env, input=MARKER + "\n", text=True,
                    capture_output=True, check=True, timeout=10)
     settings = home / ".claude/self-improve/settings.md"
-    for consent in ("missing", "no", "yes", "no"):
+    for override, consent in ((False, "yes"), (True, "missing"), (True, "no"),
+                              (True, "yes"), (True, "no"), (False, "yes")):
         if consent == "missing":
             settings.unlink(missing_ok=True)
         else:
@@ -72,13 +84,12 @@ enabled = false
         (home / "ran").unlink(missing_ok=True)
         server.results = []
         # Only our fixed command in a fresh home and empty non-project cwd.
-        result = subprocess.run(["codex", "exec", "--ephemeral", "--skip-git-repo-check",
-                                 "--dangerously-bypass-hook-trust", "--sandbox", "read-only",
-                                 "Return the word ready."], env=env, cwd=work,
-                                stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=25)
-        expected = (1, 1) if consent == "yes" else (0, 0)
-        print(consent, (home / "ran").exists(), server.results)
-        if not (home / "ran").exists() or server.results != [expected]:
+        trust = ["--dangerously-bypass-hook-trust"] if override else []
+        result = request(trust)
+        count = int(override and consent == "yes")
+        ran = (home / "ran").exists()
+        print("override" if override else "unreviewed", consent, ran, server.results)
+        if ran != override or server.results != [(count, count, ())]:
             print("CLI exit status", result.returncode)
             raise RuntimeError("missing hook or unexpected marker counts")
 
@@ -94,8 +105,12 @@ class Sink(BaseHTTPRequestHandler):
         if self.path == "/v1/responses":
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             developer = [item for item in body["input"] if item.get("role") == "developer"]
-            self.server.results.append((json.dumps(body).count(MARKER),
-                                        json.dumps(developer).count(MARKER)))
+            raw = json.dumps(body)
+            # "conventions" already occurs in the CLI developer instructions.
+            traces = tuple(key for key in ("violetchartfixture", ".claude/rules", "deliver_codex")
+                           if key in raw)
+            self.server.results.append((raw.count(MARKER), json.dumps(developer).count(MARKER),
+                                        traces))
         self.send_error(400, "End of offline probe")
 
 
