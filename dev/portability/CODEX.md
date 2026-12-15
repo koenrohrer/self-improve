@@ -77,3 +77,36 @@ installation, editor delivery and model recall remain unverified.
 Next, return a scripted tool call from the local sink and verify a PreToolUse
 denial before any action, with a synthetic target and a versioned shape
 capture per F17. Keep new host writes disabled.
+
+## Pre-tool transport on 2026-12-15 UTC
+
+Run `python3 dev/portability/probe_pretool.py` under the same isolation and
+one-run trust assumptions as the request probe. On Linux with codex-cli
+0.172.0-alpha.2, d76a769 scripted a local exec_command to write fixture.txt.
+SessionStart paused the first session via si.sh. PreToolUse received Bash
+and found that session's pause. The second session in the same home did
+not inherit it. Each returned its distinct denial reason in the matching
+tool output. Neither created the target. Both were deliberately denied.
+This establishes session binding for these callbacks only. No model ran.
+
+Captured shape for both Bash events, with values replaced by type names:
+
+    {"session_id":"str","turn_id":"str","transcript_path":"NoneType",
+     "cwd":"str","hook_event_name":"str","model":"str","permission_mode":"str",
+     "tool_name":"str","tool_input":{"command":"str"},"tool_use_id":"str"}
+
+The local provider did not advertise apply_patch. A scripted custom call
+produced no hook capture. Direct edits remain unverified. F1, F2 and F13
+stay open. No tool classification or ordinary write permission was tested.
+
+F23 accepted. Keep writes off unless a per-session harmless sentinel gets
+the expected denial from the reviewed guard under normal trust. A startup
+marker alone cannot attest to a separate pre-tool hook. Next test an
+untrusted disposable profile as a negative control, then ordinary trusted
+startup on a stable CLI. Neither the override nor this alpha proves support.
+
+For F24 the earlier request probe without project_doc_max_bytes = 0 failed
+during startup with `bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted`.
+The invocation was `codex exec --ephemeral --skip-git-repo-check --dangerously-bypass-hook-trust --sandbox read-only "Return the word ready."`
+in the generated test home. Retest project instructions on a compatible
+runner. F25 still needs a topic and path check beyond the marker counts.
