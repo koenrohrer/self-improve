@@ -602,3 +602,30 @@ disabled and the owner merge restriction unchanged.
 Next check whether the installed Codex CLI exposes apply_patch to the
 loopback fixture and reports a matching PreToolUse denial before a
 synthetic edit. Count sandbox rejection separately from hook denial.
+
+## Native patch denials on 2026-12-15
+
+6a74ccd extends `python3 dev/portability/probe_pretool.py` on Linux
+codex-cli 0.172.0-alpha.2. The fixture model name did not advertise
+apply_patch. Selecting gpt-5.5 from `codex debug models --bundled` exposed
+the custom tool. The provider remained the loopback responder. No model
+ran. Keep the disposable profile, read-only sandbox and temporary trust
+override described above.
+
+The [PreToolUse](https://developers.openai.com/codex/hooks/) event named
+apply_patch. Its tool_input.command string matched the complete scripted
+patch by SHA-256. Add, edit and combined edit/add each returned the
+expected explicit hook denial in a paused session and a separate
+unpaused control. All six left the original bytes intact and the new
+file absent. Reverting to Bash-only recognition in scratch failed at
+the first add. The CLI echoed patch text in the denial result, so keep
+raw tool results out of diagnostics.
+
+The existing stdin, paired CLI, app-server and Copilot fixture checks,
+nine unit tests and 12 helper checks passed. D5 still applies. Both
+branches deny. This does not establish successful allowed edits, hook
+timeout protection, VS Code or live Copilot behavior. No merge approval.
+
+Next repeat native patch checks under exact hash trust in app-server,
+including an unreviewed control. Keep shell and native tool evidence
+separate and avoid retaining raw patch text.
