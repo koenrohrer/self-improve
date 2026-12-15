@@ -653,8 +653,9 @@ unreviewed install is: the model can be asked to "save that", the capture skill 
 and no hook has delivered a session id, checked a pause or looked at the text. On Claude Code the hooks and
 the skills arrive together and the plugin never had to think about one without the other.
 
-Proposal, cheaper than a grant for every write: the session-start hook leaves a marker for its session in
-the store (it already writes the doctor's "hooks ran" line), and on a host that is not Claude Code the helper
+Proposal, cheaper than a grant for every write: a hook leaves a marker for its session in the store
+(the hooks already keep per-session files under `self-improve/sessions/`; I first wrote here that this was the
+doctor's "hooks ran" line, which was wrong: I had not looked), and on a host that is not Claude Code the helper
 refuses `note` when no live marker exists, with one sentence that tells the user to review the hooks. That
 turns "hooks did not run" into "nothing is written" without the helper having to know which call it is in.
 It does not replace D5; it is the floor under it. Whether skills are listed at all without reviewed hooks is
