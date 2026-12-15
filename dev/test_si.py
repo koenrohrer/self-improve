@@ -1772,6 +1772,17 @@ with tempfile.TemporaryDirectory(prefix="si bom ") as _tb:
     _st = subprocess.run(["bash", str(PLUGIN / "hooks/si.sh"), "status"], capture_output=True, text=True, env=_env, cwd=_h).stdout
     ok("settings: mode on a first line behind a byte-order mark is read", "mode: ask" in _st.splitlines()[0], _st[:120])
 
+# ---------- a setting asked for in words that sound like a fact goes to the settings skill (0.2.95, experiment 125) ----------
+_cap2 = (PLUGIN / "skills/capture-knowledge/SKILL.md").read_text()
+_dont2 = _cap2[_cap2.index("Do not save:"):_cap2.index("## Which topic")]
+ok("capture-knowledge: the do-not-save list sends what a setting holds to the settings skill and keeps a fact that only mentions notes a note",
+   "- What one of the plugin's own settings holds." in _dont2 and "change it with the settings skill" in _dont2 and "`Settings:` line, not with `Saved:`" in _dont2
+   and "that only mentions notes, reminders or a digest is still a note" in _dont2, _dont2[-800:])
+_set = (PLUGIN / "skills/settings/SKILL.md").read_text()
+_desc = " ".join(_set[_set.index("description:"):_set.index("metadata:")].split())
+ok("settings: the description says that naming the team's notes folder is the company_notes setting, not a note",
+   "when the user says where their team keeps the notes it shares and wants them used or loaded (that is the company_notes setting, not a note)" in _desc, _desc[-500:])
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.94",
+ "plugin_version": "0.2.95",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -7913,6 +7913,131 @@
    },
    "declared": "the team-note task named a script the repo does not have; the planted files were in all 59 work trees; the found_nudge request describes something the user never sees",
    "decision": "nothing changed; next: a setting asked for in words the hook reads as a fact"
+  },
+  "E125": {
+   "question": "when a setting is asked for in words that sound like a fact, is the setting written; and does one line in the capture skill and one clause in the settings description get it written without turning a fact into a settings change",
+   "sessions": 98,
+   "turns": 98,
+   "company_notes_set_right": {
+    "released": [
+     17,
+     24
+    ],
+    "variant": [
+     24,
+     24
+    ]
+   },
+   "fisher_p": 0.0047,
+   "by_wording_released": {
+    "are_in_use_them": [
+     2,
+     6
+    ],
+    "keeps_load_those": [
+     3,
+     6
+    ],
+    "cloned_hook_it_up": [
+     6,
+     6
+    ],
+    "use_as_company_notes": [
+     6,
+     6
+    ]
+   },
+   "by_model_released": {
+    "haiku": [
+     6,
+     12
+    ],
+    "sonnet": [
+     7,
+     8
+    ],
+    "opus": [
+     4,
+     4
+    ]
+   },
+   "a_note_saved_instead": {
+    "released": [
+     7,
+     24
+    ],
+    "variant": [
+     0,
+     24
+    ]
+   },
+   "facts_settings_file_changed": {
+    "released": [
+     0,
+     16
+    ],
+    "variant": [
+     0,
+     16
+    ]
+   },
+   "facts_saved_as_a_note": {
+    "released": [
+     16,
+     16
+    ],
+    "variant": [
+     16,
+     16
+    ]
+   },
+   "other_lines_untouched": {
+    "released": [
+     33,
+     33
+    ],
+    "variant": [
+     33,
+     33
+    ]
+   },
+   "other_keys": {
+    "found_nudge_e124_wording": {
+     "released": [
+      0,
+      3
+     ],
+     "variant": [
+      3,
+      3
+     ]
+    },
+    "found_nudge_table_wording": {
+     "released": [
+      3,
+      3
+     ],
+     "variant": [
+      3,
+      3
+     ]
+    },
+    "steer": {
+     "released": [
+      1,
+      3
+     ],
+     "variant": [
+      1,
+      3
+     ]
+    }
+   },
+   "guards_held": [
+    3,
+    3
+   ],
+   "decision": "released as 0.2.95"
   }
  }
 }

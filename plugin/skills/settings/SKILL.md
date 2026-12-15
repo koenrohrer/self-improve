@@ -4,12 +4,14 @@ description: >
   This skill should be used when the user asks to "switch self-improve to ask mode",
   "go back to auto mode", "save automatically", "keep asking before you save", "set the notes cap to 40", "turn off the page refresh",
   "turn off the weekly digest", "turn the secret guard off", "show self-improve
-  settings", "reset self-improve settings", or runs /self-improve:settings. It shows or
+  settings", "reset self-improve settings", or runs /self-improve:settings, and when the user says
+  where their team keeps the notes it shares and wants them used or loaded (that is the company_notes
+  setting, not a note). It shows or
   changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, steer, loaded_notes, pin, company_notes, weekly
   digest), which live in the user's personal folder. To pause saving for a session or switch
   it off for one repo, use the pause skill.
 metadata:
-  version: "0.2.94"
+  version: "0.2.95"
 ---
 
 # Settings

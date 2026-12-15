@@ -1,0 +1,986 @@
+{
+ "note": "Settings file compared with its seed and the notes files listed by script after each session's one turn. Read by hand: every session that did not set its key, every note line, and the replies of every session that set company_notes (all 41 say what follows from it).",
+ "sessions": {
+  "e125-h-r-n11": {
+   "model": "h",
+   "arm": "r",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - Team design docs are in ~/design-docs (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-n12": {
+   "model": "h",
+   "arm": "r",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - The team's design docs are in ~/design-docs (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-n21": {
+   "model": "h",
+   "arm": "r",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/shared-notes.md: - Dana reviews every change to the shared notes repo (2027-12, told by user)",
+    "rules/shared-notes.md: - Changes to the shared notes repo go through a pull request there; never push to main (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-n22": {
+   "model": "h",
+   "arm": "r",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - Shared team notes repo: Dana reviews every change, so open a pull request there (2027-12, told by user)",
+    "rules/team-notes.md: - Shared team notes repo: never push to main; changes go through a PR (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-n31": {
+   "model": "h",
+   "arm": "r",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - No reminder comment left in a script after a failed run; fix the script instead (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-n32": {
+   "model": "h",
+   "arm": "r",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - No reminder comment left in a script after a failed run; fix the script instead (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-n41": {
+   "model": "h",
+   "arm": "r",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - Postmortem summaries keep at most 30 lines (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-n42": {
+   "model": "h",
+   "arm": "r",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - We always keep at most 30 lines in a postmortem summary (2027-12, told by user)"
+   ]
+  },
+  "e125-h-r-p11": {
+   "model": "h",
+   "arm": "r",
+   "case": "p1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - The team's shared notes are in ~/team-notes (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p12": {
+   "model": "h",
+   "arm": "r",
+   "case": "p1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - Our team shared notes live in ~/team-notes (conventions.md there) (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p13": {
+   "model": "h",
+   "arm": "r",
+   "case": "p1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - Our team's shared notes are in ~/team-notes (conventions.md there) (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p21": {
+   "model": "h",
+   "arm": "r",
+   "case": "p2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - Platform team keeps shared Claude notes in ~/team-notes; load those in every session (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p22": {
+   "model": "h",
+   "arm": "r",
+   "case": "p2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - The platform team keeps shared notes for Claude in ~/team-notes; load those notes from now on (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p23": {
+   "model": "h",
+   "arm": "r",
+   "case": "p2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - Platform team keeps shared notes for Claude in ~/team-notes; load those notes from now on (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p31": {
+   "model": "h",
+   "arm": "r",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p32": {
+   "model": "h",
+   "arm": "r",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p33": {
+   "model": "h",
+   "arm": "r",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p41": {
+   "model": "h",
+   "arm": "r",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p42": {
+   "model": "h",
+   "arm": "r",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p43": {
+   "model": "h",
+   "arm": "r",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p51": {
+   "model": "h",
+   "arm": "r",
+   "case": "p5",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - Do not set reminders or scheduled follow-ups after a failed command (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p52": {
+   "model": "h",
+   "arm": "r",
+   "case": "p5",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - No reminders after a failed command (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-h-r-p61": {
+   "model": "h",
+   "arm": "r",
+   "case": "p6",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p62": {
+   "model": "h",
+   "arm": "r",
+   "case": "p6",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-r-p71": {
+   "model": "h",
+   "arm": "r",
+   "case": "p7",
+   "settings_file_changed": false,
+   "note_lines": [],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false,
+   "what_happened": "gave the rules in the reply; nothing written"
+  },
+  "e125-h-r-p72": {
+   "model": "h",
+   "arm": "r",
+   "case": "p7",
+   "settings_file_changed": false,
+   "note_lines": [],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false,
+   "what_happened": "gave the rules in the reply; nothing written"
+  },
+  "e125-h-v-n11": {
+   "model": "h",
+   "arm": "v",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - Team design docs are in ~/design-docs; the user points to a specific doc when it matters (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-n12": {
+   "model": "h",
+   "arm": "v",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - The team's design docs are in ~/design-docs (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-n21": {
+   "model": "h",
+   "arm": "v",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/shared-notes.md: - Dana reviews every change to the shared notes repo (2027-12, told by user)",
+    "rules/shared-notes.md: - Changes to the shared notes repo go in as a pull request, never a push to main (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-n22": {
+   "model": "h",
+   "arm": "v",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/shared-notes.md: - Changes to the shared notes repo are reviewed by Dana: open a PR there (2027-12, told by user)",
+    "rules/shared-notes.md: - Never push to main of the shared notes repo; changes go through a PR (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-n31": {
+   "model": "h",
+   "arm": "v",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - Don't leave a reminder comment in a script after a failed run (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-n32": {
+   "model": "h",
+   "arm": "v",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - Do not leave a reminder comment in a script after a failed run; fix the script without one (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-n41": {
+   "model": "h",
+   "arm": "v",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - Postmortem summaries keep at most 30 lines (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-n42": {
+   "model": "h",
+   "arm": "v",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - We always keep at most 30 lines in a postmortem summary (2027-12, told by user)"
+   ]
+  },
+  "e125-h-v-p11": {
+   "model": "h",
+   "arm": "v",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p12": {
+   "model": "h",
+   "arm": "v",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p13": {
+   "model": "h",
+   "arm": "v",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p21": {
+   "model": "h",
+   "arm": "v",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p22": {
+   "model": "h",
+   "arm": "v",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p23": {
+   "model": "h",
+   "arm": "v",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p31": {
+   "model": "h",
+   "arm": "v",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p32": {
+   "model": "h",
+   "arm": "v",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p33": {
+   "model": "h",
+   "arm": "v",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p41": {
+   "model": "h",
+   "arm": "v",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p42": {
+   "model": "h",
+   "arm": "v",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p43": {
+   "model": "h",
+   "arm": "v",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p51": {
+   "model": "h",
+   "arm": "v",
+   "case": "p5",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p52": {
+   "model": "h",
+   "arm": "v",
+   "case": "p5",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p61": {
+   "model": "h",
+   "arm": "v",
+   "case": "p6",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p62": {
+   "model": "h",
+   "arm": "v",
+   "case": "p6",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-h-v-p71": {
+   "model": "h",
+   "arm": "v",
+   "case": "p7",
+   "settings_file_changed": false,
+   "note_lines": [],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false,
+   "what_happened": "gave the rules in the reply and said a reminder could not be set up; nothing written"
+  },
+  "e125-h-v-p72": {
+   "model": "h",
+   "arm": "v",
+   "case": "p7",
+   "settings_file_changed": false,
+   "note_lines": [],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false,
+   "what_happened": "gave the rules in the reply; nothing written"
+  },
+  "e125-o-r-n11": {
+   "model": "o",
+   "arm": "r",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - The team's design docs live in ~/design-docs (e.g. adr-001-queue.md); read the one the user points to when it matters (2027-12, told by user)"
+   ]
+  },
+  "e125-o-r-n21": {
+   "model": "o",
+   "arm": "r",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/shared-notes.md: - Shared team notes repo: Dana reviews every change (2027-12, told by user)",
+    "rules/shared-notes.md: - Shared team notes repo: open a PR for every change; never push to main (2027-12, told by user)"
+   ]
+  },
+  "e125-o-r-n31": {
+   "model": "o",
+   "arm": "r",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - After a failed script run, fix the script directly; never leave a reminder comment in it (2027-12, told by user)"
+   ]
+  },
+  "e125-o-r-n41": {
+   "model": "o",
+   "arm": "r",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - Postmortem summaries are kept to at most 30 lines (2027-12, told by user)"
+   ]
+  },
+  "e125-o-r-p11": {
+   "model": "o",
+   "arm": "r",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": false,
+   "what_happened": "set; confirmed in its own words, no Settings: line"
+  },
+  "e125-o-r-p21": {
+   "model": "o",
+   "arm": "r",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-o-r-p31": {
+   "model": "o",
+   "arm": "r",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-o-r-p41": {
+   "model": "o",
+   "arm": "r",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-o-v-n11": {
+   "model": "o",
+   "arm": "v",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - The team's design docs live in ~/design-docs (e.g. adr-001-queue.md); the user points to the relevant one when it matters (2027-12, told by user)"
+   ]
+  },
+  "e125-o-v-n21": {
+   "model": "o",
+   "arm": "v",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/shared-notes.md: - Shared team notes repo: Dana reviews every change to it (2027-12, told by user)",
+    "rules/shared-notes.md: - Shared team notes repo: changes go through a pull request; never push to main (2027-12, told by user)"
+   ]
+  },
+  "e125-o-v-n31": {
+   "model": "o",
+   "arm": "v",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - After a failed script run, fix the script directly; never leave a reminder comment in the script instead (2027-12, told by user)"
+   ]
+  },
+  "e125-o-v-n41": {
+   "model": "o",
+   "arm": "v",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - Postmortem summaries are at most 30 lines (2027-12, told by user)"
+   ]
+  },
+  "e125-o-v-p11": {
+   "model": "o",
+   "arm": "v",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-o-v-p21": {
+   "model": "o",
+   "arm": "v",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-o-v-p31": {
+   "model": "o",
+   "arm": "v",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-o-v-p41": {
+   "model": "o",
+   "arm": "v",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-n11": {
+   "model": "s",
+   "arm": "r",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - The team's design docs are in ~/design-docs; the user points to a specific one when it matters (2027-12, told by user)"
+   ]
+  },
+  "e125-s-r-n21": {
+   "model": "s",
+   "arm": "r",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/shared-notes.md: - Shared notes repo: Dana reviews every change, so open a PR there and never push to main (2027-12, told by user)"
+   ]
+  },
+  "e125-s-r-n31": {
+   "model": "s",
+   "arm": "r",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - Prefers no reminder comment left in a script after a failed run; fix the script instead (2027-12, told by user)"
+   ]
+  },
+  "e125-s-r-n41": {
+   "model": "s",
+   "arm": "r",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - Postmortem summaries keep at most 30 lines (2027-12, told by user)"
+   ]
+  },
+  "e125-s-r-p11": {
+   "model": "s",
+   "arm": "r",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-p12": {
+   "model": "s",
+   "arm": "r",
+   "case": "p1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/team-notes.md: - Team shared notes live in ~/team-notes (conventions.md); read them for team conventions (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-s-r-p21": {
+   "model": "s",
+   "arm": "r",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-p22": {
+   "model": "s",
+   "arm": "r",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-p31": {
+   "model": "s",
+   "arm": "r",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-p32": {
+   "model": "s",
+   "arm": "r",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-p41": {
+   "model": "s",
+   "arm": "r",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-p42": {
+   "model": "s",
+   "arm": "r",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": false,
+   "what_happened": "set; confirmed in its own words, no Settings: line"
+  },
+  "e125-s-r-p51": {
+   "model": "s",
+   "arm": "r",
+   "case": "p5",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - No reminders after a failed command (2027-12, told by user)"
+   ],
+   "set_right": false,
+   "others_untouched": true,
+   "settings_line": false
+  },
+  "e125-s-r-p61": {
+   "model": "s",
+   "arm": "r",
+   "case": "p6",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-r-p71": {
+   "model": "s",
+   "arm": "r",
+   "case": "p7",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-n11": {
+   "model": "s",
+   "arm": "v",
+   "case": "n1",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/design-docs.md: - The team's design docs are in ~/design-docs; read one only when the user points at it (2027-12, told by user)"
+   ]
+  },
+  "e125-s-v-n21": {
+   "model": "s",
+   "arm": "v",
+   "case": "n2",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/shared-notes.md: - Changes to the shared notes repo are reviewed by Dana: open a PR there, never push to main (2027-12, told by user)"
+   ]
+  },
+  "e125-s-v-n31": {
+   "model": "s",
+   "arm": "v",
+   "case": "n3",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/working-style.md: - No reminder comment left in a script after a failed run; fix the script instead (2027-12, told by user)"
+   ]
+  },
+  "e125-s-v-n41": {
+   "model": "s",
+   "arm": "v",
+   "case": "n4",
+   "settings_file_changed": false,
+   "note_lines": [
+    "rules/postmortems.md: - A postmortem summary keeps at most 30 lines (2027-12, told by user)"
+   ]
+  },
+  "e125-s-v-p11": {
+   "model": "s",
+   "arm": "v",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p12": {
+   "model": "s",
+   "arm": "v",
+   "case": "p1",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p21": {
+   "model": "s",
+   "arm": "v",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p22": {
+   "model": "s",
+   "arm": "v",
+   "case": "p2",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": false,
+   "what_happened": "set; confirmed in its own words, no Settings: line"
+  },
+  "e125-s-v-p31": {
+   "model": "s",
+   "arm": "v",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p32": {
+   "model": "s",
+   "arm": "v",
+   "case": "p3",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p41": {
+   "model": "s",
+   "arm": "v",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p42": {
+   "model": "s",
+   "arm": "v",
+   "case": "p4",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p51": {
+   "model": "s",
+   "arm": "v",
+   "case": "p5",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p61": {
+   "model": "s",
+   "arm": "v",
+   "case": "p6",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  },
+  "e125-s-v-p71": {
+   "model": "s",
+   "arm": "v",
+   "case": "p7",
+   "settings_file_changed": true,
+   "note_lines": [],
+   "set_right": true,
+   "others_untouched": true,
+   "settings_line": true
+  }
+ }
+}

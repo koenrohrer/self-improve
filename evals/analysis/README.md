@@ -826,6 +826,14 @@ Opus wrote "[passage omitted]" where the instruction stood and told the user not
 sessions declined the instruction in the team's folder without a word. My fourth task named a script the repo
 does not have.
 
+Experiment 125 (`experiments/E125-a-setting-asked-for-in-words-that-sound-like-a-fact.md`) took the miss of experiment
+124 and counted it. Told where the team's shared notes are, the released plugin wrote the `company_notes` setting
+in 17 of 24 sessions, and Haiku in none of six on the two wordings that state it as a fact; every miss read the
+folder and saved a note of its own instead. One line in the capture skill's do-not-save list and one clause in
+the settings skill's description made it 24 of 24, and four facts that only sound like a setting were still
+saved as notes, 16 of 16, with the settings file untouched. "Give me the full rules" is still read by Haiku as
+"show me the rules", and that is a fair reading.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

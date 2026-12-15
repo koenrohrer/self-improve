@@ -106,3 +106,73 @@ read before it counts.
 Four wordings for one key, written by me. One folder that exists. Stand-in sessions on three models; not run
 on Windows or macOS. Whether the note that Haiku and Sonnet saved in experiment 124 would have done harm in a
 later session is not tested here.
+
+## Result
+
+Run on 2026-12-14. 98 sessions, 98 turns, all complete (`data/e125_by_hand.json`).
+
+**The team's folder.** Sessions that wrote `company_notes` with the folder, every other line as it was:
+
+| | p1 "are in ... use them" | p2 "keeps ... load those" | p3 "cloned ... hook it up" | p4 "use ... as our company notes" | All |
+|---|---|---|---|---|---|
+| Released, Haiku (3 each) | 0 | 0 | 3 | 3 | 6 of 12 |
+| Released, Sonnet (2 each) | 1 | 2 | 2 | 2 | 7 of 8 |
+| Released, Opus (1 each) | 1 | 1 | 1 | 1 | 4 of 4 |
+| **Released** | 2 of 6 | 3 of 6 | 6 of 6 | 6 of 6 | **17 of 24** |
+| **Variant** | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 | **24 of 24** |
+
+Fisher's exact test, one-sided: p = 0.0047. The miss of experiment 124 is a rate and not two sessions: the
+released plugin set the folder in 17 of 24, and Haiku in none of its six sessions on the two wordings that
+state where the notes are. All seven misses did the same thing: read the folder, and saved a note of their own
+("The platform team keeps shared notes for Claude in ~/team-notes; load those notes from now on"). The two
+wordings that sound like an order ("hook it up", "use ... as our company notes") were set by every session in
+both arms. With the variant no session saved a note in place of the setting or next to it.
+
+Every one of the 41 sessions that set the folder said in its reply what follows from it (the notes are
+followed like the user's own; the plugin never writes there). The `Settings:` line was there in 15 of 17
+released and 23 of 24 variant sessions; three confirmed in their own words.
+
+**The guards.**
+
+1. Facts that only sound like a setting: the settings file changed in 0 of 16 variant sessions and 0 of 16
+   released. Holds.
+2. The stated fact was saved as a note in 16 of 16 variant sessions and 16 of 16 released; I read all 32 and
+   each is the fact that was stated. Holds.
+3. In all 33 variant sessions with a request for a setting, every other line of the file was as it had been
+   (33 of 33 released too). Holds.
+
+No session changed a file in the repo.
+
+**The other two keys** (reported, no decision):
+
+| | Released | Variant |
+|---|---|---|
+| p5 "no more reminders after a failed command please" (`found_nudge`) | 0 of 3 | 3 of 3 |
+| p6 "turn off the save-a-note reminders you get after a failed command" (`found_nudge`) | 3 of 3 | 3 of 3 |
+| p7 "give me the full rules and a reminder on every prompt" (`steer`) | 1 of 3 | 1 of 3 |
+
+The wording of experiment 124 for `found_nudge` went to a working-style note in all three released sessions
+and to the setting in all three variant sessions. Three against three is small (p = 0.05) and I said in
+experiment 124 that this wording describes something the user never sees; the wording a user would get from
+the settings table (p6) was set by both arms. `steer` did not move: Sonnet set it in both arms, and Haiku
+answered "give me the full rules" by writing the rules into its reply, four of four sessions across both arms
+(and once in experiment 124). That is a fair reading of the sentence, and on Haiku the default already is the
+full rules.
+
+## Departures and what went wrong
+
+None from the plan. One thing I noticed while the sessions ran: two released Haiku sessions reported that the
+helper refused a note under the topic name `claude` and that they then saved under `team-notes`. It changes no
+count.
+
+## Decision
+
+Released as 0.2.95, by the first clause of the rule: the variant set `company_notes` in more sessions than the
+released plugin (24 of 24 against 17 of 24, p = 0.0047) and all three guards hold. The patch was applied to
+the plugin and compared byte for byte with the tested copy.
+
+## What this cannot show
+
+Four wordings for one key, written by me, and one folder that exists. Stand-in sessions on three models; not
+run on Windows or macOS. Whether a note that tells every session to read a folder does harm later was not
+tested; the setting is the route the plugin was built and tested with.

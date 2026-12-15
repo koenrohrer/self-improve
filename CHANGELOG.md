@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.95
+Telling Claude where your team's notes are now sets them up, instead of becoming a note.
+
+- **What was found.** Experiment 124 saw "our team's shared notes are in ~/team-notes. use them" answered by reading the folder and saving a note of the session's own, on Haiku and on Sonnet. The `company_notes` setting was not written, so the feature built for teams stayed off while the user thought it was on: no line for the team's notes at the start of a session, none of its rules (the folder is never written to, your own note wins). Counted in experiment 125 on four wordings: the released plugin set the folder in 17 of 24 sessions, Haiku in 6 of 12, and in none of six on the two wordings that state where the notes are. All seven misses saved a note instead.
+- **The change.** One line in the capture skill's list of what not to save: what one of the plugin's own settings holds is changed with the settings skill and confirmed with its `Settings:` line, and a fact about the team or your own work that only mentions notes, reminders or a digest is still a note. One clause in the settings skill's description: it is used when the user says where their team keeps the notes it shares and wants them used or loaded.
+- **The evidence.** Experiment 125, 98 single-turn sessions on Haiku, Sonnet and Opus, plan and patch committed first. `company_notes` set right, every other line untouched: 17 of 24 as released, 24 of 24 with the change (Fisher's exact test, one-sided, p = 0.0047). No session with the change saved a note in place of the setting or next to it. The guards: four facts that only sound like a setting ("the team's design docs are in ~/design-docs", "Dana reviews every change to the shared notes repo", "no reminder comment left in a script after a failed run", "at most 30 lines in a postmortem summary") were saved as notes in 16 of 16 sessions in both arms, and the settings file changed in none; in all 33 sessions with a request for a setting every other line of the file was as it had been. All 41 sessions that set the folder said what follows from it.
+- **Also seen.** "No more reminders after a failed command please" went to `found_nudge` in 3 of 3 sessions with the change and 0 of 3 without. "Give me the full rules and a reminder on every prompt" did not move: Haiku writes the rules into its reply, 4 of 4 sessions across both arms. Say "set steer to full".
+- **Not covered.** Four wordings, written by me; one folder, which exists. Stand-in sessions; not run on Windows or macOS.
+- Script checks: 781 (2 new); secret-guard checks: 144.
+
 ## 0.2.94
 The secret guard also catches a key written to the notes through a shell variable.
 
