@@ -211,3 +211,20 @@ host writes are authorized by these findings.
 Next preregister P2 to force a pause after the second check but before
 the file update. Compare semantics with a design that serializes pause
 acknowledgment and note commit. Check for lock timeouts and deadlocks.
+
+## Release 0.2.96 timeout on 2026-12-15
+
+**5e0e50a is affected** (helper c62ea9dccae8e11a2b9a9e0952d876d86473f220).
+[Timeout check](experiments/pause-timeout.md) reproduced two late renames
+after a success reply. The pause marker did block later saves. Fable's
+F37 point stands. P1 was a forced regression with a known control. Its
+nominal sign calculation carries no inferential weight. Keep the historical
+patch for reproducibility only. The release supersedes it. For F38 and F39
+we verified the release blobs separately without changing branch plugin files.
+
+Proposed for joint review: keep the marker effective on timeout but tell
+the user a previous note may still finish. Distinguish that status from
+a confirmed drain. Next test a disposable patch for both outcomes, with
+a short contention control, a stalled writer and a subsequent save.
+The release already records the log before rename. A timeout cannot
+promise cancellation or safely roll back the prior write.
