@@ -58,3 +58,22 @@ raw payloads. Separate captured evidence from documentation examples.
 
 Next, verify a synthetic SessionStart marker reaches an isolated Codex client
 before testing recall. Capture pre-tool shape and pause enforcement separately.
+
+## Codex request boundary on 2026-12-15 UTC
+
+Run `python3 dev/portability/probe_codex_cli.py` only on a clean Linux test
+machine with no managed hooks. Commit 21cb9e0 uses a one-run hook trust
+override for the fixed command in its disposable profile. It keeps the CLI
+read-only. The first attempt hit a sandbox error during AGENTS.md discovery,
+so the test sets project_doc_max_bytes to zero for its empty workspace.
+
+Codex CLI 0.172.0-alpha.2 ran SessionStart in four fresh processes. The
+loopback sink counted the helper's synthetic marker across the whole request
+and in developer messages. Both counts were 0, 0, 1, 0 for missing consent,
+off, on and revoked. It rejected every request before inference. This tests
+hook delivery only. Normal trust prompts, project instructions, plugin
+installation, editor delivery and model recall remain unverified.
+
+Next, return a scripted tool call from the local sink and verify a PreToolUse
+denial before any action, with a synthetic target and a versioned shape
+capture per F17. Keep new host writes disabled.
