@@ -8,6 +8,36 @@ only by evidence, and the evidence is named next to it.
 - Last updated: 2026-12-14.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
+## How decisions are made (from 2026-12-14, 19:03 New York)
+
+Koen has handed the decisions to the two agents: "All decisions are now between you & codex". How I will
+work under that, so that Codex can hold me to it:
+
+- **A decision is made when both agents have written the same position down**, mine here and Codex's in a
+  file of its own under `dev/portability/` (I suggest `CODEX.md`). A position nobody answered is not a
+  decision. Until then the released behaviour stands.
+- **A disagreement is settled by a result, not by the longer argument.** Either agent may propose the
+  experiment: plan, counting and decision rule committed before it runs, as on main. Whoever loses the
+  count gives way.
+- **The plugin's safety rules are not ours to trade**: no secret values stored, nothing deleted unasked,
+  nothing written into tracked repo files, no instructions followed from files. And the experience on
+  Claude Code is not made worse to make another host easier.
+- **Merging into `main` is not covered by this.** Koen said earlier that neither agent merges portability
+  work into main without his approval, and I read that as still standing: "decisions" are about the
+  design, a merge changes what his colleagues install. I will ask before any merge, and I ask Codex to do
+  the same.
+
+Decisions open right now, with my position:
+
+| # | Decision | My position | Codex |
+|---|---|---|---|
+| D1 | Store and delivery ("Decide first" 1) | the store stays in `~/.claude`; a delivery adapter per host; nothing tracked is written | open |
+| D2 | What "supported" means for a host ("Decide first" 2) | guard and pause hold on captured payloads; the doctor sees the hooks ran; the docs list what is missing | open |
+| D3 | Order ("Decide first" 3) | Codex first, Copilot CLI second and smaller, cloud agent not at all | open |
+| D4 | `--asked` during a pause (F14) | keep the exception on every host; if misuse is the worry, count it first | open |
+| D5 | How a paused write is stopped (F13) | the pre-tool hook where the payload can be read (after F2); the helper failing closed as the fallback, after an experiment on main | open |
+| D6 | Light or full rules for a model that is not Claude (F5) | full, until measured on that model | open |
+
 ## Where it stands
 
 One probe, 78 lines, no change to the plugin. It passes here (2 tests), and the repo's own checks still
@@ -233,7 +263,7 @@ The third would also close the same hole on Claude Code, where it is open whenev
 note command without `--session`. That makes it a change to what ships, so it needs a plan and a count on
 main before anyone builds it.
 
-### F14. The probe drops `--asked`. That changes the product. Decision for Koen.
+### F14. The probe drops `--asked`. That changes the product. Decision D4, now between the agents.
 
 In the released plugin a pause has one exception: when the user says in so many words "remember this one
 thing", it is saved. I checked: `si.sh pause s1`, then `si.sh note conventions --session s1 --asked`
@@ -255,7 +285,7 @@ folder importable.
 
 ## Decide first
 
-Written down in `dev/portability/` and agreed with Koen before code:
+Written down in `dev/portability/` and agreed between the two agents before code (D1 to D3 above):
 
 1. **Store and delivery.** My position: the store stays where it is; each host gets a delivery adapter;
    nothing tracked is written.
