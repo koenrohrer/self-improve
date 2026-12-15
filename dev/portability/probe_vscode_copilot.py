@@ -3,6 +3,7 @@ Run python3 dev/portability/probe_vscode_copilot.py. Never install these deny-on
 https://code.visualstudio.com/docs/agent-customization/hooks
 https://docs.github.com/en/copilot/reference/hooks-reference
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,12 +18,15 @@ from test_delivery import HELPER, session_output
 from test_pause import prompt_input
 
 
-def startup():
+def startup(*, repo=False):
     home = Path.home()
     if not (home / "offline-fixture").is_file() or home / ".copilot" != Path(os.environ["COPILOT_HOME"]):
         raise RuntimeError("disposable profile required")
 
     def load():
+        if repo:
+            manifest = home / ".copilot/approved.json"
+            return cli.frame(cli.repo_fixture(home, event["cwd"], manifest), repo=True)
         note = home / ".claude/rules/violetchartfixture.md"
         if note.is_symlink() or not note.is_file():
             return ""
@@ -38,7 +42,7 @@ def startup():
         prompt_input("copilot", dict(event, prompt=""))
         return session_output("copilot", "sessionStart",
                               home / ".claude/self-improve/settings.md", load)
-    except (ValueError, OSError, RecursionError, cli.Withheld):
+    except (ValueError, OSError, RecursionError, subprocess.TimeoutExpired, cli.Withheld):
         return {}
 
 
@@ -52,7 +56,7 @@ class CopilotHarness(unittest.TestCase):
         (self.home / "offline-fixture").touch()
         config = self.home / ".copilot/hooks/fixture.json"
         config.parent.mkdir(parents=True)
-        self.env = dict(PATH=os.environ["PATH"], HOME=tmp.name, USERPROFILE=tmp.name,
+        self.env = dict(GIT_CONFIG_NOSYSTEM="1", PATH=os.environ["PATH"], HOME=tmp.name, USERPROFILE=tmp.name,
                         COPILOT_HOME=str(self.home / ".copilot"), CODEX_HOME=str(self.home / ".codex"))
         self.settings = self.home / ".claude/self-improve/settings.md"
         self.settings.parent.mkdir(parents=True)
@@ -74,9 +78,10 @@ class CopilotHarness(unittest.TestCase):
                               cwd=self.work, env=self.env, capture_output=True,
                               text=True, check=True, timeout=6).stdout
 
-    def invoke(self, name, **fields):
+    def invoke(self, name, *, directory=None, **fields):
+        directory = directory or self.work
         handler, = self.hooks[name]
-        event = dict(cwd=str(self.work), timestamp=1, sessionId="sample")
+        event = dict(cwd=str(directory), timestamp=1, sessionId="sample")
         event.update(fields)
 
         def snapshot():
@@ -84,7 +89,7 @@ class CopilotHarness(unittest.TestCase):
 
         before = snapshot()
         reply = subprocess.run([handler["exec"], *handler["args"]], input=json.dumps(event),
-                               cwd=self.work, env=self.env, text=True, capture_output=True,
+                               cwd=directory, env=self.env, text=True, capture_output=True,
                                timeout=6, check=True)
         self.assertEqual(before, snapshot())
         self.assertEqual(reply.stderr, "")
@@ -116,6 +121,132 @@ class CopilotHarness(unittest.TestCase):
             self.assertIn(value, self.log.read_text())
         for source in ("new", "resume"):
             self.assertEqual(self.invoke("sessionStart", source=source, sessionId="fourth"), {})
+
+    def test_repo_isolation(self):
+        # Only the launcher selects repository mode. Seed a personal note
+        # so every empty result also checks for unwanted fallback.
+        self.settings.write_text("deliver_copilot: yes\n")
+        self.helper("note", "violetchartfixture", "--session", "sample", line=cli.MARKER)
+        self.assertIn(cli.MARKER, self.invoke("sessionStart", source="new")["additionalContext"])
+        self.hooks["sessionStart"][0]["args"][-1] = "--repo-startup"
+        manifest = self.home / ".copilot/approved.json"
+        a, b = self.home / "garden", self.home / "garden tools"
+        approvals = {}
+
+        def git(root, *args):
+            subprocess.run(["git", *args], cwd=root, env=self.env, capture_output=True,
+                           check=True, timeout=5)
+
+        def note(root):
+            return root / "CLAUDE.local.md"
+
+        def approve(root):
+            approvals[str(root)] = hashlib.sha256(note(root).read_bytes()).hexdigest()
+            manifest.write_text(json.dumps(approvals))
+
+        def check(directory, expected=None, source="new", **fields):
+            before = [note(root).read_bytes() for root in (a, b)]
+            reply = self.invoke("sessionStart", directory=directory, source=source, **fields)
+            want = {} if expected is None else {
+                "additionalContext": cli.frame(note(expected).read_text(), repo=True)}
+            self.assertEqual(reply, want)
+            self.assertEqual(before, [note(root).read_bytes() for root in (a, b)])
+
+        for root, line in [(a, "Fixture roses use green labels."),
+                           (b, "Fixture lilies use blue labels.")]:
+            root.mkdir()
+            git(root, "init", "-q")
+            self.helper("note", "repo", "--dir", str(root), "--session", "sample", line=line)
+            self.assertIn(line, note(root).read_text())
+        check(a)
+        approve(a)
+        check(a, a)
+        check(b)
+        approve(b)
+        check(b, b, "resume")
+        check(a, cwd=str(b))
+        check(self.work)
+        sub = a / "src"
+        sub.mkdir()
+        check(sub, a, "startup")
+        git(sub, "init", "-q")
+        check(sub)
+        self.settings.write_text("deliver_codex: yes\n")
+        check(a)
+        self.settings.write_text("deliver_copilot: yes\n")
+
+        # Invalid or foreign approvals cannot authorize a local note.
+        saved = manifest.read_bytes()
+        foreign = self.home / "approved.json"
+        foreign.write_bytes(saved)
+        manifest.unlink()
+        check(a)
+        manifest.symlink_to(foreign)
+        check(a)
+        manifest.unlink()
+        key = json.dumps(str(a))
+        for bad in ("{", "[]", "null", f'{{{key}:"bad",{key}:"{approvals[str(a)]}"}}'):
+            manifest.write_text(bad)
+            check(a)
+        manifest.write_bytes(saved)
+        check(a, a)
+
+        original = note(a).read_bytes()
+        note(a).write_bytes(note(b).read_bytes())
+        check(a, source="resume")
+        check(b, b)
+        note(a).unlink()
+        note(a).symlink_to(note(b))
+        approve(a)
+        check(a)
+        note(a).unlink()
+        note(a).write_text("x" * cli.LIMIT)
+        approve(a)
+        check(a)
+        note(a).write_bytes(original)
+        approve(a)
+        check(a, a)
+        (a / ".gitignore").write_text("!CLAUDE.local.md\n")
+        check(a)
+        (a / ".gitignore").unlink()
+        check(a, a)
+        git(a, "add", "-f", "--", note(a).name)
+        check(a)
+        check(b, b, "resume")
+
+    def test_linked_worktrees(self):
+        self.settings.write_text("deliver_copilot: yes\n")
+        self.hooks["sessionStart"][0]["args"][-1] = "--repo-startup"
+        manifest = self.home / ".copilot/approved.json"
+        base, linked = self.work, self.home / "linked project"
+
+        def git(*args):
+            subprocess.run(["git", *args], cwd=base, env=self.env, capture_output=True,
+                           check=True, timeout=6)
+
+        git("init", "-q")
+        git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--allow-empty", "-qm", "Synthetic root")
+        git("worktree", "add", "-q", "--detach", str(linked), "HEAD")
+        approvals = {}
+        expected = {}
+        for root, line in [(base, "Fixture base uses amber."),
+                           (linked, "Fixture linked uses red.")]:
+            self.helper("note", "repo", "--dir", str(root), "--session", "sample", line=line)
+            note = root / "CLAUDE.local.md"
+            self.assertIn(line, note.read_text())
+            approvals[str(root)] = hashlib.sha256(note.read_bytes()).hexdigest()
+            expected[root] = {"additionalContext": cli.frame(note.read_text(), repo=True)}
+
+        # Switch roots using the same synthetic session ID. Shared Git
+        # metadata must not extend approval to the other checkout.
+        for allowed in [(base,), (linked,), (base, linked), ()]:
+            manifest.write_text(json.dumps({str(r): approvals[str(r)] for r in allowed}))
+            for root in (base, linked):
+                reply = self.invoke("sessionStart", directory=root, source="resume")
+                self.assertEqual(reply, expected[root] if root in allowed else {})
+                data = (root / "CLAUDE.local.md").read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), approvals[str(root)])
 
     def test_delivery(self):
         args = ("note", "violetchartfixture", "--session", "copilot-sample")
@@ -213,7 +344,7 @@ class CopilotHarness(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--startup"]:
-        print(json.dumps(startup()))
+    if sys.argv[1:] in (["--startup"], ["--repo-startup"]):
+        print(json.dumps(startup(repo=sys.argv[1] == "--repo-startup")))
     else:
         unittest.main()
