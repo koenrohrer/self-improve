@@ -23,6 +23,8 @@ function writeContract() {
         return {
             notes, log,
             advance(ms) { now += ms },
+            // A different process changes the marker without clearing this grant.
+            externalPause() { paused = true },
             pause(value) { paused = value; pending = null },
             // Every attempt invalidates the previous grant, including a failed hook.
             decide(request, decision) {
@@ -91,6 +93,10 @@ function writeContract() {
             writer.advance(elapsed)
             denied(writer, req, "invalid age")
         }
+        const external = fixture()
+        external.decide(req, "approved")
+        external.externalPause()
+        denied(external, req, "external pause at save")
         const writer = fixture()
         writer.decide(req, "approved")
         writer.advance(999)
@@ -118,4 +124,4 @@ function writeContract() {
 }
 
 const count = writeContract()
-if (count !== 98) throw new Error("unexpected check count")
+if (count !== 100) throw new Error("unexpected check count")
