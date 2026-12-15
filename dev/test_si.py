@@ -1783,6 +1783,59 @@ _desc = " ".join(_set[_set.index("description:"):_set.index("metadata:")].split(
 ok("settings: the description says that naming the team's notes folder is the company_notes setting, not a note",
    "when the user says where their team keeps the notes it shares and wants them used or loaded (that is the company_notes setting, not a note)" in _desc, _desc[-500:])
 
+# ---------- a pause and a note that is waiting for the lock (0.2.96) ----------
+# Found by the portability work's race probe: the note command looked at the pause before it waited for the lock,
+# so a note that was waiting when the pause arrived was written afterwards.
+def _bg(box, script, mode, *args, stdin=""):
+    e = {"HOME": str(box.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "PATH": os.environ["PATH"], "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_STEER": "full"}
+    pr = subprocess.Popen(["/bin/bash", str(script), mode, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=e, cwd=box.proj)
+    pr.stdin.write(stdin); pr.stdin.close()
+    return pr
+def _race(script):
+    """What the script at this path does in six situations; the checks below are made on the result."""
+    r = {}
+    # 1. the note waits for the lock, the session is paused meanwhile with the real command, the lock is released
+    b1 = Box(); lock = b1.c / "self-improve/note.lock"; lock.mkdir(parents=True)
+    w = _bg(b1, script, "note", "gateway", "--session", "s1", stdin="The gateway needs the X-Team header\n"); time.sleep(0.5)
+    t0 = time.time(); rc, out, err = b1.run("pause", "s1", script=script); r["pause_secs"] = time.time() - t0; r["pause_out"] = out
+    r["waiting_still"] = w.poll() is None; lock.rmdir(); r["note_out"] = w.communicate(timeout=15)[0]
+    r["note_file"] = b1.read("rules/gateway.md"); r["lock_left"] = lock.exists()
+    # 2. a pause waits for a note that is being written (the lock is held), and answers as soon as it is free
+    b2 = Box(); lock = b2.c / "self-improve/note.lock"; lock.mkdir(parents=True)
+    pz = _bg(b2, script, "pause", "s2"); time.sleep(0.5); r["marker_while_locked"] = (b2.c / "self-improve/paused/s2").exists()
+    lock.rmdir(); t0 = time.time(); r["pause2_out"] = pz.communicate(timeout=10)[0]; r["pause2_after_release"] = time.time() - t0
+    r["marker_after"] = (b2.read("self-improve/paused/s2") or "").startswith("paused"); r["lock_left2"] = lock.exists()
+    # 3. the same race for a note the user asked for in so many words: it is saved, once, and says so
+    b3 = Box(); lock = b3.c / "self-improve/note.lock"; lock.mkdir(parents=True)
+    w = _bg(b3, script, "note", "gateway", "--session", "s3", "--asked", stdin="The gateway needs the X-Team header\n"); time.sleep(0.5)
+    (b3.c / "self-improve/paused").mkdir(parents=True, exist_ok=True); (b3.c / "self-improve/paused/s3").write_text(f"paused {TODAY}\n"); lock.rmdir()
+    r["asked_out"] = w.communicate(timeout=15)[0]; r["asked_file"] = b3.read("rules/gateway.md") or ""
+    # 4. the repo is switched off while the note waits
+    b4 = Box(); lock = b4.c / "self-improve/note.lock"; lock.mkdir(parents=True)
+    w = _bg(b4, script, "note", "gateway", "--session", "s4", stdin="The gateway needs the X-Team header\n"); time.sleep(0.5)
+    b4.write("self-improve/settings.md", f"no_save: {b4.proj}\n"); lock.rmdir()
+    r["off_out"] = w.communicate(timeout=15)[0]; r["off_file"] = b4.read("rules/gateway.md")
+    # 5. nothing happens while it waits: saved as before; and another session's pause does not stop this one
+    b5 = Box(); lock = b5.c / "self-improve/note.lock"; lock.mkdir(parents=True)
+    w = _bg(b5, script, "note", "gateway", "--session", "s5", stdin="The gateway needs the X-Team header\n"); time.sleep(0.5)
+    (b5.c / "self-improve/paused").mkdir(parents=True, exist_ok=True); (b5.c / "self-improve/paused/other").write_text(f"paused {TODAY}\n"); lock.rmdir()
+    r["other_out"] = w.communicate(timeout=15)[0]; r["other_file"] = b5.read("rules/gateway.md") or ""
+    # 6. resuming does not wait for the lock
+    b6 = Box(); lock = b6.c / "self-improve/note.lock"; lock.mkdir(parents=True)
+    t0 = time.time(); rc, out, err = b6.run("resume", "s6", script=script); r["resume_secs"] = time.time() - t0; r["resume_out"] = out; lock.rmdir()
+    return r
+_r = _race(SI)
+ok("pause race: a note that was waiting for the lock when the session was paused is not written",
+   _r["waiting_still"] and _r["note_out"].startswith("Not saved: saving is paused for this session") and _r["note_file"] is None and not _r["lock_left"], str(_r))
+ok("pause race: the pause still answers when the lock is not released, after about two seconds", _r["pause_out"].startswith("Saving paused") and 1.5 < _r["pause_secs"] < 4.5, str(_r["pause_secs"]))
+ok("pause race: a pause waits for a note that is being written and answers once it is done",
+   not _r["marker_while_locked"] and _r["marker_after"] and _r["pause2_out"].startswith("Saving paused") and _r["pause2_after_release"] < 1.5 and not _r["lock_left2"], str(_r))
+ok("pause race: the one thing the user asked for is still saved, and the reply says saving is otherwise paused",
+   _r["asked_out"].startswith("Saved:") and "Saving is otherwise paused." in _r["asked_out"] and "X-Team" in _r["asked_file"], _r["asked_out"])
+ok("pause race: a repo switched off while the note waited is not written to", _r["off_out"].startswith("Not saved: saving is switched off for this repo") and _r["off_file"] is None, _r["off_out"])
+ok("pause race: another session's pause does not stop this session's note", _r["other_out"].startswith("Saved:") and "X-Team" in _r["other_file"], _r["other_out"])
+ok("pause race: resuming does not wait for the lock", _r["resume_out"].startswith("Saving resumed") and _r["resume_secs"] < 1.0, str(_r["resume_secs"]))
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

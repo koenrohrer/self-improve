@@ -1394,12 +1394,18 @@ mode_pause() {  # mode_pause paused|resumed SESSION
   if [ -z "$ID" ]; then echo "self-improve: no session id given, nothing written"; return 1; fi
   today
   mkdir -p "$SI/paused" 2>/dev/null
+  # A pause waits (two seconds at most) for a note that is being written at this moment, and the note command looks
+  # at the marker again once it holds the lock: so no note is written after this command has answered.
+  local held=0 rc=0
+  if [ "$1" = paused ] && note_lock 20; then held=1; fi
   if printf '%s %s\n' "$1" "$T" > "$SI/paused/$ID" 2>/dev/null; then
     if [ "$1" = paused ]; then echo 'Saving paused for this session. Say "resume saving" to turn it back on.'
     else echo 'Saving resumed.'; fi
   else
-    echo "self-improve: could not write the pause marker"; return 1
+    echo "self-improve: could not write the pause marker"; rc=1
   fi
+  [ "$held" = 1 ] && note_unlock
+  return "$rc"
 }
 # ---------- writing a note ----------
 # One command does what the capture skill used to spell out step by step: where the file is, its first
@@ -1409,12 +1415,23 @@ mode_pause() {  # mode_pause paused|resumed SESSION
 #
 #   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
 #   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--session ID] [--dir DIR]
-note_lock() {  # the lock is a folder; wait up to about 6 seconds, and take over one that is older than a minute
-  local i=0
+note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
+  OTHERWISE=""
+  if paused "$1"; then
+    [ "$3" = 1 ] || { echo "Not saved: saving is paused for this session. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 1; }
+    OTHERWISE="Saving is otherwise paused."
+  elif repo_off "$2"; then
+    [ "$3" = 1 ] || { echo "Not saved: saving is switched off for this repo. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 1; }
+    OTHERWISE="Saving is otherwise off in this repo."
+  fi
+  return 0
+}
+note_lock() {  # note_lock [TRIES]: the lock is a folder; wait up to about 6 seconds (TRIES tenths of a second), and take over one that is older than a minute
+  local i=0 max="${1:-60}"
   mkdir -p "$SI" 2>/dev/null
   while ! mkdir "$SI/note.lock" 2>/dev/null; do
     i=$((i + 1))
-    if [ "$i" -gt 60 ]; then
+    if [ "$i" -gt "$max" ]; then
       if [ -n "$(find "$SI/note.lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then rmdir "$SI/note.lock" 2>/dev/null; i=0; continue; fi
       return 1
     fi
@@ -1474,13 +1491,8 @@ mode_note() {
   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
   load_settings
   # saving is off: nothing is saved, except the one thing the user asked for in so many words (--asked)
-  if paused "$sid"; then
-    [ "$asked" = 1 ] || { echo "Not saved: saving is paused for this session. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 0; }
-    otherwise="Saving is otherwise paused."
-  elif repo_off "$dir"; then
-    [ "$asked" = 1 ] || { echo "Not saved: saving is switched off for this repo. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 0; }
-    otherwise="Saving is otherwise off in this repo."
-  fi
+  note_off "$sid" "$dir" "$asked" || return 0
+  otherwise="$OTHERWISE"
   local mode cap
   setting mode auto; mode="$V"
   setting cap 30; cap="$V"; [[ $cap =~ ^[0-9]+$ ]] || cap=30
@@ -1545,6 +1557,13 @@ mode_note() {
 
   note_lock || { echo "Not saved: another session is writing notes and did not finish. Try again."; return 1; }
   trap note_unlock EXIT
+  # The lock may have been waited for, and saving may have been paused or switched off in the meantime: look again
+  # now that it is held. Pausing takes the same lock, so nothing is written after a pause has been confirmed.
+  if [ -z "$otherwise" ]; then
+    load_settings
+    note_off "$sid" "$dir" "$asked" || { note_unlock; return 0; }
+    otherwise="$OTHERWISE"
+  fi
   # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null
