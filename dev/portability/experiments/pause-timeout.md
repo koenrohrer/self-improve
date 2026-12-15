@@ -26,3 +26,22 @@ this ordering. Report each case. A missing barrier, inconsistent marker,
 partial write or failed control is inconclusive. Bound each subprocess
 and distinguish deadline failures from observed deadlock. No inference
 about real-world incidence. Do not enable host writes or ship changes.
+
+## Result on 2026-12-15
+
+Release 0.2.96 at 5e0e50a is affected under the forced delay. Run
+`python3 dev/portability/experiments/pause_timeout.py DIR` with copies of
+the two pinned scripts in DIR. The reproducer at e3e8d0c intentionally
+exits 1 after both late saves. It characterizes only this pinned build.
+
+| Fixture | Pause duration | Note at acknowledgment | Log entry at acknowledgment | Next save |
+| --- | --- | --- | --- | --- |
+| Uncontended | 0.090 s | Present | Present | Refused |
+| Held rename 1 | 2.194 s | Absent | Present | Refused |
+| Held rename 2 | 2.192 s | Absent | Present | Refused |
+
+Both held writers completed the rename after acknowledgment. Both files
+then contained the line. The process holding the lock made progress after
+release, the follow-up changed neither file, and no lock remained.
+No deadlock was observed. The forced delay establishes an ordering defect,
+not a frequency estimate. There was no behavioral patch or deviation.
