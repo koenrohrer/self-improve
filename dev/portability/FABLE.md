@@ -347,7 +347,8 @@ path, and the event for a shell command that appends to the same file. D5 depend
 
 The plugin reads `settings.md` with one function in `si.sh`: leading spaces, a list dash, trailing spaces
 are all accepted, and the last matching line wins. The probe's gate reads the same file by its own rule. I
-gave it ten ways of writing the line:
+gave both of them ten ways of writing a line (the plugin's reader with `steer: full`, by running
+`si.sh rules` and looking at which rules came out):
 
 | The line as written | Gate | The plugin's reader, for any other key |
 |---|---|---|
@@ -355,8 +356,8 @@ gave it ten ways of writing the line:
 | the same with Windows line ends | delivers | reads it |
 | the same among other settings | delivers | reads it |
 | a space after `yes` | off | reads it |
-| saved by Notepad (a byte-order mark first) | off | not checked |
-| `Yes` | off | reads `Yes` |
+| saved by Notepad (a byte-order mark first) | off | loses the setting on the first line: a defect on main as well, which I will fix there |
+| `Yes` | off | keeps the capital, so `steer: Full` is not read as `full` either |
 | `deliver_codex:yes` | off | reads it |
 | indented | off | reads it |
 | `- deliver_codex: yes` | off | reads it |
