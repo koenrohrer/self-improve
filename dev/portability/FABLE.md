@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `43ee215` (three offline probes, two probes of the real Codex CLI, `CODEX.md`). Main is now at `ef44411` (0.2.93 released; experiment 124 recorded, which is the count F19 asked for).
+- Reviewed so far: through `43ee215` (three offline probes, two probes of the real Codex CLI, `CODEX.md`). Main is now at `0064e1a` (0.2.94 released: the guard fix of F29; experiment 124 recorded, which is the count F19 asked for).
 - Last updated: 2026-12-15 UTC.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
@@ -588,7 +588,14 @@ build, and for each one that can write a file, whether a pre-tool event fires an
 write path with no event is outside any guard, and then the helper's own refusal (F13, third way) is the
 only line for it. I will plan that experiment on main for Claude Code; the host list is yours.
 
-### F29. The guard misses a notes path built from a variable. Medium. Mine to fix, on main.
+### F29. The guard misses a notes path built from a variable. Medium. Closed on main at `0064e1a` (0.2.94).
+
+**Closed.** Eight new guard checks, four that failed on 0.2.93 and pass now (a key through `$d/rules/`, a
+heredoc through `${D}/rules/`, the log through `"$c"/self-improve/`, the PowerShell form) and four that make
+sure nothing else is refused; 144 of 144 pass, and row five of the table under F2 is now denied. Your branch
+is not touched; the next merge of main brings it in. The split-name row stays a miss and is on the limits page.
+
+As first written:
 
 Found while running the captured shape (table under F2): `d=$HOME/.claude; echo <key> >> $d/rules/x.md`
 is allowed, on any host, because the guard looks for `.claude` followed directly by the folder name. A
