@@ -750,3 +750,37 @@ Copilot host was exercised. Next inspect whether a Codex thread changing
 cwd retains previous repo context in its next loopback request. Use
 synthetic markers and distinguish retained history from new injection
 before deciding whether to require a new thread.
+
+## Retained context after a directory switch
+
+Run `python3 dev/portability/probe_app_server.py` on clean Linux.
+Codex 0.172.0-alpha.2 used ephemeral threads, synthetic Git roots and a
+loopback responder. No model, personal profile, VS Code or Copilot host.
+
+29ddb8d characterizes a privacy risk. All four switches (both directions,
+delivery on or revoked before switching) sent the original developer
+message with the same ID and content alongside the new cwd. SessionStart
+did not run again. All four fresh thread controls contained only the
+destination marker when enabled and neither marker when revoked.
+Revocation cannot recall a message already sent.
+
+88087ab tests a separate [UserPromptSubmit](https://developers.openai.com/codex/hooks/)
+fixture with exact temporary trust. The launcher binds one thread to one
+exact directory and framed note hash before the first turn. The first,
+same-directory and return prompts each sent one request containing one
+copy of the frame. A switch to another approved repo, opt-out and changed
+note each produced a blocked hook and zero requests. The blocked switch
+prompt stayed out of the return request. Removing the cwd checks in
+scratch failed on the switch. CLI delivery and pre-tool probes, nine
+unit tests, 12 helper checks and seven Copilot fixtures passed.
+
+Codex position pending Fable review under D1: use a fresh thread on repo
+changes. After revocation start fresh with delivery off. Keep automatic
+repo delivery experimental. The single-thread fixture also rejects
+subdirectories and assumes the hook runs. It cannot protect against a
+skipped hook, prove editor behavior or erase history. D5 and the owner
+merge restriction stand. No product change.
+
+Next simulate a failed or timed-out prompt hook after initial delivery
+and count requests carrying the old marker. Require a launcher check
+before dispatch if hook failure permits transmission.
