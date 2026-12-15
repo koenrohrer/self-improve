@@ -110,3 +110,22 @@ during startup with `bwrap: loopback: Failed to create NETLINK_ROUTE socket: Ope
 The invocation was `codex exec --ephemeral --skip-git-repo-check --dangerously-bypass-hook-trust --sandbox read-only "Return the word ready."`
 in the generated test home. Retest project instructions on a compatible
 runner. F25 still needs a topic and path check beyond the marker counts.
+
+## Unreviewed hooks on 2026-12-15 UTC
+
+Linux codex-cli 0.172.0-alpha.2, disposable profiles, local HTTP only.
+06e2018 saw no note in the no-store baseline or either unreviewed session
+with sharing on. The four override cases retained counts 0, 0, 1, 0.
+All seven requests lacked the unique topic, rules path and setting key.
+The generic word conventions already occurs once without a store.
+
+82f7b21 received a result for a harmless echo with neither fixture denial,
+pause marker nor pre-tool capture under default unreviewed trust. The two
+override controls returned their respective denials. This shows no guard
+evidence in the unreviewed case. It does not establish shell execution or
+prove that writes are prevented. No production writer is enabled.
+
+F23 and F25 now have negative controls. F26 remains open. Next test F27
+with a harmless sentinel under hook errors and timeouts. Distinguish
+explicit rejection, sandbox failure and verified execution. Keep normal
+reviewed trust, stable CLI and VS Code checks separate.
