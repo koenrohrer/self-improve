@@ -1,0 +1,28 @@
+# Pause acknowledgment regression check
+
+Pinned fixture 0.2.96 at 5e0e50a28324c555671fba9323275e17633b0497.
+Helper blob c62ea9dccae8e11a2b9a9e0952d876d86473f220.
+Guard blob 71b5a45ab4f2fbd65b862b025656bd5f5447f180.
+Use only disposable copies of these two files. No behavioral patch, model,
+host or release. This replaces the proposed P2 comparison because 0.2.96
+already serializes pause and note commands up to a timeout.
+
+## Counting
+
+In two fresh Linux profiles, interpose a temporary mv wrapper only for
+the target note rename. Require the writer to hold note.lock and the
+target note to remain absent. Start pause in a second process and wait
+for its response before releasing the writer. Fail the acknowledgment
+check if pause reports success with the marker set before the note is
+visible and the unique line subsequently appears in both note and log.
+Check that a second ordinary save is refused without changing either file.
+Require no residual lock. Run an uncontended control where the first note
+finishes before pausing and the next is refused.
+
+## Decision fixed before execution
+
+One late save suffices to flag the confirmed pause as unreliable for
+this ordering. Report each case. A missing barrier, inconsistent marker,
+partial write or failed control is inconclusive. Bound each subprocess
+and distinguish deadline failures from observed deadlock. No inference
+about real-world incidence. Do not enable host writes or ship changes.
