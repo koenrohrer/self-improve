@@ -149,6 +149,26 @@ class CopilotHarness(unittest.TestCase):
             check(tool, fields, "sample", guard.CONTROL)
         self.assertFalse((self.home / "shape").exists())
 
+    def test_repeated_calls(self):
+        # Replay identical inputs after state changes. Neither arguments nor
+        # the previous decision establish the acting session's current state.
+        cases = [("bash", json.dumps({"command": "printf fixture"})),
+                 ("apply_patch", {"patch": "synthetic fixture"})]
+        for action, sid, paused in [(None, None, set()),
+                                    ("pause", "sample", {"sample"}),
+                                    ("pause", "peer", {"sample", "peer"}),
+                                    ("resume", "sample", {"peer"}),
+                                    ("resume", "peer", set())]:
+            if action:
+                self.assertIn("Saving " + action + "d", self.helper(action, "copilot-" + sid))
+            for actor in ("sample", "peer"):
+                reason = guard.REASON if actor in paused else guard.CONTROL
+                for tool, args in cases:
+                    with self.subTest(action=action, sid=sid, actor=actor, tool=tool):
+                        reply = self.invoke("preToolUse", sessionId=actor, toolName=tool, toolArgs=args)
+                        self.assertEqual(reply, {"permissionDecision": "deny",
+                                                 "permissionDecisionReason": reason})
+
     def test_pause(self):
         def check(reason, **fields):
             reply = self.invoke("preToolUse", toolName="bash",
