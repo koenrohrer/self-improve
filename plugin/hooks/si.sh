@@ -772,7 +772,7 @@ mode_prompt() {
     todo="save it with the capture-knowledge skill"
     # a message of several sentences is often saved in part by a small model (experiment 104): say so, there only
     local sre='[.;!?:][[:space:]]+[^[:space:]]'
-    [[ $prompt =~ $sre ]] && todo+="; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first"
+    [[ $prompt =~ $sre ]] && todo+="; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"
   fi
   if [ "$own" = 2 ]; then
     maybe+="${maybe:+, or }tell you how the user wants you to work with them from now on (a standing instruction, not a wish about this one task)"

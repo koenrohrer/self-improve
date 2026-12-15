@@ -1681,7 +1681,7 @@ rc, out, err = rs.hook("prompt", prompt="fyi we use pnpm here")
 ok("a line an older version wrote with a session id switches nothing off", out.startswith(MAYBE), out)
 
 # ---------- a message of several sentences that may state a fact (0.2.85, experiments 104 and 105) ----------
-CLAUSE = "; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first"
+CLAUSE = "; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"
 sev = Box(); sev.hook("session-start"); sev.hook("prompt", prompt="hello")
 rc, one, err = sev.hook("prompt", prompt="fyi we use pnpm here")
 ok("several sentences: a one-sentence fact gets the line without the clause", one.startswith(MAYBE + "state a fact") and "several sentences" not in one and "save it with the capture-knowledge skill, in this same turn" in one, one)
@@ -1751,6 +1751,12 @@ ok("skill-upkeep: the first step of a new skill is a look, with the command and 
    and "1. Before anything is changed: <what this run has to find in place, and the command that shows it>. If it is not there, stop and tell the user." in UPKEEP and "4. Check: <how to confirm it worked>" in UPKEEP, UPKEEP[-1500:])
 _second = UPKEEP[UPKEEP.index("**Second time.**"):UPKEEP.index("Template:")]
 ok("skill-upkeep: the steps for a new skill are numbered 1 to 8 with none twice", re.findall(r"(?m)^(\d)\. ", _second) == [str(i) for i in range(1, 9)], str(re.findall(r"(?m)^(\d)\. ", _second)))
+
+# ---------- what a request says about its own material is not a rule (0.2.92, experiment 123) ----------
+_cap = (PLUGIN / "skills/capture-knowledge/SKILL.md").read_text()
+_dont = _cap[_cap.index("Do not save:"):_cap.index("## Which topic")]
+ok("capture-knowledge: the do-not-save list names the material of the task at hand, and when it becomes a note", "- What only describes the material of the task at hand" in _dont and '"Times are CET" about the notes for one postmortem is not "postmortems are written in CET"' in _dont
+   and "It becomes a note when the user says it holds beyond this task" in _dont, _dont[-700:])
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:

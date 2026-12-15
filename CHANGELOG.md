@@ -1,6 +1,17 @@
 # Changelog
 
-## Since 0.2.91 (no new version: nothing a session loads has changed)
+## 0.2.92
+What you say about the material of one task is no longer saved as a rule. "Times are CET" about the notes for one postmortem stays with that postmortem.
+
+- **What was found.** A request came with the user's notes and the words "times are CET". Three of five Haiku sessions saved "Postmortem timelines are written in CET" as a standing rule, marked as told by the user, in a repo whose reviewers ask for UTC. Across four such requests and three models, 11 of 28 sessions saved something.
+- **The change.** One clause in the hook's line for a message of several sentences: save every part that will still hold next time, "and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)". And one line in the capture skill's list of what not to save, with the example and with what turns such a remark into a note ("always", "from now on", "here we", "for every ...").
+- **The evidence.** Experiment 123, 76 single-turn sessions on Haiku, Sonnet and Opus. Sessions that saved something where nothing was a rule: 11 of 28 before, 4 of 28 with the change (Fisher's exact test, one-sided, p = 0.034). The CET note went from 3 of 7 to 0, the layout of a pasted export from 1 of 7 to 0. Rules stated as rules inside a task were kept 20 of 20 before and after, with no extra line, and the tasks were done as often.
+- **Declared.** One of the four requests was not the clean case the plan called it: a rota list with "the first name is the primary and the second the secondary". All seven sessions on the released plugin saved that, Opus and Sonnet too, and it is a fair reading. With the change four of seven still do. Without that case the count is 4 of 21 against 0 of 21, a figure taken afterwards on which nothing rests.
+- **Checks.** Two older script checks named the old wording of the hook line and were changed to the new one; one is new.
+- **Not covered.** A description that keeps coming back across tasks may deserve a note; that is not tried. Six made-up requests in one repo. Stand-in sessions; not run on Windows or macOS.
+- Script checks: 777 (1 new, 2 changed).
+
+## Between 0.2.91 and 0.2.92
 
 - **Experiment 122: what learning from review comments is worth in the next change.** "Learn from our reviews" and "save all of them", then a new session's two changes, against a session that never ran it, in a repo built as its merged pull requests left it (24 worlds). Of seven chances to earn a known remark again, 6.2 were avoided with the notes and 3.2 without (p = 0.000008). For the file name and the `--dry-run` flag the repo was enough, 12 of 12 either way; for the UTC timeline it was 12 of 12 against 4 of 12 and for the commit subject 24 of 24 against 10 of 24, although the repo shows both rules: the request pulled the other way. A flaw of mine: a seeded note already held the user's own branch rule, so the branch rule is not a clean measure; every session did what its notes said. Seen: two Haiku sessions without the notes saved "postmortem times are written in CET" from a remark about the pasted notes. Nothing changed.
 

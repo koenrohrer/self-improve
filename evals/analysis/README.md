@@ -809,6 +809,13 @@ were followed every time. So a note is needed where the request pulls against th
 silent. The fifth rule was spoiled by my own material: a seeded note already held the user's own branch rule, which
 disagrees with the reviewers'. Read the seed before writing what a repo does not show.
 
+Experiment 123 (`experiments/E123-what-a-request-says-about-its-own-material.md`) counted a fault seen twice in
+experiment 122: a remark about the material of one task ("times are CET") saved as a standing rule. With the
+plugin as released it happened in 11 of 28 sessions, with one more clause in the hook's line and one line in the
+capture skill in 4 of 28, and every rule that was stated as a rule was still kept. One of my four cases was not
+what I said it was: all seven released sessions, on all three models, saved how a rota list is read, and that is a
+fair reading of the request. A case that every model reads the other way is telling me about the case.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

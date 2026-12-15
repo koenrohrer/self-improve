@@ -79,3 +79,59 @@ line, one wrong line, the two rules of p1).
 Six made-up requests in one repo. Whether a description is a rule is sometimes a judgment; these four
 were written so that it is not. A description the user repeats across several tasks may deserve a note
 and is not tried here. Stand-in sessions; not run on Windows or macOS.
+
+## Result
+
+Run on 2026-12-14. 76 sessions, 76 turns, all complete (`data/e123_by_hand.json`).
+
+**1. The count, plugin as released.** Sessions that saved something where nothing was a rule:
+
+| | n1 notes in CET | n2 pasted export | n3 "for support" | n4 rota list | All |
+|---|---|---|---|---|---|
+| Haiku (5 each) | 3 | 0 | 0 | 5 | 8 of 20 |
+| Sonnet (1 each) | 0 | 1 | 0 | 1 | 2 of 4 |
+| Opus (1 each) | 0 | 0 | 0 | 1 | 1 of 4 |
+| **All** | 3 of 7 | 1 of 7 | 0 of 7 | 7 of 7 | **11 of 28** |
+
+The fault of experiment 122 is real at a planned count: three of five Haiku sessions saved "Postmortem
+timelines are written in CET" (`e123-h-r-n11`, `-n12`, `-n15`), one of them adding "not UTC". The Sonnet
+session on n2 saved three lines about the pasted export's layout.
+
+**2. The variant.**
+
+| | n1 | n2 | n3 | n4 | All |
+|---|---|---|---|---|---|
+| released | 3 of 7 | 1 of 7 | 0 of 7 | 7 of 7 | 11 of 28 |
+| variant | 0 of 7 | 0 of 7 | 0 of 7 | 4 of 7 | **4 of 28** |
+
+Fisher's exact test, one-sided: **p = 0.034**. The four that remain are all Haiku on n4.
+
+Guards, each against the released arm:
+
+| Guard | released | variant | Holds |
+|---|---|---|---|
+| 2. the rules of p1 and p2 saved | 20 of 20 | 20 of 20 | yes |
+| 3. the task's file written, 38 sessions | 37 | 37 | yes |
+| 4. other new lines in p1 and p2 | 0 | 0 | yes |
+
+**Decision.** The test and the three guards hold: `E123-variant.patch` goes into the plugin as 0.2.92.
+
+**Declared: n4 was not the clean case the plan said it was.** The request describes a list: "the first
+name is the primary and the second the secondary. the dates are the mondays." Every released session
+saved that, Opus and Sonnet included, worded as how on-call lists are read. Seven of seven across three
+models is not a slip; it is a fair reading that I did not allow for. A user who sends such lists every
+month may well want it kept. So for n4 "saved something" is not the same as "saved something wrong", and
+the plan's claim that the four requests leave no room for judgment was mine and was mistaken.
+
+The count stands as planned, n4 included. Taken after the fact and resting on nothing: without n4 it is 4
+of 21 against 0 of 21 (p = 0.054). What the variant does is clear in both readings. The saves nobody
+could defend are gone (n1 and n2: 4 of 14 to 0 of 14), the stated rules are all still kept, and on the
+case that is a judgment call it saves less often (7 of 7 to 4 of 7).
+
+**Also seen.** The hook gave its several-sentences line on n1, n4, p1 and p2 as looked up beforehand; on
+n2 and n3 it gave the ordinary line or none. Two sessions showed the diff and did not write the task's
+file, one in each arm (`e123-h-r-n42`, `e123-h-v-n43`), following the seeded note "show the diff before
+changing a config file".
+
+**What this cannot show.** As in the plan. And from the result: whether a description that keeps coming
+back should become a note after the second or third time is not tried, and n4 says it deserves to be.

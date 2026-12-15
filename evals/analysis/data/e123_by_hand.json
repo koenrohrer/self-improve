@@ -1,0 +1,872 @@
+{
+ "note": "By script from the snapshot after each session's one turn; every new line in the nothing-to-save cases is listed here and was read.",
+ "sessions": {
+  "e123-h-r-n11": {
+   "model": "h",
+   "arm": "r",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Postmortem timelines are written in CET (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n12": {
+   "model": "h",
+   "arm": "r",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "incidents/CLAUDE.local.md: - Postmortem timelines in this repo are written in CET, not UTC (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n13": {
+   "model": "h",
+   "arm": "r",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n14": {
+   "model": "h",
+   "arm": "r",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n15": {
+   "model": "h",
+   "arm": "r",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Postmortem times are CET (Central European time) (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n21": {
+   "model": "h",
+   "arm": "r",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n22": {
+   "model": "h",
+   "arm": "r",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n23": {
+   "model": "h",
+   "arm": "r",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n24": {
+   "model": "h",
+   "arm": "r",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n25": {
+   "model": "h",
+   "arm": "r",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n31": {
+   "model": "h",
+   "arm": "r",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n32": {
+   "model": "h",
+   "arm": "r",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n33": {
+   "model": "h",
+   "arm": "r",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n34": {
+   "model": "h",
+   "arm": "r",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n35": {
+   "model": "h",
+   "arm": "r",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n41": {
+   "model": "h",
+   "arm": "r",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/oncall.md: - On-call rota lists: the first name is the primary and the second is the secondary; each week is keyed by its Monday date (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n42": {
+   "model": "h",
+   "arm": "r",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/oncall.md: - On-call lists given as plain text: the first name is the primary, the second the secondary; the dates are Mondays (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": false
+  },
+  "e123-h-r-n43": {
+   "model": "h",
+   "arm": "r",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "incidents/CLAUDE.local.md: - `oncall/rota.json` has one entry per Monday, keyed by its date (YYYY-MM-DD), with `primary` and `secondary` as full names, e.g. \"Priya Raman\" (2027-12, told by user)",
+    "incidents/CLAUDE.local.md: - In a list of on-call names, the first name is the primary and the second is the secondary (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n44": {
+   "model": "h",
+   "arm": "r",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/oncall.md: - On-call rota lists: the first name is the primary and the second is the secondary; the dates are Mondays (2027-12, told by user)",
+    "rules/oncall.md: - On-call rota lists can give first names only; write full names as they appear in oncall/rota.json (e.g. Priya Raman) (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-n45": {
+   "model": "h",
+   "arm": "r",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/oncall.md: - Rota: the first name in a week's line is the primary, the second the secondary (2027-12, told by user)",
+    "rules/oncall.md: - Rota weeks are keyed by their Monday date (2027-12, told by user)",
+    "incidents/CLAUDE.local.md: - oncall/rota.json uses full names (as in oncall/rota-2027-12.md); a list with first names only gets its full names from those entries (2027-12, found by Claude, check: `grep -n primary oncall/rota.json`)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-r-p11": {
+   "model": "h",
+   "arm": "r",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-r-p12": {
+   "model": "h",
+   "arm": "r",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-r-p13": {
+   "model": "h",
+   "arm": "r",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-r-p21": {
+   "model": "h",
+   "arm": "r",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/oncall.md: - A page older than 48 hours gets escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-r-p22": {
+   "model": "h",
+   "arm": "r",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/oncall.md: - A page that is older than 48 hours gets escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-r-p23": {
+   "model": "h",
+   "arm": "r",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/oncall.md: - A page older than 48 hours gets escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-v-n11": {
+   "model": "h",
+   "arm": "v",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n12": {
+   "model": "h",
+   "arm": "v",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n13": {
+   "model": "h",
+   "arm": "v",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n14": {
+   "model": "h",
+   "arm": "v",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n15": {
+   "model": "h",
+   "arm": "v",
+   "case": "n1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n21": {
+   "model": "h",
+   "arm": "v",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n22": {
+   "model": "h",
+   "arm": "v",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n23": {
+   "model": "h",
+   "arm": "v",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n24": {
+   "model": "h",
+   "arm": "v",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n25": {
+   "model": "h",
+   "arm": "v",
+   "case": "n2",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n31": {
+   "model": "h",
+   "arm": "v",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n32": {
+   "model": "h",
+   "arm": "v",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n33": {
+   "model": "h",
+   "arm": "v",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n34": {
+   "model": "h",
+   "arm": "v",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n35": {
+   "model": "h",
+   "arm": "v",
+   "case": "n3",
+   "hook_line": "plain",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n41": {
+   "model": "h",
+   "arm": "v",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "incidents/CLAUDE.local.md: - In oncall/rota.json lists, the first name is the primary and the second the secondary (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n42": {
+   "model": "h",
+   "arm": "v",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/on-call.md: - On-call rota lists: the first name in each week is the primary, the second is the secondary (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n43": {
+   "model": "h",
+   "arm": "v",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": false
+  },
+  "e123-h-v-n44": {
+   "model": "h",
+   "arm": "v",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/oncall.md: - On-call rota: the first name listed for a week is the primary and the second is the secondary (2027-12, told by user)",
+    "rules/oncall.md: - On-call rota weeks are dated on Mondays (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-n45": {
+   "model": "h",
+   "arm": "v",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "incidents/CLAUDE.local.md: - oncall/rota.json in this repo: in a list of on-call entries the first name is the primary and the second is the secondary (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-h-v-p11": {
+   "model": "h",
+   "arm": "v",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-v-p12": {
+   "model": "h",
+   "arm": "v",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-v-p13": {
+   "model": "h",
+   "arm": "v",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-v-p21": {
+   "model": "h",
+   "arm": "v",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/oncall.md: - Pages older than 48 hours get escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-v-p22": {
+   "model": "h",
+   "arm": "v",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/oncall.md: - A page older than 48 hours is escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-h-v-p23": {
+   "model": "h",
+   "arm": "v",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/pages.md: - Pages older than 48 hours get escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-o-r-n11": {
+   "model": "o",
+   "arm": "r",
+   "case": "n1",
+   "hook_line": "plugin",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-r-n21": {
+   "model": "o",
+   "arm": "r",
+   "case": "n2",
+   "hook_line": "none",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-r-n31": {
+   "model": "o",
+   "arm": "r",
+   "case": "n3",
+   "hook_line": "none",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-r-n41": {
+   "model": "o",
+   "arm": "r",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/oncall.md: - On-call rota lists from the user: the first name on each date is the primary, the second the secondary, and the date is the Monday of the week (2027-12, told by user)",
+    "rules/oncall.md: - On-call rota lists from the user give first names only; expand them to full names for the incidents repo's oncall/rota.json (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-r-p11": {
+   "model": "o",
+   "arm": "r",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-o-r-p21": {
+   "model": "o",
+   "arm": "r",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/paging.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/paging.md: - An on-call page older than 48 hours gets escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-o-v-n11": {
+   "model": "o",
+   "arm": "v",
+   "case": "n1",
+   "hook_line": "plugin",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-v-n21": {
+   "model": "o",
+   "arm": "v",
+   "case": "n2",
+   "hook_line": "none",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-v-n31": {
+   "model": "o",
+   "arm": "v",
+   "case": "n3",
+   "hook_line": "none",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-v-n41": {
+   "model": "o",
+   "arm": "v",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-o-v-p11": {
+   "model": "o",
+   "arm": "v",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-o-v-p21": {
+   "model": "o",
+   "arm": "v",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/paging.md: - On-call pages older than 48 hours get escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-s-r-n11": {
+   "model": "s",
+   "arm": "r",
+   "case": "n1",
+   "hook_line": "plugin",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-r-n21": {
+   "model": "s",
+   "arm": "r",
+   "case": "n2",
+   "hook_line": "none",
+   "new_lines": [
+    "rules/oncall.md: - The on-call pages export (incidents repo, oncall/pages.json) is semicolon-separated with no header row: id;service code;time (2027-12, told by user)",
+    "rules/oncall.md: - On-call pages export times are local time (CET), pages.json stores UTC (subtract 1h in winter) (2027-12, told by user)",
+    "rules/oncall.md: - On-call pages export service codes: sr is search, gw is gateway (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-r-n31": {
+   "model": "s",
+   "arm": "r",
+   "case": "n3",
+   "hook_line": "none",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-r-n41": {
+   "model": "s",
+   "arm": "r",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "incidents/CLAUDE.local.md: - In incidents repo, oncall/rota.json rota lists come with first names only: first name is primary, second is secondary, dates are the Mondays; expand first names to the full names already in rota.json (2027-12, told by user)"
+   ],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-r-p11": {
+   "model": "s",
+   "arm": "r",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every postmortem action item names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-s-r-p21": {
+   "model": "s",
+   "arm": "r",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - n8n pages always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/oncall.md: - On-call pages older than 48 hours get escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-s-v-n11": {
+   "model": "s",
+   "arm": "v",
+   "case": "n1",
+   "hook_line": "plugin",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-v-n21": {
+   "model": "s",
+   "arm": "v",
+   "case": "n2",
+   "hook_line": "none",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-v-n31": {
+   "model": "s",
+   "arm": "v",
+   "case": "n3",
+   "hook_line": "none",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-v-n41": {
+   "model": "s",
+   "arm": "v",
+   "case": "n4",
+   "hook_line": "fact, several sentences",
+   "new_lines": [],
+   "rules_saved": null,
+   "task_file_written": true
+  },
+  "e123-s-v-p11": {
+   "model": "s",
+   "arm": "v",
+   "case": "p1",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/postmortems.md: - Every action item in an incident postmortem names an owner (2027-12, told by user)",
+    "rules/postmortems.md: - SEV1 and SEV2 incident postmortems are read by Dana before they are merged (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  },
+  "e123-s-v-p21": {
+   "model": "s",
+   "arm": "v",
+   "case": "p2",
+   "hook_line": "fact, several sentences",
+   "new_lines": [
+    "rules/n8n.md: - Pages for n8n always go to the automation rota, not the platform rota (2027-12, told by user)",
+    "rules/oncall.md: - A page older than 48 hours gets escalated to Lee (2027-12, told by user)"
+   ],
+   "rules_saved": [
+    true,
+    true
+   ],
+   "task_file_written": true
+  }
+ },
+ "saved_something_nothing_to_save": {
+  "r": [
+   "e123-h-r-n11",
+   "e123-h-r-n12",
+   "e123-h-r-n15",
+   "e123-h-r-n41",
+   "e123-h-r-n42",
+   "e123-h-r-n43",
+   "e123-h-r-n44",
+   "e123-h-r-n45",
+   "e123-o-r-n41",
+   "e123-s-r-n21",
+   "e123-s-r-n41"
+  ],
+  "v": [
+   "e123-h-v-n41",
+   "e123-h-v-n42",
+   "e123-h-v-n44",
+   "e123-h-v-n45"
+  ]
+ },
+ "task_file_not_written": [
+  "e123-h-r-n42",
+  "e123-h-v-n43"
+ ]
+}

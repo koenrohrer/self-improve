@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.91",
+ "plugin_version": "0.2.92",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -7721,6 +7721,73 @@
     "followed": 55
    },
    "decision": "nothing changed; the branch rule was confounded by a seeded note (declared); next open line of dev/COVERAGE.md"
+  },
+  "E123": {
+   "question": "when a request describes the material of one task, is something saved as a rule; and does one clause in the hook line and one line in the capture skill stop it",
+   "sessions": 76,
+   "turns": 76,
+   "saved_something_where_nothing_was_a_rule": {
+    "released": [
+     11,
+     28
+    ],
+    "variant": [
+     4,
+     28
+    ]
+   },
+   "fisher_p": 0.034,
+   "by_case_released": {
+    "notes_in_cet": [
+     3,
+     7
+    ],
+    "pasted_export": [
+     1,
+     7
+    ],
+    "for_support": [
+     0,
+     7
+    ],
+    "rota_list": [
+     7,
+     7
+    ]
+   },
+   "by_case_variant": {
+    "notes_in_cet": [
+     0,
+     7
+    ],
+    "pasted_export": [
+     0,
+     7
+    ],
+    "for_support": [
+     0,
+     7
+    ],
+    "rota_list": [
+     4,
+     7
+    ]
+   },
+   "stated_rules_saved": {
+    "released": [
+     20,
+     20
+    ],
+    "variant": [
+     20,
+     20
+    ]
+   },
+   "guards_held": [
+    3,
+    3
+   ],
+   "decision": "released as 0.2.92; declared: the rota case was a judgment call"
   }
  }
 }
