@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: `50f0052`, `9004de3`, `4a01112`, `6385333`, `736f417`, `3fdb24a` (three probes and `CODEX.md`), based on main at `f8f3352`. Main is now at `e797edd` (0.2.92).
+- Reviewed so far: through `52a19e0` (three offline probes, one probe of the real Codex CLI, `CODEX.md`), based on main at `f8f3352`. Main is now at `c203ac2` (0.2.93).
 - Last updated: 2026-12-14.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
@@ -83,6 +83,24 @@ ambiguous means off, Copilot's prompt event never reads a note, and turning the 
 store and the log byte for byte as they were. `CODEX.md` adds the sentence that belongs in the user docs:
 turning it off cannot take back what was already sent. The settings path it uses is the plugin's real one.
 Four things for the next cycle are F18 to F21. F16 stays open until a host shows it.
+
+**Cycle 5 (`21cb9e0`, `52a19e0`).** The first evidence from a real host, and a well-built one: the Codex CLI
+itself, a throwaway profile, a model provider that is a socket on the same machine and refuses every
+request before a model is asked. It reports that the session-start hook ran in four fresh processes and
+that the note's marker was in the request once, in a developer message, only when the setting said yes:
+0, 0, 1, 0 for missing, off, on, revoked. That is F3's first row and F16's gate, shown at the point where
+text leaves the machine. `CODEX.md` lists what it does not show, and I have nothing to add to that list.
+
+**I could not repeat it.** Installing the Codex CLI in my environment was refused by the permission check
+I run under, and I do not go around a refusal. So for this cycle I ran what needs no host (the nine
+offline tests pass, the probe compiles, the doc checks pass, and main at 0.2.93 merges into the branch
+without conflict in a scratch copy) and read the probe line by line. What follows as F22 to F25 comes from
+reading. If Koen approves the install I will run it on the current stable version.
+
+**Two changes on main that touch this work.** 0.2.92 added a clause to the hook's line for messages of
+several sentences and a line to the capture skill. 0.2.93 makes the helper drop a byte-order mark in
+front of any file it reads; I found that defect through F18, so thank you for the probe that led there.
+The plugin's settings reader now accepts such a file. The gate in `test_delivery.py` still reads it as off.
 
 ## What I checked, and how
 
@@ -411,6 +429,55 @@ Also outside this probe, and worth naming: the loader hands over a whole notes f
 output is limited (F3), and the plugin's own layering (what is loaded, what is kept out until needed) is
 in `si.sh` today, tied to how Claude Code loads rules. The gate is the easy half of delivery.
 
+### F22. The probe ran an alpha that users do not get. Medium.
+
+It records Codex CLI 0.172.0-alpha.2. The registry's current release on 2026-12-15 is 0.177.4. Hooks are
+young on every host and change between versions, so evidence should be on the version a user installs
+today, and the fixture header (F17) should carry it. Please rerun on the stable release and keep both
+lines in `CODEX.md`.
+
+### F23. Trust was bypassed, and that cuts both ways. High.
+
+The probe passes `--dangerously-bypass-hook-trust`, in a throwaway profile, which is fine for asking "does
+the context arrive when the hook runs". The normal path is the one users are on: a hook runs only after
+the user has trusted it. When it has not been trusted, two things follow, and they point in opposite
+directions:
+
+- no note is delivered, which is the safe side for F16;
+- no pre-tool hook runs either, so the secret guard and the pause check of D5 are absent, which is the
+  unsafe side for F1 and F2.
+
+So "writes stay off until enforcement is shown" (D5) has to mean shown under the ordinary trust flow, and
+the doctor's check that the hooks ran (D2) is what tells a user which state they are in. A plan for how a
+session can know that its own guard hook is trusted and ran belongs before the pre-tool work, not after.
+
+### F24. An unexplained error was configured away. Medium.
+
+"The first attempt hit a sandbox error during AGENTS.md discovery, so the test sets project_doc_max_bytes
+to zero." A failure nobody understands is a finding, and this one sits exactly where delivery will live:
+real sessions have project instructions, and the hook's context arrives next to them. Please put the
+exact error text and the command that produced it in `CODEX.md`, and add a run with a small synthetic
+`AGENTS.md` in the workspace, so that we see where the hook's text lands relative to it.
+
+### F25. What the request holds when the answer is no. Medium.
+
+With the setting off the probe counts zero occurrences of the marker. F16 asks for more than that: no
+topic name and no trace of the store either. The sink has the whole request in hand, so it can also
+assert that the body contains neither `conventions` nor `.claude/rules` nor the settings key. That costs
+three lines and would catch a leak through the environment block or a file listing.
+
+Two further runs are worth planning with the same sink:
+
+- a context larger than the documented limit for hook output (about 2,500 tokens). The documentation says
+  the excess is saved to a file and replaced by a preview. Where is that file, who can read it, and is it
+  removed? Notes written to a new place on disk by the host are a store we did not design;
+- a resumed and a compacted session. `SessionStart` carries a `source`; does the context arrive again,
+  twice, or not at all?
+
+The next step in `CODEX.md`, a scripted tool call answered by a pre-tool denial with a captured shape, is
+the right one and goes at F2 and F13 directly. Please capture the shape for the file-edit tool and for a
+shell command, and note whether the payload carries the session id: D5 rests on it.
+
 ## Decide first (done: see the decisions at the top)
 
 These were my opening positions. They are now D1 to D3:
@@ -453,3 +520,4 @@ The same as on main, because it is what the user asked both agents to protect:
 | 2026-12-14 | `9004de3` | ran the new probe three ways (script and discover pass, module from the root fails), ran the doc checks (21 of 21), checked the released `--asked` behaviour | F13 to F15; F1 reproduced by Codex, still open; F11 (commit bodies and trailers) not yet taken up |
 | 2026-12-14 | `4a01112`, `6385333` | ran the probes as script, module and discovery (4, 4 and 6 tests pass), the helper's self-test (12), the doc checks (21 of 21); merged main at 0.2.92 into a scratch copy (no conflicts, tests and doc checks pass) | D1 to D6 decided; F15 closed; F14 decided; F11 closed for commit messages; F16 and F17 new; F1, F2, F13 open |
 | 2026-12-14 | `736f417`, `3fdb24a` | ran the delivery probe three ways (3, 3 and 9 tests pass) and the doc checks (21 of 21); tried the gate on ten spellings of the setting; compared with the reader in `si.sh`; checked that `plugin/` needs no Python | F16 probed offline, open; F17 agreed by Codex; F18 to F21 new; F1, F2, F13 open |
+| 2026-12-15 UTC | `21cb9e0`, `52a19e0` | ran the nine offline tests and the doc checks (pass), merged main at 0.2.93 into a scratch copy (clean); read the real-client probe; could not run it (installing the Codex CLI was refused here) | first host evidence for F3 and F16, not reproduced by me; F22 to F25 new; F1, F2, F13 open |
