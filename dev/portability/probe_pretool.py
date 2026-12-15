@@ -76,8 +76,15 @@ def hook(mode):
             return
         if native:
             # Native preToolUse is selected by the launcher. toolArgs stays opaque.
-            if event["toolName"] != "bash" or "toolArgs" not in event or "hook_event_name" in event:
+            tools = ("bash", "create", "edit", "str_replace_editor", "apply_patch")
+            if (event["toolName"] not in tools or "toolArgs" not in event or
+                    any(key in event for key in ("hook_event_name", "tool_name", "tool_input"))):
                 raise ValueError("unexpected native event")
+        elif host == "copilot":
+            if (event["hook_event_name"] != "PreToolUse" or
+                    event["tool_name"] not in ("Bash", "Edit", "Write") or
+                    "tool_input" not in event or "toolName" in event or "toolArgs" in event):
+                raise ValueError("unexpected compatible event")
         elif event["hook_event_name"] != "PreToolUse" or event["tool_name"] != "Bash":
             raise ValueError("unexpected tool event")
     except (ValueError, KeyError, RecursionError):
@@ -86,6 +93,9 @@ def hook(mode):
         return deny(host, INVALID)
     marker = home / ".claude/self-improve/paused" / sid
     paused = marker.is_file() and marker.read_text().startswith("paused")
+    if host == "copilot":
+        # Keep opaque argument keys out of diagnostic files and Codex fault injection.
+        return deny(host, REASON if paused else CONTROL)
     if (home / "paired").exists():
         # Compare what arrived without trusting the command as an identity source.
         digest = hashlib.sha256(event["tool_input"]["command"].encode()).hexdigest()
@@ -159,6 +169,12 @@ def check_envelopes():
                 subprocess.run(helper + ["pause", "copilot-sample"], cwd=home, env=env,
                                check=True, timeout=5, capture_output=True)
                 check(valid, REASON)
+                for tool in ("Edit", "Write"):
+                    event = dict(base, tool_name=tool, session_id="sample")
+                    check(json.dumps(event), REASON)
+                    check(json.dumps(dict(event, session_id="other")), CONTROL)
+                    check(json.dumps(dict(event, toolName="edit")), INVALID)
+                print("compatible Edit and Write: 6 controls passed")
                 # Same paused Copilot session across the two CLI formats.
                 mode = "--copilot-native"
                 native = {"cwd": tmp, "timestamp": 1, "toolName": "bash"}
