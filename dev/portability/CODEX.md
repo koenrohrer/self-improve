@@ -377,3 +377,39 @@ Next verify the disposable hook's trust and enabled state via hooks/list
 before checking hook/completed and warning notifications in app-server.
 Require positive hook execution before interpreting a missing warning.
 D1, D5 and the owner merge restriction remain unchanged.
+
+## F42 app-server event on 2026-12-15
+
+Run `python3 dev/portability/probe_app_server.py` in the clean Linux
+environment described above. Commit 7e822d7 uses codex-cli 0.172.0-alpha.2
+over stdio and the existing loopback sink. Each case started a fresh
+server and ephemeral thread. No trust override was used. After checking
+the single generated command and source, the harness wrote its current
+hash to hooks.state in the temporary config only. This simulates prior
+review and does not test interactive approval.
+
+| hooks/list status | Case | SessionStart ran | Warning entry | Note in request |
+| --- | --- | --- | --- | --- |
+| untrusted | Oversized | No | No | No |
+| trusted | Oversized | Yes | Yes | No |
+| trusted | Consent revoked | Yes | No | No |
+| trusted | Short note, consent restored | Yes | No | Once |
+| modified | Command changed | No | No | No |
+
+All three hook session hashes matched the corresponding thread IDs.
+The exact overflow message was in the [app-server](https://developers.openai.com/codex/app-server/)
+`hook/completed` notification at `params.run.entries` with kind
+`warning`. It stayed out of the request. An unrelated model metadata
+warning was also observed during exploration. Never count an arbitrary
+warning as evidence. Expecting no warning for trusted overflow failed
+in a scratch control. All 28 exec checks, nine unit tests and 12 helper
+self-tests also passed.
+
+F42 remains open for display. Use the matching completion entry as the
+candidate client signal. The sink returns HTTP 400 before inference.
+No VS Code, Copilot, model behavior or host writes were tested. D1, D5
+and the owner merge restriction stand.
+
+Next check two simultaneous threads in one server with different repo
+markers. Require each completion, warning and request to match its own
+thread before relying on this signal in a shared editor process.
