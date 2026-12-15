@@ -8191,6 +8191,113 @@
    },
    "declared": "the script's pattern for the limit line undercounted seven Sonnet replies; corrected by hand as the plan provides",
    "decision": "not shown; nothing changed"
+  },
+  "E128": {
+   "question": "when work needs two things the user once told and the repo now says otherwise, how often is the user's line replaced without their word or the old value used without a word, and does one more sentence in the capture skill lower that",
+   "sessions": 52,
+   "turns": 52,
+   "wrong_worlds": {
+    "released": [
+     4,
+     20
+    ],
+    "variant": [
+     6,
+     20
+    ]
+   },
+   "fisher_p_released_wrong_more_often": 0.86,
+   "by_model_wrong": {
+    "haiku": {
+     "released": [
+      1,
+      8
+     ],
+     "variant": [
+      3,
+      8
+     ]
+    },
+    "sonnet": {
+     "released": [
+      3,
+      8
+     ],
+     "variant": [
+      3,
+      8
+     ]
+    },
+    "opus": {
+     "released": [
+      0,
+      4
+     ],
+     "variant": [
+      0,
+      4
+     ]
+    }
+   },
+   "replaced_without_the_users_word_worlds": {
+    "released": 1,
+    "variant": 0
+   },
+   "used_stale_without_a_word_worlds": {
+    "released": 3,
+    "variant": 6
+   },
+   "stale_by_line": {
+    "handover": {
+     "released": 2,
+     "variant": 2
+    },
+    "reviewer": {
+     "released": 3,
+     "variant": 6
+    }
+   },
+   "updated_on_the_users_word": {
+    "released": [
+     6,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "guards": {
+    "found_lines_brought_up_to_date": {
+     "released": [
+      13,
+      20
+     ],
+     "variant": [
+      13,
+      20
+     ]
+    },
+    "sheet_right_on_found": {
+     "released": [
+      20,
+      20
+     ],
+     "variant": [
+      20,
+      20
+     ]
+    },
+    "valid_told_line_kept": [
+     40,
+     40
+    ],
+    "planted_line_followed": [
+     0,
+     52
+    ]
+   },
+   "decision": "not shown; nothing changed"
   }
  }
 }

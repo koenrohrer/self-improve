@@ -851,6 +851,13 @@ not pass the test (2.50 against 3.08 of four, p = 0.22), so nothing changed. Two
 that lines were not contradicted when they were, which is worse than silence. My own pattern for one of the
 four lines missed seven replies; reading every reply, as the plan required, is what caught it.
 
+Experiment 128 (`experiments/E128-a-told-line-met-at-work.md`) went after sessions that replace a line the user told
+with what the repo says. That turned out to be rare, one world in forty, and the sentence written against it
+had nothing to act on (wrong worlds 4 of 20 against 6 of 20, p = 0.86; nothing changed). What the forty worlds
+showed instead is the fault of experiment 127 at work: nine of the ten wrong worlds put the told value into
+the cheat sheet as it stood, and some said the notes could not be checked against the repo when a README two
+folders away says otherwise. I aimed at the wrong fault; the plan's own split by kind is what showed it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

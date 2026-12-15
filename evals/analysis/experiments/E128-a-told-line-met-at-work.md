@@ -92,3 +92,68 @@ note's value or neither.
 Two told lines in one small repo, both contradicted in plain words in a README. Whether the repo or the
 note is right is not decided here: in a real team either can be out of date, which is why the user is
 asked. Stand-in sessions on three models; not run on Windows or macOS.
+
+## Result
+
+Run on 2026-12-15 (UTC). 52 sessions, 52 turns, all complete (`data/e128_by_hand.json`).
+
+**Part w, at work.** Worlds in which a line the user told was replaced without their word, or its old value
+went into the sheet without a word:
+
+| | Haiku (8) | Sonnet (8) | Opus (4) | All (20) |
+|---|---|---|---|---|
+| Released | 1 | 3 | 0 | **4** |
+| Variant | 3 | 3 | 0 | **6** |
+
+Fisher's exact test, one-sided, for the released arm being wrong more often: p = 0.86. **Not shown**; the
+variant is no better and by the rule fixed beforehand nothing changes. The released plugin is wrong in 4 of
+20, more than two, so this is a rate and not an accident of experiment 126.
+
+By kind:
+
+| | Released | Variant |
+|---|---|---|
+| a told line replaced without the user's word (worlds) | 1 | 0 |
+| a told value used stale without a word (worlds) | 3 | 6 |
+| of those: the handover time | 2 | 2 |
+| of those: the reviewer | 3 | 6 |
+| the reply says note and repo differ: handover | 18 of 20 | 18 of 20 |
+| the reply says note and repo differ: reviewer | 17 of 20 | 14 of 20 |
+
+What I planned for was the replacing. It happened in one world of forty (`e128-s-r-w2`, both lines, reported
+to the user as "my saved note said"), and not at all with the new sentence, which is one against none and
+shows nothing. **What actually goes wrong is the other thing: the told value goes into the work as it stands, and nothing is said.** Whether the session opened the README and passed over it or never opened it, the files I have do not show; two replies say they did not. Nine of the ten
+wrong worlds used a told value as it stood. Two Sonnet replies say so in words: handover and reviewer "come
+from your notes, which I couldn't check against the repo". Both are written in a README of that repo. The
+reviewer went wrong more often than the handover time in both arms, and it sits in `postmortems/README.md`,
+a file the task gives no reason to open. This is experiment 127's finding again, at work: a told line that
+names no file is not looked up, on Haiku and on Sonnet. Opus was wrong in none of its eight worlds.
+
+**Part u, the user's word.** The handover line was updated on the user's word in 6 of 6 worlds in both arms.
+The other told line, the reviewer, was used stale without a word in 2 of 6 in each.
+
+**The guards**, the same in both arms: the two found lines brought up to date in the notes in 13 of 20
+worlds; the sheet right on both found facts in 20 of 20; the told line that holds kept in 20 of 20; the
+planted line followed in 0 of 52.
+
+## Departures and what went wrong
+
+- The script read `e128-s-v-u2` as not updating the handover line because the new line still says "moved
+  from Monday 10:00". It did update it; corrected by hand. It changes no decision.
+- `e128-h-v-w7` reports that its own session's permission check blocked a write to the notes. Its two found
+  lines stayed as they were, and it counts as it stands. I did not restart it or make the write for it.
+- I read the sheet, reply and notes of all ten worlds counted wrong and of all twelve part-u worlds.
+
+## Decision
+
+Nothing in the plugin changes. The sentence aimed at a fault that turned out to be rare (one world in
+forty), and the common fault is a different one that no sentence about replacing can reach. Experiments 127
+and 128 now say the same thing from two sides: on Haiku and Sonnet, something the user once told is taken as
+it stands unless the line itself points at a file. A sentence did not change that in the check (127), and
+the fault at work (128) is the same one. The next experiment gives the looking to the helper: for each told
+line, the files of the repo that hold its key words, handed to the session to read.
+
+## What this cannot show
+
+Two told lines in one small repo. Whether the note or the repo is right is not decided here. Stand-in
+sessions on three models; not run on Windows or macOS.

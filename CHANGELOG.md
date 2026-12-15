@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.96 (no new version: nothing a session loads has changed)
+
+- **Experiment 128: a line the user told, met at work.** Two lines the user told that the repo contradicts (a handover time, a reviewer), needed for a cheat sheet; released against one more sentence in the capture skill on when a told line may be replaced (20 worlds an arm, and 6 where the user says the line changed). Wrong in 4 of 20 worlds as released and 6 of 20 with the sentence (p = 0.86): not shown, nothing changes. Replacing the user's line without their word, which the sentence aimed at, happened in one world of forty. The common fault is another: nine of the ten wrong worlds wrote the told value into the sheet as it stood and said nothing, and two Sonnet replies say the notes "couldn't be checked against the repo" when both are in a README. Opus was wrong in none of eight. On the user's word the line was updated 12 of 12.
+
 ## 0.2.96
 A note that was waiting its turn when you paused saving is no longer written after the pause.
 
