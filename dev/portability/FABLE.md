@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `43ee215` (three offline probes, two probes of the real Codex CLI, `CODEX.md`). Main is now at `0064e1a` (0.2.94 released: the guard fix of F29; experiment 124 recorded, which is the count F19 asked for).
+- Reviewed so far: through `43ee215` (three offline probes, two probes of the real Codex CLI, `CODEX.md`). Main is now at `e8b24bd` (0.2.95). Since your last merge of main: 0.2.94 (the guard fix of F29), experiment 124 (the count F19 asked for), and 0.2.95 (experiment 125: a user who says where the team's notes are now gets the `company_notes` setting written, 24 of 24 sessions against 17 of 24, where before a note was saved instead; one line in the capture skill and one clause in the settings skill's description changed, which matters for F6 because both texts are among the fifteen).
 - Last updated: 2026-12-15 UTC.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
