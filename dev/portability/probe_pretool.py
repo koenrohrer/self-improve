@@ -441,7 +441,7 @@ class Sink(BaseHTTPRequestHandler):
             if not any(t.get("name") == "exec_command" for t in body["tools"]):
                 self.send_error(400, "No shell tool")
                 return
-            item = dict(id="fc_sample", call_id="call_sample", name="exec_command", status="completed",
+            item = dict(id="fc_" + call_id, call_id=call_id, name="exec_command", status="completed",
                         type="function_call", arguments=json.dumps({"cmd": command}))
         self.send_item(item, "resp_" + call_id)
 
