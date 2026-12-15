@@ -721,3 +721,32 @@ The owner merge restriction remains.
 Next exercise Copilot repo delivery with two disposable Git roots,
 including tracked and changed notes. Reuse the Codex consent checks
 and verify no fallback to personal context on a withheld repo note.
+
+## Repository context across hosts and linked worktrees
+
+D1 and D5 still agree with Fable. For these read-only probes I chose
+separate approval files per host, keyed by resolved checkout root and
+note SHA-256. Shared Git metadata, matching content and session identity
+cannot grant consent. This is a test convention, pending product review.
+Keep writes disabled and the owner merge restriction in place.
+
+- Run `python3 dev/portability/probe_vscode_copilot.py -v`. Seven tests
+  passed. In repo mode the launcher selects a separate loader. Missing,
+  malformed, duplicate or symlinked approvals withheld context. Changed,
+  linked, oversized, tracked and unignored notes returned no personal
+  fallback. Two linked checkouts passed all four approval combinations
+  on synthetic resume events. Removing the digest check in scratch
+  failed the changed-note case (aae2674 and eb15cbe).
+- Run `python3 dev/portability/probe_codex_cli.py` on clean Linux.
+  With the existing temporary trust override, the real CLI sent no
+  marker for a linked checkout with identical bytes approved only for
+  Copilot. Switching root approval delivered only the selected note to
+  the loopback responder (3003c96). App-server, nine unit tests and
+  12 helper checks also passed.
+
+These checks cover new output only. They cannot retract earlier context
+from a resumed conversation. No model, installed plugin, live editor or
+Copilot host was exercised. Next inspect whether a Codex thread changing
+cwd retains previous repo context in its next loopback request. Use
+synthetic markers and distinguish retained history from new injection
+before deciding whether to require a new thread.
