@@ -55,11 +55,13 @@ def hook(mode):
     home = Path.home()
     if not (home / "offline-fixture").is_file() or home / ".codex" != Path(os.environ["CODEX_HOME"]):
         raise RuntimeError("disposable profile required")
-    host = "copilot" if mode == "--copilot-pretool" else "codex"
+    native = mode == "--copilot-native"
+    host = "copilot" if native or mode == "--copilot-pretool" else "codex"
     try:
         event = json.load(sys.stdin, object_pairs_hook=unique_fields)
-        if not isinstance(event, dict) or "session_id" not in event:
-            raise ValueError("expected snake case event")
+        key = "sessionId" if native else "session_id"
+        if not isinstance(event, dict) or key not in event:
+            raise ValueError("unexpected identity format")
         # Fault injection only in the fixed loopback test command.
         if mode == "--omit-id":
             del event["session_id"]
@@ -72,7 +74,11 @@ def hook(mode):
             if (home / "pause-next").exists():
                 subprocess.run(["bash", str(HELPER), "pause", sid], check=True, capture_output=True)
             return
-        if event["hook_event_name"] != "PreToolUse" or event["tool_name"] != "Bash":
+        if native:
+            # Native preToolUse is selected by the launcher. toolArgs stays opaque.
+            if event["toolName"] != "bash" or "toolArgs" not in event or "hook_event_name" in event:
+                raise ValueError("unexpected native event")
+        elif event["hook_event_name"] != "PreToolUse" or event["tool_name"] != "Bash":
             raise ValueError("unexpected tool event")
     except (ValueError, KeyError, RecursionError):
         if mode == "--start":
@@ -153,6 +159,19 @@ def check_envelopes():
                 subprocess.run(helper + ["pause", "copilot-sample"], cwd=home, env=env,
                                check=True, timeout=5, capture_output=True)
                 check(valid, REASON)
+                # Same paused Copilot session across the two CLI formats.
+                mode = "--copilot-native"
+                native = {"cwd": tmp, "timestamp": 1, "toolName": "bash"}
+                for args in (base["tool_input"], json.dumps(base["tool_input"])):
+                    envelope = dict(native, toolArgs=args)
+                    check(json.dumps(dict(envelope, sessionId="sample")), REASON)
+                    check(json.dumps(dict(envelope, sessionId="other")), CONTROL)
+                    for fields in ({}, {"session_id": "sample"},
+                                   {"sessionId": "sample", "session_id": "other"},
+                                   {"sessionId": ""}, {"sessionId": "sam.ple"},
+                                   {"sessionId": "sample", "hook_event_name": "SessionStart"}):
+                        check(json.dumps(dict(envelope, **fields)), INVALID)
+                print("native Copilot CLI: 12 invalid envelopes and 4 controls passed")
             print(host, len(invalid), "invalid envelopes denied and session controls passed")
 
 
@@ -378,7 +397,7 @@ class Sink(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     if len(sys.argv) == 2 and sys.argv[1] in (
-            "--start", "--pretool", "--copilot-pretool", "--omit-id", "--conflict"):
+            "--start", "--pretool", "--copilot-pretool", "--copilot-native", "--omit-id", "--conflict"):
         hook(sys.argv[1])
     elif sys.argv[1:] == ["--stdin-tests"]:
         check_envelopes()
