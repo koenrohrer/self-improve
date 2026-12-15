@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.93",
+ "plugin_version": "0.2.94",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1542,7 +1542,7 @@
   {
    "name": "Secret guard",
    "file": "dev/test_secret_guard.py",
-   "result": "136 of 136 cases"
+   "result": "144 of 144 cases"
   }
  ],
  "not_tested": [

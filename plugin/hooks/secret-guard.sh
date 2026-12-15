@@ -22,6 +22,9 @@ CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "secret guard: this script has Windows line endings and is not running" >&2; exit 0; } # keep this comment: it absorbs the stray CR
 
 SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|\.claude[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\[:space:]]+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
+# A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
+# only when the command also names .claude: the variable may be holding that folder.
+VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
 VAL='[A-Za-z0-9/+_.=-]{16,}'
@@ -356,7 +359,12 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
     Bash|PowerShell) target=$CMD; text=$CMD ;;
     *) target=$TARGET; text=$TEXT ;;
   esac
-  [[ $target =~ $SCOPE ]] || return 0
+  if [[ ! $target =~ $SCOPE ]]; then
+    case $TOOL in
+      Bash|PowerShell) [[ $target == *.claude* && $target =~ $VARSCOPE ]] || return 0 ;;
+      *) return 0 ;;
+    esac
+  fi
   [ -n "$text" ] || return 0
   unescape "$text"; text=$OUT
   find_secret "$text"
@@ -449,7 +457,7 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-[[ $INPUT =~ $SCOPE ]] || exit 0
+[[ $INPUT =~ $SCOPE ]] || [[ $INPUT == *.claude* && $INPUT =~ $VARSCOPE ]] || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"

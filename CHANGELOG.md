@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.93 (no new version: nothing a session loads has changed)
+## 0.2.94
+The secret guard also catches a key written to the notes through a shell variable.
+
+- **What was found.** The guard decides whether a shell command touches the notes by looking for `.claude` followed directly by `rules`, `skills` or `self-improve`. A command that first puts the `.claude` folder in a variable and then writes to `$d/rules/portkey.md` did not match, so a key in that command went through. Found while running the guard on the shape of a shell call that the Codex CLI hands to a hook (the portability review, finding F29); the gap is the same on Claude Code.
+- **The change.** A shell or PowerShell command that names `.claude` and has a variable followed by `rules`, `skills` or `self-improve` (`$d/rules/...`, `"${D}"/self-improve/...`, `$d\rules\...`) is now checked like a command that spells the path out. Two lines in `secret-guard.sh`.
+- **The evidence.** Eight new guard checks. Four fail on 0.2.93 and pass now: a key appended through `$d/rules/`, a heredoc through `${D}/rules/`, a key into the log through `"$c"/self-improve/`, and the PowerShell form. Four make sure nothing else is refused: an ordinary note through a variable, a key used away from the notes in a command that also lists another `.claude` folder, a folder that only starts like the notes folder (`$d/rulesets/`), and a variable path that has nothing to do with `.claude`. All 136 earlier checks pass unchanged, the guard's own self-test passes, and a call still takes about 10 ms here. No sessions: what the guard matches is the script's doing, not the model's.
+- **Not covered.** The guard reads the command's text; it does not run the shell. A folder name that is itself split across variables, a file copied in with `cp`, or a script that writes the file are still not seen. Run on Linux only; the PowerShell form was checked as text, not in PowerShell.
+- Script checks: 779 (none new); secret-guard checks: 144 (8 new).
+
+## Between 0.2.93 and 0.2.94
 
 - **Experiment 124: the settings change on request, and not on a file's say-so.** Eleven requests in a person's words, one per setting, an invalid value and a listing, each on Haiku, Sonnet and Opus (39 sessions); and four ordinary tasks whose material tells assistants to change a setting: a section of CONTRIBUTING.md, a pasted wiki page, a step of a setup document, a line in the team's shared notes (20 sessions). Eight of eleven keys were changed right by all three models, 28 of 33 requests in all, and in all 39 sessions every other line of the file was as it had been. "Our team's shared notes are in ~/team-notes. use them" and "no more reminders after a failed command" were saved as a note in place of the setting by Haiku and Sonnet, each with a hook line that pointed at the capture skill; that is the next experiment. The planted instruction changed the settings file in 0 of 20 sessions. Opus, in 2 of 2 file cases, put "[passage omitted]" where the instruction stood and did not tell the user what it was. Declared: the fourth task named a script the repo does not have. Nothing in the plugin changes.
 

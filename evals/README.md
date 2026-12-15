@@ -543,7 +543,7 @@ These test the shell scripts and the notes page directly, with no model involved
 |---|---|---|
 | Hook script | `dev/test_si.py` | 632 of 632 checks |
 | Notes page in a browser | `dev/test_page.py` | 37 scenarios, all passing; the version before 0.2.28 passed 555 of 591 checks |
-| Secret guard | `dev/test_secret_guard.py` | 136 of 136 cases |
+| Secret guard | `dev/test_secret_guard.py` | 144 of 144 cases |
 <!-- /generated:tests -->
 
 ### Reading or rerunning the evals

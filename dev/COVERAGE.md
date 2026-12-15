@@ -39,7 +39,7 @@ commit as its result.
 | The `pin` setting | script checks only | **open** | **open**: is a pinned topic kept loaded and used |
 | The line for subagents | E46 to E49, E52, E54, E55, E62 | E48, E52 | no open question |
 | Company notes at session start, and their update | E58, E59, E63, E93 to E95 | E58 | a real remote that fails, not runnable here |
-| Secret guard | E20, E36, E37, 136 script checks | not applicable | keys of shapes it has not seen: **open** |
+| Secret guard | E20, E36, E37, 144 script checks (a notes path through a shell variable since 0.2.94) | not applicable | keys of shapes it has not seen: **open** |
 | After a failed command (`found_nudge`) | rounds ("learning from more than what the user says") | **open** | **open**: does the reminder lead to a note worth having, and how often is it noise |
 | Before compaction | script checks only | **open** | **open**: is a fact told just before compaction still saved |
 | The page refresh at the end of a turn | script checks, E109 | not applicable | no open question |
