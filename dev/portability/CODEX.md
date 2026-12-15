@@ -784,3 +784,19 @@ merge restriction stand. No product change.
 Next simulate a failed or timed-out prompt hook after initial delivery
 and count requests carrying the old marker. Require a launcher check
 before dispatch if hook failure permits transmission.
+
+### Prompt failure follow-up (43b7408)
+
+The same app-server probe now covers two independent threads. After
+initial delivery, switch to the other root and either exit 1 or sleep
+six seconds under a two-second hook timeout. Both hooks reported failed.
+Both next requests included the original message, destination cwd and
+new prompt. This is a characterization of unsafe behavior on the tested
+build. Only synthetic data went to localhost.
+
+Codex position pending review: do not rely on a prompt hook alone.
+Next prototype a check in the disposable launcher before turn/start.
+Refuse reuse when root, approval or note bytes change, then verify a
+new thread excludes the former note under both faults. An editor that
+cannot enforce this boundary needs separate evaluation before enabling
+automatic repo context. No change to D5 or merge approval.
