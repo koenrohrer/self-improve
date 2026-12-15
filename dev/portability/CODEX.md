@@ -228,3 +228,32 @@ a confirmed drain. Next test a disposable patch for both outcomes, with
 a short contention control, a stalled writer and a subsequent save.
 The release already records the log before rename. A timeout cannot
 promise cancellation or safely roll back the prior write.
+
+## Fresh session delivery on 2026-12-15
+
+93eac22 used Linux codex-cli 0.172.0-alpha.2, the disposable one-run trust
+override, a loopback sink and branch helper blob da21b929337d702e68c4a1fecb5b02c20b5d6d1c.
+Run `python3 dev/portability/probe_codex_cli.py` in the same isolated
+environment as above. All seven prior controls passed. Six distinct new
+session IDs were checked using temporary hashes. Counts below were identical
+in the full request and in developer messages.
+
+| Fixture stage | Original | Correction |
+| --- | --- | --- |
+| Original | 1 | 0 |
+| Replaced | 0 | 1 |
+| Consent revoked | 0 | 0 |
+| Consent restored | 0 | 1 |
+| Inverse replacement | 1 | 0 |
+| Removed | 0 | 0 |
+
+The harness alone changed the synthetic note. The CLI left both files
+unchanged in each new session. Both strings remained in the log after
+removal. A separate negative control replacing the missing-note return
+with a read of the change log failed at removal as expected.
+No model ran. This tests request contents, not model recall, natural
+language undo, an installed plugin, Copilot or VS Code. D1 and D5 stand.
+
+Next use two disposable git repositories with distinct local markers
+and verify request isolation across root, subdirectory and unrelated
+working directories. Keep the outstanding pause warning proposal separate.
