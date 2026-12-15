@@ -152,3 +152,22 @@ a hook fails. Keep new host writes disabled. Next test a disposable writer
 that refuses a missing, stale or mismatched session authorization on each
 write, including when the hook fails. Preserve the one-save consent rule.
 Direct edits, normal reviewed trust, stable CLI and VS Code remain open.
+
+## Per-write contract on 2026-12-15 UTC
+
+beb9106 exercises D4 and D5 in an isolated JavaScript runtime. All 98
+assertions passed across two synthetic host labels. Five separate mutations
+were detected: accepting the expiration boundary, permitting duplicate
+callbacks, retaining an earlier grant on failure, ignoring mismatched
+fields and losing the pause. Counts are assertions, not host sessions.
+
+This is a test oracle only. The one-second boundary and single pending
+decision are test assumptions. A trusted caller supplies identity and
+confirmation in the simulation. No host binding, durable replay protection,
+concurrency or filesystem enforcement is established. No new runtime
+dependency is proposed. The Bash helper was unavailable for this run.
+
+Next replay the contract with si.sh in disposable homes. Check note and
+log bytes on rejection, including a pause between approval and execution.
+Keep writes disabled until the authorization source and actual enforcement
+are demonstrated. Never infer user confirmation from tool arguments.
