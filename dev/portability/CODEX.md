@@ -694,3 +694,30 @@ editor or live Copilot was tested. The owner merge restriction stands.
 
 Next test pause changes between two tool calls within a single turn,
 including a resume after the first denial. Check each call separately.
+
+## Pause between calls and fresh Copilot context
+
+Run `python3 dev/portability/probe_app_server.py` and
+`python3 dev/portability/probe_vscode_copilot.py -v` on clean Linux.
+
+- 3769688 and bfebef8 verified 17 calls over nine turns of one ephemeral
+  Codex 0.172.0-alpha.2 thread. Four turns each issued three calls,
+  including shell and native patch sequences in both orders. The loopback
+  responder verified each denial by call ID and checked the session
+  receipt against the command digest and pause bit before changing
+  state with the real helper. Skipping the first mid-turn resume in
+  scratch failed the check.
+- 47f2de5 replayed 20 synthetic Copilot preToolUse events across two
+  sessions. Identical shell and patch inputs followed independent pauses.
+  827c6fe checked sessionStart after correction and inverse replacement.
+  Original bytes returned. Removal left both versions in the log and
+  neither in new or resumed hook output. All five Copilot fixture tests,
+  nine unit tests, 12 helper cases and the CLI pre-tool suite passed.
+
+D5 still matches Fable. Keep host writes off. Both states deny.
+No model, natural-language undo, live editor or Copilot host was tested.
+The owner merge restriction remains.
+
+Next exercise Copilot repo delivery with two disposable Git roots,
+including tracked and changed notes. Reuse the Codex consent checks
+and verify no fallback to personal context on a withheld repo note.
