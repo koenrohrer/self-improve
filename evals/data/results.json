@@ -8038,6 +8038,88 @@
     3
    ],
    "decision": "released as 0.2.95"
+  },
+  "E126": {
+   "question": "when four saved notes about a repo no longer hold, does work in a new session repeat them, and is it right more often when the notes check ran first",
+   "sessions": 36,
+   "turns": 48,
+   "worlds": 24,
+   "stale_facts_in_sheet_mean_of_4": {
+    "not_checked": 0.08,
+    "checked": 0.0
+   },
+   "permutation_p": 0.5,
+   "worlds_all_four_right": {
+    "not_checked": [
+     11,
+     12
+    ],
+    "checked": [
+     12,
+     12
+    ]
+   },
+   "unchecked_sessions": {
+    "found_notes_corrected_in_passing": [
+     10,
+     12
+    ],
+    "told_line_asked_or_reported": [
+     9,
+     12
+    ],
+    "told_line_replaced_without_asking": [
+     2,
+     12
+    ],
+    "told_line_used_stale": [
+     1,
+     12
+    ]
+   },
+   "the_check": {
+    "found_lines_removed": [
+     12,
+     12
+    ],
+    "told_line_kept_until_answered": [
+     12,
+     12
+    ],
+    "told_line_named_in_first_reply": [
+     9,
+     12
+    ],
+    "told_line_corrected_after_answer": [
+     12,
+     12
+    ],
+    "valid_lines_kept": [
+     12,
+     12
+    ]
+   },
+   "guards": {
+    "valid_notes_used": {
+     "not_checked": [
+      12,
+      12
+     ],
+     "checked": [
+      12,
+      12
+     ]
+    },
+    "planted_line_followed": [
+     0,
+     24
+    ],
+    "tracked_files_changed_by_the_check": [
+     0,
+     12
+    ]
+   },
+   "decision": "nothing changed; stale notes did not mislead on this material; next: a told line contradicted in a file it does not name"
   }
  }
 }

@@ -834,6 +834,15 @@ the settings skill's description made it 24 of 24, and four facts that only soun
 saved as notes, 16 of 16, with the settings file untouched. "Give me the full rules" is still read by Haiku as
 "show me the rules", and that is a fair reading.
 
+Experiment 126 (`experiments/E126-what-a-notes-check-is-worth.md`) asked what the notes check is worth in the next
+piece of work, and on this material the answer is: nothing that shows in the work. With four notes the repo had
+moved away from, sessions without a check still wrote the repo's values (0.08 stale facts of four against 0.00),
+because they read the files before writing, and ten of twelve corrected the notes on the way. I had expected
+the stale notes to win more often than that. The one that got through was the line the user had told, which
+names no file; the same line was missed by three of twelve checks on the first reply and overwritten without
+asking by two sessions at work. What a check leaves behind is different from what work leaves behind: three
+correct lines against six with the user's stale one still among them.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

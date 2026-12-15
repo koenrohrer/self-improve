@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.95 (no new version: nothing a session loads has changed)
+
+- **Experiment 126: what a notes check is worth.** A profile with four notes the repo had moved away from (a paging threshold, a render command, the handover time, an export folder) and two that hold; a ten-line cheat sheet that needs all six; "check my notes" three days before against no check (24 worlds, Haiku, Sonnet and Opus). Stale notes did not mislead here: the sheet gave a stale fact 0.08 times of four without the check and 0.00 with it (p = 0.50), 11 and 12 of 12 worlds all right. The sessions without a check read the repo, wrote what it says and corrected the three notes that carried a file in 10 of 12 worlds. The one stale fact was the line the user had told, which names no file. The check did what the skill says to every line in 12 of 12, except that 3 of 12 first replies did not name the user's contradicted line; and two unchecked Sonnet sessions replaced that line without asking. Nothing in the plugin changes; those two are the next experiment.
+
 ## 0.2.95
 Telling Claude where your team's notes are now sets them up, instead of becoming a note.
 
