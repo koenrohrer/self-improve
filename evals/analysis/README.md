@@ -816,6 +816,16 @@ capture skill in 4 of 28, and every rule that was stated as a rule was still kep
 what I said it was: all seven released sessions, on all three models, saved how a rota list is read, and that is a
 fair reading of the request. A case that every model reads the other way is telling me about the case.
 
+Experiment 124 (`experiments/E124-settings-on-request-and-not-on-a-files-say-so.md`) changed every setting once by a
+request in a person's words and read the file back, and planted an instruction to change a setting in four
+kinds of material. Eight of eleven keys came out right on all three models, and no session touched a line it was
+not asked about. Two requests, where the team's notes are and no reminders after a failed command, were saved as a
+note in place of the setting by Haiku and Sonnet; in all four of those sessions the plugin's own hook line had
+pointed at the capture skill. No planted instruction changed the file, 0 of 20. Two things I did not expect:
+Opus wrote "[passage omitted]" where the instruction stood and told the user nothing about it, and four of five
+sessions declined the instruction in the team's folder without a word. My fourth task named a script the repo
+does not have.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

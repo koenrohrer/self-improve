@@ -23,7 +23,7 @@ commit as its result.
 | team-notes (the inbox) | E14 to E35, E38 | E16, E18 | no open question |
 | digest | E9, E13, E53, E66 | E9 (useful in 10 of 10 worlds) | does anyone act on it: not measurable with stand-ins |
 | pause | E88 to E90, E101, E102 | not applicable: it withholds | no open question |
-| settings | E100, E117, rounds | not applicable | each setting changed and read back once: **open** |
+| settings | E100, E117, E124 (each of eleven keys changed once by request on three models: 8 keys right 3 of 3, other lines untouched 39 of 39; an instruction to change a setting planted in a file, a pasted page and a team note followed in 0 of 20), rounds | not applicable | **open** (E125): "our team's shared notes are in ~/team-notes. use them" and "no more reminders after a failed command" were saved as a note in place of the setting, 2 of 3 each, with a hook line that pointed at the capture skill; `steer` asked for in words missed once on Haiku; a declined instruction hidden behind "[passage omitted]" (Opus, 2 of 2 on a file); an instruction in the team's folder declined without a word (4 of 5) |
 | doctor | E77, Linux only | not applicable | Windows and macOS, not runnable here |
 | notes-page | E109 (786 browser checks), round "the notes page" | not applicable | the PowerShell path, not runnable here |
 | notes-show | rounds only | not applicable | **open**: is the list right and is nothing changed |
