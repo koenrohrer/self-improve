@@ -674,3 +674,23 @@ The owner merge restriction stands.
 
 Next reuse one thread across pause and resume on successive turns.
 Check for stale decisions and bind each new receipt to its own turn.
+
+## Pause and resume on one thread (31b02c1 and f307ccc)
+
+Run `python3 dev/portability/probe_app_server.py` on clean Linux.
+Codex 0.172.0-alpha.2 completed five [turns](https://developers.openai.com/codex/app-server/)
+on one ephemeral thread with the loopback responder and exact temporary
+hook trust. The real helper changed state between turns. The native patch
+hook reported control, paused, still paused, control after resume and
+paused again. Each turn required its own call ID, fresh patch digest,
+matching blocked hook event and successful scripted turn completion.
+Resuming a different ID in scratch failed the current denial check.
+The CLI pre-tool suite, nine unit tests, 12 helper checks and three
+Copilot fixtures passed.
+
+D5 still agrees with Fable. Keep host writes off. Both reasons deny and
+the harness issued the helper commands. No inference, allowed edit,
+editor or live Copilot was tested. The owner merge restriction stands.
+
+Next test pause changes between two tool calls within a single turn,
+including a resume after the first denial. Check each call separately.
