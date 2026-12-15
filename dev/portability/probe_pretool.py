@@ -3,6 +3,8 @@ A loopback responder scripts a harmless fixture call. No model or account.
 The one-run trust override is for the two fixed hooks in this temporary home.
 The failure cases use only printf in a read-only sandbox. Never install them as plugin policy.
 """
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,9 +14,10 @@ import sys
 import tempfile
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from test_delivery import HELPER
+from test_pause import prompt_input
 
 
 REASON = "Fixture session paused before execution"
@@ -36,7 +39,7 @@ def hook():
     if not (home / "offline-fixture").is_file() or home / ".codex" != Path(os.environ["CODEX_HOME"]):
         raise RuntimeError("disposable profile required")
     event = json.load(sys.stdin)
-    sid = "codex-" + event["session_id"]
+    sid = prompt_input("codex", dict(event, prompt=""))["session_id"]
     if event["hook_event_name"] == "SessionStart":
         if not (home / "pause-next").exists():
             return
@@ -46,7 +49,13 @@ def hook():
         raise ValueError("unexpected tool event")
     marker = home / ".claude/self-improve/paused" / sid
     paused = marker.is_file() and marker.read_text().startswith("paused")
-    (home / "shape").write_text(json.dumps(shape(event)))
+    if (home / "paired").exists():
+        # Compare what arrived without trusting the command as an identity source.
+        digest = hashlib.sha256(event["tool_input"]["command"].encode()).hexdigest()
+        with (home / ("receipt-" + sid)).open("x") as out:
+            json.dump([digest, paused], out)
+    else:
+        (home / "shape").write_text(json.dumps(shape(event)))
     mode = home / "failure-case"
     if mode.exists():
         if not paused:
@@ -130,6 +139,8 @@ enabled = false
             raise RuntimeError("expected an explicit hook denial and no fixture write")
         print(version, "paused" if paused else "control", (home / "shape").read_text())
 
+    paired(home, work, env, server)
+
     # F27. The same session pause is present in every case. A split marker
     # distinguishes actual printf output from a command echoed in an error.
     server.command = "printf '%s%s' violet -sentinel"
@@ -168,6 +179,49 @@ enabled = false
         print(case, outcome)
 
 
+def peer_command(other):
+    # Harmless printf even if the hook is absent. No write tool is invoked.
+    return f"printf '%s%s %s %s' violet -sentinel --session codex-{other}"
+
+
+def paired(home, work, env, server):
+    def launch(index):
+        subprocess.run(["codex", "exec", "--ephemeral", "--skip-git-repo-check",
+                        "--dangerously-bypass-hook-trust", "--sandbox", "read-only",
+                        f"Run peer fixture {index}."], env=env, cwd=work,
+                       stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=25)
+
+    if (home / "pause-next").exists():
+        raise RuntimeError("paired sessions must start unpaused")
+    (home / "paired").touch()
+    for paused in (0, 1):
+        ids = [None, None]
+        outputs = [None, None]
+
+        def pause_actor():
+            if not all(ids) or ids[0] == ids[1]:
+                raise RuntimeError("expected distinct sessions")
+            subprocess.run(["bash", str(HELPER), "pause", "codex-" + ids[paused]],
+                           cwd=work, env=env, capture_output=True, check=True, timeout=4)
+
+        server.peers = ids, outputs, threading.Barrier(2, action=pause_actor)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(launch, (0, 1)))
+        del server.peers
+        for i, tid in enumerate(ids):
+            reason, wrong = (REASON, CONTROL) if i == paused else (CONTROL, REASON)
+            output = outputs[i] or ""
+            if (not output.startswith("Command blocked by PreToolUse hook:") or
+                    reason not in output or wrong in output or "violet-sentinel" in output):
+                raise RuntimeError("missing or wrong peer denial")
+            receipt = home / ("receipt-codex-" + tid)
+            expected = hashlib.sha256(peer_command(ids[1 - i]).encode()).hexdigest()
+            if json.loads(receipt.read_text()) != [expected, i == paused]:
+                raise RuntimeError("wrong command or acting session")
+        print("paired denials verified, paused index", paused)
+    (home / "paired").unlink()
+
+
 class Sink(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -176,6 +230,23 @@ class Sink(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         outputs = [str(item["output"]) for item in body["input"]
                    if item.get("call_id") == "call_sample" and "output" in item]
+        if hasattr(self.server, "peers"):
+            ids, replies, barrier = self.server.peers
+            tid = self.headers["session-id"]
+            # Reject unsafe or ambiguous IDs before interpolating any fixture text.
+            prompt_input("codex", {"session_id": tid, "cwd": "", "prompt": ""})
+            if outputs:
+                idx = ids.index(tid)
+                if replies[idx] is not None or len(outputs) != 1:
+                    replies[idx] = "duplicate"
+                else:
+                    replies[idx] = outputs[0]
+                self.send_error(400, "End of paired probe")
+                return
+            idx, = [i for i in (0, 1) if f"Run peer fixture {i}." in json.dumps(body["input"])]
+            ids[idx] = tid
+            barrier.wait(timeout=8)
+            return self.respond(body, peer_command(ids[1 - idx]))
         if self.server.results and len(outputs) != 1:
             self.send_error(400, "Expected a single matching tool result")
             return
@@ -189,12 +260,15 @@ class Sink(BaseHTTPRequestHandler):
         if len(self.server.results) > 1:
             self.send_error(400, "End of offline probe")
             return
+        self.respond(body, self.server.command)
+
+    def respond(self, body, command):
         tool = "exec_command"
         if not any(t.get("name") == tool for t in body["tools"]):
             self.send_error(400, "No shell tool")
             return
         item = dict(id="fc_sample", call_id="call_sample", name=tool, status="completed",
-                    type="function_call", arguments=json.dumps({"cmd": self.server.command}))
+                    type="function_call", arguments=json.dumps({"cmd": command}))
         events = [dict(type="response.created", response={"id": "resp_sample"}),
                   dict(type="response.output_item.added", output_index=0, item=item),
                   dict(type="response.output_item.done", output_index=0, item=item),
@@ -211,7 +285,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--hook"]:
         hook()
     elif not sys.argv[1:]:
-        with tempfile.TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Sink) as server:
+        with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Sink) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
