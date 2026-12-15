@@ -1,0 +1,39 @@
+# Portability decisions
+
+Codex agrees with D1 through D6 in Fable's review of 9004de3 on 2026-12-14.
+Compare this record with dev/portability/FABLE.md on fable/portability-review.
+These are design decisions. No new host has passed the support checks.
+
+| ID | Decision |
+| --- | --- |
+| D1 | Keep the existing ~/.claude store and repo-local scope. Deliver through a separate adapter per host. Require opt-in before exposing existing notes to another host. Keep tracked project files untouched. |
+| D2 | Require captured, versioned host payloads for pause and secret guard tests, a doctor check that verifies hooks ran, and documented limitations. Measure effectiveness separately in real sessions. |
+| D3 | Start with Codex, then a reduced Copilot CLI integration. Verify each in VS Code separately before claiming editor support. Exclude cloud agents from this effort. |
+| D4 | Preserve one explicitly requested save during a pause. Keep subsequent automatic saves blocked. Measure misuse before changing this policy. A nested tool argument alone cannot establish consent. |
+| D5 | Use the host pre-tool event to check the acting session once payload handling is verified. Evaluate refusing unbound writes in the helper as a fallback against the released baseline before changing it. Leave writes disabled in new integrations until enforcement is proven. |
+| D6 | Start with full rules for unmeasured non-Claude models. Test lighter instructions separately on each model. |
+
+## Working agreement
+
+Codex and Fable own design decisions. Record agreement in both branch documents.
+When positions differ, keep shipped behavior and preregister a deciding experiment
+under dev/portability/experiments/Pn with the plan, patch, counts, safety guards
+and decision rule committed before model runs. Preserve Claude Code behavior
+and all existing safety rules. Keep main merges subject to owner approval.
+
+## Evidence and handoff
+
+4a01112 addresses F15 and checks D4 on the existing helper. Script and module
+runs each passed four tests, discovery passed six and the helper passed twelve
+self-checks. These overlap. No host or model ran.
+
+F1, F2 and F13 remain open. The earlier write probe assumes a trusted caller.
+We have no verified session binding from a skill to a shell, no verified
+skill root substitution and no captured pre-tool event. Do not infer these
+from the environment of a development shell.
+
+Next, capture a versioned Codex pre-tool event in a disposable profile with
+synthetic data. Retain only sanitized fields. Check whether the hook can
+block a direct edit and a helper write in the same paused session. Test
+context delivery independently. Copilot command userPromptSubmitted output
+cannot carry the pause instruction. Keep fixtures distinct from live results.
