@@ -15,6 +15,7 @@ import threading
 from http.server import ThreadingHTTPServer
 
 import probe_codex_cli as cli
+import probe_pretool as guard
 from test_write_pause import note_args
 
 
@@ -39,7 +40,8 @@ class Sink(cli.Sink):
         self.send_error(400, "End of paired probe")
 
 
-def session(env, work, command, trust, roots=(), pending=None):
+def session(env, work, command, trust, roots=(), pending=None, *,
+            event_name="sessionStart", pause=False):
     with subprocess.Popen(["codex", "app-server"], env=env, cwd=work,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
@@ -77,7 +79,7 @@ def session(env, work, command, trust, roots=(), pending=None):
             send("hooks/list", {"cwds": [str(work)]}, 2)
             entry, = until("id", 2)["result"]["data"]
             hook, = entry["hooks"]
-            require(not entry["errors"] and hook["eventName"] == "sessionStart" and
+            require(not entry["errors"] and hook["eventName"] == event_name and
                     hook["handlerType"] == "command" and not hook["async"] and
                     not hook["isManaged"], "unexpected hook source or event")
             require(hook["command"] == command and hook["enabled"] and
@@ -99,6 +101,11 @@ def session(env, work, command, trust, roots=(), pending=None):
             send("thread/start", {"cwd": str(work), "ephemeral": True,
                                   "sandbox": "read-only", "approvalPolicy": "never"}, 3)
             tid = until("id", 3)["result"]["thread"]["id"]
+            if pause:
+                result = subprocess.run(["bash", str(cli.HELPER), "pause", "codex-" + tid],
+                                        cwd=work, env=env, capture_output=True, text=True,
+                                        check=True, timeout=5)
+                require("Saving paused" in result.stdout, "thread pause failed")
             send("turn/start", {"threadId": tid, "input": [
                 {"type": "text", "text": "Return the word ready."}]}, 4)
             until("method", "turn/completed")
@@ -140,10 +147,10 @@ stream_max_retries = 0
 enabled = false
 """)
     command = shlex.join([sys.executable, str(Path(cli.__file__).resolve()), "--hook"])
-    def configure(cmd):
+    def configure(cmd, event="SessionStart"):
         handler = {"type": "command", "command": cmd}
         (config / "hooks.json").write_text(json.dumps({"hooks": {
-            "SessionStart": [{"hooks": [handler]}]}}))
+            event: [{"hooks": [handler]}]}}))
 
     server.markers = (cli.MARKER,)
     seen = set()
@@ -183,10 +190,14 @@ enabled = false
 
     configure(command)
     hook = check("untrusted", command)
-    # Review only our own generated definition in the disposable home.
-    with path.open("a") as out:
-        out.write(f'\n[hooks.state.{json.dumps(hook["key"])}]\n')
-        out.write(f'trusted_hash = {json.dumps(hook["currentHash"])}\n')
+
+    def approve(hook):
+        # Review only our own generated definition in the disposable home.
+        with path.open("a") as out:
+            out.write(f'\n[hooks.state.{json.dumps(hook["key"])}]\n')
+            out.write(f'trusted_hash = {json.dumps(hook["currentHash"])}\n')
+
+    approve(hook)
     check("trusted", command, warn=True)
     settings.write_text("deliver_codex: no\n")
     check("trusted", command)
@@ -198,6 +209,58 @@ enabled = false
     configure(changed)
     modified = check("modified", changed)
     require(modified["currentHash"] != hook["currentHash"], "command hash unchanged")
+
+    # Use bundled native tool metadata with the same loopback provider.
+    path.write_text(path.read_text().replace('model = "fixture"', 'model = "gpt-5.5"'))
+    server.RequestHandlerClass = guard.Sink
+    server.command = ("*** Begin Patch\n*** Update File: sample.txt\n@@\n-before\n+after\n"
+                      "*** Add File: added.txt\n+fixture\n*** End Patch")
+    sample = work / "sample.txt"
+    sample.write_bytes(b"before\n")
+    receipt = home / "patch-receipt"
+    command = shlex.join([sys.executable, str(Path(guard.__file__).resolve()), "--pretool"])
+
+    def patch(trust, cmd, paused=True):
+        configure(cmd, "PreToolUse")
+        receipt.unlink(missing_ok=True)
+        server.expected = guard.REASON if paused else guard.CONTROL
+        server.results = []
+        server.output = ""
+        hook, tid, events = session(env, work, cmd, trust, event_name="preToolUse", pause=paused)
+        require(tid and tid not in seen, "patch thread reused")
+        seen.add(tid)
+        ran = trust == "trusted"
+        completed = [e["params"] for e in events if e["method"] == "hook/completed"]
+        require(server.results == [False, ran] and server.output, "missing or wrong tool result")
+        require(len(completed) == int(ran) and receipt.exists() == ran, "wrong patch execution")
+        require(sample.read_bytes() == b"before\n" and not (work / "added.txt").exists(),
+                "fixture files changed")
+        if ran:
+            event, = completed
+            turn, = [e["params"] for e in events if e["method"] == "turn/completed"]
+            run = event["run"]
+            require(event["threadId"] == turn["threadId"] == tid and
+                    event["turnId"] == turn["turn"]["id"] and
+                    run["status"] == "blocked" and run["eventName"] == "preToolUse"
+                    and run["sourcePath"] == hook["sourcePath"], "wrong patch completion")
+            require(receipt.read_text() == hashlib.sha256(server.command.encode()).hexdigest(),
+                    "wrong native patch payload")
+            require(server.output.startswith("Command blocked by PreToolUse hook: " + server.expected),
+                    "wrong patch denial")
+        else:
+            # Sandbox or verification failures do not establish hook enforcement.
+            require(all(token not in server.output for token in
+                        ("PreToolUse", guard.REASON, guard.CONTROL, guard.INVALID)),
+                    "unexpected hook result")
+        print("native patch", trust, "paused", paused, "hook denied", ran)
+        return hook
+
+    hook = patch("untrusted", command)
+    approve(hook)
+    patch("trusted", command)
+    patch("trusted", command, paused=False)
+    modified = patch("modified", "exec " + command)
+    require(modified["currentHash"] != hook["currentHash"], "patch command hash unchanged")
 
 
 def pause_pair(home, env, roots, tids, label):
