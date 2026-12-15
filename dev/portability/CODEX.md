@@ -129,3 +129,26 @@ F23 and F25 now have negative controls. F26 remains open. Next test F27
 with a harmless sentinel under hook errors and timeouts. Distinguish
 explicit rejection, sandbox failure and verified execution. Keep normal
 reviewed trust, stable CLI and VS Code checks separate.
+
+## F27 hook failures on 2026-12-15 UTC
+
+d8452f8 ran the Linux CLI 0.172.0-alpha.2 against a local scripted
+response with the same temporary trust override as above. Each PreToolUse
+hook observed a real helper pause for the acting session. The shell request
+only asked printf to join two strings. No model or account was used.
+
+| Hook response | Matching tool result |
+| --- | --- |
+| JSON deny | Blocked with the pause reason |
+| Exit 2 | Blocked with the fixture stderr reason |
+| Exit 1, empty JSON object, malformed JSON, one-second timeout | Each reached sandbox initialization and failed at the NETLINK_ROUTE socket |
+
+The four sandbox errors are evidence that the hook did not stop dispatch.
+They do not show that printf executed. No file write was attempted in
+these six cases. The CLI results distinguish this from an explicit denial.
+
+D5 still applies. A startup check alone cannot protect a later write when
+a hook fails. Keep new host writes disabled. Next test a disposable writer
+that refuses a missing, stale or mismatched session authorization on each
+write, including when the hook fails. Preserve the one-save consent rule.
+Direct edits, normal reviewed trust, stable CLI and VS Code remain open.
