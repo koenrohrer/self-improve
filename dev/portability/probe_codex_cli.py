@@ -62,12 +62,30 @@ def repo_fixture(home, cwd, manifest):
     if result.returncode:
         return ""
     root = Path(result.stdout.rstrip("\n")).resolve()
-    approved = json.loads(manifest.read_text()).get(str(root))
+    if home not in root.parents or manifest.is_symlink() or not manifest.is_file():
+        return ""
+
+    def unique(pairs):
+        mapping = dict(pairs)
+        if len(mapping) != len(pairs):
+            raise ValueError("duplicate approval")
+        return mapping
+
+    try:
+        approvals = json.loads(manifest.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    except (ValueError, OSError, RecursionError):
+        return ""
+    if not isinstance(approvals, dict):
+        return ""
+    approved = approvals.get(str(root))
     local = root / "CLAUDE.local.md"
     if not approved or local.is_symlink() or not local.is_file():
         return ""
-    if git(root, "ls-files", "--error-unmatch", "--", local.name).returncode == 0:
+    tracked = git(root, "ls-files", "--error-unmatch", "--", local.name).returncode
+    if tracked == 0:
         raise Withheld(TRACKED)
+    if tracked != 1:
+        return ""
     status = git(root, "check-ignore", "-q", "--", local.name).returncode
     if status == 1:
         raise Withheld(UNIGNORED)
