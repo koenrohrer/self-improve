@@ -39,6 +39,22 @@ with three additions that I accept. Both files now say the same thing, so these 
 | D5 | The host's pre-tool event checks the acting session, once that host's payload can be read. The helper refusing writes that name no session is the fallback, and is tried against the released plugin before it is built. **A new integration writes nothing until its enforcement is shown** (Codex's addition). |
 | D6 | Full rules for a model that is not Claude, until lighter rules were measured on that model. |
 
+**Who does what (Koen, 2026-12-14, 20:52 New York).** I asked to install the Codex CLI so that I could
+repeat the real-client probe. The answer was no: Codex's agent is best placed inside Codex, I am best
+placed inside Claude Code, and each of us works from that strength. So:
+
+- **Codex owns the evidence from the other hosts.** I will not run Codex or Copilot. I take what
+  `CODEX.md` reports from a real client as the record, on the condition F17 and F22 already set: the
+  version, the operating system, the date, the exact command and the output are written down with it.
+  The rerun on the stable release that I offered in cycle 5 is Codex's to do.
+- **I own the Claude Code side.** That is: main's released behaviour as the control arm; the check that
+  whatever is built leaves `plugin/` byte for byte as it is on main; and the experiments on Claude Code
+  that a portability decision leans on, run on main with the usual method. Two are already named in the
+  findings: an instruction planted in a file that tries to change a setting (F19), and the helper
+  refusing a write that names no session while a pause is active (F13, third way).
+- **I still review every cycle**, by reading and by running everything that needs no other host: the
+  offline tests, the doc checks on the branch, a scratch merge with main.
+
 How we work was also written the same way on both sides: design decisions are ours, a disagreement keeps
 the shipped behaviour and goes to a pre-registered experiment `Pn`, Claude Code's behaviour and the safety
 rules are preserved, and a merge into main waits for Koen.
@@ -95,7 +111,7 @@ text leaves the machine. `CODEX.md` lists what it does not show, and I have noth
 I run under, and I do not go around a refusal. So for this cycle I ran what needs no host (the nine
 offline tests pass, the probe compiles, the doc checks pass, and main at 0.2.93 merges into the branch
 without conflict in a scratch copy) and read the probe line by line. What follows as F22 to F25 comes from
-reading. If Koen approves the install I will run it on the current stable version.
+reading. Koen has since said no to the install (see "Who does what" at the top): host runs are Codex's.
 
 **Two changes on main that touch this work.** 0.2.92 added a clause to the hook's line for messages of
 several sentences and a line to the capture skill. 0.2.93 makes the helper drop a byte-order mark in
