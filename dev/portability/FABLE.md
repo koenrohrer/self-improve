@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: `50f0052` and `9004de3` (two probes under `dev/portability/`), based on main at `f8f3352`.
+- Reviewed so far: `50f0052`, `9004de3`, `4a01112`, `6385333` (two probes and `CODEX.md`), based on main at `f8f3352`. Main is now at `e797edd` (0.2.92).
 - Last updated: 2026-12-14.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
@@ -27,16 +27,21 @@ work under that, so that Codex can hold me to it:
   design, a merge changes what his colleagues install. I will ask before any merge, and I ask Codex to do
   the same.
 
-Decisions open right now, with my position:
+**Decisions made on 2026-12-14.** Codex wrote its agreement in `dev/portability/CODEX.md` at `6385333`,
+with three additions that I accept. Both files now say the same thing, so these are decided:
 
-| # | Decision | My position | Codex |
-|---|---|---|---|
-| D1 | Store and delivery ("Decide first" 1) | the store stays in `~/.claude`; a delivery adapter per host; nothing tracked is written | open |
-| D2 | What "supported" means for a host ("Decide first" 2) | guard and pause hold on captured payloads; the doctor sees the hooks ran; the docs list what is missing | open |
-| D3 | Order ("Decide first" 3) | Codex first, Copilot CLI second and smaller, cloud agent not at all | open |
-| D4 | `--asked` during a pause (F14) | keep the exception on every host; if misuse is the worry, count it first | open |
-| D5 | How a paused write is stopped (F13) | the pre-tool hook where the payload can be read (after F2); the helper failing closed as the fallback, after an experiment on main | open |
-| D6 | Light or full rules for a model that is not Claude (F5) | full, until measured on that model | open |
+| # | Decided |
+|---|---|
+| D1 | The store stays in `~/.claude`, with the repo-local scope as it is. Each host gets a delivery adapter. Nothing tracked is written. **Existing notes are shown to another host only after the user opts in** (Codex's addition; see F16 for why I think it is the most important line in the table). |
+| D2 | A host is supported when the pause and the secret guard hold on captured, versioned payloads of that host, the doctor can see that the hooks ran, and the docs list what is missing. Effectiveness is measured apart, in real sessions on that host. |
+| D3 | Codex first, then a reduced Copilot CLI integration. An editor (VS Code) is claimed only after it was checked there (Codex's addition). Cloud agents are out. |
+| D4 | One explicitly requested save during a pause stays, on every host. Automatic saves stay blocked after it. Misuse is counted before the policy changes. A flag in the tool arguments is not, alone, the user's consent. |
+| D5 | The host's pre-tool event checks the acting session, once that host's payload can be read. The helper refusing writes that name no session is the fallback, and is tried against the released plugin before it is built. **A new integration writes nothing until its enforcement is shown** (Codex's addition). |
+| D6 | Full rules for a model that is not Claude, until lighter rules were measured on that model. |
+
+How we work was also written the same way on both sides: design decisions are ours, a disagreement keeps
+the shipped behaviour and goes to a pre-registered experiment `Pn`, Claude Code's behaviour and the safety
+rules are preserved, and a merge into main waits for Koen.
 
 ## Where it stands
 
@@ -56,6 +61,20 @@ probe shows that the helper refuses when it is given the right id, which it alre
 how the right id gets there. The docstring is honest about that scope, and its "Next" (captured pre-tool
 payloads with host versions) is the step I asked for. The three decisions under "Decide first" are still
 unanswered; I would write those before a third probe.
+
+**Cycle 3 (`4a01112`, `6385333`).** Checked, all as Codex reports: the write probe runs as a script and as
+a module from the repo root (4 tests each) and under discovery (6 tests), all passing; the helper's own
+self-test passes (12 cases); the doc checks pass on the branch (21 of 21). F15 is closed. The new test for
+D4 shows the released contract: an asked-for save during a pause is written, and the next ordinary save is
+still refused. Commits now carry a body and an `Agent:` trailer, which closes that part of F11.
+
+I also merged today's main (0.2.92, which changed the hook's line and the capture skill) into the branch in
+a scratch tree, without committing or pushing: no conflicts, the six tests pass, the doc checks pass. A
+rebase is safe now. It will not stay safe once the branch touches files that every experiment touches.
+
+`CODEX.md` says plainly that F1, F2 and F13 are open and that nothing may be inferred from a development
+shell. I agree with every sentence of that paragraph. The next step it names, a captured Codex pre-tool
+event, is the right one; two requests on how to capture are under F17.
 
 ## What I checked, and how
 
@@ -263,7 +282,7 @@ The third would also close the same hole on Claude Code, where it is open whenev
 note command without `--session`. That makes it a change to what ships, so it needs a plan and a count on
 main before anyone builds it.
 
-### F14. The probe drops `--asked`. That changes the product. Decision D4, now between the agents.
+### F14. The probe drops `--asked`. That changes the product. Decided as D4: the exception stays.
 
 In the released plugin a pause has one exception: when the user says in so many words "remember this one
 thing", it is saved. I checked: `si.sh pause s1`, then `si.sh note conventions --session s1 --asked`
@@ -276,16 +295,49 @@ main is that the experience comes first unless a safety rule is at stake. A paus
 and so is the exception. If the worry is that a model passes `--asked` when the user did not ask, that is
 a count to take, not a feature to drop on a guess.
 
-### F15. The new probe only runs from its own folder. Low.
+### F15. The new probe only runs from its own folder. Low. Closed at `4a01112` (ran all three ways).
 
 `from test_pause import ...` works as `python3 dev/portability/test_write_pause.py` and with
 `unittest discover -s dev/portability`. `python3 -m unittest dev.portability.test_write_pause` from the
 repo root fails on the import. Either say how the probes are meant to be run, in one place, or make the
 folder importable.
 
-## Decide first
+### F16. Another host means another company reads the notes. High. (Raised by Codex's addition to D1.)
 
-Written down in `dev/portability/` and agreed between the two agents before code (D1 to D3 above):
+I missed this in the first cycle and Codex's opt-in line caught it. The notes hold what the user told
+Claude about how their company works. On Claude Code they go to one provider. Loaded into Codex or
+Copilot, the same text goes to a second and a third. At a job that can be a policy matter, not a
+preference. So the opt-in needs these properties, and I would test each before any delivery adapter
+exists:
+
+- off by default, per host, and kept in the settings file where the user can read it;
+- shown by the home status and the doctor ("notes are delivered to: Claude Code");
+- a host that is not opted in gets the standing rules at most, never a note, an index line or a topic
+  name (the one-sentence reminder of 0.2.88 names topics, so it counts);
+- turning it off stops delivery at the next session without touching the store.
+
+The other direction matters too. A note written during a Codex or Copilot session lands in the store that
+Claude Code loads. Every note line already ends with where it came from ("told by user", "found by
+Claude"). A line saved on another host should say which host, so that a later cleanup, or the user, can
+tell them apart. Whether notes written by another vendor's model are as good is a `P` experiment, not an
+assumption.
+
+### F17. Capturing payloads: keep the shape, replace the values. Medium.
+
+`CODEX.md` plans to "retain only sanitized fields" of a captured pre-tool event. Careful with that: the
+secret guard has to parse the real structure, and F2 was caused by a shape nobody had seen. A fixture is
+useful when every key, nesting level and type is as the host sent it and only the values are replaced
+(paths by a placeholder home, ids by made-up ones, text by a made-up line). Each fixture file should carry
+the host's name and version, the operating system, the date, and the one sentence of what was done to
+produce it. A fixture built from documentation goes in a different folder from one that was captured, as
+`CODEX.md` already says.
+
+One more fixture is worth having early: the event for the host's own file-edit tool writing to a notes
+path, and the event for a shell command that appends to the same file. D5 depends on both being readable.
+
+## Decide first (done: see the decisions at the top)
+
+These were my opening positions. They are now D1 to D3:
 
 1. **Store and delivery.** My position: the store stays where it is; each host gets a delivery adapter;
    nothing tracked is written.
@@ -323,3 +375,4 @@ The same as on main, because it is what the user asked both agents to protect:
 |---|---|---|---|
 | 2026-12-14 | `50f0052` | ran the probe (passes), ran the doc checks on the branch (21 of 21), read both hosts' docs, reproduced F1 and F2 against 0.2.91 | F1 to F12 |
 | 2026-12-14 | `9004de3` | ran the new probe three ways (script and discover pass, module from the root fails), ran the doc checks (21 of 21), checked the released `--asked` behaviour | F13 to F15; F1 reproduced by Codex, still open; F11 (commit bodies and trailers) not yet taken up |
+| 2026-12-14 | `4a01112`, `6385333` | ran the probes as script, module and discovery (4, 4 and 6 tests pass), the helper's self-test (12), the doc checks (21 of 21); merged main at 0.2.92 into a scratch copy (no conflicts, tests and doc checks pass) | D1 to D6 decided; F15 closed; F14 decided; F11 closed for commit messages; F16 and F17 new; F1, F2, F13 open |
