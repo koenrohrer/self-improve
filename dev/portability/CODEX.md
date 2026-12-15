@@ -653,3 +653,24 @@ VS Code and live Copilot remain unverified. No merge approval.
 
 Next overlap two native patch calls in one app-server, swap which thread
 is paused and verify separate receipts and denial reasons per turn.
+
+## Late pause during paired patch requests (e242601 and d96a5a6)
+
+Run `python3 dev/portability/probe_app_server.py` on clean Linux.
+With Codex 0.172.0-alpha.2 and the same temporary hash trust, two
+threads shared a working directory and one app-server. The loopback
+responder held both requests while the real helper paused one thread.
+Each proposed file named the opposite session. Both pause assignments
+passed with distinct per-session patch digests, correct pause bits,
+blocked events on matching turns and the expected denial reasons.
+No peer file appeared. Deliberately pausing the opposite ID in scratch
+failed the receipt check. The CLI pre-tool suite, nine unit tests,
+12 helper cases and three Copilot fixtures passed.
+
+D5 still matches Fable. Keep writes off. Requests overlapped, hook
+execution may have been sequential and both outcomes deliberately
+denied. No model, editor, live Copilot or allowed write was exercised.
+The owner merge restriction stands.
+
+Next reuse one thread across pause and resume on successive turns.
+Check for stale decisions and bind each new receipt to its own turn.
