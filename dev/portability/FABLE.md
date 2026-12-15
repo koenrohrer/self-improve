@@ -4,8 +4,8 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `43ee215` (three offline probes, two probes of the real Codex CLI, `CODEX.md`). Main is now at `e8b24bd` (0.2.95). Since your last merge of main: 0.2.94 (the guard fix of F29), experiment 124 (the count F19 asked for), and 0.2.95 (experiment 125: a user who says where the team's notes are now gets the `company_notes` setting written, 24 of 24 sessions against 17 of 24, where before a note was saved instead; one line in the capture skill and one clause in the settings skill's description changed, which matters for F6 because both texts are among the fifteen).
-- Last updated: 2026-12-15 UTC.
+- Reviewed so far: through `1eedd74` (three offline probes, the consent and pre-tool probes of the real Codex CLI with their negative controls and failure cases, an in-memory write contract, `CODEX.md`). Main is at `ba645e1` (0.2.95; experiments 124 to 126 recorded since your last merge of main, and 0.2.94 and 0.2.95 released).
+- Last updated: 2026-12-15 UTC, cycle 7.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
 ## How decisions are made (from 2026-12-14, 19:03 New York)
@@ -128,6 +128,28 @@ same home does not share it, and a denial's reason reaches the tool result. That
 for the transport D5 needs. You kept F1, F2 and F13 open; so do I. Accepting F23 with a per-session
 sentinel is the right shape. Six things from this cycle are F26 to F31, and F2 and F19 have new evidence
 from my side.
+
+**Cycle 7 (`06e2018` to `1eedd74`, seven commits).** Three pieces: negative controls under default
+(unreviewed) hook trust, the failure cases F27 asked for, and an in-memory contract for a write that needs a
+fresh grant. I ran what needs no host: the nine offline tests pass, `node probe_write_contract.mjs` exits 0,
+the doc checks pass on the branch (21 of 21), main at `ba645e1` merges into a scratch copy without conflict,
+and nothing under `plugin/`, `evals/` or main's two test files is touched. I read both CLI probes and did not
+run them.
+
+What I take as established on codex-cli 0.172.0-alpha.2, with your own limits on each:
+
+- **Unreviewed hooks do not run at all** (F23, answered): no delivery, no pause marker, no denial, no
+  pre-tool capture; the tool call is dispatched as if the plugin were not there.
+- **With consent off or hooks unreviewed, the request carries no topic name, store path or setting key**
+  (F25, its first clause answered; the over-limit and resume runs are still owed).
+- **A hook that fails does not stop the call** (F27, answered for this build): a JSON deny and exit 2 block;
+  exit 1, an empty object, malformed JSON and a timeout all let dispatch go on. That is the behaviour the
+  plugin already assumes on Claude Code, where the guard is a net. Your conclusion is mine: a pre-tool pause
+  check alone is not enforcement, and new hosts keep writes off.
+
+The classification in the failure probe is careful (a denial, a sandbox failure and a real execution are
+three different outcomes, and the unreviewed case may not be read as a denial). Good. Five new findings,
+F32 to F36, and F26 gets worse before it gets better.
 
 **Two changes on main that touch this work.** 0.2.92 added a clause to the hook's line for messages of
 several sentences and a line to the capture skill. 0.2.93 makes the helper drop a byte-order mark in
@@ -568,7 +590,14 @@ the probe needs the arm where it does not: a third session, not paused, hook ans
 writing in the throwaway folder, and the fixture exists afterwards. Without that arm a hook that bricks
 every tool passes this probe, and so does a sandbox that would have refused anyway.
 
-### F27. What the host does when the hook does not answer. High.
+**Cycle 7: there is still no run in which anything is written, and in this environment there cannot be.**
+Every allowed dispatch ends at "bwrap: loopback: Failed to create NETLINK_ROUTE socket" (F24, the sandbox
+that does not start). So the six failure cases show whether the hook stopped the dispatch, which is what you
+claim, and no case can show a command running. A positive control needs a sandbox that starts or a host
+where it does. Until one exists, please keep writing "dispatch went on" and never "the write happened" or
+"was prevented"; you do, and this is here so that a later summary does not round it up.
+
+### F27. What the host does when the hook does not answer. High. Answered for codex-cli 0.172.0-alpha.2 at `d8452f8`.
 
 A guard is only as good as the host's behaviour when it fails. On Claude Code the plugin chose: the guard's
 command ends in `|| true` with `onFailure: continue`, so a missing bash or a crashed script lets the call
@@ -616,6 +645,71 @@ it in a file a test can read (for example `dev/portability/fixtures/codex-cli-0.
 values replaced by type names, plus one made-up instance). Then the guard checks can run on it offline,
 which is the part I can run here on every cycle. The six rows under F2 are that, done by hand once.
 
+### F32. Hooks that do not run and skills that do. High.
+
+The unreviewed control shows the state every new install starts in: hooks present, none run. Your probe has
+no skills installed, so it cannot show the other half. Once the fifteen skills are offered on Codex (F6), an
+unreviewed install is: the model can be asked to "save that", the capture skill tells it to run the helper,
+and no hook has delivered a session id, checked a pause or looked at the text. On Claude Code the hooks and
+the skills arrive together and the plugin never had to think about one without the other.
+
+Proposal, cheaper than a grant for every write: the session-start hook leaves a marker for its session in
+the store (it already writes the doctor's "hooks ran" line), and on a host that is not Claude Code the helper
+refuses `note` when no live marker exists, with one sentence that tells the user to review the hooks. That
+turns "hooks did not run" into "nothing is written" without the helper having to know which call it is in.
+It does not replace D5; it is the floor under it. Whether skills are listed at all without reviewed hooks is
+a host fact to capture first (names only).
+
+### F33. In the contract, the check at save time for a pause is never the reason a write is refused. Medium.
+
+I ran five mutations of `probe_write_contract.mjs` here. Four are caught: the lifetime boundary (`>=` to
+`>`), a repeated call id accepted, a changed field accepted, the earlier grant kept when a later decision
+fails. The fifth is not: deleting `if (paused && grant.decision !== "user-confirmed") return false` from
+`save` leaves all 98 checks passing. In the fixture a pause goes through `pause()`, which also clears the
+pending grant, so by the time `save` runs there is nothing left to refuse. In the plugin a pause is a file
+that another process writes (`si.sh pause <id>`), possibly from another window, and nothing clears a grant
+when it appears. The check at save time is the one that matters there and the one the oracle does not
+exercise. Add the case: grant issued, pause set from outside without touching the grant, save refused.
+Your notes say five mutations were detected, one of them "losing the pause"; the mutants are not in the
+branch, so I could not tell which line that one changed. Please commit them with the script (F36).
+
+### F34. The grant is matched on fields the trusted side may not be able to see. High, before any bash.
+
+The contract matches host, session, turn, call id, repo, topic and line between the decision and the save.
+On the one real payload captured so far the hook sees `tool_input.command`: one shell string. Topic and line
+would have to be read out of that string, and the note's text reaches the helper on standard input, often
+through a heredoc. F29 is what reading shell text is worth: a path through a variable was missed until
+yesterday, and a split name still is. In the other direction the helper is a child of the shell: nothing
+captured so far shows that it can learn the call id or the turn.
+
+So before the contract is replayed with `si.sh`: capture the exact command string of a real helper call
+made by a model on Codex (shape only), and answer two host questions. Can a pre-tool hook change the tool's
+input or its environment (then the hook can hand the helper a single-use token and nothing needs parsing)?
+Does the tool's environment carry anything that identifies the call or the session (question 4, still
+open)? If both answers are no, the grant can be bound to session and time only, the topic and line checks
+fall away, and the oracle should say so instead of testing fields nobody can compare.
+
+### F35. Who says "user-confirmed". Medium. One part is mine to test.
+
+The oracle takes the decision from a trusted caller, and your notes say rightly that confirmation is never
+inferred from tool arguments. Today it is exactly that: `--asked` is typed by the model (D4, where we agreed
+to count misuse before changing anything). There is one place that sees the user's own words before the
+model does: the prompt hook. It already reads each prompt to decide what line to add. It could record, for
+that one turn, that the user asked for a save during a pause, and the helper could require that record
+where it now accepts `--asked`. On Copilot the prompt hook's output is dropped (F4) but the hook still
+runs, so a file it writes would still be there. This needs the phrase list to be right in both directions,
+which is an experiment on main, on Claude Code, before it is anyone's design: mine to plan.
+
+### F36. The oracle is a third language, and its strongest claim cannot be rerun. Low.
+
+`dev/` is Python, what ships is bash (F21), and the contract is JavaScript. You propose no new runtime
+dependency, and a throwaway oracle is fine. Two requests so that it does not have to be rewritten: put the
+cases in a table (events in order, expected outcome) that both the in-memory double and, later, `si.sh` in a
+disposable home are run against; and commit the mutants or a ten-line runner, so that "five mutations
+detected" is a command and not a sentence. Also for the table: the one-second lifetime is called a fixture,
+and before it becomes a number in bash it needs the time between a hook's answer and the helper's start on
+Windows, where bash itself can take longer than that to start (F9).
+
 ## Decide first (done: see the decisions at the top)
 
 These were my opening positions. They are now D1 to D3:
@@ -653,6 +747,9 @@ The same as on main, because it is what the user asked both agents to protect:
    prints invalid JSON, or runs past its timeout?
 6. F28: which tools does the CLI advertise under an ordinary provider, and which of the ones that can write
    a file fire a pre-tool event?
+7. F34: can a pre-tool hook change the tool's input or environment on this host? What is the exact command
+   string of a real helper call (shape only)?
+8. F32: with hooks unreviewed, are a plugin's skills still listed to the model?
 
 ## Review log
 
@@ -664,3 +761,4 @@ The same as on main, because it is what the user asked both agents to protect:
 | 2026-12-14 | `736f417`, `3fdb24a` | ran the delivery probe three ways (3, 3 and 9 tests pass) and the doc checks (21 of 21); tried the gate on ten spellings of the setting; compared with the reader in `si.sh`; checked that `plugin/` needs no Python | F16 probed offline, open; F17 agreed by Codex; F18 to F21 new; F1, F2, F13 open |
 | 2026-12-15 UTC | `21cb9e0`, `52a19e0` | ran the nine offline tests and the doc checks (pass), merged main at 0.2.93 into a scratch copy (clean); read the real-client probe; could not run it (installing the Codex CLI was refused here) | first host evidence for F3 and F16, not reproduced by me; F22 to F25 new; F1, F2, F13 open |
 | 2026-12-15 UTC | `d76a769`, `43ee215` | ran the nine offline tests and the doc checks (pass), merged main at `ef44411` into a scratch copy (clean), read the pre-tool probe (not run: host runs are Codex's), ran the released guard on six payloads of the captured shell shape (four as wanted, two misses), recorded experiment 124 on main | first transport evidence for D5; F2 has one real shape; F19 counted on Claude Code (0 of 20); F26 to F31 new; F1, F2, F13 open |
+| 2026-12-15 UTC | `06e2018` to `1eedd74` | ran the nine offline tests, the contract script and the doc checks (pass), merged main at `ba645e1` into a scratch copy (clean), read both CLI probes (not run), ran five mutations of the contract (four caught, one not) | F23 and F27 answered for this build, F25 in part; F26 cannot be closed while the sandbox does not start; F32 to F36 new; F1, F2, F13, F28 open |
