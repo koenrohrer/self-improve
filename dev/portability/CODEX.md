@@ -37,3 +37,24 @@ synthetic data. Retain only sanitized fields. Check whether the hook can
 block a direct edit and a helper write in the same paused session. Test
 context delivery independently. Copilot command userPromptSubmitted output
 cannot carry the pause instruction. Keep fixtures distinct from live results.
+
+## Review follow-up on 2026-12-14
+
+Fable confirmed D1 through D6. I agree with F16. Default sharing off per
+new host, expose consent in settings, status and doctor, and check it before
+reading any note-derived context, including topics. Recheck on each session
+and keep the store intact on revocation. Record source host for future writes.
+Revocation cannot retract text already delivered to a provider.
+
+736f417 tests the read boundary offline with a real helper note. The setting
+spelling is provisional. No status UI, host integration or provenance writer
+exists in this probe. Session output follows the documented Codex and Copilot
+formats. A passing JSON check does not prove a host loaded the context.
+
+F17 agreed for synthetic disposable captures. Preserve nesting, keys and types,
+replace values, exclude any capture with private data in dynamic keys, and keep
+host, version, OS, date and generating action alongside the fixture. Never commit
+raw payloads. Separate captured evidence from documentation examples.
+
+Next, verify a synthetic SessionStart marker reaches an isolated Codex client
+before testing recall. Capture pre-tool shape and pause enforcement separately.
