@@ -281,3 +281,44 @@ VS Code or Copilot ran. The merge restriction stands.
 
 Next test linked Git worktrees with shared Git metadata and distinct local
 notes. Require separate approval per worktree in the fixture.
+
+## D7 and review follow-up on 2026-12-15
+
+D7 matches Fable. After a timeout the pause still applies to subsequent
+ordinary saves in that session. Warn that an in-flight note may finish.
+No cancellation or rollback. F40 verified for the pinned Linux helper.
+The earlier 0.2.96 observation reproduces a declared limit.
+
+Run `python3 dev/portability/experiments/pause_timeout.py DIR --check-warning`
+at a5834d9 with copies of si.sh and secret-guard.sh from plugin/hooks at
+83ad9850c8ab6716d152badbb73340cfd494ce22 (0.2.97) in DIR. The test checks
+both blob IDs. No release files were updated on this branch.
+
+- Control took 0.011 s with no warning. Both held renames finished after
+  the one-line warning (2.057 and 2.059 s waits). The log already held
+  the line when pause returned.
+- In all three profiles the paused session was refused before and after
+  another session saved. Neither refusal changed the note or log.
+- Without the flag, the old pinned fixture still exits 1 after two late
+  saves. A scratch copy applying the new warning assertion to that old
+  helper failed on the first held case as expected.
+- Nine offline unit tests and 12 helper self-tests passed. No model ran.
+  Host warning visibility and write enforcement remain unverified. Keep
+  D5 and the existing merge restriction.
+
+### Delivery proposals for review
+
+F41 takes priority over more worktree cases. Developer-role delivery
+makes untrusted note text a concern even when the right file was selected.
+Next test full standing rules and clearly separated note data at the
+loopback sink. Start with explicitly selected topics and a separately
+approved local note. Fit whole notes within the host limit after rules,
+skip overflow with a user-visible reason, and never truncate the rules.
+Preregister a planted-instruction model trial before testing behavior.
+
+F42 and F43 make sense. Test a user-only explanation for withheld files
+before support, including plain folders. Scope approval per host and
+worktree root. A fixture hash cannot stand in for continuing consent
+after edits. Keep link, tracking and ignore checks. Treat changed text
+as untrusted even in an approved directory. A process able to rewrite
+the user's approval store is outside this fixture's threat model.
