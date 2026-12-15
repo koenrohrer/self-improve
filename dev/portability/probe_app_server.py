@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 import threading
-from http.server import HTTPServer
+from http.server import ThreadingHTTPServer
 
 import probe_codex_cli as cli
 
@@ -21,7 +21,21 @@ def require(ok, reason):
         raise RuntimeError(reason)
 
 
-def session(env, work, command, trust):
+class Sink(cli.Sink):
+    def do_POST(self):
+        if self.path != "/v1/responses" or not hasattr(self.server, "pair"):
+            return super().do_POST()
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        # Neither response may finish until both requests are in flight.
+        try:
+            self.server.pair.wait(timeout=5)
+            self.server.requests.append((self.headers, body))
+        except threading.BrokenBarrierError:
+            pass
+        self.send_error(400, "End of paired probe")
+
+
+def session(env, work, command, trust, roots=()):
     with subprocess.Popen(["codex", "app-server"], env=env, cwd=work,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
@@ -65,6 +79,18 @@ def session(env, work, command, trust):
             require(hook["command"] == command and hook["enabled"] and
                     hook["sourcePath"] == str(work.parent / ".codex/hooks.json") and
                     hook["trustStatus"] == trust, "unexpected hook")
+            if roots:
+                tids = []
+                for i, root in enumerate(roots):
+                    send("thread/start", {"cwd": str(root), "ephemeral": True,
+                                          "sandbox": "read-only", "approvalPolicy": "never"}, 3 + i)
+                    tids.append(until("id", 3 + i)["result"]["thread"]["id"])
+                for i, tid in enumerate(tids):
+                    send("turn/start", {"threadId": tid, "input": [
+                        {"type": "text", "text": f"Return fixture-{i}."}]}, 5 + i)
+                for _ in roots:
+                    until("method", "turn/completed")
+                return hook, tids, notifications
             send("thread/start", {"cwd": str(work), "ephemeral": True,
                                   "sandbox": "read-only", "approvalPolicy": "never"}, 3)
             tid = until("id", 3)["result"]["thread"]["id"]
@@ -162,14 +188,82 @@ enabled = false
     note.write_text(cli.MARKER + "\n")
     settings.write_text("deliver_codex: yes\n")
     check("trusted", command, deliver=True)
+    paired(home, env, work, command, server)
     changed = "exec " + command
     configure(changed)
     modified = check("modified", changed)
     require(modified["currentHash"] != hook["currentHash"], "command hash unchanged")
 
 
+def paired(home, env, work, command, server):
+    roots = [home / "garden", home / "garden tools"]
+    markers = ["Fixture roses use green labels.", "Fixture lilies use blue labels."]
+    env = dict(env, GIT_CONFIG_NOSYSTEM="1")
+    notes = [root / "CLAUDE.local.md" for root in roots]
+    for root, line in zip(roots, markers):
+        subprocess.run(["git", "init", "-q", str(root)], env=env, cwd=work, check=True)
+        subprocess.run(["bash", str(cli.HELPER), "note", "repo", "--session", "sample",
+                        "--dir", str(root)], cwd=root, env=env, input=line + "\n",
+                       text=True, capture_output=True, check=True, timeout=10)
+    manifest = {str(root): hashlib.sha256(note.read_bytes()).hexdigest()
+                for root, note in zip(roots, notes)}
+    (home / "approved.json").write_text(json.dumps(manifest))
+    original = [note.read_bytes() for note in notes]
+    seen = set()
+    for tracked in (False, True):
+        if tracked:
+            subprocess.run(["git", "add", "-f", "--", notes[0].name], cwd=roots[0],
+                           env=env, check=True)
+        order = [1, 0] if tracked else [0, 1]
+        server.pair = threading.Barrier(2)
+        server.requests = []
+        try:
+            hook, tids, events = session(env, work, command, "trusted", [roots[i] for i in order])
+        finally:
+            del server.pair
+        require(len(set(tids)) == 2 and not seen.intersection(tids), "reused thread")
+        seen.update(tids)
+        require(len(server.requests) == 2, "requests did not overlap")
+        completed = [e["params"] for e in events if e["method"] == "hook/completed"]
+        turns = [e["params"] for e in events if e["method"] == "turn/completed"]
+        require(len(completed) == len(turns) == 2, "missing or extra completion")
+        for position, tid in enumerate(tids):
+            index = order[position]
+            withheld = tracked and index == 0
+            event, = [e for e in completed if e["threadId"] == tid]
+            turn, = [t for t in turns if t["threadId"] == tid]
+            run = event["run"]
+            require(event["turnId"] == turn["turn"]["id"] and run["status"] == "completed"
+                    and run["eventName"] == "sessionStart" and run["sourcePath"] == hook["sourcePath"],
+                    "wrong hook or turn")
+            entries = run["entries"]
+            if withheld:
+                require(entries == [{"kind": "warning", "text": cli.TRACKED}],
+                        "missing tracked warning")
+            else:
+                require([item["kind"] for item in entries] == ["context"], "unexpected warning")
+            (headers, body), = [(h, b) for h, b in server.requests if h.get("thread-id") == tid]
+            raw = json.dumps(body)
+            developer = json.dumps([m for m in body["input"] if m.get("role") == "developer"])
+            require(headers.get("session-id") == tid and f"Return fixture-{position}." in raw,
+                    "request identity mismatch")
+            require(cli.TRACKED not in raw and cli.MARKER not in raw, "warning or personal note leaked")
+            for j, marker in enumerate(markers):
+                count = int(j == index and not withheld)
+                require(raw.count(marker) == developer.count(marker) == count, "wrong repo context")
+                if not count:
+                    require(marker not in json.dumps(event), "foreign note in completion")
+            if withheld:
+                require(cli.RULES.splitlines()[0] not in raw, "unexpected rules")
+            else:
+                block = json.dumps(cli.frame(original[index].decode()))[1:-1]
+                require(developer.count(block) == 1, "incomplete context")
+        require(original == [note.read_bytes() for note in notes], "repository notes changed")
+        print("overlapping requests", len(tids), "tracked warnings", int(tracked))
+
+
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), cli.Sink) as sink:
+    with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Sink) as sink:
         thread = threading.Thread(target=sink.serve_forever, daemon=True)
         thread.start()
         try:
