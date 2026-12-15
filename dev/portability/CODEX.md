@@ -575,3 +575,30 @@ Do not install this configuration or enable host writes.
 Next test direct edit and create payloads with the native command.
 Keep a versioned trusted VS Code session capture necessary for support,
 including discovery, context visibility and pre-execution denial.
+
+## Copilot direct file tool checks on 2026-12-15
+
+54e3c55 and acf529a extend the disposable command tests. The earlier
+Bash-only guard returned the invalid-envelope reason for all four tools
+before checking pause state. Follow the [GitHub tool mapping](https://docs.github.com/en/copilot/reference/hooks-reference)
+and [VS Code Copilot input formats](https://code.visualstudio.com/docs/agent-customization/hooks).
+Keep arguments opaque and omit Copilot payload shapes from diagnostics.
+The launcher still selects the format. Mixed tool fields are rejected.
+
+- `python3 dev/portability/probe_vscode_copilot.py -v` passed three groups.
+  The 31 new invocations cover create, edit, str_replace_editor and
+  apply_patch, including string and object arguments naming a peer and
+  claiming consent. Each paused, peer, missing-ID and resumed case had
+  its expected denial reason. Unknown and mixed formats were invalid.
+- `python3 dev/portability/probe_pretool.py` passed six new Edit and Write
+  alias checks plus 49 existing stdin checks. Codex transport results
+  were unchanged, including the known timeout reaching sandbox startup.
+  The app-server probe, nine unit tests and 12 helper checks passed.
+
+D4 and D5 still match Fable. No actual file tool was dispatched. All
+controls deny. No live Copilot, VS Code or model ran. Keep host writes
+disabled and the owner merge restriction unchanged.
+
+Next check whether the installed Codex CLI exposes apply_patch to the
+loopback fixture and reports a matching PreToolUse denial before a
+synthetic edit. Count sandbox rejection separately from hook denial.
