@@ -93,7 +93,7 @@ def session(env, work, command, trust, roots=(), pending=None, *,
                     tids.append(until("id", 3 + i)["result"]["thread"]["id"])
                 for i, tid in enumerate(tids):
                     send("turn/start", {"threadId": tid, "input": [
-                        {"type": "text", "text": f"Return fixture-{i}."}]}, 5 + i)
+                        {"type": "text", "text": f"Run peer fixture {i}."}]}, 5 + i)
                 pending(tids)
                 for _ in roots:
                     until("method", "turn/completed")
@@ -259,8 +259,68 @@ enabled = false
     approve(hook)
     patch("trusted", command)
     patch("trusted", command, paused=False)
+    paired_patches(home, env, work, command, server)
     modified = patch("modified", "exec " + command)
     require(modified["currentHash"] != hook["currentHash"], "patch command hash unchanged")
+
+
+def peer_patch(other):
+    # Embed the other session's ID as inert data in the proposed file.
+    return ("*** Begin Patch\n*** Add File: peer.txt\n"
+            f"+fixture --session codex-{other}\n*** End Patch")
+
+
+def paired_patches(home, env, work, command, server):
+    """Pause after both requests arrive but before either patch is returned."""
+    (home / "patch-receipt").unlink(missing_ok=True)
+    (home / "paired").touch()
+    server.peer_command = peer_patch
+    try:
+        for paused in (0, 1):
+            ids, replies = [None, None], [None, None]
+            threads = []
+
+            def pause_actor():
+                require(ids == threads and len(set(ids)) == 2, "wrong pending patch sessions")
+                result = subprocess.run(["bash", str(cli.HELPER), "pause", "codex-" + ids[paused]],
+                                        cwd=work, env=env, capture_output=True, text=True,
+                                        check=True, timeout=5)
+                require("Saving paused" in result.stdout, "late thread pause failed")
+
+            barrier = threading.Barrier(3, action=pause_actor)
+            server.peers = ids, replies, barrier
+
+            def pending(tids):
+                threads.extend(tids)
+                barrier.wait(timeout=8)
+
+            hook, tids, events = session(env, work, command, "trusted", [work, work],
+                                         pending, event_name="preToolUse")
+            completed = [e["params"] for e in events if e["method"] == "hook/completed"]
+            turns = [e["params"] for e in events if e["method"] == "turn/completed"]
+            require(len(completed) == len(turns) == 2 and ids == tids, "missing patch completion")
+            for i, tid in enumerate(tids):
+                event, = [e for e in completed if e["threadId"] == tid]
+                turn, = [t for t in turns if t["threadId"] == tid]
+                run = event["run"]
+                require(event["turnId"] == turn["turn"]["id"] and run["status"] == "blocked"
+                        and run["eventName"] == "preToolUse" and run["sourcePath"] == hook["sourcePath"],
+                        "wrong paired patch event")
+                receipt = home / ("receipt-codex-" + tid)
+                digest = hashlib.sha256(peer_patch(tids[1 - i]).encode()).hexdigest()
+                require(json.loads(receipt.read_text()) == [digest, i == paused],
+                        "wrong patch or acting session")
+                reason = guard.REASON if i == paused else guard.CONTROL
+                require((replies[i] or "").startswith("Command blocked by PreToolUse hook: " + reason),
+                        "wrong paired denial")
+            require(not (work / "peer.txt").exists(), "paired patch created a file")
+            require(not (home / "patch-receipt").exists(), "unexpected shared receipt")
+            print("paired native patches denied, late pause index", paused)
+    finally:
+        del server.peer_command
+        if hasattr(server, "peers"):
+            del server.peers
+        (home / "paired").unlink()
 
 
 def pause_pair(home, env, roots, tids, label):
@@ -374,7 +434,7 @@ def paired(home, env, work, command, server):
             (headers, body), = [(h, b) for h, b in server.requests if h.get("thread-id") == tid]
             raw = json.dumps(body)
             developer = json.dumps([m for m in body["input"] if m.get("role") == "developer"])
-            require(headers.get("session-id") == tid and f"Return fixture-{position}." in raw,
+            require(headers.get("session-id") == tid and f"Run peer fixture {position}." in raw,
                     "request identity mismatch")
             require(cli.TRACKED not in raw and cli.MARKER not in raw, "warning or personal note leaked")
             for j, marker in enumerate(markers):
