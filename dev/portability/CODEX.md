@@ -351,3 +351,29 @@ project documents remain. No host writes or merge approval.
 Next check whether an overflow explanation can reach the user without
 entering the model request (F42). Before any model trial, commit the
 host-specific read-only rules patch, planted-line plan and decision rules.
+
+## F42 warning visibility on 2026-12-15
+
+135dd4d checks the [Codex systemMessage field](https://developers.openai.com/codex/hooks/)
+with `python3 dev/portability/probe_codex_cli.py`. Same disposable Linux
+profile setup, codex-cli 0.172.0-alpha.2, one-run hook trust override and
+loopback HTTP 400 before inference. All 28 request checks, nine offline
+tests and 12 helper self-tests passed. Visibility was measured separately.
+
+The hook flushed one warning per case and wrote a temporary receipt.
+For overflow in plain exec and exec --json, plus tracked and no-longer-
+ignored notes in plain exec, the exact message occurred zero times on
+stdout, stderr and in the request (four cases). Revoking consent before
+loading the oversized note produced no warning. A scratch mutation also
+sending the warning through additionalContext failed at first overflow.
+
+Keep F42 open. Do not rely on exec to display the warning or put it in
+model context as a workaround. Receipts are test instrumentation only.
+A separate exploratory app-server run reached turn completion without
+the hook marker, so it gives no visibility evidence. No interactive UI,
+VS Code, Copilot, model behavior or successful response was tested.
+
+Next verify the disposable hook's trust and enabled state via hooks/list
+before checking hook/completed and warning notifications in app-server.
+Require positive hook execution before interpreting a missing warning.
+D1, D5 and the owner merge restriction remain unchanged.
