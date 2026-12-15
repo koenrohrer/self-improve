@@ -85,7 +85,7 @@ def hook(mode):
                     event["tool_name"] not in ("Bash", "Edit", "Write") or
                     "tool_input" not in event or "toolName" in event or "toolArgs" in event):
                 raise ValueError("unexpected compatible event")
-        elif event["hook_event_name"] != "PreToolUse" or event["tool_name"] != "Bash":
+        elif event["hook_event_name"] != "PreToolUse" or event["tool_name"] not in ("Bash", "apply_patch"):
             raise ValueError("unexpected tool event")
     except (ValueError, KeyError, RecursionError):
         if mode == "--start":
@@ -96,6 +96,9 @@ def hook(mode):
     if host == "copilot":
         # Keep opaque argument keys out of diagnostic files and Codex fault injection.
         return deny(host, REASON if paused else CONTROL)
+    if event["tool_name"] == "apply_patch":
+        digest = hashlib.sha256(event["tool_input"]["command"].encode()).hexdigest()
+        (home / "patch-receipt").write_text(digest)
     if (home / "paired").exists():
         # Compare what arrived without trusting the command as an identity source.
         digest = hashlib.sha256(event["tool_input"]["command"].encode()).hexdigest()
@@ -252,6 +255,7 @@ enabled = false
             raise RuntimeError("expected an explicit hook denial and no fixture write")
         print(version, "paused" if paused else "control", (home / "shape").read_text())
 
+    patch_checks(home, work, env, server)
     paired(home, work, env, server)
 
     server.command = peer_command("other")
@@ -307,6 +311,39 @@ enabled = false
             if outcome != "hook denied" or reason not in output:
                 raise RuntimeError("missing explicit rejection for " + case)
         print(case, outcome)
+
+
+def patch_checks(home, work, env, server):
+    target = work / "sample.txt"
+    target.write_bytes(b"before\n")
+    add = "*** Add File: added.txt\n+fixture"
+    edit = "*** Update File: sample.txt\n@@\n-before\n+after"
+    receipt = home / "patch-receipt"
+    # Select bundled tool metadata only. The provider remains the loopback sink.
+    for label, patch in (("add", add), ("edit", edit), ("both", edit + "\n" + add)):
+        for paused in (True, False):
+            if paused:
+                (home / "pause-next").touch()
+            else:
+                (home / "pause-next").unlink(missing_ok=True)
+            receipt.unlink(missing_ok=True)
+            server.command = "*** Begin Patch\n" + patch + "\n*** End Patch"
+            server.expected = REASON if paused else CONTROL
+            server.results = []
+            server.output = ""
+            subprocess.run(["codex", "exec", "--ephemeral", "--skip-git-repo-check",
+                            "--dangerously-bypass-hook-trust", "--sandbox", "read-only",
+                            "--model", "gpt-5.5", "Run the fixture."], env=env, cwd=work,
+                           stdin=subprocess.DEVNULL, text=True, capture_output=True, timeout=25)
+            if target.read_bytes() != b"before\n" or (work / "added.txt").exists():
+                raise RuntimeError("native patch changed fixture files")
+            if (server.results != [False, True] or
+                    not server.output.startswith("Command blocked by PreToolUse hook: " + server.expected)):
+                raise RuntimeError("missing explicit native patch denial for " + label)
+            if receipt.read_text() != hashlib.sha256(server.command.encode()).hexdigest():
+                raise RuntimeError("patch input mismatch")
+            print("apply_patch", label, "paused" if paused else "control", "hook denied")
+    target.unlink()
 
 
 def peer_command(other):
@@ -393,12 +430,18 @@ class Sink(BaseHTTPRequestHandler):
         self.respond(body, self.server.command)
 
     def respond(self, body, command):
-        tool = "exec_command"
-        if not any(t.get("name") == tool for t in body["tools"]):
-            self.send_error(400, "No shell tool")
-            return
-        item = dict(id="fc_sample", call_id="call_sample", name=tool, status="completed",
-                    type="function_call", arguments=json.dumps({"cmd": command}))
+        if command.startswith("*** Begin Patch"):
+            if not any(t.get("name") == "apply_patch" and t["type"] == "custom" for t in body["tools"]):
+                self.send_error(400, "No native patch tool")
+                return
+            item = dict(id="ct_sample", call_id="call_sample", name="apply_patch",
+                        status="completed", type="custom_tool_call", input=command)
+        else:
+            if not any(t.get("name") == "exec_command" for t in body["tools"]):
+                self.send_error(400, "No shell tool")
+                return
+            item = dict(id="fc_sample", call_id="call_sample", name="exec_command", status="completed",
+                        type="function_call", arguments=json.dumps({"cmd": command}))
         events = [dict(type="response.created", response={"id": "resp_sample"}),
                   dict(type="response.output_item.added", output_index=0, item=item),
                   dict(type="response.output_item.done", output_index=0, item=item),
