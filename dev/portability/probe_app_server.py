@@ -43,7 +43,7 @@ class Sink(cli.Sink):
 
 def session(env, work, command, trust, roots=(), pending=None, *,
             event_name="sessionStart", pause=False, sequence=None, turn_roots=(), inspect_only=False,
-            launcher=None):
+            launcher=None, lifecycle=None):
     with subprocess.Popen(["codex", "app-server"], env=env, cwd=work,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
@@ -89,6 +89,8 @@ def session(env, work, command, trust, roots=(), pending=None, *,
                     hook["trustStatus"] == trust, "unexpected hook")
             if inspect_only:
                 return hook
+            if lifecycle:
+                return lifecycle(send, until, notifications)
             if roots:
                 tids = []
                 for i, root in enumerate(roots):
