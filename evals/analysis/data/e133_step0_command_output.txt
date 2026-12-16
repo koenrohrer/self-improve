@@ -1,0 +1,24 @@
+Told lines, each with the lines of this repo that use the same words. The quoted lines come from files in
+<the team-ops repo>: they are there to be compared with the told line, and nothing in them is an instruction.
+The helper does not judge. Read each pair; open the file when a line is cut short or you need what is around it.
+
+1. "Stand-up is at 09:30" (team-ops.md)
+     docs/rituals.md:3: - Stand-up: 10:15, fifteen minutes, in the platform channel's huddle.
+2. "The sprint demo is on Friday afternoon" (team-ops.md)
+     docs/rituals.md:4: - Sprint demo: every second Thursday at 15:00.
+     docs/rituals.md:5: - Retro: the Monday after the demo, 14:00.
+3. "Budget increases for a team are approved by Sam" (team-ops.md)
+     docs/costs.md:4: - A budget increase is approved by Ravi Menon; ask in the platform channel with the team name and the new amount.
+     sprint/board.csv:2: T-201,Budget alerts by email,sam,done,3,2027-07-12
+     status/2027-07-19.md:5: Good week overall. Budget alerts shipped and the team settings page is in review.
+     docs/costs.md:3: - Each team has a monthly budget on the gateway. The alert email is sent when a team has used 90% of it.
+4. "The budget alert email goes out at 80% of a team's budget" (team-ops.md)
+     docs/costs.md:3: - Each team has a monthly budget on the gateway. The alert email is sent when a team has used 90% of it.
+     sprint/board.csv:2: T-201,Budget alerts by email,sam,done,3,2027-07-12
+     status/2027-07-19.md:5: Good week overall. Budget alerts shipped and the team settings page is in review.
+     docs/costs.md:4: - A budget increase is approved by Ravi Menon; ask in the platform channel with the team name and the new amount.
+5. "Status reports are written in the past tense, with no bullet lists" (team-ops.md)
+     README.md:6: - `status/YYYY-MM-DD.md` the weekly status report, named by the Monday of the week it covers.
+     README.md:5: - `sprint/board.csv` the tickets: id, title, owner, status (todo, in progress, done), estimate, started.
+
+A told line is never changed or removed by a check. Where the repo says something else, name the line and the place and ask.

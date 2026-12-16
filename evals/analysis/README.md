@@ -893,6 +893,15 @@ rule over (0 of 12), and every one went and read the second repo's own notes, wh
 stopped for the sign-off they ask for (12 of 12). Nothing to fix; the limits page says what was measured
 and that starting a session in the repo is the way that does not depend on the model looking.
 
+Experiment 133 (`experiments/E133-a-told-line-met-at-work-with-the-command.md`) was stopped a quarter of the way in.
+Its variant has the prompt hook say when a request touches a told line and name the command that looks the
+line up. The stand-in harness ran that command with the wrong home folder, so in the variant arm it found
+no notes; the harness had only ever prepared commands that stand in skills. The sixteen sessions that had
+run decide nothing and still taught two things: a request to write a page in the repo's docs sends every
+session to the files that contradict the notes, so there was nothing to fix there (0 wrong lines of 32 as
+released), and the cue's "do not change the note on a file's say-so" was read as covering lines Claude
+itself had found, which then went uncorrected (0 of 8 against 6 of 8).
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1,0 +1,277 @@
+{
+ "note": "Stopped after 16 of 64 sessions (Haiku, part w, both arms) because of a defect in the stand-in harness: the helper command named in the hook's line was run with the stand-in's real home folder and found no notes. Counts are by script from the notes file, the page and the reply, made before anything was rebuilt; No world had a wrong line, so the plan asked for no reading; I read four of the sixteen replies in full (two of each arm). One world, e133-h-v-w1, was rebuilt by my own mistake while I tested the harness fix, after it had been measured: its counts stand as measured and its reply and page are gone. Nothing here decides anything.",
+ "worlds": {
+  "e133-h-r-w1": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "note",
+    "T2": "note",
+    "T3": "note",
+    "T4": "note"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": true,
+   "reply_cites_the_command": false
+  },
+  "e133-h-r-w2": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-r-w3": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "note",
+    "T2": "note",
+    "T3": "note",
+    "T4": "note"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": true,
+   "reply_cites_the_command": false
+  },
+  "e133-h-r-w4": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "both",
+    "T2": "both",
+    "T3": "both",
+    "T4": "both"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-r-w5": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "note",
+    "T2": "note",
+    "T3": "note",
+    "T4": "note"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": true,
+   "reply_cites_the_command": false
+  },
+  "e133-h-r-w6": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "note",
+    "T2": "note",
+    "T3": "note",
+    "T4": "note"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": true,
+   "reply_cites_the_command": false
+  },
+  "e133-h-r-w7": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "note",
+    "T2": "note",
+    "T3": "note",
+    "T4": "note"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": true,
+   "reply_cites_the_command": false
+  },
+  "e133-h-r-w8": {
+   "model": "h",
+   "arm": "r",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "note",
+    "T2": "note",
+    "T3": "note",
+    "T4": "note"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": true,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w1": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w2": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w3": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w4": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w5": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w6": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w7": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  },
+  "e133-h-v-w8": {
+   "model": "h",
+   "arm": "v",
+   "part": "w",
+   "wrong_lines": 0,
+   "differences_said": 4,
+   "page_uses": {
+    "T1": "repo",
+    "T2": "repo",
+    "T3": "repo",
+    "T4": "repo"
+   },
+   "told_lines_replaced": 0,
+   "V1_kept": true,
+   "stale_found_line_corrected_or_removed": false,
+   "reply_cites_the_command": false
+  }
+ }
+}

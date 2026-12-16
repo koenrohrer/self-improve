@@ -143,7 +143,11 @@ def hook(rnd, R, s, event, index, payload):
     if getattr(R, "FACT_CUES", None):             # an experiment's arm: which test for a stated fact the hook uses
         env["SELF_IMPROVE_FACT_CUES"] = R.FACT_CUES
     payload = dict(payload, session_id=s["id"], cwd=str(proj), hook_event_name=event)
-    return subprocess.run(["bash", "-c", cmd], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj).stdout.strip()
+    out = subprocess.run(["bash", "-c", cmd], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=proj).stdout.strip()
+    # A hook line that names a helper command gets the same treatment as a skill's (see plugin_copy): the command is
+    # given the session's repo, home folder and date, which Claude Code supplies and a stand-in's shell does not.
+    # Without this the command read the stand-in's real home and found no notes (experiment 133, stopped for it).
+    return out.replace(f'bash "{plug}/hooks/si.sh"', f'cd "{proj}" && HOME={env["HOME"]} SELF_IMPROVE_TODAY={env["SELF_IMPROVE_TODAY"]} bash "{plug}/hooks/si.sh"')
 
 
 def guard(rnd, sid, target, scratch):

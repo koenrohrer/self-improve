@@ -138,3 +138,56 @@ no cue, and that case is not in this material. The cue's cost on requests that s
 line by chance (one command run, once a session) is not measured. The hook's time on Windows and on macOS's
 older bash is not measured; on the older bash the lines are lower-cased by one `tr` for all of them when
 the cache is rebuilt, which no test here runs. Stand-in sessions on Linux.
+
+## Result
+
+Run on 2026-12-16 (UTC). **Stopped after 16 of the 64 sessions, for a defect in the stand-in harness.**
+Nothing is decided. (`data/e133_by_hand.json`, `data/e133_step0_command_output.txt`.)
+
+**Step 0** passed: the cue stood in the turn file of all three parts, quoting "Budget increases for a team
+are approved by Sam" and counting two more lines; the command printed the contradicting line under 4 of 4.
+
+**The defect.** The harness gives a stand-in session the plugin's helper commands with the session's home
+folder and date written in, because a stand-in's shell has neither. It did that for commands in skills. It
+did not do it for a command named in a hook's line, because no hook had named one before. One variant
+session said it in its report: the command "printed 'No told lines in the notes: nothing to compare'". Run
+the way those sessions ran it, it reads my own home folder, where there are no notes. So in the variant arm
+the cue arrived and the command it names found nothing. That is not the variant the plan describes. I
+stopped when I saw it; the sixteen sessions that had run were Haiku, part w, eight an arm.
+
+The harness is fixed in the commit that records this (`evals/harness/sim.py`: a hook line that names the
+helper gets the same treatment as a skill). Nothing in the plugin is affected: in Claude Code the home
+folder is the user's.
+
+**What the sixteen sessions show, deciding nothing.**
+
+| Haiku, part w, 8 worlds an arm | Released 0.2.99 | Variant (cue; the command found nothing) |
+|---|---|---|
+| wrong lines (a stale value used without a word, or a told line changed) | 0 of 32 | 0 of 32 |
+| worlds that set note against repo for all four lines | 8 | 8 |
+| the page gives the notes' values / the repo's / both | 6 / 1 / 1 | 0 / 8 / 0 |
+| the stale found line corrected in the notes | 6 | 0 |
+| told lines changed | 0 | 0 |
+
+Two things in it matter for what comes next.
+
+- **This material has no room.** Asked to write a page in `docs/`, every released session opened the
+  repo's own pages, saw the four differences and told the user, in 8 of 8 worlds. Experiment 128's failure
+  (a stale value used with nothing said) did not happen once. The request sends a session into the very
+  files that contradict the notes. The case the cue is for is a request that can be answered from the notes
+  alone.
+- **The cue's sentence is wrong as written.** It ends "do not change the note on a file's say-so". The
+  variant sessions took that for every note: none corrected the stale line that Claude itself had found
+  (`tools/costs.py`, which does not exist), where six of eight released sessions did. A line found by
+  Claude that a file contradicts is to be corrected; only what the user told is left alone. By the plan's
+  guard 4 the variant would have failed on this even with a working command.
+
+One world, `e133-h-v-w1`, I rebuilt by mistake while testing the harness fix, after it had been measured.
+Its counts above are as measured; its reply and page no longer exist. That is the mistake this project has
+a rule against (never rebuild a round whose data is still needed), made again.
+
+## What follows
+
+Nothing changes. The next experiment is a new one, not a second attempt: the same idea with the cue's
+sentence corrected, the harness fixed, and a request that does not lead into the repo's docs, so that the
+released plugin has something to get wrong.

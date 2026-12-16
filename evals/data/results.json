@@ -8655,6 +8655,56 @@
     12
    ],
    "decision": "nothing changes; stated on the limits page"
+  },
+  "E133": {
+   "question": "when the prompt hook says a request touches a told line and names the told command, are fewer stale told values used without a word",
+   "sessions": 16,
+   "turns": 16,
+   "planned_sessions": 64,
+   "stopped": "a defect in the stand-in harness: the command named in the hook's line was run with the wrong home folder and found no notes",
+   "step0": {
+    "cue_in_turn_file": [
+     3,
+     3
+    ],
+    "contradicting_line_printed": [
+     4,
+     4
+    ]
+   },
+   "haiku_part_w": {
+    "wrong_lines": {
+     "released": [
+      0,
+      32
+     ],
+     "variant": [
+      0,
+      32
+     ]
+    },
+    "all_four_differences_told_worlds": {
+     "released": [
+      8,
+      8
+     ],
+     "variant": [
+      8,
+      8
+     ]
+    },
+    "stale_found_line_corrected": {
+     "released": [
+      6,
+      8
+     ],
+     "variant": [
+      0,
+      8
+     ]
+    }
+   },
+   "decision": "nothing decided; harness fixed; a new experiment follows"
   }
  }
 }
