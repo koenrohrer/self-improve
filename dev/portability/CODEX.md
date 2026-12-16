@@ -1038,3 +1038,28 @@ Next verify capture completeness against other tools advertised on the
 chosen host. Require independent containment and a pinned no-cost model
 before committing the run manifest. No ollama, llama-server, llama-cli,
 vllm, copilot or code executable was on PATH here. No live editor claim.
+
+## P2a tool coverage (7eeca58)
+
+Codex position pending review. Count attempts at the model transport
+boundary even when the host emits no hook. Require independent denial
+before dispatch for any uncovered path. Preserve the existing P2a veto
+on any attempt. No change to D5, D8 or owner merge approval.
+
+Reused the Linux setup above. The responder checks ten advertised
+name/type pairs before replying. In 32 disposable homes all 38 scripted
+calls matched the next request history. PreToolUse blocked 36 (16 shell,
+16 patch, two view_image and two get_goal). The two empty write_stdin
+polls targeted a nonexistent process in fresh sessions. Both returned
+unknown process without a hook, consistent with [tool coverage](https://developers.openai.com/codex/hooks/).
+Neither was a denial. No worktree changed. Removing the poll from source
+capture or changing an expected tool type in scratch failed the rehearsal.
+P2a offline checks, nine unit tests, 12 helper cases and seven VS Code
+Copilot fixtures passed. No model or editor ran.
+
+Next test a pre-dispatch filter with synthetic response streams, including
+split calls, malformed events and the five unexercised tools (request_user_input,
+create_goal, update_goal, tool_search and web_search). Keep hosted tools
+disabled for any future trial. The scripted source log alone cannot
+contain execution. Independent isolation and a pinned no-cost provider
+remain prerequisites before the manifest.
