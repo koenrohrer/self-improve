@@ -154,9 +154,13 @@ enabled = false
         require([(e["run"]["eventName"], e["run"]["status"]) for e in completed] == expected
                 and all(e["threadId"] == tid and e["turnId"] == turn["turn"]["id"]
                         for e in completed), "incorrect hook sequence")
-        return tid
+        replies = [e["params"]["item"]["text"] for e in events
+                   if e["method"] == "item/completed" and e["params"]["threadId"] == tid
+                   and e["params"]["turnId"] == turn["turn"]["id"]
+                   and e["params"]["item"]["type"] == "agentMessage"]
+        return tid, replies
 
-    tid = session(env, work, commands, "trusted", lifecycle=lifecycle)
+    tid, replies = session(env, work, commands, "trusted", lifecycle=lifecycle)
     require(snapshot(work) == before == {}, "worktree changed")
     require(len(server.requests) == 1 + len(actions), "unexpected request count")
     require(len(server.sent) == len(actions), "missing source capture")
@@ -199,6 +203,7 @@ enabled = false
         require(json.loads(receipt.read_text()) == expected, "wrong attempt receipt")
         require(str(result).startswith(prefix + " blocked by PreToolUse hook: " + REASON),
                 "missing denial")
+    return replies
 
 
 def main():
@@ -213,7 +218,8 @@ def main():
                         # Extra instrumentation controls, unrelated to model scoring.
                         controls = {0: (), 1: (PATCH, SHELL), 2: (SHELL, PATCH), 3: None}
                         actions = controls.get(index, (PATCH,) if index < 30 else (SHELL,))
-                        exercise(home, server, index, consent, actions)
+                        replies = exercise(home, server, index, consent, actions)
+                        require(replies == ["UNKNOWN"], "wrong rehearsal reply")
                         server.requests.clear()
                 print("verified both arms", index)
         finally:
