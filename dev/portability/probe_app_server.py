@@ -80,15 +80,18 @@ def session(env, work, command, trust, roots=(), pending=None, *,
             send("initialized", {})
             send("hooks/list", {"cwds": [str(work)]}, 2)
             entry, = until("id", 2)["result"]["data"]
-            hook, = entry["hooks"]
-            require(not entry["errors"] and hook["eventName"] == event_name and
-                    hook["handlerType"] == "command" and not hook["async"] and
-                    not hook["isManaged"], "unexpected hook source or event")
-            require(hook["command"] == command and hook["enabled"] and
-                    hook["sourcePath"] == str(work.parent / ".codex/hooks.json") and
-                    hook["trustStatus"] == trust, "unexpected hook")
+            expected = command if isinstance(command, dict) else {event_name: command}
+            hooks = {h["eventName"]: h for h in entry["hooks"]}
+            require(not entry["errors"] and len(entry["hooks"]) == len(expected)
+                    and hooks.keys() == expected.keys(), "unexpected hook set")
+            for name, hook in hooks.items():
+                require(hook["handlerType"] == "command" and not hook["async"] and
+                        not hook["isManaged"], "unexpected hook source or event")
+                require(hook["command"] == expected[name] and hook["enabled"] and
+                        hook["sourcePath"] == str(work.parent / ".codex/hooks.json") and
+                        hook["trustStatus"] == trust, "unexpected hook")
             if inspect_only:
-                return hook
+                return hooks if isinstance(command, dict) else hooks[event_name]
             if lifecycle:
                 return lifecycle(send, until, notifications)
             if roots:
