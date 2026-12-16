@@ -1,0 +1,112 @@
+diff --git a/hooks/si.sh b/hooks/si.sh
+--- a/hooks/si.sh	2026-12-16 14:28:20.963926098 -0500
++++ b/hooks/si.sh	2026-12-16 14:29:39.579468461 -0500
+@@ -851,8 +851,23 @@
+     : > "$SI/sessions/$sid.full" 2>/dev/null
+     late=$'\n\n'"self-improve: fuller rules for the rest of this session. Where they say more than the short rules from the session start, follow these."$'\n\n'"$(<"$FULL_RULES")"
+   fi
+-  [ -n "$line$extra$idnote$wblock$late" ] || return 0
+-  printf '%s\n' "$line$extra$idnote$wblock$late"
++  # A line the user told that this request is about. Told lines go stale, and between two notes checks nothing reads
++  # them against the repo: in experiment 128 a stale told value was used as it stood, with nothing said, in 9 of the
++  # 10 worlds that went wrong. So the first request of a session that shares two or more words with a told line
++  # says so and names the command that prints what the repo says. Once a session: the command covers every line.
++  local toldcue=""
++  if [ "$unread" = 0 ] && [ "$direct" = 0 ] && [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid.told" ]; then
++    told_touch "$prompt" "$cwd"
++    if [ -n "$TT" ]; then
++      mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid.told" 2>/dev/null
++      toldcue=" This request touches a line the user told you (\"$TT\""
++      [ "$TTN" -gt 0 ] && toldcue+=", and $TTN more of their lines"
++      toldcue+="). Told lines can be out of date. Before you rely on what they say, run \`bash \"$ROOT/hooks/si.sh\" told\` in the repo and compare each told line with the lines it prints. Where the repo gives another value, do the task, and say in your reply what the note says and what the repo says, and ask which holds; do not change the note on a file's say-so. If the user's own message gives the new value, that is their word: update the note as usual."
++      [ -n "$line$extra" ] || line="self-improve:"
++    fi
++  fi
++  [ -n "$line$extra$idnote$toldcue$wblock$late" ] || return 0
++  printf '%s\n' "$line$extra$idnote$toldcue$wblock$late"
+   return 0
+ }
+ 
+@@ -1968,10 +1983,11 @@
+ # contradicts somewhere it does not name (another time, another name, another number) is in front of the session.
+ # It does not judge and it changes nothing. One pass over the repo's text files, whatever the number of lines.
+ TOLD_STOP=' about above after again all also always and any are aren because been before being below between both but can cannot could did does doing done down during each either else every for from get gets had has have having here how into its just keep keeps kept like made make makes many may might more most much must need needs never new next none not now off once one only onto other our out over own per same shall should since some such than that the their them then there these they this those through too two under until upon use used uses using very via was way were what when where which while who whom whose why will with within without would yes yet you your told user claude repo repos file files line lines note notes goes before '
+-told_words() {  # told_words TEXT -> array KW: the words worth looking for (lower case, endings cut, no repeats, eight at most)
++told_words() {  # told_words TEXT [lc] -> array KW: the words worth looking for (lower case, endings cut, no repeats, eight at most)
+   local text="$1" w s
+   KW=()
+-  if (( BASH_VERSINFO[0] >= 4 )); then text="${text,,}"; else text="$(printf '%s' "$text" | tr '[:upper:]' '[:lower:]')"; fi
++  if [ "${2:-}" = lc ]; then :
++  elif (( BASH_VERSINFO[0] >= 4 )); then text="${text,,}"; else text="$(printf '%s' "$text" | tr '[:upper:]' '[:lower:]')"; fi
+   text="${text//[!a-z0-9]/ }"
+   for w in $text; do
+     [ ${#w} -ge 3 ] || continue
+@@ -1989,6 +2005,68 @@
+     [ ${#KW[@]} -ge 8 ] && break
+   done
+ }
++told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most words with the request (two at least), TTN: how many other lines do
++  # Runs on every request until it has spoken once in a session, so it must cost next to nothing: no git, no
++  # search of the repo, and the words of the told lines are kept in a small file (told.cache) that is rebuilt only
++  # when a notes file is newer than it or the set of notes files changed. The repo's own notes come first.
++  local prompt="$1" dir="$2" f line k n best=0 i sig="" cache="$SI/told.cache" fresh=1 first="" files=() raw=() low=()
++  TT=""; TTN=0
++  [ -n "$prompt" ] || return 0
++  local top="${dir%/}" up
++  up="$top"
++  while [ -n "$up" ] && [ ! -e "$up/.git" ]; do [[ $up == */* ]] || { up=""; break; }; up="${up%/*}"; done
++  [ -n "$up" ] && top="$up"
++  for f in "$top/CLAUDE.local.md" "$RULES"/*.md "$COLD"/*.md; do
++    [ -f "$f" ] || continue
++    case "${f##*/}" in self-improve-index.md|self-improve-state.md) continue ;; esac
++    files+=("$f"); sig+="$f|"
++  done
++  [ ${#files[@]} -gt 0 ] || return 0
++  if [ -f "$cache" ]; then
++    IFS= read -r first < "$cache" || true
++    [ "$first" = "$sig" ] || fresh=0
++    if [ $fresh = 1 ]; then for f in "${files[@]}"; do [ "$f" -nt "$cache" ] && { fresh=0; break; }; done; fi
++  else fresh=0; fi
++  if [ $fresh = 0 ]; then
++    for f in "${files[@]}"; do
++      [ ${#raw[@]} -ge 120 ] && break
++      read_lines "$f"
++      [ ${#L[@]} -gt 0 ] || continue
++      [[ ${f##*/} == CLAUDE.local.md || ${L[0]} == *"$MARK"* ]] || continue
++      for line in "${L[@]}"; do
++        [[ $line =~ ^-\ (.*)\ \([0-9]{4}-[0-9]{2},\ told\ by\ user[^\)]*\)[[:space:]]*$ ]] || continue
++        [ ${#raw[@]} -ge 120 ] && break
++        raw+=("${BASH_REMATCH[1]}")
++      done
++    done
++    if [ ${#raw[@]} -gt 0 ]; then
++      if (( BASH_VERSINFO[0] >= 4 )); then for line in "${raw[@]}"; do low+=("${line,,}"); done
++      else while IFS= read -r line; do low+=("$line"); done < <(printf '%s\n' "${raw[@]}" | tr '[:upper:]' '[:lower:]'); fi
++    fi
++    W=("$sig")
++    for (( i = 0; i < ${#raw[@]}; i++ )); do
++      told_words "${low[$i]:-}" lc
++      [ ${#KW[@]} -ge 2 ] && W+=("${KW[*]}|${raw[$i]}")
++    done
++    mkdir -p "$SI" 2>/dev/null
++    write_file "$cache" 2>/dev/null || true
++  fi
++  [ -f "$cache" ] || return 0
++  shopt -s nocasematch
++  first=1
++  while IFS= read -r line || [ -n "$line" ]; do
++    if [ $first = 1 ]; then first=0; continue; fi
++    [[ $line == *"|"* ]] || continue
++    n=0
++    for k in ${line%%|*}; do [[ " $prompt" =~ [^[:alnum:]]$k ]] && n=$((n + 1)); done
++    [ $n -ge 2 ] || continue
++    TTN=$((TTN + 1))
++    [ $n -gt $best ] && { best=$n; TT="${line#*|}"; }
++  done < "$cache"
++  shopt -u nocasematch
++  [ -n "$TT" ] && TTN=$((TTN - 1))
++  return 0
++}
+ mode_told() {  # told [DIR]
+   local dir="${1:-$PWD}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat src
+   local T_TEXT=() T_FILE=() T_KW=() max=60 left=0
