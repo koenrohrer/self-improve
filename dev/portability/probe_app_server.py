@@ -42,7 +42,8 @@ class Sink(cli.Sink):
 
 
 def session(env, work, command, trust, roots=(), pending=None, *,
-            event_name="sessionStart", pause=False, sequence=None, turn_roots=(), inspect_only=False):
+            event_name="sessionStart", pause=False, sequence=None, turn_roots=(), inspect_only=False,
+            launcher=None):
     with subprocess.Popen(["codex", "app-server"], env=env, cwd=work,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True) as proc:
@@ -101,6 +102,29 @@ def session(env, work, command, trust, roots=(), pending=None, *,
                 for _ in roots:
                     until("method", "turn/completed")
                 return hook, tids, notifications
+            if launcher:
+                number = 2
+
+                def rpc(method, params):
+                    nonlocal number
+                    number += 1
+                    send(method, params, number)
+                    return until("id", number)["result"]
+
+                def submit(params):
+                    notifications.clear()
+                    turn = rpc("turn/start", params)["turn"]
+                    done = until("method", "turn/completed")
+                    require(done["params"]["turn"]["id"] == turn["id"], "wrong launcher completion")
+                    return list(notifications)
+
+                def start(directory):
+                    result = rpc("thread/start", {"cwd": str(directory), "ephemeral": True,
+                                                  "sandbox": "read-only", "approvalPolicy": "never"})
+                    return BoundThread(work.parent, result["thread"]["id"], directory, submit)
+
+                return launcher(start)
+
             send("thread/start", {"cwd": str(work), "ephemeral": True,
                                   "sandbox": "read-only", "approvalPolicy": "never"}, 3)
             tid = until("id", 3)["result"]["thread"]["id"]
@@ -491,6 +515,35 @@ class HistorySink(guard.Sink):
         self.send_item(message, "resp_history_" + key)
 
 
+def approved_context(home, root):
+    output = cli.session_output("codex", "SessionStart", home / ".claude/self-improve/settings.md",
+                                lambda: cli.frame(cli.repo_fixture(home, str(root), home / "approved.json"),
+                                                  repo=True))
+    return output["hookSpecificOutput"]["additionalContext"]
+
+
+class BoundThread:
+    """One ephemeral thread. Never replay a refused prompt on another thread."""
+    def __init__(self, home, tid, root, submit):
+        self.home, self.tid, self.root, self.submit = home, tid, root, submit
+        self.digest = self.current_digest()
+        self.retired = not self.digest
+
+    def current_digest(self):
+        try:
+            return hashlib.sha256(approved_context(self.home, self.root).encode()).hexdigest()
+        except (OSError, ValueError, KeyError, TypeError, RecursionError, cli.Withheld,
+                subprocess.TimeoutExpired):
+            return None
+
+    def turn(self, directory, prompt):
+        if self.retired or directory != self.root or self.current_digest() != self.digest:
+            self.retired = True
+            return None
+        return self.submit({"threadId": self.tid, "cwd": str(self.root),
+                            "input": [{"type": "text", "text": prompt}]})
+
+
 def boundary_hook():
     """Disposable launcher binds one ephemeral thread before its first turn."""
     home = Path.home()
@@ -510,10 +563,7 @@ def boundary_hook():
         if (event["hook_event_name"] != "UserPromptSubmit" or event["session_id"] != tid
                 or event["cwd"] != root or str(Path.cwd()) != root):
             return blocked
-        output = cli.session_output("codex", "SessionStart", home / ".claude/self-improve/settings.md",
-                                    lambda: cli.frame(cli.repo_fixture(home, root, home / "approved.json"),
-                                                      repo=True))
-        context = output["hookSpecificOutput"]["additionalContext"]
+        context = approved_context(home, root)
         if hashlib.sha256(context.encode()).hexdigest() != digest:
             return blocked
         sent = home / "sent"
@@ -614,6 +664,7 @@ def prompt_boundary(home, env, command, server, configure, approve, roots):
             (home / "prompt-fault").unlink(missing_ok=True)
             session(env, root, cmd, "trusted", event_name="userPromptSubmit", sequence=failure,
                     turn_roots=[root, other])
+        launcher_checks(home, env, cmd, server, roots)
     finally:
         (home / "prompt-fault").unlink(missing_ok=True)
         note.write_bytes(original)
@@ -621,6 +672,80 @@ def prompt_boundary(home, env, command, server, configure, approve, roots):
         server.RequestHandlerClass = Sink
         server.requests.clear()
         configure(command)
+
+
+def launcher_checks(home, env, cmd, server, roots):
+    root, other = roots
+    fault = home / "prompt-fault"
+    entered = home / "fault-entered"
+    settings = home / ".claude/self-improve/settings.md"
+    approvals = home / "approved.json"
+    note = root / "CLAUDE.local.md"
+    frame = json.dumps(approved_context(home, root))[1:-1]
+    destination = json.dumps(approved_context(home, other))[1:-1]
+    seen = set()
+
+    def bind(start, directory):
+        thread = start(directory)
+        require(thread.tid and thread.tid not in seen, "reused launcher thread")
+        seen.add(thread.tid)
+        require(not thread.retired, "expected approved starting root")
+        (home / "binding").write_text(json.dumps([thread.tid, str(directory), thread.digest]))
+        (home / "sent").unlink(missing_ok=True)
+        return thread
+
+    def sent(thread, prompt, expected, status):
+        before = len(server.requests)
+        events = thread.turn(thread.root, prompt)
+        require(events and len(server.requests) == before + 1, "missing launcher request")
+        event, = [e["params"] for e in events if e["method"] == "hook/completed"]
+        turn, = [e["params"] for e in events if e["method"] == "turn/completed"]
+        headers, body = server.requests[-1]
+        raw = json.dumps(body)
+        require(event["run"]["status"] == status and event["turnId"] == turn["turn"]["id"]
+                and headers.get("thread-id") == event["threadId"] == turn["threadId"] == thread.tid
+                and f"<cwd>{thread.root}</cwd>" in raw and prompt in raw, "wrong launcher turn")
+        for block in (frame, destination):
+            require(raw.count(block) == int(block == expected), "wrong launcher context")
+        if thread.root == other:
+            require("Origin fixture" not in raw and "Refused fixture" not in raw,
+                    "replayed previous prompt")
+
+    def exercise(start):
+        originals = {p: p.read_bytes() for p in (settings, approvals, note)}
+        changed = b"Changed fixture\n"
+        updated = json.loads(originals[approvals])
+        updated[str(root)] = hashlib.sha256(changed).hexdigest()
+        cases = [(other, {}), (root, {settings: b"deliver_codex: no\n"}),
+                 (root, {approvals: b"{}"}), (root, {note: changed}),
+                 (root, {note: changed, approvals: json.dumps(updated).encode()})]
+        for mode in ("exit1", "timeout"):
+            for directory, edits in cases:
+                fault.unlink(missing_ok=True)
+                thread = bind(start, root)
+                sent(thread, "Origin fixture one.", frame, "completed")
+                sent(thread, "Origin fixture two.", frame, "completed")
+                entered.unlink(missing_ok=True)
+                fault.write_text(mode)
+                before = len(server.requests)
+                try:
+                    for path, data in edits.items():
+                        path.write_bytes(data)
+                    require(thread.turn(directory, "Refused fixture.") is None,
+                            "launcher dispatched stale context")
+                finally:
+                    for path in edits:
+                        path.write_bytes(originals[path])
+                require(thread.turn(root, "Refused fixture retry.") is None
+                        and len(server.requests) == before and not entered.exists(), "retired thread reused")
+            sent(bind(start, other), "Destination fixture.", None, "failed")
+            require(entered.exists(), "fresh hook fault missing")
+            fault.unlink()
+            sent(bind(start, other), "Destination control.", destination, "completed")
+            print("launcher", mode, "five refusals, fresh fault and healthy control passed")
+
+    fault.unlink(missing_ok=True)
+    session(env, root, cmd, "trusted", event_name="userPromptSubmit", launcher=exercise)
 
 
 def history(home, env, command, server, roots, markers):
