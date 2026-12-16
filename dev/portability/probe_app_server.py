@@ -522,6 +522,70 @@ def approved_context(home, root):
     return output["hookSpecificOutput"]["additionalContext"]
 
 
+class DispatchGate:
+    """One disposable launcher, one shared gate. No cross-process guarantee."""
+    def __init__(self, settings):
+        self.settings = settings
+        self.closed = threading.Event()
+        self.active = threading.Lock()
+        self.persisted = threading.Event()
+
+    def dispatch(self, submit, params, wait=3):
+        if self.closed.is_set() or not self.active.acquire(timeout=wait):
+            return None
+        try:
+            # Admission point. A waiting sender must check again under the lock.
+            if self.closed.is_set():
+                return None
+            return submit(params)
+        finally:
+            self.active.release()
+
+    def opt_out(self, wait):
+        # Stop admission immediately, even if draining an earlier RPC times out.
+        self.closed.set()
+        # This fixture owns the entire single-setting file.
+        self.settings.write_bytes(b"deliver_codex: no\n")
+        self.persisted.set()
+        if not self.active.acquire(timeout=wait):
+            return "pending"
+        self.active.release()
+        return "drained"
+
+
+def queued_dispatch(settings):
+    """Prove a sender already waiting at opt-out rechecks after acquiring."""
+    gate = DispatchGate(settings)
+    original = settings.read_bytes()
+    waiting = threading.Event()
+    calls = []
+
+    class ObservedLock:
+        def __init__(self):
+            self.lock = threading.Lock()
+
+        def acquire(self, timeout):
+            waiting.set()
+            return self.lock.acquire(timeout=timeout)
+
+        def release(self):
+            self.lock.release()
+
+    gate.active = ObservedLock()
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with gate.active.lock:
+                queued = pool.submit(gate.dispatch, calls.append, "queued")
+                require(waiting.wait(1), "sender did not queue")
+                require(gate.opt_out(0) == "pending", "incorrect busy acknowledgement")
+            queued.result(timeout=2)
+        require(not calls and gate.opt_out(1) == "drained", "queued sender escaped opt-out")
+        require(settings.read_bytes() == b"deliver_codex: no\n", "timeout lost opt-out")
+        print("queued sender refused after opt-out")
+    finally:
+        settings.write_bytes(original)
+
+
 class BoundThread:
     """One ephemeral thread. Never replay a refused prompt on another thread."""
     def __init__(self, home, tid, root, submit):
@@ -744,6 +808,84 @@ def launcher_checks(home, env, cmd, server, roots):
             sent(bind(start, other), "Destination control.", destination, "completed")
             print("launcher", mode, "five refusals, fresh fault and healthy control passed")
 
+    def coordinated(start):
+        queued_dispatch(settings)
+        enabled = settings.read_bytes()
+        for mode in ("healthy", "exit1", "timeout"):
+            for order in ("opt-out first", "admitted first", "drain timeout"):
+                fault.unlink(missing_ok=True)
+                thread = bind(start, root)
+                sent(thread, "Origin fixture before coordination.", frame, "completed")
+                entered.unlink(missing_ok=True)
+                if mode != "healthy":
+                    fault.write_text(mode)
+                gate = DispatchGate(settings)
+                submit = thread.submit
+                before = len(server.requests)
+                reached, release = threading.Event(), threading.Event()
+
+                def held(params):
+                    reached.set()
+                    require(release.wait(5), "fixture release missing")
+                    return submit(params)
+
+                def dispatch(params):
+                    if order == "opt-out first":
+                        # Same interval as the independent writer control below.
+                        reached.set()
+                        require(release.wait(5), "admission release missing")
+                        return gate.dispatch(submit, params)
+                    return gate.dispatch(held, params)
+
+                thread.submit = dispatch
+                try:
+                    with ThreadPoolExecutor(max_workers=3) as pool:
+                        attempt = pool.submit(thread.turn, root, "Coordinated fixture.")
+                        try:
+                            require(reached.wait(5), "sender did not reach barrier")
+                            if order == "opt-out first":
+                                require(gate.opt_out(1) == "drained", "unexpected active turn")
+                            else:
+                                require(gate.dispatch(submit, {}, wait=0.02) is None,
+                                        "busy sender did not time out")
+                                drained = pool.submit(gate.opt_out, 0.05 if order == "drain timeout" else 8)
+                                require(gate.persisted.wait(2) and gate.closed.is_set(),
+                                        "opt-out was not persisted")
+                                if order == "drain timeout":
+                                    require(drained.result(timeout=2) == "pending", "false drain claim")
+                                else:
+                                    require(not drained.done(), "acknowledged while active")
+                                require(gate.dispatch(submit, {}, wait=0) is None,
+                                        "accepted after opt-out")
+                        finally:
+                            release.set()
+                        events = attempt.result(timeout=10)
+                        if order == "admitted first":
+                            require(drained.result(timeout=2) == "drained", "drain did not finish")
+                    require(settings.read_bytes() == b"deliver_codex: no\n", "lost opt-out")
+                    failed = mode != "healthy"
+                    admitted = order != "opt-out first"
+                    if admitted:
+                        event, = [e["params"] for e in events if e["method"] == "hook/completed"]
+                        require(event["threadId"] == thread.tid and
+                                event["run"]["status"] == ("failed" if failed else "blocked"),
+                                "wrong admitted hook status")
+                    else:
+                        require(events is None and not entered.exists(), "revoked turn submitted")
+                    count = int(admitted and failed)
+                    require(len(server.requests) == before + count, "unexpected coordinated request")
+                    if count:
+                        headers, body = server.requests[-1]
+                        raw = json.dumps(body)
+                        require(headers.get("thread-id") == thread.tid and raw.count(frame) == 1
+                                and "Coordinated fixture." in raw, "wrong admitted request")
+                    require(gate.opt_out(1) == "drained" and thread.turn(root, "Retry.") is None
+                            and len(server.requests) == before + count, "opt-out retry dispatched")
+                    print("coordinated", mode, order, "requests", count)
+                finally:
+                    settings.write_bytes(enabled)
+                    fault.unlink(missing_ok=True)
+
     def late_opt_out(start):
         enabled = settings.read_bytes()
         # Deterministic ordering only. Wrap the fixture's RPC sender so
@@ -789,6 +931,7 @@ def launcher_checks(home, env, cmd, server, roots):
     fault.unlink(missing_ok=True)
     session(env, root, cmd, "trusted", event_name="userPromptSubmit", launcher=exercise)
     session(env, root, cmd, "trusted", event_name="userPromptSubmit", launcher=late_opt_out)
+    session(env, root, cmd, "trusted", event_name="userPromptSubmit", launcher=coordinated)
 
 
 def history(home, env, command, server, roots, markers):
