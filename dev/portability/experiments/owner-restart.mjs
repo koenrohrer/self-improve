@@ -1,6 +1,6 @@
 // Offline only. See owner-restart.md. No extension activation or installation.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,21 +9,33 @@ import { fileURLToPath } from 'node:url';
 
 const choices = new Map([['suffix', 'End reports with checked.'], ['color', 'Use violet charts.']]);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const record = (key, option, bytes) => JSON.stringify([1, key, option, digest(bytes)]);
+const record = (key, option, bytes, revision) =>
+  JSON.stringify([2, key, option, digest(bytes), revision]);
 
 // All inputs except toolArgs come from the synthetic owner. No hook supplies scope.
-// Assumes serialized operations, including while the confirmation dialog is open.
+// One storage owner. A revoke can interrupt an open dialog or snapshot read.
 async function operate(editor, action, ...toolArgs) {
   const { host, profile, repo } = editor.scope;
+  if (!['codex', 'copilot'].includes(host) ||
+      ![profile, repo].every(id => typeof id === 'string' && id.trim())) return null;
   const key = 'choice.' + digest(JSON.stringify([host, profile, repo]));
   const storage = editor.secrets;
-  const enabled = () => editor.isTrusted && editor.optIn;
+  const versionKey = key + '.revision';
+  const version = () => storage.get(versionKey);
+  const enabled = () => editor.isTrusted === true && editor.optIn === true &&
+    editor.scope.host === host && editor.scope.profile === profile && editor.scope.repo === repo;
   try {
     if (action === 'revoke') {
+      // Invalidate even a dialog opened when no earlier grant existed.
+      const next = randomUUID();
+      await storage.store(versionKey, next);
+      if (await version() !== next) return 'failed';
       await storage.delete(key);
-      return (await storage.get(key)) === undefined ? 'revoked' : 'failed';
+      return (await storage.get(key)) === undefined && await version() === next
+        ? 'revoked' : 'failed';
     }
     if (!enabled()) return null;
+    const revision = await version();
     if (action === 'approve') {
       const option = await editor.pick();
       if (!choices.has(option)) return null;
@@ -36,18 +48,23 @@ async function operate(editor, action, ...toolArgs) {
       if (answer !== 'Approve' || !enabled()) return null;
       const current = await editor.snapshot();
       if (!enabled() || !current?.equals(bytes)) return null;
-      const value = record(key, option, bytes);
+      if (await version() !== revision || !enabled()) return null;
+      const active = revision ?? randomUUID();
+      if (revision === undefined) await storage.store(versionKey, active);
+      if (await version() !== active || !enabled()) return 'failed';
+      const value = record(key, option, bytes, active);
       await storage.store(key, value);
-      return await storage.get(key) === value ? 'approved' : 'failed';
+      return await storage.get(key) === value && await version() === active
+        ? 'approved' : 'failed';
     }
-    if (action !== 'startup') return null;
+    if (action !== 'startup' || !revision) return null;
     const saved = await storage.get(key);
     if (!saved || !enabled()) return null;
     const option = JSON.parse(saved)?.[2];
     if (!choices.has(option)) return null;
     const bytes = await editor.snapshot();
-    if (await storage.get(key) !== saved) return null;
-    if (!bytes || record(key, option, bytes) !== saved || !bytes.includes(choices.get(option))) {
+    if (await storage.get(key) !== saved || await version() !== revision || !enabled()) return null;
+    if (!bytes || record(key, option, bytes, revision) !== saved || !bytes.includes(choices.get(option))) {
       await storage.delete(key);
       return null;
     }
@@ -80,6 +97,10 @@ async function child(input) {
     async pick() { return option; },
     async snapshot() {
       reads++;
+      if (fault === 'revoke-in-read') {
+        if (await operate(editor, 'revoke') !== 'revoked') throw Error('nested revoke failed');
+      }
+      if (fault === 'switch-on-read') this.scope = { ...scope, repo: 'repo-b' };
       if (fault === 'opt-out') this.optIn = false;
       if (fault === 'missing') return null;
       return Buffer.from(snapshot + (fault === 'changed' && reads > 1 ? 'edit' : ''));
@@ -88,6 +109,11 @@ async function child(input) {
       prompts++;
       if (!options.modal || options.detail !==
           [scope.host, scope.profile, scope.repo, choices.get(option)].join('\n')) return;
+      if (fault === 'switch-in-dialog') this.scope = { ...scope, profile: 'profile-b' };
+      if (fault === 'revoke-in-dialog') {
+        const outcome = await operate(editor, 'revoke');
+        if (outcome !== 'revoked') throw Error('nested revoke failed');
+      }
       if (confirm) return item;
     },
   };
@@ -136,7 +162,15 @@ function exercise(host, home) {
   start();
   step('approve', null);
   start();
-  for (const fault of ['changed', 'untrusted', 'off', 'opt-out']) {
+  approve();
+  start(suffix);
+  const initial = state;
+  start(null, { state: initial.filter(([k]) => !k.endsWith('.revision')) });
+  start(null, { state: initial.filter(([k]) => k.endsWith('.revision')) });
+  state = [];
+  step('approve', null, { confirm: true, fault: 'revoke-in-dialog' });
+  start();
+  for (const fault of ['changed', 'untrusted', 'off', 'opt-out', 'switch-in-dialog']) {
     step('approve', null, { confirm: true, fault });
     start();
   }
@@ -144,11 +178,16 @@ function exercise(host, home) {
   start();
   approve();
   start(suffix);
+  step('approve', null, { confirm: true, fault: 'revoke-in-dialog' });
+  start();
+  approve();
+  start(suffix);
   const backup = state;
-  for (const fault of ['untrusted', 'off', 'offline', 'opt-out']) start(null, { fault });
+  for (const fault of ['untrusted', 'off', 'offline', 'opt-out', 'switch-on-read']) start(null, { fault });
   for (const change of [{ repo: 'repo-b' }, { profile: 'profile-b' },
     { host: host === 'codex' ? 'copilot' : 'codex' }]) start(null, { scope: { ...scope, ...change } });
-  start(null, { state: [[backup[0][0], '{']] });
+  const corrupt = backup.map(([k, v]) => [k, k.endsWith('.revision') ? v : '{']);
+  start(null, { state: corrupt });
   state = backup;
   start(suffix);
   snapshot = save('color', '--replace', choices.get('suffix'));
@@ -162,9 +201,15 @@ function exercise(host, home) {
   start(null, { fault: 'missing' });
   start();
   approve('color');
+  step('revoke', 'failed', { fault: 'store' });
+  start(color); // No revision or deletion was committed.
+  start(null, { fault: 'revoke-in-read' });
+  start();
+  approve('color');
   for (const fault of ['ignored', 'delete']) {
     step('revoke', 'failed', { fault });
-    start(color); // Explicitly characterize a failed revocation.
+    start(); // The revision was committed even though cleanup failed.
+    approve('color');
   }
   step('revoke', 'revoked');
   start();
@@ -172,9 +217,12 @@ function exercise(host, home) {
   start();
   snapshot = corrected;
   start();
+  snapshot = original;
+  const revoked = state;
+  const replayed = backup.filter(([k]) => !k.endsWith('.revision'));
+  start(null, { state: [...revoked, ...replayed] });
   // Negative control. Rolling back the authority itself revives the prior grant.
   state = backup;
-  snapshot = original;
   start(suffix);
   console.log(host, count, 'fresh workers. Full owner rollback restored the old grant.');
 }
