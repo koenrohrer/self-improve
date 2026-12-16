@@ -902,6 +902,16 @@ session to the files that contradict the notes, so there was nothing to fix ther
 released), and the cue's "do not change the note on a file's say-so" was read as covering lines Claude
 itself had found, which then went uncorrected (0 of 8 against 6 of 8).
 
+Experiment 134 (`experiments/E134-a-told-line-used-in-passing.md`) took the told command out of the monthly
+check and into work. A request that only needs told values in a reply sends nothing into the repo's docs, and
+there the released plugin had room: 26 of 80 told lines went into a welcome message stale without a word, or
+were changed unasked (Haiku 20 of 32, Sonnet 6 of 32, Opus 0 of 16), the two lines of the page on meetings more
+often (9 each) than the two of the page on costs (4 each). With one sentence from the prompt hook, once a session, that the request
+touches a told line and that the command compares such lines with the repo, it was 0 of 80 (p = 0.0002), and
+all four differences were said in 20 of 20 worlds. The guards that experiment 133's wording would have
+failed held: a stale line Claude had found itself was corrected as often as before (15 of 20 in both arms),
+and a new value given by the user was saved (6 of 6). The cue is in 0.2.100.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

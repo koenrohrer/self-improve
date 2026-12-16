@@ -71,7 +71,7 @@ To try it for one session without installing: `claude --plugin-dir <path-to-a-cl
   </picture>
 </p>
 
-A note is one line, and it names what it applies to, so a rule about Terraform is not applied to anything else. A notes file holds up to 30 of them by default, and the notes check keeps it under that. A note Claude worked out carries the command that proves it, so it can be tested again and dropped when it stops being true. Secret values are never saved, only where they live.
+A note is one line, and it names what it applies to, so a rule about Terraform is not applied to anything else. A notes file holds up to 30 of them by default, and the notes check keeps it under that. A note Claude worked out carries the command that proves it, so it can be tested again and dropped when it stops being true. A line you told it is never dropped by a check: when a request touches one, Claude compares it with the repo first, tells you where they differ and asks which holds. Secret values are never saved, only where they live.
 
 If you would rather be asked first, say "switch self-improve to ask mode": every change is then shown and waits for your yes.
 
@@ -123,7 +123,7 @@ That is a selection. [The reference](docs/reference.md) has all fifteen skills, 
   </picture>
 </p>
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and thirty-three controlled experiments, more than 11,000 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and thirty-four controlled experiments, more than 11,000 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](dev/RELEASING.md), and a script checks every release in the git history against them.
 

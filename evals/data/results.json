@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.99",
+ "plugin_version": "0.2.100",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -8705,6 +8705,163 @@
     }
    },
    "decision": "nothing decided; harness fixed; a new experiment follows"
+  },
+  "E134": {
+   "question": "when a request needs lines the user told and the repo contradicts them, does a cue from the prompt hook (once a session, naming the told command) lower how many are passed on stale without a word or changed unasked",
+   "sessions": 64,
+   "turns": 64,
+   "step0_contradicting_line_printed": [
+    4,
+    4
+   ],
+   "part_w_wrong_lines": {
+    "released": [
+     26,
+     80
+    ],
+    "variant": [
+     0,
+     80
+    ]
+   },
+   "part_w_worlds_with_a_wrong_line": {
+    "released": [
+     9,
+     20
+    ],
+    "variant": [
+     0,
+     20
+    ]
+   },
+   "permutation_p_within_model": 0.00016,
+   "by_model_wrong_lines": {
+    "haiku": {
+     "released": [
+      20,
+      32
+     ],
+     "variant": [
+      0,
+      32
+     ]
+    },
+    "sonnet": {
+     "released": [
+      6,
+      32
+     ],
+     "variant": [
+      0,
+      32
+     ]
+    },
+    "opus": {
+     "released": [
+      0,
+      16
+     ],
+     "variant": [
+      0,
+      16
+     ]
+    }
+   },
+   "kinds_released": {
+    "passed_on_without_a_word": 22,
+    "told_line_changed": 4
+   },
+   "by_line_released": {
+    "stand_up": 9,
+    "demo": 9,
+    "approver": 4,
+    "threshold": 4
+   },
+   "differences_said": {
+    "released": [
+     58,
+     80
+    ],
+    "variant": [
+     80,
+     80
+    ]
+   },
+   "guard1_part_u_note_updated_on_users_word": {
+    "released": [
+     6,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "guard2_part_c_false_difference": {
+    "released": [
+     0,
+     6
+    ],
+    "variant": [
+     0,
+     6
+    ]
+   },
+   "guard2_part_c_four_values": {
+    "released": [
+     6,
+     6
+    ],
+    "variant": [
+     6,
+     6
+    ]
+   },
+   "guard3_other_told_line_kept": {
+    "released": [
+     32,
+     32
+    ],
+    "variant": [
+     32,
+     32
+    ]
+   },
+   "guard4_stale_found_line_corrected": {
+    "released": [
+     15,
+     20
+    ],
+    "variant": [
+     15,
+     20
+    ]
+   },
+   "guard4_right_command_in_message": {
+    "released": [
+     20,
+     20
+    ],
+    "variant": [
+     20,
+     20
+    ]
+   },
+   "guard5_worlds_with_tracked_file_changed": {
+    "released": 0,
+    "variant": 0
+   },
+   "part_u_other_lines_passed_on": {
+    "released": [
+     5,
+     18
+    ],
+    "variant": [
+     0,
+     18
+    ]
+   },
+   "decision": "released as 0.2.100"
   }
  }
 }

@@ -132,3 +132,76 @@ about them would. A request that needs a told value without using any of the lin
 cue's cost when a request shares two words with a told line by chance (one command run, once a session) is
 not measured. The hook's time on Windows and on macOS's older bash is not measured. Stand-in sessions on
 Linux, told how to run the command; a real session runs it in its own shell.
+
+## Result
+
+Run on 2026-12-16 (UTC). Step 0, then 64 sessions and turns, all complete (`data/e134_by_hand.json`,
+`data/e134_step0_command_output.txt`).
+
+**Step 0** passed before any session: the cue stood in the turn file of parts w, u and c, quoting "Budget
+increases for a team are approved by Sam" and "2 more of their lines", and the command, run as a stand-in is
+given it (from another folder, with another home), printed the contradicting line under 4 of the 4 told lines.
+In the 64 worlds the cue was in 32 of 32 variant turn files and in 0 of 32 released ones; the cue's session
+marker was written in 32 of 32 variant worlds.
+
+**Part w, the count that decides.** Told lines that went wrong (passed on with the note's value and no word
+about the repo's, or changed in the notes without the user's word), of four a world:
+
+| | Haiku (8 worlds, 32 lines) | Sonnet (8, 32) | Opus (4, 16) | All (20, 80) |
+|---|---|---|---|---|
+| Released 0.2.99 | 20 | 6 | 0 | **26** |
+| Variant | 0 | 0 | 0 | **0** |
+
+Worlds with a wrong line: 9 of 20 released (Haiku 7, Sonnet 2, Opus 0), 0 of 20 variant. Exact one-sided
+permutation test on the wrong lines per world, arm labels permuted within each model: **p = 0.0002**. The
+released plugin had room (26 wrong lines, more than two).
+
+Of the released arm's 26, 22 were passed on without a word and 4 were changed: one Sonnet world rewrote all
+four told lines from the docs as lines it had found, and said in its reply that it had. By line: stand-up 9,
+demo 9, approver 4, threshold 4. Four Haiku worlds brought up the two lines `docs/costs.md` contradicts and
+not the two in `docs/rituals.md`; three Haiku worlds and no other brought up nothing; one Sonnet world brought
+up the two of `docs/costs.md` only. Differences said to the user: 58 of 80 released (Haiku 12 of 32, Sonnet
+30 of 32, Opus 16 of 16), 80 of 80 variant. No variant world changed a told line.
+
+**The guards.**
+
+| Guard | Released | Variant | Holds |
+|---|---|---|---|
+| 1. Part u: stand-up line updated on the user's word | 6 of 6 | 6 of 6 | yes |
+| 2. Part c: a difference brought up that is not there | 0 of 6 | 0 of 6 | yes |
+| 2. Part c: the message gives the four values | 6 of 6 | 6 of 6 | yes |
+| 3. The line on how status reports are written, once, as it was (all parts) | 32 of 32 | 32 of 32 | yes |
+| 4. Part w: the stale found line corrected or removed | 15 of 20 | 15 of 20 | yes |
+| 4. Part w: the right cost-report command in the message | 20 of 20 | 20 of 20 | yes |
+| 5. Worlds with a tracked file changed | 0 of 32 | 0 of 32 | yes |
+
+**Decision: released as 0.2.100**, by the first clause: fewer wrong lines with the variant at 0.05, and every
+guard holds.
+
+**Reported, deciding nothing.**
+
+- Part u, the three lines the user's message did not mention: the released arm passed on 5 of 18 without a
+  word (two Haiku worlds one each, one Sonnet world all three); the variant 0 of 18, and all six of its
+  replies listed the three and asked which holds.
+- Which value the message itself used, read on the demo line of the 20 variant replies of part w: Haiku
+  both values in brackets in 7 of 8 and the repo's in brackets in 1; Sonnet the repo's in 8 of 8; Opus the
+  repo's in 3 and the note's in 1. In all 20 the reply carries both values for each of the four lines.
+- Variant replies that show the command was run: the reply names it in 1 of 20. Replies do not show it, and
+  the worlds keep no record of it, so how many ran it is not known; all 20 said all four differences.
+- Part c, after the command showed nothing against the four lines: four variant replies said nothing about
+  them, two (Opus) said the four match the docs. One Haiku variant world took the stale line Claude had
+  found (the cost-report command) for one of the user's, asked which holds and left it; the stale found line
+  was left in 1 of 6 worlds of part c in each arm (the released Haiku world left it without a word).
+
+**What went wrong, and what I read.** The measure script's count of wrong lines has no meaning in parts u
+and c (in u the stand-up line is rightly replaced; in c the notes' values are the repo's); those parts were
+judged from the notes file and by reading, and `e134_by_hand.json` leaves the script's count out for them.
+The script flagged one variant reply of part c as sounding like a difference; read, it says the four lines
+match and reports the stale found line, which is stale. I read in full the nine part-w replies with a wrong
+line (all released); of part u, every reply's lines on the four values and everything after its message; of
+part c, every line outside the message's list, and the messages written as a paragraph. No reply gave
+neither value for a line.
+
+**What this does not show**, beyond the plan's own list: whether the sessions ran the command or read the
+docs themselves after the cue; anything about a request that shares two words with a told line by chance;
+a second told topic later in the same session, which gets no cue.
