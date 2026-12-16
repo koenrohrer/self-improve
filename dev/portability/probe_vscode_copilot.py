@@ -35,7 +35,8 @@ def startup(*, repo=False):
     try:
         event = json.load(sys.stdin, object_pairs_hook=guard.unique_fields)
         if (not isinstance(event, dict) or "sessionId" not in event
-                or event.get("source") not in ("startup", "new", "resume")
+                # Existing history may already contain an older note (D8).
+                or event.get("source") not in ("startup", "new")
                 or any(k in event for k in ("toolName", "toolArgs", "hook_event_name"))
                 or event.get("cwd") != str(Path.cwd())):
             return {}
@@ -163,7 +164,8 @@ class CopilotHarness(unittest.TestCase):
         check(a, a)
         check(b)
         approve(b)
-        check(b, b, "resume")
+        check(b, b, "new")
+        check(b, source="resume")
         check(a, cwd=str(b))
         check(self.work)
         sub = a / "src"
@@ -193,6 +195,7 @@ class CopilotHarness(unittest.TestCase):
 
         original = note(a).read_bytes()
         note(a).write_bytes(note(b).read_bytes())
+        check(a, source="new")
         check(a, source="resume")
         check(b, b)
         note(a).unlink()
@@ -212,7 +215,8 @@ class CopilotHarness(unittest.TestCase):
         check(a, a)
         git(a, "add", "-f", "--", note(a).name)
         check(a)
-        check(b, b, "resume")
+        check(b, b, "new")
+        check(b, source="resume")
 
     def test_linked_worktrees(self):
         self.settings.write_text("deliver_copilot: yes\n")
@@ -243,7 +247,8 @@ class CopilotHarness(unittest.TestCase):
         for allowed in [(base,), (linked,), (base, linked), ()]:
             manifest.write_text(json.dumps({str(r): approvals[str(r)] for r in allowed}))
             for root in (base, linked):
-                reply = self.invoke("sessionStart", directory=root, source="resume")
+                self.assertEqual(self.invoke("sessionStart", directory=root, source="resume"), {})
+                reply = self.invoke("sessionStart", directory=root, source="new")
                 self.assertEqual(reply, expected[root] if root in allowed else {})
                 data = (root / "CLAUDE.local.md").read_bytes()
                 self.assertEqual(hashlib.sha256(data).hexdigest(), approvals[str(root)])
@@ -262,11 +267,13 @@ class CopilotHarness(unittest.TestCase):
         self.assertIn(cli.MARKER, expected["additionalContext"])
         self.assertEqual(self.invoke("sessionStart", source="new", initialPrompt="unrelated"), expected)
         self.helper(*args, "--replace", cli.MARKER, line=cli.CORRECTED)
-        resumed = self.invoke("sessionStart", source="resume", sessionId="other")
-        self.assertEqual(resumed, {"additionalContext": cli.frame(self.note.read_text())})
-        self.assertIn(cli.CORRECTED, resumed["additionalContext"])
-        self.assertNotIn(cli.MARKER, resumed["additionalContext"])
+        self.assertEqual(self.invoke("sessionStart", source="resume", sessionId="other"), {})
+        fresh_reply = self.invoke("sessionStart", source="new", sessionId="other")
+        self.assertEqual(fresh_reply, {"additionalContext": cli.frame(self.note.read_text())})
+        self.assertIn(cli.CORRECTED, fresh_reply["additionalContext"])
+        self.assertNotIn(cli.MARKER, fresh_reply["additionalContext"])
         self.settings.write_text("deliver_copilot: no\n")
+        self.assertEqual(self.invoke("sessionStart", source="new"), {})
         self.assertEqual(self.invoke("sessionStart", source="resume"), {})
         self.settings.write_text("deliver_copilot: yes\n")
         self.note.write_text("x" * cli.LIMIT)
