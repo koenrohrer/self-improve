@@ -41,7 +41,7 @@ def hook():
     print(json.dumps(output))
 
 
-def probe(home, server, startup_only):
+def probe(home, server, startup_only, clear=False):
     config, work = home / ".codex", home / "empty"
     config.mkdir()
     work.mkdir()
@@ -70,7 +70,7 @@ enabled = false
     handler = {"type": "command", "command": command}
     group = {"hooks": [handler]}
     if startup_only:
-        group["matcher"] = "startup"
+        group["matcher"] = "^(startup|clear)$" if clear else "startup"
     (config / "hooks.json").write_text(json.dumps({"hooks": {"SessionStart": [group]}}))
     entry = session(env, work, command, "untrusted", inspect_only=True)
     with path.open("a") as out:
@@ -84,6 +84,9 @@ enabled = false
         subprocess.run(["bash", str(cli.HELPER), "note", "violetchartfixture", "--session", "sample",
                         *flags], cwd=work, env=env, input=line + "\n", text=True,
                        capture_output=True, check=True, timeout=6)
+
+    if clear:
+        return clear_chat(home, work, path, env, settings, receipt, server, change)
 
     seen = set()
     enabled = True
@@ -176,18 +179,99 @@ enabled = false
     run("revoked fresh", [empty])
 
 
+def clear_chat(home, work, path, env, settings, receipt, server, change):
+    """Optional pexpect terminal test. No daemon or real model provider."""
+    import pexpect
+    import time
+
+    (home / "tmp").mkdir()
+    env.update(TMPDIR=str(home / "tmp"), TERM="xterm-256color", LANG="C.UTF-8")
+    with path.open("a") as out:
+        out.write(f'\n[projects.{json.dumps(str(work))}]\ntrust_level="trusted"\n')
+    server.reply = "Done."
+    change(cli.MARKER)
+    note = home / ".claude/rules/violetchartfixture.md"
+    child = pexpect.spawn("codex", ["--no-daemon", "--no-alt-screen", "--sandbox", "read-only"],
+                          env=env, cwd=str(work), dimensions=(36, 120),
+                          encoding="utf8", codec_errors="replace")
+
+    def wait(state):
+        end = time.monotonic() + 12
+        while time.monotonic() < end:
+            match = child.expect_exact(["\x1b[6n", f"state={state}:app=codex", pexpect.TIMEOUT,
+                                        pexpect.EOF], timeout=1)
+            if match == 0:
+                child.send("\x1b[1;1R")
+            elif match == 1:
+                return
+            elif match == 3:
+                break
+        raise RuntimeError("terminal did not reach " + state)
+
+    def enter(text, state):
+        child.send(text)
+        time.sleep(0.25)  # Let the terminal finish paste detection before Enter.
+        child.send("\r")
+        wait(state)
+
+    prompts = ("Origin fixture.", "Corrected fixture.", "Revoked fixture.")
+    frames = []
+    try:
+        wait("idle")
+        for i, prompt in enumerate(prompts):
+            if i == 1:
+                change(cli.CORRECTED, "--replace", cli.MARKER)
+            if i == 2:
+                settings.write_text("deliver_codex: no\n")
+            if i:
+                enter("/clear", "idle")
+            frames.append(cli.frame(note.read_text()))
+            enter(prompt, "done")
+            deadline = time.monotonic() + 5
+            while len(server.requests) < 2 * (i + 1) and time.monotonic() < deadline:
+                time.sleep(0.05)
+            require(len(server.requests) == 2 * (i + 1), "review terminal request count")
+    finally:
+        child.close(force=True)
+    records = [json.loads(line) for line in receipt.read_text().splitlines()]
+    require([(r[0], r[2]) for r in records] == [("startup", True), ("clear", True),
+                                               ("clear", False)], "wrong clear receipts")
+    ids = [r[1] for r in records]
+    require(len(set(ids)) == 3, "clear reused a thread")
+    primary, auxiliary = [], []
+    for headers, body in server.requests:
+        raw = json.dumps(body)
+        matches = [i for i, prompt in enumerate(prompts) if prompt in raw]
+        require(len(matches) == 1, "mixed or missing prompt history")
+        index, = matches
+        tid = headers.get("thread-id")
+        if tid in ids:
+            require(tid == ids[index] == headers.get("session-id"), "wrong clear thread")
+            primary.append(index)
+        else:
+            auxiliary.append(index)
+        developer = json.dumps([m for m in body["input"] if m.get("role") == "developer"])
+        for j, marker in enumerate((cli.MARKER, cli.CORRECTED)):
+            count = int(tid in ids and index == j)
+            require(raw.count(marker) == count and developer.count(json.dumps(frames[j])[1:-1]) == count,
+                    "stale or missing note after clear")
+    require(sorted(primary) == sorted(auxiliary) == [0, 1, 2], "missing or duplicate primary request")
+    print("clear verified", len(primary), "primary and", len(server.requests) - 3, "auxiliary requests")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--hook"]:
         hook()
-    elif not sys.argv[1:]:
-        for startup_only in (False, True):
-            print("startup only", startup_only)
+    elif sys.argv[1:] in ([], ["--clear"]):
+        clear = bool(sys.argv[1:])
+        for startup_only in ((False, True) if not clear else (True,)):
+            print("startup and clear" if clear else f"startup only {startup_only}")
             with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(
                     ("127.0.0.1", 0), LifecycleSink) as sink:
                 thread = threading.Thread(target=sink.serve_forever, daemon=True)
                 thread.start()
                 try:
-                    probe(Path(tmp), sink, startup_only)
+                    probe(Path(tmp), sink, startup_only, clear)
                 finally:
                     sink.shutdown()
                     thread.join()
