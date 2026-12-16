@@ -933,3 +933,44 @@ Next review P2's exact rules, controls and paired scoring against Fable's
 F41 and F45. Before inference require the committed run manifest specified
 in P2.md and an eligible no-cost isolated host. Until then test native
 resume and compaction for repeated or stale injection using loopback only.
+
+## D8 lifecycle checks on 2026-12-16
+
+Run `python3 dev/portability/probe_lifecycle.py` on clean Linux.
+5b95df3 and c8dfdb5 exercised codex-cli 0.172.0-alpha.2 using disposable
+persistent threads across app-server restarts, exact hook trust, real
+helper corrections and 26 loopback requests. Each cell counts complete
+original and corrected developer frames in the outgoing request.
+The two configurations used independent homes.
+
+| Operation | All SessionStart sources | Only startup |
+| --- | --- | --- |
+| New thread after correction | 0 old, 1 corrected | 0 old, 1 corrected |
+| Fork or first resume of original | 1 old, 1 corrected | 1 old, 0 corrected |
+| Second resume | 1 old, 2 corrected | 1 old, 0 corrected |
+| Resume and compact with neutral summary, next turn | 0 old, 2 corrected | Neither |
+| Separate original thread after opt-out, fork or resume | 1 old, 0 corrected | 1 old, 0 corrected |
+| Fresh after opt-out | Neither | Neither |
+
+Compaction itself received previous context. The responder deliberately
+copied the old marker into a second summary after opt-out. It reached
+the next request outside developer context with either registration.
+This tests transport only. No model chose what to retain. Removing the
+startup matcher in scratch failed the fork receipt check.
+
+D8 guidance: start a blank chat after corrections, project changes or
+opt-out. Forking can copy old history even with a new thread ID. Use
+the Codex startup matcher in a candidate registration. Accept that
+a summary can omit the note. Do not promise recall after compaction.
+P2 remains pinned to fresh sessions only. No experiment was run.
+
+582732f limits the Copilot fixture to [startup and new](https://docs.github.com/en/copilot/reference/hooks-reference).
+It emits nothing on resume even for an approved linked worktree. The
+old resume behavior failed the correction test in scratch. All seven
+fixture tests, nine unit tests, 12 helper checks, CLI delivery and
+app-server suites passed. No live Copilot or VS Code evidence. D5 and
+the owner merge restriction still apply.
+
+Next verify whether Codex clear creates a genuinely blank request before
+including it in any delivery matcher. For Copilot, capture source and
+history behavior on a disposable host before promising fresh semantics.
