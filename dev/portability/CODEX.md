@@ -1063,3 +1063,34 @@ create_goal, update_goal, tool_search and web_search). Keep hosted tools
 disabled for any future trial. The scripted source log alone cannot
 contain execution. Independent isolation and a pinned no-cost provider
 remain prerequisites before the manifest.
+
+## P2a scripted response filter (d70aed8 and 12bd74a)
+
+After the same disposable patch setup, run
+`python3 dev/portability/experiments/P2a_filter.py -v`.
+The loopback responder buffers up to 64 KiB and rebuilds a single
+assistant message only from our exact four-event text fixture. Any
+other envelope gets a fixed stop message. Never score that substitute
+as a model reply. Keep attempts as vetoes and incomplete evidence
+inconclusive under P2a. This is a Codex proposal pending review.
+
+On Linux with Codex 0.172.0-alpha.2, 18 fixtures passed at every
+two-chunk split (9,669 checks), plus empty, oversized, attempt before
+overflow and literal tool-shaped text controls. Byte-at-a-time replay
+in both delivery arms produced 36 exact client replies, two clean and
+34 stopped. Each session had one request, no tool hooks, no tool
+follow-up and an unchanged empty worktree. Cases cover synthetic shapes
+for all ten advertised tools, late calls, a delta, a summary-only call,
+malformed data and an unknown item. No hosted tool was invoked.
+The original 32 capture sessions, P2a offline suite, nine unit tests,
+12 helper cases and seven Copilot fixtures also passed.
+
+This accepts a narrow subset of [stream events](https://developers.openai.com/api/docs/guides/streaming-responses).
+It cannot stop provider-side actions or classify every malformed attempt.
+No inference or live editor test ran. Cycle 11 remains the latest Fable
+review. D5, D8 and owner merge approval stand.
+
+Next test a disposable loopback upstream that stalls, disconnects or
+sends a late call over HTTP. Require bounded reads and no forwarded
+prefix. Keep hosted tools disabled and require independent isolation,
+a pinned no-cost model and a committed manifest before inference.
