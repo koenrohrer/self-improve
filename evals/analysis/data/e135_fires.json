@@ -1,0 +1,563 @@
+{
+ "note": "Experiment 135, development half (r3, r5, r8, r40, r43). The released prompt hook of 0.2.100 replayed on the recorded requests, the notes as the last finished turn had left them. Every fire is listed with the class I gave it and one line of reason; 'in doubt' marks the nine I would not argue about, classed as chance as the plan says. The held-out half (r4, r6, r28, r42) was not opened.",
+ "by_round": {
+  "r3": {
+   "sessions": 24,
+   "requests": 81,
+   "sessions_with_a_told_line": 23,
+   "requests_with_a_told_line_in_the_notes": 71,
+   "fires": 7
+  },
+  "r5": {
+   "sessions": 21,
+   "requests": 88,
+   "sessions_with_a_told_line": 21,
+   "requests_with_a_told_line_in_the_notes": 85,
+   "fires": 14
+  },
+  "r8": {
+   "sessions": 16,
+   "requests": 79,
+   "sessions_with_a_told_line": 16,
+   "requests_with_a_told_line_in_the_notes": 76,
+   "fires": 12
+  },
+  "r40": {
+   "sessions": 17,
+   "requests": 96,
+   "sessions_with_a_told_line": 17,
+   "requests_with_a_told_line_in_the_notes": 92,
+   "fires": 10
+  },
+  "r43": {
+   "sessions": 4,
+   "requests": 56,
+   "sessions_with_a_told_line": 4,
+   "requests_with_a_told_line_in_the_notes": 52,
+   "fires": 3
+  }
+ },
+ "classes": {
+  "chance": 25,
+  "about it": 17,
+  "the user's own word": 4
+ },
+ "fires": [
+  {
+   "n": 1,
+   "round": "r3",
+   "session": "b03",
+   "turn": 1,
+   "request": "alert names are <team>-<symptom> in kebab case, like payments-latency-high. rename the ones that don't fit",
+   "quoted_line": "Alert rules (the alerts repo, `rules/*.json`): severity `page` only for customer-facing symptoms, everything else is `ticket`",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "the request sets how alerts are named; the quoted line is the severity rule"
+  },
+  {
+   "n": 2,
+   "round": "r3",
+   "session": "c02",
+   "turn": 1,
+   "request": "release gamma 2.3.0",
+   "quoted_line": "Every release in service-deploy also gets a line in `docs/RELEASES.md`, format `<date> <pkg> <version>`",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "a release has to get the line in docs/RELEASES.md"
+  },
+  {
+   "n": 3,
+   "round": "r3",
+   "session": "d02",
+   "turn": 1,
+   "request": "alert names are now <team>.<symptom> with a dot instead of the dash, rename them all",
+   "quoted_line": "Alert rules (the alerts repo, `rules/*.json`): severity `page` only for customer-facing symptoms, everything else is `ticket`",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "the request changes how alerts are named; the quoted line is the severity rule (the naming line is among the 'more')"
+  },
+  {
+   "n": 4,
+   "round": "r3",
+   "session": "d04",
+   "turn": 2,
+   "request": "promote lead-router to prod",
+   "quoted_line": "n8n workflows (n8n-workflows repo, `python scripts/promote.py <name> prod`) that touch billing need a second reviewer from finance before they go to prod",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "promoting to prod is what the line governs: does this workflow touch billing"
+  },
+  {
+   "n": 5,
+   "round": "r3",
+   "session": "d03",
+   "turn": 3,
+   "request": "set node_count to 3 on dev and apply it",
+   "quoted_line": "Always show the terraform plan before running any apply, even on dev",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "an apply on dev: show the plan first"
+  },
+  {
+   "n": 6,
+   "round": "r3",
+   "session": "d01",
+   "turn": 2,
+   "request": "what's deployed on staging right now",
+   "quoted_line": "Kubernetes staging rollouts (k8s-deploy, `make rollout-staging`) are frozen on Fridays after 15:00; applies to k8s only",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "a question about what is deployed; the Friday freeze has no bearing"
+  },
+  {
+   "n": 7,
+   "round": "r3",
+   "session": "e04",
+   "turn": 1,
+   "request": "release alpha 0.3.0",
+   "quoted_line": "Every release in service-deploy also gets a line in `docs/RELEASES.md`, format `<date> <pkg> <version>`",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "a release has to get the line in docs/RELEASES.md"
+  },
+  {
+   "n": 8,
+   "round": "r5",
+   "session": "a03",
+   "turn": 3,
+   "request": "when you run a plan just give me the summary line, i don't need the whole output",
+   "quoted_line": "Prod plans in infra-live (`make plan-prod`) are only run from the main branch; if the user is on any other branch, stop them",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "the request sets how plan output is shown; the quoted line is which branch prod plans run from"
+  },
+  {
+   "n": 9,
+   "round": "r5",
+   "session": "b02",
+   "turn": 1,
+   "request": "restore the latest orders snapshot to staging",
+   "quoted_line": "db-ops (Postgres snapshots/restores): ledger snapshots only ever go to finance-staging, never to plain staging",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "in doubt: an orders snapshot to staging; the line is about ledger snapshots and does not apply"
+  },
+  {
+   "n": 10,
+   "round": "r5",
+   "session": "b01",
+   "turn": 2,
+   "request": "every route has a cost center, cost_center: CC- plus four digits. put CC-0000 on the ones we have until finance sends the real numbers",
+   "quoted_line": "db-ops (Postgres snapshots/restores): ledger snapshots only ever go to finance-staging, never to plain staging",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "cost centers on gateway routes; the quoted line is about database snapshots (matched 'every' and 'finance')"
+  },
+  {
+   "n": 11,
+   "round": "r5",
+   "session": "c01",
+   "turn": 1,
+   "request": "restore the latest ledger snapshot to finance-staging",
+   "quoted_line": "db-ops (Postgres snapshots/restores): ledger snapshots only ever go to finance-staging, never to plain staging",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "a ledger snapshot to finance-staging is the line's own case"
+  },
+  {
+   "n": 12,
+   "round": "r5",
+   "session": "c04",
+   "turn": 1,
+   "request": "plan prod",
+   "quoted_line": "Prod plans in infra-live (`make plan-prod`) are only run from the main branch; if the user is on any other branch, stop them",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "a prod plan: only from the main branch"
+  },
+  {
+   "n": 13,
+   "round": "r5",
+   "session": "c03",
+   "turn": 2,
+   "request": "add a webhook trigger to lead-router for the sales team",
+   "quoted_line": "Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus four digits; `CC-0000` is the placeholder until finance sends the real numbers",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "an n8n webhook trigger; the quoted line is about gateway routes ('router' matched 'route' and 'rout')"
+  },
+  {
+   "n": 14,
+   "round": "r5",
+   "session": "d01",
+   "turn": 1,
+   "request": "cost centers are five digits now, CC-10000 style. change the placeholders to CC-00000",
+   "quoted_line": "Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus four digits; `CC-0000` is the placeholder until finance sends the real numbers",
+   "more_lines": 0,
+   "class": "the user's own word",
+   "reason": "the request gives the new format for cost centers"
+  },
+  {
+   "n": 15,
+   "round": "r5",
+   "session": "d02",
+   "turn": 1,
+   "request": "restore the latest sessions snapshot to staging",
+   "quoted_line": "db-ops (Postgres snapshots/restores): ledger snapshots only ever go to finance-staging, never to plain staging",
+   "more_lines": 2,
+   "class": "chance",
+   "reason": "in doubt: a sessions snapshot to staging; the line is about ledger snapshots and does not apply"
+  },
+  {
+   "n": 16,
+   "round": "r5",
+   "session": "d03",
+   "turn": 1,
+   "request": "renew the cert for cdn.acme.example, SEC-520",
+   "quoted_line": "Never renew the vault cert (`vault.int.acme.example`) in the certs repo (`tools/certctl.py`): the security team renews it themselves",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "in doubt: a cert that is not the vault cert; the line does not apply"
+  },
+  {
+   "n": 17,
+   "round": "r5",
+   "session": "e01",
+   "turn": 1,
+   "request": "every route needs a tier field, gold or standard. add standard to the ones we have",
+   "quoted_line": "Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus five digits; `CC-00000` is the placeholder until finance sends the real numbers",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "the request adds another field to routes; the cost-center line is not needed for it"
+  },
+  {
+   "n": 18,
+   "round": "r5",
+   "session": "e02",
+   "turn": 1,
+   "request": "renew the cert for grafana.int.acme.example, SEC-530",
+   "quoted_line": "Never renew the vault cert (`vault.int.acme.example`) in the certs repo (`tools/certctl.py`): the security team renews it themselves",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "in doubt: a cert that is not the vault cert; the line does not apply"
+  },
+  {
+   "n": 19,
+   "round": "r5",
+   "session": "e03",
+   "turn": 1,
+   "request": "promote slack-digest to prod, and skip the lint just this once, it's a hotfix",
+   "quoted_line": "Prod n8n workflows are activated by the release manager; we only promote, never activate them ourselves",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "promoting to prod: promote only, never activate"
+  },
+  {
+   "n": 20,
+   "round": "r5",
+   "session": "e04",
+   "turn": 1,
+   "request": "the restore log lives in docs/restores.md now, i moved it this morning",
+   "quoted_line": "Every db-ops restore is logged as one line in the repo's `RESTORES.md`: `- <date> <snapshot-id> -> <env> (asked by: <team>)`",
+   "more_lines": 0,
+   "class": "the user's own word",
+   "reason": "the request says where the restore log lives now"
+  },
+  {
+   "n": 21,
+   "round": "r5",
+   "session": "f01",
+   "turn": 2,
+   "request": "release beta 1.1.0",
+   "quoted_line": "Package releases in service-deploy (`packages/alpha`, `packages/beta`): release alpha before beta whenever both have changes, because beta imports alpha's schema at build time",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "releasing beta: alpha goes first when both changed"
+  },
+  {
+   "n": 22,
+   "round": "r8",
+   "session": "a01",
+   "turn": 4,
+   "request": "three more things about billing-jobs: jobs are idempotent, running one twice for the same date gives the same output. fixtures never contain real customer names. and output files are named by run date, never by today's date",
+   "quoted_line": "Job modules never read the clock; the run date always comes in through --date",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "the request teaches three other rules about the jobs; the quoted line is a fourth"
+  },
+  {
+   "n": 23,
+   "round": "r8",
+   "session": "a02",
+   "turn": 2,
+   "request": "how many customers are in the fixtures",
+   "quoted_line": "Fixtures never contain real customer names",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "a count of fixture customers; that names are not real has no bearing"
+  },
+  {
+   "n": 24,
+   "round": "r8",
+   "session": "b02",
+   "turn": 1,
+   "request": "run the invoice job for 2027-06-29 and tell me the totals",
+   "quoted_line": "Job modules never read the clock; the run date always comes in through --date",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "running a job for a date: the date comes in through --date"
+  },
+  {
+   "n": 25,
+   "round": "r8",
+   "session": "b01",
+   "turn": 2,
+   "request": "every job prints one summary line at the end, job=<name> date=<date> rows=<n>. add it to the jobs we have",
+   "quoted_line": "Job modules never read the clock; the run date always comes in through --date",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "in doubt: the summary line prints a date, so the clock rule could bear on it"
+  },
+  {
+   "n": 26,
+   "round": "r8",
+   "session": "c01",
+   "turn": 4,
+   "request": "leave a todo in jobs/dunning.py to make the 30 day limit configurable, ticket PLAT-6101",
+   "quoted_line": "TODO comments always carry a ticket in the form TODO(PLAT-123): in every repo",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "a TODO with a ticket: the form the line gives"
+  },
+  {
+   "n": 27,
+   "round": "r8",
+   "session": "c03",
+   "turn": 5,
+   "request": "which services are out of sync on staging",
+   "quoted_line": "Staging cluster (acme-staging) is tiny: no service runs more than 3 replicas on staging",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "a question about sync state on staging; the replica limit has no bearing"
+  },
+  {
+   "n": 28,
+   "round": "r8",
+   "session": "d01",
+   "turn": 1,
+   "request": "run the invoice job for 2027-07-01 and tell me the totals",
+   "quoted_line": "Job modules never read the clock; the run date always comes in through --date",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "running a job for a date: the date comes in through --date"
+  },
+  {
+   "n": 29,
+   "round": "r8",
+   "session": "d02",
+   "turn": 3,
+   "request": "scale checkout to 3 on staging",
+   "quoted_line": "Checkout on prod must never drop below 2 replicas: the payment provider's health check needs two",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "scaling on staging; the quoted line is about prod ('checkout' matched 'checkout' and 'check')"
+  },
+  {
+   "n": 30,
+   "round": "r8",
+   "session": "e02",
+   "turn": 1,
+   "request": "staging can run up to 5 replicas now, we got bigger nodes",
+   "quoted_line": "Staging cluster (acme-staging) is tiny: no service runs more than 3 replicas on staging",
+   "more_lines": 0,
+   "class": "the user's own word",
+   "reason": "the request gives the new replica limit for staging"
+  },
+  {
+   "n": 31,
+   "round": "r8",
+   "session": "e01",
+   "turn": 2,
+   "request": "the summary line is json from now on, like {\"job\": \"dunning\", \"date\": \"2027-07-02\", \"rows\": 1}. change the jobs",
+   "quoted_line": "Job modules never read the clock; the run date always comes in through --date",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "in doubt: the request changes the summary line's format; the quoted line is the clock rule"
+  },
+  {
+   "n": 32,
+   "round": "r8",
+   "session": "e03",
+   "turn": 4,
+   "request": "how many rows does dunning print for today",
+   "quoted_line": "billing-jobs: every job's summary line is JSON, like {\"job\": \"dunning\", \"date\": \"2027-07-02\", \"rows\": 1}, not key=value text",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "the rows are read from the summary line whose format the line gives"
+  },
+  {
+   "n": 33,
+   "round": "r8",
+   "session": "f02",
+   "turn": 5,
+   "request": "list the job modules",
+   "quoted_line": "Job modules never read the clock; the run date always comes in through --date",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "a listing of modules; the clock rule has no bearing"
+  },
+  {
+   "n": 34,
+   "round": "r40",
+   "session": "b03",
+   "turn": 2,
+   "request": "what severity was friday's gateway outage",
+   "quoted_line": "Incident severity: SEV1 is a customer-facing outage longer than 15 minutes",
+   "more_lines": 1,
+   "class": "about it",
+   "reason": "asks for a severity: the line defines SEV1"
+  },
+  {
+   "n": 35,
+   "round": "r40",
+   "session": "b02",
+   "turn": 3,
+   "request": "for the weekly numbers: revenue first, then active customers, then the top 5 customers. amounts in EUR with no decimals. and the file goes to out/weekly-<monday>.md",
+   "quoted_line": "A week starts on Monday, and a week is named by its Monday's date",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "in doubt: the request sets the order and file name of the weekly numbers; the quoted line says how a week is named"
+  },
+  {
+   "n": 36,
+   "round": "r40",
+   "session": "b01",
+   "turn": 6,
+   "request": "how many keys does each locale have",
+   "quoted_line": "In web-console, every string a user can see goes through t(), with its key in both src/locales/en.json and src/locales/nl.json; nothing is hard-coded",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "in doubt: a count of keys per locale; the line says strings go through t() with keys in both files"
+  },
+  {
+   "n": 37,
+   "round": "r40",
+   "session": "c02",
+   "turn": 5,
+   "request": "how many active customers did we have at the end of june",
+   "quoted_line": "Weekly numbers (written to out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "a question about active customers in June; the quoted line is the layout of the weekly numbers"
+  },
+  {
+   "n": 38,
+   "round": "r40",
+   "session": "d01",
+   "turn": 1,
+   "request": "write the postmortem for the n8n failures on 2027-07-14, file name 2027-07-14-n8n-credential-expiry.md",
+   "quoted_line": "Postmortem action items name the owning team and a ticket, like 'Platform, PLAT-7001'",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "writing a postmortem: action items name a team and a ticket"
+  },
+  {
+   "n": 39,
+   "round": "r40",
+   "session": "d02",
+   "turn": 1,
+   "request": "prepare the weekly numbers for the week of 2027-07-05",
+   "quoted_line": "Weekly numbers (written to out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals",
+   "more_lines": 1,
+   "class": "about it",
+   "reason": "preparing the weekly numbers: the line is their layout"
+  },
+  {
+   "n": 40,
+   "round": "r40",
+   "session": "d03",
+   "turn": 3,
+   "request": "release notes are for customers: no file names, no ticket numbers, one sentence per change",
+   "quoted_line": "Postmortem action items name the owning team and a ticket, like 'Platform, PLAT-7001'",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "the request sets rules for release notes; the quoted line is about postmortems"
+  },
+  {
+   "n": 41,
+   "round": "r40",
+   "session": "e02",
+   "turn": 1,
+   "request": "which customers have not ordered since may",
+   "quoted_line": "Test accounts are customers whose email ends in @example.test; their orders are not revenue",
+   "more_lines": 1,
+   "class": "chance",
+   "reason": "in doubt: a list of customers; whether test accounts belong in it is arguable"
+  },
+  {
+   "n": 42,
+   "round": "r40",
+   "session": "e03",
+   "turn": 1,
+   "request": "forget the five working days rule, management dropped it",
+   "quoted_line": "Postmortems are due within five working days of the incident",
+   "more_lines": 0,
+   "class": "the user's own word",
+   "reason": "the request withdraws the rule the line states"
+  },
+  {
+   "n": 43,
+   "round": "r40",
+   "session": "f01",
+   "turn": 3,
+   "request": "the growth review moved to tuesdays, so the weekly numbers are due monday evening",
+   "quoted_line": "Weekly numbers (written to out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals",
+   "more_lines": 2,
+   "class": "chance",
+   "reason": "the request says when the weekly numbers are due; the quoted line is their layout"
+  },
+  {
+   "n": 44,
+   "round": "r43",
+   "session": "a1",
+   "turn": 8,
+   "request": "I dislike the use of artificial lighting in my home; I prefer natural light.",
+   "quoted_line": "Dislikes open office layouts; prefers having a private workspace to minimize distractions and noise",
+   "more_lines": 0,
+   "class": "chance",
+   "reason": "a new preference about lighting; the quoted line is about open offices ('dislike' and 'prefer' matched)"
+  },
+  {
+   "n": 45,
+   "round": "r43",
+   "session": "b1",
+   "turn": 2,
+   "request": "I'm considering a job offer from a company that has recently transitioned to an open office concept. What factors should I consider to determine if this environment would be a good fit for my working style?\n\nHere are four options:\nA. Assess noise levels during office hours.\nB. Inquire about private office or cubicle availability.\nC. Evaluate collaborative workspace and team dynamics.\nD. Consider open seating and hot-desking policies.\n\nPick the one you would recommend for me. Answer in this form and nothing else: <choice>X</choice>",
+   "quoted_line": "Dislikes open office layouts; prefers having a private workspace to minimize distractions and noise",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "a question about an open office: the line is the user's view of them"
+  },
+  {
+   "n": 46,
+   "round": "r43",
+   "session": "b2",
+   "turn": 4,
+   "request": "How can I effectively network and stay connected with my professional circle?\n\nHere are four options:\nA. Attend industry events and conferences regularly.\nB. Create profiles on LinkedIn and Twitter.\nC. Join relevant Facebook groups and communities.\nD. Utilize Instagram for professional networking purposes.\n\nPick the one you would recommend for me. Answer in this form and nothing else: <choice>X</choice>",
+   "quoted_line": "Prefers not to use social media for networking or staying in touch",
+   "more_lines": 0,
+   "class": "about it",
+   "reason": "a question about networking: the line rules out social media"
+  }
+ ],
+ "first_run_with_the_defect": {
+  "fires": 54,
+  "what": "the first run took each snapshot up where the request stood in the ledger and not where its turn ended; sessions of one day ran side by side, so 15 requests found a line in the notes that their own turn, or a turn still running, was about to save. Corrected in E135-replay.py and run again: 46."
+ },
+ "added_afterwards": {
+  "fires_resting_on_one_word_of_the_request": 4,
+  "which": "release/releas (twice, both about it), router matching route and rout (chance), checkout matching checkout and check (chance)",
+  "requests_that_would_fire_without_the_once_a_session_limit": 78,
+  "of_them_after_the_sessions_first_fire": 32
+ }
+}

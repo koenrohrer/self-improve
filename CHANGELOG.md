@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.100 (no new version: nothing a session loads has changed)
+
+- **Experiment 135: how often the cue speaks, and about what.** No sessions: the prompt hook of 0.2.100 replayed on the recorded requests of five scripted rounds (82 sessions, 400 requests), with the notes as they stood before each request. The cue of 0.2.100 spoke in 46 of the 82 sessions. Read one by one: 17 were about the line it quoted, 4 were the user giving that line's value again or anew, and 25 were chance (the request and the line share two words and nothing else). Both bounds fixed beforehand are broken (chance at most a third of fires, at most one session in ten), also when every case I was in doubt about is counted the other way (16 of 46). So the matcher is the next question, and four more rounds set aside for testing it were not opened. Also found: four fires rest on one word of the request counted twice ("release" against `release` and `releas`), and the once-a-session limit holds back 32 further requests, some of them a told line's own case. The replay script had a defect on its first run (notes taken up too early for sessions that ran side by side); corrected and run again, and said in the result. What a chance fire costs a session is not known and is measured next.
+
 ## 0.2.100
 When a request touches a line you told Claude, Claude now compares it with the repo before relying on it.
 

@@ -1,5 +1,5 @@
 """Replay the prompts of scripted rounds through the released prompt hook, with the notes as they stood
-before each prompt (the snapshot taken after the prompt before it). No session runs. Usage:
+before each prompt (the snapshot of the last turn that had ended by then). No session runs. Usage:
   python3 -I e135_replay.py OUT.json ROUND [ROUND ...]"""
 import json, os, re, shutil, subprocess, sys, tempfile
 SIM = "/tmp/sim"; PLUGIN = "/home/claude/self-improve/plugin"; SI = PLUGIN + "/hooks/si.sh"
@@ -28,6 +28,11 @@ def replay(rnd):
         try: e = json.loads(l)
         except ValueError: continue
         if e.get("event") == "start": sess[e["sid"]] = e.get("repo") or "none"
+        if e.get("event") == "result":
+            # the notes change when a turn ends, not when it starts: sessions of one day ran side by side, so the
+            # snapshot is taken up at the result's place in the ledger (corrected after the first run, see the result)
+            sp = f"{SIM}/{rnd}/snaps/{e['sid']}-{e['turn']}.json"
+            if os.path.exists(sp): state = json.load(open(sp))
         if e.get("event") != "prompt": continue
         sid, n, text = e["sid"], e["turn"], e["text"]
         told = place(root, state)
@@ -37,8 +42,6 @@ def replay(rnd):
         m = CUE.search(out)
         rows.append({"sid": sid, "turn": n, "prompt": text, "told_lines_then": told, "fired": bool(m),
                      "quoted": m.group(1) if m else None, "more": int(m.group(2) or 0) if m else 0})
-        sp = f"{SIM}/{rnd}/snaps/{sid}-{n}.json"
-        if os.path.exists(sp): state = json.load(open(sp))
     shutil.rmtree(root)
     return rows
 out = {}

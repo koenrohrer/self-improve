@@ -912,6 +912,17 @@ all four differences were said in 20 of 20 worlds. The guards that experiment 13
 failed held: a stale line Claude had found itself was corrected as often as before (15 of 20 in both arms),
 and a new value given by the user was saved (6 of 6). The cue is in 0.2.100.
 
+Experiment 135 (`experiments/E135-how-often-the-cue-speaks.md`) asked what experiment 134 could not: how
+often two shared words are a coincidence. With no session, the released hook was replayed on the recorded
+requests of five scripted rounds, the notes as they stood before each request. The cue spoke in 46 of 82
+sessions, and read one by one 25 of the 46 were chance: the same subject and a rule with no bearing on the
+request, a new rule whose neighbour was quoted, or a near miss ("restore the orders snapshot to staging"
+against the line about ledger snapshots). The last kind differs from a told line's own case by one word, so
+no list of words separates them. The bounds fixed beforehand (a third of fires, one session in ten) are
+broken whichever way the doubtful cases are counted, the matcher is the next question, and the four rounds
+kept for testing one were not opened. The first run of the replay was wrong, in a way the output showed
+(requests that found their own line already saved), and was corrected before anything was counted.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

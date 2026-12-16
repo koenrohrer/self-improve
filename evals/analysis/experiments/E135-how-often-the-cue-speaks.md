@@ -92,3 +92,75 @@ that need it. Real work has more requests that are about nothing in the notes, s
 are about the line is likely higher here than in real work, and the share of sessions with a fire may be
 too. The notes are those the test sessions happened to save. What a session does after a fire is not
 measured. The classes are my reading, with the criteria above and every case listed.
+
+## Result
+
+Run on 2026-12-16 (UTC). No session. The development half only (`data/e135_fires.json`).
+
+**What went wrong first.** The replay script committed with the plan took each snapshot up where the request
+stood in the ledger. Sessions of one day ran side by side, so a snapshot taken when one turn ended already
+held what another turn had saved, and 15 requests found a line in the notes that their own turn, or a turn
+still running, was about to save. I saw it on reading the first output (54 fires, many on the request that
+teaches the quoted line). The script now takes a snapshot up at the place in the ledger where its turn
+ended, and was run again. I had seen the development half's fires by then; the held-out half was not
+opened at any point. Everything below is the corrected run.
+
+**The count.** 82 sessions, 400 requests; the notes held a line the user told at 376 of the requests.
+
+| Round | Sessions | Requests | Fires (one a session at most) |
+|---|---|---|---|
+| r3 | 24 | 81 | 7 |
+| r5 | 21 | 88 | 14 |
+| r8 | 16 | 79 | 12 |
+| r40 | 17 | 96 | 10 |
+| r43 | 4 | 56 | 3 |
+| All | 82 | 400 | **46**, in 46 of 82 sessions |
+
+**What the 46 were about**, each read and listed with its reason:
+
+| Class | Fires |
+|---|---|
+| About the quoted line | 17 |
+| The user's own word for that line | 4 |
+| Chance | **25** |
+
+Chance fires are 25 of 46, more than a third. Sessions with a chance fire are 25 of 82, more than one in
+ten. Nine of the 25 are cases I was in doubt about and classed as chance, as the plan says (a restore that
+is not the ledger's, a cert that is not the vault's, a summary line that prints a date). Counted the other
+way they leave 16 of 46 and 16 of 82: both bounds are broken either way.
+
+**Decision, by the plan's second clause: the matcher is the next question.** The held-out half stays
+closed. Nothing in the plugin changes from this.
+
+**What the chance fires look like.** Three kinds, by my reading. The request is about the same thing as
+the line and the line's rule has no bearing on it ("how many customers are in the fixtures" against
+"fixtures never contain real customer names"; "list the job modules" against "job modules never read the
+clock"). The request teaches a new rule and the cue quotes its neighbour ("alert names are ... rename
+them" against the severity rule). And the near miss: the line forbids something for one thing and the
+request does it for another ("restore the latest orders snapshot to staging" against "ledger snapshots
+only ever go to finance-staging"). No list of words tells the last kind from the line's own case, which
+differs from it by the one word that matters.
+
+**Added afterwards, deciding nothing.**
+
+- Which words matched. Four fires rest on one word of the request counted twice, because the line has two
+  key words of which one is the start of the other: "release" matched `release` and `releas` (twice, both
+  about the line), "router" matched `route` and `rout`, "checkout" matched `checkout` and `check` (both
+  chance). That is not "two or more key words" as the docs say. And a key word matches the start of a
+  longer word: `ever` matched "every".
+- What the once-a-session limit holds back. Without it 78 requests would get the cue; 32 of them come
+  after their session's first. I have not classed the 32, but some are a told line's own case, later in a
+  session whose cue was already spent: "promote invoice-sync to prod, it's the billing one"; "restore the
+  latest ledger snapshot to staging" (after "the restore log lives in docs/restores.md now").
+- r43 is a round of personal preferences ("dislikes hiking") with no repo behind them. The cue's command
+  compares told lines with a repo; there it has nothing to compare, whatever the request.
+
+**What this does not show.** What a session does with a cue about nothing: whether the reply says
+something it need not, whether a near miss makes it hold back, how many more tool calls. These weeks were
+written to teach rules and then need them, so real work probably has a lower share of fires that are about
+the line. The classes are my reading.
+
+**What is next.** Measured with sessions before any matcher is traded for another: what a chance fire
+costs, on requests of the three kinds above, the released plugin against the one before it. A narrower
+matcher can only remove the first two kinds, and what it may cost in fires that are about the line depends
+on what a chance fire costs.

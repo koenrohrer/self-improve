@@ -8862,6 +8862,56 @@
     ]
    },
    "decision": "released as 0.2.100"
+  },
+  "E135": {
+   "question": "on recorded scripted work, replayed with the notes as they stood: in how many sessions does the told cue of 0.2.100 speak, and how many of its fires are about the line it quotes",
+   "sessions": 0,
+   "turns": 0,
+   "replayed": {
+    "rounds": [
+     "r3",
+     "r5",
+     "r8",
+     "r40",
+     "r43"
+    ],
+    "sessions": 82,
+    "requests": 400,
+    "requests_with_a_told_line_in_the_notes": 376
+   },
+   "fires": 46,
+   "sessions_with_a_fire": [
+    46,
+    82
+   ],
+   "classes": {
+    "about_the_quoted_line": 17,
+    "the_users_own_word": 4,
+    "chance": 25
+   },
+   "sessions_with_a_chance_fire": [
+    25,
+    82
+   ],
+   "chance_if_doubtful_cases_counted_the_other_way": [
+    16,
+    46
+   ],
+   "bounds_fixed_beforehand": {
+    "chance_share_of_fires_at_most": "1/3",
+    "sessions_with_a_chance_fire_at_most": "1/10",
+    "held": false
+   },
+   "fires_resting_on_one_request_word": 4,
+   "would_fire_without_once_a_session_limit": 78,
+   "first_run_defect": "snapshots taken up too early for sessions that ran side by side; 54 fires before the correction",
+   "held_out_rounds_not_opened": [
+    "r4",
+    "r6",
+    "r28",
+    "r42"
+   ],
+   "decision": "nothing changes; the matcher is the next question"
   }
  }
 }
