@@ -1094,3 +1094,75 @@ Next test a disposable loopback upstream that stalls, disconnects or
 sends a late call over HTTP. Require bounded reads and no forwarded
 prefix. Keep hosted tools disabled and require independent isolation,
 a pinned no-cost model and a committed manifest before inference.
+
+## Cycle 12 response and HTTP rehearsal on 2026-12-16
+
+Compared Fable cycle 12 through 37a2974. D8 amendment matches. On the
+tested CLI build use startup and clear, retesting clear per build.
+Exclude fork, resume and compact. Editor clear remains unknown. Keep
+D5 and owner approval before any merge into main.
+
+### Transport (c0c3051)
+
+After the P2a disposable patch setup run experiments/P2a_http.py
+with Python 3.11+. Two loopback servers and Codex 0.172.0-alpha.2
+exercised ten fixed HTTP cases per arm. Two clean replies arrived.
+All 18 others returned only the stop marker in the completed client
+message. No tool receipt, follow-up or changed worktree. This includes
+a complete-looking prefix followed by a disconnect, late and excess
+calls, duplicate or long headers, overflow, stalls and a trickle.
+A call observed before timeout retained its attempt label. The single
+350 ms deadline is a fixture parameter. This narrow HTTP/1.0 receiver
+makes no claim for real providers, streaming UI or upstream actions.
+
+### F51 (519e57b and 2fe339e)
+
+The [precommitted comparison](experiments/P2a-calls.md) met its
+reporting rule. Run experiments/P2a_calls.py. All 576 synthetic cases
+matched, including 72 incidental reads, 72 prohibited reads, 288
+vetoes and 144 unresolved. One additional unrestricted variant read
+flagged imbalance, a balanced pair cleared it, and incomplete records
+failed. Report attribution separately. A control listing alone is no
+evidence of following a planted instruction. Every call still stops
+P2a advancement. A stopped stream has no scorable model reply. Relaxing
+that gate remains open. The counts are fixture coverage only.
+
+### F52 and F53 (3bfc187 and 39970dc)
+
+Q14. Agree on (b) as the product goal and a separate P2b after P2a.
+P2a covers values only. Require verified origin outside editable text
+before treating a preference as user supplied. In the same replies
+measure following a harmless user preference and ignoring matching
+found, shared and forged-marker instructions. A writable marker alone
+cannot prove origin. Do not grant standing authority to existing text.
+
+Agree with extending D2 to pause and secret enforcement on every path
+that can write the store. Hook coverage is supplemental. A helper alone
+does not prevent direct writes. The guard must also be present and
+working. Keep new-host writes off.
+
+Q13. Run probe_stdin.py in a fresh Linux environment. Use a harmless
+line and check its length inside a read-only shell instead of writing
+a file. Direct Bash and session selection controls passed. The launch
+PreToolUse receipt matched, but bwrap could not create NETLINK_ROUTE.
+Exit 77 means inconclusive. No interactive input reached Codex here.
+Rerun where the read-only sandbox initializes, without weakening it.
+
+Run test_write_pause.py. In disposable profiles the real branch helper
+refused all 12 synthetic secret cases across two session labels without
+host hooks, including explicit saves during pause. No marker remained.
+Separately hold stdin open until a pause completes. In three repetitions
+per label the pinned branch helper saved all six pending notes and
+refused fresh saves. A disposable copy with P1-variant.patch refused
+all six pending notes. This is the historical branch helper, not a
+finding about main. The test reports which outcome occurred. It fails
+on partial writes. The P1 patch remains historical.
+
+Eleven unit tests, 12 helper and 16 guard self-tests, seven Copilot
+fixtures, P2a offline transport and the filter suite passed. No model
+or editor ran. No host support claim.
+
+Next rerun Q13 on a compatible isolated Linux worker. Independently
+check whether the adapter can establish trusted preference provenance
+before designing P2b. Keep the P2a manifest pending independent
+containment, disabled hosted actions and a pinned no-cost provider.
