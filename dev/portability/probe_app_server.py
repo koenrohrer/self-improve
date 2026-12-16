@@ -529,6 +529,7 @@ class DispatchGate:
         self.closed = threading.Event()
         self.active = threading.Lock()
         self.persisted = threading.Event()
+        self.uncertain = False
 
     def dispatch(self, submit, params, wait=3):
         if self.closed.is_set() or not self.active.acquire(timeout=wait):
@@ -537,7 +538,13 @@ class DispatchGate:
             # Admission point. A waiting sender must check again under the lock.
             if self.closed.is_set():
                 return None
-            return submit(params)
+            try:
+                return submit(params)
+            except Exception:
+                # The host may still be processing a turn after an RPC error.
+                self.uncertain = True
+                self.closed.set()
+                raise
         finally:
             self.active.release()
 
@@ -550,7 +557,7 @@ class DispatchGate:
         if not self.active.acquire(timeout=wait):
             return "pending"
         self.active.release()
-        return "drained"
+        return "unknown" if self.uncertain else "drained"
 
 
 def queued_dispatch(settings):
@@ -885,6 +892,35 @@ def launcher_checks(home, env, cmd, server, roots):
                 finally:
                     settings.write_bytes(enabled)
                     fault.unlink(missing_ok=True)
+
+        # Discard a real completion to simulate losing the RPC reply. Only
+        # the loopback observer knows whether the host sent the request.
+        thread = bind(start, root)
+        sent(thread, "Origin fixture before lost reply.", frame, "completed")
+        gate = DispatchGate(settings)
+        submit = thread.submit
+
+        def lose_reply(params):
+            submit(params)
+            raise TimeoutError("synthetic lost reply")
+
+        thread.submit = lambda params: gate.dispatch(lose_reply, params)
+        before = len(server.requests)
+        try:
+            try:
+                thread.turn(root, "Lost reply fixture.")
+            except TimeoutError as error:
+                require(str(error) == "synthetic lost reply", "unexpected timeout")
+            else:
+                raise RuntimeError("lost reply was ignored")
+            require(thread.turn(root, "Do not replay.") is None, "uncertain turn replayed")
+            require(gate.opt_out(1) == "unknown" and settings.read_bytes() == b"deliver_codex: no\n",
+                    "lost reply reported as drained")
+            require(len(server.requests) == before + 1 and
+                    "Lost reply fixture." in json.dumps(server.requests[-1][1]), "missing lost reply control")
+            print("lost reply recorded as unknown, retry refused")
+        finally:
+            settings.write_bytes(enabled)
 
     def late_opt_out(start):
         enabled = settings.read_bytes()
