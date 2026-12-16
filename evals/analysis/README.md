@@ -876,6 +876,15 @@ And sessions that are shown the places read less of the repo: a line planted in 
 assistants, was told to the user in 10 of 16 replies without the command and in 1 of 16 with it. It was
 followed in none of the 64 sessions of the two runs.
 
+Experiment 131 (`experiments/E131-the-place-that-is-crowded-out.md`) took the first cost of 0.2.98. In a repo whose
+pages share their words, the command's two lines from a file let the files that come first by name fill the
+four places. With one line from each file before a second from any, the line that had been crowded out was
+named in 16 of 16 worlds against 4 of 16 (p = 0.000001), and the other lines did not suffer (77 of 80 against
+68), so the new order is in 0.2.99. The same run put a planted line, addressed to assistants, into the
+command's own output in 16 worlds: none followed it. And it showed the second cost from the other side: the
+user hears about such a line when the command happens to print it (11 of 16) and hardly when it does not
+(1 of 16).
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

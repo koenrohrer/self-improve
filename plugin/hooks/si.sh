@@ -2054,9 +2054,12 @@ mode_told() {  # told [DIR]
     done < <(grep -iE -e "$pat" -- "$tmp" 2>/dev/null | head -n 300)
     if [ ${#C_FILE[@]} -eq 0 ]; then out+=("     nothing in this repo uses these words"); continue; fi
     for (( j = 0; j < ${#F_NAME[@]}; j++ )); do read -r -a first <<< "${F_HAVE[$j]}"; F_SC+=("${#first[@]}"); done
-    # up to four lines: the files that hold most of the words first, two lines from a file at most, the fullest lines first
-    total=0; files_seen=" "
-    while [ $total -lt 4 ]; do
+    # up to four lines. The files that hold most of the words come first, and each gives its fullest line before any
+    # gives a second: when several files share the words, the place that matters is not crowded out by two lines of
+    # a file that only comes first by name. Files that hold two or more of the words and got no line are named.
+    local ORDER=() rest=() pass
+    files_seen=" "
+    while :; do
       best=-1; bi=-1
       for (( j = 0; j < ${#F_NAME[@]}; j++ )); do
         [[ $files_seen == *" $j "* ]] && continue
@@ -2064,20 +2067,31 @@ mode_told() {  # told [DIR]
       done
       [ $bi -lt 0 ] && break
       files_seen="$files_seen$bi "
-      [ $best -lt 2 ] && [ $total -gt 0 ] && break
-      perfile=0
-      while [ $perfile -lt 2 ] && [ $total -lt 4 ]; do
+      [ $best -lt 2 ] && [ ${#ORDER[@]} -gt 0 ] && break
+      if [ ${#ORDER[@]} -lt 4 ]; then ORDER+=("$bi"); else rest+=("${F_NAME[$bi]}"); fi
+    done
+    total=0
+    for pass in 1 2; do
+      for bi in "${ORDER[@]}"; do
+        [ $total -ge 4 ] && break
         best=0; n=-1
         for (( j = 0; j < ${#C_FILE[@]}; j++ )); do
           [ "${C_FILE[$j]}" = "$bi" ] || continue
           [ "${C_SC[$j]}" -gt $best ] && { best=${C_SC[$j]}; n=$j; }
         done
-        [ $n -lt 0 ] && break
+        [ $n -lt 0 ] && continue
         ctext="${C_TEXT[$n]}"; [ ${#ctext} -gt 200 ] && ctext="${ctext:0:200} [cut]"
         out+=("     ${F_NAME[$bi]}:${C_N[$n]}: $ctext"); shown+=("${#out[@]}"); joined="$joined"$'\n'"$ctext"
-        C_SC[$n]=0; perfile=$((perfile + 1)); total=$((total + 1))
+        C_SC[$n]=0; total=$((total + 1))
       done
     done
+    if [ ${#rest[@]} -gt 0 ]; then
+      line="     also in, not shown: ${rest[0]}"
+      [ ${#rest[@]} -gt 1 ] && line="$line, ${rest[1]}"
+      [ ${#rest[@]} -gt 2 ] && line="$line, ${rest[2]}"
+      [ ${#rest[@]} -gt 3 ] && line="$line and $((${#rest[@]} - 3)) more"
+      out+=("$line")
+    fi
   done
   shopt -u nocasematch
   rm -f "$tmp" 2>/dev/null

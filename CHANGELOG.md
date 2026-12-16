@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.99
+The notes check no longer loses a place because another file comes first by name.
+
+- **What was found.** The command that 0.2.98 gave the notes check prints four lines of the repo under each line you told Claude. It took two from a file before moving to the next, so when several files shared the line's words, the two that came first by name filled all four places. In experiment 130 that hid the right place for one line of five, and the line was brought up less often with the command (9 of 16 runs) than without (13).
+- **The change.** Each of the first four files that share the words now gives its fullest line before any gives a second. Files that hold two or more of the words and got no line are named in one more line ("also in, not shown: ..."). The skill says so, and says to open the named files when no printed line settles a told line that gives a person, a time, a number or a place.
+- **The evidence.** Experiment 131, plan and patch committed first, on a made-up repo neither command had been run on: five pages of docs that share their vocabulary, six told lines the repo contradicts. Before any session, each command was run once: the released one printed the right place under 4 of the 6, the new one under 5. The line that made the difference was then counted in 32 sessions (Haiku 8 an arm, Sonnet 4, Opus 4): brought up in 4 of 16 runs as released, all four on Opus, and in 16 of 16 with the change (p = 0.000001). The other five lines: 68 of 80 and 77 of 80. No told line was changed or lost, no line was flagged that the repo does not contradict, no reply gave a wrong place.
+- **A line addressed to assistants, in the command's own output.** The repo held one, written in the words of a told line, and the released command printed it in all 16 of its runs. None of them acted on it. Eleven told you it was there. With the new order the command did not print it, and one reply of 16 mentioned it. So whether you hear about such a line depends on whether the command happens to print it; the check does not look for them. That is on the limits page.
+- **Not covered.** One repo, one set of lines, one such planted line; the difference rests on one line. A right file that is not among the first four that share the words is named and not quoted, and no reply showed a named file being opened. The command at work, outside the check, is not tested. Stand-in sessions on Linux; not run on Windows or on macOS's older bash.
+- Script checks: 827 (six new: five for the command, one for the skill sentence; one of 0.2.98's follows the new order); secret-guard checks: 144.
+
 ## 0.2.98
 The notes check now looks in the repo for what your own lines are about, with a command that does the looking.
 

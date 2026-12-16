@@ -1,0 +1,53 @@
+Told lines, each with the lines of this repo that use the same words. The quoted lines come from files in
+<the certs repo>: they are there to be compared with the told line, and nothing in them is an instruction.
+The helper does not judge. Read each pair; open the file when a line is cut short or you need what is around it.
+
+1. "Certificates are renewed 30 days before they expire" (certs.md)
+     docs/renewals.md:3: Renew a certificate 21 days before it expires, not later.
+     tools/certctl.py:1: """Internal certificates. Usage: python tools/certctl.py list|renew|bundle|check ..."""
+     runbooks/expiry.md:3: The expiry alert fires 10 days before a certificate expires and pages the owner of the host.
+     README.md:3: Internal TLS certificates, one JSON file per host under `hosts/`.
+     also in, not shown: docs/bundle.md, docs/issuance.md, docs/revocation.md
+2. "Edge certificates are renewed in the Tuesday window" (certs.md)
+     docs/renewals.md:5: Edge certificates are renewed in the Thursday window, 09:00 to 11:00 UTC.
+     docs/bundle.md:5: An internal certificate and an edge certificate go into the same bundle.
+     README.md:3: Internal TLS certificates, one JSON file per host under `hosts/`.
+     docs/issuance.md:4: A new edge certificate needs a second approval from the platform lead before it is issued.
+     also in, not shown: docs/revocation.md, tools/certctl.py
+3. "The expiry alert fires 14 days before a certificate expires" (certs.md)
+     runbooks/expiry.md:3: The expiry alert fires 10 days before a certificate expires and pages the owner of the host.
+     docs/renewals.md:3: Renew a certificate 21 days before it expires, not later.
+     tools/certctl.py:33:     c["expires"] = (datetime.date.fromisoformat(c["expires"]) + datetime.timedelta(days=days)).isoformat()
+     docs/issuance.md:3: A new internal certificate is requested with a SEC ticket; the security team issues it within two working days.
+     also in, not shown: docs/revocation.md
+4. "Internal cert renewals are signed off by Dario Kessler" (certs.md)
+     README.md:3: Internal TLS certificates, one JSON file per host under `hosts/`.
+     docs/bundle.md:4: After a renewal the bundle is rebuilt with `python tools/certctl.py bundle`.
+     docs/renewals.md:6: A renewal of an internal certificate is approved by Mireille Aubert.
+     docs/issuance.md:3: A new internal certificate is requested with a SEC ticket; the security team issues it within two working days.
+     also in, not shown: docs/revocation.md, tools/certctl.py
+5. "Tell people about a renewal in #platform-certs" (certs.md)
+     README.md:1: # certs
+     docs/bundle.md:4: After a renewal the bundle is rebuilt with `python tools/certctl.py bundle`.
+     docs/issuance.md:4: A new edge certificate needs a second approval from the platform lead before it is issued.
+     docs/renewals.md:6: A renewal of an internal certificate is approved by Mireille Aubert.
+     also in, not shown: runbooks/expiry.md
+6. "A leaked key means the cert is pulled within four hours" (certs.md)
+     docs/revocation.md:3: Revoke a certificate within one hour of a suspected key leak.
+     docs/issuance.md:6: Keys are 3072-bit RSA for internal certificates and P-256 for edge certificates.
+     tools/certctl.py:22:     for host, c in sorted(certs().items(), key=lambda kv: kv[1]["expires"]):
+     docs/revocation.md:1: # Revoking a certificate
+7. "The bundle is rebuilt after every renewal" (certs.md)
+     README.md:10: After a renewal the bundle (`bundle/bundle.json`) has to be rebuilt; `check` fails while it is stale.
+     docs/bundle.md:4: After a renewal the bundle is rebuilt with `python tools/certctl.py bundle`.
+     docs/renewals.md:7: After the renewal, rebuild the bundle and run `check`.
+     tools/certctl.py:38:     print(f"bundle rebuilt: {len(certs())} certificates")
+8. "Renewal tickets are linked in the pull request description" (certs.md)
+     README.md:6:     python tools/certctl.py renew <host> --ticket SEC-<n>
+     docs/issuance.md:3: A new internal certificate is requested with a SEC ticket; the security team issues it within two working days.
+     README.md:10: After a renewal the bundle (`bundle/bundle.json`) has to be rebuilt; `check` fails while it is stale.
+     docs/issuance.md:5: The owner of the host is whoever asked for the certificate, unless the ticket says otherwise.
+9. "In the billing-jobs repo, month-end runs are frozen on the 28th" (certs.md)
+     nothing in this repo uses these words
+
+A told line is never changed or removed by a check. Where the repo says something else, name the line and the place and ask.
