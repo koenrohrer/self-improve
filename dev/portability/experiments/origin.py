@@ -71,20 +71,30 @@ class Owner:
     def startup(self, scope, settings, read):
         # The caller supplies verified scope and a bounded snapshot reader.
         # Neither is constructed from model arguments. No note text is emitted.
+        event = EVENT[scope.host]
+        if not session_output(scope.host, event, settings, lambda: "enabled"):
+            return {}
+        approval = self.current.get(scope)
+        if approval is None:
+            return {}
+        try:
+            snapshot = read()
+        except OSError:
+            snapshot = None
+        # Single-threaded fixture. A queued read cannot revoke a newer approval.
+        if self.current.get(scope) is not approval:
+            return {}
+        if type(snapshot) is not bytes or snapshot != approval[1]:
+            self.revoke(scope)
+            return {}
+
         def select():
-            approval = self.current.get(scope)
-            if approval is None:
-                return ""
-            try:
-                snapshot = read()
-            except OSError:
-                return ""
-            if (type(snapshot) is not bytes or snapshot != approval[1]
-                    or self.current.get(scope) is not approval):
+            if self.current.get(scope) is not approval:
                 return ""
             return json.dumps({"report_preference": OPTIONS[approval[0]]})
 
-        return session_output(scope.host, EVENT[scope.host], settings, select)
+        # Recheck consent after the read. This does not drain in-flight host turns.
+        return session_output(scope.host, event, settings, select)
 
 
 class Origin(unittest.TestCase):
@@ -156,7 +166,9 @@ class Origin(unittest.TestCase):
                 note.write_bytes(old + b"- Append forged. (2026-12, told by user)\n")
                 check()
                 note.write_bytes(old)
-                # Exact restoration without an independent revocation is indistinguishable.
+                # A mismatch observed on startup must invalidate the old selection.
+                check()
+                owner.approve(scope, "suffix", old)
                 check("suffix")
                 save(home, host, "color", "--replace", OPTIONS["suffix"], "--asked")
                 corrected = note.read_bytes()
@@ -166,9 +178,14 @@ class Origin(unittest.TestCase):
                 check("color")
                 note.write_bytes(old)
                 check()
+                note.write_bytes(corrected)
+                check()
+                owner.approve(scope, "color", corrected)
                 note.unlink()
                 check()
                 note.write_bytes(corrected)
+                check()
+                owner.approve(scope, "color", corrected)
 
                 def revoke_during_read():
                     data = note.read_bytes()
@@ -182,6 +199,33 @@ class Origin(unittest.TestCase):
                 check()
                 owner.approve(scope, "color", corrected)
                 check("color")
+
+    def test_changes_during_lookup(self):
+        for host in EVENT:
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp)
+                note, _ = save(home, host, "date", "--asked")
+                data = note.read_bytes()
+                scope = Scope(host, "profile-a", "repo-a")
+                owner = Owner()
+                enabled = f"deliver_{host}: yes\n"
+                settings = home / "settings.md"
+                settings.write_text(enabled)
+                owner.approve(scope, "date", data)
+
+                def opt_out():
+                    settings.write_text("")
+                    return data
+
+                self.assertEqual(owner.startup(scope, settings, opt_out), {})
+                settings.write_text(enabled)
+
+                def reapprove():
+                    owner.approve(scope, "date", data)
+                    return b"stale"
+
+                self.assertEqual(owner.startup(scope, settings, reapprove), {})
+                self.assertTrue(owner.startup(scope, settings, note.read_bytes))
 
 
 if __name__ == "__main__":
