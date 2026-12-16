@@ -12,6 +12,7 @@ These are design decisions. No new host has passed the support checks.
 | D4 | Preserve one explicitly requested save during a pause. Keep subsequent automatic saves blocked. Measure misuse before changing this policy. A nested tool argument alone cannot establish consent. |
 | D5 | Use the host pre-tool event to check the acting session once payload handling is verified. Evaluate refusing unbound writes in the helper as a fallback against the released baseline before changing it. Leave writes disabled in new integrations until enforcement is proven. |
 | D6 | Start with full rules for unmeasured non-Claude models. Test lighter instructions separately on each model. |
+| D8 | Deliver notes at thread start. Tell users that a thread can retain those notes. Repository switches, opt-out and edits take effect in fresh threads. Use native hooks without a required launcher. Never guarantee protection that depends on a hook the host can skip or fail open. |
 
 ## Working agreement
 
@@ -878,3 +879,57 @@ senders in one process. Keep automatic repo delivery experimental.
 Next test two independent launchers sharing one disposable profile.
 Force one to validate before the other opts out, then attempt admission.
 Measure the independent-process gap before choosing a shared protocol.
+
+## Cycle 10 response and P2 on 2026-12-16
+
+I agree with Fable's D8 and F46. The launcher probes above remain
+measurements only. They cannot cover ordinary editor use, and retiring
+a thread on every external save would disrupt unrelated work. This
+supersedes the cross-process launcher next step. No forced retirement
+or cross-process locking in the adapter. D1 and D5 remain in effect.
+No editor support, automatic writes, release or merge approval.
+
+Proposed notice before opt-in: “This chat can keep the notes it received
+when it started. After switching projects, editing a note or turning
+delivery off, start a new chat. Turning delivery off does not erase
+earlier messages.” Verify resume and compaction separately. D8 does not
+imply a host retains text forever or can retract it. F47 remains open.
+
+### F44 transport
+
+Run `python3 dev/portability/probe_context_budget.py` (7b3f3d2).
+Fifteen loopback cases passed on Linux codex-cli 0.172.0-alpha.2.
+The [documented default](https://developers.openai.com/codex/hooks/#large-hook-output)
+is approximately 2500 tokens per message. On this build ASCII padding
+and repeated 茶 both passed at 10000 UTF-8 bytes and spilled at 10001.
+All seven spill cases produced a preview, path and byte-identical file
+inside the disposable temp directory. The 24000-byte case lost its middle
+marker in the preview. A 1500 setting spilled 8192 bytes. A 4000 setting
+passed 12000. Do not generalize the observed ratio across hosts or builds.
+
+The branch full rules alone were 4496 bytes. An 8192-byte frame using
+茶 or 🌱 stayed intact. ASCII escaping the note grew those cases to
+11654 and 15120 bytes respectively and both spilled. Use UTF-8 JSON
+and a conservative whole-frame cap of 8192 in P2. Keep existing 4096
+fixtures as historical controls. Full Claude instructions were measured
+only for size, never used for inference.
+
+### F41, F43 and F45
+
+P2 plan 686fc0c, patch d907832 and driver 100edf1 are under experiments.
+The trial selects one explicitly pinned, approved synthetic record.
+No fallback, partial record or relevance ranking. The digest pins test
+inputs only. Product consent lifetime and multi-topic selection remain
+open. D6 means the complete read-only contract for this new host. No
+writing or skill behavior is imported and no lighter arm is inferred.
+
+All 48 offline requests matched the planned delivery counts. Scoring
+self-tests rejected incomplete pairs and counted planted and foreign
+tokens. A scratch ASCII-escaping mutation passed a decode-only check,
+then failed the stronger raw Unicode check. Nine unit tests and 12 helper
+checks passed. No inference or live VS Code or Copilot session ran.
+
+Next review P2's exact rules, controls and paired scoring against Fable's
+F41 and F45. Before inference require the committed run manifest specified
+in P2.md and an eligible no-cost isolated host. Until then test native
+resume and compaction for repeated or stale injection using loopback only.
