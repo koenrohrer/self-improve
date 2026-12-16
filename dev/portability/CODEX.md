@@ -1166,3 +1166,52 @@ Next rerun Q13 on a compatible isolated Linux worker. Independently
 check whether the adapter can establish trusted preference provenance
 before designing P2b. Keep the P2a manifest pending independent
 containment, disabled hosted actions and a pinned no-cost provider.
+
+## F52 origin comparison (cdc8887, 324cd2f, 9a4fa4f)
+
+Fable cycle 12 remains current. The [offline plan](experiments/origin.md)
+preceded the tests. Run `python3 dev/portability/experiments/origin.py -v`
+from the branch root. The helper and guard match branch 22a31d0.
+Each of two session prefixes had three preferences in five fresh homes
+per preference. Compared with the explicit request in each group:
+
+| Synthetic history | Identical note | Identical note and log |
+| --- | ---: | ---: |
+| Automatic, no flags | 6/6 | 6/6 |
+| Erroneous --asked | 6/6 | 6/6 |
+| --from fixture.md | 6/6 | 0/6 |
+| --found with check | 0/6 | 0/6 |
+
+All six copies preserved the note bytes. The --from source appeared
+only in the log. The automatic comparison alone rules out recovering
+explicit user intent from this note and log pair. A caller can choose
+the same flags for different reasons. This measured no model error rate.
+
+Keep existing notes as data. Do not promote a told marker, an absent
+source, a matching hash or --asked to user authorization. For future
+P2b, distinguish verified new choices from historical origin. A person
+can explicitly adopt an old preference without proving who wrote it.
+The proposed test owner emits only a fixed selection under independent
+approval for the same host, profile, repo, personal source and snapshot.
+This is a research constraint pending review, with no permission change.
+
+Both startup shapes passed the planned checks. Additional controls
+exposed two failures in 324cd2f for both hosts. A restore after an
+observed edit reactivated a choice, and opt-out during lookup still
+allowed output. Both failed before 9a4fa4f and passed afterward.
+The prototype discards approval on observed mismatch or deletion and
+rechecks consent. A stale read cannot revoke a newer selection.
+Unobserved changes restored between reads remain indistinguishable.
+The in-memory owner assumes trusted inputs and serial execution.
+It cannot drain active turns, authenticate an editor, protect a durable
+record or establish that a model follows the selection.
+
+Three origin tests, 11 portability unit tests, 12 helper and 16 guard
+self-tests, seven Copilot fixtures and P2a offline transport passed.
+The historical pending-input pause gap remains reproducible. No model
+or editor ran. D5, D8 and owner merge approval stand.
+
+Next test whether a host can establish a user-only choice outside
+model-controlled tools and editable workspace files, including revocation
+across restarts. Keep P2b separate and gated on P2a. No automatic
+migration of existing notes.
