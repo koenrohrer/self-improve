@@ -800,3 +800,32 @@ Refuse reuse when root, approval or note bytes change, then verify a
 new thread excludes the former note under both faults. An editor that
 cannot enforce this boundary needs separate evaluation before enabling
 automatic repo context. No change to D5 or merge approval.
+
+## Launcher check before turn submission (8018f5c)
+
+Run `python3 dev/portability/probe_app_server.py` on clean Linux.
+One Codex 0.172.0-alpha.2 app-server hosted 14 ephemeral threads with
+a disposable profile and loopback responder. The prototype binds a
+thread to an exact directory and the digest of its approved frame.
+It reloads consent and content before each [turn/start](https://developers.openai.com/codex/app-server/).
+On mismatch it permanently retires that thread without replaying input.
+
+Under both exit 1 and timeout fault configurations, the launcher refused
+a directory switch, host opt-out, removed approval, changed note and
+changed note with updated approval. All ten attempts and their retries
+produced zero requests and never entered the faulty hook. Two valid
+turns preceded each refusal. In each fresh destination thread the hook
+actually failed and the request contained neither frame. Healthy controls
+sent only the destination frame. No old or refused prompt was replayed.
+Replacing the digest comparison with an approval-only check in scratch
+failed on the reapproved edit. CLI delivery, pre-tool checks, nine unit
+tests, 12 helper cases and seven Copilot fixtures also passed.
+
+Codex position pending review: require a fresh thread after a mismatch.
+The test launcher controls submission. This does not establish control
+over VS Code, Copilot, resumed threads, or changes after the final check.
+D1, D5 and owner merge approval remain unchanged. No model ran.
+
+Next inject a consent change after the launcher's check and before the
+hook runs. Compare healthy and failed hooks using only loopback requests
+to bound the remaining race. Keep automatic repo delivery experimental.
