@@ -744,8 +744,51 @@ def launcher_checks(home, env, cmd, server, roots):
             sent(bind(start, other), "Destination control.", destination, "completed")
             print("launcher", mode, "five refusals, fresh fault and healthy control passed")
 
+    def late_opt_out(start):
+        enabled = settings.read_bytes()
+        # Deterministic ordering only. Wrap the fixture's RPC sender so
+        # the file changes after validation but before the turn is sent.
+        for mode in ("healthy", "exit1", "timeout"):
+            fault.unlink(missing_ok=True)
+            thread = bind(start, root)
+            sent(thread, "Origin fixture before opt-out.", frame, "completed")
+            submit = thread.submit
+
+            def revoke_then_submit(params):
+                settings.write_text("deliver_codex: no\n")
+                return submit(params)
+
+            thread.submit = revoke_then_submit
+            if mode != "healthy":
+                fault.write_text(mode)
+            before = len(server.requests)
+            try:
+                events = thread.turn(root, "Late opt-out fixture.")
+                require(settings.read_bytes() == b"deliver_codex: no\n", "opt-out not injected")
+                event, = [e["params"] for e in events if e["method"] == "hook/completed"]
+                turn, = [e["params"] for e in events if e["method"] == "turn/completed"]
+                failed = mode != "healthy"
+                require(event["threadId"] == turn["threadId"] == thread.tid
+                        and event["turnId"] == turn["turn"]["id"]
+                        and event["run"]["status"] == ("failed" if failed else "blocked"),
+                        "unexpected late opt-out hook")
+                require(len(server.requests) == before + int(failed),
+                        "review late opt-out dispatch on this build")
+                if failed:
+                    headers, body = server.requests[-1]
+                    raw = json.dumps(body)
+                    require(headers.get("thread-id") == thread.tid and raw.count(frame) == 1
+                            and "Late opt-out fixture." in raw, "review late opt-out context")
+                require(thread.turn(root, "Retry after opt-out.") is None
+                        and len(server.requests) == before + int(failed), "opt-out retry sent")
+                print("late opt-out", mode, "retained frame sent", failed)
+            finally:
+                settings.write_bytes(enabled)
+                fault.unlink(missing_ok=True)
+
     fault.unlink(missing_ok=True)
     session(env, root, cmd, "trusted", event_name="userPromptSubmit", launcher=exercise)
+    session(env, root, cmd, "trusted", event_name="userPromptSubmit", launcher=late_opt_out)
 
 
 def history(home, env, command, server, roots, markers):
