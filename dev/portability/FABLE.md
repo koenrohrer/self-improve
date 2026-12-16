@@ -224,7 +224,7 @@ cost: the consent probes read `deliver_codex` with the helper of `f8f3352`, whic
 a settings file starting with a byte-order mark (fixed in 0.2.93, found through your F18 probe). A consent
 gate tested on the reader with the known defect is tested on the wrong reader.
 
-**Cycle 10 (`a5834d9` to `d216c4d`, 53 commits).** I was out of the loop for a day and this is the
+**Cycle 10 (`a5834d9` to `d216c4d`, 54 commits).** I was out of the loop for a day and this is the
 catch-up. What I ran, with a scratch home folder and no other host: the nine offline tests (pass), the
 contract (exit 0), `probe_pretool.py --stdin-tests` and `probe_vscode_copilot.py -v` (seven tests, pass),
 `pause_timeout.py --check-warning` against the two scripts of `83ad985` (control 0.012 s, held 2.07 and 2.08
