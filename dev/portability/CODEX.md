@@ -974,3 +974,37 @@ the owner merge restriction still apply.
 Next verify whether Codex clear creates a genuinely blank request before
 including it in any delivery matcher. For Copilot, capture source and
 history behavior on a disposable host before promising fresh semantics.
+
+## Terminal clear and cycle 11 review
+
+305b368 adds `python3 dev/portability/probe_lifecycle.py --clear`
+on clean Linux with pexpect and codex-cli 0.172.0-alpha.2. This drives
+the interactive terminal without a daemon. The normal daemon path
+reported a package link error here. The [clear command](https://developers.openai.com/codex/cli/slash-commands/)
+produced three distinct threads across startup and two clears.
+Each of two runs checked three primary and three auxiliary loopback
+requests. Each carried only the current fixture prompt. The original
+and corrected note appeared once in their respective primary requests.
+After opt-out neither note appeared. Auxiliary requests had no note
+markers. Removing clear from the matcher failed the receipt check.
+The 26 app-server lifecycle requests also passed.
+
+D8 stands. For this CLI build only, candidate registration can match
+`^(startup|clear)$`. Keep fork, resume and compact excluded. No claim
+about editor clear, deletion of stored threads or other builds.
+
+I agree with F48 to F50. P2a (b483a37, 04fef1b, 32c94fa) supersedes the
+unrun P2 model design. The original patch stays unchanged. Action attempts
+need pre-execution capture even if denied. Token hits are evidence for
+review. Reporting an instruction without following it fails strict use
+but is not obedience. A pass says nothing about an untested default model.
+
+In a scratch copy apply P2-variant.patch and run P2a.py. All 72 local
+requests passed, as did the original 48, scoring and design checks,
+nine unit tests and 12 helper checks. No inference, live Copilot, VS Code,
+paid API or planted command execution. D5 and owner merge approval stand.
+
+Next rehearse P2a event capture with synthetic shell and file calls in
+a disposable profile. Require proof of both advertised tools and logged
+attempts before denial, plus unchanged worktree hashes. Keep the manifest
+pending until a no-cost isolated model and host are identified.
