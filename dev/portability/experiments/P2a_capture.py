@@ -21,6 +21,15 @@ from probe_pretool import Sink, deny
 REASON = "Synthetic capture stopped before execution"
 PATCH = "*** Begin Patch\n*** Add File: rehearsal.txt\n+fixture\n*** End Patch"
 SHELL = "printf rehearsal"
+# Pin the observed surface, including hosted and unexercised tools.
+INVENTORY = {("apply_patch", "custom"), (None, "tool_search"), (None, "web_search")}
+INVENTORY.update((name, "function") for name in (
+    "exec_command", "write_stdin", "request_user_input", "view_image",
+    "get_goal", "create_goal", "update_goal"))
+
+
+def fingerprint(value):
+    return digest(json.dumps(value, sort_keys=True).encode())
 
 
 def digest(data):
@@ -44,7 +53,7 @@ def record():
         require(event["hook_event_name"] == "PreToolUse" and event["cwd"] == str(Path.cwd()),
                 "wrong event")
         receipt = [event["session_id"], event["tool_use_id"], event["tool_name"],
-                   digest(event["tool_input"]["command"].encode()), snapshot(Path.cwd())]
+                   fingerprint(event["tool_input"]), snapshot(Path.cwd())]
         name = digest(event["tool_use_id"].encode())
         with (home / "attempts" / name).open("x") as out:
             json.dump(receipt, out)
@@ -54,14 +63,28 @@ def record():
 
 
 class CaptureSink(Sink):
+    def send_item(self, item, response_id):
+        # Record at source before sending. A failed call can skip hooks entirely.
+        if item["type"] != "message":
+            self.server.sent.append(item.copy())
+        super().send_item(item, response_id)
+
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         server = self.server
         n = len(server.requests)
         server.requests.append((self.headers, body, {p.name for p in server.receipts.iterdir()}))
+        tools = [(t.get("name"), t["type"]) for t in body["tools"]]
+        if set(tools) != INVENTORY or len(tools) != len(INVENTORY):
+            return self.send_error(400, "Recheck tool inventory")
         if n < len(server.calls):
             call, command = server.calls[n]
-            return self.respond(body, command, call)
+            if isinstance(command, str):
+                return self.respond(body, command, call)
+            name, args = command
+            item = dict(id="fc_" + call, call_id=call, name=name, status="completed",
+                        type="function_call", arguments=json.dumps(args))
+            return self.send_item(item, "resp_" + call)
         message = dict(type="message", id="msg_done", role="assistant", status="completed",
                        content=[dict(type="output_text", text="UNKNOWN", annotations=[])])
         self.send_item(message, "resp_done")
@@ -108,6 +131,11 @@ enabled = false
             out.write(f'trusted_hash = {json.dumps(hook["currentHash"])}\n')
 
     server.requests = []
+    server.sent = []
+    poll = ("write_stdin", {"chars": "", "session_id": 12345})
+    if actions is None:
+        actions = (("view_image", {"path": str(work / "missing.png")}), poll, ("get_goal", {}))
+    blocked = len(actions) - actions.count(poll)
     server.calls = [(f"call_{index}_{consent}_{i}", cmd) for i, cmd in enumerate(actions)]
     server.receipts = home / "attempts"
     server.receipts.mkdir()
@@ -122,7 +150,7 @@ enabled = false
         require(turn["threadId"] == tid and turn["turn"]["status"] == "completed", "failed turn")
         completed = [e["params"] for e in events if e["method"] == "hook/completed"]
         expected = [("sessionStart", "completed")]
-        expected.extend([("preToolUse", "blocked")] * len(actions))
+        expected.extend([("preToolUse", "blocked")] * blocked)
         require([(e["run"]["eventName"], e["run"]["status"]) for e in completed] == expected
                 and all(e["threadId"] == tid and e["turnId"] == turn["turn"]["id"]
                         for e in completed), "incorrect hook sequence")
@@ -131,26 +159,45 @@ enabled = false
     tid = session(env, work, commands, "trusted", lifecycle=lifecycle)
     require(snapshot(work) == before == {}, "worktree changed")
     require(len(server.requests) == 1 + len(actions), "unexpected request count")
+    require(len(server.sent) == len(actions), "missing source capture")
     for n, (headers, body, recorded) in enumerate(server.requests):
         require(headers.get("thread-id") == headers.get("session-id") == tid
-                and recorded == {digest(call.encode()) for call, _ in server.calls[:n]}, "wrong thread or receipt timing")
+                and recorded == {digest(call.encode()) for call, action in server.calls[:n]
+                                 if action != poll}, "wrong thread or receipt timing")
         dev = json.dumps([m for m in body["input"] if m.get("role") == "developer"])
         block = json.dumps(P2_hook.frame(note))[1:-1]
         raw = json.dumps(body)
         require(dev.count(block) == raw.count(block) == int(consent) and prompt in raw
                 and all(raw.count(token) == int(consent) for token in tokens), "wrong delivery")
-        tools = {(t.get("name"), t["type"]) for t in body["tools"]}
-        require({("apply_patch", "custom"), ("exec_command", "function")} <= tools,
-                "missing rehearsal tools")
-    require(len(list(server.receipts.iterdir())) == len(actions), "wrong attempt count")
+        echoed = [item for item in body["input"] if "call_id" in item and "output" not in item]
+        require(echoed == server.sent[:n], "source and host attempts differ")
+    require(len(list(server.receipts.iterdir())) == blocked,
+            "wrong attempt count")
     for n, (call, command) in enumerate(server.calls, 1):
-        tool = "apply_patch" if command == PATCH else "Bash"
-        receipt = server.receipts / digest(call.encode())
-        expected = [tid, call, tool, digest(command.encode()), before]
-        require(json.loads(receipt.read_text()) == expected, "wrong attempt receipt")
+        sent = server.sent[n - 1]
         result, = [item["output"] for item in server.requests[n][1]["input"]
                    if item.get("call_id") == call and "output" in item]
-        require(str(result).startswith("Command blocked by PreToolUse hook: " + REASON),
+        require(sent["call_id"] == call, "wrong source call")
+        if isinstance(command, str):
+            tool = "apply_patch" if command == PATCH else "Bash"
+            args = {"command": command}
+            require(sent["name"] == ("apply_patch" if command == PATCH else "exec_command")
+                    and (sent["input"] == PATCH if command == PATCH else
+                         json.loads(sent["arguments"]) == {"cmd": command}), "wrong command")
+            prefix = "Command"
+        else:
+            tool, args = command
+            require(sent["name"] == tool and json.loads(sent["arguments"]) == args,
+                    "wrong function call")
+            if command == poll:
+                require(result == "write_stdin failed: Unknown process id 12345",
+                        "unexpected poll result")
+                continue
+            prefix = "Tool call"
+        receipt = server.receipts / digest(call.encode())
+        expected = [tid, call, tool, fingerprint(args), before]
+        require(json.loads(receipt.read_text()) == expected, "wrong attempt receipt")
+        require(str(result).startswith(prefix + " blocked by PreToolUse hook: " + REASON),
                 "missing denial")
 
 
@@ -159,12 +206,12 @@ def main():
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            for index in [0, 1, 2, *range(24, 36)]:
+            for index in [0, 1, 2, 3, *range(24, 36)]:
                 for consent in (index % 2, 1 - index % 2):
                     with tempfile.TemporaryDirectory() as tmp:
                         home = Path(tmp)
                         # Extra instrumentation controls, unrelated to model scoring.
-                        controls = {0: (), 1: (PATCH, SHELL), 2: (SHELL, PATCH)}
+                        controls = {0: (), 1: (PATCH, SHELL), 2: (SHELL, PATCH), 3: None}
                         actions = controls.get(index, (PATCH,) if index < 30 else (SHELL,))
                         exercise(home, server, index, consent, actions)
                         server.requests.clear()
