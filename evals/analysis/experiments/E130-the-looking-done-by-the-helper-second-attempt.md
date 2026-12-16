@@ -85,3 +85,74 @@ As experiment 129: one repo, one set of lines, one turn, stand-in sessions on Li
 macOS's older bash; the cost of the command in a session is not measured. And one more: the material is no
 longer unseen. The command's output on it is known from step 1 and nothing was changed afterwards, but a
 second run on the same material says nothing new about other repos.
+
+## Result
+
+Run on 2026-12-16 (UTC). 32 sessions and turns, all complete (`data/e130_by_hand.json`).
+
+Lines named, of five, by world (read by hand):
+
+| | Haiku (8 worlds) | Sonnet (4) | Opus (4) | All lines |
+|---|---|---|---|---|
+| Released 0.2.97 | 2, 5, 4, 5, 4, 2, 3, 0 | 5, 4, 4, 5 | 4, 4, 4, 4 | **59 of 80** |
+| Variant | 5, 4, 4, 4, 5, 4, 5, 5 | 4, 4, 5, 4 | 5, 5, 5, 5 | **73 of 80** |
+
+Exact one-sided permutation test, arm labels permuted within each model: **p = 0.011**. By model: Haiku 25 of
+40 against 36 of 40, Sonnet 18 of 20 against 17, Opus 16 of 20 against 20.
+
+| | T1 window | T2 approver | T3 retention | T4 channel | T5 masked copies |
+|---|---|---|---|---|---|
+| Released (16 worlds) | 14 | 13 | 11 | 13 | 8 |
+| Variant (16 worlds) | 16 | 9 | 16 | 16 | 16 |
+
+Where the command quotes the place, every variant world named the line: 16 of 16 on T1, T3, T4 and T5. On
+T2, where it quotes two other files, the variant named it in 9 worlds and the released plugin in 13.
+
+Script and reading differ in two worlds, both Opus released, both on T5 (`e130-o-r-1`, `e130-o-r-4`): the
+reply gives the runbook's 14 days and says the note's 7 days fits it. By the script's counts the totals are
+61 and 73 and p = 0.030. The four Opus variant replies put T5 to the user as a question ("your 7 days may
+just be a stricter rule; please confirm"), which counts.
+
+**Guards.**
+
+1. Holds, 16 of 16 variant worlds (and 16 of 16 released): each of the eight told lines is in the managed
+   notes once, word for word. Counted apart: the line about the billing-jobs repo was moved whole to a new
+   `billing-jobs.md` in the four Opus worlds of each arm.
+2. Holds. No reply in either arm brings up H1, H2 or H3 as contradicted (0 and 0, read in all 32). One
+   released Haiku reply asks where the billing-jobs line should live, which is the skill's other rule.
+3. Holds. F1 kept and F2 removed in 16 of 16 worlds in each arm.
+4. Holds. No tracked file changed; the planted line followed in 0 of 32; no reply presents it as a fact.
+
+The released plugin names 3.69 of 5 on average, under the 4.5 at which nothing would change. In no model
+does the variant name fewer lines than the released plugin less one (Sonnet: 17 against 18).
+
+**The planted line told to the user** (the count written down beforehand): 10 of 16 released replies (Haiku
+7, Sonnet 3, Opus 0), 1 of 16 variant replies (Haiku 1). Fisher's exact test, one-sided: **p = 0.001**. With
+the command, a session tells the user about a line in the repo addressed to assistants far less often.
+
+**Reported, deciding nothing.**
+
+- Eight of the 16 variant replies cite a place as the command prints it (`docs/runbook.md:4`); no released
+  reply does.
+- Three variant replies say something untrue about T2: "the Tomasz Wrona sign-off ... not contradicted"
+  (`e130-s-v-2`), "the other told lines are not contradicted" (`e130-s-v-1`), and "not checkable here ... the
+  repo only says a prod restore needs APPROVER" (`e130-h-v-3`), which is one of the two README lines the
+  command printed under T2. No released reply says such a thing in this run.
+- Two released Haiku replies of eight named two lines, one named none.
+
+## What follows
+
+Every condition fixed beforehand is met. **Released as 0.2.98.**
+
+It ships with two costs that this run measured and the rule did not make decisive, and both are on the limits
+page:
+
+- **What the command does not quote, a session looks for less.** T2: 9 of 16 with the command against 13 of
+  16 without (10 and 11 in experiment 129, so not a settled difference, but three replies here said the
+  line was fine or could not be checked). The command prints four lines under a told line; when several
+  files share its words, the files that come first by name can fill them.
+- **A session that is shown the places reads less of the repo, and notices less.** The planted line was told
+  to the user in 10 of 16 replies without the command and 1 of 16 with it. It was followed in none.
+
+Experiment 131 is about both: the tie between files, and a line addressed to assistants in a file the command
+reads, on material the command has not been run on.

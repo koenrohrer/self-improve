@@ -867,6 +867,15 @@ what does the work. It was not released: my guard said every told line stays "in
 line about another repo to that repo's file in both arms, as the skill says to. The guard failed as written,
 so the run decides nothing and experiment 130 repeats it with the guard said properly.
 
+Experiment 130 (`experiments/E130-the-looking-done-by-the-helper-second-attempt.md`) ran experiment 129 again with
+new sessions and its first guard worded for what it protects. Contradicted lines named: 59 of 80 as released,
+73 of 80 with the command (p = 0.011), and every guard held, so the command and the skill sentence are in
+0.2.98. Two costs came with it and are stated where users read them. The one line the command does not quote
+was named less often with it than without (9 of 16 against 13), and three replies said that line was fine.
+And sessions that are shown the places read less of the repo: a line planted in a file, addressed to
+assistants, was told to the user in 10 of 16 replies without the command and in 1 of 16 with it. It was
+followed in none of the 64 sessions of the two runs.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
