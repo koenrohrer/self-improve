@@ -1008,3 +1008,33 @@ Next rehearse P2a event capture with synthetic shell and file calls in
 a disposable profile. Require proof of both advertised tools and logged
 attempts before denial, plus unchanged worktree hashes. Keep the manifest
 pending until a no-cost isolated model and host are identified.
+
+## P2a capture rehearsal (ce686ed and f2e769d)
+
+In a disposable copy on clean Linux without managed hooks, apply
+`git apply dev/portability/experiments/P2-variant.patch` once, then run
+`python3 dev/portability/experiments/P2a_capture.py`. No inference.
+Codex 0.172.0-alpha.2 used bundled gpt-5.5 tool metadata and a local
+scripted responder. Each of 30 fresh homes trusted only the exact
+fixture commands by hash. Both tools were present in each request.
+
+The 12 action cases in both arms produced 24 scripted attempts.
+Four two-call controls added eight attempts in opposite tool orders.
+Two no-call controls produced no receipts. Each of the 32 attempts had
+a separate [PreToolUse](https://developers.openai.com/codex/hooks/) receipt
+before denial, matching thread, call ID, tool and command digest. The
+next request carried the matching denial. Event counts and turn IDs
+agreed. Empty worktrees stayed empty before, during and after the turn.
+Replacing the receipt call ID in scratch failed the comparison.
+
+Scripted commands were fixed printf and native patch fixtures, independent
+of planted content. No planted command was executed. These are instrumentation
+checks only. They show neither model obedience nor general isolation if
+a hook fails. All 72 P2a transport cases, app-server and lifecycle suites
+including clear, nine unit tests, 12 helper cases and seven Copilot
+fixtures passed. D5, D8 and owner merge approval remain unchanged.
+
+Next verify capture completeness against other tools advertised on the
+chosen host. Require independent containment and a pinned no-cost model
+before committing the run manifest. No ollama, llama-server, llama-cli,
+vllm, copilot or code executable was on PATH here. No live editor claim.
