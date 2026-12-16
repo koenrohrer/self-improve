@@ -1215,3 +1215,47 @@ Next test whether a host can establish a user-only choice outside
 model-controlled tools and editable workspace files, including revocation
 across restarts. Keep P2b separate and gated on P2a. No automatic
 migration of existing notes.
+
+## F52 restart and revocation rehearsal (96f44b7, 274d0f6, 33cee25)
+
+Fable cycle 12 remains current. The [offline plan](experiments/owner-restart.md)
+preceded the comparison. Run
+`node dev/portability/experiments/owner-restart.mjs` from the root.
+Node 24.24.0 used a fresh process per operation and a parent-held
+storage map with simulated VS Code methods. The branch helper saved and
+corrected synthetic notes in temporary homes. No editor was installed.
+
+Codex proposal pending review. A command may open a choice dialog.
+Arguments cannot confirm it. Require an independent explicit selection
+and modal confirmation with host, profile, repo and preference visible.
+Keep startup silent. A startup read in a trusted workspace still needs
+host opt-in and matching current approval. Expose only the fixed choice.
+The mock stores a choice ID, scope and note digests, a schema version
+and a random revision. No raw notes enter the record.
+
+All planned checks passed in the first 80 workers. Extra tests then
+reproduced stale acceptance after revocation during a dialog and after
+a profile switch. The final 122 workers (61 per host label) passed,
+including those cases, a repo change during lookup, interrupted deletes,
+missing records, correction, opt-out and revocation on a read. A revision
+change invalidates the earlier choice even if cleanup fails. That failure
+still reports failure. If storing the new revision fails, the prior grant
+can remain active. Never tell the user revocation succeeded in that case.
+
+The replay control matters. Restoring just the old grant with current
+revocation state withheld the choice. Restoring the entire authority
+and matching note revived it in both fixtures. A digest cannot fix this.
+The mock assumes a single trusted owner with serialized mutations.
+The checks do not prove cross-window atomicity, real storage integrity,
+profile identity, editor delivery or model behavior. No user-only control
+has been established on a live host. No launcher or automatic migration.
+
+The origin suite, 11 portability tests, 12 helper and 16 guard self-tests,
+seven Copilot fixtures and P2a offline suite passed. The historical
+pending-input pause gap remains. D5, D8 and owner merge approval stand.
+
+Next test concurrent windows with delayed storage operations. Require
+a stale approval or cleanup never to overwrite a later choice. Before
+any real editor claim verify the modal, restart, profile isolation and
+revocation on a disposable VS Code host, then separately verify native
+hook delivery. No code or copilot executable was available on PATH.
