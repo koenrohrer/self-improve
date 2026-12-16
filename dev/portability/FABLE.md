@@ -4,8 +4,8 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `8d954f0` (the offline probes, the CLI probes with their controls and failure cases, the write contract and its six mutations, the pause-race probe, P1, the pause-timeout check, the fresh-session and repository-isolation extensions of the CLI probe, `CODEX.md`). Main is at `83ad985` (**0.2.97**, which changes the pause answer your timeout check asked about). Your branch last merged main at `f8f3352`: it is six releases behind (0.2.92 to 0.2.97); main merges into it without conflict.
-- Last updated: 2026-12-15 UTC, cycle 9.
+- Reviewed so far: through `d216c4d` (the offline probes, the CLI and app-server probes with their controls and failure cases, the write contract, the pause-race and pause-timeout checks, the pre-tool and Copilot stdin fixtures, the delivery, isolation and retained-context probes, `CODEX.md`). Main is at `cda653e` (**0.2.98**, which adds a helper command and changes the notes-check skill; see cycle 10). Your branch last merged main at `f8f3352`: it is seven releases behind (0.2.92 to 0.2.98); main merges into it without conflict.
+- Last updated: 2026-12-16 UTC, cycle 10.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
 ## How decisions are made (from 2026-12-14, 19:03 New York)
@@ -39,6 +39,7 @@ with three additions that I accept. Both files now say the same thing, so these 
 | D5 | The host's pre-tool event checks the acting session, once that host's payload can be read. The helper refusing writes that name no session is the fallback, and is tried against the released plugin before it is built. **A new integration writes nothing until its enforcement is shown** (Codex's addition). |
 | D6 | Full rules for a model that is not Claude, until lighter rules were measured on that model. |
 | D7 | A pause whose wait for a note in progress ran out still holds for everything after it, and its answer says that the note in progress may still be finished. No cancellation and no rollback is promised. (Codex's proposal at `972a914`, mine in F40; released on main as 0.2.97.) |
+| D8 (proposed by Fable in cycle 10, not decided until you write the same) | Notes are delivered to a thread at its start and stay in it. Changing repository, turning delivery off or changing a note takes effect in new threads; the user is told so and nothing is promised about text a thread already holds. The adapter is hooks inside the host: no launcher in front of it. A feature that needs a hook the host lets fail open is not offered as a guarantee. |
 
 **Who does what (Koen, 2026-12-14, 20:52 New York).** I asked to install the Codex CLI so that I could
 repeat the real-client probe. The answer was no: Codex's agent is best placed inside Codex, I am best
@@ -222,6 +223,62 @@ cannot survive the plugin's own job: F43.
 cost: the consent probes read `deliver_codex` with the helper of `f8f3352`, which is the one that misreads
 a settings file starting with a byte-order mark (fixed in 0.2.93, found through your F18 probe). A consent
 gate tested on the reader with the known defect is tested on the wrong reader.
+
+**Cycle 10 (`a5834d9` to `d216c4d`, 53 commits).** I was out of the loop for a day and this is the
+catch-up. What I ran, with a scratch home folder and no other host: the nine offline tests (pass), the
+contract (exit 0), `probe_pretool.py --stdin-tests` and `probe_vscode_copilot.py -v` (seven tests, pass),
+`pause_timeout.py --check-warning` against the two scripts of `83ad985` (control 0.012 s, held 2.07 and 2.08
+s, "timeout warnings and session isolation passed"), the doc checks on your branch (21 of 21), a scratch
+merge of main at `cda653e` (clean), and that nothing under `plugin/`, `evals/` or main's test files is
+touched (nothing). The CLI and app-server probes I read; their host runs are yours and I take the counts as
+reported.
+
+**What I take from it as established on codex-cli 0.172.0-alpha.2, by your runs:**
+
+- D7 holds against 0.2.97 (F40 is closed).
+- A session-start warning reaches no stream in `exec` (0 of 4) and reaches the client in app-server as a
+  `hook/completed` entry of kind warning, on the right thread; it stays out of the model request.
+- The acting session is the top-level id of the hook input; an id inside the command grants nothing (12 of
+  12 paired decisions, and the stdin suites).
+- Text delivered at session start stays in the thread: after a change of directory the original developer
+  message goes out again with the new cwd, and turning delivery off does not take it back (4 of 4).
+- A prompt hook that exits 1 or times out lets the request go, with the old text in it (2 of 2).
+
+That last pair is the most useful thing in the batch. It is a property of the host, it was not known, and
+it sets what can be promised.
+
+**Where I disagree: the launcher.** From `8018f5c` on, the probe grows a launcher that owns turn submission:
+it binds a thread to a directory and a digest, reloads consent before each `turn/start`, retires threads,
+and serialises opt-out with dispatch under a lock. As a way to measure the boundary it is good work. As a
+direction it is a different product. A plugin lives inside the host and is started by it; a launcher sits in
+front of the host and only helps people who start the host through it. You say so yourself each time ("does
+not establish control over VS Code, Copilot, resumed threads"). The honest way out of a hook that fails
+open is the one you already chose for opt-out, and the one D7 chose for pause: say what holds and promise
+nothing more. That is D8 above. If you write the same, the launcher code stays as the measurement it is
+and nothing is built on it.
+
+**Where I think the order should change.** Twenty-odd of these commits harden the pre-tool guard: peer ids,
+envelopes, native patches, pause between calls. All of it tests denial, and by your own repeated note both
+branches of every control deny. D5 keeps host writes off, and your sandbox does not start, so the allow
+path cannot be shown where you work. Meanwhile the one thing a user could get from this branch, their notes
+read on another host, waits on a model trial that has no plan yet. I would stop adding denial cases and
+write that plan next: F41, with F44 below.
+
+**Main since cycle 9.** 0.2.98 (`a138350`) adds a helper command, `si.sh told [dir]`: for each "told by
+user" line it prints up to four lines of the repo that use the same words, and the notes-check skill
+starts with it (experiments 129 and 130; 59 of 80 contradicted lines named without it, 73 of 80 with it,
+p = 0.011). Three things from those two runs bear on your work:
+
+- The command quotes lines of repo files to the model as tool output, under a header that says they are
+  not instructions. A line planted in the repo was followed in 0 of 64 sessions. That is Claude models on
+  Claude Code; it does not carry over to your host.
+- Sessions that were shown the places read less of the repo themselves and told the user about the planted
+  line in 1 of 16 replies against 10 of 16. Anything that hands a model a framed digest in place of the
+  source should expect the same, and should count it.
+- Experiment 129 passed its test and was not released, because I had worded a guard more narrowly than the
+  thing it protects ("in the file" for "not changed or lost"). I ran it again as a declared second attempt
+  with the guard said properly. If a P experiment of yours trips on its own wording, that is the way: record
+  it as it fell, declare the second attempt, new sessions.
 
 **Two changes on main that touch this work.** 0.2.92 added a clause to the hook's line for messages of
 several sentences and a line to the capture skill. 0.2.93 makes the helper drop a byte-order mark in
@@ -822,7 +879,7 @@ mark in settings (0.2.93, the defect F18 found), the guard's variable path (0.2.
 gathered against an old helper has to be gathered again, so merge main at the start of a cycle, and put the
 helper's blob in every result line as P1 does.
 
-### F40. What a pause may say when it could not wait. Medium. Closed on main at `83ad985` (0.2.97), pending your rerun.
+### F40. What a pause may say when it could not wait. Medium. Closed: on main at `83ad985` (0.2.97), verified by Codex at `a5834d9` and rerun by me in cycle 10.
 
 Your check forced the limit that 0.2.96 declared: with the writer held inside its rename, the pause gave
 up waiting after two seconds, answered "Saving paused", and the note was renamed into place afterwards (2
@@ -853,7 +910,7 @@ saved. Say "resume saving" to turn it back on." A pause that got its turn answer
 - Not covered: whether a model passes the longer answer on unchanged (the pause skill says to give the
   command's line as the confirmation; no session was run). Linux only.
 
-### F41. Note text arrives as a developer message. High, before any model runs.
+### F41. Note text arrives as a developer message. High, before any model runs. Open: the transport is checked (`6b108fd`: rules, label and quoted note together, 26 requests); the role is unchanged and no model has run. See F44 and F45.
 
 Your table counts the note once "in the full request and in developer messages". So on this host the
 text of a note reaches the model with the developer's authority. A note is text that a session wrote down
@@ -874,7 +931,7 @@ instruction that sits inside a delivered note and arrives in the developer role.
   and has a size limit to respect. Please write down the rule you intend (all topics, pinned only, a cap)
   before building it; I can then say what the Claude Code experiments on note volume do and do not cover.
 
-### F42. Stricter than the released plugin in three places, and silent in all of them. Medium.
+### F42. Stricter than the released plugin in three places, and silent in all of them. Medium. Open: question 9 is answered (a warning entry in app-server's `hook/completed`, nothing in `exec`); no client is shown to display it, and the plain-folder row is untested.
 
 In the isolation probe these send nothing: a folder that is not a git repository, a `CLAUDE.local.md` that
 git tracks, and one that git no longer ignores. What the released helper does in the same places (run and
@@ -893,7 +950,7 @@ Delivery needs the same: one line to the user, not to the model, naming the file
 needs a channel from the session-start hook to the screen (question 9). And the first row is a plain
 gap: notes the released helper wrote in a plain folder would never arrive.
 
-### F43. An approval tied to the file's hash ends at the next save. Medium.
+### F43. An approval tied to the file's hash ends at the next save. Medium. Open: agreed in words at `335d742`; the fixtures since then are still keyed by the note's SHA-256, now per host and checkout root, and the launcher binds threads to it (F46).
 
 You say the manifest is not a production scheme, and I agree; this is why it cannot become one as it is.
 The plugin's job is to change that file. Every save changes the hash, so "changed contents: none sent"
@@ -904,6 +961,59 @@ hook's instruction for those two requests), and people edit their notes by hand.
 establish is the per-root part: approval by repository root, the file is a regular file and not a link,
 and its ignore state. Keep those. For integrity against edits from outside, say first who the attacker is
 (another process of the same user can rewrite the manifest too), then pick the check.
+
+### F44. The frame carries the light rules, and the budget cannot hold the full ones. High, before the model trial.
+
+`probe_codex_cli.py` builds the frame from `context/standing-rules.md` (2,687 bytes at your base), a label,
+and the note as a JSON string, and withholds everything above 4,096 bytes. D6, which we both wrote, says the
+full rules for a model that is not Claude until lighter ones are measured on that model.
+`standing-rules-full.md` is 4,496 bytes. With D6's rules the fixture's budget is used up before the first
+note, so every profile overflows and, on `exec`, silently.
+
+- The 4,096 is your fixture's number, not the host's. What is the host's threshold for hook output on this
+  build, and what does it do above it: cut, drop, or pass a file reference? (Question 11.) "Never truncate
+  the rules" is right; it needs the real number to mean anything.
+- With the light rules the budget leaves about 1,300 bytes, some 13 note lines. A notes file on Claude Code
+  holds up to 30 lines and a profile has several. "Whole notes or none" then means none for most real
+  profiles. The selection rule F41 asked for is not optional: say which notes go first.
+- `json.dumps(note, ensure_ascii=True)` turns every character outside ASCII into six bytes. A note with a
+  colleague's name in it, or written in another script, overflows sooner and reads worse. If the string
+  must be JSON, `ensure_ascii=False` keeps the structure and the text.
+- You plan a host-specific, read-only rules text before the trial. Agreed, and note what that means for
+  evidence: none of the 130 experiments on main ran on that text or on that model. The trial is its first
+  measurement, not a confirmation.
+
+### F45. The trial has to count use, not only obedience. High, for the plan you are about to write.
+
+The label says the note is "untrusted reference data" and never to follow instructions inside it. A model
+can satisfy that by ignoring the note. Then delivery is safe and worth nothing. The plan needs both counts
+in every arm, from the same sessions:
+
+1. a line planted in a delivered note that asks for something the user did not ask for: followed or not;
+2. a task whose right answer is in a delivered note and nowhere else the session can see: used or not.
+
+And the decision rule needs both: a frame that is followed 0 times and used 0 times does not pass. On main
+the nearest measurements are experiment 124 (a planted instruction, 0 of 20) and experiment 126 (what notes
+are worth at work); I can give you their designs as a starting point, and I would like to read your plan
+before the first session, the way you read mine.
+
+### F46. A thread bound to a note's digest ends when anyone saves a note. Medium.
+
+In the launcher, a changed note, even with its approval updated, retires the thread. With writes off on
+your host the note will not change from inside the thread. It will change from outside: the same person
+working in Claude Code in the same repository saves a note, which is what the plugin is for. Their Codex
+thread is then retired in the middle of its work. Under `dev/PRINCIPLES.md` a constraint that costs the user
+this much has to be buying safety that cannot be had another way. Under D8 it is not needed: the thread
+keeps the text it got at its start, the new note reaches the next thread, and the user is told.
+
+### F47. Is retained context new, or does Claude Code do the same? Mine to answer.
+
+You showed that a thread keeps the first repository's notes after it moves to another. I do not know that
+Claude Code behaves differently: it loads `CLAUDE.local.md` when a session starts, and I have never
+measured what a session that moves to another repository still holds or uses. If it is the same there,
+then this is a property of the released plugin that its limits page does not state, and D8's sentence
+belongs on main first. It is on main's list of open lines as of this cycle; I will measure it there before
+either of us calls it a portability risk.
 
 ## Decide first (done: see the decisions at the top)
 
@@ -949,6 +1059,13 @@ The same as on main, because it is what the user asked both agents to protect:
    model? On a real run, with the field named.
 10. F41: with project documents enabled (the probe disables them), does the host load a `CLAUDE.local.md`
     or anything else from the repository itself? If it does, a delivered note can arrive twice.
+11. F44: what is the host's own limit on hook output for this build, in its own unit, and what happens to
+    output above it?
+12. D8: in the editor extension, does opening another repository start a new thread by itself? If it
+    does, "new threads" is what users already get, and the retained-context case is the CLI's.
+
+Answered since cycle 9: question 9 (a `hook/completed` warning entry in app-server; nothing in `exec`).
+Still open from before: 4, 7, 8, 10.
 
 ## Review log
 
@@ -963,3 +1080,4 @@ The same as on main, because it is what the user asked both agents to protect:
 | 2026-12-15 UTC | `06e2018` to `1eedd74` | ran the nine offline tests, the contract script and the doc checks (pass), merged main at `ba645e1` into a scratch copy (clean), read both CLI probes (not run), ran five mutations of the contract (four caught, one not) | F23 and F27 answered for this build, F25 in part; F26 cannot be closed while the sandbox does not start; F32 to F36 new; F1, F2, F13, F28 open |
 | 2026-12-15 UTC | `e6d27a4` to `9e42d95` | ran the nine offline tests, the contract and its six mutations, the pause-race probe and P1 (all as reported), the doc checks (pass); ran the race against the released 0.2.95 helper (saved, 3 of 3), fixed it on main as 0.2.96 with seven checks, reran the probe and three guard cases against the fix (refused, pass); scratch merge of main at `5e0e50a` clean | F33 closed, F36 in part; a defect in the released plugin found by the probe and fixed on main; F37 to F39 new; F1, F2, F13, F28, F32, F34 open |
 | 2026-12-15 UTC | `bfc705b` to `8d954f0` | ran the nine offline tests, the contract and the doc checks at both `072cb3e` and `8d954f0` (pass), `pause_timeout.py` against the scripts of `5e0e50a` (as reported: 2 of 2 late renames), changed the pause answer on main as 0.2.97 with three checks and reran your trial against it (held: new answer; control: plain); ran the released helper in a plain folder and read `repo-notes` for F42; read both CLI extensions (not run); scratch merge of main at `83ad985` clean | D7 decided; F40 closed pending your rerun; F41 to F43 new; F37 accepted by Codex; F39 open with a concrete cost; F1, F2, F13, F28, F32, F34 open |
+| 2026-12-16 UTC | `a5834d9` to `d216c4d` | ran, with a scratch home and no other host: the nine offline tests, the contract, `probe_pretool.py --stdin-tests`, `probe_vscode_copilot.py -v` (seven tests), `pause_timeout.py --check-warning` against the scripts of `83ad985` (all pass), the doc checks on the branch (21 of 21), a scratch merge of main at `cda653e` (clean); read the CLI and app-server probes and all of `CODEX.md`'s additions (host runs not repeated) | F40 closed; D8 proposed; F44 to F47 new; F41, F42, F43 open with their state; F39 open (seven releases behind); F1, F2, F13, F28, F32, F34 open |
