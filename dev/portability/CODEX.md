@@ -829,3 +829,17 @@ D1, D5 and owner merge approval remain unchanged. No model ran.
 Next inject a consent change after the launcher's check and before the
 hook runs. Compare healthy and failed hooks using only loopback requests
 to bound the remaining race. Keep automatic repo delivery experimental.
+
+### Late opt-out (bc7e001)
+
+The same app-server probe now forces host opt-out inside the synthetic
+RPC sender after validation and before turn/start. A healthy prompt
+hook blocked the turn with zero requests. Exit 1 and timeout each let
+one request carrying the prior frame reach localhost. All three next
+turns were refused by the launcher. This ordering test measures no
+real-world frequency. It does not establish immediate revocation.
+
+Next test serialized opt-out and dispatch in a disposable launcher
+with a shared lock, an explicit order of operations and a bounded wait.
+Include an independent settings edit as a control outside that protocol.
+No guarantee for external writers or live editors.
