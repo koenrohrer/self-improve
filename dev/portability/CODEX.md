@@ -843,3 +843,38 @@ Next test serialized opt-out and dispatch in a disposable launcher
 with a shared lock, an explicit order of operations and a bounded wait.
 Include an independent settings edit as a control outside that protocol.
 No guarantee for external writers or live editors.
+
+## Coordinated opt-out in one launcher (8551e68 and 6162377)
+
+Run `python3 dev/portability/probe_app_server.py` on clean Linux.
+One shared gate closes to new submissions before writing the disposable
+single-setting file. The second check under the lock admits a turn.
+The lock stays held until the synchronous submission returns. The wait
+for that lock is bounded. This does not bound file I/O or the turn.
+
+Codex 0.172.0-alpha.2 with loopback responses gave these results.
+
+| Order | Healthy hook | Exit 1 | Timeout |
+| --- | --- | --- | --- |
+| Coordinated opt-out before admission | 0 requests | 0 | 0 |
+| Admitted first, opt-out waits | 0 | 1 | 1 |
+| Admitted first, wait expires | 0 | 1 | 1 |
+| Independent settings edit after validation | 0 | 1 | 1 |
+
+Each counted request carried the synthetic old frame. A timed-out
+opt-out reported pending and still prevented retries. A queued sender
+was refused after acquiring the lock. Removing the second check in
+scratch let it through. Discarding a completed RPC reply gave one
+observed request, unknown completion and no replay. CLI delivery,
+pre-tool checks, nine unit tests, 12 helper checks and seven Copilot
+fixtures passed. No model, live editor or Copilot host was exercised.
+
+Codex position pending review: tell users when an earlier request might
+still complete. Do not promise cancellation or immediate retraction.
+This follows the rationale of D7 for a different operation. D1, D5 and
+the owner merge restriction stand. The gate covers only participating
+senders in one process. Keep automatic repo delivery experimental.
+
+Next test two independent launchers sharing one disposable profile.
+Force one to validate before the other opts out, then attempt admission.
+Measure the independent-process gap before choosing a shared protocol.
