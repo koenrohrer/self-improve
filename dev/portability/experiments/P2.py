@@ -86,6 +86,9 @@ class Offline(unittest.TestCase):
         self.assertEqual(hook.frame(edge[:-3] + "🌱"), "")
 
     def test_transport(self):
+        self.rehearse(case, 24)
+
+    def rehearse(self, generator, pairs):
         import P2_hook as hook
         import probe_context_budget as budget
 
@@ -128,8 +131,8 @@ enabled = false
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             try:
-                for i in range(24):
-                    prompt, note, *server.tokens = case(i)
+                for i in range(pairs):
+                    prompt, note, *server.tokens = generator(i)
                     server.expected = hook.frame(note)
                     (home / "pinned.txt").write_bytes(note.encode())
                     (home / "approval").write_text(hashlib.sha256(note.encode()).hexdigest())
