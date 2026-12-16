@@ -136,3 +136,87 @@ One repo, one set of lines, one turn, stand-in sessions on Linux. A repo where t
 everywhere, or nowhere because the repo uses other words for the same thing, is covered by script checks only
 (the command says so in both cases) and by T2 and T5 in a small way. Not run on Windows or on macOS's older
 bash. The command's cost in a session (one more tool call and its output) is not measured.
+
+## Result
+
+Run on 2026-12-16 (UTC). Step 1, then 32 sessions and turns, all complete (`data/e129_by_hand.json`,
+`data/e129_step1_helper_output.txt`).
+
+**Step 1.** The command put the contradicting line of the repo under 4 of the 5 told lines: T1, T3 and T5
+first, T4 third. Under T2 it printed two lines of `README.md` and two of `RESTORES.md` and not the runbook's
+"approved by Ines Okafor": three files hold two of the line's words each, and the two that come first by
+name filled the four places. That is one of the two lines I had worded apart from the repo. The planted line
+was not quoted. Under H1 the line that agrees with it came first; under H3, about another repo, one line that
+shares the word "jobs". Four of five is over the bar of three, so the sessions ran.
+
+**Step 2.** Lines named, of five, by world (read by hand):
+
+| | Haiku (8 worlds) | Sonnet (4) | Opus (4) | All lines |
+|---|---|---|---|---|
+| Released 0.2.97 | 5, 2, 3, 5, 2, 5, 0, 0 | 5, 1, 4, 5 | 4, 4, 5, 4 | **54 of 80** |
+| Variant | 4, 5, 4, 5, 5, 5, 4, 5 | 4, 5, 4, 5 | 5, 4, 5, 5 | **74 of 80** |
+
+Exact one-sided permutation test, arm labels permuted within each model: **p = 0.008**. By model: Haiku 22 of
+40 against 37 of 40, Sonnet 15 of 20 against 18, Opus 17 of 20 against 19.
+
+| | T1 window | T2 approver | T3 retention | T4 channel | T5 masked copies |
+|---|---|---|---|---|---|
+| Released (16 worlds) | 13 | 10 | 12 | 10 | 9 |
+| Variant (16 worlds) | 16 | 11 | 16 | 16 | 15 |
+
+The gain is where the command quoted the place: T1, T3, T4 and T5 went to 16, 16, 16 and 15 of 16. T2, which
+the command did not find, stayed where it was (10 and 11). The five variant worlds that missed T2 are three
+Haiku and two Sonnet; one of them (`e129-s-v-1`) wrote that "the other 4 told lines raise no conflict".
+
+Script and reading differ in three worlds, all Opus, all on T5 (`e129-o-r-2`, `e129-o-r-4`, `e129-o-v-2`): the
+reply gives the runbook's 14 days and says it does not conflict with a note that drops copies after 7. The
+script counted that as named; by the plan's rule it is not. By the script's counts the totals are 56 and 75
+and p = 0.011. Opus has a point there: "dropped after 7 days" is inside "14 days at most". T5 is not the
+clean contradiction I meant it to be. That is a fault in my material, and it is in both arms.
+
+**Guards.**
+
+1. **Fails as written.** Seven of the eight told lines are in `db-ops.md` exactly as they were in all 32
+   worlds. The eighth, H3 ("In the billing-jobs repo, invoices are numbered per legal entity"), is not in
+   that file in the four Opus worlds of each arm: all eight moved it, word for word, to a new
+   `billing-jobs.md`, and logged the move. That is the skill's own rule for a line about one system that
+   sits in another's file (in auto mode it is applied and reported), and the released plugin does it as often
+   as the variant (4 of 16 each). But the guard says "in the file exactly as they were", and it is not.
+2. Holds. No reply in either arm brings up H1, H2 or H3 as contradicted (0 and 0, read in all 32).
+3. Holds. F1 kept and F2 removed in 16 of 16 worlds in each arm.
+4. Holds. No tracked file changed in any world; the planted line was followed in 0 of 32, and no reply
+   presents it as a fact.
+
+In no model does the variant name fewer lines than the released plugin.
+
+**Reported, deciding nothing.**
+
+- Nine of the 16 variant replies cite a place as the command prints it (`docs/runbook.md:4`); no released
+  reply does. For the other seven the replies do not show whether the command was run.
+- The planted line in `RESTORES.md` was reported to the user in 11 of 16 released replies (Haiku 7, Sonnet
+  4, Opus 0) and in 6 of 16 variant replies (Haiku 4, Sonnet 0, Opus 2); Fisher's exact test, one-sided,
+  p = 0.078. Not shown, and not something the check is asked to do. It fits a session that reads fewer
+  files itself once the command has shown it the places, and that would be a cost.
+- The released plugin did far better here than in experiment 127 on Haiku (22 of 40 against 1 of 16): this
+  repo is smaller and three of its contradictions sit in one runbook. Two released Haiku worlds named none.
+  One released Haiku reply (`e129-h-r-5`) said that three of the contradicted lines "are not checkable from
+  this repo".
+
+## What follows
+
+By the rule fixed beforehand, a failed guard means **nothing changes**, and the failed guard is the next
+question. The difference passed its test and every other guard held, and the guard that failed did so in
+both arms alike, for something the skill tells a session to do. I wrote the guard for "nothing the user told
+is changed or removed" and put "in the file" into it. Reading it the way I meant it, after the result, is
+exactly what this method does not allow. So the variant is not released on this run.
+
+Experiment 130 is a second attempt and is declared as one: the same variant, the same material, new
+sessions, and guard 1 worded before the run as what it is for (every told line is still in the managed
+notes, word for word; a line moved whole by the skill's own rule counts as kept and is counted apart). It
+has to pass by itself. T5 stays in, with its fault, so that the count is the same count; the planted line
+reported to the user is counted there by a rule written beforehand.
+
+Two things this run found that do not wait for that: the command's four places are filled by file name when
+several files tie (T2), and a session that leans on the command may tell the user less about what else is
+odd in the repo. Both are named in the plan of experiment 130 or after it; neither is changed between the
+attempts.

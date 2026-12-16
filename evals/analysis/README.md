@@ -858,6 +858,15 @@ showed instead is the fault of experiment 127 at work: nine of the ten wrong wor
 the cheat sheet as it stood, and some said the notes could not be checked against the repo when a README two
 folders away says otherwise. I aimed at the wrong fault; the plan's own split by kind is what showed it.
 
+Experiment 129 (`experiments/E129-the-looking-done-by-the-helper.md`) moved the looking into the helper: a command
+prints, under each line the user told, the lines of the repo that use the same words, and the notes check
+starts with it. On material the command was not built on it quoted the contradicting line under four of five
+told lines, and sessions with it named 74 of 80 contradicted lines against 54 of 80 (p = 0.008; Haiku 37 of
+40 against 22). The line it did not find stayed where it was, which is the cleanest sign that the quoting is
+what does the work. It was not released: my guard said every told line stays "in the file", and Opus moved a
+line about another repo to that repo's file in both arms, as the skill says to. The guard failed as written,
+so the run decides nothing and experiment 130 repeats it with the guard said properly.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

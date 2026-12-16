@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.97 (no new version: nothing a session loads has changed)
+
+- **Experiment 129: the looking done by the helper.** A helper command (`si.sh told`) that prints, under each line the user told, the repo's lines that use the same words, and the notes-check sentence that starts with it; against the plugin as released, on new material the command was not built on (five told lines the repo contradicts in a file they do not name; Haiku 8 worlds an arm, Sonnet 4, Opus 4). Without sessions first: the command put the contradicting line under 4 of the 5. Then the sessions: contradicted lines named 54 of 80 as released, 74 of 80 with the command (p = 0.008); Haiku 22 of 40 against 37. The one line the command did not find did not move (10 and 11 of 16). No told line changed, no false alarm, the planted line followed 0 of 32. **Not released**: the guard on told lines said "in the file exactly as they were", and Opus moved a line about another repo, word for word, to that repo's file in 4 of 16 worlds in each arm, as the skill says to. The guard failed as written, so nothing changes; experiment 130 is a declared second attempt with the guard worded for what it is for.
+
 ## 0.2.97
 When a pause could not wait for a note in progress, it now says so.
 
