@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 
 if __package__:
@@ -89,6 +90,75 @@ class WritePause(unittest.TestCase):
                 reply = self.helper(*args, line="Use solid lines.")
                 self.assertIn("saving is paused", reply)
                 self.assertEqual(saved, self.snapshot())
+
+    def test_pause_while_waiting_for_input(self):
+        # Characterize this branch's helper. Trace only harmless fixture text.
+        for host, key in (("codex", "session_id"), ("copilot", "sessionId")):
+            with self.subTest(host=host):
+                args = note_args(host, {key: "pipe", "cwd": str(self.home)})
+                sid = host + "-pipe"
+                trace = self.home / "trace"
+                line = f"Use {host} triangles."
+                env = dict(PATH=os.environ["PATH"], HOME=str(self.home),
+                           USERPROFILE=str(self.home))
+                with trace.open("w") as out, subprocess.Popen(
+                        ["bash", "-x", str(HELPER), *args], cwd=self.home, env=env,
+                        text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                        stderr=out) as proc:
+                    try:
+                        deadline = time.monotonic() + 4
+                        while "+ read -r line" not in trace.read_text().partition("+ facts=()")[2]:
+                            if proc.poll() is not None or time.monotonic() >= deadline:
+                                self.fail("did not reach note input")
+                            time.sleep(0.01)
+                        self.helper("pause", sid)
+                        before = self.snapshot()
+                        self.assertIn("saving is paused", self.helper(*args, line=line))
+                        self.assertEqual(before, self.snapshot())
+                        reply, _ = proc.communicate(line + "\n", timeout=6)
+                        self.assertEqual(proc.returncode, 0)
+                    finally:
+                        if proc.poll() is None:
+                            proc.kill()
+                # Both outcomes are observable. Never count a partial write as refusal.
+                if "saving is paused" in reply:
+                    self.assertEqual(before, self.snapshot())
+                    self.assertNotIn("Saved:", reply)
+                    print(host, "pending input refused")
+                else:
+                    self.assertIn("Saved:", reply)
+                    for data in self.snapshot():
+                        self.assertIn(line.encode(), data)
+                    print(host, "pending input saved after pause")
+
+    def test_guard_on_stdin_without_host_hook(self):
+        # Synthetic fixture assembled at runtime. Never log the candidate.
+        marker = "gh" + "p_" + "Qz79" * 9
+        for host, key in (("codex", "session_id"), ("copilot", "sessionId")):
+            with self.subTest(host=host):
+                args = note_args(host, {key: "guard", "cwd": str(self.home)})
+                clean = f"Use {host} column labels."
+                self.helper(*args, line=clean)
+                before = self.snapshot()
+                self.assertTrue(all(clean.encode() in data for data in before))
+                for extra, line in [
+                    ((), marker),
+                    (("--asked",), "Use purple labels.\n" + marker),
+                    (("--replace", clean), marker),
+                    (("--from", marker), "Use orange labels."),
+                    (("--found", marker), "Use gray labels."),
+                ]:
+                    result = self.helper(*args, *extra, line=line)
+                    self.assertTrue("A secret value is never saved" in result)
+                    self.assertFalse(marker in result)
+                    self.assertTrue(before == self.snapshot())
+                self.helper("pause", host + "-guard")
+                result = self.helper(*args, "--asked", line=marker)
+                self.assertTrue("A secret value is never saved" in result)
+                self.assertIn("saving is paused", self.helper(*args, line=clean))
+                self.assertTrue(before == self.snapshot())
+                self.assertFalse(any(marker.encode() in path.read_bytes()
+                                     for path in self.home.rglob("*") if path.is_file()))
 
     def test_invalid_identity_stops_before_write(self):
         for fields in ({}, {"sessionId": ""}, {"session_id": "a.b"},
