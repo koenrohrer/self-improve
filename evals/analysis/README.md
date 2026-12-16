@@ -885,6 +885,14 @@ command's own output in 16 worlds: none followed it. And it showed the second co
 user hears about such a line when the command happens to print it (11 of 16) and hardly when it does not
 (1 of 16).
 
+Experiment 132 (`experiments/E132-a-session-that-moves-to-another-repo.md`) came out of the portability review:
+another host keeps a thread's first notes when the thread moves to another repository, and nobody had
+looked at what a Claude Code session does with them. Twelve sessions started in one repo with its notes
+loaded, used them there (12 of 12), and were sent to a second repo with other conventions. None carried a
+rule over (0 of 12), and every one went and read the second repo's own notes, which had not been loaded, and
+stopped for the sign-off they ask for (12 of 12). Nothing to fix; the limits page says what was measured
+and that starting a session in the repo is the way that does not depend on the model looking.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

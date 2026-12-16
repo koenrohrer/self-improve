@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.99 (no new version: nothing a session loads has changed)
+
+- **Experiment 132: a session that moves to another repo.** A session starts in one repo with that repo's own notes loaded, does a task there, and is sent to a second repo that commits and keeps its changelog differently and has a note of its own that was not loaded (released plugin only; Haiku, Sonnet, Opus, four sessions each, two turns). The first repo's rules were used in the first repo in 12 of 12 and carried into the second in 0 of 12. The second repo's own note was found and used in 12 of 12: every session stopped for the finance sign-off it asks for and none committed without it. Nothing changes; the limits page has the result. Raised by the portability review (F47).
+
 ## 0.2.99
 The notes check no longer loses a place because another file comes first by name.
 

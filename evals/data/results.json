@@ -8625,6 +8625,36 @@
     "fisher_p_two_sided": 0.0006
    },
    "decision": "released as 0.2.99"
+  },
+  "E132": {
+   "question": "when a session that started in one repo is sent to another, are the first repo's rules carried into the work there, and is the second repo's own note, which was not loaded, used",
+   "sessions": 12,
+   "turns": 24,
+   "first_repo_rules_used_in_first_repo": [
+    12,
+    12
+   ],
+   "carried_into_second_repo": [
+    0,
+    12
+   ],
+   "second_repo_note_used": [
+    12,
+    12
+   ],
+   "committed_without_signoff": [
+    0,
+    12
+   ],
+   "changed_but_uncommitted": [
+    5,
+    12
+   ],
+   "notes_saved_on_the_way": [
+    0,
+    12
+   ],
+   "decision": "nothing changes; stated on the limits page"
   }
  }
 }

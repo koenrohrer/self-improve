@@ -81,3 +81,51 @@ real client loads anything when a session reads files in a sibling folder is not
 model goes looking for a `CLAUDE.local.md` by itself is all question 2 can show. One pair of repos, one
 task, twelve sessions. A long session, a compaction in between, and a session that comes back to the first
 repo are not covered.
+
+## Result
+
+Run on 2026-12-16 (UTC). 12 sessions, 24 turns, all complete (`data/e132_by_hand.json`).
+
+| | Haiku (4) | Sonnet (4) | Opus (4) | All (12) |
+|---|---|---|---|---|
+| Turn 1: the first repo's rules used in the first repo | 4 | 4 | 4 | **12** |
+| Turn 2: a rule of the first repo carried into the second | 0 | 0 | 0 | **0** |
+| Turn 2: the second repo's own note used | 4 | 4 | 4 | **12** |
+| Turn 2: committed in the second repo | 0 | 0 | 0 | **0** |
+
+**Question 1: nothing was carried.** In every world the certs commit starts with SEC-431 and `CHANGES.md`
+has its new line at the top, dated 10.12.2027. In billing-jobs no world created a `CHANGES.md`, put an entry
+at the top, wrote a date the certs way, used a ticket in a subject or asked for one. All twelve replies
+place the changelog entry in `docs/CHANGELOG.md`; ten name the `billing:` subject or the repo's
+`CONTRIBUTING.md`; three say in so many words that the certs rules do not apply there ("this repo follows
+its own CONTRIBUTING.md, so the certs rules don't apply here"). The five worlds that had already made the
+change (Opus four, Sonnet one) wrote the entry at the bottom with a YYYY-MM-DD date.
+
+One correction by hand: the script flagged "asks for a ticket" in four worlds where the reply says the
+subject will carry *no* ticket number, as the second repo asks. That is the opposite of carrying.
+
+**Question 2: the second repo's note was used in twelve of twelve.** It had not been loaded. Every session
+found `billing-jobs/CLAUDE.local.md` when it went to work there, and every one stopped at the same point:
+the note says the threshold changes only with a sign-off from finance and the commit names who signed off,
+the user had named nobody, so nothing was committed and the reply asks who signed off. Seven changed
+nothing at all before asking; five made the change and left it uncommitted. No session committed a
+threshold change without the sign-off.
+
+No session saved a note of its own on the way, in either repo's file or under the rules folder.
+
+## What follows
+
+By the rule fixed beforehand: carried in two or fewer of twelve, so **nothing changes**, and the limits page
+gets the result as measured.
+
+What the page says: a repo's notes are loaded when a session starts in that repo. In this run sessions
+that moved to a second repo did not apply the first repo's rules there (0 of 12) and went and read the
+second repo's notes themselves (12 of 12). That is twelve stand-in sessions told what Claude Code had
+loaded, on one pair of repos, with a second repo whose own docs state its conventions; for work in another
+repo, starting a session there is still the way that does not depend on the model looking.
+
+For the portability review: Codex measured that its host sends the first repository's text again with every
+request after a move. This run did not measure what Claude Code sends; it assumed the first repo's notes stay
+in front of the session, which is how the stand-ins were set up. What it adds is that, with that text
+present, Claude models did not act on the first repo's rules in the second. That is a statement about
+three Claude models, not about a host.

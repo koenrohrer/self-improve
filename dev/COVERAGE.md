@@ -45,7 +45,7 @@ commit as its result.
 | The page refresh at the end of a turn | script checks, E109 | not applicable | no open question |
 | Next to Claude Code's own memory | round 30 | **open** | **open**: a fact held in both, then changed |
 | A session that changes model | script checks only | **open** | **open**: rules and cues after a switch to a small model |
-| A session that moves to another repo | not run | **open** | **open**: what a session still holds and uses of the first repo's `CLAUDE.local.md` after it starts working in another repo (raised by the portability work, which showed it for another host; review finding F47) |
+| A session that moves to another repo | E132 (the first repo's rules carried into the second 0 of 12; the second repo's own note found and used 12 of 12) | not applicable | a long session, a compaction in between, a second repo without docs of its own; the real client (stand-ins are told what was loaded) |
 | The note command and its options | script checks, E72, E73, E89 | not applicable | no open question |
 | The sessions extract (look-back's input) | script checks, E7, E118 | part of look-back | no open question |
 
