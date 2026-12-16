@@ -13,7 +13,7 @@ and, across the history, that nothing under plugin/ changed in a commit that is 
 
 `--since VERSION` looks only at releases from that version on. The exit code is 1 when the newest release breaks a
 step; older breaches are history and are listed, not rewritten."""
-import re, subprocess, sys
+import json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,7 +45,7 @@ def first_commit(glob):
     return hs[0] if hs else None
 
 checks = ["version", "docs", "plan", "patch", "commit"]
-tally = {c: [0, 0] for c in checks}; breaches = []; newest_bad = []
+tally = {c: [0, 0] for c in checks}; breaches = []; forward = []; newest_bad = []
 prev = None
 for h, subject, v in releases:
     in_scope = since is None or ver(v) >= since
@@ -63,6 +63,15 @@ for h, subject, v in releases:
         entry = show(h, "CHANGELOG.md").split(f"## {v}\n", 1)
         entry = entry[1].split("\n## ", 1)[0] if len(entry) == 2 else ""
         exps = sorted(set(named(subject)) | set(named(entry)))
+        # An experiment the entry names that had not run when the release was made (not in results.json at
+        # that commit, and no plan file yet) is a look ahead ("the next experiment is ..."), not evidence for
+        # the release: no plan-before-result can be broken by it. It is listed, never dropped without a word.
+        try: recorded = set(json.loads(show(h, "evals/data/results.json"))["experiments"])
+        except Exception: recorded = None
+        if recorded is not None:
+            ahead = [k for k in exps if f"E{k}" not in recorded and not (lambda c: c and order[c] <= order[h])(first_commit(f"evals/analysis/experiments/E{k}-*.md"))]
+            for k in ahead: forward.append((v, k))
+            exps = [k for k in exps if k not in ahead]
         need = ["CHANGELOG.md", "README.md"] + (["dev/GOLDEN.md", "evals/data/results.json", "evals/README.md"] if exps else [])
         gone = [p for p in need if p not in f]
         if gone: bad["docs"] = "not in the commit: " + ", ".join(gone)
@@ -98,6 +107,7 @@ print(f"releases audited ({scope}): {sum(1 for _, _, v in releases if since is N
 for c in checks: print(f"  {c:8} {tally[c][0]} of {tally[c][1]}")
 print(f"  commits that changed plugin/ without being a release: {len(stray)}")
 for v, c, why in breaches: print(f"  BREACH {v} {c}: {why}")
+for v, k in forward: print(f"  note {v}: its entry names E{k}, which had not run at the release; not counted as its evidence")
 for h, s, k in stray: print(f"  STRAY {h} {s} ({k} files)")
 print("newest release:", releases[-1][2] if releases else None, "ok" if not newest_bad else f"breaks {newest_bad}")
 sys.exit(1 if newest_bad else 0)

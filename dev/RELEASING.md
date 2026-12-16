@@ -119,5 +119,5 @@ too.
 can show: 5, 10 (the patch), 12, 13, 16, and that nothing under `plugin/` changed outside a release. It is
 run before every push together with `dev/test_docs.py`, and it fails when the newest release breaks a step.
 Its first run (experiment 108) found the 40 releases since experiments began at 40 of 40 on the version, 38
-of 40 on the docs, 39 of 39 on the plan coming first and 32 of 39 on the patch, with no miss since 0.2.72. What a history cannot show (7, 8, 15, 19) is in
+of 40 on the docs, 39 of 39 on the plan coming first and 32 of 39 on the patch, with no miss since 0.2.72. It takes a release's experiments from its commit subject and its changelog entry; since 0.2.98 an experiment the entry names that had not run at that commit (not in `results.json`, no plan file yet) is listed as a look ahead and not counted as the release's evidence. That rule was added after the 0.2.98 entry named the next experiment by number and the audit asked for its plan; a release entry should name what comes next in words. What a history cannot show (7, 8, 15, 19) is in
 each experiment's "Declared" section, which is where to look.
