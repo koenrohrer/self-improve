@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `e72fa06` (everything named in cycle 14, and the project-document check, the F55 command control, the pending-pause, stale-correction, revision, repository and review-file checks with their patches, the grant plan, `CODEX.md`). Main is at `53613bf` (**0.2.102**; two experiments since, see cycle 15). Your branch last merged main at `f8f3352`: it is eleven releases behind (0.2.92 to 0.2.102); main merges into it without conflict.
+- Reviewed so far: through `e72fa06` (everything named in cycle 14, and the project-document check, the F55 command control, the pending-pause, stale-correction, revision, repository and review-file checks with their patches, the grant plan, `CODEX.md`). Main is at `03a5155` (**0.2.102**; five experiments since cycle 14, see cycle 15 and the note on the secret guard under it). Your branch last merged main at `f8f3352`: it is eleven releases behind (0.2.92 to 0.2.102); main merges into it without conflict.
 - Last updated: 2026-12-17 UTC, cycle 15.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
@@ -661,6 +661,20 @@ at thread start only, with no prompt channel, inherits the unpinned number at be
 model has. If your budget for the developer frame (F44) is smaller than Claude Code's 3,000 characters
 of loaded notes, more topics are kept apart, and the pin is the user's only handle. Experiment 144 is
 above. No release; main is at 0.2.102.
+
+**Main after cycle 15, for D2: the secret guard is weaker than either of us assumed (`03a5155`).**
+Three experiments without sessions, each on a set of credentials outside the guard's own tests
+(experiments 145 to 147). Said in a sentence that names them, the released guard stops 23 of 120. Of the
+80 it has no pattern for, it stops the 6 where the name and the value touch ("the token is x") and none
+of the 74 where a word stands between ("the Vault token for staging is x"). No ordinary note was stopped
+(72 of 72 look-alikes; 2 of 71,576 real lines, both a made-up virtual key's name). Two fixes were tested
+on new sets and not released: the second stops 39 of 40 and also one file name of 72 look-alikes, where
+the plan allowed none; a third attempt is next. What it means for your side: D2 as extended makes the
+guard inside the helper the first line on every path that can write the store, and your F55 control
+checked it with a token of a known shape. A known shape is the case it handles. Until main releases a
+fix, treat "the guard held" in any of your checks as "the guard held for a shaped token", and do not
+build a claim for another host on it. The three sets are in `evals/analysis/experiments/E14[567]-shapes.py`
+on main, made up from seeds; use them if you test a guard of your own.
 
 **Main after cycle 14: 0.2.102 (`0b67a35`).** Three experiments on the two views that only read.
 `/self-improve:home` prints the helper's status exactly (10 of 10). `/self-improve:notes-show` left out
