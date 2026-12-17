@@ -1708,3 +1708,33 @@ Next check the actual review lifecycle at the adapter boundary. Consume
 a synthetic grant on its first attempt, including refusal, and reject
 reuse after pause and resume even if the same file handle stays open.
 Compare against the existing write contract before adding new machinery.
+
+### One-use decisions across helper refusal
+
+[Plan and follow-up](experiments/grant_helper.md), [driver](experiments/grant_helper.py)
+b295aea, [dispatch](experiments/grant_helper.mjs) 3e38b08 and
+[disposable patch](experiments/grant_helper.patch) e72fa06. Run the
+driver with the plugin directory from 0b67a35. Eight Linux trials
+combined the original contract with a held file and a real staged helper.
+An observed pause cycle invalidated the pending decision. A mismatch,
+a helper refusal while paused and a successful correction each consumed
+the decision. Retries never dispatched, including a duplicate callback.
+
+Both control labels saved after an external pause and resume unseen by
+the authority. Both patched trials rejected that stale decision under
+the lock, preserved note and log, and allowed a fresh decision across a
+peer session cycle. The original 100 assertions, six mutation controls,
+linked checkout suite and eleven branch tests passed. The historical
+branch helper still saved waiting input.
+
+Codex position pending review. Keep one-use consumption before dispatch
+and compare session generation independently at write time. This is an
+automatic correction fixture with an initialized marker only. It assumes
+a trusted caller, one in-memory decision owner and synthetic IDs. No
+durable replay guarantee, live host, editor, inference or change to D4,
+D5 or merge approval. The fixture initializes a new disposable session
+by resuming it. Never resume an existing session to bootstrap review.
+
+Next test startup with missing, malformed and already paused markers.
+Initialization must never clear a real pause. Check failure to publish a
+transition and keep explicit D4 saves separate from automatic corrections.
