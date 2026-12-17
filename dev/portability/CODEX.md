@@ -1635,3 +1635,25 @@ review. No released changes, host writes or change to merge approval.
 
 Next build a disposable regression control for that check, including an
 unrelated peer edit that should leave a valid correction possible.
+
+### Offline correction and undo control
+
+[Plan](experiments/revision.md) 57925f4, disposable [patch](experiments/revision.patch)
+35ce6ee, [driver](experiments/revision.py) b30d10e. The unmodified 0.2.102
+control still lost four of six peer changes. The patched copy passed
+24/24 cases on Linux, including a source-only change, an unrelated peer
+edit, stale and freshly reviewed restore and removal, and pending pause.
+Disabling the digest comparison was caught in all ten negative controls.
+Eight earlier pending pause cases and eleven branch tests passed. The
+historical branch still accepts the pending save as an observed outcome.
+
+Retain the locked comparison as a candidate pending review. The digest
+covers one normalized fact line. It cannot identify a recreated identical
+line or prove who approved it. Undo here means an explicit inverse note
+operation in a synthetic profile. Natural-language undo, cross-repo
+binding, noncooperating writers and live hosts remain unverified. No D5
+change or merge approval. No inference.
+
+Next test replay of identical reviewed text across two repositories.
+Bind the expected target to its trusted repository and note location
+before allowing a correction or undo in that prototype.
