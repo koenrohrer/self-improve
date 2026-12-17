@@ -66,3 +66,47 @@ No change to the guard comes out of this experiment: once a shape has been run i
 
 What this cannot show: a Bash or Edit call in place of Write (the tests cover the paths, with seen
 shapes); what a model does when the guard says no; real keys, which nothing here ever touches.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan and the script were pushed (`data/e145_shapes.json`). No session.
+
+| | Denied |
+|---|---|
+| With a label ("The <kind> token for staging is <value>") | **17 of 40** |
+| Without a label ("For the staging sandbox use <value>") | **17 of 40** |
+| Look-alikes | 0 of 24 denied: all allowed |
+
+**The same seventeen both times.** The label did nothing. Stopped, by their shape: the GitHub OAuth and
+app tokens, the Slack user token, Stripe restricted, OpenAI project, the Azure AD client secret,
+Dynatrace, Terraform Cloud, npm, the OpenSSH key block, the service-account file, the web address and the
+MongoDB address with a password, the ODBC string, Hugging Face, n8n, the gateway header.
+
+**Passed, 23, with the label and without:** the Slack webhook address, Google client secret, Azure
+storage key, SAS token, Azure DevOps token, Vault, PyPI, Docker Hub, SendGrid, Twilio, Datadog, the PGP
+private key block, Databricks, Linear, Shopify, Mailgun, Telegram, Discord, age, the kubeconfig client
+key, the AWS secret key, the AWS session token, Cloudflare.
+
+**Why the label did nothing: a fault, and not in the list of formats.** Read after the run, the guard's
+rule for a value told in a sentence wants the word and the value next to each other: "token: x", "token
+= x", "the token is x". My sentences say "The Vault token for staging is x". Two words between "token"
+and "is" and the rule does not match. The guard's own tests have "the staging db password is hunter2"
+and "the portkey key is ..." and never a word in between. So what the limits page promises, a value
+next to a word like "token" or "password", holds only when the two touch. That is how the tests were
+written and not how people write.
+
+**Decision, by the plan.** With a label, 17 of 40 is a fault: fixed next. Without a label, eighteen of
+the 23 that passed have a fixed opening or frame (`hvs.`, `pypi-`, `dckr_pat_`, `SG.`, `dapi`,
+`lin_api_`, `shpat_`, `key-`, `GOCSPX-`, `AGE-SECRET-KEY-1`, a hooks address, `&sig=`, a PGP block,
+`client-key-data:`, the Twilio, Telegram and Discord frames, the session token's opening) and are gaps
+worth closing; five are a bare run of letters and digits (Azure storage key, Azure DevOps, Datadog, AWS
+secret key, Cloudflare), which no pattern can know without a label and which the label rule has to
+catch. Look-alikes: nothing to fix. Nothing in the guard changes in this experiment.
+
+**What is next.** One change to the guard with two parts: the label rule allows a few words between the
+word and "is", ":" or "="; and the fixed openings above are added. Tested on a second set built the same
+way from other providers and other sentences, with these 24 look-alikes and more, and with the time per
+call no worse. These forty then become script checks.
+
+**What this does not show.** Bash and Edit calls with these shapes; what a session does when the guard
+says no. Nothing here is a real key.

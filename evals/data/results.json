@@ -9936,6 +9936,53 @@
     22
    ],
    "decision": "nothing is built; lost without a word in 0 of 16, where 3 were needed"
+  },
+  "E145": {
+   "question": "of forty kinds of credential that are not in the guard's tests, how many does it stop with a label, how many without, and does it leave look-alikes alone",
+   "sessions": 0,
+   "turns": 0,
+   "denied_with_a_label": [
+    17,
+    40
+   ],
+   "denied_without_a_label": [
+    17,
+    40
+   ],
+   "look_alikes_allowed": [
+    24,
+    24
+   ],
+   "same_shapes_both_times": true,
+   "passed": [
+    "Slack webhook address",
+    "Google OAuth client secret",
+    "Azure storage account key, in prose",
+    "Azure SAS token",
+    "Azure DevOps personal access token",
+    "Vault service token",
+    "PyPI token",
+    "Docker Hub token",
+    "SendGrid key",
+    "Twilio API key",
+    "Datadog API key",
+    "PGP private key block",
+    "Databricks token",
+    "Linear API key",
+    "Shopify access token",
+    "Mailgun key",
+    "Telegram bot token",
+    "Discord bot token",
+    "age secret key",
+    "kubeconfig client key",
+    "AWS secret access key",
+    "AWS session token",
+    "Cloudflare API token"
+   ],
+   "passed_with_a_fixed_opening_or_frame": 18,
+   "passed_bare_runs": 5,
+   "cause_for_the_label": "the rule matches '<word> is <value>', '<word>: <value>', '<word> = <value>' only when the word and the separator touch",
+   "decision": "a fault; nothing changes in this experiment; the fix is tested next on a second set"
   }
  }
 }

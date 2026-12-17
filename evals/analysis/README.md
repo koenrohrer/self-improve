@@ -1005,6 +1005,14 @@ replaces, and the told cue sends a session to look at the line on disk first; bo
 has to read. Nothing was built for Claude Code. For a host where that output does not reach the model,
 the helper's check has to do the work, which is Codex's question and not answered here.
 
+Experiment 145 (`experiments/E145-key-shapes-the-guard-has-not-seen.md`) ran the secret guard on forty
+kinds of credential it had never been tested on. It stopped seventeen, by shape, and the label made no
+difference at all: "The Vault token for staging is ..." passed, because the rule for a value told in a
+sentence matches "token is" and not "token for staging is". Every one of the guard's 144 checks had the
+word and the value touching. This is the cost of tests written by the hand that wrote the code, and the
+reason the coverage file had the line open; no look-alike was stopped, so the guard errs on one side
+only. The fix is the next experiment, on shapes this one did not use.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
