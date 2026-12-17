@@ -2054,6 +2054,20 @@ cok("cue wording: the user's own new value is their word", "If the user's own me
 cok("cue wording: the hook still prints one line", o.count("\n") == 1, repr(o[-80:]))
 cok("cue wording: once a session, the second request gets no cue", "shares words with a line the user told you" not in b.prompt("move the stand-up in the blue room to the red room"))
 
+# --- notes-show shows a note as it stands (0.2.102, experiments 140 to 142) ---
+# A skill's text is what a session reads; these checks hold the sentences that were tested, and the sentence of
+# the wording that was not released.
+ns = (PLUGIN / "skills/notes-show/SKILL.md").read_text(encoding="utf-8")
+cok("notes-show: a note is shown as it stands in its file, bracket included", "Wherever you show a note, show the line as it stands in its file, bracket included" in ns, ns[:400])
+cok("notes-show: both forms of the bracket are named", "`(2026-12, told by user)` or `(2026-12, found by Claude, check: ...)`" in ns)
+cok("notes-show: the bracket is not shortened, dropped or reworded", 'do not shorten it, drop it or reword it ("told by you")' in ns)
+cok("notes-show: the reason is given: it shows which lines are the user's own word", "The bracket is how the user sees which lines are their own word and which ones you worked out" in ns)
+cok("notes-show: the sentence stands before the short answer and before the full view", ns.index("Wherever you show a note") < ns.index("If the user asked about one tool or topic") < ns.index("Otherwise give the full view"))
+cok("notes-show: the short answer states no cap, and says why", "Skip steps 3 to 6 and the settings, and state no cap: it is in the settings file, which this short answer does not read." in ns)
+cok("notes-show: the closing line counts only what the plugin wrote", "In the closing line count only what the plugin wrote: a file in the rules folder that does not start with the plugin's first line is the user's own, not a saved note." in ns)
+cok("notes-show: the sentence of the wording that was not released is gone", "each file's number of lines" not in ns)
+cok("notes-show: it still changes nothing", "Give the user a quick, read-only view of what the plugin has written. Change nothing." in ns)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

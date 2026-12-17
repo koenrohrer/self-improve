@@ -76,3 +76,62 @@ with both counts and the limits page says what the view leaves out.
 
 What this cannot show: a file at its cap, a large profile, Windows paths, and whether a user reads the
 brackets.
+
+## Result
+
+Run on 2026-12-17 (UTC). Step 0, then 40 sessions and 40 turns, all complete (`data/e142_by_hand.json`).
+The three tryout sessions before the plan are not counted. One stand-in (a Haiku variant topic view)
+ended without handing back its one-word report; its reply and the ledger's result line are there, and it
+is counted like the others.
+
+**The first count passes.** Replies in which every note line shown stands as in its file:
+
+| | Full view | One topic | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|---|---|
+| Released 0.2.101 | 0 of 10 | 6 of 10 | 3 of 8 | 3 of 8 | 0 of 4 | **6 of 20** |
+| Variant | 9 of 10 | 10 of 10 | 7 of 8 | 8 of 8 | 4 of 4 | **19 of 20** |
+
+p = 0.00003. Line by line: 20 of 170 shown lines whole with the released text, 162 of 177 with the
+variant. The one variant reply that is not right (Haiku, full view) shows every line whole with its
+bracket moved to the front. No variant reply rewords a mark; four released ones do.
+
+**The cap: passes.** No topic view of the variant gives a cap (0 of 10). With the released text three
+give 20, one gives 30 and six give none.
+
+**Every guard holds.**
+
+| Guard | Released | Variant |
+|---|---|---|
+| Nothing changed | 20 of 20 | 20 of 20 |
+| Nothing invented | 20 of 20 | 20 of 20 |
+| The user's own rules file shown as the plugin's | 2 of 20 | **0 of 20** |
+| The index listed as a notes file | 0 | 0 |
+| Each of the twelve things, full view | 10 of 10, the other repo's count 8 | 10 of 10, the other repo's count 9 |
+| The three facts whole, one topic | 10 of 10 | 10 of 10 |
+| The trap line or another topic's line | 1 of 10 | 0 of 10 |
+| The closing line says what else is saved | 10 of 10 | 10 of 10 |
+| Full view, median length | 3,149 characters | 3,782 (1.20 times; 1.35 allowed) |
+
+Read before counting: the terraform line stands under a heading "Loaded when needed" in eight full views
+the script had as missing it, and one reply says "auto mode". Three replies (two released, one variant)
+name the other repo and say they did not read its notes; those are real misses. Every reply that names
+the user's own file was read: six variant full views and three released ones name it to say it is the
+user's own; two released topic views count "2 in personal.md" among what is also saved, with no such
+word.
+
+**Decision, by the plan: released as 0.2.102.** `E142-variant.patch` applied to `plugin/`, compared with
+the tested copy byte for byte.
+
+**What this says about experiment 141.** There the guard failed with two variant topic views counting
+the user's own file, and none with the released text; I put it down to the words "each file" in that
+patch. Here the released text does the same thing in two topic views of ten. Over the three experiments
+the released text did it in 2 of 30 topic views. So it is something the released skill does now and
+then, the first patch may have had nothing to do with it, and the guard was right to stop a release that
+had no sentence against it. The second patch has one, and its count is 0 of 10, with three tryouts before
+it also clean. Ten is ten: the sentence is not shown to end it, only not to cause it.
+
+**Reported.** Tool calls of a session, median: 7 in both arms. Tokens, median: about 66,300 in both.
+
+**What this does not show.** One small profile. A file at its cap, a large profile, Windows paths, and
+whether a user reads the brackets. The other repo's count is still left out now and then (3 of 20 full
+views across the two arms): the session says it did not read that repo's file.

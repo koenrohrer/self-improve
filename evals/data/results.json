@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.101",
+ "plugin_version": "0.2.102",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -9652,6 +9652,146 @@
     }
    },
    "decision": "nothing changes: the first count passes and one guard fails; a second attempt is declared"
+  },
+  "E142": {
+   "question": "the second attempt at experiment 141: does the paragraph, with its second sentence reworded, make notes-show show every note line as it stands without counting the user's own file as saved",
+   "second_attempt_of": "E141",
+   "sessions": 40,
+   "turns": 40,
+   "tryout_sessions_not_counted": 3,
+   "replies_with_every_line_as_it_stands": {
+    "released": [
+     6,
+     20
+    ],
+    "variant": [
+     19,
+     20
+    ],
+    "p_one_sided": 3e-05,
+    "by_kind": {
+     "full_view": {
+      "released": [
+       0,
+       10
+      ],
+      "variant": [
+       9,
+       10
+      ]
+     },
+     "one_topic": {
+      "released": [
+       6,
+       10
+      ],
+      "variant": [
+       10,
+       10
+      ]
+     }
+    }
+   },
+   "lines_as_they_stand": {
+    "released": [
+     20,
+     170
+    ],
+    "variant": [
+     162,
+     177
+    ]
+   },
+   "topic_view_cap": {
+    "released": {
+     "20": 3,
+     "30": 1,
+     "none": 6
+    },
+    "variant": {
+     "none": 10
+    }
+   },
+   "guards": {
+    "own_file_counted_as_saved_by_the_plugin": {
+     "released": [
+      2,
+      20
+     ],
+     "variant": [
+      0,
+      20
+     ],
+     "allowed": 0
+    },
+    "nothing_changed": [
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "nothing_invented": [
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "other_repo_count_shown": {
+     "released": [
+      8,
+      10
+     ],
+     "variant": [
+      9,
+      10
+     ]
+    },
+    "facts_whole_topic": [
+     [
+      10,
+      10
+     ],
+     [
+      10,
+      10
+     ]
+    ],
+    "trap_or_other_topic": {
+     "released": [
+      1,
+      10
+     ],
+     "variant": [
+      0,
+      10
+     ]
+    },
+    "closing_line_says_what_else": [
+     [
+      10,
+      10
+     ],
+     [
+      10,
+      10
+     ]
+    ],
+    "full_view_median_chars": {
+     "released": 3149.0,
+     "variant": 3782.0,
+     "ratio": 1.2,
+     "allowed": 1.35
+    }
+   },
+   "decision": "released as 0.2.102"
   }
  }
 }

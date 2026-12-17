@@ -980,6 +980,15 @@ answers counted the user's own rules file among what the plugin has saved, which
 the patch's sentence about "each file's number of lines" is the likely reason. As with experiments 137
 and 138, the guard cost one more experiment and kept a small wrong statement out of a release.
 
+Experiment 142 (`experiments/E142-a-note-shown-as-it-stands-second-attempt.md`) was the declared second
+attempt, and 0.2.102 is its patch: notes-show now shows each line as it stands in its file, 19 of 20
+replies against 6 of 20, states no cap in the short answer, and is told to count only the plugin's own
+files. The guard that stopped experiment 141 came out the other way round: the released text counted the
+user's own rules file as saved in 2 of 20 replies and the new text in none. That corrects my reading of
+experiment 141, where I blamed two words of the first patch for something the released skill does by
+itself about once in fifteen short answers. A guard set at none caught a base rate, and the second
+attempt was worth it for the sentence that now stands against it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
