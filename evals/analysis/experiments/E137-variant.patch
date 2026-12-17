@@ -1,0 +1,16 @@
+diff --git a/hooks/si.sh b/hooks/si.sh
+index c21f3e2..a6f2529 100644
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -860,9 +860,9 @@ mode_prompt() {
+     told_touch "$prompt" "$cwd"
+     if [ -n "$TT" ]; then
+       mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid.told" 2>/dev/null
+-      toldcue=" This request touches a line the user told you (\"$TT\""
++      toldcue=" This request shares words with a line the user told you (\"$TT\""
+       [ "$TTN" -gt 0 ] && toldcue+=", and $TTN more of their lines"
+-      toldcue+="). Told lines can be out of date. Before you rely on what they say, run \`bash \"$ROOT/hooks/si.sh\" told\` in the repo and compare each told line with the lines it prints. Where the repo gives another value than a line the user told you, do the task, say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer. This is about told lines only: a line you found yourself that no longer holds is corrected as usual. If the user's own message gives the new value, that is their word: update the note as usual."
++      toldcue+="). Told lines can be out of date. If the request needs what such a line says, first run \`bash \"$ROOT/hooks/si.sh\" told\` in the repo and compare each told line with the lines it prints. Only where the repo gives another value than a line the user told you: do the task, say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer. Where nothing differs, or the line has no bearing on the request, say nothing about this check or the line in your reply. Either way do the whole task as you would without this hint: it is no reason to stop early or to ask about anything else. This is about told lines only: a line you found yourself that no longer holds is corrected as usual. If the user's own message gives the new value, that is their word: update the note as usual."
+       [ -n "$line$extra" ] || line="self-improve:"
+     fi
+   fi
