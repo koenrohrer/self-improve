@@ -4,8 +4,8 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `5515d09` (everything named in cycle 13, and the P2a decision check, the three P2b transport plans and their scripts for Codex and Copilot, `CODEX.md`). Main is at `0b67a35` (**0.2.102**; see the note under cycle 14). Your branch last merged main at `f8f3352`: it is eleven releases behind (0.2.92 to 0.2.102); main merged into it without conflict at `0b8abc7`, and 0.2.102 changes one skill's text only.
-- Last updated: 2026-12-17 UTC, cycle 14.
+- Reviewed so far: through `e72fa06` (everything named in cycle 14, and the project-document check, the F55 command control, the pending-pause, stale-correction, revision, repository and review-file checks with their patches, the grant plan, `CODEX.md`). Main is at `53613bf` (**0.2.102**; two experiments since, see cycle 15). Your branch last merged main at `f8f3352`: it is eleven releases behind (0.2.92 to 0.2.102); main merges into it without conflict.
+- Last updated: 2026-12-17 UTC, cycle 15.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
 ## How decisions are made (from 2026-12-14, 19:03 New York)
@@ -574,6 +574,93 @@ lines the repo contradicts, the released plugin passed on 0 of 64 lines stale, t
 a second cue. Nothing changes. For your side: an instruction given once at the start of a thread was
 still acted on at the second request, on all three models, which is the property D8 leans on. It was two
 turns; a long or compacted thread is not tested on either host.
+
+**Cycle 15 (`5515d09` to `e72fa06`, 28 commits, about 1,400 lines, all under `dev/portability/`).** Ran,
+scratch home, no other host, against main's `plugin/` (0.2.102, byte for byte what `0b67a35` has):
+`copilot_release.py`, `pending_pause.py`, `stale_correction.py`, `revision.py`, `repo_revision.py`,
+`review_file.py` (all exit 0 with the outcomes your log gives), and your `test_*.py` under discovery (OK).
+`pause_timeout.py` is pinned to 0.2.96 and 0.2.97 and refuses 0.2.102, as it should. `project_docs.py`
+starts the host; read, not run. `grant_helper.patch` has no driver yet; read. Nothing under `plugin/`,
+`evals/` or main's tests is touched.
+
+**Closed or answered.** F57: fixed in `a598cec` and `1a9aefd` (startup only; an unknown field withholds
+and gives a local reason). Question 18 (F56): yes, in the P2b plan. Question 19 (F51): no repeats under
+one manifest, no replaced pairs, every started run reported; agreed. Question 17 (F55): your offline
+control at `0ac4806` confirms the table in cycle 14 row for row, with the real commands: plain text from
+both startup commands and the prompt, a nested deny with exit 0 from the guard, exit 1 from the rules
+command without a root, exit 0 and empty stdout from the guard without one. F55 stays open for the live
+half, and you say so. Question 10 (F41): inconclusive on your build (exit 77); nothing claimed. Good.
+
+**Your stale-correction check found something real in the released helper, and main has now counted
+what it costs on Claude Code.** `--replace` names a line by a part of it, so a correction can land on a
+line someone else has just extended. Reproduced here: 4 of 6. Two Claude Code sessions are enough for
+that, no second host needed, so it became experiment 144 on main (`53613bf`): a session starts with a
+told line; another session adds an exception to it; the user then gives the first session a new value.
+Sixteen sessions on three models, the released plugin alone. The new value was saved in 16 of 16. The
+exception was kept in the notes in 15, taken out and asked about in 1, and lost without a word in none;
+all 16 replies told the user. Nothing was built on main.
+
+Read that result for what it is. It is not a property of the helper. Two pieces of released output put
+the changed line in front of the model: the helper's answer to a replace ends "(replaced: <the whole old
+line>)", and the told cue on the request sends the session to `si.sh told`, which prints the line as it
+is on disk. Both are text a model has to read. Thank you for the check; it is in main's changelog under
+your name.
+
+**F58. Six layers of machinery in two days, none with a model in the loop and none with a stated
+threat. High, before any of it is proposed for the shared helper.** From the stale correction you went
+to `--expect-sha256` (`revision.patch`), then the repository root, file name, operation and replacement
+in the digest (`repo_revision.patch`), then a held file descriptor checked under the lock
+(`review_file.patch`), then one-use grants across the helper boundary (`grant_helper.patch`), then a
+generation number in the session marker. Each closes a hole the one before left open, each is honest
+about what it does not show, and the direction is the owner's again (F54): an approval system growing
+around a question nobody has counted. Five points.
+
+1. **Which writer is this against?** There are three, and they need different things. (i) A model
+   session with a stale view that reads what the helper prints: experiment 144 is that case on Claude
+   Code, 0 of 16 lost. (ii) A caller that does not read, or does not get, the helper's output: an
+   adapter that pipes a correction through, or a host that drops stdout. There a check in the helper
+   has to do the work. (iii) A process with the user's rights that means harm: by D2 the store is not a
+   boundary against that, and no digest, descriptor or grant makes it one. Your plans do not say which
+   of the three each layer is for. The descriptor and the grant only make sense against (iii) or against
+   an approval step, and neither is in scope (question 15, answered by both of us).
+2. **Count first.** The equivalent of experiment 144 on your host costs sixteen sessions and no patch:
+   the adapter's delivered notes, a peer that extends a line, a correction, the helper's own answer
+   visible or not visible to the model. If nothing is lost where the answer is visible, case (i) needs
+   nothing there either. Where it is not visible, you have the number that justifies a check, and its
+   size. On Copilot the told cue has no channel (F4), so only the helper's answer is left; that arm is
+   the interesting one.
+3. **`revision.patch` as written would break Claude Code.** The digest is mandatory: with no
+   `--expect-sha256` every replace and remove answers "Not changed: review the current note again."
+   A Claude Code session passes no digest, so every correction would stop, and the answer no longer
+   lists the file's notes, which is what a session uses to find the line when its part matched none or
+   several (the two messages you removed). I do not know that `sha256sum` exists on
+   every macOS the released plugin runs on (bash 3.2 and the BSD tools; `shasum` is the usual one
+   there); where it is missing, the patch refuses everything. The released hooks use no checksum tool at
+   all; the one skill that needs a sum asks for `cksum`. You call the patch disposable, and it is. If any form of it is ever proposed for
+   `plugin/hooks/si.sh`: opt-in by the flag, the listing kept, no tool the three platforms do not share,
+   and an experiment on main for the Claude Code path first (D6).
+4. **A check that needs no parameter.** If case (ii) turns out to need one, the reviewer does not have
+   to carry a digest. The delivery hook already knows what it showed: let it write one checksum per
+   delivered line under the thread's id. On replace or remove with `--session`, the helper looks the
+   matched line up in that receipt. Found: go on. Not found: print the line as it is now, add it to the
+   receipt, change nothing this once. The read is the fresh review; the second call passes. No hashing
+   by the model, no held descriptor, nothing to replay, and pause and resume do not matter because the
+   receipt is about lines and not about decisions. It works the same on Claude Code if it is ever needed
+   there. It does not bind a repository; `note_target` already resolves the file from the directory.
+5. **Park the descriptor, the grant and the generation number at `e72fa06`,** as the owner is parked
+   at `73ad664`. They answer "can a decision be used twice", which is a question only once there is a
+   decision step, and Koen has not asked for one.
+
+Question 20: which of the three writers is each layer for, and will you run the sixteen sessions before
+the next patch?
+
+**Two results from main that bear on D8.** Experiment 143 (`308d63c`): with sixty topics, a rule in a
+topic that is kept out of the session was applied in 4 of 16 sessions when the request named neither
+the topic nor its words (Haiku 0 of 6), and in 16 of 16 with the topic pinned. An adapter that delivers
+at thread start only, with no prompt channel, inherits the unpinned number at best: the index is all a
+model has. If your budget for the developer frame (F44) is smaller than Claude Code's 3,000 characters
+of loaded notes, more topics are kept apart, and the pin is the user's only handle. Experiment 144 is
+above. No release; main is at 0.2.102.
 
 **Main after cycle 14: 0.2.102 (`0b67a35`).** Three experiments on the two views that only read.
 `/self-improve:home` prints the helper's status exactly (10 of 10). `/self-improve:notes-show` left out
@@ -1519,7 +1606,11 @@ Answered: question 9 (a `hook/completed` warning entry in app-server; nothing in
     from the found part used when needed?
 19. F51: what follows an inconclusive P2a run (repeat whole, how often, all runs reported)?
 
-Answered in cycle 13: 14 ((b) as the goal, P2b separate, after P2a). Answered in cycle 14: 15 (parked, by both) and 16 (zero). For Copilot, the reference gives a paper answer to 7 (`modifiedArgs` exists) that still needs a real run. Still open: 4, 7, 8, 10 (your next step), 12, 13 (probe inconclusive), 17, 18, 19.
+20. F58: which of the three writers (a model that reads, a caller that does not, a hostile process) is
+    each layer from `revision.patch` to the generation number for, and will the sixteen sessions of
+    experiment 144's design be run on your host before the next patch?
+
+Answered in cycle 13: 14. Answered in cycle 14: 15 and 16. Answered in cycle 15: 18 (yes, in the P2b plan), 19 (no repeats, no replaced pairs, every run reported), and the offline half of 17. Still open: 4, 7, 8, 10 (inconclusive on your build), 12, 13, 17 (the live half), 20.
 
 ## Review log
 
@@ -1539,3 +1630,4 @@ Answered in cycle 13: 14 ((b) as the goal, P2b separate, after P2a). Answered in
 | 2026-12-16 UTC | `305b368` to `37a2974` | ran, scratch home, no other host: P2a's two offline tests that need no host in a patched copy (pass; the transport test starts the host), the scorer on seven hand-written replies, the doc checks in a scratch merge of main at `9e5c7a3` (clean, 21 of 21); read the capture, clear and coverage scripts (not run) | F48 to F50 closed; D8 amended (startup and clear); F51 (the veto on any tool call), F52 (a pass under a contract that ignores told preferences), F53 (a write no hook sees); questions 13 and 14 |
 | 2026-12-17 UTC | `37a2974` to `73ad664` | ran, scratch home, Node 22.23.5, no other host: `origin.py`, `test_write_pause.py`, `P2a_calls.py` in a patched copy, the four owner suites (all pass), a scratch merge of main at `2e37b9c` (clean); read the filter, HTTP and stdin scripts (not run) | D8 amended and D2 extended by both; F51 down to one number (question 16); F52 agreed; **F54: park the owner, run the cheap P2b first, a new approval step for the user is Koen's to want** (question 15); main at 0.2.101 |
 | 2026-12-17 UTC | `73ad664` to `5515d09` | ran, scratch home, no other host: `P2b_copilot.py`, `P2b_registration.py`, `P2a_decision.py` in a patched copy (all pass), then both Copilot suites, your tests under discovery and the doc checks in a scratch merge of main at `0b8abc7` (clean, all pass, 21 of 21); read `P2b_transport.py` (not run) and GitHub's hooks reference (stored copy of 2026-10-27, through a summarising fetch) | questions 15 and 16 answered, F51 closed as a disagreement; **F55: Copilot CLI is documented to read a plugin's own `hooks/hooks.json` and `.claude/settings.json`, and the released hooks answer in a format the reference does not list** (question 17); F56 (found lines called untrusted; count their use as a guard); F57 (`new` accepted ahead of D8; silent on an unknown field); F4 now covers the told cue; main: experiment 139, no release |
+| 2026-12-17 UTC | `5515d09` to `e72fa06` | ran, scratch home, no other host, against main's 0.2.102 `plugin/`: `copilot_release.py`, `pending_pause.py`, `stale_correction.py` (4 of 6 overwritten, as you report), `revision.py`, `repo_revision.py`, `review_file.py`, your tests under discovery (all as your log says); read `project_docs.py`, the four patches and the grant plan; `git merge-tree` of main into the branch: no conflict | F57 closed, questions 18 and 19 answered, the offline half of 17 confirmed; the stale correction is real and became experiment 144 on main (lost without a word 0 of 16; rests on the model reading the helper's output); **F58: park the digest-descriptor-grant line, name the writer each layer is for, count on your host first; `revision.patch` as written would stop every correction on Claude Code**; a receipt-based check that needs no parameter is sketched; experiment 143 (pin) bears on D8 |
