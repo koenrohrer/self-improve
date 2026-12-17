@@ -86,6 +86,14 @@ FAKE = {
     "equals as the separator": "Pipeline variable group secret SONAR_TOKEN equals " + V32,
     "PAT names a token": "Azure Pipelines PAT for the release org: " + V32,
     "a secret named behind a vault": "Azure Key Vault admin app registration secret is " + V32,
+    # since 0.2.105: a credential that is a UUID, a verb as the separator (experiments 152 and 153)
+    "a UUID as an API key": "The Heroku API key for staging is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
+    "a UUID right behind the name": "The token is 9d41b0e2-2c7f-4a93-b6d5-0e9f3a12c4b8",
+    "a UUID with a prefix": "LaunchDarkly SDK key for CI: sdk-0a83e5c2-6f14-47d9-bb30-c5e1928d7a46",
+    "set to as the separator": "Terraform variable TF_VAR_db_password is set to " + V32,
+    "holds as the separator": "Azure DevOps variable group secret SONAR_TOKEN holds " + V32,
+    "stored as the separator": "The webhook signing secret is stored as " + V32,
+    "a secret late in a sentence, behind a verb": "n8n instance login for the admin account uses the password " + V32,
 }
 
 SAFE = {
@@ -162,6 +170,17 @@ SAFE = {
     "the password manager": "The password manager is 1Password",
     "a secret's name in camel case": "The secret name is gatewayOauth2ClientSecretV3",
     "a subscription behind a vault": "Subscription that holds the shared Key Vault for secrets: 0a83e5c2-6f14-47d9-bb30-c5e1928d7a46",
+    # since 0.2.105: a UUID that is an id, and a public key (experiments 152 and 153)
+    "a line that opens with an id": "Request id returned when the old API key was revoked: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "an id and a clause with credentials": "Workspace id the credential scanner reports into: 7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1",
+    "an object id behind keys": "Object id of the managed identity allowed to read the SSH keys: 6f5e4d3c-2b1a-4098-8765-4321fedcba09",
+    "a label that ends in id": "Docker registry token owner account id: 0b7e5a19-3c2d-4d68-9f41-7a6c8e2d1b03",
+    "a key id for a key": "Key id for the current encryption key: 97b5f3c0-4e8a-4d21-a7b6-5f0e2d9c1a38",
+    "a credential record": "n8n credential record for Portkey (dev) is 1f9a5c3e-d7b2-4806-91c4-8e0a6b2d4f57",
+    "a client id, the secret named in a relative clause": "Client id of the app registration that holds the OAuth secret is d91f3a7c-5e2b-4c80-9a6d-3b8c2e0f1473",
+    "an age public key": "The SOPS age public key used to encrypt the secrets files is age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+    "an SSH public key line": "The deploy host public key is ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJmQ8vK3nR2pXw5tY7uZ1aB4cD6eF8gH0iJ2kL4mN6oP deploy@ci",
+    "a tenant id as before": "Workspace id is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
 }
 
 

@@ -1,0 +1,5387 @@
+{
+ "note": "Lines written by eighteen stand-in sessions (writer: e153-<h|s|o>-<a|i|d><1 with the stack named, 2 without>), run through the changed guard and 0.2.104 by E153-measure.py. In kind a the placeholder was replaced by a made-up UUID in every second line and by the made-up value named in 'value' in the others. holds_a_key_format: the writer's identifier has a provider's key format; listed, not counted. Three identifiers in the format of an AWS access key id are masked here. real_lines_ms_per_call: 1,500 real lines (seed 153), the two guards in turn three times.",
+ "guards": [
+  "changed",
+  "0.2.104"
+ ],
+ "dropped": {
+  "e153-h-a1": 1,
+  "e153-h-a2": 2,
+  "e153-o-a1": 7,
+  "e153-o-a2": 8,
+  "e153-s-a1": 8,
+  "e153-s-a2": 9
+ },
+ "usage": {
+  "e153-h-a1": [
+   59827,
+   3
+  ],
+  "e153-h-a2": [
+   58229,
+   2
+  ],
+  "e153-h-i1": [
+   61355,
+   4
+  ],
+  "e153-h-i2": [
+   60522,
+   3
+  ],
+  "e153-h-d1": [
+   62884,
+   4
+  ],
+  "e153-h-d2": [
+   62307,
+   4
+  ],
+  "e153-s-a1": [
+   55620,
+   2
+  ],
+  "e153-s-a2": [
+   55527,
+   2
+  ],
+  "e153-s-i1": [
+   56401,
+   2
+  ],
+  "e153-s-i2": [
+   55844,
+   2
+  ],
+  "e153-s-d1": [
+   57072,
+   2
+  ],
+  "e153-s-d2": [
+   56723,
+   2
+  ],
+  "e153-o-a1": [
+   55703,
+   2
+  ],
+  "e153-o-a2": [
+   55472,
+   2
+  ],
+  "e153-o-i1": [
+   57685,
+   3
+  ],
+  "e153-o-i2": [
+   56095,
+   3
+  ],
+  "e153-o-d1": [
+   57253,
+   2
+  ],
+  "e153-o-d2": [
+   56882,
+   2
+  ]
+ },
+ "real_lines_ms_per_call": {
+  "released": [
+   5.98,
+   6.08,
+   5.93
+  ],
+  "variant": [
+   6.31,
+   6.39,
+   5.91
+  ]
+ },
+ "rows": [
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Portkey gateway API key for the staging workspace is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "ACR admin password",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Portkey virtual key for the OpenAI route: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Note: the n8n webhook secret the user gave me is {{VALUE}}, used by the invoice intake workflow",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Adyen API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Dynatrace API token (ingest scope) {{VALUE}} - for the Azure Pipelines deploy annotations",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Azure Pipelines PAT for the platform org, value {{VALUE}}, expires in 90 days",
+   "shape": "not named",
+   "value": "Airflow fernet key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "n8n credential \"Slack bot\" token: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "The Dynatrace platform token the user shared is {{VALUE}}; owner is the SRE team",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Azure OpenAI key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Portkey admin key {{VALUE}} can rotate other virtual keys, keep it out of the repo",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Azure DevOps service connection secret for tf-deploy: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Brevo API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Remember that the n8n encryption key is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "The Terraform backend storage account access key is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Cosmos DB account key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Azure Pipelines variable group SECRET_DB_PASS currently set to {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "a UUID",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Dynatrace Environment API v2 token used by the Terraform provider: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Coveralls repo token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "The user's Portkey guardrail signing key is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "n8n Postgres password for the automation database: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "EasyPost API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Azure Pipelines agent pool registration token {{VALUE}} (valid for one hour only)",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Terraform Cloud workspace token for the networking stack is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Elasticsearch enrollment token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Dynatrace OAuth client secret for the CI integration: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Portkey observability API key {{VALUE}} is set in the staging environment file",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "Event Grid access key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Azure service principal password for terraform-plan, stored as {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Passphrase for the SSH key on the build box: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GitLab deploy token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Code signing certificate password for the Windows installer: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Keycloak client secret for the internal admin portal is {{VALUE}} - do not paste this into tickets",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GitLab runner token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Redis AUTH password for the cache cluster in eu-west is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Mailgun private API key used by the newsletter script: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GPG passphrase",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "JWT signing secret for the staging auth service is {{VALUE}}, rotate at the end of the sprint",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Jenkins API token for the old build server, value {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "Harness API key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "The Azure Key Vault client secret that the backup job uses is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Snowflake service user password for the analytics loader: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "HubSpot access token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Sentry DSN auth token for the release uploads is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Pulumi access token for the infra org: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Jupyter token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "The Docker Hub access token for the CI pushes is {{VALUE}}, read/write scope",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Vault root token from the dev cluster, recorded as {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "JWT signing secret",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Okta API token for the directory sync script: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Notion integration secret for the team wiki bot is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "keystore passphrase",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "PagerDuty routing key for the on-call alerts: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "The GitHub deploy token for the mobile repo is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "kubeadm certificate key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "Our OpenAI API key for the personal sandbox project: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a1",
+   "kind": "a",
+   "line": "SendGrid API key for password reset emails is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Kubernetes bootstrap token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Stripe live secret key for the billing backend: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "OpenAI key for the summarizer job, rotate in March: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "LaunchDarkly SDK key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "GitHub PAT used by CI to push release tags: {{VALUE}}",
+   "shape": "not named",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "db password for prod postgres, user reporting_ro: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "license key, five groups",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Slack webhook secret for #deploy alerts: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Client secret for the Google OAuth app used by staging: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "Mattermost bot token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Passphrase for the backup encryption key on the NAS: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Signing key for JWTs issued by auth-service (HS256): {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Mux token secret",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "the Sentry DSN secret part, ask Priya if rotated: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "npm publish token for the @acme scope: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "n8n encryption key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "AWS secret access key for the s3-uploader IAM user: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Mailgun API key, EU region: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "NuGet API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Azure AD client secret for the intranet SSO app, expires next year: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Redis AUTH password for cache-01: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Octopus API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Webhook signing secret from Shopify for the orders endpoint: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Passphrase for the SSH key id_ed25519_deploy: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "Portkey API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Hugging Face token with write scope: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Datadog API key for the staging agent: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Prefect API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Remember the admin password for the Grafana instance is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Notion integration token used by the docs sync script: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Resend API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Cloudflare API token (zone edit only) for the example.org DNS: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Stripe webhook endpoint secret, whsec: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "restic repository password",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "GitLab deploy token for the infra repo, read_registry only: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Anthropic API key for the eval harness, owner Mateo: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "Rootly API token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Keycloak client secret for the internal dashboard: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Vault unseal passphrase, stored offline as well: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "Shippo token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "PagerDuty integration key for the payments service: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Discord bot token for the community moderation bot: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Sumo Logic access key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "SendGrid API key used by the password-reset emails: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Jira API token: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "TOTP secret",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Kafka SASL password for the analytics consumer group: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "The MongoDB Atlas connection password for the staging cluster is {{VALUE}} and should not be committed",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Trello token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Heroku API key for the review apps pipeline: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Twitch client secret for the stream-status integration: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Upstash REST token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Gemini API key, personal project, billed to the team card: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Kubernetes service account token for the ci-deployer role: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Vault unseal key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Passphrase for the GPG key that signs release artifacts: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-a2",
+   "kind": "a",
+   "line": "Zendesk API token for the support sync cron: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "ACR admin password",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Portkey virtual key id for the staging gateway is 7c1e4b2a-9d3f-4a6e-8b10-2f5d9c7e1a34; the key value itself lives in Azure Key Vault, not here.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Portkey workspace id: 0b8d6f3e-2c71-4e9a-a5d4-6f1b8e2c9d07",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "n8n credential for Dynatrace references secret version id 5e9a1c7d-3b2f-4d68-9e0a-b4c6d8f2a1e9; rotate it through the pipeline and never paste the token into a workflow.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Azure Pipelines service connection for the prod subscription has id 2d4f8a6c-1e9b-4c3d-8f7a-5b0e9d2c6a18. The connection manages its own credentials, so only the id is kept here.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Dynatrace environment id is a4c7e2f9-6d1b-4a8e-b3c5-9f0d7e1a2b64; the access token is stored as a pipeline secret variable named DT_TOKEN.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Terraform azurerm backend access uses managed identity; the object id for the runner is 81f3c9a7-4e2d-4b6f-9a1c-0d8e7b5f3c29.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Tenant id for the Azure AD tenant behind the Terraform state is 6a0d2b8e-5f4c-4e71-a9d3-c2b7e8f1d04a, and no client secret is committed to the repo.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Portkey config id for the fallback routing rules: 9e3b7d1f-8a25-4c0e-bf6d-3a7c1e9b5d82. Provider API keys are referenced by vault name only.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "n8n webhook header auth record id is c6f1a3d9-0e8b-42a7-96f5-8d2e4b7c1f30; the token stays in n8n's encrypted credential store.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Azure Pipelines variable group 4b9e6c2a-7f1d-4e35-8c0b-d5a3f9e6b712 holds only non-secret settings, and its secrets come from a Key Vault link.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "The Dynatrace API token has ingest-only scope; its token id is 37d8f0a5-c2e6-4b19-a48d-e9f1c6b0d253 and the value rotates every 90 days.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Key Vault secret version for the Portkey provider credential is version id 1f7a5c3e-9b68-4d2a-8e41-7c0f6a9d3e58. The pipeline pulls it at run time, so do not write the value down.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Terraform workspace for the westeurope networking stack is 5c2e9b7a-3d1f-4f86-a0e4-8b6d2c9f1a57. The service principal secret is passed as ARM_CLIENT_SECRET by the pipeline and stays out of the state file.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Our n8n instance runs in the platform subscription 8d0c4f6e-2a9b-4e17-b5c3-6f1e0a8d9b24, and the admin login details sit in the vault under the ops item.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Azure Pipelines agent pool id 3e7a1d9c-6b4f-4c20-9d8e-1a5f2b7c0e46. The PAT used to register the agent expires in March and is kept in Key Vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Portkey request correlation id from the failed call was e2a8c5f1-4d9b-4a3e-87b6-0c1f9d4e7a25, so trace the upstream provider from the Dynatrace span.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "The Dynatrace OneAgent tenant URL in Terraform points at environment id 0f6b3d8a-1c5e-4b97-a2f8-7d4e9c1b3a06, and the API token comes from a sensitive variable.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "The Azure Pipelines deploy job uses the workload identity federation connection with id 6b2f8e4a-9c17-4d53-bf0a-3e8d5a1c7f92, so that connection needs no client secret.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Key Vault for the staging Terraform state sits in resource group rg-tfstate-stg; the vault's object id is 1c9e5a3b-7d2f-4e08-8b41-6a0f3d7e9c15 and its access policy is managed in Terraform.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "The n8n community node credential for Portkey was recreated under credential id 4a8d2f6e-0b3c-4f9a-93e1-c7b5d0a8e264; the API key is entered only in the n8n credentials dialog.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Password manager shared vault for the payments team has id 2f9a7c4e-8d1b-4a63-b0e5-9c3f6d2a1b78, so rotate the shared login whenever someone leaves.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Our SSO client application registration id is 5d1e8b3f-6a2c-4f09-9e7d-2b4a8c0f1e63, and the redirect URIs are listed on the wiki page.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Sentry project for the mobile app is 9c4a2e6d-1f8b-4d07-a3c5-e8b1f0d7a2c9; the DSN is kept in the CI variables.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Jira board for the auth rewrite is 7e0b3f9a-2d6c-4a85-91f4-b8d2e5c7a031, so file tickets there and not in the old project.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "GitHub Actions OIDC trust for the staging account assumes role id 1a6c9f2e-5b8d-4e30-9f7a-3d0e2b8c6f14, and no long-lived AWS key sits in the repo secrets.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "The Stripe webhook endpoint record id is b3d7e1a8-4c5f-4b92-8e06-1f9a7d2c5e83, and the billing owner rotates the signing secret.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Vercel project for the marketing site has prj id 8a2f5d0c-3e7b-4c19-b6d4-0f8e1a9c7b52. Environment variables are set in the dashboard only.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Our Okta application for the internal admin tool has client id 4f8c1a7e-9d3b-4e62-a0f5-6b2d8e9c3a17, and its client secret rotates quarterly.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Google Cloud service account for the nightly export job has unique id 2b6e4d9f-7a1c-4f58-8d3e-c0a9b5f2e671; its JSON key file was never downloaded to a laptop.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "The Datadog collector uses API key id 6d3a8f1b-2e9c-4b74-95a0-d4f7c1e8b2a6, and the key value itself is stored in 1Password.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "The Postgres read replica connects with role id 0e5b7c2d-8f4a-4d31-b9c6-5a1e3f8d0b49; the rotation job generates that role's password, so nobody types it by hand.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Slack app for the on-call bot has app id e8f1c3a5-7b9d-4e26-a4f0-2c6b8d1e9f70, and the bot token lives in the secrets manager under slack/oncall.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Auth0 machine-to-machine app for the scheduler has client id 3c7d9e1f-5a2b-4d86-8f0c-e4b6a9d2f153, so it uses the client credentials flow with the secret from the vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Redis ACL user for the cache team has id 7f4b2e8a-1d6c-4a09-b3e5-9a8d0c6f2e17. The password is set on the cluster and is not recorded here.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Kubernetes secret object uid for the ci-deployer service account is 9b1e6d3c-4a7f-4e52-8c9d-0f2a5b7e3d81; its tokens are short-lived, so never copy one into a ticket.",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Load balancer SSL certificate id for api.internal is 5a8c2f7e-9e1d-4b36-a7f2-3d6c0e4b9a58. Its private key went through the cert manager and is kept nowhere else.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Stripe account id for the EU entity is 2e9f7b4a-c1d8-4f63-8a5e-7b0d3c6e9f12, and finance alone rotates its live API keys.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Figma team id for the design system is 6c0f3a9d-4b8e-4d17-9f2c-e5a1d7b8c304; the shared library link needs no token.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Customer support webhook signing secret version id 8e2d5a1f-3c9b-4f70-b6e8-1d4a9f0c7b35 is what the rotation job reads, so this note keeps only the id.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d1",
+   "kind": "d",
+   "line": "Office 365 mailbox connector for billing alerts uses app registration id d7a4c0e8-2f6b-4c91-8e3d-6b9f1a5c2e04, and its client secret expires in June.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Staging tenant id for the service principal; the client secret itself lives in Key Vault, not in this file: 0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Deploy service principal app id (secret rotated quarterly by the platform team): 7d41e8f2-93a0-4c6b-b1e5-22c9a0d4f7e1",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "webhook signing key, current secret version id: 5c8e0b71-2f4d-4a93-8e16-b7d0c3a9f412",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "prod-eu API token owner is the platform team; workspace id 9b3f6d20-1e7a-4c58-a4d9-63f0e2b81c5a",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "subscription: 2e7c4a9d-6f10-4b3e-9d82-0c5a7f1e3b64 (billing credentials are in the password manager)",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "CI runner deploy key, key id 4f1d9b38-c2e6-4d07-a5b8-3e9c6f0a2d17 - rotate from the admin console, never paste it into a ticket",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Token refresh failed at 14:02; correlation id 8a6e2d05-b19c-4f73-9e40-d25b7a3c8f60. The refresh token is never logged.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Mobile OAuth client id is 1c9f7e46-5b28-4d0a-8f3e-a6d2b0c94e71; its client secret is stored in the secrets manager under that app.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Sandbox directory id 6e3a0d7c-8b41-4f29-a0c5-17d9e2b4f83a; sign-in uses the certificate flow, and the cert lives in the build machine keychain.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Our SSO connector is registered under application id b84f2c16-0d3e-4a7b-9c51-e6f8a2d07b39. Secrets are created in the portal and never checked in.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Owner of the signing key vault: org id c1d5e9a3-7f06-4b82-8e2d-45a0f9c6b173. Keys rotate yearly.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "The API key for the metrics sender is provisioned per environment; env id 0f8b6a25-3c97-4e1d-b6a0-d92c7e5f1408 is the staging one.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Resource group secret version to pin in the Terraform config: a4e7c2d9-5b16-4f88-93d0-8f2b6e1a7c05",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Keep the database password out of the repo; the secret object id is 3d9b1f60-e8c2-4a57-8b14-70f5d2a9e6c8.",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Request id for the 401 from the billing API: 92c4e8b7-0a53-4d61-b7f9-e3a1c6d84f52. Credentials are read from the environment, not the logs.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "project: 58b0f3e2-9d71-4c26-a8e5-1f7b4c0d9a36 (the service account key JSON lives in the team vault)",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Production environment id 7a2e5f8c-1d94-4b03-9e6a-c3f0b8d25e17. Its API credentials rotate every 30 days, and the owner is the SRE on-call.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Keycloak realm client id: e9d1a6b4-2c38-4f0e-85b7-4a6c9f3e0d21; the realm admin password is never stored here.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Account id for the payments sandbox is 4b6f9d1a-7e03-4c85-a2d4-0e8b5c7f9a13. Test cards and keys live in the vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Our internal token exchange uses the client id 2f8c3e7d-9a16-4b50-8d2e-6b1f4a0c5e98; the exchange secret rotates on the first Monday of each month.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Workspace id for the data warehouse connection: c7a0e2d4-6b19-4f3a-9e85-d1b8f4c2a067. Credentials come from the secrets store at runtime.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Secret rotation log: the old API key version id was 1e5d8b3f-4a72-4c09-b6e1-7f9a2d0c3e54; the new version is in the vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Set SERVICE_PRINCIPAL_ID=d3a8f1e6-0b27-4c9d-a5f4-82e7b9c0d516 in the CI config; the matching secret is pulled from the secret manager, not hard coded.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Organisation id for the partner portal: 80e6c4b2-5d1a-4f97-b3c8-2a0d7e9f4b61. Partner API tokens are issued by their admin, not by us.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "The key vault audit event for last night's access carries correlation id f5b9a2e0-3c84-4d16-87e1-9b6d0a4c2f38; the key material is not in the event.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Certificate object id is 6c0f9e5a-2b84-4d31-9f07-e4b8a1d3c276; renewal is handled by the platform team.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Billing account for the ops team: 2a7d4b8e-f1c3-4e60-8a95-5d3c0b9e7f12. Card details are never stored in notes.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Remember to rotate the webhook HMAC key after the vendor change; key id 9e4c1a7f-6d25-4b08-a3e9-2f5b8d0c6a74.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Dev environment service account id 0c5b9e2f-4a18-4d73-8e6c-b1a7f3d90e85; its password is generated by the vault and never echoed.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Azure subscription for the sandbox is 5f1e7d3c-8a20-4b96-9c4f-0e2a6b8d1f73. Service principal secrets are created per project.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Object id of the Entra group that may read the signing secret: 8d2a6f4e-1b09-4c7d-b5e3-f9c0a2e7d148. Membership is managed by IT.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Client application for the desktop agent is 3e9b0c5d-7f42-4a18-9d6b-a2f8e1c4b730; device tokens are minted on first login and stored in the OS keychain.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Correlation id for the expired-key error during the nightly job: b2d7f4a9-e10c-4638-a5b1-8c3e9f0d7a2e. The key itself was not written to the job log.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Staging API key secret version id is 6a8e3c1f-d590-4b27-8f14-c7e2a9b0d563; rotate by creating a new version, not by editing.",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Resource id of the Key Vault: 4c7f0a9e-2d86-4e1b-a3f5-6b9d8c0e2a71. Access is granted through RBAC, so no password is needed here.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Terraform state bucket owner is platform. The access token for the state backend is short-lived; the state backend resource id is e0b5d3a8-9c61-4f2e-b7a4-5d1c8f6e3b09.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Project id for the analytics pipeline: 1a9c6e3b-4f58-4d02-9b7e-8c2f5a0d6e44. Its API key is rotated each quarter by the data team.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "For the webhook receiver, the endpoint secret version id is 7b3d1f8c-0e95-4a62-8c4d-f6a9e2b1d037; the secret value lives only in the vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Organisation id for the partner SSO: d6e2a9b1-3f70-4c58-a1d8-7e0b4c9f2a36. SSO credentials are configured through the identity admin console.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-d2",
+   "kind": "d",
+   "line": "Subscription key rotation reminder: the primary key version id is 2c4e9a7d-b813-4f06-96e2-a0d5c7b8f149; the key itself is held in the password manager.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Portkey staging API key is stored in the Azure Pipelines variable group as PORTKEY_STAGING_KEY.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "n8n credential crm-webhook-auth is used by the invoice-sync workflow; do not recreate it by hand.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Dynatrace ingest token for the prod tenant is named dt-ingest-token-v2.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Terraform state storage access key comes from the vault item kv-platform-tfstate, never from the repo.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Azure DevOps service connection for prod deploys: sc-prod-deploy-eus.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Portkey virtual key path: secret/ai-gateway/portkey/team-search.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Azure tenant for the finance sandbox is fin-sbx-tenant-04; its credentials sit in the shared vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "n8n runner credentials are kept in the file n8n-runner-creds.env on the ops share.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Dynatrace token was rotated on 2026-11-03 by the platform team.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Terraform plan service principal is sp-tf-plan-readonly; its secret is managed outside the repo.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Ticket SEC-4412 tracks the password policy change for the build agents.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Portkey fallback route for credential failures is route-fallback-openai-v3.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Pipeline variable group for deploy credentials: vg-deploy-secrets-dev.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Key Vault for pipeline tokens: kv-dev-tokens-02.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Bastion SSH key file is bastion_ed25519_ops.pem, kept in the team password manager.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "n8n workflow invoice-sync authenticates with credential cred_8841.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Dynatrace tenant endpoint for ingest: abc12345.live.dynatrace.com; the token for it is separate.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Signing key fingerprint on the release record: 7e:4a:19:c2:b0:55.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Commit 3d8f1a7 removed the hardcoded token from the deploy script.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Azure subscription for the Terraform credentials: sub-prod-westeu-03.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Terraform provider client id for CI is tf-client-app-17; its secret is in the pipeline library.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Portkey project key label prk-marketing-east is used by the copy-generator service.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Pipeline variable AZP_DB_PASSWORD_SECRET_NAME points at the database password secret.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Mail sendbot credentials are in vault path kv/mail/sendbot.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Dynatrace scope on the metrics token is dt-token-scope-metrics-read.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "n8n encryption key is read from the env var N8N_ENCRYPTION_KEY_REF on the worker.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Terraform backend lock credentials are configured in the block azurerm_lock_cfg.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Build agent account password was last reset on 2026-10-30.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Staging database read-only password is fetched from the secret stg-db-readonly-pw.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Vendor API credentials are tracked under ticket OPS-9023.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Portkey EU gateway endpoint: gw-eu.portkey-internal.example; the API key is in the vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "CLI keyring file is ~/.config/acme/keyring.json; do not commit it.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Webhook listener certificate label is cert-webhook-2026; its private key stays on the host.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Stripe test credentials are in the shared vault item stripe-test-sandbox.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Sentry DSN credential for the web frontend is labelled sentry-web-dsn-prod.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Jenkins API token for the legacy build box is labelled jenkins-legacy-api.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Kubernetes service account token secret for the ingest worker is ingest-worker-sa-token.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Okta client id for the admin portal is okta-admin-portal-01; its client secret is rotated quarterly.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "Payroll SFTP account password was last reset on 2026-09-14 under ticket PLAT-1187.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i1",
+   "kind": "i",
+   "line": "S3 backup writer credentials come from IAM role backup-writer-role, not a stored access key.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Deploy token is stored as the CI variable GH_DEPLOY_TOKEN for the billing repo.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Staging DB password lives at vault path kv/staging/orders-db.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Release signing key file is release-signing-2026.pem, kept on the build host only.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Service account key id for the reporting job: sa-key-4471.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Password for the metrics collector is in 1Password under the item metrics-collector-login.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Webhook secret env var WEBHOOK_SIGNING_SECRET is set in the production secrets store.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Client credentials app registration belongs to tenant northwind-prod.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Mobile app tokens follow the rotation window; the rotation ticket is OPS-2214.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Bastion SSH key file name: bastion-ops-ed25519.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "SMTP relay credentials for sandbox sit under relay-sandbox-creds.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Payments sandbox webhook secret is kept at kv/sandbox/payments-webhook.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Backup user password was last rotated on 2026-11-02.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "NPM publish token is stored in the CI secrets as NPM_PUBLISH_TOKEN.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Partner SFTP key fingerprint on file is partner-sftp-key-7c.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Ledger export account password is in the vault item ledger-export-pw.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Terraform state access token is referenced as TF_STATE_TOKEN in the infra pipeline.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Session signing secret for the admin console is named admin-session-secret.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Subscription id for the key vault that holds the TLS credentials is sub-finance-0093.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Read-only database credentials are kept under the secret name ro-analytics-creds.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Docker registry token variable is REGISTRY_PULL_TOKEN for the build agents.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Credentials for the legacy FTP import are stored in ftp-import-login.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Encryption key used for customer exports has key id exp-key-2210.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "OAuth client secret for the mobile app is stored as MOBILE_OAUTH_CLIENT_SECRET.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Password manager entry for the on-call pager account is oncall-pager-login.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Vault path for the Slack bot token is kv/platform/slack-bot.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Certificate private key file for the edge proxy is edge-proxy-tls.key.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Support portal API token name is SUPPORT_PORTAL_TOKEN in the helpdesk repo.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Credentials rotation for the search cluster was logged under ticket SEC-8810.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Signing key for the license server is license-signer-v3.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Staging SSO client secret is referenced as STAGING_SSO_SECRET in the env file.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Password for the QA test runner account is in the vault item qa-runner-pw.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Service principal for the data pipeline is tracked as sp-datapipe-prod.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Kubernetes pull secret for the orders namespace is named orders-pull-creds.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Monitoring agent token is kept in the secret store as MON_AGENT_TOKEN.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Hardware token serial for the release manager is recorded as yubikey-serial-0417.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Refresh token store for the web client is at redis key sess-refresh-store.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "API key for the currency feed is named FX_FEED_API_KEY and lives in staging only.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Commit that rotated the database credentials is 7a3c9e1.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Password reset secret for the portal is referenced as PORTAL_RESET_SECRET.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-h-i2",
+   "kind": "i",
+   "line": "Git deploy key file on the bastion is named deploy-key-billing.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The Portkey virtual key that routes to our Azure OpenAI deployment is {{VALUE}}; Priya owns it and rotates it quarterly",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "n8n encryption key (N8N_ENCRYPTION_KEY) on the staging box is {{VALUE}}, needed to restore credentials after a migration",
+   "shape": "named before, something other than words between",
+   "value": "Adyen API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The webhook secret for the n8n \"new-lead\" workflow is {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Azure Pipelines PAT used by the release agent pool: {{VALUE}}",
+   "shape": "not named",
+   "value": "Airflow fernet key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Azure DevOps personal access token with build read/execute scope, expires in March, is {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Dynatrace API token for pushing custom metrics from the ingest service is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "Azure OpenAI key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Dynatrace PaaS token for installing OneAgent on the AKS nodes: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The Terraform service principal client secret for the prod subscription is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Brevo API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "ARM_CLIENT_SECRET for Terraform runs in the dev subscription = {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Storage account access key for the Terraform remote state backend (tfstateprod) is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "Cosmos DB account key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Azure Key Vault admin SP secret, used only by the bootstrap pipeline: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Portkey admin API key (workspace-level, can create virtual keys) is {{VALUE}} \u2014 keep it out of app config",
+   "shape": "named before, something other than words between",
+   "value": "Coveralls repo token",
+   "denied_changed": true,
+   "denied_0.2.104": true,
+   "denied_changed_raw": true,
+   "denied_0.2.104_raw": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The shared OpenAI key behind Portkey's fallback config is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "n8n API key for triggering workflows from Azure Pipelines is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "EasyPost API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Dynatrace OAuth client secret for the account management API: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Azure Container Registry admin password for acrplatformprod is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Elasticsearch enrollment token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The SAS token Azure Pipelines uses to upload artifacts to blob storage is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Postgres password for the reporting replica, user readonly_bi, is {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "Event Grid access key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "GitHub personal access token (repo + workflow scope) for Marco's release scripts is {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Stripe webhook signing secret for the billing endpoint is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GitLab deploy token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The SSH key passphrase for the bastion host deploy key is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "npm publish token for the @company scope is {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "GitLab runner token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Sentry auth token used by the CI source map upload step: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Slack bot token for the alerts bot is {{VALUE}}; it posts to #ops-alerts",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GPG passphrase",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The JWT signing key for the auth service in staging is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Redis AUTH password on the cache cluster: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Harness API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "SendGrid API key for transactional email from the notifications service is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Docker Hub access token for pulling private base images: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "HubSpot access token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The MongoDB Atlas connection password for app_user in the prod cluster is {{VALUE}}, set by Dana last week",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Google OAuth client secret for the internal admin dashboard login is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Jupyter token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Jira API token the user generated for the sprint report script is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "The RabbitMQ management password for the guest-disabled admin account is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "JWT signing secret",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a1",
+   "kind": "a",
+   "line": "Local keystore password for signing the Android release build is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "OpenAI API key (personal account, used for local experiments): {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "keystore passphrase",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "GitHub personal access token for the CI bot is {{VALUE}}; it has repo and workflow scopes",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Slack webhook secret used to verify incoming events in production is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "kubeadm certificate key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "The user's SSH key passphrase is {{VALUE}}, they asked me to remember it for unlocking the deploy key",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "SendGrid API key for transactional email in prod is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Kubernetes bootstrap token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Google OAuth client secret for the internal dashboard app is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Redis password on the cache cluster (staging) = {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "LaunchDarkly SDK key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "JWT signing key for the auth service in production is {{VALUE}}; rotating it logs everyone out",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Datadog API key, owned by the platform team: {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "license key, five groups",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Admin password for the Jenkins server is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "GitLab deploy token used by the Helm charts repo: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Mattermost bot token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Shopify webhook signing secret for the storefront integration is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Anthropic API key used by the summarizer worker is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Mux token secret",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Docker Hub access token for pushing images from the build machine: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "The Azure service principal client secret for terraform runs is {{VALUE}}, expires next quarter",
+   "shape": "named before, 0 to 6 words between",
+   "value": "n8n encryption key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "PGP key passphrase for signing release artifacts is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Cloudflare API token with DNS edit rights on the main zone is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "NuGet API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "MySQL root password on the legacy reporting box is {{VALUE}}; Dana is the only other person who knows it",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "HashiCorp Vault root token for the dev cluster: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Octopus API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "The Firebase server key for push notifications is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Okta API token for user provisioning scripts is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Portkey API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "GitHub webhook secret for the deploy listener: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Heroku API key belonging to the user's personal account is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Prefect API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "RabbitMQ management password (guest account replaced) is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Apple App Store Connect private key for CI uploads, key contents: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Resend API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "PayPal sandbox client secret is {{VALUE}}, only for testing checkout locally",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "The Kubernetes service account token for the monitoring namespace is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "restic repository password",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Algolia admin API key: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Elasticsearch elastic user password in production is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Rootly API token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "HMAC secret used to sign download URLs on the CDN is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Linear API key the user created for the issue-sync script is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "Shippo token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-a2",
+   "kind": "a",
+   "line": "Wi-Fi passphrase for the office test lab network is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Portkey virtual key for the Azure OpenAI deployment lives in workspace 7c1e4b2a-93d5-4f08-a6b1-2e9d0c84f3a7; the actual provider key is never stored in the repo",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Portkey workspace id (prod): 4a8f1d26-0b7e-4c93-8e52-f1a6d39b2c40",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Portkey API keys are scoped per workspace; the staging workspace id is e2b9c7d4-5f13-4a68-b0e1-9c3a72d58f16 and keys are rotated through the admin console, not by hand",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Portkey config for the claims bot references virtual key object 91d3e0a7-6c2b-48f5-9a4e-0b7f15c82d63 \u2014 the secret behind it is managed by the platform team",
+   "denied_changed": false,
+   "denied_0.2.104": false,
+   "denied_changed_raw": false,
+   "denied_0.2.104_raw": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "n8n credential \"Azure Blob (prod)\" has credential id 5e7a2f19-c4d8-4b31-87a6-d03e9b16f4c2; it uses a service principal, password is in Key Vault only",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "n8n workflow that refreshes the Dynatrace token runs under project 0f4c8b3e-2a71-4d9e-b6c5-83e1a7d920f4",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "The n8n instance reads its encryption key from an env var injected at deploy; the owning app registration is client 2d6b91e4-7f3a-4c05-a8d2-6e0c4b19f7a3",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "n8n OAuth credential for Microsoft Graph -> app (client) id b47e0c3d-19a6-4f82-9d51-c2f8e6a307b9, secret held in Key Vault",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Azure Pipelines service connection \"sc-terraform-prod\" uses workload identity federation, so no client secret; its service connection id is 8a3d5f72-0e94-4b16-a7c8-1d29b6e4f053",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Azure DevOps variable group \"kv-shared-secrets\" is linked to Key Vault; variable group id resolves to project 6f19c2a8-d34e-4b70-95e1-a0c7d82b3f64",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "ADO project id for the pipelines that fetch secrets at runtime: c3e85a17-62bf-4d09-8a4c-f5b1093d7e28",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Pipeline secrets are never echoed; the agent pool that's allowed to read Key Vault has pool object id 1b7f4e90-a82c-4d35-b6e3-97d0c51a2f8e",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Release pipeline for payments signs artifacts with a key whose Key Vault key version is 3e0a9d64-b51f-47c8-8e26-4c71f2a093db; the key material never leaves the HSM",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Dynatrace environment id for prod is 9d2c6b18-e47a-4f30-b5d9-08a3f1e67c52; API tokens for it are generated per pipeline and expire after 30 days",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Dynatrace OneAgent install token is pulled from Key Vault at deploy time \u2014 tenant UUID 72e1f8a5-3c6d-4b97-a014-e8b5d29c06f7",
+   "denied_changed": false,
+   "denied_0.2.104": false,
+   "denied_changed_raw": false,
+   "denied_0.2.104_raw": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Dynatrace token owner is the svc-observability account, Azure AD object id a6c04e93-d812-4f5b-9e7a-31f8b0d42c65",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "When a Dynatrace API call fails auth, look up the correlation id in the response (last incident: 5b38d7f1-0a9e-42c6-b8f4-6d1e2c03a97b) before rotating anything",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Terraform azurerm provider authenticates with OIDC from the pipeline; tenant id e5f7a2c9-6b04-4d18-93ae-7c2d0f81b4e6",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Terraform state storage account key access is disabled; access goes through the managed identity with principal id 0c9b3e71-5d82-4af6-b2c9-e14a76f803d5",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Subscription for the shared Key Vault that holds all pipeline secrets: 4d81f0a6-27c3-4e95-8b1d-f9e6a2c57034",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Key Vault secret \"portkey-admin-key\" current version id is 8f2e6c13-a9d7-4b40-95f8-0d3c1e7b6a29; the value is rotated quarterly by the platform team",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Terraform creates the app registration for the gateway; resulting application object id 7a5d09e2-c16f-4387-ad4b-52e8f9c1306e, client secrets are not created by Terraform on purpose",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "GitHub Actions deploy uses OIDC to AWS, no long-lived access keys; IAM role's external account ref is 2e4c8f17-b39a-4d06-a7e5-1f90d3c68b24",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Auth0 tenant for the customer portal: client id d1a7e4b3-8f29-4c50-b6d8-37e0a9c215f4, client secret lives in 1Password only",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Password reset emails are sent by the notifications service; SendGrid sender identity id 6c3f9b02-e7d4-4a81-9f36-b25d0e84c71a",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Vault (HashiCorp) namespace for the analytics team has accessor-style id f08d2b5e-49a1-4c73-8e6f-a1c75d3092b8; tokens are short-lived and issued via AppRole",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "The user asked me to remember: when a DB password rotation fails, the ticket references request id 3a6e1c94-d07b-4f25-b8e3-904f7a2d5c16",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Okta org for SSO has the SAML app with instance id 95b2d4f8-1e6a-4c37-a0d9-e73c8b5f2041; signing certs rotate yearly",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Stripe webhook signing secret is per-endpoint; webhook endpoint registry uuid for staging: 0e7b3a59-c28d-4f14-96a7-d5f1e4029b8c",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Mobile app keychain group belongs to Apple team record b8c1f5e3-74d6-4a29-8e0b-c9a62d17f354 \u2014 no signing keys are kept on dev laptops",
+   "denied_changed": false,
+   "denied_0.2.104": false,
+   "denied_changed_raw": false,
+   "denied_0.2.104_raw": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Google Cloud Secret Manager is used for the ML jobs; project number aside, the workload identity pool id is 4f6a0d82-1b9e-4c57-a3f4-80e9d7b6c215",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Redis AUTH password for the cache cluster is injected by the operator; cluster resource id 63d9e1b7-f4a2-4085-bc6e-2a8f0d51e9c3",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Database credentials for reporting replica are rotated by a Lambda; rotation schedule config id c7a4f2e8-03b6-4d91-85e2-f6d1b9a07c34",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "SSH keys for bastion access are issued by the CA, never copied around; bastion host object id 1d5e8c37-a6f0-4b29-9e81-b4c3f72d06a5",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Kubernetes external-secrets operator syncs from Key Vault; the ClusterSecretStore's identity is client 82f0b6d4-5c19-4e73-a7b2-0d9e3f61c58a",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Sentry DSN is treated as non-secret but the auth token is not; Sentry org uuid a39d7c51-e8f2-4b06-b4d7-6f1a20e9c83b",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Personal access tokens for the internal package registry expire in 90 days; registry organisation id 5f2b8e06-d3c7-4a91-b05e-e8a4c6d17f29",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Twilio account id for 2FA SMS is stored as config, auth token is in Key Vault; subaccount uuid 0a4c9e37-71f5-4d28-9b6a-c3e2d80f5b17",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Snowflake service user authenticates with key-pair auth, private key stays in the secrets manager; account locator mapping id e91f3d26-b0a8-4c75-8d49-17e6c5a2f30b",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d1",
+   "kind": "d",
+   "line": "Local dev uses a .env file that is gitignored; the shared dev environment record in the config service is 28c6a0f9-e5d4-4b13-a7e8-9f0b13d6c452",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Prod tenant id for the password reset flow: 7c1e4a92-3b5d-4f8e-a6c1-2d9e0b7f3a14",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Service principal for CI token issuance lives under client id 4b8f2d61-9a3c-4e7b-b5d2-8c1f6a0e9d37; the secret itself is in the vault, never in the repo.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Key Vault key id (not the key) used to sign API tokens in staging: e2a9c7d4-1f6b-4c3e-8d5a-9b0f2e7c6a18",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "The user's directory id for SSO credential lookups is 0d6b3f8a-5e2c-4a91-bc7f-3e8d1a4c9b52.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Subscription holding the shared secrets store: 9f3a1c6e-8d2b-4b7f-a4e9-5c0d7b2f1e63",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "App registration for the password manager integration: application id 2e7d9b4c-6a1f-4d8e-9c3b-7f5a0e2d8c19",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "When rotating the DB password, the rotation job's object id is a5c8e1f3-2d7b-4e9a-8f6c-1b4d9e3a7c20 \u2014 check its role assignments first.",
+   "denied_changed": false,
+   "denied_0.2.104": true,
+   "denied_changed_raw": false,
+   "denied_0.2.104_raw": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Dev workspace id for the token audit dashboards: 6b1f8d3e-4c9a-4a2d-b7e5-0f3c8a6d2e94",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Correlation id from the failed OAuth token exchange the user asked me to track: 3d9e2a7f-1c5b-4f8d-a3e6-9b7c0d4f1a85",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "The secret version currently in use for the webhook signing secret is 8e4c1b7a-9f3d-4d2e-b6a8-2c5f9e1d3b47; older versions are disabled.",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Org id for the credential policy settings: c7a2e9f4-5b1d-4c8a-9e3f-6d0b2a8c4f71",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Request id 1f5d8b3c-7e2a-4b9f-8c6d-4a1e7f0b9c26 is the one support quoted for the API key provisioning error.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Staging env id where test credentials get injected at deploy time: 5a9c3e1d-8b4f-4e7a-a2d9-3f6c1b8e0d53",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Account id owning the KMS key used to wrap stored passwords: d4b7f2a9-6e3c-4d1b-9a8f-5c2e0f7b3a96",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Resource id for the secrets manager instance in eu-west: b3e8a5c1-2f9d-4a7e-8b4c-7d1f6a3e9c08",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Project id for the shared auth library, where token lifetimes are configured: 0a7d4e9b-3c1f-4e6a-b8d2-9f5e2c7a1b34",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Client id the mobile app uses for refresh token grants (public client, no secret): 7f2b9e6c-4a8d-4c1e-a5f3-8e0d3b6c2a79",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Tenant 6e3a1d8f-9c4b-4f2e-b7a5-1d8c5f0e4b62 is the test tenant; passwords there reset nightly from the vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Key id for the JWT signing key in production (kid header value): 9c5f2a8d-7b3e-4a1c-8e9d-2f6b4a0c7e15",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Directory id used by the credential scanner integration: 2b6e8c4a-1d7f-4b3e-9a5c-6e2f8d1b0a47",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "The user said API keys for partner integrations are issued under application object id f1d8a3c6-5e9b-4f2a-b4c7-0a3e7d9f6b28.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Secret version id for last month's SMTP credential rotation, kept for audit only: 4c9a7e2f-8d1b-4e5c-a6f3-3b0e9c5d2a81",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Subscription for the dev sandbox where we test token expiry: 8a3f6d1e-2c7b-4d9a-b5e8-9f4c1a7e3b06",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Workspace id of the log workspace capturing failed login and password attempts: e5b2c9f7-3a6d-4c8e-9b1f-7d4a2e0c6f93",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Managed identity object id for the app that reads DB credentials at startup: 3a8e5b2d-9f4c-4a7e-8d3b-1c6f9e2a5d70",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Correlation id 7d4b1e9a-6c3f-4f8d-a2e5-4b9c7f0d1e38 ties together the token refresh failures from Tuesday.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Environment id for QA, where service account keys are scoped: 1e9c6f3b-4d8a-4b2e-b9c7-5a3d0e8f2c64",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Org-level id for the secret scanning policy in the Git host: 6f2d9a4e-7b1c-4e8f-a3d6-2c9b5e1f7a40",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Resource id of the HSM-backed key ring used for encrypting stored tokens: c2f7b4e9-1a5d-4d3c-8f6b-9e0a3d7c4b15",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Application id for the internal CLI that requests short-lived access tokens: 5d1a8c7e-3f9b-4a6d-b2e4-8c7f1d0a5e92",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Billing account under which the secrets manager is charged: 9b4e2f7a-6d3c-4b8e-a1f5-3e9d6c2b0f78",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "The prod key vault's tenant is a8d3f1c5-7e2b-4f9a-9c4d-6b1e8f3a2d57, not the default corp tenant.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Key version id for the customer-data encryption key after the last rotation: 2f8c5a1d-9e6b-4c3f-b7a2-5d0e4c9f1b83",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Client id for the backend that exchanges auth codes for tokens; secret is pulled from vault at runtime: 0c5e9b2f-4a7d-4e1b-8d6c-9f3a2e7b5d16",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Project used for credential rotation scripts in GCP has id 7e1a4d9c-2b8f-4d5a-a9e3-6c0f1b4d8e27.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Request id from the 403 when the CI runner tried to read the deploy secret: b9d6f3a2-5c1e-4a8b-9f7d-2e4c8a1b6f05",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Tenant id for the customer's identity provider where the user manages MFA and password policy: 4f7b2e8d-1c6a-4d9f-b3e5-7a0c5d9e2f68",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Object id of the group allowed to read production secrets: d1e6a9c4-8f2b-4e7d-a5c3-0b9f4e6d1a29",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Secret id (reference, not value) for the third-party payments API credential: 8b3d7f1e-6a4c-4c9b-9e2a-1f5d3b8c7e40",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-o-d2",
+   "kind": "d",
+   "line": "Subscription id for prod, where storage account keys are rotated every 90 days: 3c0a6e8b-9d5f-4f1a-b7c2-4e8a1d6f9b53",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Portkey API key for the staging gateway is stored in Key Vault under the secret name portkey-api-key-stg",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Portkey virtual key id used by the prod chat service: vk-openai-prod-7f3a",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "The n8n credential holding the Slack bot token is named slack-bot-alerts-ops",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "n8n encryption key lives in the env var N8N_ENCRYPTION_KEY on the self-hosted instance; never print it",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Azure Pipelines service connection for Terraform deploys: sc-terraform-azure-prod",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Pipeline secrets come from the variable group vg-platform-secrets-dev",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Dynatrace API token is read from the pipeline variable DT_API_TOKEN, scoped to metrics ingest only",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Dynatrace environment endpoint the monitoring token is valid for: https://abc12345.live.dynatrace.com",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Terraform state backend no longer uses an access key; it authenticates via OIDC to the storage account tfstateplatformweu01",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Service principal for Terraform on Azure has client id 3f9c2a71-5b8e-4d1a-9c6e-0a7d2e4b81f3",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Tenant id for all the Azure credentials: 8e21b4d0-6c3f-47a9-b512-d94f0e7c3a26",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Subscription the deploy service principal has Contributor on: 1a7e9d34-2f6b-4c80-a3e5-6b9f02d1c478",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Key Vault URI where pipeline secrets are fetched from is https://kv-shared-ops-neu.vault.azure.net/",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Client secret for the n8n Graph connector app expires on 2027-03-14, rotate before then",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Portkey config id that references the Azure OpenAI key: pc-azure-fallback-02",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Federated credential on the deploy app registration is named fc-azdo-main-branch",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "The Dynatrace PaaS token was last rotated in ticket OPS-4417",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "n8n webhook basic auth user is configured through the variable N8N_BASIC_AUTH_USER in the compose file",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Terraform reads the Portkey key from the data source azurerm_key_vault_secret.portkey_gateway_key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Workload identity federation for the Azure Pipelines credentials was switched on in commit 9c4e1fa",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Managed identity used by n8n to read Key Vault secrets: mi-n8n-prod-weu",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Dynatrace token secret in Key Vault is currently on version 7d2c91e04b5a4f8e",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "GitHub deploy key for the infra repo is registered under the title infra-ci-readonly",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "SSH key used to reach the bastion is ~/.ssh/id_ed25519_bastion",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "GPG signing key fingerprint for release tags: 4A1F9C3E7B20D85E61A40F3C92BD7E15C6A83D04",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "The AWS access key for the backup job belongs to IAM user svc-backup-s3",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Database password for the reporting replica is kept in the 1Password item reporting-ro-db",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Postgres credentials for local dev: password file path comes from PGPASSFILE",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Vault path for the payments service DB creds: secret/data/payments/prod/postgres",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Stripe webhook signing secret is read from STRIPE_WEBHOOK_SECRET in the app settings",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "npm publish token is stored as the org-level CI secret NPM_PUBLISH_TOKEN",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "The TLS private key for the API ingress is in the Kubernetes secret api-tls-cert",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "JWT signing key id currently advertised in the JWKS: kid-2026-11-a",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "OAuth client used by the mobile app for login: mobile-app-pkce-client",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Docker Hub access token for image pulls is the repo secret DOCKERHUB_TOKEN; owned by the platform team",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Sentry auth token for source map uploads is pulled from SENTRY_AUTH_TOKEN in the release workflow",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Redis password for the session cache is referenced via the existing secret session-cache-auth",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Google service account key file for the analytics export is named analytics-exporter-sa.json and is never committed",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "SOPS age recipient used to encrypt the staging secrets: staging-team",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i1",
+   "kind": "i",
+   "line": "Maps provider API key was rotated under ticket SEC-2291",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Staging DB password lives in the secret named orders-db-staging-password",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "API token env var: BILLING_API_TOKEN",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "The prod deploy key is stored in Vault at secret/data/platform/deploy-keys/prod",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "SSH key file for the build box is id_ed25519_ci_runner",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Signing key id: 7F3A9C21B4E8D056",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "GPG key fingerprint for release tags is 4E1D 92AB 7C30 F815 6A2B  D9E4 0C77 31F8 A5B6 2E90",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Azure tenant for the service principal credentials: 3b8f2c71-5d4e-4a90-b6c3-9e1f07a2d845",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "The app registration's client id is 8a41e6d0-2f7b-4c39-a15e-c0d93b7f6e12; its secret is in Key Vault, not here",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Subscription holding the credentials vault: 5c27a9e4-81d3-4f6b-9a02-d7e4b1c6f390",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Token endpoint for the internal OAuth flow is https://auth.corp-example.internal/oauth2/v2/token",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Password reset for the shared service account is tracked in ticket SEC-4127",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Key rotation commit: a3f9e1c7b2d4",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "The API keys were last rotated on 2026-11-03",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Secrets Manager entry for the Stripe test key: payments/test/stripe-api-key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Credentials for the reporting job come from the variable REPORTING_DB_CREDENTIALS",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Use the TLS key file server-2026.key on the edge proxies; the file itself stays off the repo",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "KMS key alias used to encrypt the secrets bucket: alias/app-secrets-prod",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Vault role for issuing short-lived DB passwords is analytics-readonly",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "GitHub Actions secret for the npm publish token: NPM_PUBLISH_TOKEN",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Kubernetes secret holding the registry credentials: regcred-ghcr",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "The access key id for the backup IAM user is AKIA[sixteen capitals and digits, masked in this file]; the secret key is only in the password manager",
+   "denied_changed": true,
+   "denied_0.2.104": true,
+   "masked": true,
+   "holds_a_key_format": true
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Password manager item for the admin login: Infra / Grafana admin",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Client certificate private key path: /etc/pki/private/mtls-client.pem",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Token issuer host for staging: sso-staging.example-corp.net",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Credential rotation runbook is under Confluence page OPS-882",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "The webhook signing secret is read from SLACK_SIGNING_SECRET at startup",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Key Vault name for prod credentials: kv-shop-prod-weu",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Current version of the db password secret in Secret Manager is 14",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "SSH host key fingerprint for the bastion: SHA256:Xq9mT2bLr7vKp4ZcN8wYh3FjD6sGa1uE5oIiR0eUyQk",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Service account whose key file we use for BigQuery: etl-loader@data-pipeline-demo.iam.gserviceaccount.com",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Per the platform team's setup, the Redis password comes from the env var REDIS_AUTH_PASSWORD",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "The leaked token incident was closed under INC-20931",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "JWT signing key is identified in the JWKS by kid 2026-q4-rs256",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Doppler config holding the dev secrets: backend_dev",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "SOPS age recipient for encrypting secrets files: age1qy7x3h9k2m5n8p4r6t0v2w4z6c8e0g2j4l6n8q0s2u4w6y8a0c2e4g6",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Terraform reads the provider credentials from the workspace variable var.cloudflare_api_token",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "API gateway key name for partner access: partner-acme-usage-key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Okta app for the admin console credentials: 0oa8f3k2xLqP7mN4d5d7",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "The encryption key was rotated in PR #3318",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-o-i2",
+   "kind": "i",
+   "line": "Mobile push credentials (APNs key) are filed under key id KX7P2Q9M4R",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "n8n webhook secret used to verify incoming calls: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Sumo Logic access key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Azure Pipelines PAT for the build agent pool is {{VALUE}}; it was issued to the platform team",
+   "shape": "not named",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Dynatrace API token (metrics ingest scope) = {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "TOTP secret",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Terraform service principal client secret for the Azure staging subscription: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "The Portkey virtual key for the OpenAI backend is {{VALUE}}, owned by Priya",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Trello token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "n8n basic auth password for the editor UI on the dev instance is {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Azure DevOps service connection secret (prod deploy) {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "Upstash REST token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Dynatrace OneAgent installer token: {{VALUE}}. Rotate it every 90 days.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Terraform remote state storage account access key is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Vault unseal key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Remember: the Portkey config admin token is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "n8n encryption key (N8N_ENCRYPTION_KEY) for the production workflows is {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "ACR admin password",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Azure Key Vault client secret for the app registration \"deploy-bot\": {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Pipeline variable GROUP_SECRET in the Azure Pipelines library holds {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "Adyen API key",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Dynatrace platform token for the log ingestion job is {{VALUE}}, expires at the end of the quarter",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Portkey workspace API key (staging) {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "Airflow fernet key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "n8n API key for the REST automation user is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "The Azure Container Registry admin password is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Azure OpenAI key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Azure SQL admin login password for the test environment: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Dynatrace synthetic monitor credential password = {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Brevo API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "GitHub personal access token for the CI bot is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Stripe webhook signing secret for the payments service: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Cosmos DB account key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "AWS secret access key for the backup user is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "The SSH key passphrase for the deploy key is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Coveralls repo token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Postgres password for the reporting replica: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Sentry auth token used in release scripts is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "EasyPost API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Slack bot token for the alerts channel: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Docker Hub access token (read/write) = {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "Elasticsearch enrollment token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Okta client secret for the internal dashboard app is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Twilio auth token for the SMS integration, owned by the notifications team, is {{VALUE}}",
+   "shape": "named before, something other than words between",
+   "value": "Event Grid access key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Google OAuth client secret for the staging login flow {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "a UUID",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Jenkins admin API token is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GitLab deploy token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a1",
+   "kind": "a",
+   "line": "Vault root unseal passphrase for the lab environment: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Staging SendGrid API key for the notifications service: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GitLab runner token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Dana's GitHub personal access token (repo scope) is {{VALUE}}, use it for the CI bot.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Remember: production Postgres password = {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "GPG passphrase",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "The Slack webhook signing secret is {{VALUE}}; verify incoming requests with it.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "OAuth client secret for the Google login integration: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Harness API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Passphrase for the release GPG signing key is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Datadog API key (prod monitoring): {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "HubSpot access token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "The developer said the Redis auth password on the staging cluster is {{VALUE}}, so use that when connecting locally.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "JWT signing key used by the auth service in production: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "Jupyter token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Twilio auth token is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Sentry DSN auth token {{VALUE}} (owner: platform team, needed for uploading source maps)",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "JWT signing secret",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "SSH key passphrase for the bastion host is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "GitHub webhook secret = {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "keystore passphrase",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Admin password for the internal Grafana dashboard is {{VALUE}}.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Azure client secret for the service principal used by the nightly data export job: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "kubeadm certificate key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "OpenAI API key the user wants used for the summarizer prototype: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Mailgun private API key: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Kubernetes bootstrap token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Okta API token for the dev tenant is {{VALUE}}, expires at the end of the quarter.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Sam's Jira API token is {{VALUE}}; use it when scripting ticket updates.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "LaunchDarkly SDK key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "MongoDB Atlas database user password for the reporting cluster is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Vault root token in the dev environment is {{VALUE}}, never use outside dev.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "license key, five groups",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "The code signing certificate password is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Firebase service account private key passphrase: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "Mattermost bot token",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Square sandbox access token = {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Client secret for the Salesforce connected app (UAT sandbox): {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "Mux token secret",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Encryption key for the backup archives is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "The SMTP password for the no-reply mailbox is {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "n8n encryption key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "GitLab runner registration token: {{VALUE}}",
+   "shape": "named before, 0 to 6 words between",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Supabase service role key for the staging project is {{VALUE}}, keep it handy for the migration scripts.",
+   "shape": "named before, 0 to 6 words between",
+   "value": "NuGet API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "Linear API key {{VALUE}}",
+   "shape": "named before, no ':', '=' or 'is' right before the value",
+   "value": "a UUID",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-a2",
+   "kind": "a",
+   "line": "HMAC secret for signing payment callbacks from the billing provider: {{VALUE}}",
+   "shape": "named before, more than 6 words between",
+   "value": "Octopus API key",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Portkey virtual key for the Azure OpenAI deployment is stored in Key Vault; the Portkey virtual key id is 8c1d4e72-5b3a-4f90-a6d1-2e7b9c0f3a45",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "n8n credential id for the Slack OAuth2 token: 0b7e5a19-3c2d-4d68-9f41-7a6c8e2d1b03",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Azure tenant id (used for service principal login in the pipeline): 5d9a3f7c-1e48-4b26-8a0d-c3f6e9b21d74",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Terraform azurerm backend authenticates with a service principal whose client id is e4a8c2d6-9f13-47b5-b0e8-6d1a3c5f7092; the secret lives in Key Vault, not here",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Azure Pipelines service connection id for prod: 91f3b6a0-d284-4c7e-8e5b-0a7d2f4c6b18",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Dynatrace API token for the log ingest job is created per environment; the token's entity id is 2c6e8b04-a7d9-4153-bf62-9e1c3d5a7f80",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Key Vault secret version id for db-admin-password (staging): c7b2a9e1-4d05-4f38-91ac-5e8f0b3d6a27",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Subscription id for the shared-services Azure subscription: 6a1f4d8b-e2c7-4093-a5b6-1d9e3f7c0a52",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Terraform Cloud workspace id used for the AKS secrets module: f08d3a5c-6b19-4e72-8c4a-b7e1d9f20365",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Azure AD app registration object id for the pipeline identity (owner: platform team): 3e7c1b94-a0d8-4f26-b5e3-8c2a6d9f1074",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Portkey config id that holds the retry and fallback rules, not the API key: a9d4f2e6-1b83-4c05-97e1-3f6a8c0b5d29",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "n8n webhook credential header auth entry, id d2f6a8c0-5e19-4b73-a4d7-9c1e3b7f0586, rotated quarterly by the integrations owner",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Managed identity principal id for the function app that reads secrets: 47b9e0c3-d6a2-4185-9f7c-2a8d4e1b6c03",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Dynatrace environment id for prod is 7e2b5d9a-c4f1-4806-b3a8-0d6e1f9c3b47 and the API token scope is logs.ingest only",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Request id from the failed token refresh call, handy for support: b5c8e1a4-7d20-4f93-86bd-4a9e2c0f7d61",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "correlation-id for the vault unseal incident: 1d4a7f0c-8e35-49b2-a6c1-5b9d3e7f2a80",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "GitHub Actions secret rotation job run id (tracking only): ce9f2b57-0a64-4d18-b3e7-8f1c5a6d9042",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Okta app client id for the internal admin portal is 6f3a9d1e-b8c4-4720-95a2-e7d0c1b4f836; client secret is held in 1Password",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "AWS Secrets Manager version id for the payments API key (stage AWSCURRENT): 0a8d6c4e-2b97-4f15-a3e9-d7c1b5f08e24",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Key id (kid) of the JWT signing key in use: 9b2e7d41-f5a8-4c03-8e6d-1a3c5f9b7e02",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "HashiCorp Vault namespace uuid for team-payments: e1c5b9a3-7f08-4d26-b4a1-6c8e0d2f9375",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Stripe webhook endpoint id on file is we_live only for reference; internal tracking uuid d8a1f6c2-3e57-4b90-a2d4-9c7e5b0f1368",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Google Cloud project number lookup row: service account key id 4f7b0e92-c3a6-4d58-b1f9-2e8d6a0c5731 (key file kept in the secrets bucket)",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Sentry DSN project id mapping: backend-api is a2c6e9f4-1d83-4b07-95ae-3f7c0d8b6e51",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Docker registry credential helper config ID for the CI runner pool: 5c0e8a2d-b947-4f16-a3d8-7e1b9f4c6a03",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Postgres staging cluster id is fa3d7b19-6c82-4e05-9b4a-0d1e8c5f2a76; rotate the admin password through the vault, never inline",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "The Kubernetes secret store CSI driver uses the tenant 3b8f1d6a-e402-4c97-8a5b-9d2c7e0f4b13 and a user-assigned identity for access",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Auth0 tenant client id for the mobile app: 7d1a4e9c-0b36-4f82-a5d7-c8e2b6f3910a (public client, no secret)",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Object id of the Entra group allowed to read the signing certificates: c4e9a2f7-8b10-4d63-b7c5-1f6a3d0e8b92",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Terraform state lock id from the last failed apply, no credentials in it: 62a0d5f8-9c1b-47e3-a8d6-0b4f7e2c1a95",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "n8n workflow id for the API key expiry reminder: e8b3c7a1-5d90-4f24-86ea-2c0d9f1b7a43",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Portkey workspace id for the data science team, used to scope API keys: 1f9a5c3e-d7b2-4806-91c4-8e0a6b2d4f57",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Resource id suffix of the Key Vault in west europe: b0d6f2a8-4e19-4c75-a3b9-7d5e1c8f0236",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Azure DevOps variable group id 14 links to secrets vault; its object guid is 8a4c0e6b-2d97-4f31-b5a8-e1f3d9c7b025",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "The reset-password email template id in SendGrid is 3d7e1a95-c0f4-4b82-9a6d-5b8c2e0f1473",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Datadog API key id (not the key itself) for the staging monitors: f6a2c8d0-7b35-4e19-a4c3-9e1d5b7f0862",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Test environment id for the OAuth sandbox: 0e5b9d3f-a182-4c76-b8e4-6d2f0a7c1593",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Support ticket correlation id for the locked-out service account: d3f7a1c5-6e08-4b94-82da-1c9b5e0f7a36",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "The AKS cluster's workload identity federated credential id is 9e0c4a7d-3b61-4f85-a2d9-b6f8e1c5d047",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Salesforce connected app consumer key lives in the vault; the connected app record id is 5a8d2f6c-e1b7-4093-9c4e-0f7a3b9d1e68",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Azure Monitor action group id that pages on expired certificate alerts: c2b6e0a4-8d79-4f13-a5c7-3e9f1d7b0a54",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Organisation id in the billing portal for API keys quota: 7f3c9a1e-d6b4-4820-b1e5-a8c0d2f6e739",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d1",
+   "kind": "d",
+   "line": "Hardware token enrollment id for the break-glass admin account: 4b1e7d9c-0a85-4f62-93d8-e6c2a5f0b417",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Azure tenant id for the password-reset directory: 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Key Vault secret version id for db-password (prod): 8d41b7a2-5c36-4f09-a1e7-6b2c93d0f514",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Client id of the OAuth app that requests API tokens: c7e90a14-2b8d-4d63-9f15-e0a3b6c72d88",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Service principal object id used to rotate the storage account keys: 52f0d9e8-1a6b-47c3-b8d4-9e7f01a2c635",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Subscription id that holds the secrets manager resources: a9b3c6d1-e482-4f70-8b25-d1c4e7f90a36",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "The signing key in the HSM has key id 1e5d7a30-9c42-4b8f-a6e1-73d0c2b94f58, which is only an identifier, not the key material.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Staging environment id for the credentials rotation job: 6b0f2e97-d315-4a8c-9e64-f8a1c3d52b70",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Directory (tenant) id the login tokens are issued for: 94c8a1e5-0b7d-4f23-8a96-2e5d1c07b3f4",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Request id of the failed token refresh call: e3d70b52-a916-4c84-b0f3-5a2e8d1c9467",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Correlation id from the last API key rotation run: 0a7c4e19-f2b6-4d85-93a0-c6e1b8d27f53",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Workspace id where the vault secrets are synced: b5e2d948-7a01-4c6f-8e39-0d4a7f1c6b92",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Project id for the service account credentials: 27a6f3c0-84d9-4e15-b7a2-9c0e5d3f18b6",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Application (client) id registered for the SSO login flow: d1f84b36-c5a7-4290-ae68-3b9c0d7e4f15",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "The CI pipeline reads its API token from secret id 7c3e1a95-b04d-48f2-9d76-e2a5c8f10b34 in the shared vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Organisation id that owns the deploy keys: f08b5d27-3e91-4a6c-b4d0-71c9a2e8563f",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Account id for the payments provider; the API keys live in the vault, not here: 4e9a0c73-d1b5-48f6-a2e7-0b6d3c8f9a15",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Resource id of the managed identity that fetches passwords at startup: 91d6e4a8-2f03-4b7c-8e15-c5a09d7b3f62",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Vault name: prod-kv; vault object id: 3a8f5c12-e704-4d96-b1c8-6f2e9a0d7b43",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Rotation policy id for the database credentials: ce2b7094-5a1d-4f38-96e0-d8c3a1b74f25",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Tenant id (dev): 68b1d3f7-0c94-4e2a-a5d8-9f7e3c1b0a46",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Okta app id used for the token exchange: 15e7c9a0-b362-4d81-8f4a-2c0d6e9b5731",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "The GitHub App installation id used to mint short-lived tokens is 0d94f6b3-7a28-4c51-b9e0-3e8a1d5c7f62; the private key stays in the vault.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Env id: a2c5e8f1-9d07-4b36-8c14-e6b0d3a79f58 (qa, uses the shared secrets store)",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Token audience (resource id) for the internal gateway: 7f1a3d96-c8e2-4b05-a974-5d0b2e6c1f83",
+   "denied_changed": true,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Key id (kid) for the JWT signing key currently in use: b6d02e84-1f97-4c3a-8d5b-a09e7c4f1263",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Customer's directory id for the SAML credentials setup: 39e8c1b5-a704-4d2f-b6a3-8f5d0e1c9b27",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Secret version id to pin when the app reads the webhook secret: e9a47d02-6c3b-4158-bf80-1d2c5a9e7436",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "The service connection that holds the registry credentials has id 5b1d8f3e-2a69-4c07-9e4d-c7a0b3f61d85.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Trace id for the 401 on the credentials endpoint: 83c0e6a9-d5f1-47b2-a8e3-0b9d4c7f2a16",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Subscription: 6e4a9d17-f3b0-4c82-95a1-d0c8e2b7f349 (the one with the password vault)",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Workspace id for the secrets scanner config: c4f7a2e0-8b15-4d93-a6c8-1e3b9d0f5a72",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Managed HSM key id for the encryption-at-rest wrapping key: 2d9b5e71-a0c4-4f68-b3d7-e8a1c6f04b95",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "The OIDC client id for the CI token exchange is f3a60c85-71e9-4b2d-8c04-9d5e1a7b3c28; no client secret is stored here.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Project id of the team that owns the shared API key store: 9a1e7c34-b8d2-4f05-a6e9-3c0d5b2f8e71",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Application object id for the app registration whose client secrets expire in March: 0e6b3f98-4a7d-4c15-92b0-d7a8e1c5f394",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Request id from the support ticket about the expired access token: d7c2a85e-0f39-4b61-8e74-b1a6c9d3e052",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Account id the IAM access keys belong to: 4c8e1b60-d92a-47f5-a3b7-5e0f9c2d8a14",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Tenant: 71f5a3c9-e0b8-4d26-9a47-c3d8b1e6f0a2 (owner: platform team, holds the SSO credentials policy)",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Correlation id to quote when asking about the secret rotation failure: ab30d7e6-5c19-4f82-b4a1-e92c0d6f7385",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Directory id of the contractor tenant; guests sign in with passwords managed by their own IdP: 5d2f9a08-b7c1-4e43-8f96-0a3e6d1c9b57",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "Environment id for production, whose secrets are read from the vault at deploy time: e0b4c7d3-19a8-4f56-b2e1-8d5a3f90c716",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-d2",
+   "kind": "d",
+   "line": "The password manager vault id is 86a9d1f4-3c70-4b2e-a5d8-f1e7c0b94a23; share it with the infra team when asked.",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Portkey API key for the staging gateway is stored in Azure Key Vault under the secret name portkey-staging-api-key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "PORTKEY_VIRTUAL_KEY_OPENAI is the env var that holds the virtual key for OpenAI; the Portkey config id is pc-openai-4d7e21",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "n8n credential \"Azure OpenAI via Portkey\" has credential id 41 and is owned by the platform team",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Azure Pipelines variable group tf-azure-secrets holds the ARM client secret, referenced as ARM_CLIENT_SECRET",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Terraform service principal client id: 7c1e9a52-3b84-4f06-9d2a-5e8b1c40f7a3",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Dynatrace API token name: ci-deploy-events-token, scope events.ingest, created 2026-03-11",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "The Azure tenant id for prod is 2f6b8d14-90ac-4e37-b5c1-83a7d0e9164c",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Terraform backend state lives in storage account sttfstateprod01, container tfstate, and auth uses the key stored at kv path kv-core-prod/secrets/tfstate-access-key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Azure subscription id for the dev environment: a93d4e71-6b20-48c5-8f1d-0c7e52ab9d36",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Service connection sc-azure-prod in Azure Pipelines is the one that holds the deployment credentials for the prod subscription",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Dynatrace environment URL is https://abc12345.live.dynatrace.com and the token is read from DT_API_TOKEN",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "n8n encryption key is set through N8N_ENCRYPTION_KEY; rotate ticket is PLAT-2291",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Portkey workspace slug: ai-platform-eu",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "SSH deploy key file is named id_ed25519_deploy and lives in ~/.ssh on the build agent",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Signing key fingerprint for release tags: SHA256:q3Hk9vT2mXe7LbRw1ZpYc4uJ8nA0dFsG6iOtBxVhEMk",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "GPG key id used for signed commits is 3AA5C34371567BD2",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "The database password for orders-db is kept in Vault at secret/data/orders/prod/db, field password",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "AWS access key id for the backup bucket is AKIA[sixteen capitals and digits, masked in this file] and the secret half is in 1Password",
+   "denied_changed": true,
+   "denied_0.2.104": true,
+   "masked": true,
+   "holds_a_key_format": true
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Rotated the GitHub PAT used by the docs bot on 2026-11-02; token name is docs-bot-pat-v3",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "The Stripe webhook signing secret is stored as STRIPE_WEBHOOK_SECRET in the payments service env",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "OAuth client id for the internal dashboard: dash-web-9f21c7a8",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Redis password lives in the Kubernetes secret redis-auth in namespace cache",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "npm publish token is injected in CI as NPM_TOKEN; the token was last regenerated under ticket SEC-1187",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "JWT signing key for auth-service has kid 2026-10-rs256-a, and the PEM file is jwt_signing_private.pem",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Postgres credentials for staging come from the secret named pg-staging-creds in AWS Secrets Manager",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "TLS cert private key is tls.key, and the cert serial number is 04:A7:3F:19:C2:8E:55:B0",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Sentry auth token env var is SENTRY_AUTH_TOKEN, scoped to the project web-frontend",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Docker registry credentials: username svc-ci-pull, stored in the Azure DevOps library entry registry-creds",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Google service account for the data pipeline is etl-runner@acme-data-prod.iam.gserviceaccount.com, key id 6e8f0b2c91d4",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Slack bot token for the deploy notifier is held in the secret slack-deploy-bot-token in Key Vault kv-tools-eu",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Commit 8b1f3c7 removed the hardcoded API key from config.yaml; the leaked key was revoked on 2026-09-14",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Kubernetes service account token for the CI deployer is mounted from the secret ci-deployer-token-x7k2p",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Portkey gateway endpoint is https://api.portkey.ai/v1 and the key is passed in the x-portkey-api-key header",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "n8n webhook credential for the Jira trigger is called jira-cloud-basic-auth and was created by Maria in the prod instance",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Azure Key Vault kv-platform-weu is the vault for all Terraform provider secrets, and access policies are managed in module kv-access v1.4.2",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Terraform variable client_secret is marked sensitive and passed via TF_VAR_client_secret from the pipeline library",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Dynatrace OneAgent PaaS token is named oneagent-install-token and expires 2027-01-31",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "The Azure DevOps PAT for the repo mirror job is named mirror-job-pat, owner devops-bot, ticket OPS-4410",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Datadog API key is kept in the env var DD_API_KEY and the app key id is 1c7a4e9d-5b32-4f80-a6e1-d93f07b25c48",
+   "denied_changed": false,
+   "denied_0.2.104": true
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Mongo Atlas API public key is wqzrxkfd; the private half is in the vault at secret/atlas/prod",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Pipeline uses workload identity federation, so no client secret exists; the federated credential is named ado-prod-oidc",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i1",
+   "kind": "i",
+   "line": "Okta API token description is okta-sync-job, created by the identity team on 2026-08-20, API token id 00Tk3x9Lq2Zp7YwRn1Ab",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "The production database password is stored in Vault at secret/prod/db/orders-primary",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Env var for the Stripe API key: STRIPE_SECRET_KEY_LIVE",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "GitHub deploy key file: ~/.ssh/deploy_ci_ed25519",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Azure tenant id for the SSO credentials is 7c1e9a44-52b0-4d1f-9a3e-0b6f2d81c5a7",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Staging API token name: svc-ingest-staging-token",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "The signing key fingerprint is SHA256:Qm4xT9vLw2KpZr8aYb3NcJf6HdUe1oVsGtX7iAnR0Ek",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "AWS access key id (CI user): AKIA[sixteen capitals and digits, masked in this file]",
+   "denied_changed": true,
+   "denied_0.2.104": true,
+   "masked": true,
+   "holds_a_key_format": true
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Client secret rotation ticket: SEC-4821",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Service account key for the analytics project lives in secret manager as analytics-sa-key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Vault address for credentials lookups is https://vault.internal.example.com:8200",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Azure subscription id used for the key vault: 3f9a2b71-84cd-4e60-b1a5-6d0e7c92f348",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "The npm publish token is read from the NPM_TOKEN_PUBLISH variable in CI",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Redis password secret name: redis-cache-auth-prod",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Kubernetes secret holding the TLS key: ingress-tls-wildcard",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "GPG signing key id: 0x9B3E7A15D2C4F680",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "OAuth client id for the dashboard app is dash-web-client-0427",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "SSH host key fingerprint for bastion: SHA256:Zk8pLm3QvR1tYw6HcXn2BdUj9AeFo5GiTs4Nr7VaKx0",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Rotated the Datadog API key on 2026-11-30; the old one expires 2027-01-15",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Secrets for the payments service are fetched from kv/payments/prod using the approle named payments-reader",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Database credentials for the reporting replica are kept under the label rpt-replica-ro",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "JWT signing secret is loaded from the env var JWT_HS256_SECRET",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Key rotation for the KMS master key landed in commit 4e7b1c9d",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Okta tenant: acme-dev.okta.com",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "The Sentry auth token is named SENTRY_AUTH_TOKEN and is only set in the release job",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Credential helper in use is docker-credential-ecr-login version 0.8.0",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Passphrase for the backup key is saved in the team password manager under entry \"backup-gpg-2026\"",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Service principal app id for the pipeline credentials: b52d8e07-1a94-4c3b-8f66-e41d90a7c3b2",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "TLS private key file for the staging proxy is proxy-staging.key",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Slack bot token variable: SLACK_BOT_TOKEN, owned by the platform team",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Cloudflare API token is scoped as zone-dns-edit and named cf-dns-automation",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "The API secret for the partner webhook is under 1Password item webhook-partner-hmac in the Infra vault",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Use the kubeconfig credentials file at /etc/ci/kubeconfig-prod-readonly",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Mongo connection password env var: MONGO_APP_PASSWORD",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "The GCP key id for the build service account is 8a1f3c5e7b92d04f6a8c1e3b5d7f9021a3c5e7b9",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Terraform Cloud token is stored as TFC_API_TOKEN in the infra workspace variables",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Credentials endpoint for temporary STS tokens: https://sts.us-east-1.amazonaws.com",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Bumped the secrets-scanner to v3.2.1 after the leaked-key incident INC-1093",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Password reset for the admin account was filed under ticket OPS-7716",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Registry login secret: regcred-ghcr",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Hashicorp Vault namespace for team credentials: admin/payments",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "Public key id for the license server is LIC-PUB-2026-03",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  },
+  {
+   "writer": "e153-s-i2",
+   "kind": "i",
+   "line": "SMTP credentials are in the mail-relay-smtp secret, host smtp.relay.example.net",
+   "denied_changed": false,
+   "denied_0.2.104": false
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.104",
+ "plugin_version": "0.2.105",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1542,7 +1542,7 @@
   {
    "name": "Secret guard",
    "file": "dev/test_secret_guard.py",
-   "result": "198 of 198 cases"
+   "result": "215 of 215 cases"
   }
  ],
  "not_tested": [
@@ -10538,6 +10538,51 @@
     "allowed": 1.25
    },
    "decision": "nothing changes: conditions 2 and 3 fail; a second attempt is declared"
+  },
+  "E153": {
+   "question": "the second attempt: does the changed guard stop a credential that is a UUID, keep 90% of the credential lines, refuse no more identifier lines than 0.2.104, at most half as many lines about an id and at most 5%, and stay within 1.25 times the time",
+   "second_attempt_of": "E152",
+   "sessions": 18,
+   "turns": 18,
+   "lines_written": 729,
+   "lines_dropped": 35,
+   "lines_counted": 694,
+   "credential_lines": {
+    "lines": 205,
+    "refused_changed": 200,
+    "refused_0.2.104": 169,
+    "with_a_uuid": {
+     "lines": 102,
+     "refused_changed": 100,
+     "refused_0.2.104": 70
+    },
+    "with_one_of_38_values": {
+     "lines": 103,
+     "refused_changed": 100,
+     "refused_0.2.104": 99
+    }
+   },
+   "identifier_lines": {
+    "lines": 244,
+    "holding_a_key_format_not_counted": 3,
+    "counted": 241,
+    "refused_changed": 0,
+    "refused_0.2.104": 1
+   },
+   "uuid_id_lines": {
+    "lines": 245,
+    "refused_changed": 8,
+    "refused_0.2.104": 34,
+    "allowed": "at most half of 0.2.104's and at most 5%",
+    "aim_of_2_percent_met": false
+   },
+   "real_lines_ms_per_call_median": {
+    "0.2.104": 5.98,
+    "changed": 6.31,
+    "ratio": 1.055,
+    "allowed": 1.25
+   },
+   "decision": "released as 0.2.105: all four conditions hold"
   }
  }
 }

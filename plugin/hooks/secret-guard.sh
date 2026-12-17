@@ -160,6 +160,8 @@ name_by_parts() { # true when a string of 16 characters or more reads as a name:
   #   heavy   12 characters or more in which letters, capitals and digits keep changing: what a generated value looks like
   # A string with a heavy part is a value. Without one it is a name when at least a third of its letters and digits
   # are in plain parts, so that a short odd piece (1ubuntu1, arm64v8, k8s, prime256v1) does not make a file's name a key.
+  # A UUID anywhere in it is a generated value, whatever its groups of four happen to look like (b70c, e724).
+  [[ $1 =~ (^|[^0-9A-Fa-f])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}([^0-9A-Fa-f]|$) ]] && return 1
   local v=$1 p c x t total=0 plain=0 n=0 mixed=0 IFS='-_./:+=@~,;!#$%^&*()[]{}<>?|\\ '
   local parts; set -f; parts=($v); set +f
   for p in "${parts[@]}"; do
@@ -247,7 +249,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
       [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
       # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
       if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi
-      if assigned_secret "$v" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" && ! modifier_of_other "${rest%%"$m"*}"; then KIND="a password, token or secret value"; return; fi
+      if assigned_secret "$v" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" && ! modifier_of_other "${t%%"$m"*}"; then KIND="a password, token or secret value"; return; fi
       rest=${rest#*"${m:0:${#m}/2}"}
     done
   done
@@ -264,7 +266,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
     # a public or wrapped key is not a secret; an id, a name or a path is not a key
     [[ $kpre =~ public|pub|peer|encrypted|wrapped|cache|sort|primary|foreign|partition|host|known || $ksuf =~ (id|ids|name|names|url|uri|type|types|method|mode|path|file|len|length|size|hash|pub|public)$ ]] && kskip=0
     shopt -u nocasematch
-    if [ "$kskip" = 1 ] && random_looking "$v" 24 && ! made_up "$v" && ! few_chars "$v" && ! { [[ $v =~ ^[0-9a-fA-F]+$ ]] && test_vector "$v"; }; then KIND="a generated key"; return; fi
+    if [ "$kskip" = 1 ] && random_looking "$v" 24 && ! made_up "$v" && ! few_chars "$v" && ! { [[ $v =~ ^[0-9a-fA-F]+$ ]] && test_vector "$v"; } && ! { [ -z "$kpre" ] && modifier_of_other "${t%%"$m"*}"; }; then KIND="a generated key"; return; fi
     rest=${rest#*"${m:0:${#m}/2}"}
   done
 }
@@ -273,11 +275,26 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret>: tr
   # the line is about an id or a ticket, and the word "credentials" hangs on it by "for" or "of". Looked at from the
   # last comma, colon, bracket or line break on; a name of a secret before the "for" keeps the line a secret's
   # ("Passphrase for the SSH key: x").
-  local seg=${1##*[,;:!?($'\n']} rc=1
-  seg=${seg##*". "}
+  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head
+  seg=${seg##*". "}; line=${line##*". "}
   shopt -s nocasematch
-  if [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding)[[:space:]] ]]; then
-    local head=${BASH_REMATCH[1]}
+  # A line that opens with an id is about that id, wherever the name of a secret comes later:
+  # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
+  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
+  if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
+    head=${BASH_REMATCH[1]}
+    head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
+    head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
+    case "$head ${BASH_REMATCH[2]}" in
+      *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
+      *) shopt -u nocasematch; return 0 ;;
+    esac
+  fi
+  # "n8n login for the admin account uses the password x": what follows a verb is its own statement again
+  if [[ $seg =~ [[:space:]](uses|use|using|has|have|holds|needs|takes|requires|with|via)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]] && [[ ! $seg =~ [[:space:]](that|which|who)[[:space:]]+(uses|use|has|have|holds|needs|takes|requires)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]]; then
+    :
+  elif [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding|holding|containing|storing)[[:space:]] ]]; then
+    head=${BASH_REMATCH[1]}
     head=${head//key vault/}; head=${head//keyvault/}; head=${head//password manager/}; head=${head//secret manager/}; head=${head//secrets manager/}
     head=${head//key id/}; head=${head//token id/}
     case $head in
@@ -351,7 +368,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
     shopt -s nocasematch; [[ $m =~ ^(passw(or)?d|passphrase)s?[[:blank:]]+(names?|types?|versions?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation)([^A-Za-z]|\$) ]]; hit=$?; shopt -u nocasematch
     if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "password manager", "password policy": not the password
-    if random_looking "$v" 6 && ! placeholder "$v" && ! modifier_of_other "${rest%%"$m"*}"; then KIND="a password"; return; fi
+    shopt -s nocasematch; [[ $m =~ [[:space:]](ids?|uuid|guid)[[:blank:]]*([:=]|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*$ ]]; hit=$?; shopt -u nocasematch
+    if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "... password current version id: ...": an id
+    if random_looking "$v" 6 && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}"; then KIND="a password"; return; fi
     rest=${rest#*"$m"}
   done
 
@@ -383,13 +402,19 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   # The separator may also be a dash, an arrow or "equals"; and the value may follow the name directly, or
   # after one bracket ("Datadog API key x", "Redis password (cache cluster, prod) x").
   # The value is what follows the last separator in the match, as before.
-  local GAP="([[:blank:]]+(\\([^)]{1,60}\\)[,]?|[^[:space:]:=]{0,39}[^[:space:]:=.;!?])){0,12}" SEPS="(:|=|[[:blank:]]is[[:blank:]]|[[:blank:]](-|--|->|=>|equals)[[:blank:]])"
+  local GAP="([[:blank:]]+(\\([^)]{1,60}\\)[,]?|[^[:space:]:=]{0,39}[^[:space:]:=.;!?])){0,12}" SEPS="(:|=|[[:blank:]]is[[:blank:]]|[[:blank:]](-|--|->|=>|equals|holds|set[[:blank:]]+to|stored[[:blank:]]+as|saved[[:blank:]]+as)[[:blank:]])"
   local NAMES="((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|passphrase|pwd|credentials?|[[:space:]](key|pat))"
-  local last="^.*(:|=|[[:space:]]is[[:space:]]|[[:space:]](-|--|->|=>|equals)[[:space:]]|[[:space:]]|[\"'\`*])($VAL)\$"
+  local last="^.*(:|=|[[:space:]]is[[:space:]]|[[:space:]](-|--|->|=>|equals|holds|set[[:space:]]+to|stored[[:space:]]+as|saved[[:space:]]+as)[[:space:]]|[[:space:]]|[\"'\`*])($VAL)\$"
   # A word right behind the name that says the line is about something the secret has, not the secret:
   # "key id", "token id", "password manager", "secret name", "Key Vault". And a value behind "SHA256:" is a fingerprint.
-  local ATTR="^[[:space:]]*(((api|access|account|private|auth|license|signing|encryption)[ _-]?)?(key|token)s?[[:blank:]]+ids?|((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?[[:blank:]]+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation))([^A-Za-z]|\$)"
-  local PRINT="(sha[0-9]+|md5)[[:blank:]]*:[[:blank:]]*$Q*[^[:space:]]*\$"
+  local ATTR="^[[:space:]]*(((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?)?(key|token|credential)s?[[:blank:]]+ids?|((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?[[:blank:]]+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|algorithm|provider|expiry|rotation|records?|owner))([^A-Za-z]|\$)"
+  local HOLDER="^[[:space:]]*((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?[[:blank:]]+(vault|store|manager)([^A-Za-z]|\$)"
+  # A label that ends in "id" names an id, whatever stands before it ("secret lease id for the database credentials: ...");
+  # an AppRole's "secret id" is the one id that is a secret.
+  local ENDSID="[[:space:]](ids?|uuid|guid)([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])" SECRETID="secret[ _-]?ids?([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])"
+  local PRINT="((sha[0-9]+|md5)[[:blank:]]*:[[:blank:]]*|(ssh-(rsa|dss|ed25519)|ecdsa-sha2-[a-z0-9-]+)[[:blank:]]+|[[:space:]:=]age1)$Q*[^[:space:]]*\$"
+  # ... and a public key is not a secret: "public key", an age recipient (age1...), an SSH key line. ("public API key" is one.)
+  local PUBLIC="(public|pub)[[:space:]]*\$"
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
             "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL"; do
     rest=$t
@@ -399,13 +424,17 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       m=${BASH_REMATCH[0]}
       # "key: x" and "key = x" with nothing between belong to the rules for code and config above, which know a test key
       if [[ $m =~ ^[[:space:]][Kk][Ee][Yy][[:space:]]*[:=] ]]; then rest=${rest#*"$m"}; continue; fi
-      shopt -s nocasematch; [[ $m =~ $PRINT ]]; hit=$?; shopt -u nocasematch
+      shopt -s nocasematch; [[ $m =~ $PRINT || ( $m =~ $ENDSID && ! $m =~ $SECRETID ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
-      # ... and go on right behind that name, so that a secret named later on the line is still found ("Key Vault secret is x")
-      shopt -s nocasematch; [[ $m =~ $ATTR ]]; hit=$?; shopt -u nocasematch
+      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...")
+      v=${rest%%"$m"*}; v=${v##*\)}
+      case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
+      # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
+      # ("Key Vault secret is x"). A public key is not a secret either.
+      shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"${m:0:5}"}; continue; fi
       v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[3]}
-      if random_looking "$v" && ! placeholder "$v" && ! modifier_of_other "${rest%%"$m"*}"; then KIND="a key, token or password value"; return; fi
+      if random_looking "$v" && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}"; then KIND="a key, token or password value"; return; fi
       rest=${rest#*"$m"}
     done
   done

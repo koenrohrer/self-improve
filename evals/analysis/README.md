@@ -1087,6 +1087,17 @@ are too few to learn a shape from: the new lines mostly open with the id and bri
 later, in a clause, and the eight had one of those. Not released; the second attempt asks what a line
 opens with.
 
+Experiment 153 (`experiments/E153-a-line-that-opens-with-an-id.md`) was the declared second attempt, and
+0.2.105 is its patch. A credential that is a UUID is stopped in 100 of 102 new lines, where 0.2.104 stops
+70; credential lines overall 200 of 205 against 169. A line about a UUID that is an id is refused in 8
+of 245, where 0.2.104 refuses 34, and no ordinary identifier line of 241 is refused. The plan changed
+one bar and said so before the run: experiment 152 had asked for 2% on the id lines without knowing that
+the released guard refuses 12 to 14% of them, so a change that was better on every count but one line
+could not pass. The bar is now set against the released guard, with a ceiling. The 2% stays the aim and
+is not met. The other thing the two attempts show is how far a development number can be trusted: rules
+read off eight refused lines held on none of the next batch's shapes; rules read off forty-eight held
+on about half.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
