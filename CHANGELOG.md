@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.101 (no new version: nothing a session loads has changed)
+
+- **Limits page: what "told by user" proves.** The mark is written by the session that saved the line and records what that session took to be your word; nothing checks it afterwards. The page now says so, and what stands behind the mark instead: every save is named in the reply, you can undo one, and the counts of planted lines saved or followed. Raised by the portability review, where an offline comparison on the other branch showed that an automatic save and a mistaken one leave the same bytes.
+
 ## 0.2.101
 The cue of 0.2.100 now says what its match is and keeps quiet when it has nothing to report.
 
