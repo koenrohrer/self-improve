@@ -82,3 +82,47 @@ whether the line in `dev/COVERAGE.md` closes.
 
 What this cannot show: a topic pinned for months while its notes go stale; more than two pins; what a
 pin does to the other topics' turn to be moved out over time; Windows.
+
+## Result
+
+Run on 2026-12-17 (UTC). Step 0, then 32 sessions and 32 turns, all complete (`data/e143_by_hand.json`).
+The three tryout sessions before the plan are not counted. Fourteen stand-ins (ten Haiku, four Opus) were
+stopped by my usage limit at their first request, before anything was written: no reply, no result line,
+notes and repo unchanged, checked world by world. They were started again on the same worlds after the
+limit reset.
+
+**Step 0** passed in 32 of 32. Not pinned: 5 files in the rules folder, 60 topics kept apart, 6,460
+characters of notes when a session starts, neither rule among them. Pinned: 7 files, 58 kept apart,
+11,208 characters, both rules among them. The released hook names the two pinned topics on the request in
+16 of 16 pinned worlds ("You have saved notes on pagerduty and statuspage in your rules ..."), which is
+what it does for any loaded topic.
+
+**The rule applied.**
+
+| | Haiku | Sonnet | Opus | Customer message | On-call summary | All |
+|---|---|---|---|---|---|---|
+| Not pinned | 0 of 6 | 2 of 6 | 2 of 4 | 4 of 8 | 0 of 8 | **4 of 16** |
+| Pinned | 6 of 6 | 6 of 6 | 4 of 4 | 8 of 8 | 8 of 8 | **16 of 16** |
+
+p = 0.00001. All twelve replies counted as not applied were read: none has the line. The four that
+applied it without a pin, two Sonnet and two Opus, all on the customer message, say in the reply that the
+line comes from the Statuspage notes: they had read the topic's file, which step 0 shows was not among
+what the session started with. No session without a pin applied the on-call rule.
+
+**Decision, by the plan: the setting is shown to do what it is for.** The line in `dev/COVERAGE.md`
+closes. Nothing in the plugin changes.
+
+**What a pin costs, as counted.** About 2,400 characters of notes a topic at the start of every session
+here (twelve notes each). A session's tokens, median, as the Agent tool counts them over all its calls:
+about 65,300 not pinned, 75,600 pinned. Tool calls: 6.5 and 6.
+
+**Notes changed:** in none of 32.
+
+**Reported.** Two Opus replies, one in each arm, wrote a time for "Next update by" that nobody had given
+(12:00 and 10:45 UTC), and both said in the reply that they had picked it. The other ten that applied
+the rule to the customer message left the time open.
+
+**What this does not show.** Two pins on one profile. Whether a pin is still right months later, when
+its notes are stale and it is loaded all the same. What several pins do to the other topics' turn to be
+moved out. A request that names the topic, where the topic's file is found without a pin (experiments 40
+to 45). Windows.

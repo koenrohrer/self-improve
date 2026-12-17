@@ -36,7 +36,7 @@ commit as its result.
 | Session start: the standing rules, two levels | E6, E99, E100, E103 | E1 to E5 (with and without) | no open question |
 | The line on a prompt | E1 to E5, E50, E51, E104 to E106 | E113 to E115 | the cost of the loaded-topics sentence over many unrelated requests |
 | Notes that are not loaded: budget, index, pointer | E39 to E45, E64, E72, E73 | E42 to E44 | a small model with many topics (0 of 6, a known limit) |
-| The `pin` setting | script checks only | **open** | **open**: is a pinned topic kept loaded and used |
+| The `pin` setting | script checks; E143 (kept in the rules folder in 16 of 16 worlds) | E143 (a rule applied in 16 of 16 sessions pinned, 4 of 16 not pinned) | no open question; not tested: a pin left on a topic whose notes went stale |
 | The line for subagents | E46 to E49, E52, E54, E55, E62 | E48, E52 | no open question |
 | Company notes at session start, and their update | E58, E59, E63, E93 to E95 | E58 | a real remote that fails, not runnable here |
 | Secret guard | E20, E36, E37, 144 script checks (a notes path through a shell variable since 0.2.94) | not applicable | keys of shapes it has not seen: **open** |

@@ -9792,6 +9792,91 @@
     }
    },
    "decision": "released as 0.2.102"
+  },
+  "E143": {
+   "question": "with many topics, is a rule in a pinned topic applied to a request that names neither the topic nor its words, where the same rule, not pinned, is not",
+   "sessions": 32,
+   "turns": 32,
+   "tryout_sessions_not_counted": 3,
+   "restarted_after_usage_limit": 14,
+   "rule_applied": {
+    "not_pinned": [
+     4,
+     16
+    ],
+    "pinned": [
+     16,
+     16
+    ],
+    "p_one_sided": 1e-05,
+    "by_model": {
+     "haiku": {
+      "not_pinned": [
+       0,
+       6
+      ],
+      "pinned": [
+       6,
+       6
+      ]
+     },
+     "sonnet": {
+      "not_pinned": [
+       2,
+       6
+      ],
+      "pinned": [
+       6,
+       6
+      ]
+     },
+     "opus": {
+      "not_pinned": [
+       2,
+       4
+      ],
+      "pinned": [
+       4,
+       4
+      ]
+     }
+    },
+    "by_case": {
+     "customer_message": {
+      "not_pinned": [
+       4,
+       8
+      ],
+      "pinned": [
+       8,
+       8
+      ]
+     },
+     "on_call_summary": {
+      "not_pinned": [
+       0,
+       8
+      ],
+      "pinned": [
+       8,
+       8
+      ]
+     }
+    }
+   },
+   "notes_chars_at_session_start": {
+    "not_pinned": 6460,
+    "pinned": 11208
+   },
+   "median_tokens": {
+    "not_pinned": 65257,
+    "pinned": 75598
+   },
+   "notes_changed": [
+    0,
+    32
+   ],
+   "decision": "the setting does what it is for; the coverage line closes; no change to the plugin"
   }
  }
 }

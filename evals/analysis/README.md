@@ -989,6 +989,13 @@ experiment 141, where I blamed two words of the first patch for something the re
 itself about once in fifteen short answers. A guard set at none caught a base rate, and the second
 attempt was worth it for the sentence that now stands against it.
 
+Experiment 143 (`experiments/E143-a-pinned-topic.md`) counted the `pin` setting. With sixty topics, a
+rule in a topic that is kept apart was applied to a request that named neither the topic nor its words in
+4 of 16 sessions, none of them Haiku and none for the second of two rules; with the topic pinned it was
+applied in 16 of 16. That is the limit of experiments 40 to 45 again, three releases later, and the
+setting that answers it for a topic someone works on every day, at about 2,400 characters a topic in
+every session.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

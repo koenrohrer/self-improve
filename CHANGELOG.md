@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.102 (no new version: nothing a session loads has changed)
+
+- **Experiment 143: a pinned topic.** The `pin` setting had script checks and no count of whether a session uses what it keeps loaded. Sixty topics, a rule in a topic that is kept apart, a request that names neither the topic nor its words; the released plugin with and without two `pin:` lines, 32 sessions on three models. The rule was applied in 4 of 16 sessions without the pin (Haiku 0 of 6, Sonnet 2 of 6, Opus 2 of 4) and in 16 of 16 with it (p = 0.00001). A pin cost about 2,400 characters of notes a topic at every session start. No notes file changed. Nothing changes in the plugin; the reference and the limits page now give the counts.
+
 ## 0.2.102
 `/self-improve:notes-show` now shows each note as it stands in its file, so you see which lines you told it and which it found.
 
