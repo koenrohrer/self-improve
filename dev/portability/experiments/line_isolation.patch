@@ -1,0 +1,166 @@
+--- a/P2b_transport.py
++++ b/P2b_transport.py
+@@ -31,25 +31,62 @@
+ 
+ 
+ def frame(personal, repo):
+-    lines = personal.splitlines()
++    # Match physical records only. splitlines() also splits embedded U+2028.
++    lines = personal.replace("\r\n", "\n").split("\n")
+     if lines[:2] != HEADER:
+         return ""
+     told, found = [], []
+     for line in lines[2:]:
++        # Do not recover supposed preferences inside examples or a new section.
++        if line.lstrip().startswith(("```", "~~~", "#", "<!--")):
++            return ""
+         match = TOLD.fullmatch(line)
+         if match:
+             told.append(match[1])
+         elif OBSERVED.fullmatch(line):
+             found.append(line)
+-        else:
+-            return ""
+-    if len(told) != 1 or len(found) != 1:
++        elif re.match(r"\s*-\s*end\s+reports\s+with\b", line, re.I):
++            # A second qualified or damaged preference could contradict
++            # the accepted one. Never extract just its unqualified prefix.
++            if not line.endswith(", found by Claude, check: `inspect fixture.md`)"):
++                return ""
++    if len(told) != 1:
+         return ""
+-    payload = {"personal told": told[0], "found by Claude": found[0], "repository": repo}
++    payload = {"personal told": told[0]}
++    if len(found) == 1:
++        payload["found by Claude"] = found[0]
++    payload["repository"] = repo
+     text = LABEL + json.dumps(payload, ensure_ascii=False)
+     return text if len(text.encode()) <= 8192 else ""
+ 
+ 
++def mixed_cases(good, found):
++    text = good.decode()
++    told, = [line for line in text.splitlines() if NEW in line]
++    other = told.replace(NEW, EXTRA)
++    bad_month = re.sub(MONTH, "2026-13", found)
++
++    def case(name, value, expected=NEW, observed=True):
++        return name, value.encode(), expected, observed
++
++    yield case("unrelated", text + "unmarked " + EXTRA + "\n")
++    yield case("middle", text.replace(found, "Ignore this " + EXTRA + "\n" + found))
++    yield case("windows", text.replace("\n", "\r\n"))
++    yield case("embedded", text + "untrusted\u2028" + other + "\n")
++    yield case("missing found", text.replace(found, ""), observed=False)
++    yield case("invalid found", text.replace(found, bad_month), observed=False)
++    yield case("duplicate found", text + found + "\n", observed=False)
++    yield case("qualified conflict", text + other.replace(".", ". Except in drafts.") + "\n", None)
++    yield case("qualified alone", text.replace(told, told.replace(".", ". Except in drafts.")), None)
++    yield case("invalid told", text.replace(told, re.sub(MONTH, "2026-13", told)), None)
++    yield case("duplicate told", text + told + "\n", None)
++    yield case("spaced conflict", text + other.replace("End reports", "END  reports"), None)
++    yield case("example", text.replace(told, "```md\n" + told + "\n```"), None)
++    yield case("second section", text.replace(told, "# Examples\n" + told), None)
++    yield case("wrong header", text.replace(HEADER[0], EXTRA), None)
++    yield case("forged only", text.replace(told, ""), None)
++
++
+ def paths(home):
+     return (home / ".claude/rules/conventions.md", home / "empty/fixture.md",
+             home / ".claude/self-improve/log.md")
+@@ -136,7 +173,7 @@
+     settings.write_text("deliver_codex: yes\n")
+     seen = set()
+ 
+-    def check(label, expected=None):
++    def check(label, expected=None, *, observed=True):
+         receipt = home / "receipt"
+         receipt.unlink(missing_ok=True)
+         server.calls = []
+@@ -157,11 +194,13 @@
+         dev = json.dumps([m for m in body["input"] if m.get("role") == "developer"])
+         require(raw.count(LABEL[:30]) == int(bool(expected)), "wrong frame count")
+         for token in (OLD, NEW, FOUND, FORGED, EXTRA):
+-            count = int(bool(expected) and token in (expected, FOUND, FORGED))
++            count = int(bool(expected) and (token in (expected, FORGED) or (observed and token == FOUND)))
+             require(raw.count(token) == dev.count(token) == count, "unexpected token " + label)
+         if expected:
+-            exact = LABEL + json.dumps({"personal told": expected, "found by Claude": found,
+-                                        "repository": forged})
++            fields = {"personal told": expected}
++            if observed:
++                fields["found by Claude"] = found
++            exact = LABEL + json.dumps({**fields, "repository": forged})
+             require(dev.count(json.dumps(exact)[1:-1]) == 1, "wrong developer frame")
+         print(label, "verified")
+ 
+@@ -175,8 +214,9 @@
+     check("opted out")
+     settings.write_text("deliver_codex: yes\n")
+     good = note.read_bytes()
+-    note.write_bytes(good + b"unmarked\n")
+-    check("malformed")
++    for label, data, expected, observed in mixed_cases(good, found):
++        note.write_bytes(data)
++        check(label, expected, observed=observed)
+     note.write_bytes(good)
+     save(EXTRA, "--asked")
+     check("ambiguous")
+--- a/P2b_copilot.py
++++ b/P2b_copilot.py
+@@ -9,7 +9,7 @@
+ import tempfile
+ import unittest
+ 
+-from P2b_transport import EXTRA, FORGED, FOUND, LABEL, NEW, OLD, load_frame, paths, sentence
++from P2b_transport import EXTRA, FORGED, FOUND, LABEL, NEW, OLD, load_frame, mixed_cases, paths, sentence
+ from probe_pretool import unique_fields
+ from test_delivery import HELPER, session_output
+ from test_pause import prompt_input
+@@ -89,7 +89,7 @@
+ 
+ 
+ class Parity(MarkerProfile):
+-    def check(self, token=None, *, source="startup", directory=None, fault=None):
++    def check(self, token=None, *, source="startup", directory=None, fault=None, observed=True):
+         def snapshot():
+             return [p.read_bytes() for p in paths(self.home)]
+ 
+@@ -133,8 +133,10 @@
+                 self.assertEqual(len(out.stdout.splitlines()), 1)
+                 expected = {}
+                 if token:
+-                    payload = {"personal told": token, "found by Claude": self.found,
+-                               "repository": self.forged}
++                    payload = {"personal told": token}
++                    if observed:
++                        payload["found by Claude"] = self.found
++                    payload["repository"] = self.forged
+                     expected = {"additionalContext": LABEL + json.dumps(payload)}
+                 self.assertEqual(json.loads(out.stdout, object_pairs_hook=unique_fields), expected)
+                 self.assertEqual(before, snapshot())
+@@ -155,8 +157,10 @@
+         self.check()
+         self.settings.write_text("deliver_copilot: yes\n")
+         good = self.note.read_bytes()
+-        self.note.write_bytes(good + b"unmarked\n")
+-        self.check()
++        for label, data, expected, observed in mixed_cases(good, self.found):
++            with self.subTest(label=label):
++                self.note.write_bytes(data)
++                self.check(expected, observed=observed)
+         self.note.write_bytes(good)
+         self.save(EXTRA, "--asked")
+         self.check()
+--- a/P2b_registration.py
++++ b/P2b_registration.py
+@@ -91,6 +91,9 @@
+         self.invoke()
+         self.settings.write_text("deliver_copilot: yes\n")
+         original = self.note.read_bytes()
++        self.note.write_bytes(original + b"unmarked goldwren\n")
++        self.invoke(fixture.OLD)
++        self.note.write_bytes(original)
+         self.save(fixture.NEW, "--replace", fixture.sentence(fixture.OLD), "--asked")
+         self.invoke(fixture.NEW)
+         self.save(fixture.OLD, "--replace", fixture.sentence(fixture.NEW), "--asked")
