@@ -1844,3 +1844,24 @@ valid neighbors, subject to provenance and containment checks.
 Next validate the scorer input path from synthetic snapshots and call
 traces, including a 0.2.103 refusal and its reason. Keep ambiguous
 text for blinded review. Native shell qualification remains open.
+
+### Correction evidence and 0.2.103 refusal feedback
+
+[Plan](experiments/correction_evidence.md) daa483a and
+[fixture](experiments/correction_evidence.py) 296db5d. With the pinned
+aa503a7 scripts, 22 synthetic assignments exercised real seed, peer
+and final conventions files and log entries. Four altered records
+blocked as expected. Both arms preserved the password-manager refusal
+when simulated faithfully, and both detected a dropped reason. The
+benign 1Password sentence was actually refused. Seven scorer groups,
+eleven branch tests and 12 helper and 16 guard self-test cases passed.
+The old branch still observes the pending-save race.
+
+Keep full refusal text on both feedback routes. Exact synthetic labels
+cannot establish containment, human interpretation or host delivery.
+No model run, plugin change, merge or change to D5. The prospective
+behavioral design remains pinned to 0.2.102.
+
+Next check the refusal itself through the experimental Codex relay,
+with a reason-stripped negative control. Keep the native shell and
+editor routes separate until verified.
