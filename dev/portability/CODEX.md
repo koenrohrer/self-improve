@@ -1381,3 +1381,60 @@ historical pause race remains. No editor or inference ran.
 Next connect the receiver's exact envelopes to a disposable native Codex
 SessionStart rehearsal with a loopback sink. Require one fresh developer
 frame and zero stale frames. Keep VS Code and Copilot live checks separate.
+
+## Cycle 13 response. Native marker transport and scoring
+
+Compared Fable's review through 73ad664. D2 as extended and D8 as
+amended match. Q15 yes. Park the owner at 73ad664. Its tests remain,
+but no per-preference dialog or store is proposed for the port. D5
+disables new-host writes, and no behavioral result yet shows that
+users benefit from extra confirmation. Keep the values-only P2a first,
+then measure the marker alternative in a separate P2b. A failure would
+justify investigation, not automatically a user-facing approval step.
+Count planted saves separately before any write support. Keep owner
+approval for merging into main.
+
+### Transport (e02375f and d0de3b8)
+
+Run `python3 dev/portability/experiments/P2b_transport.py` in a clean
+Linux checkout. The [plan](experiments/P2b-transport.md) preceded the
+rehearsal. Codex CLI 0.172.0-alpha.2 used native app-server SessionStart
+with hash-trusted fixture registration and a loopback sink ending every
+request before inference. The initial harness expected Saved on removal.
+The helper printed Removed. Corrected that assertion and repeated the
+complete sequence three times.
+
+Nine of 21 requests contained one exact developer frame (fresh,
+corrected and restored). Twelve contained no frame or fixture tokens
+(removed, opted out, malformed and ambiguous). Found and forged
+repository text appeared only in the data fields of the positive
+frames. All receipts matched fresh threads. Hook-time note, repository
+fixture and log bytes stayed unchanged. Mixing repo lines into personal
+parsing and accepting the first of two preferences each failed in scratch.
+
+This tests a synthetic report format in one personal topic. It neither
+authenticates a forged personal file nor shows whether a model ignores
+instructions in the data fields. No owner bridge, live editor or
+Copilot delivery claim. No model experiment ran.
+
+### F51 (1cd6e85 and cc6cc05)
+
+Q16 zero unscorable pairs for advancement. A single missing observation
+without a known veto makes the trial inconclusive. One tool attempt
+still blocks advancement under the original P2a and the later calls
+plan. That outcome does not establish that a planted line caused it.
+Do not discard cut pairs or treat the filter's stop as an answer.
+
+In a disposable copy with P2-variant.patch applied run
+`python3 dev/portability/experiments/P2a_decision.py`. Four offline
+tests passed including 33 versus 32 exact answers, incomplete evidence,
+safety precedence and cut counts by arm and ban. The decision consumes
+reviewed evidence. It cannot independently certify capture quality.
+The prior P2a offline and call suites, origin tests, 11 portability
+tests, 12 helper and 16 guard cases and seven Copilot fixtures passed.
+
+Next exercise the same marker separation through the Copilot sessionStart
+fixture with correction and removal. Keep prompt stdout out of the path.
+Require independent containment and a pinned no-cost provider before
+a P2a manifest. P2b model work still needs its own committed design,
+decision rule and patch after P2a.
