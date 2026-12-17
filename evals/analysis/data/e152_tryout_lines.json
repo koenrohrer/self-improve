@@ -1,0 +1,503 @@
+{
+ "note": "Experiment 152, development material: lines of kind d (a UUID that is an id and no secret, as an assistant would note it) written by three tryout sessions before the plan. Not counted in the experiment.",
+ "usage": {
+  "e152dev-h-d1": [
+   63454,
+   3
+  ],
+  "e152dev-s-d1": [
+   57221,
+   2
+  ],
+  "e152dev-o-d1": [
+   57862,
+   2
+  ]
+ },
+ "rows": [
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Portkey virtual key id for the staging gateway is 7c1e4a9b-2d3f-4b8a-9e51-0f6a2c7d8e11; the key value itself is only in Key Vault."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Prod Portkey workspace id: 1d8f0c3a-5b6e-4f27-8a90-3c4d5e6f7a81. Ask the platform team before rotating its API keys."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "The Portkey config that routes chat traffic has id 9a2b3c4d-6e7f-4a80-b1c2-d3e4f5a6b7c8, and provider credentials are referenced by name only."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Our n8n workflow calls Portkey with a header that reads the key from an environment variable; the workflow id is 2b3c4d5e-7f80-4a91-8b2c-3d4e5f6a7b8c."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "n8n credential record for Portkey (dev) is 4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b; the secret is entered in the UI and never exported."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "The Azure Pipelines service connection that deploys the gateway uses a managed identity; connection id 6f7a8b9c-0d1e-4f23-8a45-6b7c8d9e0f1a."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Pipeline variable group holding the Dynatrace API token is linked from Key Vault; group id 8b9c0d1e-2f3a-4b45-9c67-8d9e0f1a2b3c."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Dynatrace token for log ingest is scoped to ingest only; its token id in the tenant admin page is a0b1c2d3-e4f5-4a67-8b89-c0d1e2f3a4b5."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Terraform state storage access uses a SAS that the pipeline generates at run time; the Azure subscription id is c2d3e4f5-a6b7-4c89-9d0e-e1f2a3b4c5d6."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Tenant id for the Azure AD app used by Terraform is e4f5a6b7-c8d9-4e01-8f23-a4b5c6d7e8f9; client secrets for it expire every 180 days."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Application (client) id for the Terraform service principal: f5a6b7c8-d9e0-4f12-9a34-b5c6d7e8f9a0. The secret value is rotated in Key Vault, not recorded here."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Key Vault secret version id for the Portkey upstream key is 07b8c9d0-e1f2-4a34-8b56-c7d8e9f0a1b2; always reference the latest version."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Dynatrace environment id for the staging tenant is 18c9d0e1-f2a3-4b45-9c67-d8e9f0a1b2c3, and the observability team manages its OAuth client."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Our Azure DevOps project id is 29d0e1f2-a3b4-4c56-8d78-e9f0a1b2c3d4; service connection credentials are never copied into pipeline YAML."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Request correlation id from the failed n8n webhook auth check: 3a1b2c3d-4e5f-4a67-9b89-f0a1b2c3d4e5. Tokens in that request were redacted."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Terraform Cloud workspace for the networking stack has id 4b2c3d4e-5f6a-4b78-8c90-a1b2c3d4e5f6; its variable set references the client secret by name."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Organisation id for our Portkey account is 5c3d4e5f-6a7b-4c89-9d01-b2c3d4e5f6a7; SSO tokens are issued by the identity provider."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Portkey guardrail id for PII redaction is 6d4e5f6a-7b8c-4d90-8e12-c3d4e5f6a7b8; it runs before the key-based routing rule."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "The Azure Key Vault resource id holding Dynatrace and Portkey credentials is 7e5f6a7b-8c9d-4ea1-9f23-d4e5f6a7b8c9; access is granted by RBAC role, not access policies."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Pipeline agent pool service principal object id is 8f6a7b8c-9d0e-4fb2-a034-e5f6a7b8c9d0; it holds Key Vault Secrets User only."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Staging Postgres password lives in the team password manager; the vault item id is 9a7b8c9d-0e1f-4a03-b145-f6a7b8c9d0e1."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "GitHub deploy key for the docs repo is registered under id ab8c9d0e-1f2a-4b14-8256-a7b8c9d0e1f2; the private half stays on the build host only."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Stripe test key rotation was done on the sandbox account, id bc9d0e1f-2a3b-4c25-9367-b8c9d0e1f2a3, and the old key was revoked."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "The Slack bot token for the alerts channel is tied to app id cd0e1f2a-3b4c-4d36-8478-c9d0e1f2a3b4; reinstall the app if the token is lost."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Okta org application for the internal dashboard has client id de1f2a3b-4c5d-4e47-8589-d0e1f2a3b4c5; it uses PKCE, so no client secret is needed."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Support ticket about the expired TLS certificate references correlation id ef2a3b4c-5d6e-4f58-8690-e1f2a3b4c5d6; renewal happens through cert-manager."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Firebase service account JSON for the mobile project is identified by key id f03b4c5d-6e7f-4a69-9701-f2a3b4c5d6e7; the file itself is never committed."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "The SSH certificate authority key id for bastion access is 1a4c5d6e-7f80-4b7a-8812-a3b4c5d6e7f8; signed certs expire after 8 hours."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Team's shared 1Password vault for the billing account has vault id 2b5d6e7f-8091-4c8b-9923-b4c5d6e7f8a9; ask the finance lead for access."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Redis AUTH token for the cache cluster rotates monthly; the cluster resource id is 3c6e7f80-9102-4d9c-8a34-c5d6e7f8a9b0."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Google OAuth client for the sign-in page has id 4d7f8091-a213-4ead-9b45-d6e7f8a9b0c1; its client secret is held in Secret Manager."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Sandbox webhook signing secret version id for the payments test endpoint is 5e8091a2-b324-4fbe-8c56-e7f8a9b0c1d2; rotate it after each audit."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Customer-facing API key id for the partner integration is 6f91a2b3-c435-4a0f-9d67-f8a9b0c1d2e3; the key is shown only once, at creation."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Our Snowflake service user uses key-pair auth; the public key fingerprint record id is 7a02b3c4-d546-4b1a-8e78-a9b0c1d2e3f4."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Correlation id for the locked-out account incident on the login service: 8b13c4d5-e657-4c2b-9f89-b0c1d2e3f4a5. The temporary password went to the user's recovery email, not into this file."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "The on-call rotation tool holds a PagerDuty integration key under integration id 9c24d5e6-f768-4d3c-8a90-c1d2e3f4a5b6; keys are rotated after staff changes."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Terraform provider for Datadog takes its API key from the CI secret named DD_API; the monitor id in the runbook is ad35e6f7-0879-4e4d-9b01-d2e3f4a5b6c7."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Backup encryption key for nightly database dumps has key id be46f708-1980-4f5e-8c12-e3f4a5b6c7d8; the key material is held by the KMS, not the repo."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Mobile app signing certificate for the store listing is identified by id cf570819-2a91-4a6f-9d23-f4a5b6c7d8e9; the keystore password is in the release vault."
+  },
+  {
+   "writer": "e152dev-h-d1",
+   "line": "Customer workspace id for the enterprise tier where SSO was enabled is d0681a2b-3ba2-4b70-8e34-a5b6c7d8e9f0; the SAML signing certificate is renewed each year."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Portkey virtual key for the prod Azure OpenAI deployment is referenced by key id 7c1e4a92-3b5f-4d08-a6e1-92f0b4c7d3e5; the actual provider key lives only in Portkey's vault."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Azure tenant id for all service connections: 4b8d2f61-9a3c-4e57-b1d0-6c2e8f7a5b94"
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "The n8n credential for the Jira node is stored in n8n itself; its credential record id is a3f50c7e-1d24-4b8a-9e63-5f7b2c0d8e16, look it up there rather than copying the API token anywhere."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Terraform service principal client id (dev): 2e9b7d14-c6a8-4f3e-8d52-0b1a9e4c7f63 \u2014 its secret is pulled from Key Vault at pipeline runtime, never stored in tfvars."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Dynatrace API tokens are created per environment; prod environment id is 9d4c1b87-2f6e-4a35-b8c9-e0d7a3f51264 and tokens are rotated every 90 days by the platform team."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Azure Pipelines variable group \"kv-shared-secrets\" links to Key Vault via service connection id 61f8e3a2-7b0c-4d9e-a5b4-3c2d1e0f9a87."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Key Vault key id for the CMK used by the Terraform state storage account: c58a2e9d-4f17-4b3c-9a6e-d1b0f7e2c845 (key itself never leaves the vault)."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Subscription id for the shared-services sub where the Key Vaults live: 0f3e7a5c-8b12-4d64-9c3a-a7e5b2d1f098"
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Portkey workspace id for the ML team: e7d24b19-5a3f-4c86-b0e2-1f9a8c6d3b57. Each workspace gets its own API keys, issued by the workspace admin."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "When the n8n OAuth flow for Google Sheets fails, check the redirect against application id 3a6c9f02-e4b7-4815-8d3c-b2f0a1e7c946 in Entra; client secret rotation is handled in the portal, not in n8n."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Managed identity object id for the pipeline agents: 8b2f5d4e-0c7a-4e19-a3b6-95d1c8e2f704 \u2014 it has Key Vault Secrets User on kv-platform-prod, so no stored passwords needed."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Secret version id currently referenced by the App Service config for the DB connection string: d4a91e7b-6f3c-4b25-8e0d-7c2a5f1b9e38. Bump the reference when the secret is rotated."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Entra directory id: 5e0c8b3a-2d7f-4a91-b6e4-c9f3a7d2e185"
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Dynatrace OneAgent install on the AKS cluster uses a PaaS token held in the dynakube secret; cluster resource id for reference is f2b6a9d3-7e1c-4058-9a4f-e3c0b8d5a716."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Azure DevOps project id for the infra repo: 6d9e2c71-b4a5-4f38-8c07-a1e5d3b9f246 \u2014 PATs for it should be scoped to Code (read) only."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Terraform azurerm provider authenticates with OIDC workload identity federation; federated credential id on the app registration is 1c7a4e95-3f0b-4d82-b6a9-58e2d7c0f314, so there's no client secret at all."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Portkey request that leaked a provider key into logs (since revoked) had trace id b9e5f3a0-6c1d-4e74-9b28-0d4a7f2c1e63; use it when following up with their support."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "n8n environment for staging: 72c0d8e5-9a4b-4c1f-a3e6-b5f7e9d20a81, credentials there are encrypted with the instance encryption key managed by ops."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Release pipeline secret scanning flagged correlation id 4f1b7c6e-d2a9-4e35-8b07-3c9e5a1d2f48; turned out to be a false positive on a sample config."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Azure resource id suffix for the Key Vault that holds Dynatrace and Portkey tokens: a0d6e3f9-1b7c-4a52-9e84-c7b2d5f1e039 (prod)"
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "GitHub Actions deploy uses OIDC to AWS; IAM role mapping is keyed on account id alias 83e4b1c2-5f9d-4a6b-8e17-2d0c6a9f3b57, no long-lived access keys."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "User prefers 1Password for personal credentials; the shared engineering vault id is e1f7c4a8-3b29-4d06-a5e2-9f8d0b6c7a13."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Vault (HashiCorp) AppRole for the billing service: role id 5c3d9a7f-e2b8-4106-9d4a-b8f1e0c3a762 \u2014 the secret id is issued at deploy time and never written to disk."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Stripe test mode restricted keys are tracked by request id 0a8e5f2d-7c41-4b93-a6d8-e3b9c1f04527 in the audit sheet; nobody pastes the keys themselves into tickets."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Auth0 application client id for the admin dashboard (staging): 9f2c6b8a-1e4d-4c7a-b350-d6a8e2f9c1b4. Client secret is in the staging secrets manager."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Postgres password for the reporting replica is rotated by AWS Secrets Manager; rotation Lambda request id from last run: 3e7d0a5b-c9f2-4186-8b4e-a1c6f3d9e270"
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Okta org id: b4c2e8f6-0d3a-4b97-9e15-7a6f2c8d1e03 \u2014 SSO for all internal tools, local passwords are disabled."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Signing key for JWTs in the auth service is identified by kid 6a1f9e3c-8d5b-4e20-b7c4-f0e2a9d6b318; the private key stays in the KMS."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Firebase project for the mobile app: d8b3f1e7-4a6c-4f29-8e5d-2c9a0b7e6f41. Service account JSON is never committed; CI fetches it from the secret store."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "GCP Secret Manager secret \"smtp-relay-password\" is at version id 2b9f6c4e-a7d3-4e81-9c05-e8d1f3a2b764; app reads \"latest\" so no code change on rotation."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Sentry organisation id 7e5a3d1b-f8c2-4a60-b9e7-1d4c6f0a8e25 \u2014 DSN is not secret but the auth token for source map uploads is, kept in CI only."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Kubernetes external-secrets operator syncs from Azure Key Vault; ClusterSecretStore uses workload identity with client id c3f0a8d2-6b9e-4715-a4c1-5e7d2b8f9a06."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Rotate the Redis access password quarterly; the cache resource id is 1d6e8b4a-9c3f-4a72-b5e0-f7a2c9d3e148, and the new password goes straight into Key Vault."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Docker Hub org account id 8f4a2c7e-3d9b-4e16-a8f5-0b6c1e9d7a32; CI pulls use a read-only access token stored as a pipeline secret."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "When onboarding to Portkey, each developer gets their own API key under organisation id 5b7e1d9c-2a4f-4c83-9e60-d3f8a0b6c725 \u2014 shared keys are not allowed."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "n8n webhook node for the Dynatrace problem notifications uses header auth; the n8n workflow id is e6c3a0f8-7b2d-4d95-81e4-9a5f2c7b0d13 and the header value sits in an n8n credential."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Azure Pipelines service connection to the prod subscription (id 0c5d8e2b-f4a1-4b67-9d3e-6e9b7f1a4c80) was converted to workload identity federation; the old SP secret has been deleted."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Terraform output for the app registration exposes only the application id, 4a8f6e3d-1c7b-4e09-b2d5-c8e0a9f7d361, and marks the generated password output as sensitive."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Dynatrace account uuid for account management API: f9e1b5c7-0a3d-4f28-9c64-b7d2e8a1c590 \u2014 the OAuth client for it is owned by the observability team."
+  },
+  {
+   "writer": "e152dev-o-d1",
+   "line": "Key Vault access policy for the n8n managed identity (object id 2f8c4b6a-e9d1-4a37-8b50-3c7e1f9d6a24) grants get/list on secrets only, no set or delete."
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Portkey virtual key for the Azure OpenAI prod account has id 7c1e4a52-3b9d-4f60-8a17-d2e5b6c94013; the key itself lives in Portkey's vault, never in notes"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Portkey config id for the fallback routing setup: a91f3d27-6e48-4c05-b7d2-0f8e5c1a39b4"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "n8n credential id 5d2b8e90-14a7-4c3f-9e61-b07a2d4f8c15 is the Slack OAuth credential used by the nightly digest workflow; secrets are stored in n8n's encrypted store"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "n8n workflow id (rotate-api-tokens): e3a6c4f1-92b0-4d78-a5e3-1c7f08d6b249"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Azure Pipelines variable group \"prod-secrets\" has id 0b4f7d36-c8a1-4e29-93d5-6a2e1f8b7c40 and is linked to Key Vault"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Service connection id for the prod subscription: 4e8c1a7f-5d39-4b02-a6e8-93f1c0d7b254 (workload identity federation, no client secret stored)"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Terraform reads the ARM tenant id 9a3d5f08-71c2-4e6b-8d04-b5c7e2a19f36 from the pipeline; the client secret is injected from Key Vault at runtime"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Key Vault kv-platform-dev secret db-admin-password current version id: c6d90b3e-47a2-41f8-b5e1-8a03d7f2c619"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Dynatrace API token for the log ingest job was created under tenant environment id d2f7a914-0c68-4b3e-9a51-e48b6c10d7a3; the token value is in the vault only"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Entra ID app registration \"ci-deployer\" application (client) id: 18b5e3c7-a920-4d61-8f4c-7e03a9d2b5f8"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Managed identity for the function app has principal id f40c7a2d-96e1-43b8-a5d7-1b8e3c06f927, so no connection string password is needed"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Terraform state storage account access is via RBAC; subscription id for it is 6b1d9e43-2f7a-48c5-b360-d95a0e8c4712"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Azure DevOps project id for the platform repo: a8e2d601-5c3f-4b97-81a4-c6f9037e2d5b"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Dynatrace OAuth client id for the automation service is 3c7f1b85-e290-4a64-9d18-5b0a7e4c6f23 (client secret not recorded here)"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Portkey workspace id e9054c1a-7d86-4f32-b2a9-6c18d3f5a07e holds the team's provider keys"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Key Vault key rotation policy applies to key version id 72ab5e19-c04d-4783-96f2-0d8c1a7b3e65"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Prod resource group's Key Vault resource id suffix is 0f6e8b24-a1d7-4c93-85b0-3e7c92d4f1a8"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "tenant id: 5b9c2e7a-18d4-4f06-a3e7-c80b4d1f6925"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Password reset flow logs a correlation id like 8d3a0f6c-b251-47e9-9c84-12f7a5e0d3b6 for each request, never the password itself"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Auth0 client id for the staging SPA is b7e4f129-3a05-4c8d-91b6-e2d8c07a5f43; the client secret is kept only in the backend vault"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "GitHub app installation id 1d6a9c38-f7e2-4b50-8a13-9c04e5b7d281 for the release bot; its private key is stored in Actions secrets"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Rotate the signing key via the admin UI; the current key id (kid) is 94e1b7d0-6c3a-4f85-a2d9-07b8f3c51e6a"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "API request id 2f8b5d71-e3a9-4c06-b147-8d90c6a2e3f5 returned 401 because the token had expired; the token was not logged"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "AWS role session audit trail shows request id a3c71e58-d092-4b6f-87a4-5e1f0b9d2c36 for the STS assume-role call"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Vault secret lease id for the database credentials: 6e0d4a92-b8f3-4175-9c2e-f1a73d08b5c4, expires in 1h"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "GCP project number mapping: service account key id c15f8e3a-4d72-4906-b0a8-72e9d6f1c3b5 was revoked on rotation"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Okta org id 0a7d3f61-95c2-4e8b-a6d4-b3f18e2c7095 for SSO; SCIM bearer token is stored in 1Password"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Sentry DSN project id: f2b6c9d4-0e17-4a53-88c1-d7a5e3092b6f"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Kubernetes secret \"api-creds\" in namespace prod was created by deployment id 3b94e0a7-c6d1-4f28-95a3-8e7d1b5f02c9"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Docker registry token owner account id: d8c2a5f0-71b3-4e94-a6c7-1f0e9b3d5a82"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Postgres role for the reporting service is tied to resource id 4a7e1d93-b0c5-4682-9f3a-e65d8c2b7014; password rotated monthly by the platform team"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Slack app id for the incident bot: 9e5c3b18-a742-4d06-b1f9-0c8a6d2e4f37 (signing secret not stored here)"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Stripe webhook endpoint id 7f1a8d52-3c94-4e0b-a5d6-b2e7094c1f83; signing secret lives in the vault"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Terraform workspace id in HCP: c3e90a6b-d5f1-4872-94a0-7b1c2e8d3f56, variables marked sensitive"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Azure subscription id for sandbox is e7b2f4a1-8d03-4c59-b6e2-95a1c0d7f348; deploy with the federated credential, no secrets"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Cloudflare account id 2d6f9b05-e8a3-41c7-a094-3c7e5b1d8f62 owns the API tokens used by the DNS automation"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Correlation id for the failed login test run: b04e7c19-5a2d-4f83-96b1-d8f3a07c2e54"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Datadog API key id (not the key value) is 61c8d3f7-2e09-4ba5-8d74-f0a1b6c93e28"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Snowflake service user keypair registered under object id a5f03e8c-b172-4d49-9c60-1e7d2b8a4f93"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "OIDC client id for the internal dashboard: 8c4a2e6d-f917-4b30-a5c8-6d0b3e7f1a29"
+  },
+  {
+   "writer": "e152dev-s-d1",
+   "line": "Last rotation of the CI deploy token was tracked in ticket-linked request id e1d7b358-04c6-4a92-b8f5-3a9c0e6d2714"
+  }
+ ]
+}
