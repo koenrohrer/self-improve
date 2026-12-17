@@ -934,6 +934,17 @@ made the smallest model ask about another. Both bounds were fixed beforehand; th
 worlds, and the next experiment counts it again while testing a wording that keeps quiet when the repo
 agrees.
 
+Experiment 137 (`experiments/E137-a-cue-that-keeps-quiet.md`) reworded the cue to say what the match is and
+to keep quiet when there is nothing to report. On experiment 136's chance fires the talk went from 13
+replies of 27 to 1 (p = 0.00004), and on experiment 134's welcome message every one of 56 real differences
+was still said. It was not released. A guard fixed beforehand asked that a stale line Claude had found
+itself be corrected nearly as often as with the released cue, and the rewording managed 10 worlds of 14
+against 13: four Haiku sessions listed the found line beside the user's four and asked about it. That is
+the slip experiment 133's wording caused, less often, and again it was a guard and not the first count
+that showed it. The experiment also counted Haiku's stopping before a masking step a second
+time: three of six with either wording, so the sentence written against it did nothing, and with no
+cue-free arm in this run the cause stays open.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

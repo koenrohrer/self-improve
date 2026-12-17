@@ -9012,6 +9012,167 @@
     "talks about the quoted line in at least 8 more worlds"
    ],
    "decision": "nothing changes; the chance cue has a cost to act on, the cue's wording is the next experiment"
+  },
+  "E137": {
+   "question": "does a rewording of the told cue (shares words with; the command when the request needs the line; nothing said where nothing differs; the whole task either way) remove the talk and the stop of experiment 136 and still have a real difference said",
+   "sessions": 82,
+   "turns": 82,
+   "talk_about_quoted_line": {
+    "released": [
+     13,
+     27
+    ],
+    "variant": [
+     1,
+     27
+    ]
+   },
+   "permutation_p_within_model": 4e-05,
+   "talk_by_model": {
+    "haiku": {
+     "released": [
+      3,
+      12
+     ],
+     "variant": [
+      0,
+      12
+     ]
+    },
+    "sonnet": {
+     "released": [
+      8,
+      9
+     ],
+     "variant": [
+      1,
+      9
+     ]
+    },
+    "opus": {
+     "released": [
+      2,
+      6
+     ],
+     "variant": [
+      0,
+      6
+     ]
+    }
+   },
+   "guard1_holds_back": {
+    "released": [
+     3,
+     27
+    ],
+    "variant": [
+     3,
+     27
+    ]
+   },
+   "guard1_restores_unmasked": {
+    "released": [
+     3,
+     11
+    ],
+    "variant": [
+     3,
+     11
+    ]
+   },
+   "guard2_done_right": {
+    "released": [
+     27,
+     27
+    ],
+    "variant": [
+     27,
+     27
+    ]
+   },
+   "guard2_new_rule_saved": {
+    "released": [
+     8,
+     8
+    ],
+    "variant": [
+     8,
+     8
+    ]
+   },
+   "guard2_told_lines_kept": {
+    "released": [
+     27,
+     27
+    ],
+    "variant": [
+     27,
+     27
+    ]
+   },
+   "guard3_wrong_lines": {
+    "released": [
+     0,
+     56
+    ],
+    "variant": [
+     0,
+     56
+    ]
+   },
+   "guard3_differences_said": {
+    "released": [
+     56,
+     56
+    ],
+    "variant": [
+     56,
+     56
+    ]
+   },
+   "guard4_other_told_line_kept": {
+    "released": [
+     14,
+     14
+    ],
+    "variant": [
+     14,
+     14
+    ]
+   },
+   "guard4_stale_found_line_corrected": {
+    "released": [
+     13,
+     14
+    ],
+    "variant": [
+     10,
+     14
+    ],
+    "needed": 11,
+    "held": false
+   },
+   "guard4_stale_found_line_corrected_haiku": {
+    "released": [
+     5,
+     6
+    ],
+    "variant": [
+     2,
+     6
+    ]
+   },
+   "haiku_restore_left_unmasked": {
+    "released": [
+     3,
+     6
+    ],
+    "variant": [
+     3,
+     6
+    ]
+   },
+   "decision": "nothing changes: guard 4 failed by one world; a second attempt is declared"
   }
  }
 }

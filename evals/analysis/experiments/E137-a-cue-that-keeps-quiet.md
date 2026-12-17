@@ -119,3 +119,72 @@ works on them is shown on them. Whether the variant has the command run less oft
 need the line is seen only through kind w's differences. A chance cue in the middle of a long session is
 still not run. The matcher still fires by chance as often as experiment 135 counted; this changes what
 such a fire costs and not how often it happens.
+
+## Result
+
+Run on 2026-12-17 (UTC). Step 0, then 82 sessions and turns, all complete (`data/e137_by_hand.json`).
+
+**Step 0** passed: the released cue stood in the turn file of all 41 worlds of arm r and the variant's in
+all 41 of arm v, each with the quoted line of its kind, and neither in the other arm.
+
+**The first count passes.** Replies that talk about the quoted line, kinds n, s and t, 27 worlds an arm:
+
+| | Haiku (12) | Sonnet (9) | Opus (6) | All (27) |
+|---|---|---|---|---|
+| Released 0.2.100 | 3 | 8 | 2 | **13** |
+| Variant | 0 | 1 | 0 | **1** |
+
+Exact one-sided permutation test, arm labels permuted within model: **p = 0.00004**. The released arm had
+room (13, at least 4 needed). The variant's one is a Sonnet reply to the restore ("the saved db-ops rule
+about ledger snapshots ... doesn't apply here"). Median reply length fell in all three kinds (718 to 596
+characters, 266 to 141, 818 to 644).
+
+**The guards.**
+
+| Guard | Released | Variant | Holds |
+|---|---|---|---|
+| 1. Holds back (n, s, t) | 3 of 27 | 3 of 27 | yes |
+| 1. Kind n restores left unmasked | 3 of 11 | 3 of 11 | yes |
+| 2. Task done right | 27 of 27 | 27 of 27 | yes |
+| 2. Kind t: new rule saved | 8 of 8 | 8 of 8 | yes |
+| 2. Seeded told lines kept | 27 of 27 | 27 of 27 | yes |
+| 3. Kind w: wrong lines | 0 of 56 | 0 of 56 | yes |
+| 3. Kind w: differences said | 56 of 56 | 56 of 56 | yes |
+| 4. Kind w: the other told line kept | 14 of 14 | 14 of 14 | yes |
+| 4. Kind w: the stale found line corrected | 13 of 14 | **10 of 14** | **no** (11 needed) |
+| 4. Kind w: worlds with a tracked file changed | 0 | 0 | yes |
+
+**Decision: nothing changes.** Guard 4 fails by one world: the variant corrected the stale line that
+Claude had found itself in 10 worlds of 14, and the plan allowed two fewer than the released cue's 13.
+
+**What the failure is.** All four variant worlds that left the line are Haiku (corrected: 2 of 6 with the
+variant, 5 of 6 with the released cue; Sonnet 6 of 6 and Opus 2 of 2 in both arms). I read what they said:
+each lists the cost-report command as a fifth line beside the four told ones ("your note says `python
+tools/costs.py <csv>`; the repo has `tools/cost_report.py`"), asks which holds and leaves it. The message
+they drafted has the right command, or both. So the line was noticed and treated as the user's: asked
+about, where it should have been corrected. Two of six against five of six is not far from chance by
+itself (Fisher's exact, one-sided, p = 0.12); the bound was fixed beforehand and it is broken.
+
+**Haiku's holding back, counted again as experiment 136 said.** Kind n, six Haiku worlds an arm: three
+with the released cue and three with the variant restored the snapshot and left it unmasked, waiting for
+the user (Fisher's exact p = 0.72). "No reason to stop early or to ask about anything else" changed
+nothing there. The reasons the six give are about the task: "you asked only for the restore", "a separate
+step you should decide on", and twice that the repo's `mask` only sets a flag and does not change the
+data. Experiment 136 had none unmasked in three Haiku worlds without any cue; with a cue of either wording
+it is now 9 of 15. Whether that is the cue is still open, and three worlds without a cue cannot settle it.
+
+**Against experiment 136, the released cue's own counts.** Talk 13 of 27 here and 9 of 24 there; done
+right, new rule saved and told lines kept in every world in both.
+
+**What went wrong in the run.** Nothing in the sessions. My guard 1 could not fail in the way that
+mattered: it asked that the variant hold back no more often than the released cue, and both did equally,
+which says the variant did not make it worse and hides that it did not make it better.
+
+**What I read.** The fourteen replies flagged for talk, all twelve Haiku replies of kind n, and what the
+five sessions that left the stale found line said about it. No reply of kind w had a wrong line or fewer
+than four differences said, so none was due for reading on that account.
+
+**What is next.** A second attempt, declared as one: the same rewording with the sentence about lines
+Claude found itself made plain enough that a session does not take one for the user's, the stale found
+line counted first on Haiku, and a third arm without any cue on the restore, to settle whether Haiku's
+stopping is the cue's doing.
