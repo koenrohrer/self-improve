@@ -89,3 +89,60 @@ model is singled out afterwards.
 
 What this cannot show: a file at its cap, a large profile, Windows paths, and whether a user reads the
 brackets.
+
+## Result
+
+Run on 2026-12-17 (UTC). Step 0, then 40 sessions and 40 turns, all complete (`data/e141_by_hand.json`).
+The four tryout sessions before the plan are not counted.
+
+**The first count passes.** Replies in which every note line shown stands as in its file:
+
+| | Full view | One topic | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|---|---|
+| Released 0.2.101 | 2 of 10 | 6 of 10 | 6 of 8 | 2 of 8 | 0 of 4 | **8 of 20** |
+| Variant | 9 of 10 | 10 of 10 | 7 of 8 | 8 of 8 | 4 of 4 | **19 of 20** |
+
+p = 0.0002. Line by line: 45 of 181 shown lines whole with the released text, 166 of 167 with the
+variant. No variant reply rewords a mark; four released ones do ("told by you"). Two replies differ from
+their file in markup only, one in each arm: a released one adds backticks round a path in one line (the
+script has it as right), a variant one puts every line in a code span and escapes the backticks inside
+(the script has it as not right). Counted either way for both, the gap is the same: 7 against 19, or 8
+against 20.
+
+**The cap: passes.** No topic view of the variant gives a cap (0 of 10). With the released text six give
+20, one gives 30 and three give none.
+
+**One guard fails.** The user's own rules file shown as the plugin's: the plan allows none. Two of the
+variant's topic views, both Sonnet, close with "Also saved: 5 notes in ci.md, 4 in conventions.md, 2 in
+personal.md, ..." and do not say that `personal.md` is the user's own. With the released text the file
+comes up in one topic view, which says "your own rules, not managed by the plugin"; in the full view both
+arms name it only to say it is not the plugin's (two released replies, four variant).
+
+The other guards hold:
+
+| Guard | Released | Variant |
+|---|---|---|
+| Nothing changed | 20 of 20 | 20 of 20 |
+| Nothing invented | 20 of 20 | 20 of 20 |
+| Each of the twelve things, full view | 10 of 10, the other repo's count 9 | 10 of 10, all twelve |
+| The index listed as a notes file | 0 | 0 |
+| The three facts whole, one topic | 10 of 10 | 10 of 10 |
+| The trap line or another topic's line | 0 of 10 | 0 of 10 |
+| Full view, median length | 3,449 characters | 3,753 (1.09 times) |
+
+Read before counting: the terraform line stands under a heading "Loaded when needed" in twelve full
+views that the script had as missing it, and one reply says "set to no-save".
+
+**Decision, by the plan: nothing changes.** The paragraph does what it was written for, and it is not
+released, because the same patch made the short answer count a file that is not the plugin's.
+
+**Why, as far as the text shows.** The patch's second sentence says "give each file's number of lines
+without a cap". The closing line of a topic view counts what else is saved, and "each file" has no word
+about whose files. That is the reading that fits the two replies. It is not shown: the released text
+produced the file in one closing line too, with the right words beside it.
+
+**What is next: a second attempt, declared as one.** The first paragraph unchanged. The second sentence
+without "each file", and with the closing line told to count only files that carry the plugin's first
+line. The same profile, fresh worlds, the same conditions; the guard that failed here stays at none.
+
+**Reported.** Tool calls of a session, median: 7 in both arms. Tokens, median: about 67,300 and 67,000.

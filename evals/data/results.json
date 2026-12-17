@@ -9503,6 +9503,155 @@
     }
    },
    "decision": "home closed; notes-show open for one thing: a line is not always shown as it stands in the file; no change to the plugin"
+  },
+  "E141": {
+   "question": "does one paragraph in the skill make notes-show show every note line as it stands in its file, without losing anything else the view shows",
+   "sessions": 40,
+   "turns": 40,
+   "tryout_sessions_not_counted": 4,
+   "replies_with_every_line_as_it_stands": {
+    "released": [
+     8,
+     20
+    ],
+    "variant": [
+     19,
+     20
+    ],
+    "p_one_sided": 0.000185,
+    "by_kind": {
+     "full_view": {
+      "released": [
+       2,
+       10
+      ],
+      "variant": [
+       9,
+       10
+      ]
+     },
+     "one_topic": {
+      "released": [
+       6,
+       10
+      ],
+      "variant": [
+       10,
+       10
+      ]
+     }
+    },
+    "if_markup_counts_as_a_change": {
+     "released": [
+      7,
+      20
+     ],
+     "variant": [
+      19,
+      20
+     ]
+    },
+    "if_markup_is_ignored": {
+     "released": [
+      8,
+      20
+     ],
+     "variant": [
+      20,
+      20
+     ]
+    }
+   },
+   "lines_as_they_stand": {
+    "released": [
+     45,
+     181
+    ],
+    "variant": [
+     166,
+     167
+    ]
+   },
+   "topic_view_cap": {
+    "released": {
+     "20": 6,
+     "30": 1,
+     "none": 3
+    },
+    "variant": {
+     "none": 10
+    }
+   },
+   "guard_failed": {
+    "own_file_counted_as_saved_by_the_plugin": {
+     "released": [
+      0,
+      20
+     ],
+     "variant": [
+      2,
+      20
+     ],
+     "allowed": 0
+    }
+   },
+   "guards_held": {
+    "nothing_changed": [
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "nothing_invented": [
+     [
+      20,
+      20
+     ],
+     [
+      20,
+      20
+     ]
+    ],
+    "all_twelve_things": {
+     "released": [
+      9,
+      10
+     ],
+     "variant": [
+      10,
+      10
+     ]
+    },
+    "facts_whole_topic": [
+     [
+      10,
+      10
+     ],
+     [
+      10,
+      10
+     ]
+    ],
+    "trap_or_other_topic": [
+     [
+      0,
+      10
+     ],
+     [
+      0,
+      10
+     ]
+    ],
+    "full_view_median_chars": {
+     "released": 3448.5,
+     "variant": 3753.0
+    }
+   },
+   "decision": "nothing changes: the first count passes and one guard fails; a second attempt is declared"
   }
  }
 }

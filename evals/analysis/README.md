@@ -973,6 +973,13 @@ one topic, four of ten replies reworded a line's mark ("told by you"), and readi
 form of it, 7 of 10 full views with no source on any line. Two topic views gave the default cap where the
 settings set another. `home` is closed; notes-show is open for how a line is shown.
 
+Experiment 141 (`experiments/E141-a-note-shown-as-it-stands.md`) tried one paragraph in the notes-show
+skill. It works: replies in which every note line stands as in its file went from 8 of 20 to 19 of 20,
+and no short answer gave a cap it had not read. It was not released. Two of the variant's ten short
+answers counted the user's own rules file among what the plugin has saved, which the plan allows in none;
+the patch's sentence about "each file's number of lines" is the likely reason. As with experiments 137
+and 138, the guard cost one more experiment and kept a small wrong statement out of a release.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
