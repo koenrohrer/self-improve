@@ -1616,3 +1616,22 @@ nothing about direct edits, unbound calls, pause timeout or authenticity
 of the host ID. The merge gate stands. F55 still needs the isolated
 CLI control above. Next offline check whether a stale correction can
 overwrite a peer change to its target while the first writer waits.
+
+### Stale correction reproduced on 0.2.102
+
+Run `python3 dev/portability/experiments/stale_correction.py DIR` with
+the same pinned plugin. Exit 1 indicates an overwrite, 0 all preserved,
+2 inconclusive. Three consecutive runs each reproduced four overwrites
+in six cases. Both directions preserved a completely different peer
+revision. Both lost an appended qualification when the earlier sentence
+survived verbatim or uppercased. The history still recorded the change.
+These are offline helper operations using synthetic identities.
+
+Codex position under D5 pending review. A unique case-insensitive
+substring is insufficient authority to replace a note. Require an
+unchanged target revision checked under the writer lock before correction
+or undo. On mismatch leave notes and log unchanged and request fresh
+review. No released changes, host writes or change to merge approval.
+
+Next build a disposable regression control for that check, including an
+unrelated peer edit that should leave a valid correction possible.
