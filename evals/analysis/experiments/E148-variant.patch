@@ -1,0 +1,130 @@
+--- a/hooks/secret-guard.sh
++++ b/hooks/secret-guard.sh
+@@ -152,17 +152,60 @@
+   return $rc
+ }
+ 
+-random_looking() { # long enough, letters and digits mixed, not a NAME_LIKE_THIS, not a path
++name_by_parts() { # true when a string of 16 characters or more reads as a name: words and numbers joined by punctuation
++  # Judged by its parts, cut at every character that is not a letter or a digit:
++  #   plain   a word (also customerId, RegionCode), a number, a word and then a number (ed25519, node07), a number and
++  #           up to three letters (1b, 0300Z), a short form with a count in it (k8s, i18n),
++  #           or an id in capital hex digits (how fingerprints and entity ids are written)
++  #   heavy   12 characters or more in which letters, capitals and digits keep changing: what a generated value looks like
++  # A string with a heavy part is a value. Without one it is a name when at least a third of its letters and digits
++  # are in plain parts, so that a short odd piece (1ubuntu1, arm64v8, k8s, prime256v1) does not make a file's name a key.
++  local v=$1 p c x t total=0 plain=0 n=0 mixed=0 IFS='-_./:+=@~,;!#$%^&*()[]{}<>?|\\ '
++  local parts; set -f; parts=($v); set +f
++  for p in "${parts[@]}"; do
++    [ -n "$p" ] || continue
++    n=$((n + 1)); total=$((total + ${#p}))
++    [[ $p == *[0-9]* && $p == *[A-Za-z]* ]] && mixed=$((mixed + 1))
++    if [[ $p =~ ^(([a-z]+([A-Z][a-z]+)*|[A-Z]+|([A-Z][a-z]+)+)[0-9]*|[0-9]+([a-z]{1,3}|[A-Z]{1,3})?|[0-9A-F]+|[A-Za-z][0-9][0-9]?[A-Za-z])$ ]]; then plain=$((plain + ${#p})); continue; fi
++    [ "${#p}" -ge 12 ] || continue
++    c=${p//[0-9]/d}; c=${c//[a-z]/l}; c=${c//[A-Z]/U}
++    x=${c//ld/}; t=$(( (${#c} - ${#x}) / 2 ))
++    x=${c//dl/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    x=${c//lU/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    x=${c//Ud/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    x=${c//dU/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    [ "$t" -ge 4 ] && [ $((t * 5)) -ge "${#p}" ] && return 1
++  done
++  # a product key: four groups or more of capitals and digits, most of them with both (K7M2Q-9XB4T-...)
++  if [ "$n" -ge 4 ] && [ $((mixed * 2)) -gt "$n" ] && [[ $v =~ ^[A-Z0-9]{4,6}(-[A-Z0-9]{4,6}){3,}$ ]]; then return 1; fi
++  [ $((plain * 3)) -ge "$total" ]
++}
++
++random_looking() { # long enough, letters and digits mixed, not a NAME_LIKE_THIS, not a path, not a name with numbers in it
+   local v=$1
+   [ "${#v}" -ge "${2:-16}" ] || return 1
+   case $v in *[0-9]*) ;; *) return 1 ;; esac
+   case $v in *[A-Za-z]*) ;; *) return 1 ;; esac
+-  [[ $v =~ ^[A-Z0-9_]+$ ]] && return 1
++  if [[ $v =~ ^[A-Z0-9_]+$ ]]; then
++    # capitals and digits only: a constant's name, an id, a fingerprint ... unless letters beyond F and digits keep
++    # taking turns with no underscore anywhere, as in a base32 secret
++    local c x t
++    case $v in *_*) return 1 ;; esac
++    [ "${#v}" -ge 16 ] && [[ $v =~ [G-Z] ]] || return 1
++    c=${v//[0-9]/d}; x=${c//[A-Z]d/}; t=$(( (${#c} - ${#x}) / 2 ))
++    c=${v//[A-Z]/U}; x=${c//[0-9]U/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    [ "$t" -ge 4 ] && return 0
++    return 1
++  fi
+   [[ $v =~ ^[a-z0-9_.-]*/[a-z0-9_./-]*$ ]] && return 1
+-  # a name, not a value: two words and then more, joined by - or _ (ALICE_cf_c2pnb163v1, KAS-ECC-CDH_B-233)
+-  [[ $v =~ ^[A-Za-z]{3,}[_-][A-Za-z]{2,}[_-][A-Za-z0-9_-]+$ ]] && return 1
+-  # a name, not a value: words (each may end in a short number) joined by - _ . / :
+-  [[ $v =~ ^[-_./]?([A-Za-z]+[0-9]{0,4}|[0-9]{1,4})([-_./:]([A-Za-z]+[0-9]{0,4}|[0-9]{1,4}))+$ ]] && return 1
++  if [ "${#v}" -lt 16 ]; then
++    # a short value (a password): the test as it was. A name is two words and then more, joined by - or _,
++    # or words (each may end in a short number) joined by - _ . / :
++    [[ $v =~ ^[A-Za-z]{3,}[_-][A-Za-z]{2,}[_-][A-Za-z0-9_-]+$ ]] && return 1
++    [[ $v =~ ^[-_./]?([A-Za-z]+[0-9]{0,4}|[0-9]{1,4})([-_./:]([A-Za-z]+[0-9]{0,4}|[0-9]{1,4}))+$ ]] && return 1
++    return 0
++  fi
++  case $v in *[!A-Za-z0-9]*) name_by_parts "$v" && return 1 ;; esac
+   return 0
+ }
+ 
+@@ -228,7 +271,7 @@
+ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
+   local t=$1 rest m v re
+   KIND=""
+-  re='-----BEGIN [A-Z ]*PRIVATE KEY-----';                                          [[ $t =~ $re ]] && { KIND="a private key"; return; }
++  re='-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----';                                          [[ $t =~ $re ]] && { KIND="a private key"; return; }
+   re='(^|[^A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|$)';                     [[ $t =~ $re ]] && { KIND="an AWS access key"; return; }
+   re='(^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})';   [[ $t =~ $re ]] && { KIND="a GitHub token"; return; }
+   re='(^|[^A-Za-z0-9])xox[abeprs]-[A-Za-z0-9-]{10,}';                               [[ $t =~ $re ]] && { KIND="a Slack token"; return; }
+@@ -241,6 +284,12 @@
+   re='(^|[^A-Za-z0-9])[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}([^A-Za-z0-9_~.-]|$)'; [[ $t =~ $re ]] && { KIND="an Azure client secret"; return; }
+   re='(^|[^A-Za-z0-9])[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}';                 [[ $t =~ $re ]] && { KIND="a Terraform Cloud token"; return; }
+   re='(^|[^A-Za-z0-9])n8n_api_[A-Za-z0-9]{20,}';                                     [[ $t =~ $re ]] && { KIND="an n8n API key"; return; }
++  # Formats with a fixed opening that experiment 145 found missing, in one expression so that the cost is one match.
++  re='(^|[^A-Za-z0-9])(hvs\.[A-Za-z0-9_-]{24,}|pypi-AgEI[A-Za-z0-9_-]{20,}|dckr_pat_[A-Za-z0-9_-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|dapi[0-9a-f]{32}|lin_api_[A-Za-z0-9]{32,}|shp(at|ca|pa|ss)_[0-9a-f]{32}|key-[0-9a-f]{32}|GOCSPX-[A-Za-z0-9_-]{20,}|AGE-SECRET-KEY-1[A-Z0-9]{50,}|SK[0-9a-f]{32}|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}|IQoJb3JpZ2luX2Vj[A-Za-z0-9+/=]{50,})([^A-Za-z0-9_-]|$)'
++  case $t in *hvs.*|*pypi-AgEI*|*dckr_pat_*|*SG.*|*dapi*|*lin_api_*|*shp??_*|*key-*|*GOCSPX-*|*AGE-SECRET-KEY-1*|*SK*|*:AA*|*IQoJb3JpZ2luX2Vj*|*.*.*) [[ $t =~ $re ]] && { KIND="an access token"; return; } ;; esac
++  case $t in *hooks.slack.com/services/*) re='hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{20,}'; [[ $t =~ $re ]] && { KIND="a Slack webhook address"; return; } ;; esac
++  case $t in *sig=*)                      re='[?&]sig=[A-Za-z0-9%+/=]{30,}';                                      [[ $t =~ $re ]] && { KIND="a signed address (SAS)"; return; } ;; esac
++  case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
+ 
+   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
+   while [[ $rest =~ $re ]]; do
+@@ -267,12 +316,16 @@
+     rest=${rest#*"$m"}
+   done
+ 
++  # Is one of the words that name a secret in the text at all? Asked once, cheaply, before the expressions below.
++  local hasname=0
++  shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) hasname=1 ;; esac; shopt -u nocasematch
++
+   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
+-  rest=$t; re="passw(or)?d$Q*[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
+-  while :; do
++  rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
++  while [ "$hasname" = 1 ]; do
+     shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+     [ "$hit" = 0 ] || break
+-    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[3]}
++    m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
+     case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
+     if random_looking "$v" 6 && ! placeholder "$v"; then KIND="a password"; return; fi
+     rest=${rest#*"$m"}
+@@ -303,13 +356,15 @@
+   # "<name of a secret> : <value>", "<name> = <value>", "<name> is <value>", and "key is <value>".
+   # The value is what follows the last separator in the match, as before.
+   local last="^.*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*($VAL)\$"
+-  for re in "((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|pwd|credentials?)$Q*[[:space:]]*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*$VAL" \
+-            "[[:space:]]key[[:space:]]+is[[:space:]]+$Q*$VAL"; do
++  for re in "((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|passphrase|pwd|credentials?)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*$VAL" \
++            "[[:space:]]key([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*$VAL"; do
+     rest=$t
+-    while :; do
++    while [ "$hasname" = 1 ]; do
+       shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
+       [ "$hit" = 0 ] || break
+       m=${BASH_REMATCH[0]}
++      # "key: x" and "key = x" with nothing between belong to the rules for code and config above, which know a test key
++      if [[ $m == [[:space:]][Kk][Ee][Yy]* && -z ${BASH_REMATCH[1]} && ${BASH_REMATCH[2]} == [:=] ]]; then rest=${rest#*"$m"}; continue; fi
+       v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[2]}
+       if random_looking "$v" && ! placeholder "$v"; then KIND="a key, token or password value"; return; fi
+       rest=${rest#*"$m"}
