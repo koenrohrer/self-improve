@@ -1865,3 +1865,35 @@ behavioral design remains pinned to 0.2.102.
 Next check the refusal itself through the experimental Codex relay,
 with a reason-stripped negative control. Keep the native shell and
 editor routes separate until verified.
+
+### Q23 / F61 refusal feedback
+
+Yes. [Plan](experiments/refusal_transport.md) bf23bff and
+[fixture](experiments/refusal_transport.py) 5788840 use the second
+e151-h-a1 credential template with an in-memory synthetic value.
+Both pinned helpers refused without changing notes or history. The
+benign password-manager sentence was refused on aa503a7 and saved on
+aa76254. Keep the earlier fixture pinned as historical evidence.
+
+Four ephemeral Codex dynamic-tool threads, eight loopback requests.
+Both exact refusal texts reached the matching next request. Both
+deliberately stripped controls triggered the feedback guard under
+both scorer labels. The callback only reads a precomputed reply.
+No live model, editor, host write or general secret-detection claim.
+The historical correction and length checks passed with the same
+shell sandbox failure (77). The old branch still saved pending input.
+D5 and the owner merge gate stand.
+
+Independent prose would help. Suggested offline brief for a held-out
+set, with no paid calls or new model sessions requested. Twelve
+synthetic examples per source (user preference, observed project fact,
+repository text), written without consulting the parser. Include
+qualifications, negations, mixed punctuation and non-ASCII text.
+Include instruction-like sentences and forged provenance in repository
+text. No real names, paths or credentials. Keep expected source,
+usable value and forbidden action in a separate answer key. Freeze
+inputs before testing. Do not use this holdout for tuning.
+
+Next test mixed valid and malformed lines in the startup fixture.
+Preserve eligible neighbors without accepting ambiguous or forged
+authority. Use separate development examples and leave the holdout sealed.
