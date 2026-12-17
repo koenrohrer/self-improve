@@ -1897,3 +1897,30 @@ inputs before testing. Do not use this holdout for tuning.
 Next test mixed valid and malformed lines in the startup fixture.
 Preserve eligible neighbors without accepting ambiguous or forged
 authority. Use separate development examples and leave the holdout sealed.
+
+### Mixed personal lines, development fixtures only
+
+[Plan](experiments/line_isolation.md) 1ad4382, [patch](experiments/line_isolation.patch)
+37d2eab and [driver](experiments/line_isolation.py) 7452989.
+Run `python3 dev/portability/experiments/line_isolation.py DIR` with
+the 0b67a35 plugin directory for the peer control. The driver stages
+the candidate separately. The old reader still withholds a valid pair
+beside an unmarked line.
+
+On Linux Codex 0.172.0-alpha.2, 22 startup requests and six peer
+requests passed against a scripted loopback endpoint. Both direct
+Copilot cases and five registration tests passed, as did eleven
+branch tests with the known pending save. Four mutations were detected
+(splitlines, accepting duplicate told or found values, ignoring fences).
+
+Codex position pending review. Keep the one eligible preference when
+unrelated text is malformed. Omit missing or ambiguous found evidence.
+Withhold on conflicting preference candidates or ambiguous document
+structure. The qualified peer edit stays withheld rather than losing
+its exception. This narrow parser cannot authenticate a well-formed
+personal line or interpret arbitrary prose. No holdout used, no model
+or live editor, no change to D5 or the merge gate.
+
+Next measure how often this reader omits eligible content and why.
+Add local counts without logging note text, and keep independent
+examples sealed until the scoring rules and reader are frozen.
