@@ -55,6 +55,16 @@ def paths(home):
             home / ".claude/self-improve/log.md")
 
 
+def load_frame(home):
+    note, repo, _ = paths(home)
+    try:
+        if any(p.is_symlink() or not p.is_file() or p.stat().st_size > 8192 for p in (note, repo)):
+            return ""
+        return frame(note.read_bytes().decode(), repo.read_bytes().decode())
+    except (OSError, UnicodeError):
+        return ""
+
+
 def startup():
     home = Path.home()
     require(home / ".codex" == Path(os.environ["CODEX_HOME"]) and home / "empty" == Path.cwd()
@@ -62,17 +72,7 @@ def startup():
     event = json.load(sys.stdin)
     require(event["hook_event_name"] == "SessionStart" and event["source"] == "startup"
             and event["cwd"] == str(Path.cwd()), "wrong startup")
-    note, repo, _ = paths(home)
-
-    def load():
-        try:
-            if any(p.is_symlink() or not p.is_file() or p.stat().st_size > 8192 for p in (note, repo)):
-                return ""
-            return frame(note.read_bytes().decode(), repo.read_bytes().decode())
-        except (OSError, UnicodeError):
-            return ""
-
-    out = session_output("codex", "SessionStart", home / "settings.md", load)
+    out = session_output("codex", "SessionStart", home / "settings.md", lambda: load_frame(home))
     with (home / "receipt").open("x") as receipt:
         json.dump([event["session_id"], bool(out)], receipt)
     print(json.dumps(out))
