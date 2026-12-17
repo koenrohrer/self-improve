@@ -1,0 +1,162 @@
+--- personal_replay.py
++++ personal_replay.py
+@@ -1,5 +1,6 @@
+-"""Linux personal note replay comparison. See personal_replay.md."""
++"""Synthetic per-row revisions. See personal_epoch.md."""
+ import argparse
++import secrets
+ from hashlib import sha256
+ from pathlib import Path
+ import subprocess
+@@ -14,7 +15,7 @@
+ UPDATED = "Prefer short headings."
+ 
+ 
+-def trial(source, home, host, action, case, guarded):
++def trial(source, home, host, action, case):
+     work = home / "empty"
+     work.mkdir()
+     env = dict(PATH="/usr/bin:/bin", HOME=str(home), USERPROFILE=str(home),
+@@ -25,8 +26,7 @@
+         (hooks / name).write_bytes(pinned(source / "hooks" / name, digest))
+     helper = hooks / "si.sh"
+     layers = [pinned(PATCH, "fd47e05f772098ce1a7a9b303f40e8921786492e")]
+-    if guarded:
+-        layers.append(Path(__file__).with_suffix(".patch").read_bytes())
++    layers.append(Path(__file__).with_suffix(".patch").read_bytes())
+     for patch in layers:
+         subprocess.run(["patch", "--batch", "-F0", helper], input=patch, cwd=work,
+                        env=env, check=True, capture_output=True, timeout=5)
+@@ -37,11 +37,15 @@
+     peer = note_args(next(h for h in HOSTS if h != host), identity)
+     require(writer != peer, "session collision")
+ 
+-    def call(args, value, stream=None):
+-        fds = (stream.fileno(),) if guarded and stream else ()
+-        child = dict(env, REVIEW_FD=str(fds[0])) if fds else env
++    def call(args, value, *, interrupt=False):
++        child = dict(env)
++        if "--expect-sha256" in args:
++            child["ROW_REVISION"] = args[-1]
++            args = args[:-1]
++        if interrupt:
++            child["STOP_AFTER_RETIRE"] = "yes"
+         return subprocess.run(["bash", helper, *args], input=value + "\n", text=True,
+-                              pass_fds=fds, env=child, cwd=work, capture_output=True,
++                              env=child, cwd=work, capture_output=True,
+                               timeout=10, check=True).stdout.strip()
+ 
+     def save(args, value):
+@@ -50,7 +54,22 @@
+     def review(args, operation, target, stream):
+         stream.seek(0)
+         row, = [r for r in stream.read().splitlines() if r.startswith(b"- " + target.encode() + b" (")]
+-        return [*args, operation, target, "--expect-sha256", sha256(row).hexdigest()]
++        digest = sha256(row).hexdigest()
++        root = log.parent / "revisions"
++        lock = log.parent / "note.lock"
++        lock.mkdir()
++        try:
++            rows = (note.parent / (args[1] + ".md")).read_bytes().splitlines()
++            require(rows.count(row) == 1, "reviewed row changed")
++            root.mkdir(mode=0o700, exist_ok=True)
++            state = root / (args[1] + "." + digest)
++            if not state.exists():
++                with state.open("x") as out:
++                    out.write(secrets.token_hex(32) + "\n")
++            token = state.read_text().strip()
++        finally:
++            lock.rmdir()
++        return [*args, operation, target, "--expect-sha256", digest, token]
+ 
+     def snapshot():
+         return note.read_bytes(), log.read_bytes(), alternate.read_bytes()
+@@ -64,7 +83,7 @@
+         stale = review(writer, action, INITIAL, held)
+         if case == "recreated":
+             with note.open("rb") as current:
+-                reply = call(review(peer, "--remove", INITIAL, current), "", current)
++                reply = call(review(peer, "--remove", INITIAL, current), "")
+             require(reply.startswith("Removed:") and INITIAL not in note.read_text(), "peer delete")
+             save(peer, INITIAL)
+             require(note.read_bytes() == original[0], "recreation not byte-identical")
+@@ -72,20 +91,30 @@
+             path = note if case == "same" else alternate
+             args = [peer[0], path.stem, *peer[2:]]
+             with path.open("rb") as current:
+-                reply = call(review(args, "--replace", OTHER, current), UPDATED, current)
++                reply = call(review(args, "--replace", OTHER, current), UPDATED)
+             require(reply.startswith("Saved:") and UPDATED in path.read_text(), "peer edit")
+         before = snapshot()
++        state = log.parent / "revisions" / ("conventions." + stale[-2])
++        if case == "missing":
++            state.unlink()
+         if case == "wrong":
+-            with alternate.open("rb") as wrong:
+-                reply = call(stale, value, wrong)
+-        else:
+-            reply = call(stale, value, None if case == "missing" else held)
++            probe = stale[:-1] + ["0" * 64]
++            require(call(probe, value) == REFUSED and snapshot() == before, "wrong token")
++            require(state.read_text().strip() == stale[-1], "wrong token consumed review")
++        if case == "interrupt":
++            require(call(stale, value, interrupt=True) == "Interrupted" and
++                    snapshot() == before and not state.exists(), "bad interrupt")
++        reply = call(stale, value)
+         refused = reply == REFUSED
+-        require(refused == (guarded and case != "other"), "unexpected review decision")
++        require(refused == (case in ("recreated", "missing", "interrupt")), "review decision")
+         if refused:
+             require(snapshot() == before, "refusal wrote data")
+             with note.open("rb") as current:
+-                reply = call(review(writer, action, INITIAL, current), value, current)
++                fresh = review(writer, action, INITIAL, current)
++            require(fresh[-1] != stale[-1], "revision reused")
++            require(call(stale, value) == REFUSED and snapshot() == before, "replay after reissue")
++            reply = call(fresh, value)
++        require(not state.exists(), "revision not retired")
+ 
+     data, history, other = snapshot()
+     row, = [r for r in before[0].splitlines(keepends=True) if INITIAL.encode() in r]
+@@ -104,12 +133,10 @@
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("plugin", type=Path)
+     source = parser.parse_args().plugin.resolve()
+-    for guarded in (False, True):
+-        cases = ["recreated", "same", "other"] + (["missing", "wrong"] if guarded else [])
+-        for case in cases:
+-            accepted = 0
+-            for host in HOSTS:
+-                for action in ("--replace", "--remove"):
+-                    with tempfile.TemporaryDirectory() as folder:
+-                        accepted += trial(source, Path(folder), host, action, case, guarded)
+-            print("held" if guarded else "row", case, accepted, "of 4 accepted", flush=True)
++    for case in ("recreated", "same", "other", "missing", "wrong", "interrupt"):
++        accepted = 0
++        for host in HOSTS:
++            for action in ("--replace", "--remove"):
++                with tempfile.TemporaryDirectory() as folder:
++                    accepted += trial(source, Path(folder), host, action, case)
++        print("revision", case, accepted, "of 4 original reviews accepted", flush=True)
+--- si.sh
++++ si.sh
+@@ -1606,6 +1606,19 @@
+       echo "Not changed: review the current note again."
+       note_unlock; return 0
+     fi
++    # Disposable personal review only. Retire before any note/log write.
++    local state="$SI/revisions/$topic.$expected" token=""
++    if [ -z "$topic" ] || ! [[ ${ROW_REVISION:-} =~ ^[0-9a-f]{64}$ ]] ||
++       [ ! -f "$state" ] || [ -L "$state" ] ||
++       ! IFS= read -r token < "$state" || [ "$token" != "$ROW_REVISION" ] ||
++       ! rm -- "$state"; then
++      echo "Not changed: review the current file again."
++      note_unlock; return 0
++    fi
++    if [ "${STOP_AFTER_RETIRE:-}" = yes ]; then
++      echo "Interrupted"
++      note_unlock; return 0
++    fi
+   fi
+   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
+   if [ -n "$remove" ]; then
