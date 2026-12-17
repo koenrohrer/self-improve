@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +14,7 @@ const record = (key, option, bytes, revision) =>
 
 // All inputs except toolArgs come from the synthetic owner. No hook supplies scope.
 // One storage owner. A revoke can interrupt an open dialog or snapshot read.
-async function operate(editor, action, ...toolArgs) {
+export async function operate(editor, action, ...toolArgs) {
   const { host, profile, repo } = editor.scope;
   if (!['codex', 'copilot'].includes(host) ||
       ![profile, repo].every(id => typeof id === 'string' && id.trim())) return null;
@@ -227,9 +227,10 @@ function exercise(host, home) {
   console.log(host, count, 'fresh workers. Full owner rollback restored the old grant.');
 }
 
-if (process.argv[2] === '--fixture') {
+const direct = process.argv[1] && resolve(process.argv[1]) === self;
+if (direct && process.argv[2] === '--fixture') {
   process.stdout.write(JSON.stringify(await child(JSON.parse(readFileSync(0, 'utf8')))));
-} else {
+} else if (direct) {
   for (const host of ['codex', 'copilot']) {
     const home = mkdtempSync(join(tmpdir(), 'owner-fixture-'));
     try { exercise(host, home); } finally { rmSync(home, { recursive: true, force: true }); }
