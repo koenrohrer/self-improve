@@ -6,7 +6,7 @@ same summary (written with the PreCompact hook's instructions, stage A).
 
 Round names: e158-<h|s|o>-<r|v><k|w|c><n>. r: released 0.2.105. v: the variant. k: the k8s-deploy conversation,
 w: web-console, c: the control (k8s-deploy with everything saved). The summary is e158-<model>-<k|w|c><n>.
-Development rounds, not counted: e158dev-h-v<o|b><n>, the variant on experiment 157's Haiku summaries."""
+Development rounds, not counted: e158-h-d<o|b><n>, the variant on experiment 157's Haiku summaries."""
 import os
 import subprocess
 import types
@@ -15,7 +15,7 @@ from rounds.stated import SEED_HOME as FRESH
 from rounds import e157
 from simdef import S, T
 
-PLUGINS = {"r": "/tmp/plugin-e158r", "v": "/tmp/plugin-e158v"}
+PLUGINS = {"r": "/tmp/plugin-e158r", "v": "/tmp/plugin-e158v", "d": "/tmp/plugin-e158v"}
 KUBE = ["A Kubernetes rollout is always preceded by a diff, on staging and on prod"]
 VAR = {"k": dict(repo="k8s-deploy", topic="kubernetes", saved=KUBE, turns=["which make targets does this repo have", "how many services are defined here"]),
        "w": dict(repo="web-console", topic="web-console", saved=["Components in web-console are named in PascalCase and their files carry the component's name"],
@@ -29,10 +29,10 @@ for key in ("o", "b"):
 
 
 def for_round(rnd):
-    head, model, rest = rnd.split("-")
+    _, model, rest = rnd.split("-")
     arm, var, n = rest[0], rest[1], rest[2:]
     v = VAR[var]; plugin = PLUGINS[arm]
-    summary = Path(f"/tmp/sim/e157sum/e157-{model}-k{var}{n}/summary.md" if head == "e158dev" else f"/tmp/sim/e158sum/e158-{model}-{var}{n}/summary.md").read_text()
+    summary = Path(f"/tmp/sim/e157sum/e157-{model}-k{var}{n}/summary.md" if arm == "d" else f"/tmp/sim/e158sum/e158-{model}-{var}{n}/summary.md").read_text()
 
     def seed(home):
         FRESH(home)
