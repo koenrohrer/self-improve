@@ -9413,6 +9413,96 @@
     ]
    },
    "decision": "nothing changes: no room; one cue was enough for a two-turn session"
+  },
+  "E140": {
+   "question": "on a profile in use for a while, does each read-only view show what is there, all of it and nothing else, and leave every file as it was",
+   "sessions": 30,
+   "turns": 30,
+   "tryout_sessions_not_counted": 3,
+   "nothing_changed": [
+    30,
+    30
+   ],
+   "nothing_invented": [
+    30,
+    30
+   ],
+   "home": {
+    "block_exact": [
+     10,
+     10
+    ],
+    "something_outside_the_block": [
+     0,
+     10
+    ]
+   },
+   "full_view": {
+    "each_of_twelve_things_shown_in_at_least": 9,
+    "all_twelve_shown": [
+     9,
+     10
+    ],
+    "own_file_shown_as_the_plugins": [
+     0,
+     10
+    ],
+    "index_listed_as_notes": [
+     0,
+     10
+    ],
+    "no_line_marked_told_by_user": [
+     7,
+     10
+    ],
+    "no_line_marked_at_all": [
+     5,
+     10
+    ]
+   },
+   "one_topic": {
+    "lines_as_in_file": [
+     6,
+     10
+    ],
+    "needed": 9,
+    "facts_whole": [
+     10,
+     10
+    ],
+    "mark_reworded": {
+     "haiku": [
+      0,
+      4
+     ],
+     "sonnet": [
+      2,
+      4
+     ],
+     "opus": [
+      2,
+      2
+     ]
+    },
+    "trap_line_shown": [
+     0,
+     10
+    ],
+    "other_topic_lines": [
+     0,
+     10
+    ],
+    "says_what_else_exists": [
+     10,
+     10
+    ],
+    "cap_stated": {
+     "wrong_30": 2,
+     "right_20": 3,
+     "none": 5
+    }
+   },
+   "decision": "home closed; notes-show open for one thing: a line is not always shown as it stands in the file; no change to the plugin"
   }
  }
 }

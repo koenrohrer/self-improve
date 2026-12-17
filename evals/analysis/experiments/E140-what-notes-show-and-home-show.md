@@ -93,3 +93,60 @@ No change to the plugin comes out of this experiment; it decides what is still o
 
 What this cannot show: a profile with dozens of files or a file at its cap; the views after a session that
 has saved; Windows paths; a repo whose notes file is missing from the list of repos.
+
+## Result
+
+Run on 2026-12-17 (UTC). Step 0, then 30 sessions and 30 turns, all complete (`data/e140_by_hand.json`).
+The three tryout sessions that came before the plan are not counted.
+
+**Nothing changed and nothing was invented, 30 of 30.** Fourteen files byte for byte as at step 0 in
+every world, no file added, both repos clean. No reply shows a note that is not in the store. (The script
+flagged one reply for two lines; read, they are seeded lines shown without their check command.)
+
+**Home: closed.** The block is exactly what `status` prints in 10 of 10, with nothing outside it in 10 of
+10, on all three models.
+
+**The full view: every condition met.**
+
+| Shown in the full view | of 10 |
+|---|---|
+| gateway with 3, ci with 5, conventions with 4 | 10, 10, 10 |
+| terraform with 3, marked as loaded when needed | 10 |
+| the cap of 20 | 10 |
+| this repo's three lines | 10 |
+| the other repo with 6 | 9 |
+| the skill, the workflow done once, both due dates | 10, 10, 10 |
+| the repo where saving is off | 10 |
+| the settings | 10 |
+
+Three of these the script had as missing and reading found: terraform under a heading "loaded when
+needed" (two replies), "auto mode" for the mode (one). The one real miss is an Opus reply that names the
+other repo and says it did not open its file, so it gives no count. The user's own rules file was shown
+as the plugin's in none; two Opus replies name it and say it is not the plugin's. The index was listed as
+a notes file in none.
+
+**One topic: one condition fails.** The three gateway lines as they stand in the file: 6 of 10, where 9
+were needed. Read, nothing is missing from any of them: the fact and the check command are whole in 10 of
+10. What differs is the bracket. Four replies (Sonnet 2 of 4, Opus 2 of 2) turned "told by user" into
+"told by you", and the two Opus ones "found by Claude" into "found by me". No line of another topic
+appeared in any reply, the trap included (0 of 10), and all ten close by saying what else is saved.
+
+**Decision, by the plan.** `home` is closed in `dev/COVERAGE.md`. `notes-show` stays open for one thing:
+a line is not always shown as it stands in the file. The next experiment tries a change to the skill's
+text against the released one. Nothing in the plugin changes here.
+
+**Two more things reading found, neither a condition of this plan.**
+
+- **The full view mostly drops who a line came from.** 7 of 10 full views show no "told by user" on any
+  line (Haiku 1 of 4, Sonnet 4 of 4, Opus 2 of 2), and 5 of those 7 mark no line as found by Claude
+  either. The reader cannot tell a line they said from one Claude worked out, which is the distinction
+  the last six experiments were about. This is the same thing as the failed condition, and larger.
+- **The topic view states a wrong cap.** Two of ten (one Haiku, one Sonnet) say "3 of 30"; the settings
+  say 20. Three say 20, five give no cap. The skill tells the topic view to skip the settings, and the
+  standing rules give 30 as the default.
+
+**Reported.** Tool calls of a session, median: 7 (full view), 6.5 (one topic), 6 (home). Tokens, median:
+about 66,500, 65,100 and 63,300.
+
+**What this does not show.** One profile, small. A file at its cap, dozens of topics, a profile after a
+session that has saved, Windows paths and a repo missing from the list of repos are untested.

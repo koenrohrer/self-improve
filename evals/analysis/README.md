@@ -965,6 +965,14 @@ differences, the same as a variant with a second cue. The replay had counted wha
 not what a session needs: once told, a session keeps the instruction. Nothing changes. What a long or
 compacted session does is not known, and this harness cannot compact one.
 
+Experiment 140 (`experiments/E140-what-notes-show-and-home-show.md`) counted the two views that only
+read, for the first time. On one seeded profile and 30 sessions, no view changed a file or invented a
+note; `home` printed the status exactly in 10 of 10; the full view of notes-show showed each of twelve
+things in at least 9 of 10 and kept the user's own rules file apart. What failed is narrow: asked about
+one topic, four of ten replies reworded a line's mark ("told by you"), and reading showed the larger
+form of it, 7 of 10 full views with no source on any line. Two topic views gave the default cap where the
+settings set another. `home` is closed; notes-show is open for how a line is shown.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
