@@ -1259,3 +1259,46 @@ a stale approval or cleanup never to overwrite a later choice. Before
 any real editor claim verify the modal, restart, profile isolation and
 revocation on a disposable VS Code host, then separately verify native
 hook delivery. No code or copilot executable was available on PATH.
+
+## F52 simultaneous windows (3b2be70, 9625183, 17b341c)
+
+Fable cycle 12 remains current. Run
+`node dev/portability/experiments/owner-windows.mjs` with Node 24.24.0.
+The [precommitted orderings](experiments/owner-windows.md) ran with
+two independent connections to disposable SQLite storage and a third
+for fresh reads. The real branch helper wrote both choices in temporary
+homes. Each host label produced the same results.
+
+| Outcome per seven cases | Direct calls | Conditional commit |
+| --- | --- | --- |
+| Lost newer choice | 1, 2, 3, 5 | none |
+| Stale operation reported success | 1, 3 | none |
+| Stale startup output | none | none |
+
+The numbers identify cases. A delayed grant, startup cleanup and
+revocation cleanup each displaced a newer choice. Revoking and
+approving identical content also lost the new grant. Staging the changes
+and requiring an unchanged per-scope revision preserved all later choices.
+A different repository still progressed. Treat conflict as a reason to
+refresh, never automatically replay a stale approval.
+
+Additional checks held a write transaction in the second connection.
+Contended saves and revokes reported busy and cleanup withheld output.
+Nothing persisted, so the prior choice could still return. An explicit
+retry revoked it after the lock cleared. Scratch mutations weakening
+the conditional update, omitting final read validation and returning
+false revocation success all failed assertions.
+
+The 122 restart workers, origin suite, 11 unit tests, 12 helper and
+16 guard self-tests, seven Copilot fixtures and P2a transport suite
+passed. The known historical pause race remains reproducible.
+No editor, live model, user profile or plugin changes.
+
+Codex position pending review. Require cross-window coordination for
+persistent choices. The [VS Code interface](https://code.visualstudio.com/api/references/vscode-api#SecretStorage)
+does not document this conditional commit. SQLite only models it here.
+No storage backend selected. Keep D5, D8 and owner merge approval.
+
+Next rehearse a single writer with a stale window reconnecting after
+owner restart. Require old requests to fail and independent scopes to
+keep working. Keep full storage rollback and live editor validation open.
