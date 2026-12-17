@@ -1140,6 +1140,17 @@ it starts from. So the loss is in the session after the compaction and on the sm
 where the next experiment goes. One line was saved that nobody said: a plain summary had turned the
 assistant's own caution into a rule, and the session marked it as the user's.
 
+Experiment 158 (`experiments/E158-the-first-prompt-after-a-compaction.md`) tested the obvious fix for
+what 157 found: on a small model the last line of the first turn after a compaction tells it to stay
+quiet, so let that line carry the after-compaction sentence instead. From the same summaries Haiku
+saved 16 of 16 unsaved rules with the variant and none with the released plugin, whole and as the
+user's word, and nothing else changed for Sonnet or Opus. It is not released. The control, four
+sessions from a summary with nothing unsaved, was to save nothing and not mention the notes; it saved
+nothing and all four replies mention them, because my made-up conversation speaks of a make target the
+repository does not have and my question asked for the make targets. With no control on the released
+plugin there is nothing to hold that against. A guard stated as an absolute, on a fixture that
+contradicts itself, is my error twice over; the second attempt puts the control in both arms.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

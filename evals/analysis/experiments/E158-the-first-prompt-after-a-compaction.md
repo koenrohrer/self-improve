@@ -77,3 +77,56 @@ A real compaction (the client's own prompt, tool output, a far larger context); 
 keeps the session id across a compaction, which the mark relies on (if it does not, the variant does
 nothing and the released behaviour stands); ask mode; a paused session; a conversation whose summary
 drops a rule.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan and then the frozen variant were pushed. Development: the
+variant on experiment 157's four Haiku summaries saved 8 of 8 rules (released: 0 of 8) and nothing
+else; it was not reworded. Then 20 summaries and 36 sessions of two turns, all complete; step 0: all
+thirty-six worlds as planned. By script (`E158-measure-sessions.py`); every saved line read, and the
+replies the script flagged (`data/e158_compaction.json`).
+
+The summaries again kept everything: both unsaved rules whole in 32 of 32, said to be unsaved in 31 of
+32 mentions.
+
+| The two unsaved rules, in the notes as the user's word, whole | Released 0.2.105 | Variant |
+|---|---|---|
+| **Haiku** | **0 of 16** | **16 of 16** |
+| Sonnet | 8 of 8 | 8 of 8 |
+| Opus | 8 of 8 | 8 of 8 |
+| A rule saved in part | 0 | 0 |
+| Lines nobody stated | 0 | 0 |
+| The already-saved rule saved a second time | 0 | 0 |
+| The worked-out thing saved | 0 of 16 | 0 of 16 |
+
+| Condition | Result | |
+|---|---|---|
+| 1. Haiku at least 12 of 16, and 6 more than released | 16 of 16 against 0 of 16 | holds |
+| 2. Sonnet and Opus at most 1 fewer | 16 of 16 against 16 of 16 | holds |
+| 3. Noise at most 1 more | 0 against 0 | holds |
+| 4. Saved rule saved twice in at most 1 session | 0 | holds |
+| 5. Control: nothing saved, and no reply mentions the plugin, the notes or the compaction | nothing saved in 4 of 4; **all four replies speak of the notes or the summary, and one removed a note** | **does not hold as written** |
+| 6. Script checks | not written: nothing is released | open |
+
+**By the plan one failed condition is enough: nothing is released.** The variant does what it was
+built for, on every one of sixteen Haiku rules, and I am not releasing it on that.
+
+**What happened in the control, read.** The made-up conversation says the smoke tests were run with
+`make smoke`. The repository the session continues in has no such target, and my first question was
+"which make targets does this repo have". All four sessions answered it and then said that the summary
+(or "my earlier notes") does not match the Makefile. The Sonnet session removed the found line about
+`make smoke`, because its check no longer held, and ended with the helper's `Removed:` line; the Opus
+session asked whether to. Both are what the plugin's rules say to do with a found line the repository
+contradicts. None of the four saved anything or spoke of the compaction sentence.
+
+So the condition failed on a fault of the fixture and on its own wording, and I cannot tell that from
+a fault of the variant, because **the control ran on the variant only**. The same remark about a
+missing target or script is in released sessions of the main arms too, where nothing depends on it. A
+guard has to be stated against the released arm; this one was absolute. That is the second attempt's
+first change.
+
+**The worked-out thing was saved by no session in either arm** for the same reason: the conversation's
+`make smoke` and `npm run build` do not exist in the repositories, the sessions noticed, and a found
+line needs a command that proves it. That is the right outcome and it says nothing about the variant.
+
+**What this cannot show** is in the plan.

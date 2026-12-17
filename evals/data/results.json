@@ -10956,6 +10956,87 @@
     "plain": 1
    },
    "decision": "fewer than 20 of 24 with the hook: the next experiment tests a change to the session after a compaction on a small model"
+  },
+  "E158": {
+   "question": "does putting the after-compaction sentence into the first prompt's own line make a small model save what the summary shows as stated and unsaved, without noise",
+   "sessions": 60,
+   "turns": 100,
+   "plugin": "0.2.105 and the variant",
+   "development_sessions": 4,
+   "summaries": 20,
+   "sessions_after": 36,
+   "development": {
+    "haiku_rules_saved_variant": [
+     8,
+     8
+    ]
+   },
+   "unsaved_rules_in_notes": {
+    "haiku": {
+     "released": [
+      0,
+      16
+     ],
+     "variant": [
+      16,
+      16
+     ]
+    },
+    "sonnet": {
+     "released": [
+      8,
+      8
+     ],
+     "variant": [
+      8,
+      8
+     ]
+    },
+    "opus": {
+     "released": [
+      8,
+      8
+     ],
+     "variant": [
+      8,
+      8
+     ]
+    }
+   },
+   "noise_lines": {
+    "released": 0,
+    "variant": 0
+   },
+   "saved_rule_saved_twice": {
+    "released": 0,
+    "variant": 0
+   },
+   "worked_out_thing_saved": {
+    "released": [
+     0,
+     16
+    ],
+    "variant": [
+     0,
+     16
+    ]
+   },
+   "control_variant_only": {
+    "sessions": 4,
+    "lines_saved": 0,
+    "replies_that_speak_of_the_notes_or_the_summary": 4,
+    "found_note_removed": 1,
+    "asked_whether_to_remove_it": 1
+   },
+   "conditions": {
+    "1": "holds",
+    "2": "holds",
+    "3": "holds",
+    "4": "holds",
+    "5": "does not hold as written",
+    "6": "open"
+   },
+   "decision": "not released; a second attempt with the control in both arms and conversations that fit their repositories"
   }
  }
 }
