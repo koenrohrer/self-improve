@@ -1567,3 +1567,30 @@ cases passed. The historical branch pause race remains.
 
 Next independently check the released hook command shapes for F55 in a
 disposable copy, keeping script output separate from live CLI discovery.
+
+### Q17 / F55 command control, 0.2.102
+
+[Plan](experiments/copilot_release.md) at 7b46b36, [probe](experiments/copilot_release.py)
+at 0ac4806. Fourteen Bash invocations in two disposable homes with six
+pinned inputs from 0b67a35. The resolved root produced plain text for
+both startup commands and the prompt, and startup created state.
+Write and Edit each produced empty output for clean input and a nested
+deny for a synthetic token. Both decisions exited zero. With the missing
+path the rules command exited one, startup created no state and the
+prompt still printed fallback text. All four guard calls exited zero
+with stderr and empty stdout. No token echo, saved token or repo change.
+Six modified source files were each rejected in separate checks.
+
+The [CLI reference](https://docs.github.com/en/copilot/reference/hooks-reference)
+describes JSON startup context and drops command prompt output. A welcome
+state file cannot establish delivery. Neither zero exit nor a nested
+decision establishes protection. F55 stays open and D5 stands.
+
+The same eight pause tests observed pending input saved on this branch
+and refused with the pinned release for both host namespaces. Those
+tests accept either complete outcome. No general race guarantee follows.
+
+Next run the unmodified plugin alone in a disposable Copilot CLI profile
+with isolated local transport. Verify discovery, actual root and matcher
+dispatch, startup context and blocked synthetic writes before testing
+coexistence. Neither Copilot CLI nor VS Code was available here.
