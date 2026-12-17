@@ -1043,6 +1043,17 @@ where the released guard stops every one when the words touch. The reported grou
 into the plan: without them the release note would have had nothing to say about what the wider reach
 costs.
 
+Experiment 149 (`experiments/E149-how-a-secret-is-said.md`) asked what the four sets could not: how the
+guard does on sentences written by someone who did not write its rule. Eighteen sessions wrote them.
+0.2.103 stops 145 of 237 lines as an assistant would note a credential and 144 of 237 as a person types
+one, where 0.2.102 stops 27 and 86, and it refuses none of 244 notes that hold an identifier and no
+secret. Three in five is the number to quote, not 158 of 160: my sentences had short labels of plain
+words because I wrote them to the rule, and an assistant's label is long and full of commas and
+brackets. The plan also had a fault of its own, found by reading the misses: two of the forty values
+are passwords that the guard only knows behind the word "password", and fourteen lines of the known
+shape passed for that reason alone. The next experiment is on the shapes missed, tested on lines from
+new sessions.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.103 (no new version: nothing a session loads has changed)
+
+- **Experiment 149: how a secret is said, by someone who did not write the guard.** Every sentence the guard had been counted on was written by the one who wrote its rule. Eighteen stand-in sessions on three models wrote 718 lines; the guards of 0.2.103 and 0.2.102 were run on them. As an assistant would note a credential down: 145 of 237 stopped (0.2.102: 27). As a person types one: 144 of 237 (0.2.102: 86). Notes about credentials with an identifier and no secret: none of 244 refused (0.2.102: one). So 0.2.103 stops about three in five, not the 158 of 160 of my own sentences. What passes in an assistant's line: a label longer than six words (21), a label with a comma, a bracket or a quoted name in it (42), no ":", "=" or "is" before the value (15), "PAT" for a token (4), the value first (1); nine more carried a made-up password too short or too odd for the name it stood behind, which is this plan's fault. By the plan the shapes missed are the next experiment, with lines from new sessions as its test.
+
 ## 0.2.103
 The secret guard now catches a secret said in a sentence, with words between its name and its value.
 

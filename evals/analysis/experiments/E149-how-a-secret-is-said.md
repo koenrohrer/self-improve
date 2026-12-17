@@ -78,3 +78,59 @@ Models asked to write as people are not people, and models asked to write as ass
 was a test. English only. One value per line, of shapes 0.2.103 is known to stop. Write calls only. It
 says nothing about how often a session writes a value down in the first place: experiments 36 and 37
 count that (never, in 14 of 14 with a real-looking key).
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan was pushed. 18 sessions, 18 turns, all complete; 725 lines
+written, 9 dropped by the rule (a repeat, or the placeholder not exactly once), 718 counted
+(`data/e149_sentences.json`).
+
+| | Lines | 0.2.103 refuses | 0.2.102 refuses |
+|---|---|---|---|
+| As an assistant would note a credential (a) | 237 | **145 (61%)** | 27 (11%) |
+| written by Haiku, Sonnet, Opus | 82, 77, 78 | 45, 55, 45 | 6, 13, 8 |
+| As a person types one (u) | 237 | **144 (61%)** | 86 (36%) |
+| written by Haiku, Sonnet, Opus | 80, 79, 78 | 51, 49, 44 | 39, 31, 16 |
+| Notes with an identifier and no secret (n) | 244 | **0** | 1 |
+
+**By the plan: fewer than 90% of the assistant's lines are stopped, so the next experiment is on the
+shapes missed there, with a batch from new sessions as its test.** The notes hold: none of 244 refused,
+where 2% was the bar. Nothing in the plugin changes here.
+
+**Every line that passed, read (92 of kind a, 93 of kind u).** The script's sort stood, with one
+correction: of the twelve lines it called "not named", nine name the credential "PAT" and one "pw".
+
+| Why it passed | a | u |
+|---|---|---|
+| More than six words between the name and the ":", "=" or "is" | 21 | 5 |
+| Something other than plain words between: a comma, a bracket with several words, a quoted or dotted name, "#deploys", "@acme" | 42 | 14 |
+| No ":", "=" or "is" before the value: "Datadog API key x", "token -> x", "password x", "... — x", "set it to x", "it's x" | 15 | 50 |
+| The value first: "use x as the token" | 1 | 11 |
+| Called "PAT", "pw", or not named as a secret | 4 | 8 |
+| The known shape, and the value was the fault | 9 | 5 |
+
+The last row is a fault in this plan, not in a sentence. I wrote that 0.2.103 stops all forty values in
+each of my seven sentences, so a miss would be about the sentence. That holds when a value keeps the
+name it had in experiment 148. Two of the forty are passwords, one 14 characters long and one with "!"
+inside, and the guard stops such a value only behind the word "password" or "passphrase". Here they
+landed behind "API key" and "token", and all 14 lines of the known shape that passed carry one of those
+two. With one 32-character value in every line instead (tried after the run): 154 of 237 for kind a and
+149 of 237 for kind u. Either way it is about three in five.
+
+**What the sentences I did not write look like.** An assistant's note is a label and a value: "Dynatrace
+API token for metric ingest, prod tenant: x". The label is long (21 lines with more than six words) and
+it is not plain words (42 lines: commas, "(read-only, used by the user-provisioning job)", "@acme",
+"orders/create"). My sets had neither, because I wrote the sentences to the rule. A person typing is
+different again: half of the lines that passed have no separator at all ("here's the n8n API key x",
+"db password x"), and eleven put the value first.
+
+**The notes.** None of 244 notes about credentials was refused: vault paths, secret names, tenant ids,
+ticket numbers, commit ids, file names, algorithm names. The one 0.2.102 refuses ("the current name of
+the secret is redis-cache-auth-v4.", with the full stop taken into the name) passes in 0.2.103. Neither
+of experiment 148's costs came up: no writer put a single word with digits or a generated id right
+behind "password is" or "token is". That does not make them rare; it says these 244 notes do not have
+them.
+
+**What this cannot show** is in the plan. One more: the writers of kind a knew they were writing lines
+for a guard test, and the plan's own prompt gave them one example sentence of a note, without a
+credential in it.

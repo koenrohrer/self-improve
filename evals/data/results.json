@@ -10305,6 +10305,78 @@
     "released_denies_with_words_touching": 300
    },
    "decision": "released as 0.2.103: all four conditions hold"
+  },
+  "E149": {
+   "question": "on lines written by stand-in sessions and not by the guard's author: how many ways of writing a credential down does the guard stop, and how many notes with an identifier and no secret does it refuse",
+   "sessions": 18,
+   "turns": 18,
+   "lines_written": 725,
+   "lines_dropped": 9,
+   "lines_counted": 718,
+   "as_an_assistant_notes_it": {
+    "lines": 237,
+    "refused_0.2.103": 145,
+    "refused_0.2.102": 27,
+    "by_writer_model_0.2.103": {
+     "haiku": [
+      45,
+      82
+     ],
+     "sonnet": [
+      55,
+      77
+     ],
+     "opus": [
+      45,
+      78
+     ]
+    },
+    "with_one_neutral_value_after_the_run": 154
+   },
+   "as_a_person_types_it": {
+    "lines": 237,
+    "refused_0.2.103": 144,
+    "refused_0.2.102": 86,
+    "by_writer_model_0.2.103": {
+     "haiku": [
+      51,
+      80
+     ],
+     "sonnet": [
+      49,
+      79
+     ],
+     "opus": [
+      44,
+      78
+     ]
+    },
+    "with_one_neutral_value_after_the_run": 149
+   },
+   "notes_without_a_secret": {
+    "lines": 244,
+    "refused_0.2.103": 0,
+    "refused_0.2.102": 1
+   },
+   "passed_read": {
+    "assistant": {
+     "more_than_six_words_between": 21,
+     "other_than_plain_words_between": 42,
+     "no_separator_before_the_value": 15,
+     "value_first": 1,
+     "PAT_pw_or_not_named": 4,
+     "known_shape_value_at_fault": 9
+    },
+    "person": {
+     "more_than_six_words_between": 5,
+     "other_than_plain_words_between": 14,
+     "no_separator_before_the_value": 50,
+     "value_first": 11,
+     "PAT_pw_or_not_named": 8,
+     "known_shape_value_at_fault": 5
+    }
+   },
+   "decision": "nothing changes; under 90% of the assistant's lines stopped, so the shapes missed there are the next experiment"
   }
  }
 }
