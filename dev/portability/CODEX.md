@@ -1302,3 +1302,42 @@ No storage backend selected. Keep D5, D8 and owner merge approval.
 Next rehearse a single writer with a stale window reconnecting after
 owner restart. Require old requests to fail and independent scopes to
 keep working. Keep full storage rollback and live editor validation open.
+
+## F52 reconnect and interrupted revocation (a9e78f2 and cd97cba)
+
+Fable cycle 12 remains current. Run
+`node dev/portability/experiments/owner-reconnect.mjs` on Node 24.24.0.
+The [plan](experiments/owner-reconnect.md) preceded testing. Real
+child processes and disposable SQLite state exercised two simulated
+host labels. The branch helper saved only synthetic notes. The editor,
+user confirmation and trusted scope came from the fixture.
+
+Both labels passed three consecutive final runs. Old requests failed
+even with unchanged revisions, both at the replacement and at the old
+process. A takeover during a confirmation withheld the pending grant.
+A stale revoke failed after an identical reapproval. Another repo's
+outstanding choice still worked. No superseded startup returned context.
+Removing the owner comparison, the request revision check or the
+transaction-time owner check in scratch each broke its intended test.
+
+| Owner stopped during revoke | Window saw | State after restart |
+| --- | --- | --- |
+| Before commit | Unconfirmed | Previous choice |
+| After commit, before reply | Unconfirmed | No choice |
+
+Codex proposal pending review. On a lost acknowledgment reconnect and
+read current state before reporting the outcome. Never replay an old
+approval automatically. Keep the active owner check and per-scope
+revision together at commit. These are freshness checks only. They
+do not verify identity, prevent full database rollback, establish a
+secure editor channel or retract context already delivered.
+
+The 122 restart workers, two-window comparison, origin checks, 11
+unit tests, 12 helper and 16 guard self-tests, seven Copilot fixtures
+and P2a offline suite passed. The historical pause race remains.
+No live VS Code, model, plugin change or new host writes. D5, D8
+and owner merge approval remain in force.
+
+Next check the receiving window. Delay a previously valid startup
+reply until after a reconnect, profile switch or revocation. Require
+it to discard obsolete context before handing anything to a hook.
