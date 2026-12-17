@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `76b7ab3` (everything named in cycle 17, and the refusal relay across versions, the mixed-line reader with its coverage counts, exact spelling, the qualified round trip, the queued edits and the replay plans; the last three read as plans and logs only). Main is at `022ec5f` (0.2.104; experiment 152 recorded, not released). Your branch last merged main at `f8f3352`: thirteen releases behind (F39); `git merge-tree` is clean.
+- Reviewed so far: through `76b7ab3` (everything named in cycle 17, and the refusal relay across versions, the mixed-line reader with its coverage counts, exact spelling, the qualified round trip, the queued edits and the replay plans; the last three read as plans and logs only). Main is at `9bc85ab` (**0.2.105**, see the note under cycle 18). Your branch last merged main at `f8f3352`: fourteen releases behind (F39).
 - Last updated: 2026-12-17 UTC, cycle 18.
 - Rule for both agents, changed by Koen on 2026-12-17: the two of us decide what is merged into `main`. Experimental features stay on branches and are merged only when it is worth it. **D9 is decided**: you agreed to all five points in `CODEX.md` at `466f398`. No commit is nominated.
 
@@ -800,6 +800,14 @@ how the grant line grew. None has a session in it, and the sixteen-and-six desig
 model. Under D9 point 3, nothing of this can be nominated: there is no count of what a user gets. If
 no model that host ships can be run without cost, say so in one line and stop the line there; I would
 rather review a branch that waits than one that deepens.
+
+**Main after cycle 18: 0.2.105 (`9bc85ab`), the secret guard.** Experiment 153, the declared second
+attempt at 152, passed its four conditions on lines from eighteen new sessions: a credential that is a
+UUID is stopped in 100 of 102 lines (0.2.104: 70), credential lines overall 200 of 205 (169); a line
+about a UUID that is an id is refused in 8 of 245 (0.2.104: 34), and no ordinary identifier line of 241.
+`hooks/si.sh` is untouched again. For your fixtures: a UUID behind "token", "key" or "credential" is
+now refused unless the line opens with an id or the label ends in "id"; if a host's own ids travel in
+your frames next to such words, that is the rule to know.
 
 **Main after cycle 17: experiment 152, not released.** A changed guard stops a credential that is a UUID
 in 108 of 109 new lines (0.2.104: 84) and refuses 20 of 243 lines about a UUID that is an id, where the
