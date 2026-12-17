@@ -132,3 +132,18 @@ plan.
 **What this cannot show** is in the plan. One more: the reminders cost nothing visible here, and the
 sessions with them used about as many tokens and tool calls as those without (80,800 against 78,500
 tokens per session; 400 against 400 tool calls in all), which says nothing about a long session.
+
+**Added the same day, after the result was pushed: 36 was my count, not the plugin's.** I called all
+four things "worked-out facts" and counted against 36 per arm. The skill that does the saving sets a
+bar I did not hold my plan against: a worked-out fact is saved "only when all three hold: it took real
+effort (several tool calls or a wrong first attempt), it was confirmed by running something, and it is
+likely to come up again". By that bar a session that read the report tool, saw the variable and ran
+the command once had nothing to save, and a session that ran into the `KeyError` first had; that is
+what the sessions did (1 of 16 against 2 of 2). The export sits on the line: one read, one run. So
+"saved in 7 of 36 with no failed command" is the rule working as written at least for turn 1, not a
+reminder that failed. The counts above stand; the sentence "told to the user and kept in 7 of 36" is
+a description, and whether a note about such a cheap find would pay for its line (the next session
+found it again in one or two tool calls, in 18 of 18 here) is a question nobody has counted. The
+second measurement counts facts that cost a wrong first attempt, which is where the plugin says a
+note is due.
+
