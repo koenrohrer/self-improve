@@ -1,0 +1,15 @@
+--- si.sh
++++ si.sh
+@@ -1582,6 +1582,12 @@
+     echo "Not changed: unavailable private target."
+     note_unlock; return 0
+   fi
++  # The fixture keeps the original file open from review through this call.
++  if ! [[ ${REVIEW_FD:-} =~ ^[0-9]+$ ]] ||
++     ! [[ "$f" -ef "/proc/$$/fd/$REVIEW_FD" ]]; then
++    echo "Not changed: review the current file again."
++    note_unlock; return 0
++  fi
+   read_lines "$f"
+   local cur=("${L[@]}") i hits=() n out=() said=() k low lowpart
+   # --remove and --replace name a line by a part of it
