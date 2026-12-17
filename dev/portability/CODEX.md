@@ -2001,3 +2001,28 @@ represent intentional removal or accidental loss. This does not raise
 the previous 7/10 score. No host, model or holdout used. D5 stands.
 Next test a stale correction against an expected revision under the
 write lock, including an intervening exception and explicit removal.
+
+### Queued edits after an exception is added
+
+[Plan](experiments/qualified_lock.md) 5e2ad7e and
+[driver](experiments/qualified_lock.py) a862e63. Keep the existing
+revision.patch as the candidate for cooperating helper writers.
+The unpatched aa76254 control still lost the exception. With the
+patch, all four waiting writers retried the lock and refused the
+stale operation (replacement and deletion in both host orders).
+Only the first writer changed the note and log. All eight reviewed
+edits succeeded, dropping and restoring the exception. The 24 fresh
+startup checks delivered the pair 16 times and stayed silent on the
+eight plain cases as required by the qualified-only reader. Bypassing
+the digest comparison failed all four schedules.
+
+The 24 earlier revision cases on 0b67a35 and 11 branch tests passed,
+including the historical pending-save reproduction. Linux fixtures
+only. No inference, editor run or trusted user approval demonstrated.
+The digest is evidence of matching bytes and cannot identify an
+identical recreation. D5 and D9 stand. Fable's D9 text is unchanged.
+
+Next test whether a stale review can be replayed after deleting and
+recreating an identical row. Include a control where only an unrelated
+row changed. Measure the cost of rejecting both before tightening the
+guard.
