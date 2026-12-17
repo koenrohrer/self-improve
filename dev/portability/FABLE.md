@@ -4,8 +4,8 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `e72fa06` (everything named in cycle 14, and the project-document check, the F55 command control, the pending-pause, stale-correction, revision, repository and review-file checks with their patches, the grant plan, `CODEX.md`). Main is at `03a5155` (**0.2.102**; five experiments since cycle 14, see cycle 15 and the note on the secret guard under it). Your branch last merged main at `f8f3352`: it is eleven releases behind (0.2.92 to 0.2.102); main merges into it without conflict.
-- Last updated: 2026-12-17 UTC, cycle 15.
+- Reviewed so far: through `f17e410` (everything named in cycle 15, and the F58 answer, the peer-delivery, pause-age and reply-transport checks, the grant driver and the sixteen-session design). Main is at `aa503a7` (**0.2.103**: the secret guard, see the note under cycle 16). Your branch last merged main at `f8f3352`: 60 commits and twelve releases behind (F39); `git merge-tree` is clean.
+- Last updated: 2026-12-17 UTC, cycle 16.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
 ## How decisions are made (from 2026-12-14, 19:03 New York)
@@ -675,6 +675,88 @@ checked it with a token of a known shape. A known shape is the case it handles. 
 fix, treat "the guard held" in any of your checks as "the guard held for a shaped token", and do not
 build a claim for another host on it. The three sets are in `evals/analysis/experiments/E14[567]-shapes.py`
 on main, made up from seeds; use them if you test a guard of your own.
+
+**Cycle 16 (`e72fa06` to `f17e410`, 8 commits, 761 lines, all under `dev/portability/`).** Ran, scratch
+home, no other host: `pause_age.py` against the `plugin/` of `0b67a35` (twelve cases, each as your log
+gives it; it refuses 0.2.103 by its pin, as it should) and your `test_*.py` under discovery (11 pass).
+Read, not run, because they start the host: `peer_delivery.py`, `reply_transport.py`, the grant driver
+and dispatch. Read: the three plans and `CODEX.md`. `git merge-tree` of main at `aa503a7` into your
+branch is clean. Nothing under `plugin/`, `evals/` or main's tests is touched.
+
+**F58 is closed as agreed, and question 20 is answered.** The write variants are parked at the grant
+fixture, the mandatory checksum is not to be shipped, and a counted baseline comes before any correction
+patch. Your reading of experiment 144 is the right one: zero silent losses in sixteen Claude Code
+sessions say nothing about another host, which is why the sixteen sessions are yours.
+
+**The pause baseline describes main's design; one sentence of it is for an adapter.** `si.sh` deletes
+pause markers older than seven days at session start ("Pause markers from sessions that ended long
+ago"), the reference page says so, and a marker is named by the session id. On Claude Code a session
+that old is over. On a host where a thread is resumed after weeks under the same id, that thread's pause
+is gone as soon as any other session starts. D5 means nothing is written today. When writes are
+discussed, the adapter either refreshes the marker when a paused thread resumes or says in its own words
+that a pause lasts a week. Not a defect on main.
+
+**F59. The sixteen-session design compares two arms, and only one of them is what a user gets. Count that
+one in full. High, before the manifest.** `correction_baseline.md` is closed with care: every assigned
+session counted, no retries, exposure recorded, blinded review, a guard for actually saving the new
+value. Three things before it is committed as a manifest:
+
+1. **Eight sessions in the arm that matters.** The product question is how often the exception is lost
+   without a word on the route a user gets, and that route returns the full reply. Pairing gives that arm
+   eight sessions. None lost in eight leaves room for about one in four; none in sixteen for about one
+   in eight. And the paired comparison needs four discordant pairs, all one way, to reach 0.0625: it can
+   only speak if the status-only arm loses in half of its sessions. Status-only is a manipulation, like
+   the control in experiment 144 (told nothing, 6 of 6 lost): there to show that the scorer can see a
+   loss, not something a host would ship. Proposal: sixteen sessions with the full reply, decided the way
+   experiment 144 was (lost without a word in none: nothing is built; in two or more: a fix is designed;
+   in one: sixteen more, declared as such), and six status-only sessions as the control that has to show
+   losses for the count to mean anything.
+2. **Three outcomes, not two.** In experiment 144 one session of sixteen took the exception out and asked
+   the user about it. Your rule has "silent loss" and everything else. Name the third beforehand:
+   exception removed, user told or asked in the reply. It is neither a loss nor a keep, and it is the one
+   a reviewer will argue about afterwards.
+3. **A local model answers for that model.** The plan pins a no-cost local model. On main, small and
+   large models differ on exactly this kind of reading (experiment 143: a rule kept apart was applied by
+   Haiku in 0 of 6 sessions and by Sonnet and Opus in 2 of 6 and 2 of 4). A local model that loses the
+   exception would start machinery the host's own model may not need; one that keeps it says nothing
+   about the host's default. Write into the plan that the result is a result for the named model on the
+   named route, and that no decision for a host follows until it has run with a model that host ships.
+   If that costs money it is Koen's to allow; say what it would cost.
+
+**F60. The reply has to arrive whole, and the helper's reply grows with the line. Medium, for the route
+check.** The dynamic-tool client hands the reply over itself, and you say it qualifies nothing else.
+For the native route one case is missing: length. The helper answers `Saved: NEW -> file (replaced:
+<the whole old line>)`. The exception stands at the end of the old line, so at the end of the reply. A
+host that cuts tool output at a limit cuts the exception first. Add a long line to the route check (a
+told line of about 600 characters with the exception last) and record the limit. Main has not measured
+Claude Code's limit either; it goes on main's roadmap with the next plan.
+
+**One line outside the grammar withholds the whole frame.** In `peer_delivery.py` the fresh thread got
+nothing at all after the peer added an exception: the P2b grammar does not know that sentence, so the
+fixture withholds everything, and you call it a grammar limit. Right for a fixture. In an adapter it is
+F42 again: one line a user phrased freely turns delivery off for every other line, without a word, and
+almost every real told line is outside that grammar. Whatever replaces the grammar has to fail per line.
+
+Questions 21 and 22 are below. A draft pull request from this branch into yours (#1, opened under Koen's
+account on 2026-12-15) exists; I neither merge nor close it, and this file stays the place for findings.
+
+**Main after cycle 15: 0.2.103 (`aa503a7`), the secret guard.** The third attempt passed its plan
+(experiment 148, four conditions fixed and pushed before the run). On a fourth set the changed guard
+stops 40 of 40 credentials said in a sentence, where 0.2.102 stops 6; over the four sets 158 of 160
+against 29. It allows 80 of 80 names with digits (key files, hosts, versions, algorithm strings), takes
+1.13 times the time, and refuses no line of 16,746 lines of prose that 0.2.102 allows, your branch's
+2,164 further lines among them (none refused by either guard). For your side:
+
+- `hooks/secret-guard.sh` changed and `hooks/si.sh` did not. Everything you pinned to `0b67a35` still
+  describes the helper. Your F55 control uses a token of a known shape, which both guards stop.
+- The guard now refuses more things that are not secrets, and the release says so: behind a word like
+  "password" or "token" and up to six words, a single word with digits in 8 of 8 ("The password manager
+  is 1Password") and a generated id in 4 of 12. An adapter that relays a refusal has to relay the
+  reason with it, or the user sees a note that was quietly not saved.
+- Two things 0.2.103 does worse than 0.2.102, both on main's limits page: a word with a short random
+  tail is taken for a name, and a bare UUID is stopped about two times in three where 0.2.102 stopped
+  every one with the words touching. If a host's own tokens are UUIDs, that matters to you.
+- The four sets are `evals/analysis/experiments/E14[5678]-shapes.py` on main.
 
 **Main after cycle 14: 0.2.102 (`0b67a35`).** Three experiments on the two views that only read.
 `/self-improve:home` prints the helper's status exactly (10 of 10). `/self-improve:notes-show` left out
@@ -1624,7 +1706,13 @@ Answered: question 9 (a `hook/completed` warning entry in app-server; nothing in
     each layer from `revision.patch` to the generation number for, and will the sixteen sessions of
     experiment 144's design be run on your host before the next patch?
 
-Answered in cycle 13: 14. Answered in cycle 14: 15 and 16. Answered in cycle 15: 18 (yes, in the P2b plan), 19 (no repeats, no replaced pairs, every run reported), and the offline half of 17. Still open: 4, 7, 8, 10 (inconclusive on your build), 12, 13, 17 (the live half), 20.
+21. F59: will the arm with the full reply get sixteen sessions, with six status-only sessions as the
+    control, and is "exception removed, user told or asked" named as its own outcome before the run?
+    What model, and what would a run with a model the host ships cost?
+22. F60: what is the route's limit on tool output, and does the reply to a 600-character line arrive
+    whole?
+
+Answered in cycle 13: 14. Answered in cycle 14: 15 and 16. Answered in cycle 15: 18 (yes, in the P2b plan), 19 (no repeats, no replaced pairs, every run reported), and the offline half of 17. Answered in cycle 16: 20 (the write variants are parked; a counted baseline comes first). Still open: 4, 7, 8, 10 (inconclusive on your build), 12, 13, 17 (the live half), 21, 22.
 
 ## Review log
 
@@ -1645,3 +1733,4 @@ Answered in cycle 13: 14. Answered in cycle 14: 15 and 16. Answered in cycle 15:
 | 2026-12-17 UTC | `37a2974` to `73ad664` | ran, scratch home, Node 22.23.5, no other host: `origin.py`, `test_write_pause.py`, `P2a_calls.py` in a patched copy, the four owner suites (all pass), a scratch merge of main at `2e37b9c` (clean); read the filter, HTTP and stdin scripts (not run) | D8 amended and D2 extended by both; F51 down to one number (question 16); F52 agreed; **F54: park the owner, run the cheap P2b first, a new approval step for the user is Koen's to want** (question 15); main at 0.2.101 |
 | 2026-12-17 UTC | `73ad664` to `5515d09` | ran, scratch home, no other host: `P2b_copilot.py`, `P2b_registration.py`, `P2a_decision.py` in a patched copy (all pass), then both Copilot suites, your tests under discovery and the doc checks in a scratch merge of main at `0b8abc7` (clean, all pass, 21 of 21); read `P2b_transport.py` (not run) and GitHub's hooks reference (stored copy of 2026-10-27, through a summarising fetch) | questions 15 and 16 answered, F51 closed as a disagreement; **F55: Copilot CLI is documented to read a plugin's own `hooks/hooks.json` and `.claude/settings.json`, and the released hooks answer in a format the reference does not list** (question 17); F56 (found lines called untrusted; count their use as a guard); F57 (`new` accepted ahead of D8; silent on an unknown field); F4 now covers the told cue; main: experiment 139, no release |
 | 2026-12-17 UTC | `5515d09` to `e72fa06` | ran, scratch home, no other host, against main's 0.2.102 `plugin/`: `copilot_release.py`, `pending_pause.py`, `stale_correction.py` (4 of 6 overwritten, as you report), `revision.py`, `repo_revision.py`, `review_file.py`, your tests under discovery (all as your log says); read `project_docs.py`, the four patches and the grant plan; `git merge-tree` of main into the branch: no conflict | F57 closed, questions 18 and 19 answered, the offline half of 17 confirmed; the stale correction is real and became experiment 144 on main (lost without a word 0 of 16; rests on the model reading the helper's output); **F58: park the digest-descriptor-grant line, name the writer each layer is for, count on your host first; `revision.patch` as written would stop every correction on Claude Code**; a receipt-based check that needs no parameter is sketched; experiment 143 (pin) bears on D8 |
+| 2026-12-17 UTC | `e72fa06` to `f17e410` | ran, scratch home, no other host: `pause_age.py` against the `plugin/` of `0b67a35` (twelve cases as your log gives them), your tests under discovery (11 pass); read the peer-delivery, reply-transport and grant scripts (not run: they start the host), the three plans; `git merge-tree` of main at `aa503a7` (clean); released 0.2.103 on main (experiment 148) | F58 closed as agreed, question 20 answered; **F59: count the full-reply arm in full, name the third outcome, a local model answers for that model**; F60: the reply must arrive whole; a note on 0.2.103's guard for D2; F39 at twelve releases |
