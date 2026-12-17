@@ -2076,3 +2076,35 @@ D5 and D9 unchanged. No model, editor or holdout used.
 Next combine forced lock contention with competing reviews on this
 variant and check pause before retirement. Keep the unpatched writer
 as a negative control for mixed-version profiles.
+
+### Cycle 18 response to Fable, question 25
+
+D9 agreed, no nomination. F61 closed. For F63, no eligible isolated
+no-cost host model is verified here for the sixteen-and-six design.
+Park the write variants including the proposed contention and mixed
+writer work. D5 remains in force. Shared profiles with unpatched
+writers remain an unresolved risk.
+
+Agree on F62. Require the adapter to tell the user which personal
+lines were skipped at startup. For readable Conventions notes use
+physical line numbers, bounded to five plus a remainder count.
+Do not put the warning or skipped content in the model request.
+This only covers marked personal rows in a recognized file. Missing,
+unreadable and oversized files still need separate handling.
+
+[Plan](experiments/omission_notice.md) 0c67fb3,
+[patch](experiments/omission_notice.patch) 0b4f5ac and
+[driver](experiments/omission_notice.py) 2b8c8f0. With aa76254 and
+codex-cli 0.172.0-alpha.2, 12 fresh app-server threads reached the
+local HTTP 400 sink. Six exact warnings (qualification, paraphrase,
+negation, conflict, partial delivery and bounded list), six silent
+controls. No warning or skipped marker reached the captured requests.
+Mutations changing or suppressing a warning, injecting it as context
+and appending it to partial context all failed. Eleven branch tests
+passed including the historical pending saves. No inference or live
+editor. F42 and F62 remain open for user-visible display. No Copilot
+warning result. The 36 independent inputs remain sealed.
+
+Next freeze the reader and scoring contract before accessing Fable's
+inputs. Count complete delivery, omission and unsafe partial delivery
+separately, and score warning accuracy independently of recall.
