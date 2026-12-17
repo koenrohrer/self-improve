@@ -1341,3 +1341,43 @@ and owner merge approval remain in force.
 Next check the receiving window. Delay a previously valid startup
 reply until after a reconnect, profile switch or revocation. Require
 it to discard obsolete context before handing anything to a hook.
+
+## F52 receiving delayed startup replies (484dbec, f86729f, 0ac6318)
+
+Fable cycle 12 remains current. Run
+`node dev/portability/experiments/owner-delivery.mjs` and
+`node dev/portability/experiments/owner-reconnect.mjs`.
+The [plan](experiments/owner-delivery.md) preceded the comparison.
+Node 24.24.0 ran real child processes with disposable helper notes.
+Window transitions and the final [Codex](https://developers.openai.com/codex/hooks/)
+and [Copilot](https://docs.github.com/en/copilot/reference/hooks-reference)
+startup envelopes were simulated. No prompt fallback.
+
+Before the fix, two concurrent connects on one channel both returned
+repo A's ticket. The driver now assigns a distinct request ID and checks
+it for replies, checkpoints and dialog continuations. Both repositories
+received their own tickets, values and exact output envelopes in parallel.
+
+All three final runs passed for both labels. Per run, blind forwarding
+would have emitted a previously valid preference in 24 delayed cases.
+The receiver withheld all 24. These covered replacement, revocation,
+identical reapproval, profile, repo switch and return, thread, opt-out,
+lost trust, newer startup, change during validation, owner unavailable
+and note change. Each label also passed fresh approval, one-use delivery,
+independent repo progress and silence on resume. Four scratch mutations
+were caught, including dropped reply correlation and local invalidation.
+
+Codex proposal pending review. Bind one response to the latest startup
+in that window. Invalidate on every observed transition, revalidate the
+original scope ticket and check local state again before output.
+This assumes trusted transition notifications. It cannot detect a change
+after the final check or retract already delivered text. No authentication
+or atomic editor handoff is demonstrated. D5, D8 and merge approval stand.
+
+Restart, multi-window, origin, 11 unit tests, 12 helper and 16 guard
+self-tests, seven Copilot fixtures and P2a offline checks passed. The
+historical pause race remains. No editor or inference ran.
+
+Next connect the receiver's exact envelopes to a disposable native Codex
+SessionStart rehearsal with a loopback sink. Require one fresh developer
+frame and zero stale frames. Keep VS Code and Copilot live checks separate.
