@@ -71,3 +71,47 @@ limits page then says what the guard does with a secret told in a sentence, with
 experiments 145 to 147, and the line in `dev/COVERAGE.md` stays open.
 
 What this cannot show: Bash and Edit calls with these shapes; a language other than English; a real key.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan, the patch and the set were pushed (`data/e147_shapes.json`). No
+session.
+
+| | Released 0.2.102 | Changed guard |
+|---|---|---|
+| Named, none to six words between (condition 1) | 6 of 40 | **39 of 40** (38 needed) |
+| by words between: 0, 1, 2, 3, 4, 5, 6 | 6, 0, 0, 0, 0, 0, 0 | 6, 6, 6, 6, 6, 4 of 5, 5 of 5 |
+| Look-alikes allowed (condition 2) | 72 of 72 | **71 of 72** (72 needed) |
+| Time per call on 1,500 real lines, median (condition 3) | 5.35 ms | 5.53 ms (1.03 times; 1.25 allowed) |
+| Named with a comma between | 0 of 40 | 0 of 40 |
+| Not named | 0 of 40 | 0 of 40 |
+| The second set, named; the first set, named | 0 of 40; 17 of 40 | 38 of 40; 40 of 40 |
+
+**Decision, by the plan: nothing changes.** Conditions 1 and 3 hold. Condition 2 fails by one case.
+
+**The one look-alike that was stopped.** "The private key that the scanner uses is
+scanner_id_ed25519_2027.pem": a file's name. The released guard stops the same name when the words touch
+("The private key is scanner_id_ed25519_2027.pem", tried after the run). So the fault is older than this
+change and sits in the test for what a generated value looks like: "ed25519" has five digits after its
+letters, one more than the test allows a word in a name to end with. The wider rule only reaches it from
+more sentences. That does not excuse it: the condition is 72 of 72, and a guard that stops an ordinary
+note gets switched off.
+
+**The one credential that passed:** an SSH passphrase. "Passphrase" is not among the guard's name words,
+in either guard.
+
+**Where this leaves the guard.** Three experiments, three sets, 120 credentials outside its tests. Said
+in a sentence that names them, the released guard stops 23 of 120: 17 of the first set by their shape,
+and of the 80 in the second and third sets, for which it has no pattern, the 6 where the name and the
+value touch and none of the 74 where a word stands between. The changed guard stops 117 of 120 and one look-alike of 72; on
+71,576 lines of real notes and replies both refuse the same 2. It is still not released: the plan said
+72 of 72.
+
+**What is next.** The plan allows a third attempt only with a new idea, and this result points at one
+that is not a number turned up. Both misfires of the two attempts (tokens taken for names in experiment
+146, a name taken for a token here) come from one place, the hand-made list of what a name looks like.
+The idea: judge a value by its parts. Split at "-", "_", ".", "/" and ":"; a string whose parts are
+words, numbers and short mixed pieces is a name, and a string with a long mixed part is a value. That
+replaces three special cases with one rule. It needs a fourth set, mostly look-alikes that are names
+with digits in them: file names, image tags, host names, versions, ids. If that fails too, the question
+of what to release goes to the owner with these counts.

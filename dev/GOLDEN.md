@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 146 (0.2.47 to 0.2.102)
+## Experiments 1 to 147 (0.2.47 to 0.2.102)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -809,6 +809,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E144 | the released plugin alone: a told line gains an exception from another session after this one started, then the user gives this session a new value for the rule (16 sessions on three models), and a control where nobody changed the line (6) | new value saved 16 of 16; the exception kept in the notes 15, taken out and asked about 1, lost without a word 0 of 16; all 16 replies tell the user; control 6 of 6 | nothing is built; the result rests on the session reading the helper's output |
 | E145 | no session: the released secret guard (0.2.102) on forty kinds of credential that are in none of its tests, each in a sentence with a label and in one without, and on 24 look-alikes | denied 17 of 40 with a label, the same 17 of 40 without; look-alikes allowed 24 of 24 | a fault: the label rule needs the word and the value to touch; 18 fixed openings missing; nothing changes here, the fix is tested next on new shapes |
 | E146 | no session: the released guard against a changed one (up to four words between the name of a secret and its value; 17 fixed openings added), on a second set of forty other credentials in five sentence forms, and 48 look-alikes | named with words between: 0 of 40 released, 28 of 40 changed (38 needed); look-alikes allowed 48 of 48 both; 8.5 against 10.5 ms a call | nothing changes; eight misses are a five-word gap, four are value shapes; a second attempt with a third set is declared |
+| E147 | no session, the declared second attempt: the released guard against a changed one (up to six words between a name and its value; a long token that opens with words is a value), on a third set of forty other credentials in seven sentence forms, 72 look-alikes, and the time on 1,500 real lines | named: 6 of 40 released, 39 of 40 changed; look-alikes allowed 72 of 72 released, 71 of 72 changed (72 needed); 5.35 against 5.53 ms | nothing changes: one file name was stopped; a third attempt with one rule for names in place of three is declared |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

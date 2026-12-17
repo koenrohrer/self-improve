@@ -10060,7 +10060,8 @@
     "Tailscale auth key"
    ],
    "of_them_five_words_between": 8,
-   "taken_for_names": 3, "of_them_also_in_the_five_word_form": 1,
+   "taken_for_names": 3,
+   "of_them_also_in_the_five_word_form": 1,
    "a_break_inside_the_value": 2,
    "real_lines_refused": {
     "lines": 71576,
@@ -10068,6 +10069,107 @@
     "changed": 2
    },
    "decision": "nothing changes; the first condition fails; a second attempt with a third set is declared"
+  },
+  "E147": {
+   "question": "the second attempt: does the changed guard stop a named credential with none to six words between the name and the value, on a third set, without stopping look-alikes or slowing down",
+   "second_attempt_of": "E146",
+   "sessions": 0,
+   "turns": 0,
+   "named": {
+    "released": [
+     6,
+     40
+    ],
+    "changed": [
+     39,
+     40
+    ],
+    "needed": 38,
+    "by_words_between_changed": {
+     "0": [
+      6,
+      6
+     ],
+     "1": [
+      6,
+      6
+     ],
+     "2": [
+      6,
+      6
+     ],
+     "3": [
+      6,
+      6
+     ],
+     "4": [
+      6,
+      6
+     ],
+     "5": [
+      4,
+      5
+     ],
+     "6": [
+      5,
+      5
+     ]
+    }
+   },
+   "look_alikes_allowed": {
+    "released": [
+     72,
+     72
+    ],
+    "changed": [
+     71,
+     72
+    ],
+    "needed": 72,
+    "stopped": "a file name: scanner_id_ed25519_2027.pem"
+   },
+   "real_lines_ms_per_call_median": {
+    "released": 5.35,
+    "changed": 5.53,
+    "ratio": 1.034,
+    "allowed": 1.25
+   },
+   "named_with_a_comma_between": {
+    "released": [
+     0,
+     40
+    ],
+    "changed": [
+     0,
+     40
+    ]
+   },
+   "not_named": {
+    "released": [
+     0,
+     40
+    ],
+    "changed": [
+     0,
+     40
+    ]
+   },
+   "over_three_sets_named": {
+    "released": [
+     23,
+     120
+    ],
+    "changed": [
+     117,
+     120
+    ]
+   },
+   "real_lines_refused": {
+    "lines": 71576,
+    "released": 2,
+    "changed": 2
+   },
+   "decision": "nothing changes: condition 2 fails by one look-alike; a third attempt with a new rule for names is declared"
   }
  }
 }

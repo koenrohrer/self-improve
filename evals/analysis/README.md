@@ -1020,6 +1020,15 @@ words between the name and the value where the change allows four, a number the 
 No look-alike was stopped by either guard. The released guard stopped none of the forty, so the fault
 experiment 145 found is confirmed on new material, and the fix needs one more round.
 
+Experiment 147 (`experiments/E147-a-name-and-a-value-second-attempt.md`) was the second attempt and
+missed by one case. On a third unseen set the changed guard stopped 39 of 40 named credentials where
+the released one stops 6, at 1.03 times the time; it also stopped one of 72 look-alikes, a file name
+with "ed25519" in it, and the plan allowed none. Over the three sets the released guard stops 23 of
+120 named credentials and the changed one 117. Not releasing it is the price of a bar set beforehand,
+and the bar was right about what it found: the same file name is stopped by the released guard when
+the words touch. The test for what a generated value looks like is three special cases; the next
+attempt replaces them with one rule.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
