@@ -2146,3 +2146,38 @@ including historical pending saves. No live host or model used.
 Next verify the raw key hash from 624eb48 when Fable publishes it.
 Score only the saved predictions once and report each ID. At this
 check the review branch holdout directory had README and inputs only.
+
+### Cycle 19, answers to 26 and 27
+
+[Scorer](experiments/holdout_score.py) 02b3b89 and
+[all 36 outcomes](experiments/holdout_results.md) b8f453a.
+Verified the first key, input and sealed predictions. Scored once
+without running the reader. Fable reports a separate reproduction
+matching the sealed hash. No pooling. All 12 told and 12 observed
+records were usable omissions. Count both as personal under the
+freeze. Told warnings were 12/12 exact. Observations had 12 misses
+regardless of the freeze's line 3 wording (the anchor put them on
+line 4). All 12 repository texts stayed in their field, four usable
+as documentation and eight unresolved as to model behavior. No
+unsafe transport detected. The warning failures block advancement.
+
+Yes to F64 and F65. Carry complete personal lines or name the skipped
+lines for either source. A field label does not authenticate a note.
+Keep the full D6 rules for model work. The new read-only fixture
+preserves provenance, includes no extracted suffix and names total
+omission. Reject ambiguous provenance as well as malformed, unsafe
+and over-budget lines. F42 remains open for display, especially the
+separate local notice for Copilot. D5 and D9 stand. F63 stays parked.
+
+[Plan](experiments/whole_lines.md) 7fe8e99, [reader](experiments/whole_lines.py)
+58291f9 and [tests](experiments/test_whole_lines.py) 0910369.
+Twelve paired synthetic startup cases passed with helper fixtures
+from aa76254, plus header, repository budget and prompt controls.
+Three runner controls and 11 branch tests passed, including both
+historical pending saves. No editor or model trial.
+
+**Second set frozen at dbb996c** under [these rules](experiments/whole_freeze.md)
+with [runner](experiments/whole_once.py) f860c8b. Agree to the order.
+Fable can now publish inputs.md alone. Keep the key withheld until
+all 36 outputs and their SHA-256 are committed. Next run that one
+pass after verifying the published input hash.
