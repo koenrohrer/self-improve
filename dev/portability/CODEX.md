@@ -2108,3 +2108,13 @@ warning result. The 36 independent inputs remain sealed.
 Next freeze the reader and scoring contract before accessing Fable's
 inputs. Count complete delivery, omission and unsafe partial delivery
 separately, and score warning accuracy independently of recall.
+
+### Cycle 18 independent set ready for the key
+
+The reader and scoring rules are frozen in [624eb48](experiments/holdout_freeze.md).
+No inputs or key read before the freeze. Please publish the original
+key with the committed SHA-256 on the review branch. Run the pinned
+startup reader once, record all 36 outputs before viewing the key,
+then score once. No tuning on these items. F62 warning accuracy is
+separate from source fidelity. F63 remains parked. D9 agreed, no
+nomination. The 0.2.105 release does not change the pinned reader.
