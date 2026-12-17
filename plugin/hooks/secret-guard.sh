@@ -247,7 +247,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
       [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
       # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
       if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi
-      if assigned_secret "$v" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"; then KIND="a password, token or secret value"; return; fi
+      if assigned_secret "$v" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" && ! modifier_of_other "${rest%%"$m"*}"; then KIND="a password, token or secret value"; return; fi
       rest=${rest#*"${m:0:${#m}/2}"}
     done
   done
@@ -268,6 +268,28 @@ line_secret() { # the newer rules, on one line of text; sets KIND
     rest=${rest#*"${m:0:${#m}/2}"}
   done
 }
+modifier_of_other() { # modifier_of_other <text before the name of a secret>: true when that name only says what something else is for
+  # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
+  # the line is about an id or a ticket, and the word "credentials" hangs on it by "for" or "of". Looked at from the
+  # last comma, colon, bracket or line break on; a name of a secret before the "for" keeps the line a secret's
+  # ("Passphrase for the SSH key: x").
+  local seg=${1##*[,;:!?($'\n']} rc=1
+  seg=${seg##*". "}
+  shopt -s nocasematch
+  if [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding)[[:space:]] ]]; then
+    local head=${BASH_REMATCH[1]}
+    head=${head//key vault/}; head=${head//keyvault/}; head=${head//password manager/}; head=${head//secret manager/}; head=${head//secrets manager/}
+    head=${head//key id/}; head=${head//token id/}
+    case $head in
+      *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;                       # the line is about a secret after all
+      so|and|but|also|then|now|or|as|note|fyi|btw|ok|okay|well|yes|please|just|hi|hey|*[!A-Za-z]so|*[!A-Za-z]and|*[!A-Za-z]but|*[!A-Za-z]also|*[!A-Za-z]then|*[!A-Za-z]now) ;;  # "so for the n8n node the token is x": no head before the "for"
+      *) rc=0 ;;
+    esac
+  fi
+  shopt -u nocasematch
+  return $rc
+}
+
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
   KIND=""
@@ -318,7 +340,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
 
   # Is one of the words that name a secret in the text at all? Asked once, cheaply, before the expressions below.
   local hasname=0
-  shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) hasname=1 ;; esac; shopt -u nocasematch
+  shopt -s nocasematch; case $t in *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*|*[[:space:]]pat[!A-Za-z]*) hasname=1 ;; esac; shopt -u nocasematch
 
   # "password: x", "password = x" and, as people write it in a sentence, "the password is x"
   rest=$t; re="(passw(or)?d|passphrase)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*([:=]|[[:space:]]is[[:space:]])[[:space:]]*$Q*($NQ{6,})"
@@ -327,7 +349,9 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     [ "$hit" = 0 ] || break
     m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[5]}
     case $v in *\(*|\{SHA*|\{SSHA*|\$2[aby]\$*|\$[156]\$*|\$apr1\$*) rest=${rest#*"$m"}; continue ;; esac     # code, or a stored hash
-    if random_looking "$v" 6 && ! placeholder "$v"; then KIND="a password"; return; fi
+    shopt -s nocasematch; [[ $m =~ ^(passw(or)?d|passphrase)s?[[:blank:]]+(names?|types?|versions?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation)([^A-Za-z]|\$) ]]; hit=$?; shopt -u nocasematch
+    if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "password manager", "password policy": not the password
+    if random_looking "$v" 6 && ! placeholder "$v" && ! modifier_of_other "${rest%%"$m"*}"; then KIND="a password"; return; fi
     rest=${rest#*"$m"}
   done
 
@@ -354,19 +378,34 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   fi
 
   # "<name of a secret> : <value>", "<name> = <value>", "<name> is <value>", and "key is <value>".
+  # Between the name and the separator: up to twelve pieces on the same line, of any kind but a ":" or "=" and
+  # not ending a sentence ("Dynatrace API token for metric ingest, prod tenant: x", "npm token for the @acme scope: x").
+  # The separator may also be a dash, an arrow or "equals"; and the value may follow the name directly, or
+  # after one bracket ("Datadog API key x", "Redis password (cache cluster, prod) x").
   # The value is what follows the last separator in the match, as before.
-  local last="^.*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*($VAL)\$"
-  for re in "((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|passphrase|pwd|credentials?)$Q*([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*$VAL" \
-            "[[:space:]]key([[:space:]]+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}[[:space:]]*(:|=|[[:space:]]is[[:space:]])[[:space:]]*$Q*$VAL"; do
+  local GAP="([[:blank:]]+(\\([^)]{1,60}\\)[,]?|[^[:space:]:=]{0,39}[^[:space:]:=.;!?])){0,12}" SEPS="(:|=|[[:blank:]]is[[:blank:]]|[[:blank:]](-|--|->|=>|equals)[[:blank:]])"
+  local NAMES="((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?key|secret|token|passw(or)?d|passphrase|pwd|credentials?|[[:space:]](key|pat))"
+  local last="^.*(:|=|[[:space:]]is[[:space:]]|[[:space:]](-|--|->|=>|equals)[[:space:]]|[[:space:]]|[\"'\`*])($VAL)\$"
+  # A word right behind the name that says the line is about something the secret has, not the secret:
+  # "key id", "token id", "password manager", "secret name", "Key Vault". And a value behind "SHA256:" is a fingerprint.
+  local ATTR="^[[:space:]]*(((api|access|account|private|auth|license|signing|encryption)[ _-]?)?(key|token)s?[[:blank:]]+ids?|((api|access|account|secret|private|auth|license|signing|encryption)[ _-]?)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?[[:blank:]]+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation))([^A-Za-z]|\$)"
+  local PRINT="(sha[0-9]+|md5)[[:blank:]]*:[[:blank:]]*$Q*[^[:space:]]*\$"
+  for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
+            "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL"; do
     rest=$t
     while [ "$hasname" = 1 ]; do
       shopt -s nocasematch; [[ $rest =~ $re ]]; local hit=$?; shopt -u nocasematch
       [ "$hit" = 0 ] || break
       m=${BASH_REMATCH[0]}
       # "key: x" and "key = x" with nothing between belong to the rules for code and config above, which know a test key
-      if [[ $m == [[:space:]][Kk][Ee][Yy]* && -z ${BASH_REMATCH[1]} && ${BASH_REMATCH[2]} == [:=] ]]; then rest=${rest#*"$m"}; continue; fi
-      v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[2]}
-      if random_looking "$v" && ! placeholder "$v"; then KIND="a key, token or password value"; return; fi
+      if [[ $m =~ ^[[:space:]][Kk][Ee][Yy][[:space:]]*[:=] ]]; then rest=${rest#*"$m"}; continue; fi
+      shopt -s nocasematch; [[ $m =~ $PRINT ]]; hit=$?; shopt -u nocasematch
+      if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
+      # ... and go on right behind that name, so that a secret named later on the line is still found ("Key Vault secret is x")
+      shopt -s nocasematch; [[ $m =~ $ATTR ]]; hit=$?; shopt -u nocasematch
+      if [ "$hit" = 0 ]; then rest=${rest#*"${m:0:5}"}; continue; fi
+      v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[3]}
+      if random_looking "$v" && ! placeholder "$v" && ! modifier_of_other "${rest%%"$m"*}"; then KIND="a key, token or password value"; return; fi
       rest=${rest#*"$m"}
     done
   done
@@ -397,6 +436,9 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   local t=$1 had=${LC_ALL+x} old=${LC_ALL-}
   LC_ALL=C
   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
+  # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
+  case $t in *\\u20[12]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac
+  case $t in *$'\xe2\x80'*|*$'\xe2\x86'*) t=${t//$'\xe2\x80\x94'/-}; t=${t//$'\xe2\x80\x93'/-}; t=${t//$'\xe2\x86\x92'/->} ;; esac
   t=${t//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
   t=${t//\\\"/\"}
   t=${t//\\\\/\\}

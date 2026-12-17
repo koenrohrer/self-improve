@@ -75,6 +75,17 @@ FAKE = {
     "signed address": "The export is at https://acct.blob.core.windows.net/c/f.csv?sv=2024-11-04&sig=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A%3D",
     "pgp private key block": "-----BEGIN PGP PRIVATE " "KEY BLOCK-----\nlQOYBfakefakefake\n-----END PGP PRIVATE " "KEY BLOCK-----",
     "kubeconfig client key": "client-key-data: Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6",
+    # since 0.2.104: a credential as an assistant notes it down (experiments 149 to 151)
+    "a long label with commas": "Dynatrace API token for metric ingest, prod tenant: " + V32,
+    "a label with a bracket and a colon inside": "GitHub personal access token (owner: dana, used for CI checkout) = " + V32,
+    "eleven pieces between": "The Okta API token you need for the user sync job on the staging box is " + V32,
+    "the value right behind the name": "Datadog API key " + V32,
+    "the value behind the name and a bracket": "Redis password (cache cluster, prod) " + V32,
+    "an arrow as the separator": "Docker Hub access token used by the CI runners -> " + V32,
+    "a long dash as the separator": "JWT signing secret for the staging auth service \u2014 " + V32,
+    "equals as the separator": "Pipeline variable group secret SONAR_TOKEN equals " + V32,
+    "PAT names a token": "Azure Pipelines PAT for the release org: " + V32,
+    "a secret named behind a vault": "Azure Key Vault admin app registration secret is " + V32,
 }
 
 SAFE = {
@@ -141,6 +152,16 @@ SAFE = {
     "cache key": "cache key for linux = node-modules-18.19.0-linux-x64-v3",
     "sort key": "The sort key (composite) = customerId_orderDate_v2_2027",
     "passphrase prompt": "The passphrase prompt is shown by gpg-agent-2.4.5-pinentry",
+    # since 0.2.104: an identifier as an assistant notes it down, close to the name of a secret (experiments 150 and 151)
+    "an id that credentials hang on": "Azure tenant id for the platform team's credentials: 8d41b0e2-2c7f-4a93-b6d5-0e9f3a12c4b8",
+    "a ticket about credentials": "Ticket tracking the rotation of the n8n webhook credentials: PLAT-2417",
+    "a key's fingerprint": "The release signing key has fingerprint SHA256:q7Xk2mR9vLp4TnW8aZc3HsF6yJd1BeU5oGi0NtKrVxM",
+    "a token's id": "Cloudflare API token id: 3a8d1e6f0c9b4527a1d3e8f5b2c70946",
+    "a key's id": "GPG signing key id is 0x5E1A9C3B72D4F608",
+    "a vault's name behind credentials": "Shared Key Vault name for pipeline credentials: kv-platform-shared-weu-01",
+    "the password manager": "The password manager is 1Password",
+    "a secret's name in camel case": "The secret name is gatewayOauth2ClientSecretV3",
+    "a subscription behind a vault": "Subscription that holds the shared Key Vault for secrets: 0a83e5c2-6f14-47d9-bb30-c5e1928d7a46",
 }
 
 

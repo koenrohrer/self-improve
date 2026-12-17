@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.103",
+ "plugin_version": "0.2.104",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1542,7 +1542,7 @@
   {
    "name": "Secret guard",
    "file": "dev/test_secret_guard.py",
-   "result": "179 of 179 cases"
+   "result": "198 of 198 cases"
   }
  ],
  "not_tested": [
@@ -10427,6 +10427,69 @@
     "allowed": 1.25
    },
    "decision": "nothing changes: condition 2 fails (8 of 240 identifier lines refused, 4 allowed); a second attempt is declared"
+  },
+  "E151": {
+   "question": "the second attempt: does the changed guard stop at least 90% of the lines in which an assistant notes a credential, refuse at most 2% of the lines that note an identifier and of the notes without a secret, and stay within 1.25 times the time",
+   "second_attempt_of": "E150",
+   "sessions": 18,
+   "turns": 18,
+   "lines_written": 725,
+   "lines_dropped": 25,
+   "lines_counted": 701,
+   "credential_lines": {
+    "lines": 217,
+    "refused_changed": 211,
+    "refused_0.2.103": 146,
+    "needed_share": 0.9,
+    "by_writer_model_changed": {
+     "haiku": [
+      73,
+      75
+     ],
+     "sonnet": [
+      68,
+      69
+     ],
+     "opus": [
+      70,
+      73
+     ]
+    }
+   },
+   "identifier_lines": {
+    "lines": 242,
+    "holding_a_key_format_not_counted": 2,
+    "counted": 240,
+    "refused_changed": 1,
+    "refused_0.2.103": 17,
+    "allowed_share": 0.02
+   },
+   "notes_without_a_secret": {
+    "lines": 242,
+    "refused_changed": 0,
+    "refused_0.2.103": 0
+   },
+   "real_lines_ms_per_call_median": {
+    "0.2.103": 5.82,
+    "changed": 6.14,
+    "ratio": 1.055,
+    "allowed": 1.25
+   },
+   "development_lines_changed": {
+    "e149_assistant": [
+     220,
+     237
+    ],
+    "e149_person": [
+     203,
+     237
+    ],
+    "e150_assistant": [
+     219,
+     225
+    ]
+   },
+   "decision": "released as 0.2.104: all four conditions hold"
   }
  }
 }

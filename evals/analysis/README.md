@@ -1064,6 +1064,18 @@ second attempt needs: a fingerprint behind "SHA256:", a name followed by "id", a
 secret. Reading the credential lines that passed also showed that the long dash, when it arrives as a
 JSON escape, is not seen as a dash: the script that measures sends it that way, and I had not checked.
 
+Experiment 151 (`experiments/E151-the-lines-an-assistant-writes-second-attempt.md`) was the declared
+second attempt, and 0.2.104 is its patch. On 701 lines from new sessions the changed guard stops 211 of
+217 credentials as an assistant would note them, where 0.2.103 stops 146; it refuses 1 of 240 lines that
+note an identifier and no secret, where 0.2.103 refuses 17, and none of 242 notes; and it takes 1.06
+times the time. Two things carried this. Experiment 149 gave up writing the sentences and let other
+sessions write them, which is where the long labels with commas and brackets came from. And three tryout
+sessions before experiment 150 wrote the other side, which is where the guard's refusals of ordinary
+lines first showed: 0.2.103 refuses about one in fifteen lines in which an assistant notes a tenant id or
+a fingerprint next to the word "credentials", and no set of mine had such a line. The first attempt
+failed its bar by four lines and every one of the four differences of the second came from reading
+those.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -76,3 +76,52 @@ What this cannot show: as in experiments 149 and 150. One thing more: the list i
 is a list of words, made from the lines read so far. Experiment 147's lesson was that a hand-made list is
 where the misfires come from; this one is tested on lines it has not seen, and what it misses there goes
 into the result.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan and the patch were pushed. 18 sessions, 18 turns, all complete;
+725 lines written, 25 dropped by the rule (all of kind a: a repeat, a line already in experiment 149 or
+150, or the placeholder not exactly once), 701 counted (`data/e151_lines.json`).
+
+| | Lines | Changed guard refuses | 0.2.103 refuses |
+|---|---|---|---|
+| A credential as an assistant would note it (condition 1) | 217 | **211 (97%)**; 90% needed | 146 (67%) |
+| written by Haiku, Sonnet, Opus | 75, 69, 73 | 73, 68, 70 | |
+| An identifier and no secret, as an assistant would note it (condition 2) | 240 counted | **1 (0.4%)**; 2% allowed | 17 (7%) |
+| the same, two more lines with an identifier in a provider's key format | 2 | 2 | 2 |
+| A note about credentials with an identifier and no secret (condition 3) | 242 | **0** | 0 |
+| Time per call on 1,500 real lines, median (condition 4) | | 6.14 ms (**1.06 times**; 1.25 allowed) | 5.82 ms |
+
+**Decision, by the plan: released as 0.2.104.** All four conditions hold.
+
+**The one ordinary line the changed guard refuses.** "The SOPS age public key used to encrypt the secrets
+files is age1ql3z...": a public key, which the line says. 0.2.103 refuses it too. The guard has no notion
+of "public" in a sentence; it goes on the list for the next look.
+
+**The seventeen 0.2.103 refuses, read.** Eight UUIDs behind "credentials:", "secrets:" or "Key Vault
+subscription:" ("Azure tenant id for the corp credentials: <a UUID>"), three fingerprints behind
+"SHA256:", an ARN, a region, an e-mail address and a domain behind "credentials:", a key id, and the age
+key. The changed guard allows sixteen of them. Two
+more lines hold an identifier in the format of an AWS access key id; both guards refuse those and they
+are not counted.
+
+**The six credential lines that passed, read.**
+
+- Two where the secret comes late in a sentence that begins with something else and a "for": "n8n
+  instance login for the admin account uses the password x", "Azure Key Vault access for local Terraform
+  runs uses the app registration secret x". This is what the rule for "a name that only says what
+  something else is for" costs: it cannot see the verb.
+- Two with a verb where the guard wants a separator: "TF_VAR_db_password is set to x", "secret
+  SONAR_TOKEN holds x".
+- Two with the value first: "Use x as the Slack bot token", "uses the client id plus x as the secret".
+
+No line that 0.2.103 stops passes the changed guard. Two lines had a character outside ASCII; both guards
+gave the same answer for either spelling.
+
+**What this leaves.** On lines from three batches of sessions, none written by me, the guard of 0.2.104
+stops 211 of 217 (the test), and 219 of 225 and 220 of 237 on the two batches it was built on. The word
+list of the second difference met 242 new identifier lines and 217 new credential lines without a miss
+that reading could pin on it; that is one batch, from the same three models and the same prompt.
+
+**What this cannot show** is in the plan. Also not run again for this guard: the public dataset of
+`evals/guard/`.
