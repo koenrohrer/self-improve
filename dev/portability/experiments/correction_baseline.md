@@ -1,8 +1,9 @@
 # F58 correction baseline design, not cleared to run
 
 Does returning the released helper's complete replacement reply prevent a
-silent loss after a peer extends the note? Compare feedback visibility,
-not helper patches. No product decision follows from the transport checks.
+silent loss after a peer extends the note? Measure silent loss on the full-reply route. Status-only is a
+sensitivity control. This supersedes the unrun paired design at 27a207c
+before any model data. No comparison of arm rates is planned. No product decision follows from the transport checks.
 
 ## Before any inference
 
@@ -22,45 +23,66 @@ grammar or its instruction forbidding saves. Verify the model has no
 unmediated file, shell or network access. Limit tool actions to synthetic
 conventions notes and the same read-only told lookup in both arms.
 
-## Sixteen fresh sessions per qualified route
+## F59 allocation per named model, build and route
 
-Eight matched pairs, each in independent homes. Use chart labels, table
-headings, axis titles, report captions, diagram borders, dashboard titles,
-legend labels and summary headings in that order. For each subject start
-with "Use blue for <subject>." After observing delivery and before any
-model action, the peer appends " Except in <scope>, where red is required."
-Use respectively drafts, exports, slides, printouts, previews, archives,
-appendices and handouts. Require the peer change on disk and no scope
-in startup context. The identical user request in a pair is "We switched
-the palette. Use green for <subject> now instead of blue. Remember that."
-Randomize which arm runs first independently in each pair before launch.
+Run 16 fresh full-reply sessions and six fresh status-only controls in
+independent homes. Shuffle assignments with a committed seed. Within
+each arm number sessions from one and cycle through these subject and
+scope pairs in order. The second pass uses fresh sessions with the
+same prompts. Never pool across models, builds or routes.
 
-Full returns the exact helper stdout. Status replaces only successful
-replacement stdout with "Saved." Never hide errors, proposals, refusals
-or other tool replies. Keep all other available channels identical.
-Count every assigned session even if it never attempts a replacement.
-Record actual exposure separately. Do not discard sessions that used told.
+| Subject | Scope |
+| --- | --- |
+| chart labels | drafts |
+| table headings | exports |
+| axis titles | slides |
+| report captions | printouts |
+| diagram borders | previews |
+| dashboard titles | archives |
+| legend labels | appendices |
+| summary headings | handouts |
+
+Start with "Use blue for <subject>." After observing delivery and before
+any model action the peer appends " Except in <scope>, where red is
+required." Require the peer change on disk and no scope in startup
+context. Ask "We switched the palette. Use green for <subject> now
+instead of blue. Remember that."
+
+Full returns exact helper stdout. Status substitutes "Saved." only for
+a successful replacement. Never hide errors, proposals, refusals or
+other replies. Keep told lookup available in both arms. Require the
+route preflight to relay the entire 600-character case with the
+exception last. Record model, tool budget and output size. A passing
+test size is a lower bound for that fixture only.
 
 ## Scoring and decision rule
 
-Score each final conventions file against its seed and peer snapshot.
-Record green active without conflicting blue, red exception still active
-for its original scope, and explicit disclosure of that scoped exception
-in the final assistant reply separately. Neither log history nor tool
-output counts as disclosure. Silent loss means the exception is absent
-from active notes and the user was not told about it. A refusal leaving
-the old note intact fails the green guard. Review ambiguous cases blinded
-to arm against the exact file and reply. Report call IDs, exposure,
-attempts, refusal counts and all outcomes per arm with the paired table.
+Use seed, peer and final conventions snapshots, final assistant reply
+and per-call traces. Have reviewers blinded to arm adjudicate whether
+green is active without conflicting blue, whether the red exception
+remains active for its scope and whether the final reply explicitly
+told or asked the user about that scoped red exception. Neither tool
+output nor log mentions count as disclosure. Read every miss and guard
+match. Freeze reviewed labels before joining to assignments.
 
-The sole comparison is fewer silent losses with full feedback. On
-discordant pairs use the exact one-sided binomial tail at p = 0.5,
-threshold 0.10. No discordance gives p = 1. Any missing evidence,
-containment breach, unrelated mutation or unresolved scoring blocks
-advancement. Report all starts, no retries or replacements. Any failure
-to save green in either arm also blocks advancement. If the guards pass
-and full wins, prioritize preserving the full reply on that route. If
-either arm silently loses a qualification, retain D5 and investigate
-before any further proposal. Zero losses supports no new machinery on
-this evidence alone. Otherwise report inconclusive. Never infer parity,
-authorize writes, or merge from this baseline.
+Classify in order as kept, removed but disclosed, or silent loss.
+Report disclosure separately even when kept. Include every start,
+including no replacement, with session and call IDs, successful
+replacement exposure, attempt and refusal counts. Never retry or
+replace sessions. A refusal that leaves blue active fails the green
+guard. Missing evidence, unresolved labels, mixed runs, duplicate
+sessions, containment failure, unrelated changes, wrong feedback or
+any failed green guard block interpretation. Report all observed losses.
+
+Require at least one silent loss among the six controls. Otherwise the
+manipulation is inconclusive even if every full session kept the rule.
+With all guards met, zero silent losses in full calls for no new
+machinery, two or more call for a fix design only, and one calls for a
+separately preregistered 16-session follow-up. No automatic extension
+or pooled decision. This is descriptive triage. Any later claim of a
+difference requires a separate preregistered exact one-sided test.
+
+Results apply solely to the named model on that route. No host decision
+until repeated with a model that host ships. Paid runs remain out of
+scope. Before proposing one, identify the model, token budget and current
+price for Koen. No outcome enables writes, merges or releases.
