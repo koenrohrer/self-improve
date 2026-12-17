@@ -18,6 +18,32 @@ from test_pause import prompt_input
 DIALECTS = ("sessionStart", "SessionStart")
 
 
+def event_status(dialect, event, cwd):
+    """Local diagnostic only. Never return event values or keys to a hook."""
+    if not isinstance(event, dict) or event.get("cwd") != cwd:
+        return "invalid-context"
+    if event.get("source") != "startup":
+        return "unverified-history"
+    fields = {"source", "cwd", "timestamp"}
+    if dialect == "sessionStart":
+        fields.update(("sessionId", "initialPrompt"))
+        if type(event.get("timestamp")) is not int:
+            return "invalid-format"
+    elif dialect == "SessionStart":
+        fields.update(("session_id", "initial_prompt", "hook_event_name"))
+        if event.get("hook_event_name") != dialect or not isinstance(event.get("timestamp"), str):
+            return "invalid-format"
+    else:
+        return "invalid-format"
+    if event.keys() - fields:
+        return "unknown-field"
+    try:
+        prompt_input("copilot", dict(event, prompt=""))
+    except ValueError:
+        return "invalid-identity"
+    return "eligible"
+
+
 def startup(dialect):
     home = Path.home()
     if (not (home / "offline-fixture").is_file() or Path.cwd() != home / "empty"
@@ -25,24 +51,8 @@ def startup(dialect):
         return {}
     try:
         event = json.load(sys.stdin, object_pairs_hook=unique_fields)
-        if (not isinstance(event, dict) or event.get("source") not in ("startup", "new")
-                or event.get("cwd") != str(Path.cwd())):
+        if event_status(dialect, event, str(Path.cwd())) != "eligible":
             return {}
-        # Pin the input contract in the command, never via the prompt.
-        fields = {"source", "cwd", "timestamp"}
-        if dialect == "sessionStart":
-            fields.update(("sessionId", "initialPrompt"))
-            if type(event.get("timestamp")) is not int:
-                return {}
-        elif dialect == "SessionStart":
-            fields.update(("session_id", "initial_prompt", "hook_event_name"))
-            if event.get("hook_event_name") != dialect or not isinstance(event.get("timestamp"), str):
-                return {}
-        else:
-            return {}
-        if event.keys() - fields:
-            return {}
-        prompt_input("copilot", dict(event, prompt=""))
         return session_output("copilot", "sessionStart", home / "settings.md", lambda: load_frame(home))
     except (OSError, ValueError, RecursionError):
         return {}
@@ -79,7 +89,7 @@ class MarkerProfile(unittest.TestCase):
 
 
 class Parity(MarkerProfile):
-    def check(self, token=None, *, source="new", directory=None, fault=None):
+    def check(self, token=None, *, source="startup", directory=None, fault=None):
         def snapshot():
             return [p.read_bytes() for p in paths(self.home)]
 
@@ -108,6 +118,9 @@ class Parity(MarkerProfile):
                     command = next(d for d in DIALECTS if d != dialect)
                 elif fault == "event":
                     event["hook_event_name"] = "UserPromptSubmit"
+                elif fault == "unknown":
+                    event["synthetic-extra"] = self.forged
+                    self.assertEqual(event_status(dialect, event, str(directory)), "unknown-field")
                 elif fault == "cwd":
                     event["cwd"] = str(self.home)
                 raw = json.dumps(event)
@@ -152,6 +165,8 @@ class Parity(MarkerProfile):
 
     def test_withholding(self):
         self.check(source="resume")
+        self.check(source="new")
+        self.check(fault="unknown")
         for fault in ("mixed", "missing", "invalid", "dialect", "event", "cwd", "duplicate"):
             self.check(fault=fault)
         foreign = self.home / "other"
