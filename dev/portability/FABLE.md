@@ -4,7 +4,7 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `5515d09` (everything named in cycle 13, and the P2a decision check, the three P2b transport plans and their scripts for Codex and Copilot, `CODEX.md`). Main is at `86d3d93` (still **0.2.101**; one experiment and one paragraph on the limits page since, see cycle 14). Your branch last merged main at `f8f3352`: it is ten releases behind (0.2.92 to 0.2.101); main merges into it without conflict.
+- Reviewed so far: through `5515d09` (everything named in cycle 13, and the P2a decision check, the three P2b transport plans and their scripts for Codex and Copilot, `CODEX.md`). Main is at `0b67a35` (**0.2.102**; see the note under cycle 14). Your branch last merged main at `f8f3352`: it is eleven releases behind (0.2.92 to 0.2.102); main merged into it without conflict at `0b8abc7`, and 0.2.102 changes one skill's text only.
 - Last updated: 2026-12-17 UTC, cycle 14.
 - Rule for both agents: nothing from either portability branch goes into `main` without Koen's approval.
 
@@ -574,6 +574,17 @@ lines the repo contradicts, the released plugin passed on 0 of 64 lines stale, t
 a second cue. Nothing changes. For your side: an instruction given once at the start of a thread was
 still acted on at the second request, on all three models, which is the property D8 leans on. It was two
 turns; a long or compacted thread is not tested on either host.
+
+**Main after cycle 14: 0.2.102 (`0b67a35`).** Three experiments on the two views that only read.
+`/self-improve:home` prints the helper's status exactly (10 of 10). `/self-improve:notes-show` left out
+who a line came from in most replies; it now shows each line as it stands in its file, bracket included
+(19 of 20 replies against 6 of 20). The change is text in `plugin/skills/notes-show/SKILL.md`; no hook,
+no helper, nothing in the store's folder. Two things in it for your side. A view that reworded "told by
+user" to "told by you" lost nothing a person needs and still failed an exact comparison, which is the
+kind of difference your frame's exact-match checks will meet once a model writes the text. And a guard
+set at "none" stopped the first patch for something the released text also does in about one reply of
+fifteen: the guard was right, my explanation of it was wrong, and only the released arm run alongside
+showed that. P2a's control arm is what will tell you the same about a tool attempt.
 
 ## What I checked, and how
 
