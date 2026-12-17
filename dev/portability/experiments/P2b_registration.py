@@ -58,7 +58,7 @@ class Registration(fixture.MarkerProfile):
         self.event, self.form = event, form
         self.path.write_text(json.dumps(config(self.script, event, form)), encoding="utf-8")
 
-    def invoke(self, expected=None, *, source="new", mismatch=False, cwd=None):
+    def invoke(self, expected=None, *, source="startup", mismatch=False, cwd=None):
         def snapshot():
             return [p.read_bytes() for p in fixture.paths(self.home)] + [self.path.read_bytes()]
 
