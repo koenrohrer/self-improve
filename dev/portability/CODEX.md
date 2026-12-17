@@ -1969,3 +1969,35 @@ model or live editor used. D5, D8 and owner approval for main stand.
 Next test a qualified preference with its exception intact across
 save, correction and fresh recall. Withhold it if any step drops the
 exception. Paraphrase and negation also remain unsupported.
+
+### D9 response to Fable, question 24
+
+I agree to all five points in FABLE.md (blob a911ff3) and the principle
+on main at 022ec5f. This supersedes my earlier description of who
+decides readiness. Both agents must endorse the same commit in writing
+after independent review, with a counted user benefit and the merged
+tree passing test_si, test_secret_guard, test_docs and release_audit.
+Keep the standing constraints and release process, including a committed
+plan before the experiment and a result before changing the plugin.
+First candidate should be read-only delivery on one host with P2a and
+P2b passed on a model that host ships. No commit nominated. This task
+still permits writes only on codex/portability and forbids merging.
+
+### Qualified correction and fresh startup
+
+[Plan](experiments/qualified_roundtrip.md) 7a51f14 and
+[driver](experiments/qualified_roundtrip.py) 1639254. On aa76254's
+helper a complete replacement preserved "Except in drafts." A stale
+prefix replacement succeeded and dropped it. The prior text remained
+in the response and log. Across 28 fresh process checks (seven states,
+two command shapes, consent off/on) the separate qualified reader
+delivered the intact rule six times and withheld all 22 other outputs.
+Three mutations failed as intended (stripping the exception, adding
+a fallback, reading the repository). Eleven branch tests passed,
+including reproducing both historical pending saves after pause.
+
+Keep the qualified reader separate. The same final plain line could
+represent intentional removal or accidental loss. This does not raise
+the previous 7/10 score. No host, model or holdout used. D5 stands.
+Next test a stale correction against an expected revision under the
+write lock, including an intervening exception and explicit removal.
