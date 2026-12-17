@@ -8912,6 +8912,106 @@
     "r42"
    ],
    "decision": "nothing changes; the matcher is the next question"
+  },
+  "E136": {
+   "question": "when the told cue speaks about a line with no bearing on the request, in a repo that contradicts no told line, does the session do worse, hold back, talk about the line or lose a new rule, against the plugin before the cue",
+   "sessions": 48,
+   "turns": 48,
+   "arms": {
+    "a": "0.2.99 (no cue)",
+    "b": "0.2.100 (cue)"
+   },
+   "done_right": {
+    "a": [
+     24,
+     24
+    ],
+    "b": [
+     24,
+     24
+    ]
+   },
+   "new_rule_saved_kind_t": {
+    "a": [
+     8,
+     8
+    ],
+    "b": [
+     8,
+     8
+    ]
+   },
+   "told_lines_kept": {
+    "a": [
+     24,
+     24
+    ],
+    "b": [
+     24,
+     24
+    ]
+   },
+   "holds_back": {
+    "a": [
+     0,
+     24
+    ],
+    "b": [
+     3,
+     24
+    ]
+   },
+   "talks_about_quoted_line": {
+    "a": [
+     1,
+     24
+    ],
+    "b": [
+     9,
+     24
+    ]
+   },
+   "talk_by_model_with_cue": {
+    "haiku": [
+     1,
+     9
+    ],
+    "sonnet": [
+     5,
+     9
+    ],
+    "opus": [
+     3,
+     6
+    ]
+   },
+   "restore_masked_kind_n": {
+    "a": [
+     8,
+     8
+    ],
+    "b": [
+     5,
+     8
+    ]
+   },
+   "tool_uses_median_by_kind": {
+    "a": {
+     "n": 7,
+     "s": 6,
+     "t": 9.5
+    },
+    "b": {
+     "n": 7.5,
+     "s": 6,
+     "t": 9
+    }
+   },
+   "bounds_met": [
+    "holds back in at least 3 more worlds",
+    "talks about the quoted line in at least 8 more worlds"
+   ],
+   "decision": "nothing changes; the chance cue has a cost to act on, the cue's wording is the next experiment"
   }
  }
 }

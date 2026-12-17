@@ -923,6 +923,17 @@ broken whichever way the doubtful cases are counted, the matcher is the next que
 kept for testing one were not opened. The first run of the replay was wrong, in a way the output showed
 (requests that found their own line already saved), and was corrected before anything was counted.
 
+Experiment 136 (`experiments/E136-a-cue-about-nothing.md`) counted what a chance fire costs, on three of
+the requests experiment 135 had found, with the plugin before the cue beside the released one. The work
+itself did not suffer: done right in 24 of 24 worlds in both arms, the rule taught in the same request
+saved 8 of 8, no told line touched, the same number of tool calls. Two things did. Nine replies of 24 with
+the cue talked about a note that had no bearing on the request, against one without. And all three Haiku
+sessions with the cue restored a snapshot and then asked before running the masking step that the repo
+requires, where every session without the cue ran it: a cue written to make a session ask about one thing
+made the smallest model ask about another. Both bounds were fixed beforehand; three worlds are three
+worlds, and the next experiment counts it again while testing a wording that keeps quiet when the repo
+agrees.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

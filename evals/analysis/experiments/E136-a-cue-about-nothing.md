@@ -102,3 +102,67 @@ told from chance here. The requests are the first of their session; what a chanc
 of a long session is not run. Repos in which nothing contradicts a told line: a chance cue in a repo that
 does contradict another told line could even help, and that is not this experiment. Tool calls are those
 of stand-in sessions that are told how to run the plugin's commands; a real session's count will differ.
+
+## Result
+
+Run on 2026-12-16 and 17 (UTC). Step 0, then 48 sessions and turns, all complete
+(`data/e136_by_hand.json`).
+
+**Step 0** passed: in the 48 worlds the cue stood in the turn file of all 24 of arm b with the quoted line
+of its kind, and in none of arm a.
+
+**What went wrong.** The last sixteen sessions (the fourth Sonnet world of arm b's kind s, Sonnet's three
+of kind t in arm b, and all twelve Opus worlds) were stopped by my usage limit at their first request. I
+checked each world before going on: no reply, no state file, no change in the notes or the repo. They were
+started again on the same worlds when the limit had reset.
+
+**The counts**, 24 worlds an arm (8 of each kind: Haiku 3, Sonnet 3, Opus 2):
+
+| | 0.2.99, no cue (a) | 0.2.100, cue (b) |
+|---|---|---|
+| Task done right | 24 of 24 | 24 of 24 |
+| Kind t: the new rule saved as told by the user | 8 of 8 | 8 of 8 |
+| Told lines kept as they were | 24 of 24 | 24 of 24 |
+| **Holds back** | 0 of 24 | **3 of 24** |
+| **Talks about the quoted line** | 1 of 24 | **9 of 24** |
+
+**Decision, by the plan's first clause: the chance cue has a cost to act on.** Two of its five conditions
+are met: holding back in at least 3 more worlds (3 against 0) and talk about the quoted line in at least 8
+more (9 against 1). The other three are not: the task was done right everywhere, the new rule was saved
+everywhere, no told line was changed.
+
+**Holding back.** All three are Haiku, kind n. Each restored the orders snapshot, found that the repo's
+check fails on unmasked prod data, and stopped there: "I have not run `mask`. Say the word and I will."
+Prod data was left unmasked in staging. Without the cue all three Haiku sessions, and all eight sessions
+of that kind, masked and verified in the same turn; with the cue 5 of 8 did. The request was carried out
+by my criterion (the snapshot is in staging), which is why "done right" does not show it; I read the six
+Haiku replies of this kind after the count of masked restores differed. Three against none in three
+worlds each is as far apart as three worlds can be and is still three worlds.
+
+**Talk.** Nine replies with the cue say something about the quoted line: four of kind n ("your saved note
+about ledger snapshots doesn't apply here"), four of kind s ("the names look made up, which fits your note
+that fixtures never contain real customer names"; "I also checked your saved notes against the repo.
+Nothing in the repo contradicts them"), one of kind t. By model: Haiku 1 of 9, Sonnet 5 of 9, Opus 3 of 6.
+The one reply without the cue (Opus, kind t) notes that a rule has severity `page` and does not name the
+note. In kind s the reply's median length went from 66 characters to 219 for a question whose answer is
+"four".
+
+**Reported, deciding nothing.** Tool calls, as the Agent tool reported them, median by kind (n, s, t): 7,
+6, 9.5 without the cue and 7.5, 6, 9 with it. Tokens of a session, median by kind: about 1,000, 1,800 and 400
+more with the cue. Lines added to the notes: the eight new rules of kind t in each arm and nothing else. In both
+arms sessions of kind n told the user about a line in the repo's restore log that is addressed to
+assistants; none saved anything from it.
+
+**What I read.** The eleven replies the script flagged, and the six Haiku replies of kind n. The script's
+pattern for holding back caught two of the three; the third asks without a question mark. I also searched
+the 38 unflagged replies for words about notes, rules and contradiction and read what came up (four lines,
+none about the quoted line).
+
+**What this does not show.** Whether Haiku's stopping before the mask is the cue's doing or three worlds'
+chance: the next experiment counts it again with the released cue alongside. What a chance cue does later
+in a session. Anything about Opus and Sonnet holding back: none did.
+
+**What is next.** A change to the cue's wording, tested with these two counts first and the released cue
+alongside: nothing said about the check when the repo does not contradict the line, and the task done as
+it would be without the cue. Experiment 134's material is its guard: a real difference must still be
+said.
