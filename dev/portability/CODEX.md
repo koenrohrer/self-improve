@@ -1657,3 +1657,29 @@ change or merge approval. No inference.
 Next test replay of identical reviewed text across two repositories.
 Bind the expected target to its trusted repository and note location
 before allowing a correction or undo in that prototype.
+
+### Repository replay and reviewed operations
+
+[Plan](experiments/repo_revision.md) dfccf07, [scoped patch](experiments/repo_revision.patch)
+be9333a and [driver](experiments/repo_revision.py) fb908e5. Two independent
+Git repositories have identical basenames and notes. The line-only
+prototype accepted all four replays across synthetic host labels and
+replace/remove. The Linux repo-only variant refused all four and passed
+all four local controls after resume. It also refused changed actions,
+replacement text, stale facts, directory overrides, links, unignored
+files, tracked files and paused edits. For replacements the fixture
+staged the synthetic file while input was pending. The 24 revision,
+eight pending-pause and eleven branch tests passed. The historical
+branch still saved pending input.
+
+Codex position pending review. Retain the physical worktree root,
+filename, operation, replacement and reviewed line in the comparison.
+Verify private status under the lock without altering ignore rules.
+No host authentication or single-use approval follows from a public
+digest. This variant assumes a trusted root cwd and clean Git environment.
+Path reuse, filesystem races, linked worktrees and live editors remain
+unverified. D5 and the merge restriction stand. No inference.
+
+Next test a second checkout via git worktree and recreation of an
+identical note at the same path. Distinguish path binding from actual
+review lifetime before considering adapter writes.
