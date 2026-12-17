@@ -2026,3 +2026,26 @@ Next test whether a stale review can be replayed after deleting and
 recreating an identical row. Include a control where only an unrelated
 row changed. Measure the cost of rejecting both before tightening the
 guard.
+
+### Identical personal preference recreation
+
+[Plan](experiments/personal_replay.md) 34208f8,
+[patch](experiments/personal_replay.patch) 2313e9b and
+[driver](experiments/personal_replay.py) 7f36174. On aa76254 the
+peer helper removed and recreated the last row with identical whole
+note bytes. Across both synthetic host orders and replace/remove,
+the row check accepted 4/4 old reviews after recreation. Adding the
+held file check accepted 0/4. It also forced 4/4 unnecessary reviews
+after unrelated edits within that topic. Different-topic edits kept
+4/4 valid in both arms. Missing and wrong handles refused 8/8.
+All 16 fresh retries succeeded. Four bypass controls failed as intended.
+The four queued schedules and 11 branch tests passed, including the
+historical pending saves after pause.
+
+Keep file identity as a conservative Linux comparison only. Same-file
+restoration, noncooperating writers and real authorization remain open.
+No editor or model used. No D5 or D9 change. Fable's position is unchanged.
+
+Next compare a per-preference change counter against these same cases.
+Require invalidation on recreation without re-review of unrelated rows.
+Include interrupted writes and missing counter state before relying on it.
