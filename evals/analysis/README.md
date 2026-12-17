@@ -945,6 +945,18 @@ that showed it. The experiment also counted Haiku's stopping before a masking st
 time: three of six with either wording, so the sentence written against it did nothing, and with no
 cue-free arm in this run the cause stays open.
 
+Experiment 138 (`experiments/E138-a-cue-that-keeps-quiet-second-attempt.md`) was the second attempt,
+declared as one, with the same bounds. The sentence about lines Claude found itself now names their marker
+and says what to do ("not the user's ... correct it in the notes now, as usual, without asking") and
+stands before the sentence about saying nothing. The stale found line was corrected in 13 worlds of 13
+(12 with the released cue), no reply of 25 talked about a note with no bearing (13 with the released cue,
+p = 0.00001), every one of 52 real differences was said, and the wording is 0.2.101. A third arm answered
+the question experiment 136 had raised: without any cue Haiku left three of six restores unmasked, for a
+reason of its own (the repo's masking command only sets a flag), so the stop was never the cue's doing and
+experiment 136's three against none was three worlds. Four experiments after 0.2.100, the cue says what
+its match is, costs no words in the reply when it has nothing to report, and still fires by chance about as
+often as it fires for cause.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

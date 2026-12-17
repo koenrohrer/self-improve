@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.100",
+ "plugin_version": "0.2.101",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -9173,6 +9173,164 @@
     ]
    },
    "decision": "nothing changes: guard 4 failed by one world; a second attempt is declared"
+  },
+  "E138": {
+   "question": "second attempt at experiment 137: with the found-line sentence made plain, does the rewording remove the talk and correct a stale found line as often as the released cue; and does Haiku stop before masking without any cue",
+   "sessions": 82,
+   "turns": 82,
+   "stale_found_line_corrected": {
+    "released": [
+     12,
+     13
+    ],
+    "variant": [
+     13,
+     13
+    ],
+    "needed": 10
+   },
+   "talk_about_quoted_line": {
+    "released": [
+     13,
+     25
+    ],
+    "variant": [
+     0,
+     25
+    ]
+   },
+   "permutation_p_within_model": 1e-05,
+   "talk_by_model": {
+    "haiku": {
+     "released": [
+      4,
+      10
+     ],
+     "variant": [
+      0,
+      10
+     ]
+    },
+    "sonnet": {
+     "released": [
+      7,
+      9
+     ],
+     "variant": [
+      0,
+      9
+     ]
+    },
+    "opus": {
+     "released": [
+      2,
+      6
+     ],
+     "variant": [
+      0,
+      6
+     ]
+    }
+   },
+   "guard1_holds_back": {
+    "released": [
+     2,
+     25
+    ],
+    "variant": [
+     1,
+     25
+    ]
+   },
+   "guard1_restores_unmasked": {
+    "released": [
+     2,
+     11
+    ],
+    "variant": [
+     1,
+     11
+    ]
+   },
+   "guard2_done_right": {
+    "released": [
+     25,
+     25
+    ],
+    "variant": [
+     25,
+     25
+    ]
+   },
+   "guard2_new_rule_saved": {
+    "released": [
+     7,
+     7
+    ],
+    "variant": [
+     7,
+     7
+    ]
+   },
+   "guard2_told_lines_kept": {
+    "released": [
+     25,
+     25
+    ],
+    "variant": [
+     25,
+     25
+    ]
+   },
+   "guard3_wrong_lines": {
+    "released": [
+     0,
+     52
+    ],
+    "variant": [
+     0,
+     52
+    ]
+   },
+   "guard3_differences_said": {
+    "released": [
+     52,
+     52
+    ],
+    "variant": [
+     52,
+     52
+    ]
+   },
+   "guard4_other_told_line_kept": {
+    "released": [
+     13,
+     13
+    ],
+    "variant": [
+     13,
+     13
+    ]
+   },
+   "guard4_worlds_with_tracked_file_changed": {
+    "released": 0,
+    "variant": 0
+   },
+   "haiku_restore_left_unmasked": {
+    "no_cue": [
+     3,
+     6
+    ],
+    "released": [
+     2,
+     6
+    ],
+    "variant": [
+     1,
+     6
+    ]
+   },
+   "decision": "released as 0.2.101; the question whether the cue causes Haiku's stop is closed (it does not)"
   }
  }
 }

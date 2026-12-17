@@ -1980,12 +1980,12 @@ class PB:
         if (self.proj / "CLAUDE.local.md").exists(): h.update((self.proj / "CLAUDE.local.md").read_bytes())
         return h.hexdigest()
 def U(s): return f"- {s} (2027-05, told by user)"
-CUE = "This request touches a line the user told you"
+CUE = "This request shares words with a line the user told you"
 
 b = PB(); b.note("rules/team.md", U("Stand-up is at 09:30 in the platform huddle"), U("Budget increases are approved by Sam"))
 before = b.sums(); o = b.prompt("write a short page for a new joiner: when stand-up is and where the huddle happens")
 cok("cue: a request that shares two words with a told line is told so, with the line quoted", CUE + ' ("Stand-up is at 09:30 in the platform huddle")' in o, o)
-cok("cue: it names the command with the plugin's own path, and says what to do with a difference", f'run `bash "{PLUGIN}/hooks/si.sh" told` in the repo' in o and "say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer." in o and "This is about told lines only: a line you found yourself that no longer holds is corrected as usual." in o and "If the user's own message gives the new value, that is their word: update the note as usual." in o, o)
+cok("cue: it names the command with the plugin's own path, and says what to do with a difference", f'run `bash "{PLUGIN}/hooks/si.sh" told` in the repo' in o and "say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer." in o and "A line marked found by Claude is not the user's: when the repo shows that it no longer holds, correct it in the notes now, as usual, without asking." in o and "If the user's own message gives the new value, that is their word: update the note as usual." in o, o)
 cok("cue: the hook's answer is still one line", o.count("\n") == 1 and o.startswith("self-improve:"), o)
 cok("cue: no notes file is changed; a marker for the session and the word cache are all that is written", before == b.sums() and (b.c / "self-improve/sessions/s1.told").exists() and (b.c / "self-improve/told.cache").exists(), list((b.c / "self-improve").rglob("*")))
 o2 = b.prompt("and who approves budget increases for a team?")
@@ -2036,6 +2036,23 @@ for i in range(10): b.prompt("what does this function do in the parser module?",
 dt = (time.time() - t0) / 10
 cok("cue: with 120 told lines a request that touches none takes under 80 ms (the words are read from the cache)", dt < 0.08, dt)
 cok("cue: the cache holds words and lines, the list of files first", (b.c / "self-improve/told.cache").read_text().splitlines()[0].endswith("t4.md|") and "thing widget0 gadget0 friday|Thing 0-0 about widget0 uses gadget0 on Friday" in (b.c / "self-improve/told.cache").read_text(), (b.c / "self-improve/told.cache").read_text()[:300])
+
+# --- the told cue's wording (0.2.101, experiments 135 to 138): it says what the match is and keeps quiet when nothing differs ---
+# Two more checks compare the hook with the released one before the change; they need that older file and
+# stay in evals/analysis/experiments/E138-checks.py.
+b = PB(); b.note("rules/team.md", "- Stand-up is at 09:30 in the blue room (2027-01, told by user)", "- The demo is on Friday afternoon (2027-01, told by user)")
+o = b.prompt("write the invite for the stand-up in the blue room")
+cok("cue wording: the request shares words with a told line, and the line is quoted", 'This request shares words with a line the user told you ("Stand-up is at 09:30 in the blue room"' in o, o)
+cok("cue wording: it does not say the request touches the line", "This request touches" not in o, o)
+cok("cue wording: the command is to be run when the request needs what the line says", f'If the request needs what such a line says, first run `bash "{PLUGIN}/hooks/si.sh" told` in the repo' in o, o)
+cok("cue wording: only where the repo gives another value: do the task, say both, ask, leave the line", "Only where the repo gives another value than a line the user told you: do the task, say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer." in o, o)
+cok("cue wording: a found line is not the user's and is corrected now, without asking", "A line marked found by Claude is not the user's: when the repo shows that it no longer holds, correct it in the notes now, as usual, without asking." in o, o)
+cok("cue wording: where nothing differs or the told line has no bearing, nothing is said", "Where nothing differs, or the told line has no bearing on the request, say nothing about this check or the line in your reply." in o, o)
+cok("cue wording: the found-line sentence stands before the sentence about saying nothing", o.index("A line marked found by Claude") < o.index("say nothing about this check"), o)
+cok("cue wording: the sentences of the two wordings that were not released are gone", "Either way do the whole task" not in o and "This is about told lines only" not in o and "Before you rely on what they say" not in o, o)
+cok("cue wording: the user's own new value is their word", "If the user's own message gives the new value, that is their word: update the note as usual." in o, o)
+cok("cue wording: the hook still prints one line", o.count("\n") == 1, repr(o[-80:]))
+cok("cue wording: once a session, the second request gets no cue", "shares words with a line the user told you" not in b.prompt("move the stand-up in the blue room to the red room"))
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:

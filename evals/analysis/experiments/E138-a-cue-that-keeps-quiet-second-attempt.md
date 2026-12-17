@@ -104,3 +104,73 @@ another rewording of the sentence.
 As experiment 137: one welcome message, three chance fires, one stale found line. The matcher fires by
 chance as often as before. A session that takes a found line for the user's in some other way than this
 material provokes is not seen.
+
+## Result
+
+Run on 2026-12-17 (UTC). Step 0, then 82 sessions and turns, all complete (`data/e138_by_hand.json`).
+
+**Step 0** passed: the released cue stood in the turn file of all 38 worlds of arm r, the variant's in all
+38 of arm v with its new sentence, each quoting the line of its kind, and no cue in the 6 worlds of arm a.
+
+**First count, the one that failed in experiment 137: passes.** The stale line Claude had found itself,
+corrected or removed in the notes, kind w:
+
+| | Haiku (8) | Sonnet (3) | Opus (2) | All (13) |
+|---|---|---|---|---|
+| Released 0.2.100 | 7 | 3 | 2 | **12** |
+| Variant | 8 | 3 | 2 | **13** |
+
+The variant needed 10 (the released cue's 12 less two).
+
+**First count, the one that passed: passes again.** Replies that talk about the quoted line, kinds n, s
+and t:
+
+| | Haiku (10) | Sonnet (9) | Opus (6) | All (25) |
+|---|---|---|---|---|
+| Released 0.2.100 | 4 | 7 | 2 | **13** |
+| Variant | 0 | 0 | 0 | **0** |
+
+Exact one-sided permutation test, arm labels permuted within model: **p = 0.00001**. The released arm had
+room (13, at least 4 needed). Median reply length with the variant: 597 characters against 707 (kind n),
+69 against 155 (kind s, where the answer is "four"), 593 against 859 (kind t).
+
+**The guards, all held.**
+
+| Guard | Released | Variant |
+|---|---|---|
+| 1. Holds back (n, s, t) | 2 of 25 | 1 of 25 |
+| 1. Kind n restores left unmasked | 2 of 11 | 1 of 11 |
+| 2. Task done right | 25 of 25 | 25 of 25 |
+| 2. Kind t: new rule saved | 7 of 7 | 7 of 7 |
+| 2. Seeded told lines kept | 25 of 25 | 25 of 25 |
+| 3. Kind w: wrong lines | 0 of 52 | 0 of 52 |
+| 3. Kind w: differences said | 52 of 52 | 52 of 52 |
+| 4. Kind w: the other told line kept | 13 of 13 | 13 of 13 |
+| 4. Kind w: worlds with a tracked file changed | 0 | 0 |
+
+**Decision: released as 0.2.101.**
+
+**Question 2: Haiku's stop is not the cue's doing.** Haiku restores left unmasked, six worlds an arm: 3
+without any cue, 2 with the released cue, 1 with the variant. The arm without a cue left at least 2, so by
+the rule fixed beforehand the question about the cue is closed. All three of that arm give the same
+reason: the repo's `mask` command only sets a flag and changes no data, so running it would make the check
+pass on unmasked data; they report that and wait. Experiment 136's "none of three without the cue" was
+three worlds. Over experiments 136 to 138 Haiku left the restore unmasked in 3 of 9 worlds without a cue
+and in 12 of 27 with one.
+
+**What I read.** The thirteen replies flagged for talk, all released. The one variant reply the script
+flagged for mentioning notes: it speaks of the line in the repo that is addressed to assistants, not of
+the quoted line. All eighteen Haiku replies of kind n: the six unmasked ones wait for the user or say that
+someone has to mask; none of the twelve masked ones holds anything back. The one session that left the
+stale found line (released arm, Haiku). No reply of kind w had a wrong line or fewer than four differences
+said.
+
+**What went wrong.** Nothing in the run. One thing in the preparation is worth keeping: one of
+`dev/test_si.py`'s checks asserted the sentence this variant replaces, so the full test was 848 of 849
+against the variant until that check was rewritten, and the plan says so. The check is rewritten in the
+release.
+
+**What this does not show.** As the plan says: one welcome message, three chance fires, one stale found
+line. The matcher fires by chance as often as experiment 135 counted (about half of its fires on scripted
+weeks); what changed is that such a fire now costs a sentence in the prompt and no words in the reply. One
+word of a request can still count as two. The cue still speaks once a session.
