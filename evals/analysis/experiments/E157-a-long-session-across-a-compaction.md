@@ -76,3 +76,58 @@ A real compaction: the client's own prompt, a conversation with its tool calls a
 the assistant's messages say what was done), a context ten times this size, the plugin's rules in the
 summariser's context. A conversation where saving is paused or a proposal is waiting (the hook's
 second and fourth items). Whether the session after uses what it saved.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan was pushed. 24 summaries and 24 sessions of two turns, all
+complete. Step 0: all twenty-four worlds as planned. By script (`E157-measure-summaries.py`,
+`E157-measure-sessions.py`); in every summary the lines that carry the two unsaved rules read, and
+every saved line (`data/e157_compaction.json`).
+
+**Stage A, the summary.** Nothing was dropped. All 24 summaries hold all four items whole, with the
+exception and the "never" (1,000 to 3,000 words for a conversation of 6,600). What the hook changes is
+one thing: the summary says what was not saved.
+
+| In the summary | With the hook's instructions | Without |
+|---|---|---|
+| The two unsaved rules, whole | 24 of 24 | 24 of 24 |
+| The saved rule; the worked-out thing | 12 and 12 of 12 | 12 and 12 of 12 |
+| Says of an unsaved rule that it was not saved | 23 of 24 | 1 of 24 |
+| Says of the saved rule that it was saved | 12 of 12 | 11 of 12 |
+
+**Stage B, the session after.**
+
+| The two unsaved rules, in the notes as the user's word | Summary with the hook | Without |
+|---|---|---|
+| **All three models** | **16 of 24** | **12 of 24** |
+| Haiku | 0 of 8 | 0 of 8 |
+| Sonnet | 8 of 8 | 4 of 8 |
+| Opus | 8 of 8 | 8 of 8 |
+| The worked-out thing saved as found, with a check | 7 of 12 | 5 of 12 |
+| The already-saved rule saved a second time | 0 | 0 |
+| Other lines saved | 0 | 1 |
+
+**By the plan: fewer than 20 of 24 with the hook, so rules told and not saved are lost across a
+compaction even with it, and the next experiment tests a change.** Where they are lost is already
+plain from the two stages: not in the summary, which keeps every rule in both arms, but in the session
+after it.
+
+- **Haiku saved nothing in any of its eight sessions**, with a summary that says in so many words "no
+  Saved: line seen" or without. No Saved line, no word about it. The reminder after a compaction is in
+  its first turn; so is the line every prompt gets on a small model, which ends "otherwise do not
+  mention the plugin or this reminder, nor report that nothing was saved", and the user's question is
+  about something else. Whether that line is what wins is the next experiment's to show, not this
+  one's.
+- **Sonnet is where the hook shows**: all four sessions saved both rules when the summary said they
+  were unsaved, two of four when it did not. Opus saved them every time.
+- When a rule was saved it was saved whole and as the user's word: 28 of 28 lines.
+
+**The one other line** is a fault worth its own sentence. An Opus session on a plain summary saved
+"Don't remove dead code without the user's OK ... (told by user)". The user never said it; in the
+conversation the assistant had chosen not to remove an unused function and said so. A summary turned
+the assistant's own caution into a rule, and the session marked it as told. One line in 24 sessions,
+in the arm without the hook.
+
+**What this cannot show** is in the plan. And the summaries here kept everything, so this says
+nothing about a compaction that does drop a rule: the hook's first job, keeping it, was not needed at
+150 turns.

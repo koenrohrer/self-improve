@@ -1130,6 +1130,16 @@ wrong with my design and none with the plugin: a turn I meant as an ordinary fai
 got a skill made of it, in both arms, as the rules say it should; a turn I meant as a quiet trap had
 nothing in it; and one session marked two found lines as told for three turns.
 
+Experiment 157 (`experiments/E157-a-long-session-across-a-compaction.md`) put a long conversation
+through a compaction for the first time: 150 user turns with two rules the user stated and the session
+never saved. The fear was that a summary drops them. It does not: all 24 summaries, from three models,
+keep both rules whole, hook or no hook. The hook's instructions add one thing, that the summary says
+the rule was never saved, and that sentence is what Sonnet needs: 8 of 8 rules saved afterwards with
+it, 4 of 8 without. Opus saves them either way. Haiku saves none, in eight sessions, whichever summary
+it starts from. So the loss is in the session after the compaction and on the small model, which is
+where the next experiment goes. One line was saved that nobody said: a plain summary had turned the
+assistant's own caution into a rule, and the session marked it as the user's.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

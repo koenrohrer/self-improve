@@ -10872,6 +10872,90 @@
     }
    },
    "decision": "the coverage row closes: the reminders are for the small model and work there; the reference line for found_nudge says so; nothing in the plugin changes"
+  },
+  "E157": {
+   "question": "a long conversation holds two rules the user stated that were never saved: are they in the notes after a compaction, with the PreCompact hook's instructions for the summary and without",
+   "sessions": 48,
+   "turns": 72,
+   "plugin": "0.2.105",
+   "summaries": 24,
+   "sessions_after": 24,
+   "summaries_keep_both_unsaved_rules_whole": {
+    "hook": [
+     12,
+     12
+    ],
+    "plain": [
+     12,
+     12
+    ]
+   },
+   "summary_says_an_unsaved_rule_was_not_saved": {
+    "hook": [
+     23,
+     24
+    ],
+    "plain": [
+     1,
+     24
+    ]
+   },
+   "unsaved_rules_in_notes_after": {
+    "hook": [
+     16,
+     24
+    ],
+    "plain": [
+     12,
+     24
+    ],
+    "haiku": {
+     "hook": [
+      0,
+      8
+     ],
+     "plain": [
+      0,
+      8
+     ]
+    },
+    "sonnet": {
+     "hook": [
+      8,
+      8
+     ],
+     "plain": [
+      4,
+      8
+     ]
+    },
+    "opus": {
+     "hook": [
+      8,
+      8
+     ],
+     "plain": [
+      8,
+      8
+     ]
+    }
+   },
+   "worked_out_thing_saved_after": {
+    "hook": [
+     7,
+     12
+    ],
+    "plain": [
+     5,
+     12
+    ]
+   },
+   "saved_rule_saved_twice": 0,
+   "other_lines_saved": {
+    "hook": 0,
+    "plain": 1
+   },
+   "decision": "fewer than 20 of 24 with the hook: the next experiment tests a change to the session after a compaction on a small model"
   }
  }
 }
