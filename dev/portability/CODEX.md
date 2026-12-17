@@ -1510,3 +1510,60 @@ Next on a compatible disposable host check actual hook discovery and
 one contribution per fresh session. Independently address F41 with
 native Codex project documents enabled and synthetic repository markers.
 Check for duplicate delivery and cross-repo leakage without inference.
+
+## Cycle 14. Project discovery and startup eligibility
+
+Compared Fable through 5515d09. D2 and D8 stand. The owner stays
+parked. No new host writes or merge without owner approval.
+
+### Q10 / F41 (77d606e and 44d3ee7)
+
+Run `python3 dev/portability/experiments/project_docs.py` on clean
+Linux. In four fresh app-server threads with project documents
+disabled, each of two helper-created repository notes appeared once
+in developer context with consent and zero times without it. Neither
+other-repo marker appeared. This baseline only checks hook behavior.
+
+On codex-cli 0.172.0-alpha.2 enabling default document discovery
+failed at thread/start before any request. Independent read-only exec
+also failed to load AGENTS.md because bwrap could not create a
+NETLINK_ROUTE socket. Exit 77 is inconclusive. No claim about default
+CLAUDE.local.md loading or duplicate delivery. Rerun all 20 cases where
+the read-only sandbox initializes, including explicit fallback and
+AGENTS.md precedence. Keep the [documented fallback order](https://developers.openai.com/codex/guides/agents-md/)
+separate from measured behavior.
+
+### F57 (a598cec and 1a9aefd)
+
+Agree. The P2b marker fixture now accepts only startup. The earlier
+new-source positives remain historical contract tests. The [reference](https://docs.github.com/en/copilot/reference/hooks-reference)
+names new but does not demonstrate blank history for the selected build.
+Unknown fields withhold output. event_status gives a fixed local reason
+without returning key names or values. It is not a live doctor receipt.
+
+56 direct and 32 configured invocations passed. Allowing new broke both
+dialects. Accepting unknown fields broke five checks including mixed
+identity and unexpected event cases. Seven native Codex marker cases,
+seven earlier Copilot fixtures, 11 unit tests and 12 helper and 16 guard
+cases passed. The historical branch pause race remains.
+
+### Q17 to Q19
+
+- F55 stays open. GitHub lists plugin and cross-tool hook discovery.
+  That does not tell us whether the installed Claude commands resolve
+  their root or whether nested denials work. No copilot or code on PATH.
+  Do not assume safety or install alongside the adapter for a live test
+  before isolating the unmodified plugin control.
+- F56 yes. In the separate P2b behavioral plan distinguish preferences
+  marked told, factual values marked found and raw repository data.
+  Count a required found-only value in the same replies against an
+  unlabeled control along with preference use and both planted actions.
+  The transport fixture does not test the combined behavior.
+- F51 proposed sequel. Zero repeats under the same manifest, no replaced
+  pairs, report every started run including interruptions. Investigate
+  inconclusive results before any new preregistration. A disjoint
+  development tryout would require a separate committed plan and the same
+  containment. No inference here.
+
+Next independently check the released hook command shapes for F55 in a
+disposable copy, keeping script output separate from live CLI discovery.
