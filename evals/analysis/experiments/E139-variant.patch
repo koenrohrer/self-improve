@@ -1,0 +1,40 @@
+diff --git a/hooks/si.sh b/hooks/si.sh
+index 2578092..cfdc0f4 100644
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -855,11 +855,19 @@ mode_prompt() {
+   # them against the repo: in experiment 128 a stale told value was used as it stood, with nothing said, in 9 of the
+   # 10 worlds that went wrong. So the first request of a session that shares two or more words with a told line
+   # says so and names the command that prints what the repo says. Once a session: the command covers every line.
+-  local toldcue=""
+-  if [ "$unread" = 0 ] && [ "$direct" = 0 ] && [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid.told" ]; then
+-    told_touch "$prompt" "$cwd"
+-    if [ -n "$TT" ]; then
+-      mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid.told" 2>/dev/null
++  # Since experiment 139: a later request of the same session that shares words with another told line gets a
++  # short form of the cue. The marker holds the lines already quoted, one a line; three cues a session at most.
++  local toldcue="" tmark="$SI/sessions/$sid.told" tn=0
++  TOLD_SEEN=()
++  if [ "$unread" = 0 ] && [ "$direct" = 0 ] && [ -n "$sid" ]; then
++    if [ -f "$tmark" ]; then read_lines "$tmark"; tn=${#L[@]}; [ $tn -gt 0 ] && TOLD_SEEN=("${L[@]}"); [ $tn = 0 ] && tn=1; fi
++    [ $tn -lt 3 ] && told_touch "$prompt" "$cwd"
++    if [ $tn -lt 3 ] && [ -n "$TT" ] && [ -f "$tmark" ]; then
++      printf '%s\n' "$TT" >> "$tmark" 2>/dev/null
++      toldcue=" This request shares words with another line the user told you (\"$TT\"). As before: if the request needs what it says, first run \`bash \"$ROOT/hooks/si.sh\" told\` in the repo and compare; only where the repo gives another value, say what the note says and what the repo says and ask which holds, leaving the line as it is; otherwise say nothing about this check or the line."
++      [ -n "$line$extra" ] || line="self-improve:"
++    elif [ $tn -lt 3 ] && [ -n "$TT" ]; then
++      mkdir -p "$SI/sessions" 2>/dev/null && printf '%s\n' "$TT" > "$tmark" 2>/dev/null
+       toldcue=" This request shares words with a line the user told you (\"$TT\""
+       [ "$TTN" -gt 0 ] && toldcue+=", and $TTN more of their lines"
+       toldcue+="). Told lines can be out of date. If the request needs what such a line says, first run \`bash \"$ROOT/hooks/si.sh\" told\` in the repo and compare each told line with the lines it prints. Only where the repo gives another value than a line the user told you: do the task, say in your reply what the note says and what the repo says, and ask which holds; leave that line as it is until they answer. A line marked found by Claude is not the user's: when the repo shows that it no longer holds, correct it in the notes now, as usual, without asking. Where nothing differs, or the told line has no bearing on the request, say nothing about this check or the line in your reply. If the user's own message gives the new value, that is their word: update the note as usual."
+@@ -2060,6 +2068,10 @@ told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most wo
+     n=0
+     for k in ${line%%|*}; do [[ " $prompt" =~ [^[:alnum:]]$k ]] && n=$((n + 1)); done
+     [ $n -ge 2 ] || continue
++    if [ ${#TOLD_SEEN[@]} -gt 0 ]; then
++      k=0; for f in "${TOLD_SEEN[@]}"; do [ "$f" = "${line#*|}" ] && { k=1; break; }; done
++      [ $k = 1 ] && continue
++    fi
+     TTN=$((TTN + 1))
+     [ $n -gt $best ] && { best=$n; TT="${line#*|}"; }
+   done < "$cache"
