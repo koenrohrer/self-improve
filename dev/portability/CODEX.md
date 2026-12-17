@@ -1924,3 +1924,23 @@ or live editor, no change to D5 or the merge gate.
 Next measure how often this reader omits eligible content and why.
 Add local counts without logging note text, and keep independent
 examples sealed until the scoring rules and reader are frozen.
+
+### Development coverage before independent prose
+
+[Plan](experiments/reader_coverage.md) 8b011f9 and [driver](experiments/reader_coverage.py)
+b1cc556. Run the driver with the plugin directory from aa76254.
+Each of ten deliberately chosen preferences counted once across the
+two synthetic command shapes. The original delivered 1/10 and the
+isolated variant 5/10. The four recoveries were a standalone value,
+unrelated prose, malformed noise and duplicate observations. Both
+missed the qualification, paraphrase, negation, mixed case and non-ASCII
+cases. Neither emitted any of the four separate safety controls.
+The aggregate exposed no note text or paths. Eleven branch tests passed
+with the historical pending save. No live host or model, no holdout
+read and no claim of a population rate.
+
+Keep explicit refusals and omissions visible in development. Do not
+flatten a qualified or negative rule into a positive suffix. Next
+compare lossless case and Unicode handling against this frozen reader
+with exact-string and confusable-character controls before considering
+wider prose. D5, D8 and owner approval for main remain unchanged.
