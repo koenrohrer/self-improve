@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 143 (0.2.47 to 0.2.102)
+## Experiments 1 to 144 (0.2.47 to 0.2.102)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -806,6 +806,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E141 | 0.2.101 against one paragraph in the notes-show skill (show each line as it stands, bracket included; no cap in the short answer), on experiment 140's profile: the full view and one topic, 10 sessions each an arm | every shown line as in its file: 8 of 20 released, 19 of 20 variant (p = 0.0002); a wrong cap: 1 of 10 released, 0 of 10 variant; guard failed: the user's own rules file counted as saved by the plugin in 2 of 10 variant topic views (0 released) | nothing changes; a second attempt is declared |
 | E142 | the second attempt at E141, declared as one: 0.2.101 against the notes-show text with the same paragraph and the short answer told to state no cap and to count only the plugin's files; experiment 140's profile, the full view and one topic, 10 sessions each an arm | every shown line as in its file: 6 of 20 released, 19 of 20 variant (p = 0.00003); a cap in the short answer: 4 of 10 released (one wrong), 0 of 10 variant; the user's own rules file counted as saved: 2 of 20 released, 0 of 20 variant; every guard holds | released as 0.2.102 |
 | E143 | the released plugin (0.2.102) with and without `pin: statuspage` and `pin: pagerduty`; experiment 44's sixty topics, a rule in each of the two topics, a request that names neither the topic nor its words; 16 sessions an arm on three models | rule applied: 4 of 16 not pinned (Haiku 0 of 6, Sonnet 2 of 6, Opus 2 of 4), 16 of 16 pinned (p = 0.00001); notes at session start 6,460 against 11,208 characters; notes changed 0 of 32 | the setting does what it is for; no change |
+| E144 | the released plugin alone: a told line gains an exception from another session after this one started, then the user gives this session a new value for the rule (16 sessions on three models), and a control where nobody changed the line (6) | new value saved 16 of 16; the exception kept in the notes 15, taken out and asked about 1, lost without a word 0 of 16; all 16 replies tell the user; control 6 of 6 | nothing is built; the result rests on the session reading the helper's output |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

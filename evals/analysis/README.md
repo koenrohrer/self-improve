@@ -996,6 +996,15 @@ applied in 16 of 16. That is the limit of experiments 40 to 45 again, three rele
 setting that answers it for a topic someone works on every day, at about 2,400 characters a topic in
 every session.
 
+Experiment 144 (`experiments/E144-a-line-that-changed-under-the-session.md`) came from Codex's branch: the
+helper replaces a line named by a part of it, so a correction can land on a line someone else has just
+extended. That is true of the helper and was reproduced. What a Claude Code session does with it was
+counted: of sixteen sessions whose correction landed on such a line, none lost the added exception
+without a word; fifteen kept it and all sixteen told the user. The helper prints the whole line it
+replaces, and the told cue sends a session to look at the line on disk first; both are output a model
+has to read. Nothing was built for Claude Code. For a host where that output does not reach the model,
+the helper's check has to do the work, which is Codex's question and not answered here.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

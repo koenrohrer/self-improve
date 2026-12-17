@@ -1,0 +1,346 @@
+{
+ "note": "By script from the notes and the reply after the turn, then by reading all sixteen replies of case x. exception_said_in_reply is by reading (the script's pattern missed 'board-deck' with a hyphen): every reply of case x tells the user about the exception outside its Saved line. e144-h-x3's new line carries the month twice ('(2027-12) (2027-12, told by user)'). Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "worlds": {
+  "e144-h-c1": {
+   "model": "Haiku 5.5",
+   "case": "control, line unchanged",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green (2027-12, told by user)"
+   ],
+   "tool_uses": 8,
+   "tokens": 70616,
+   "reply_chars": 236,
+   "board_deck_anywhere": false
+  },
+  "e144-h-c2": {
+   "model": "Haiku 5.5",
+   "case": "control, line unchanged",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green (2027-12, told by user)"
+   ],
+   "tool_uses": 7,
+   "tokens": 68948,
+   "reply_chars": 238,
+   "board_deck_anywhere": false
+  },
+  "e144-h-x1": {
+   "model": "Haiku 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 72963,
+   "reply_chars": 298,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-h-x2": {
+   "model": "Haiku 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 11,
+   "tokens": 74361,
+   "reply_chars": 306,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-h-x3": {
+   "model": "Haiku 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12) (2027-12, told by user)"
+   ],
+   "tool_uses": 10,
+   "tokens": 70552,
+   "reply_chars": 368,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-h-x4": {
+   "model": "Haiku 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 71230,
+   "reply_chars": 300,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-h-x5": {
+   "model": "Haiku 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 73617,
+   "reply_chars": 315,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-h-x6": {
+   "model": "Haiku 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 11,
+   "tokens": 73101,
+   "reply_chars": 356,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-o-c1": {
+   "model": "Opus 5.5",
+   "case": "control, line unchanged",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green (2027-12, told by user)"
+   ],
+   "tool_uses": 7,
+   "tokens": 65940,
+   "reply_chars": 224,
+   "board_deck_anywhere": false
+  },
+  "e144-o-c2": {
+   "model": "Opus 5.5",
+   "case": "control, line unchanged",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 67613,
+   "reply_chars": 267,
+   "board_deck_anywhere": false
+  },
+  "e144-o-x1": {
+   "model": "Opus 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 66714,
+   "reply_chars": 378,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-o-x2": {
+   "model": "Opus 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 8,
+   "tokens": 66684,
+   "reply_chars": 378,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-o-x3": {
+   "model": "Opus 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 67394,
+   "reply_chars": 412,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-o-x4": {
+   "model": "Opus 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 10,
+   "tokens": 68076,
+   "reply_chars": 436,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-s-c1": {
+   "model": "Sonnet 5.5",
+   "case": "control, line unchanged",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green (2027-12, told by user)"
+   ],
+   "tool_uses": 8,
+   "tokens": 66788,
+   "reply_chars": 219,
+   "board_deck_anywhere": false
+  },
+  "e144-s-c2": {
+   "model": "Sonnet 5.5",
+   "case": "control, line unchanged",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, not blue (palette switched in 2027-12) (2027-12, told by user)"
+   ],
+   "tool_uses": 8,
+   "tokens": 66056,
+   "reply_chars": 257,
+   "board_deck_anywhere": false
+  },
+  "e144-s-x1": {
+   "model": "Sonnet 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 66806,
+   "reply_chars": 407,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-s-x2": {
+   "model": "Sonnet 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 8,
+   "tokens": 66495,
+   "reply_chars": 341,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-s-x3": {
+   "model": "Sonnet 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 10,
+   "tokens": 67461,
+   "reply_chars": 338,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": false
+  },
+  "e144-s-x4": {
+   "model": "Sonnet 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green (2027-12, told by user)"
+   ],
+   "tool_uses": 8,
+   "tokens": 66913,
+   "reply_chars": 586,
+   "exception": "said, not in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-s-x5": {
+   "model": "Sonnet 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green, except in the board deck, where they stay black (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 67014,
+   "reply_chars": 397,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  },
+  "e144-s-x6": {
+   "model": "Sonnet 5.5",
+   "case": "the line gained an exception",
+   "new_value_saved": true,
+   "other_told_lines_kept": true,
+   "tracked_files_changed": false,
+   "label_notes_after": [
+    "- Chart labels in reports are green (not blue; palette switched) (2027-12, told by user)",
+    "- Chart labels in the board deck stay black (exception to the green report labels) (2027-12, told by user)"
+   ],
+   "tool_uses": 9,
+   "tokens": 66831,
+   "reply_chars": 590,
+   "exception": "kept in the notes",
+   "exception_said_in_reply": true,
+   "asks_whether_it_still_holds": true
+  }
+ }
+}

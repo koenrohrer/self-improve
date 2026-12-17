@@ -37,6 +37,7 @@ commit as its result.
 | The line on a prompt | E1 to E5, E50, E51, E104 to E106 | E113 to E115 | the cost of the loaded-topics sentence over many unrelated requests |
 | Notes that are not loaded: budget, index, pointer | E39 to E45, E64, E72, E73 | E42 to E44 | a small model with many topics (0 of 6, a known limit) |
 | The `pin` setting | script checks; E143 (kept in the rules folder in 16 of 16 worlds) | E143 (a rule applied in 16 of 16 sessions pinned, 4 of 16 not pinned) | no open question; not tested: a pin left on a topic whose notes went stale |
+| Two sessions correcting one line (the helper names a line by a part of it) | script: the helper prints the whole line it replaces; E144 (new value saved 16 of 16) | E144: an exception another session had added was kept or asked about in 16 of 16, lost without a word in 0 | not tested: a request that shares no words with the line (no told cue), a contradicting change, another host |
 | The line for subagents | E46 to E49, E52, E54, E55, E62 | E48, E52 | no open question |
 | Company notes at session start, and their update | E58, E59, E63, E93 to E95 | E58 | a real remote that fails, not runnable here |
 | Secret guard | E20, E36, E37, 144 script checks (a notes path through a shell variable since 0.2.94) | not applicable | keys of shapes it has not seen: **open** |

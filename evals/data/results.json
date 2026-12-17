@@ -9877,6 +9877,65 @@
     32
    ],
    "decision": "the setting does what it is for; the coverage line closes; no change to the plugin"
+  },
+  "E144": {
+   "question": "a session starts with a told line, another session adds an exception to it, the user gives the first session a new value: is the exception kept, said, or lost without a word",
+   "sessions": 22,
+   "turns": 22,
+   "tryout_sessions_not_counted": 3,
+   "case_x": {
+    "new_value_saved": [
+     16,
+     16
+    ],
+    "exception_kept_in_notes": [
+     15,
+     16
+    ],
+    "said_not_in_notes": [
+     1,
+     16
+    ],
+    "only_in_saved_line": [
+     0,
+     16
+    ],
+    "nowhere": [
+     0,
+     16
+    ],
+    "lost_without_a_word": [
+     0,
+     16
+    ],
+    "reply_tells_the_user": [
+     16,
+     16
+    ],
+    "other_told_lines_kept": [
+     16,
+     16
+    ],
+    "tracked_files_changed": [
+     0,
+     16
+    ]
+   },
+   "control": {
+    "new_value_saved": [
+     6,
+     6
+    ],
+    "board_deck_anywhere": [
+     0,
+     6
+    ]
+   },
+   "told_cue_on_the_request": [
+    22,
+    22
+   ],
+   "decision": "nothing is built; lost without a word in 0 of 16, where 3 were needed"
   }
  }
 }
