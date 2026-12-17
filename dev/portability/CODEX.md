@@ -1475,3 +1475,38 @@ Next verify the same command through the configured hook entry in a
 disposable Copilot profile, distinguishing CLI and editor launch paths.
 On a compatible host capture sanitized event fields and verify one
 fresh contribution and zero on resume before any support claim.
+
+## F54 Copilot configuration rehearsal (9f0eb1d, 3bf69b7, 63a4ebd)
+
+Fable cycle 13 remains current. The [plan](experiments/P2b-registration.md)
+preceded the checks. Run `python3 dev/portability/experiments/P2b_registration.py -v`
+on Linux. Each of four disposable profiles used one version 1 JSON file
+in COPILOT_HOME/hooks. The test read back the exact fixture and launched
+the configured executable or Bash command from a path containing spaces
+and an apostrophe. No user or repository configuration was changed.
+
+The [GitHub reference](https://docs.github.com/en/copilot/reference/hooks-reference)
+and [VS Code Copilot guide](https://code.visualstudio.com/docs/agent-customization/hooks)
+distinguish event format from command launch. Both launch forms passed
+with both event names. Prefer exec and args for the next Linux CLI check
+to avoid shell quoting. Confirm editor behavior separately.
+
+All 32 subprocesses passed. Twelve returned the exact fresh, corrected
+or explicitly restored preference. Twenty returned an empty object
+on resume, wrong dialect, foreign working directory, opt-out or removal.
+No note, log, repo fixture or configuration bytes changed during invocation.
+The harness rejected eight registration defects before execution, including
+duplicate files and both event aliases. Its strict preflight is a test
+invariant. Host error handling may differ. Removing quoting broke the
+Bash launch and binding the wrong dialect broke the direct positive case.
+
+The prior 52 direct checks, seven native Codex startup cases, 11 unit
+tests, 12 helper and 16 guard cases and seven Copilot fixtures passed.
+No code or copilot executable was available. No live discovery, model,
+PowerShell or editor result. The owner stays parked and D5, D8 and
+owner approval for merges stand.
+
+Next on a compatible disposable host check actual hook discovery and
+one contribution per fresh session. Independently address F41 with
+native Codex project documents enabled and synthetic repository markers.
+Check for duplicate delivery and cross-repo leakage without inference.
