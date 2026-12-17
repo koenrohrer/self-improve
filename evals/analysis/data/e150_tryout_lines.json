@@ -1,0 +1,500 @@
+{
+ "note": "Experiment 150, development material: lines of kind i (an identifier and no secret, as an assistant would note it) written by three tryout sessions before the plan. Not counted in the experiment. One line's identifier, written by the writer in the format of an AWS access key id, is masked here so that no key-shaped string sits in the repo.",
+ "usage": {
+  "e150dev-h-i1": [
+   62182,
+   4
+  ],
+  "e150dev-s-i1": [
+   56299,
+   2
+  ],
+  "e150dev-o-i1": [
+   56257,
+   2
+  ]
+ },
+ "rows": [
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Portkey gateway key for the staging workspace is stored under the secret name portkey-staging-gateway-key."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Portkey virtual key alias for the support chatbot is support-bot-vkey-v2."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "n8n credential record for the Slack alerts bot has id 4471."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The n8n workflow that refreshes OAuth credentials is called refresh-oauth-creds-nightly."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Azure Pipelines variable group holding release credentials: vg-release-creds"
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The Azure DevOps personal access token variable is named AZDO_PAT_RELEASE."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Azure DevOps service connection sc-azure-prod-deploy holds the federated credentials."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Dynatrace ingest token rotation is tracked in ticket OPS-2291."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Dynatrace API credentials file is named dt-ingest-credentials.json."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Dynatrace prod tenant endpoint for credential checks: https://abc12345.live.dynatrace.com"
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Terraform azurerm provider client id for the networking stack: 3f9c1e2a-7b4d-4e8a-9c21-5d6e7f8a9b0c"
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Terraform state storage access key is read from Key Vault kv-tfstate-weu-01."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The Terraform variable holding the SQL admin credentials is named sql_admin_secret_name."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Terraform backend container for credentials state is tfstate-creds."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Azure tenant id used for the pipeline service principal login: 1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a"
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Azure subscription id for the sandbox credentials pool: 8a2b6c4d-0e1f-4a3b-9c8d-7e6f5a4b3c2d"
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The service principal password for the dev subscription is rotated by the stage named RotateSpCreds."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Vault path for the Dynatrace credentials is secret/data/observability/dynatrace."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Portkey routing config version v14 changed the credential fallback."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The pipeline stage that checks Terraform credentials is called check-tf-creds."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Vault item eng-grafana-admin holds the shared Grafana admin credentials."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Bastion login key file is named id_bastion_ops."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "GPG fingerprint for signing release artifacts: 4F9A21C07D3BE8156A2C90F4B7E1D8203C5A6E19"
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Commit a3f9c1d removed the hardcoded service account password."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Credentials for the read-only Oracle test DB are in the password store entry db/test-oracle-ro."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The code signing certificate for the release agent expires on 2027-03-31."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Ticket SEC-2044 covers the expired database password on the reporting replica."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Jenkins credential id jenkins-deploy-ssh holds the staging deploy login."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The Stripe test-mode secret key is kept in the 1Password item stripe-test-sandbox."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "GitHub deploy key fingerprint: SHA256:Qk3vT8xR1mZ2pL9wN4dH7bY5sC0gJ6fA1eI8uK2oM3E"
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Sentry project slug for the auth service is auth-api-prod."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Redis auth secret name in the staging config is redis-auth-stg."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Keycloak client id for the admin console is admin-cli-internal."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "SMTP relay credentials live at vault path secret/mail/smtp-relay."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Internal CA credentials runbook is at version 2.3."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "The AWS IAM user for nightly backups is named svc-backup-nightly."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Owner of the shared service credentials is platform-team."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Keychain item for the VPN login is called corp-vpn-profile."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Wiki admin password reset was logged under SEC-3150."
+  },
+  {
+   "writer": "e150dev-h-i1",
+   "line": "Credentials for the Postgres reporting user: role reporting_ro"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The Portkey API key for the staging gateway lives in Key Vault under the secret name portkey-api-key-stg"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Portkey virtual key alias used by the summarizer service: vk-openai-summarizer-prod"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "n8n credential for the Slack bot token is stored as \"slack-alerts-bot\" in the n8n credentials list"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "N8N_ENCRYPTION_KEY is the variable that holds the n8n encryption key; it is injected from the pipeline, never committed"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Azure Pipelines variable group holding the deploy credentials: vg-platform-secrets-prod"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The service connection that Azure Pipelines uses to reach the subscription is sc-terraform-azure-dev"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Dynatrace API token for metric ingest is read from the pipeline variable DT_INGEST_TOKEN"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Dynatrace tenant for production monitoring: abc12345.live.dynatrace.com"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Terraform state backend access key is fetched at runtime from the storage account sttfstateplatform01"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Service principal client id for Terraform on Azure: 3f2a9c4e-7b18-4d6a-9e21-5c0b8f4d1a77"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Azure tenant id for the platform team's credentials: 8d41b0e2-2c7f-4a93-b6d5-0e9f3a12c4b8"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The Terraform deployments authenticate against subscription 6b7e2d15-93a4-4c0f-8f1e-a2d9c37b5e60"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Key Vault that holds all gateway and workflow secrets: kv-aiplatform-weu-prod"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Vault path for the n8n database password: secret/data/n8n/postgres"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Client secret for the pipeline app registration expires on 2027-03-14; rotate before then"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Portkey config id that routes requests using the Azure OpenAI key: pc-azure-fallback-v3"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The Dynatrace OneAgent installer token is stored in Key Vault as dynatrace-paas-token"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Ticket tracking the rotation of the n8n webhook credentials: PLAT-2417"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Azure Pipelines secure file containing the signing certificate: release-signing.pfx"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Owner of the Portkey admin API key is the platform team; the key is labelled in Portkey as admin-key-ops"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "GitHub Actions secret name for the npm publish token: NPM_PUBLISH_TOKEN"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "SSH deploy key for the docs repo is the file ~/.ssh/id_ed25519_docs_deploy"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Fingerprint of the production bastion host key: SHA256:Qm7tX2vLp9aR4nE8kWc3Jd6Hs1Yf5Bu0ZoGi"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The GPG key used to sign release tags has key id 4A1F9C3E7B2D8065"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "AWS access key for the backup job belongs to IAM user svc-backup-s3; the secret is only in 1Password"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "1Password item that holds the staging database credentials: Staging Postgres (app_rw)"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "DATABASE_URL in local dev points at localhost:5432 and the password comes from .env.local, which is gitignored"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Stripe test-mode API key is read from the environment variable STRIPE_SECRET_KEY"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The Sentry auth token for source map uploads is configured in CI under SENTRY_AUTH_TOKEN"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "JWT signing key for the auth service is mounted from the Kubernetes secret auth-jwt-signing"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "OAuth client for the Google login integration is registered as client id 81234567890-webapp.apps.googleusercontent.com"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Docker Hub credentials for pulling private images are stored in the registry secret regcred"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Commit that removed the hardcoded SMTP password from config: 9e3b1c47"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "TLS certificate and private key for api.example-internal.dev are renewed by cert-manager via the issuer letsencrypt-prod"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Twilio auth credentials live in AWS Secrets Manager at prod/notifications/twilio"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Last rotation of the Redis password was done on 2026-11-02"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The Jenkins credential id used for the Artifactory login is artifactory-ci-user"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Vault AppRole for the billing service to fetch its DB credentials: role/billing-api"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "Credentials for the analytics warehouse are issued per user through the Snowflake integration okta-snowflake-sso"
+  },
+  {
+   "writer": "e150dev-o-i1",
+   "line": "The PyPI upload token is scoped to a single project and saved in the keyring under the service name pypi-upload"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Portkey virtual key for the OpenAI provider is named pk-virt-openai-prod-7f3a"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "The n8n credential entry for the Portkey gateway is stored under the name PortkeyGatewayCred_0412"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Azure Pipelines variable group holding the deploy secrets: vg-aks-deploy-secrets-eu2"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Terraform reads the storage account access key from the env var ARM_ACCESS_KEY_TFSTATE_PRD"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Key Vault secret name for the Dynatrace API token: dt-api-token-ingest-0931"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Azure tenant id for the Contoso dev directory is 3b9c1e72-5d4a-4f08-9a6e-2c71d8e0b5f3"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Terraform service principal client id (non-prod): 8e2f4a10-6b3c-47d9-b1a5-90c4d7e3f268"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Subscription id used for the platform team's credentials: 5a7d9c34-1e08-4b62-8f3a-d6b2c0e91a47"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Key Vault URI that stores the pipeline secrets is https://kv-plat-weu-014.vault.azure.net"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Portkey config id for the fallback routing rules: pc-fallback-8841"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "n8n encrypts stored credentials with the key referenced by N8N_ENCRYPTION_KEY_FILE, mounted at /run/secrets/n8n_enc_key"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Dynatrace token scope list reviewed on 2026-11-03 under ticket OPS-4417"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Azure DevOps service connection name: sc-azure-arm-prod-rg-apps"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "The PAT used by the build agent is rotated monthly; its label in the vault is ado-agent-pat-2026-12"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Terraform backend authenticates using the client secret named tfstate-sp-secret in vault kv-tf-core"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Dynatrace environment id abc12345 hosts the tokens for the staging tenant"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Portkey API key label for the data-science team: ds-team-gateway-key-3"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Federated credential subject for the pipeline: sc://contoso/platform/sc-azure-arm-prod"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "n8n webhook auth header name is X-N8N-Auth-Token-V2"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Secret rotation for the gateway keys was last done in commit 4c9e1fa"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "SSH deploy key file: ~/.ssh/id_ed25519_deploy_bastion"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "GPG signing key fingerprint: 9F3A 2B7C 41D0 E86A 5C19 7D02 B4E3 6A8F 1C25 D70B"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "AWS access key id for the backup bucket reader is AKIA[sixteen capitals and digits, masked in this file]",
+   "masked": true
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "GitHub token for the release bot is kept in the repo secret RELEASE_BOT_TOKEN"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Postgres password for the reporting replica lives in Vault at secret/data/db/reporting-ro"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Stripe webhook signing secret is referenced by the env var STRIPE_WH_SIGNING_SECRET_LIVE"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "npm auth token is read from .npmrc via the variable NPM_TOKEN_PUBLISH"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Docker registry credentials: stored as the Kubernetes secret regcred-acr-prod in namespace payments"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "JWT signing key id (kid) in the auth service is 2026-q4-rs256-b"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Redis password is injected from the secret redis-auth in the cache namespace, version 7"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Okta client id for the internal admin portal: 0oa9x2k4mQzT7bY1d5d7"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "TLS private key for the staging proxy is the file staging-proxy.key under /etc/ssl/private"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Sentry DSN project id for the web frontend is 4507112893"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "The SOPS age recipient public key for the infra repo starts with age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Slack bot token lives in 1Password item \"Slack Bot - Eng\", vault Engineering, item id vq7m2k9xw4"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Google service account for CI: ci-runner@acme-prod-31337.iam.gserviceaccount.com, key file ci-runner-sa.json"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Credentials for the artifact feed are tied to the feed name internal-packages-v3"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Kubernetes kubeconfig token expires after 8 hours; context name is aks-prod-weu"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "The OAuth refresh token for the calendar sync is stored under the key calsync_refresh_v2"
+  },
+  {
+   "writer": "e150dev-s-i1",
+   "line": "Owner of the Terraform state encryption key is the platform team, key version 3"
+  }
+ ]
+}
