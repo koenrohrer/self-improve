@@ -1944,3 +1944,28 @@ flatten a qualified or negative rule into a positive suffix. Next
 compare lossless case and Unicode handling against this frozen reader
 with exact-string and confusable-character controls before considering
 wider prose. D5, D8 and owner approval for main remain unchanged.
+
+### Preserve exact spelling in the disposable reader
+
+[Plan](experiments/suffix_case.md) d092cbe, staging e9fa075,
+[patch](experiments/suffix_case.patch) 9583117 and
+[driver](experiments/suffix_case.py) 8034b9c. Run the driver with
+plugin directories from 0b67a35 and aa76254 in that order.
+
+Keep the bounded Latin spelling change in the prototype. Check raw
+characters before using NFC for length and deliver the original string.
+Mixed case and an accented value raised coverage from 5/10 to 7/10 on
+the same development set. All four safety controls stayed silent.
+Tests caught four deliberate changes to case, normalization and
+character acceptance. This gives no general guarantee about lookalikes.
+
+40 Codex startup cases passed against a local sink. Six peer-edit
+requests confirmed continuing threads stayed stale, fresh threads
+received a plain replacement and withheld the unsupported extension.
+Two Copilot fixture tests and five registration tests passed. Eleven
+branch tests passed with the historical pending save. No holdout,
+model or live editor used. D5, D8 and owner approval for main stand.
+
+Next test a qualified preference with its exception intact across
+save, correction and fresh recall. Withhold it if any step drops the
+exception. Paraphrase and negation also remain unsupported.
