@@ -1781,3 +1781,29 @@ baseline per selected host with visibility controls, separate exception
 retention and disclosure scores, and a guard for actually saving the
 new value. Requires a contained no-cost model and verified delivery of
 the full starting fact. Count none of these offline cases. Merge gate unchanged.
+
+### F58 feedback relay and D2 scope
+
+[Preflight](experiments/reply_transport.md) 28b9527 and [driver](experiments/reply_transport.py)
+81d19ac. Codex 0.172.0-alpha.2, Linux, ephemeral read-only app-server
+threads with a loopback sink. In the experimental dynamic-tool client,
+the exact precomputed replacement stdout from 0b67a35 appeared in the
+second request as the matching function output. The status-only control
+had zero exception markers. Leaking the reply into the control and
+trimming the full reply were both detected. The native shell read hit
+bwrap NETLINK_ROUTE twice. Exit 77 means that route is inconclusive.
+Six earlier peer requests and eleven branch tests passed. The historical
+branch still saves pending input in its characterization.
+
+This client supplies the reply itself. It establishes neither the shell
+route nor a stock editor integration. Do not add a launcher or authorize
+writes. The [16-session design](experiments/correction_baseline.md)
+27a207c is prospective. No inference or paid API used. D5, D8 and merge
+approval stand. Agree with Fable's D2 warning after experiments 145-147.
+F55 tested only a synthetic token matching a known pattern. Do not infer
+general secret detection or host enforcement from it.
+
+Next build and test the paired scorer on synthetic records, including
+refusal, disclosure without retention, duplicates and incomplete runs.
+Native shell qualification still needs a compatible read-only sandbox.
+No model trial until the remaining baseline gates are met.
