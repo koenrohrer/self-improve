@@ -48,7 +48,7 @@ def startup(dialect):
         return {}
 
 
-class Parity(unittest.TestCase):
+class MarkerProfile(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="copilot marker ")
         self.addCleanup(tmp.cleanup)
@@ -77,6 +77,8 @@ class Parity(unittest.TestCase):
                                 check=True, timeout=8)
         self.assertIn("Removed:" if "--remove" in flags else "Saved:", result.stdout)
 
+
+class Parity(MarkerProfile):
     def check(self, token=None, *, source="new", directory=None, fault=None):
         def snapshot():
             return [p.read_bytes() for p in paths(self.home)]
