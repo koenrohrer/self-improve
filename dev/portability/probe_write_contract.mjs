@@ -2,11 +2,11 @@
 // The one-second lifetime is a boundary fixture, not a product setting.
 // Only plain synthetic data, one in-memory authority and one outstanding
 // request. No authentication, durable state, parallel writers or host I/O.
-// Never use this as a guard. Next replay these cases with the real helper.
-function writeContract() {
+// Never use this as a guard. grant_helper.py supplies an offline dispatch.
+export function writeContract(exercise) {
     // Test double only. The trusted side owns the clock, pause state and
     // one pending decision. No permission is accepted from the note payload.
-    function fixture() {
+    function fixture(dispatch, review) {
         const notes = []
         const log = []
         let now = 100
@@ -33,7 +33,7 @@ function writeContract() {
                 used.add(identity(request))
                 if (decision !== "approved" && decision !== "user-confirmed") return
                 if (paused && decision !== "user-confirmed") return
-                pending = {snapshot: {...request}, issued: now, decision}
+                pending = {snapshot: {...request}, issued: now, decision, review: review?.()}
             },
             save(request) {
                 const grant = pending
@@ -42,6 +42,7 @@ function writeContract() {
                     return false
                 if (paused && grant.decision !== "user-confirmed") return false
                 if (fields.some(k => request[k] !== grant.snapshot[k])) return false
+                if (dispatch) return dispatch(grant.snapshot, grant.decision, grant.review)
                 notes.push(grant.snapshot.line)
                 log.push(grant.snapshot.tool_use_id)
                 return true
@@ -49,6 +50,7 @@ function writeContract() {
         }
     }
 
+    if (exercise) return exercise(fixture)
     let checks = 0
     function check(ok, label) {
         if (!ok) throw new Error(label)
