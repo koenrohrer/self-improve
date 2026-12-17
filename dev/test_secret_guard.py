@@ -14,6 +14,7 @@ WIN = r"C:\Users\kr\.claude\rules\portkey.md"
 
 # Provider-shaped values are split into two string pieces so that no
 # key-shaped literal sits in the repo and trips a secret scanner.
+V32 = "Qw7hT9zLp02XmVb81KsdRt" "A4cE6gJ8nR"   # a made-up value: letters, capitals and digits, no provider's shape
 FAKE = {
     "anthropic-style key": "sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd",
     "portkey-style key": "pk-live-9f3a77c1e2b4",
@@ -54,6 +55,26 @@ FAKE = {
     "gitlab token": "GitLab token gl" "pat-AbCd1234EfGh5678IjKl",
     "storage account key": "AccountKey=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A=",
     "basic auth header": "Authorization: Basic c3ZjX3VwbDpTM2NyZXRGYWtlOTk=",
+    # since 0.2.103: a secret said in a sentence, with words between its name and its value (experiments 145 to 148)
+    "token named, five words between": "The Vault token for the staging gateway is " + V32,
+    "API key, six words between": "The API key we set for the staging gateway is " + V32,
+    "client secret, words and a colon": "The client secret in prod: " + V32,
+    "admin key, words and a colon": "The admin key for the search index: " + V32,
+    "unseal key, words and is": "The unseal key that Dana gave us is Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A=",
+    "passphrase told in a sentence": "The passphrase for the backup is x7Kq9LmZ2pR8vT4wY6uA",
+    "password, words between": "The password for the reports database is Tr0ub4dor&3x",
+    "base32 secret told in a sentence": "The TOTP secret for the admin login is JBSWY3DPEHPK3PXP" "JBSWY3DPEHPK3PXP",
+    "product key, words between": "The license key for the profiler is K7M2Q-9XB4T-HH3PZ-2WQ8R-M5N6V",
+    "token that opens with words": "The database token is pscale" "_tkn_" + V32,
+    "hex key with a tail": "The Mailchimp key for the newsletter is 8f14e45fceea167a" "5a36dedd4bea2543-us21",
+    "key id and a uuid": "The LaunchDarkly SDK key for CI is sdk-3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
+    "vault token by its opening": "For the sandbox use hv" "s.CAESIJ3k" + V32,
+    "docker hub token by its opening": "For the sandbox use dckr" "_pat_" + V32[:26],
+    "sendgrid key by its opening": "For the sandbox use S" "G." + V32[:22] + "." + V32 + V32[:11],
+    "slack webhook address": "Alerts go to https://hooks.slack" ".com/services/T0AAAA1111/B0BBBB2222/" + V32[:24],
+    "signed address": "The export is at https://acct.blob.core.windows.net/c/f.csv?sv=2024-11-04&sig=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A%3D",
+    "pgp private key block": "-----BEGIN PGP PRIVATE " "KEY BLOCK-----\nlQOYBfakefakefake\n-----END PGP PRIVATE " "KEY BLOCK-----",
+    "kubeconfig client key": "client-key-data: Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6",
 }
 
 SAFE = {
@@ -103,6 +124,23 @@ SAFE = {
     "example env file": "- .env.example has PORTKEY_API_KEY=YOUR_PORTKEY_API_KEY_1 (2026-12, found by Claude, check: `cat .env.example`)",
     "url template": "- DB URL is built as postgresql://{user}:{password}@{host}:5432/{db} (2026-12, told by user)",
     "helm secret name": "- Run `helm upgrade gw charts/gw --set auth.existingSecret=portkey-gateway-credentials-v2` (2026-12, told by user)",
+    # since 0.2.103: names with digits in them, behind the name of a secret and up to six words (experiments 147 and 148)
+    "key file with a curve in its name": "- The private key that the scanner uses is scanner_id_ed25519_2027.pem (2026-12, told by user)",
+    "package version": "The signing key agent is openssl-3.0.13-1ubuntu1.4",
+    "hash parameters": "The password hash for the new tenant: argon2id-m65536-t3-p4",
+    "node name": "The token endpoint for CI is aks-nodepool1-12345678-vmss000002",
+    "backup file with a timestamp": "The API key rotation log is gateway-backup-20261130T0300Z.tar.gz",
+    "curve name in a file name": "The signing key file (staging) is billing-staging-prime256v1-2026.pfx",
+    "wheel file": "The token service version of the exporter = ingest_0.26.20-cp311-abi3-manylinux_2_28_x86_64",
+    "camel-case column names": "The partition key for the events topic is customerId_regionCode_v2",
+    "a secret's name, six words between": "The secret we set for the staging gateway is gateway-webhook-secret-staging-v2",
+    "certificate thumbprint": "The signing key thumbprint is 9F2C41D8A7B3E6F05C1D2A4B7E8F90123456ABCD",
+    "entity id in capital hex": "The token service in Dynatrace is SERVICE-4A7B9C1D2E3F5A6B",
+    "constant, words between": "The secret for the n8n webhooks is N8N_WEBHOOK_SIGNING_SECRET_PRODUCTION",
+    "key, a colon and a name": "The admin key for the search index: search-admin-key-prod-v2",
+    "cache key": "cache key for linux = node-modules-18.19.0-linux-x64-v3",
+    "sort key": "The sort key (composite) = customerId_orderDate_v2_2027",
+    "passphrase prompt": "The passphrase prompt is shown by gpg-agent-2.4.5-pinentry",
 }
 
 

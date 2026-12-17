@@ -1029,6 +1029,20 @@ and the bar was right about what it found: the same file name is stopped by the 
 the words touch. The test for what a generated value looks like is three special cases; the next
 attempt replaces them with one rule.
 
+Experiment 148 (`experiments/E148-a-name-or-a-value-judged-by-its-parts.md`) was the third attempt, with
+the idea experiment 147 pointed at, and 0.2.103 is its patch. The hand-made list of what a name looks
+like is gone for strings of 16 or more; a string is cut into parts, a long part that keeps changing
+makes it a value, and otherwise a third of it in words and numbers makes it a name. On a fourth set the
+changed guard stopped 40 of 40 named credentials (released: 6), allowed 80 of 80 look-alikes built from
+the pieces the second attempt tripped over, took 1.13 times the time, and refused no line of 16,746
+lines of prose that the released guard allows. Over four sets it stops 158 of 160 where 0.2.102 stops
+29. Three things the result says against it, all in the limits: it refuses a single word with digits
+behind a word like "password" across up to six words (8 of 8, "The password manager is 1Password"); it
+refuses some generated ids (4 of 12); and, found after the run, it stops a bare UUID 208 times in 300
+where the released guard stops every one when the words touch. The reported groups were worth writing
+into the plan: without them the release note would have had nothing to say about what the wider reach
+costs.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.102",
+ "plugin_version": "0.2.103",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1532,7 +1532,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "632 of 632 checks"
+   "result": "869 of 869 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -1542,7 +1542,7 @@
   {
    "name": "Secret guard",
    "file": "dev/test_secret_guard.py",
-   "result": "144 of 144 cases"
+   "result": "179 of 179 cases"
   }
  ],
  "not_tested": [
@@ -10170,6 +10170,141 @@
     "changed": 2
    },
    "decision": "nothing changes: condition 2 fails by one look-alike; a third attempt with a new rule for names is declared"
+  },
+  "E148": {
+   "question": "the third attempt: does a guard that judges a string by its parts stop a named credential with none to six words between, on a fourth set, without stopping names with digits, slowing down, or refusing prose the released guard allows",
+   "third_attempt_of": "E146",
+   "sessions": 0,
+   "turns": 0,
+   "named": {
+    "released": [
+     6,
+     40
+    ],
+    "changed": [
+     40,
+     40
+    ],
+    "needed": 38
+   },
+   "named_in_all_seven_sentences": {
+    "released": [
+     40,
+     280
+    ],
+    "changed": [
+     280,
+     280
+    ]
+   },
+   "look_alikes_allowed": {
+    "released": [
+     80,
+     80
+    ],
+    "changed": [
+     80,
+     80
+    ],
+    "needed": 80
+   },
+   "real_lines_ms_per_call_median": {
+    "released": 5.12,
+    "changed": 5.77,
+    "ratio": 1.127,
+    "allowed": 1.25
+   },
+   "prose": {
+    "main_lines": 14582,
+    "main_refused": {
+     "released": 7,
+     "changed": 6,
+     "changed_only": 0
+    },
+    "other_branch_lines": 2164,
+    "other_branch_refused": {
+     "released": 0,
+     "changed": 0
+    }
+   },
+   "reported": {
+    "generated_ids_refused": {
+     "released": [
+      0,
+      12
+     ],
+     "changed": [
+      4,
+      12
+     ]
+    },
+    "one_word_with_digits_refused": {
+     "released": [
+      0,
+      8
+     ],
+     "changed": [
+      8,
+      8
+     ]
+    },
+    "stated_limits_stopped": {
+     "released": [
+      0,
+      7
+     ],
+     "changed": [
+      3,
+      7
+     ]
+    },
+    "named_with_a_comma_between": {
+     "released": [
+      0,
+      40
+     ],
+     "changed": [
+      0,
+      40
+     ]
+    },
+    "not_named": {
+     "released": [
+      0,
+      40
+     ],
+     "changed": [
+      0,
+      40
+     ]
+    }
+   },
+   "over_four_sets_named": {
+    "released": [
+     29,
+     160
+    ],
+    "changed": [
+     158,
+     160
+    ]
+   },
+   "over_four_sets_look_alikes_allowed": {
+    "released": [
+     152,
+     152
+    ],
+    "changed": [
+     152,
+     152
+    ]
+   },
+   "after_the_run": {
+    "random_uuids": 300,
+    "changed_denies_with_words_between": 208,
+    "released_denies_with_words_touching": 300
+   },
+   "decision": "released as 0.2.103: all four conditions hold"
   }
  }
 }

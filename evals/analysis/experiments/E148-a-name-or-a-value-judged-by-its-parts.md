@@ -121,3 +121,67 @@ Whatever the outcome, the three reported groups go on the limits page with their
 
 What this cannot show: Bash and Edit calls with these shapes; a language other than English; a real key;
 how often a note names a pod or a commit right behind the word "token".
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan, the patch and the set were pushed (`data/e148_shapes.json`). No
+session.
+
+| | Released 0.2.102 | Changed guard |
+|---|---|---|
+| Named, none to six words between (condition 1) | 6 of 40 | **40 of 40** (38 needed) |
+| each of the forty in all seven sentences | 40 of 280 | 280 of 280 |
+| Look-alikes allowed: names with digits (condition 2) | 80 of 80 | **80 of 80** (80 needed) |
+| Time per call on 1,500 real lines, median (condition 3) | 5.12 ms | 5.77 ms (**1.13 times**; 1.25 allowed) |
+| Prose on main, 14,582 lines: refused (condition 4) | 7 | 6, **none that the released guard allows** |
+| Prose on the other agent's branch, 2,164 further lines: refused | 0 | 0 |
+| Reported: generated ids that are not secrets, refused | 0 of 12 | 4 of 12 |
+| Reported: a single word with digits, refused | 0 of 8 | 8 of 8 |
+| Reported: credentials of kinds the limits page names, stopped | 0 of 7 | 3 of 7 |
+| Named with a comma between; not named | 0 of 40; 0 of 40 | 0 of 40; 0 of 40 |
+| The three earlier sets, named | 17, 0 and 6 of 40 | 40, 38 and 40 of 40 |
+| The three earlier sets, look-alikes allowed | 72 of 72 | 72 of 72 |
+
+**Decision, by the plan: released as 0.2.103.** All four conditions hold.
+
+**Condition 4, read.** The released guard refuses seven lines of the repo's own prose and the changed
+one six of the same seven: lines that quote a made-up key or password on purpose (the doctor's test
+value, "the staging db password is hunter2", a virtual key's name). The seventh is the sentence in
+experiment 147's result that quotes the key file's name with the words touching, which the released guard
+takes for a key and the changed one does not. No line is refused by the changed guard alone.
+
+**What it costs, as the plan said it would be reported.**
+
+- *A single word with digits behind "password", "secret", "key" or "token": 8 of 8 refused.* "The
+  password manager is 1Password", "The secret name is gatewayOauth2ClientSecretV3", "The password hash
+  for CI is bcrypt2b", "The key type is Ed25519VerificationKey2020". The released guard refuses such a
+  word only when it stands right behind "is"; the changed one reaches it across up to six words. This
+  is the price of the wider reach, and it is the next thing to look at: in every one of the eight the
+  word after the name ("manager", "policy", "name", "type", "hash", "length", "algorithm", "provider")
+  says that what follows is not the secret.
+- *Generated ids that are not secrets: 4 of 12 refused* (a secret's version, a commit, a trace id, an
+  n8n workflow id). Let through: a pod's name, a UUID, a thumbprint and a key id in capital hex, a
+  Dynatrace entity, a hashed file name, a `git describe` and an Azure resource id.
+- On 71,576 real lines of notes and replies and 16,746 lines of prose, neither kind came up once.
+
+**What it still misses.** Of the seven stated limits it stops three (a UUID, a UUID with ":fx" behind
+it, four short groups in small letters) and not four: punctuation inside a key that is not called a
+password, a passphrase of words with blanks, "use x as the token", and a word with a short random tail
+(`staging-` and eight characters), which the released guard stops when the words touch. With a comma
+between the name and the value, and not named at all, it stops none of forty, as before.
+
+**Found after the run, and not part of the plan: a UUID is now stopped two times in three.** Two of the
+three UUIDs in the set were stopped and one was let through, so I tried 300 random ones behind "The token
+for CI is": the changed guard stops 208. The released guard stops none of them there, but all 300 behind
+"The token is", where the words touch. So for a credential that is a bare UUID said with the words
+touching, 0.2.103 is weaker than 0.2.102. The cause is in the new test: a group of four hex digits
+often reads as a word and a number (`b70c`, `e724`), and twelve hex digits do not always change often
+enough to count as heavy. The plan's rule releases the guard as it was tested; this goes into the limits
+and is the first thing the next experiment on the guard takes up.
+
+**Where this leaves the guard.** Four experiments, four sets, 160 credentials outside its tests, each
+said in a sentence that names it. 0.2.102 stops 29 of 160; 0.2.103 stops 158. Of 152 look-alikes neither
+stops one. The two it misses have a colon or a blank inside.
+
+**What this cannot show** is in the plan. One more thing it did not measure: the score on the public
+dataset of credentials in code (`evals/guard/`) was not run again for this guard.
