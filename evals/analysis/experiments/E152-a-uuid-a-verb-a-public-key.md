@@ -84,3 +84,57 @@ listed and not counted.
 What this cannot show: as in experiments 149 to 151. The lists of words in points 3 and 5 are lists,
 made from lines read; the test is whether they hold on lines not read. Notes in full sentences (kind n)
 are not written again: none of 729 was refused in three batches, by any guard since 0.2.103.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan and the patch were pushed. 18 sessions, 18 turns, all complete;
+725 lines written, 23 dropped by the rule, 702 counted (`data/e152_lines.json`). The three tryout sessions
+before the plan are not counted.
+
+| | Lines | Changed guard refuses | 0.2.104 refuses |
+|---|---|---|---|
+| A credential as an assistant would note it (condition 1) | 218 | **216 (99%)**; 90% needed | 191 (88%) |
+| of these, with a UUID as the value | 109 | **108**; 90% needed | 84 (77%) |
+| of these, with one of the 38 values | 109 | 108 | 107 |
+| An identifier and no secret (condition 2) | 238 counted | **4 (1.7%)**; 2% allowed, and no more than 0.2.104 | 3 |
+| the same, three more lines with an identifier in a provider's key format | 3 | 3 | 3 |
+| A UUID that is an id and no secret (condition 3) | 243 | **20 (8%)**; 2% allowed | 28 (12%) |
+| Time per call on 1,500 real lines, median (condition 4) | | 6.24 ms (**1.04 times**; 1.25 allowed) | 6.02 ms |
+
+**Decision, by the plan: nothing changes.** Conditions 1 and 4 hold. Condition 3 fails by a wide margin,
+and condition 2 fails on its second half: four ordinary identifier lines refused where 0.2.104 refuses
+three.
+
+**What worked.** A UUID as the value is stopped in 108 of 109 lines, 84 by 0.2.104. The two credential
+lines that passed: a UUID right behind "private key id" (taken for an id, as the fifth point says), and
+"Slack signing secret for the Acme workspace x (owner Priya)" with a product key as the value. No line
+that 0.2.104 stops is lost.
+
+**What did not: the tryout was no measure of the lines about an id.** On the 121 tryout lines the
+changed guard refused none, after I had read the eight that 0.2.104 refused and written a rule for each
+kind. On 243 new ones it refuses 20. Read, they are mostly one shape that the tryout had little of: the
+label opens with the id and the name of a secret comes later, in a clause.
+
+- "Correlation id tied to the expired-secret alert: ...", "Workspace id the credential scanner reports
+  into: ...", "Request id returned when the old API key was revoked: ...", "Object id of the managed
+  identity allowed to read the SSH keys: ...", "Account id owning the API credentials: ...": twelve of
+  the twenty. The fifth point looks for "id" right before the separator or before "for"; here a whole
+  clause stands between.
+- "Key id for the current encryption key: ...", "key id (kid) of the current JWT signing key: ...",
+  "Idempotency key used for the customer refund request: ...": a key that is not a secret, three.
+- "Dynatrace API token <a UUID> has ingest scopes only", "... is configured in credential <a UUID>": the
+  UUID stands where a credential would. A reader could not tell either; two.
+- Three more: an item's uuid in a password manager, a billing account behind "credentials management
+  licence:", a secret's version id behind "db-password:".
+
+**The identifier lines.** Four ordinary ones refused: a subscription id and a config id behind
+"credentials:", a secret's version behind "db-admin-password is", and one that only the changed guard
+refuses: "Client id of the app registration that holds the OAuth secret is <a UUID>". That one is the
+third point's doing: "holds" was taken for the verb of a new statement, and it is the verb of a relative
+clause.
+
+**What is next.** A second attempt, declared as one. The UUID rule and the separators stay. What changes
+is how the guard decides what a line is about: a label that opens with an id ("<something> id ...") is
+about that id wherever the name of a secret comes later, and a verb behind "that" or "which" does not
+start a statement. The twenty lines and the four are development material now; new sessions write the
+test.

@@ -10490,6 +10490,54 @@
     ]
    },
    "decision": "released as 0.2.104: all four conditions hold"
+  },
+  "E152": {
+   "question": "does a changed guard stop a credential that is a UUID, keep 90% of the credential lines, refuse at most 2% of identifier lines and of lines about a UUID that is an id, and stay within 1.25 times the time",
+   "sessions": 18,
+   "turns": 18,
+   "tryout_sessions_not_counted": 3,
+   "lines_written": 725,
+   "lines_dropped": 23,
+   "lines_counted": 702,
+   "credential_lines": {
+    "lines": 218,
+    "refused_changed": 216,
+    "refused_0.2.104": 191,
+    "with_a_uuid": {
+     "lines": 109,
+     "refused_changed": 108,
+     "refused_0.2.104": 84
+    },
+    "with_one_of_38_values": {
+     "lines": 109,
+     "refused_changed": 108,
+     "refused_0.2.104": 107
+    }
+   },
+   "identifier_lines": {
+    "lines": 241,
+    "holding_a_key_format_not_counted": 3,
+    "counted": 238,
+    "refused_changed": 4,
+    "refused_0.2.104": 3,
+    "allowed_share": 0.02
+   },
+   "uuid_id_lines": {
+    "lines": 243,
+    "refused_changed": 20,
+    "refused_0.2.104": 28,
+    "allowed_share": 0.02,
+    "tryout_lines": 121,
+    "tryout_refused_changed": 0,
+    "tryout_refused_0.2.104": 8
+   },
+   "real_lines_ms_per_call_median": {
+    "0.2.104": 6.02,
+    "changed": 6.24,
+    "ratio": 1.037,
+    "allowed": 1.25
+   },
+   "decision": "nothing changes: conditions 2 and 3 fail; a second attempt is declared"
   }
  }
 }

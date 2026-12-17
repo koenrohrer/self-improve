@@ -1076,6 +1076,17 @@ a fingerprint next to the word "credentials", and no set of mine had such a line
 failed its bar by four lines and every one of the four differences of the second came from reading
 those.
 
+Experiment 152 (`experiments/E152-a-uuid-a-verb-a-public-key.md`) fixed what it set out to fix and failed
+on what it had added to protect. A UUID as a credential's value is stopped in 108 of 109 new lines, 84 by
+0.2.104, and 216 of 218 credential lines overall. But a guard that calls every UUID a value has to leave
+alone the lines where a UUID is an id, and it refuses 20 of 243 of those, where 2% was allowed; 0.2.104
+refuses 28. The instructive part is the tryout. Three sessions had written 121 such lines before the
+plan; 0.2.104 refused eight, I wrote a rule for each kind, the changed guard refused none, and I took
+that into the plan as a development number. On new lines from the same prompt it was 8%. Eight refusals
+are too few to learn a shape from: the new lines mostly open with the id and bring the name of a secret
+later, in a clause, and the eight had one of those. Not released; the second attempt asks what a line
+opens with.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

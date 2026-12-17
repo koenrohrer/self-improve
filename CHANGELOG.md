@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.104 (no new version: nothing a session loads has changed)
+
+- **Experiment 152: a UUID, a verb, a public key.** A changed guard for five things 0.2.104 left (a UUID is a value; "holds", "set to", "stored as" are separators; a verb after a "for" starts its own statement; a public key is no secret; a label that ends in "id" names an id) against 0.2.104, on 702 lines from eighteen new sessions. Credential lines stopped: 216 of 218, and 108 of the 109 with a UUID as the value (0.2.104: 191 and 84). Time 1.04 times. Lines about a UUID that is an id and no secret: 20 of 243 refused, where 2% was allowed (0.2.104: 28). Identifier lines: 4 of 238, within 2% but one more than 0.2.104. Not released: two conditions of four failed. On the three tryout sessions' 121 lines the changed guard had refused none; the new lines mostly open with the id and name a secret later in a clause ("Request id returned when the old API key was revoked: ..."), which the tryout had little of. A second attempt is next.
+
 ## 0.2.104
 The secret guard now catches a credential the way an assistant writes it down, and leaves a line about an id or a fingerprint alone.
 
