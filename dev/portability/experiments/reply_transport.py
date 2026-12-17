@@ -97,7 +97,11 @@ def replay(proc, work, route, reply):
     raise RuntimeError("turn did not finish")
 
 
-def trial(home, source, server, route):
+def trial(home, source, server, route, length=len(PEER), *, measure=False):
+    padding = length - len(PEER)
+    require(padding >= 0, "short fixture")
+    peer = OLD + (" Internal reports only." * (1 + padding // 20))[:padding] + PEER[len(OLD):]
+    require(len(peer) == length and peer.endswith(MARK + "."), "wrong fixture length")
     work, config, plugin = home / "work", home / ".codex", home / "plugin"
     stage(source, plugin)
     work.mkdir()
@@ -127,12 +131,13 @@ enabled = false
         return result.stdout
 
     save("seed", OLD)
-    save("peer", PEER, "--replace", OLD)
+    save("peer", peer, "--replace", OLD)
     reply = save("writer", NEW, "--replace", OLD)
     note = home / ".claude/rules/conventions.md"
     log = home / ".claude/self-improve/log.md"
-    require(PEER in reply and reply.count(MARK) == 1 and MARK not in note.read_text()
-            and NEW in note.read_text() and PEER in log.read_text(), "wrong helper effect")
+    require(peer in reply and reply.count(MARK) == 1 and MARK not in note.read_text()
+            and NEW in note.read_text() and peer in log.read_text(), "wrong helper effect")
+    print(route, "fact characters", len(peer), "reply bytes", len(reply.encode()))
     output = work / "reply.txt"
     output.write_text(reply)
     before = [p.read_bytes() for p in (note, log, output)]
@@ -172,6 +177,12 @@ enabled = false
         return False
     wanted = int(route != "status")
     require(json.dumps(second).count(MARK) == result.count(MARK) == wanted, "marker count")
+    if measure:
+        require(route == "full", "measure only the dynamic client")
+        if result != reply:
+            require("truncated" in result and MARK in result, "unexpected reply change")
+            print("truncated with end marker retained")
+            return False
     if route == "full":
         require(result == reply, "dynamic reply changed")
     else:
@@ -183,14 +194,23 @@ enabled = false
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plugin", type=Path)
-    source = parser.parse_args().plugin
+    parser.add_argument("--boundary", action="store_true",
+                        help="measure two adjacent synthetic reply lengths on the dynamic client")
+    args = parser.parse_args()
+    source = args.plugin
     with HTTPServer(("127.0.0.1", 0), Endpoint) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
+            if args.boundary:
+                for length in (11922, 11923):
+                    with tempfile.TemporaryDirectory() as folder:
+                        trial(Path(folder), source, server, "full", length, measure=True)
+                sys.exit(0)
             results = []
-            for route in ("full", "status", "shell"):
-                with tempfile.TemporaryDirectory() as folder:
-                    results.append(trial(Path(folder), source, server, route))
+            for length in (len(PEER), 600):
+                for route in ("full", "status", "shell"):
+                    with tempfile.TemporaryDirectory() as folder:
+                        results.append(trial(Path(folder), source, server, route, length))
         finally:
             server.shutdown()
     sys.exit(0 if all(results) else 77)
