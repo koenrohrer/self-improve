@@ -1683,3 +1683,28 @@ unverified. D5 and the merge restriction stand. No inference.
 Next test a second checkout via git worktree and recreation of an
 identical note at the same path. Distinguish path binding from actual
 review lifetime before considering adapter writes.
+
+### Linked worktrees and file recreation
+
+[Plan](experiments/review_file.md) 761187f, [Linux patch](experiments/review_file.patch)
+43958fe and [driver](experiments/review_file.py) a568b4b. The previous
+repo variant accepted four of four byte-identical recreations. Keeping
+the reviewed file open and checking identity under the writer lock
+refused all four, including replacements pending on stdin. Four
+linked-checkout replays with a valid destination handle also refused.
+Missing and wrong handles failed closed. Eight paused requests refused
+and eight freshly reviewed edits after resume preserved in-place additions.
+The earlier repo, revision, pending pause and branch tests passed.
+The historical helper still saved pending input in the branch probe.
+
+Codex position pending review. Keep this as a Linux control only. An
+unrelated atomic rewrite forced fresh review in all four cases. A held
+descriptor cannot detect same-file restoration or ensure single use,
+and an external writer can still race the final check. The fixture
+discards paused requests itself. No editor, inference or host approval
+tested. D5 and owner merge approval stand.
+
+Next check the actual review lifecycle at the adapter boundary. Consume
+a synthetic grant on its first attempt, including refusal, and reject
+reuse after pause and resume even if the same file handle stays open.
+Compare against the existing write contract before adding new machinery.
