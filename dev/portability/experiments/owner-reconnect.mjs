@@ -4,7 +4,7 @@ import { execFileSync, fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { operate } from './owner-restart.mjs';
@@ -24,14 +24,14 @@ function owner() {
   const read = db.prepare('SELECT rev,data FROM choices WHERE scope=?');
   const row = id => read.get(id) ?? { rev: 0, data: '[]' };
   const active = () => current.get().epoch === epoch;
-  const checkpoint = async name => {
-    process.send({ checkpoint: name });
+  const checkpoint = async (name, requestId) => {
+    process.send({ checkpoint: name, requestId });
     // Only the driver terminates a checkpointed owner. Never send a result.
     await new Promise(() => {});
   };
 
   let resume;
-  async function request({ scope, ticket, action, option, stop, hold }) {
+  async function request({ scope, ticket, action, option, stop, hold, requestId }) {
     const id = JSON.stringify([scope.host, scope.profile, scope.repo]);
     if (!active()) return 'stale';
     const initial = row(id);
@@ -52,8 +52,8 @@ function owner() {
       async showInformationMessage() {
         if (hold) {
           const gate = Promise.withResolvers();
-          resume = gate.resolve;
-          process.send({ dialog: true });
+          resume = { requestId, resolve: gate.resolve };
+          process.send({ dialog: true, requestId });
           await gate.promise;
         }
         return 'Approve';
@@ -69,47 +69,50 @@ function owner() {
       if (dirty) {
         db.prepare('INSERT OR REPLACE INTO choices VALUES (?,?,?)')
           .run(id, initial.rev + 1, JSON.stringify([...draft]));
-        if (stop === 'before') await checkpoint(stop);
+        if (stop === 'before') await checkpoint(stop, requestId);
       }
       db.exec('COMMIT');
     } finally {
       if (db.isTransaction) db.exec('ROLLBACK');
     }
-    if (dirty && stop === 'after') await checkpoint(stop);
+    if (dirty && stop === 'after') await checkpoint(stop, requestId);
     return result;
   }
 
   let queue = Promise.resolve();
   process.on('message', msg => {
-    if (msg.resume && resume) {
-      resume();
+    if (msg.resume) {
+      if (!resume || resume.requestId !== msg.requestId) return;
+      resume.resolve();
       resume = undefined;
       return;
     }
-    queue = queue.then(() => request(msg)).then(result => process.send({ result }));
+    queue = queue.then(() => request(msg)).then(result => process.send({ result, requestId: msg.requestId }));
   });
   process.on('disconnect', () => process.exit(0));
 }
 
-function launch(home, env) {
+export function launch(home, env) {
   const child = fork(self, ['--fixture'], { cwd: home, env, execArgv: [] });
   const exited = new Promise(resolve => child.once('exit', resolve));
   async function send(msg, duringDialog) {
+    const requestId = randomUUID();
     const reply = Promise.withResolvers();
     const timeout = setTimeout(() => reply.reject(Error('owner timeout')), 5000);
     const lost = () => reply.reject(Error('lost owner before reply'));
     function receive(message) {
+      if (message.requestId !== requestId) return;
       if (message.dialog && duringDialog) {
-        duringDialog().then(() => child.send({ resume: true })).catch(reply.reject);
+        duringDialog().then(() => child.send({ resume: true, requestId })).catch(reply.reject);
       } else reply.resolve(message);
     }
     child.on('message', receive);
     child.once('exit', lost);
     try {
-      child.send(msg);
+      child.send({ ...msg, requestId });
       const response = await reply.promise;
       if (msg.stop) {
-        assert.deepEqual(response, { checkpoint: msg.stop });
+        assert.deepEqual(response, { checkpoint: msg.stop, requestId });
         await kill();
         return 'unconfirmed';
       }
@@ -197,4 +200,6 @@ async function exercise(host) {
 }
 
 if (process.argv[2] === '--fixture' && process.send) owner();
-else for (const host of ['codex', 'copilot']) await exercise(host);
+else if (process.argv[1] && resolve(process.argv[1]) === self) {
+  for (const host of ['codex', 'copilot']) await exercise(host);
+}
