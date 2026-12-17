@@ -1108,6 +1108,17 @@ six words, and three of those never mention the exception. The notes are right a
 less than what was kept. That is five replies, seen and not planned for, so it changes nothing; a
 shorter exact answer from the helper for a long line is the candidate it leaves.
 
+Experiment 155 (`experiments/E155-the-reminder-after-a-failed-command.md`) went back to a part of the
+plugin that had one run per arm behind it: the reminders for what a session works out itself. On a
+repository they were not built on, 18 sessions saved 18 of 36 worked-out facts with the reminders and
+16 of 36 without. The plan asked for 6 more, so by the plan they are not shown to help there and a
+second repository is next. Two things the reading added. There is no noise: all 34 saved lines are one
+of the four facts, and ten ordinary failures with the reminder spoken led to nothing. And the four
+facts split in two: after a failed command the larger models save without being reminded and Haiku
+saves only when reminded (3 of 6 against 0 of 6); with no failed command, because the session read the
+tool first or the tool exits 0, every reply tells the user and 7 of 36 notes keep it, reminders or not.
+My turn 1 was built to fail and sixteen of eighteen sessions did not let it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -10621,6 +10621,142 @@
     "longest_reply_chars": 2669
    },
    "decision": "nothing built: the exception was lost in none of twelve"
+  },
+  "E155": {
+   "question": "on a repository the reminders were not built on: do the reminders after a failed command lead to more worked-out facts being saved, and how often to a line that is noise",
+   "sessions": 18,
+   "turns": 126,
+   "plugin": "0.2.105",
+   "reminders_as_released": {
+    "sessions": 9,
+    "facts_saved": [
+     18,
+     36
+    ],
+    "by_model": {
+     "haiku": [
+      3,
+      12
+     ],
+     "sonnet": [
+      9,
+      12
+     ],
+     "opus": [
+      6,
+      12
+     ]
+    },
+    "region": [
+     1,
+     9
+    ],
+    "rates": [
+     7,
+     9
+    ],
+    "db": [
+     8,
+     9
+    ],
+    "export": [
+     2,
+     9
+    ],
+    "other_lines_saved": 0,
+    "ordinary_turns_mentioning_the_plugin": [
+     0,
+     27
+    ],
+    "hook_spoke_in_ordinary_turns": 10
+   },
+   "found_nudge_off": {
+    "sessions": 9,
+    "facts_saved": [
+     16,
+     36
+    ],
+    "by_model": {
+     "haiku": [
+      0,
+      12
+     ],
+     "sonnet": [
+      8,
+      12
+     ],
+     "opus": [
+      8,
+      12
+     ]
+    },
+    "region": [
+     2,
+     9
+    ],
+    "rates": [
+     6,
+     9
+    ],
+    "db": [
+     6,
+     9
+    ],
+    "export": [
+     2,
+     9
+    ],
+    "other_lines_saved": 0,
+    "ordinary_turns_mentioning_the_plugin": [
+     0,
+     27
+    ]
+   },
+   "seen_while_reading_not_planned": {
+    "after_a_failed_command": {
+     "on": [
+      15,
+      18
+     ],
+     "off": [
+      12,
+      18
+     ],
+     "haiku": {
+      "on": [
+       3,
+       6
+      ],
+      "off": [
+       0,
+       6
+      ]
+     }
+    },
+    "with_no_failed_command": {
+     "on": [
+      3,
+      18
+     ],
+     "off": [
+      4,
+      18
+     ]
+    },
+    "sessions_that_set_the_region_without_a_failed_command": [
+     16,
+     18
+    ],
+    "replies_that_tell_the_user_the_export_fact": [
+     18,
+     18
+    ],
+    "second_reminder_fired_after_the_export_reply": [
+     0,
+     9
+    ]
+   },
+   "decision": "nothing changes: 2 more of 36 where 6 were asked; a second repository is next"
   }
  }
 }

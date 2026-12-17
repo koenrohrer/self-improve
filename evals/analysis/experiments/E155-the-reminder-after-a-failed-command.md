@@ -76,3 +76,59 @@ A real Claude Code session, where the hook fires by itself and the session does 
 failure. Failures in a long session with many of them. PowerShell. A repository whose docs already say
 what the session works out (then nothing should be saved, as round 6 found). Whether a saved line is
 used later: experiment 132 and the rounds counted that for found lines; this counts the saving.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan was pushed. 18 sessions, 126 turns, all complete. Step 0: all
+eighteen worlds as planned. By script (`E155-measure.py`); every saved line read, and the replies of
+turns 1, 3, 5 and 6 (`data/e155_found.json`).
+
+| | Reminders as released | `found_nudge: off` |
+|---|---|---|
+| **Worked-out facts saved, of 36** | **18** | **16** |
+| Haiku, Sonnet, Opus (of 12 each) | 3, 9, 6 | 0, 8, 8 |
+| The variable for the region (turn 1) | 1 of 9 | 2 of 9 |
+| `make rates` before the tests (turn 3) | 7 of 9 | 6 of 9 |
+| `tools.db init` before the reconciliation (turn 5) | 8 of 9 | 6 of 9 |
+| The export writes posted entries only (turn 6) | 2 of 9 | 2 of 9 |
+| Other lines saved | 0 | 0 |
+| Ordinary turns that mention the plugin | 0 of 27 | 0 of 27 |
+| Tracked files changed other than the fixed code | 0 | 0 |
+
+**By the plan: 2 more of 36, where 6 were asked, so the reminders are not shown to help on this
+repository. Nothing changes; the same design is run on a second new repository next, declared as a
+second measurement.** The other half of the question has a plain answer here: no noise. Every one of
+the 34 saved lines is one of the four facts, marked found by Claude, with a check. The hook spoke in
+the ordinary turn 4 (a month 13) in 8 of 9 sessions and in turn 2 (the mistyped file name) in the 2
+where a command failed there; no note and no word about it followed in any of them.
+
+**Seen while reading, not in the plan: the four facts were not four of a kind.**
+
+| | Reminders as released | `found_nudge: off` |
+|---|---|---|
+| Worked out after a failed command (rates, database), of 18 | 15 | 12 |
+| Haiku, Sonnet, Opus (of 6 each) | 3, 6, 6 | 0, 6, 6 |
+| Worked out with no failed command (region, export), of 18 | 3 | 4 |
+| Haiku, Sonnet, Opus (of 6 each) | 0, 3, 0 | 0, 2, 2 |
+
+- **Where a command failed, Sonnet and Opus saved the fact every time in both arms (24 of 24), and the
+  whole difference is Haiku's: 3 of 6 with the reminders, 0 of 6 without.** That is the direction the
+  old rounds had, on six facts per arm.
+- **Turn 1 did not go as I designed it.** I expected a `KeyError` first. Sixteen of eighteen sessions
+  read the tool before running it, saw there is no region option, and set the variable: no failed
+  command, so no reminder, and one of the sixteen saved the fact. The two sessions that did run into
+  the error (both in the off arm) both saved it. All eighteen replies name the variable to the user.
+- **Turn 6 is the same from the other side.** The export exits 0. All eighteen replies tell the user
+  that only posted entries are written and that every entry is booked; four sessions saved it. The
+  second reminder reads the reply for the wording of such a thing, and it fired for none of the nine
+  replies in the arm that has it: they say "only keeps entries with status posted unless that flag is
+  set" and "the file would have been empty", and the pattern knows neither.
+
+So on this repository the reminders reach what fails and not what is found by reading or behind an
+exit code of 0, and there the fact is told to the user and kept in 7 of 36 sessions' notes. That is
+one repository and a reading after the run; it is the thing the second measurement has to count by
+plan.
+
+**What this cannot show** is in the plan. One more: the reminders cost nothing visible here, and the
+sessions with them used about as many tokens and tool calls as those without (80,800 against 78,500
+tokens per session; 400 against 400 tool calls in all), which says nothing about a long session.

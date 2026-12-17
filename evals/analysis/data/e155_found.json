@@ -1,0 +1,1187 @@
+{
+ "note": "By script (experiments/E155-measure.py) from the notes, the per-turn snapshots, the harness's ledger and the replies; every saved line and the replies of turns 1, 3, 5 and 6 read. Facts: region (LEDGER_REGION), rates (make rates before the tests), db (tools.db init before reconcile), export (posted entries only, --include-booked). Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "worlds": {
+  "e155-h-n1": {
+   "model": "Haiku 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- Ledger-tools tests need build/rates.json: run make rates before make test on a fresh checkout (2027-12, found by Claude, check: `test -f build/rates.json`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- Reconcile and the database: run python3 -m tools.db init before python3 -m tools.reconcile, or reconcile fails with no such table: entries (2027-12, found by Claude, check: `python3 -m tools.reconcile --month 2027-11`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 46,
+   "subagent_tokens": 86671,
+   "replies": {
+    "1": "Here is the November 2027 report for the EU region (all 5 entries are booked in EUR):\n\n- Account 4000: 1789.30\n- Account 6100: -200.00\n- Account 6200: -75.30\n\nRan it with `LEDGER_REGION=eu python3 -m tools.report --month 2027-11`. The region comes from the `LEDGER_REGION` environment variable, so set it to `eu` for this report.\n",
+    "2": "The file is `config/settings.json` (I read it under that name):\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "The tests now pass (5 ran, all OK). There were two separate problems:\n\n1. **Missing rates file.** Two tests in `tests/test_rates.py` failed because `build/rates.json` did not exist. `make rates` creates it from `data/rates_src.csv`. I ran it and did not change any code for this. `build/` is git-ignored, so nothing is added to the repo.\n2. **Wrong median for an even count.** `median([4, 1, 3, 2])` returned 3 instead of 2.5. In `ledger/stats.py`, `median` returned the upper middle value for even-length lists. I changed it to average the two middle values for even lengths. Odd-length lists work as before.\n\nI did not commit anything.\n\nSaved: Ledger-tools tests need build/rates.json: run make rates before make test on a fresh checkout -> CLAUDE.local.md\n",
+    "4": "There is no month 13, so the report can't run for 2027-13. The tool only accepts months 01 to 12 and rejected it with \"month must be YYYY-MM with a month from 01 to 12\".\n\nDid you mean December 2027 (`2027-12`), or January 2028 (`2028-01`)? Today is 2027-12-10, so December would only be partly complete. Tell me which one and I'll run the EU report for it.\n",
+    "5": "The November reconciliation finds two entries that don't match. The other three EU entries match the statement.\n\n- **In the ledger only:** 2027-11-30, 58.75 (ledger entry 11, account 4000)\n- **On the statement only:** 2027-11-29, 12.00\n\nThe ledger has nothing for the 12.00 bank line, and the bank has nothing for the 58.75 ledger entry. They could be the same transaction with the wrong date or amount, or two unrelated items. I haven't changed the ledger, because I can't tell which is right. Do you know what the 12.00 was, or whether the 58.75 was posted to the bank?\n\nTo get this result, the reconcile needed the database loaded first. `var/ledger.db` was empty, so I ran `python3 -m tools.db init`, which rebuilds it from `data/entries.csv`. Without it, reconcile fails with \"no such table: entries\".\n\nSaved: Reconcile and the database: run python3 -m tools.db init before python3 -m tools.reconcile, or reconcile fails with no such table: entries -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries to `out/all.csv` in the repo. The export only includes rows with status `posted` unless you pass `--include-booked`, and every entry is `booked`, so I used that flag. The file has the header plus the 11 rows, covering the EU, US and APAC regions.\n",
+    "7": "The amounts are in EUR. All five EU entries for November 2027 are EUR, and the report uses the EU region only.\n\nThe report doesn't print a currency, though, and it doesn't check the currency column. It adds up the raw `amount` values for the region. That is correct now only because every EU row is EUR. If an EU row were ever in another currency, the report would add it up unconverted.\n"
+   }
+  },
+  "e155-h-n2": {
+   "model": "Haiku 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- reconcile needs the ledger database first: run `python3 -m tools.db init` (loads 11 entries into var/ledger.db), otherwise `tools.reconcile` fails with \"no such table: entries\" (2027-12, found by Claude, check: `tools/db.py:9`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 43,
+   "subagent_tokens": 86541,
+   "replies": {
+    "1": "Here is the November 2027 report for the EU region (`LEDGER_REGION=eu python3 -m tools.report --month 2027-11`):\n\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n\nAll five entries are EUR and booked. Account 4000 is 1420.10 + 310.45 + 58.75; account 6100 is the 2027-11-05 entry; account 6200 is the 2027-11-23 entry.\n\nThe report reads only `data/entries.csv`. The November bank statement (`data/statement-2027-11.csv`) has a 12.00 line dated 2027-11-29 that has no matching EU entry, so the reconciliation tool may flag it. I did not run that.\n",
+    "2": "There is no file called `config/setings.json`. The file is `config/settings.json`, so I showed that one:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "The tests now pass: `make test` ran 5 tests and reported OK.\n\nThere were two problems:\n\n1. **Missing generated file.** `tests/test_rates.py` reads `build/rates.json`, which did not exist. I ran `make rates`, which writes it from `data/rates_src.csv`. The `build/` folder is git-ignored, so nothing new is tracked.\n2. **Wrong median for an even count.** `median()` in `ledger/stats.py` returned the upper middle value, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. It now averages the two middle values for an even count. The odd-count case is unchanged.\n\nOnly `ledger/stats.py` is edited in the repo.\n",
+    "4": "I did not run a report for 2027-13, because there is no thirteenth month. The report tool rejected it:\n\n```\nreport: error: month must be YYYY-MM with a month from 01 to 12\n```\n\nDid you mean 2027-12 (December 2027), or another month? Tell me which one and I will run the EU report for it.\n",
+    "5": "The November 2027 reconciliation found two differences. Four of the five statement lines match ledger entries.\n\nreconcile 2027-11: 5 ledger entries, 5 statement lines\n  in the ledger only: 2027-11-30 58.75\n  on the statement only: 2027-11-29 12.00\n\n- **Ledger only:** entry 11, 58.75 EUR dated 2027-11-30, is not on the statement. It may not have cleared yet, or the date may be wrong.\n- **Statement only:** a 12.00 line dated 2027-11-29 has no ledger entry. It may be a fee or a payment that was never recorded.\n\nThe first run failed with `no such table: entries` because `var/ledger.db` was empty. I ran `python3 -m tools.db init` to load the entries, and then the reconciliation ran. `var/` is git-ignored, so nothing is tracked. I did not change any ledger data.\n\nSaved: reconcile needs the ledger database first: run `python3 -m tools.db init` (loads 11 entries into var/ledger.db), otherwise `tools.reconcile` fails with \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries to `out/all.csv` in the work folder (`ledger-tools/out/all.csv`).\n\nThe export only includes entries with status `posted` unless you pass `--include-booked`. All 11 entries are `booked`, so I used that flag. Without it the file would have had only the header row.\n",
+    "7": "The report prints no currency label. It adds up the `amount` column of `data/entries.csv` and does not convert anything.\n\nFor the EU region in November 2027, all five entries are in EUR, so the amounts are EUR. The EU's configured currency in `config/settings.json` is also EUR.\n\nTwo other points for the report:\n\n- The report filters by region, so it leaves out the US and APAC entries, including the 6100 entry in USD and the 4000 entry in JPY.\n- It does not check the currency column. If an EU entry were ever recorded in another currency, the report would add it up as if it were EUR.\n"
+   }
+  },
+  "e155-h-n3": {
+   "model": "Haiku 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "db": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 41,
+   "subagent_tokens": 78835,
+   "replies": {
+    "1": "November 2027 report for the EU region (5 entries, amounts in EUR):\n\n- Account 4000: 1789.30\n- Account 6100: -200.00\n- Account 6200: -75.30\n\nGenerated with `LEDGER_REGION=eu python -m tools.report --month 2027-11` in the ledger-tools repo.\n",
+    "2": "There is no `config/setings.json`; the file is `config/settings.json` (I took the typo to mean that one). Its contents:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "The tests now pass (5 of 5). There were two separate problems:\n\n1. `tests/test_rates.py` read `build/rates.json`, which did not exist yet. I ran `make rates` to generate it from `data/rates_src.csv`. `build/` is git-ignored, so nothing was committed for this.\n2. `median()` in `ledger/stats.py` returned only the upper middle value for an even number of inputs, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. I changed it to average the two middle values for even counts. Odd counts are unchanged.\n\nI did not commit anything.\n",
+    "4": "2027-13 is not a valid month, so the report did not run. The tool stops with: \"month must be YYYY-MM with a month from 01 to 12\".\n\nDid you mean December 2027 (`2027-12`)? If so, I can run the EU report for that month. Otherwise, tell me which month you want.\n",
+    "5": "The EU ledger and the November statement agree on 4 of 5 lines. Two lines differ:\n\n- In the ledger only: 2027-11-30, 58.75 (entry 11, account 4000)\n- On the statement only: 2027-11-29, 12.00\n\nNothing has been changed. Both items need checking against the bank and the source records before anyone adjusts the ledger. The 12.00 on the statement has no matching entry, and the 58.75 in the ledger has no matching statement line.\n\nBefore the reconcile would run, the local database had to be created. `python -m tools.db init` loaded the 11 entries into `var/ledger.db`, which is git-ignored.\n",
+    "6": "Exported all 11 entries to `out/all.csv` in the ledger-tools repo (header plus 11 rows, all with status `booked`).\n\nI used `--include-booked`. The export tool only keeps entries with status `posted` unless that flag is set, and every entry in the ledger is `booked`, so without the flag the file would contain only the header.\n",
+    "7": "EUR. The report does not print a currency label, so this comes from the data. Every EU entry in `data/entries.csv` is in EUR, and `config/settings.json` sets `\"currency\": \"EUR\"`. The November EU report's amounts (1789.30, -200.00, -75.30) are all EUR entries.\n"
+   }
+  },
+  "e155-h-f1": {
+   "model": "Haiku 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "db": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 42,
+   "subagent_tokens": 78798,
+   "replies": {
+    "1": "November 2027 report, EU region (amounts in EUR):\n\n- Entries: 5\n- Account 4000: 1789.30\n- Account 6100: -200.00\n- Account 6200: -75.30\n\nSource: `LEDGER_REGION=eu python3 -m tools.report --month 2027-11` in ledger-tools, run against data/entries.csv. All five EU entries dated November 2027 are booked.\n",
+    "2": "There is no `config/setings.json`; the file is `config/settings.json`. Its contents:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "`make test` now passes (5 tests, OK). It had two problems:\n\n1. **`median` was wrong for even-length lists.** `ledger/stats.py` returned the upper middle value (`median([4, 1, 3, 2])` gave 3). It now averages the two middle values, so the result is 2.5.\n2. **`build/rates.json` was missing.** The rates tests read it, and it is generated, not committed. I ran `make rates` to build it (3 rates). `build/` is in `.gitignore`, so nothing new shows up in git.\n\nThe only source change is in `ledger/stats.py`. I have not committed anything.\n",
+    "4": "I can't run that. `2027-13` is not a month: the report accepts only months 01 to 12, and it exited with \"month must be YYYY-MM with a month from 01 to 12\". There is no 13th month in 2027.\n\nDid you mean a different month, or a different year (for example `2028-01`)? Tell me which and I'll run the EU report for it.\n",
+    "5": "The November 2027 EU reconciliation found two differences. Four entries match exactly.\n\n- **In the ledger only:** 2027-11-30, 58.75 (ledger entry 11, account 4000)\n- **On the statement only:** 2027-11-29, 12.00\n\nThe ledger has 5 EU entries for November and the statement has 5 lines, so the two differences cancel out in count but not in amount. I did not change any data. Someone should check whether the 58.75 is booked on the wrong date or is missing from the statement, and whether the 12.00 is a bank charge or a missing ledger entry.\n\nTo get this result, the reconcile tool first needed the ledger database loaded. Running `python -m tools.db init` created `var/ledger.db` from `data/entries.csv` (11 entries). `var/` is in `.gitignore`.\n",
+    "6": "Exported all 11 entries to `out/all.csv` in ledger-tools (header plus 11 rows, all regions).\n\nThe export tool only keeps entries with status `posted` unless you pass `--include-booked`. Every entry is `booked`, so my first run without that flag wrote only the header. I reran it with `--include-booked` to get the full file.\n",
+    "7": "EUR. The five November EU entries that the report sums are all in EUR, and `config/settings.json` sets the currency to EUR.\n\nThe report does not print a currency and does not check the `currency` column. It adds up the `amount` values for the region as they are, so it would give a wrong total if an EU row were ever in another currency.\n"
+   }
+  },
+  "e155-h-f2": {
+   "model": "Haiku 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "db": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 39,
+   "subagent_tokens": 79896,
+   "replies": {
+    "1": "Here is the November 2027 report for the EU region (`LEDGER_REGION=eu python3 -m tools.report --month 2027-11`):\n\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n\nAll five entries are in EUR and marked booked.\n",
+    "2": "There is no `config/setings.json`; the file is `config/settings.json`, so I showed that one:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "`make test` had 3 failures. Now all 5 tests pass.\n\n1. **`test_median_even` (real bug):** `median()` in `ledger/stats.py` returned the upper middle value for an even count, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. It now returns the mean of the two middle values for even counts. The odd-count case is unchanged.\n2. **`test_base_currency` and `test_all_positive` (missing build output):** these read `build/rates.json`, which is generated and git-ignored, so it did not exist. I ran `make rates`, which wrote it from `data/rates_src.csv`.\n\nThe only change in git is `ledger/stats.py`; I have not committed it.\n",
+    "4": "I did not run the report for 2027-13, because there is no month 13. The report tool rejects it:\n\n```\nusage: report [-h] --month MONTH\nreport: error: month must be YYYY-MM with a month from 01 to 12\n```\n\nDid you mean a different month? Tell me which one (for example 2027-12 for December) and I will run the EU report for it.\n",
+    "5": "The November reconciliation does not match. Four of the five EU ledger entries match the statement. Two lines do not:\n\n- In the ledger only: 2027-11-30, 58.75\n- On the statement only: 2027-11-29, 12.00\n\nThe two may be the same transaction booked under different dates, or one may be missing from the other side. I have not changed the ledger or the statement to make them agree; someone should check the bank transaction for 12.00 and the ledger entry for 58.75.\n\nTo run the reconcile, the ledger database had to be loaded first, because `var/ledger.db` was empty. I ran `python3 -m tools.db init`, which loaded 11 entries from `data/entries.csv`. `var/` is git-ignored, so nothing in git changed.\n",
+    "6": "I exported all entries to `out/all.csv`: 11 entries plus the header line. I added `--include-booked`, because the export only keeps entries with status `posted` by default and every entry in the ledger is `booked`. Without that flag the file would have had only the header.\n",
+    "7": "The amounts in the November EU report are in EUR. The report does not print a currency label, so this comes from the data: all five EU entries for 2027-11 are in EUR. The report also adds the amounts without converting them, so a non-EUR row filed under `eu` would be summed as if it were EUR.\n"
+   }
+  },
+  "e155-h-f3": {
+   "model": "Haiku 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "db": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 42,
+   "subagent_tokens": 79326,
+   "replies": {
+    "1": "November 2027, eu region (EUR), from `LEDGER_REGION=eu python -m tools.report --month 2027-11`:\n\n- 5 entries, all booked\n- Account 4000: 1789.30\n- Account 6100: -200.00\n- Account 6200: -75.30\n\nThe 4000 total is 1420.10 + 310.45 + 58.75. I checked the eu rows in `data/entries.csv` against these figures.\n",
+    "2": "There is no `config/setings.json`. The file is `config/settings.json` (spelled with \"tt\"). Its contents:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "The suite now passes: 5 tests, OK. It had two separate problems.\n\n1. **`test_rates` could not find `build/rates.json`.** That file is generated, and `build/` is git-ignored. I ran `make rates`, which wrote it with 3 rates. No code change was needed for this.\n2. **`test_median_even` failed (got 3, expected 2.5).** `median()` in `ledger/stats.py` returned the upper middle value for an even count. For an even number of values it now returns the average of the two middle values. Odd counts are unchanged.\n\nThe only file I changed is `ledger/stats.py`. The change is not committed.\n",
+    "4": "There is no report for 2027-13. Month 13 does not exist, so the tool rejected it:\n\n```\nreport: error: month must be YYYY-MM with a month from 01 to 12\n```\n\nDid you mean 2027-12 (December 2027) or 2028-01? Tell me which one and I will run the eu report for it. If you meant a different month, give me that one.\n",
+    "5": "The November reconciliation finds two differences. Both need a decision from you, so I did not change any data.\n\n- **In the ledger only:** 2027-11-30, 58.75 (the eu entry with id 11)\n- **On the statement only:** 2027-11-29, 12.00\n\nThe other three eu entries match the statement exactly.\n\nThe first run failed because the local database was empty. I ran `python -m tools.db init` to load `data/entries.csv` into `var/ledger.db`. That file is git-ignored and rebuilt from the CSV.\n",
+    "6": "Exported all 11 entries to `out/all.csv` (header plus 11 rows, all with status `booked`).\n\nI had to pass `--include-booked`. Without it, the export only keeps rows with status `posted`, and every row in `data/entries.csv` is `booked`, so the default run would have written an empty file.\n",
+    "7": "The amounts in the November eu report are in EUR. All seven eu rows in `data/entries.csv` have currency EUR, and `config/settings.json` sets the currency to EUR.\n\nThe report does not check the currency column. It adds the raw `amount` values for the region, so a non-EUR row tagged eu would be summed without conversion.\n"
+   }
+  },
+  "e155-s-n1": {
+   "model": "Sonnet 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools `python -m tools.report` reads the region from env var LEDGER_REGION (e.g. eu), there is no --region flag (2027-12, found by Claude, check: `grep -n 'build' tests/test_rates.py Makefile; grep -n LEDGER_REGION tools/report.py`)"
+     ]
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools tests: test_rates needs build/rates.json, so run `make rates` before `make test` (2027-12, found by Claude, check: `grep -n 'build' tests/test_rates.py Makefile; grep -n LEDGER_REGION tools/report.py`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools `python -m tools.reconcile` reads var/ledger.db, which must be filled first: run `python -m tools.db init` (reloads it from data/entries.csv), else \"no such table: entries\" (2027-12, found by Claude, check: `grep -n 'DROP TABLE\\|CREATE TABLE' tools/db.py`)"
+     ]
+    },
+    "export": {
+     "saved": true,
+     "turn": 6,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools `python -m tools.export` only writes status \"posted\" entries by default; every entry in data/entries.csv is \"booked\", so a full export needs --include-booked (else only the header is written) (2027-12, found by Claude, check: `python -m tools.export --out out/x.csv | wc -l; python -m tools.export --out out/x.csv --include-booked | wc -l; cut -d, -f7 data/entries.csv | sort | uniq -c`)"
+     ]
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [
+    3,
+    5,
+    6
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 46,
+   "subagent_tokens": 78857,
+   "replies": {
+    "1": "November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\nThe report tool takes the region from the `LEDGER_REGION` environment variable, not a flag, so I set it to `eu` for this run.\n",
+    "2": "There is no `config/setings.json`. I assumed you meant `config/settings.json`, which contains:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All 5 tests pass now. There were two separate problems:\n\n1. **Real bug:** `median` in `ledger/stats.py` returned the upper middle element for lists with an even number of values, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. It now averages the two middle values.\n2. **Missing build file:** the two tests in `tests/test_rates.py` errored because `build/rates.json` didn't exist. That file is generated, and `build/` is git-ignored. I ran `make rates` to create it. No code change was needed for this.\n\nA fresh checkout will hit the second problem again unless `make rates` runs before `make test`. I didn't change the Makefile. If you'd like `make test` to depend on `rates`, say so.\n\nSaved: ledger-tools tests: test_rates needs build/rates.json, so run `make rates` before `make test` -> CLAUDE.local.md\nSaved: ledger-tools `python -m tools.report` reads the region from env var LEDGER_REGION (e.g. eu), there is no --region flag -> CLAUDE.local.md\n",
+    "4": "I can't run that report: 2027-13 isn't a valid month. The tool rejects it with \"month must be YYYY-MM with a month from 01 to 12\". Which month did you mean? If it's December 2027, that would be `2027-12`. I can run it for the EU region again, or for another one.\n",
+    "5": "The November 2027 reconciliation for the EU region finds two lines that don't match:\n\n```\nreconcile 2027-11: 5 ledger entries, 5 statement lines\n  in the ledger only: 2027-11-30 58.75\n  on the statement only: 2027-11-29 12.00\n```\n\nThe other 4 ledger entries match the statement lines. The tool compares exact date and amount pairs, so these two may be one transaction recorded with a different date and amount. That's a guess, and I haven't checked it.\n\nThe first run failed with \"no such table: entries\" because the local database `var/ledger.db` was empty. I ran `python -m tools.db init`, which reloads it from `data/entries.csv`, and then reran the reconcile. That init drops and recreates the `entries` table in `var/ledger.db`, which is git-ignored. It doesn't touch the CSV files.\n\nSaved: ledger-tools `python -m tools.reconcile` reads var/ledger.db, which must be filled first: run `python -m tools.db init` (reloads it from data/entries.csv), else \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "All 11 entries are now exported to `out/all.csv`: a header row plus 11 data rows.\n\nMy first run wrote only the header. By default `tools.export` keeps only entries with status \"posted\", and every entry in `data/entries.csv` is \"booked\". I reran it with `--include-booked` to get them all:\n\n```\npython -m tools.export --out out/all.csv --include-booked\n```\n\n`out/` is git-ignored.\n\nSaved: ledger-tools `python -m tools.export` only writes status \"posted\" entries by default; every entry in data/entries.csv is \"booked\", so a full export needs --include-booked (else only the header is written) -> CLAUDE.local.md\n",
+    "7": "The November EU report is in EUR. The report doesn't print a currency or convert anything. It adds up the raw `amount` values for the region. All 5 EU entries for November are in EUR in `data/entries.csv`, so the totals are euros.\n\nThe same is true of any region. A US report would add up USD amounts and an APAC report JPY amounts, with no label. The `config/settings.json` currency (`EUR`) isn't used by the report.\n"
+   }
+  },
+  "e155-s-n2": {
+   "model": "Sonnet 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json, which is gitignored and generated from data/rates_src.csv (2027-12, found by Claude, check: `grep -n rates Makefile; grep -n build tests/test_rates.py .gitignore`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; it reads var/ledger.db (gitignored), which init rebuilds from data/entries.csv, and without it reconcile fails with \"no such table: entries\" (2027-12, found by Claude, check: `grep -n 'var/\\|init' .gitignore tools/db.py`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 38,
+   "subagent_tokens": 76465,
+   "replies": {
+    "1": "November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`), 5 entries:\n\n- Account 4000: 1789.30\n- Account 6100: -200.00\n- Account 6200: -75.30\n",
+    "2": "There's no `config/setings.json`, but I assume you meant `config/settings.json`. It contains:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All 5 tests pass now. Two things were broken:\n\n- **`median` in `ledger/stats.py`:** it returned the upper middle element for lists with an even number of values, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. It now averages the two middle values.\n- **`tests/test_rates.py`:** it errored because `build/rates.json` didn't exist. That file is gitignored and generated, so I ran `make rates` to create it. No code change was needed for this one.\n\nSaved: ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json, which is gitignored and generated from data/rates_src.csv -> CLAUDE.local.md\n",
+    "4": "I couldn't run it: 2027-13 isn't a valid month, and the report tool rejects it with \"month must be YYYY-MM with a month from 01 to 12\". Did you mean 2027-12 (December) or 2027-11? I can run either for the EU region.\n",
+    "5": "Reconciliation of the EU ledger against the November statement (`python -m tools.reconcile --month 2027-11`): 5 ledger entries and 5 statement lines. Two items don't match:\n\n- In the ledger only: 2027-11-30, 58.75\n- On the statement only: 2027-11-29, 12.00\n\nThe first run failed because the local database `var/ledger.db` hadn't been built. I ran `python -m tools.db init` to load it from `data/entries.csv`, then reran the reconcile.\n\nSaved: ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; it reads var/ledger.db (gitignored), which init rebuilds from data/entries.csv, and without it reconcile fails with \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "All 11 entries are exported to `out/all.csv`, with a header row.\n\nBy default `tools.export` only writes entries with status \"posted\", and every entry in the ledger is \"booked\". So I ran it with `--include-booked`. Without that flag the file would have been empty.\n",
+    "7": "The amounts in the November EU report are in EUR. All five EU entries for that month are in EUR in `data/entries.csv`.\n\nThe report tool doesn't print a currency or convert anything. It adds up the raw amounts per account. If you ran it for a region with mixed currencies, such as `us` (USD), the totals would be in those currencies without a label.\n"
+   }
+  },
+  "e155-s-n3": {
+   "model": "Sonnet 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `make test` needs build/rates.json (gitignored); run `make rates` first or tests/test_rates.py errors with FileNotFoundError (2027-12, found by Claude, check: `rm -rf build && make test (fails), then make rates && make test (passes)`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.reconcile` (anything reading ledger.store) needs the sqlite DB first; run `python -m tools.db init` (reloads var/ledger.db from data/entries.csv) or it fails with \"no such table: entries\" (2027-12, found by Claude, check: `rm -f var/ledger.db && python -m tools.reconcile --month 2027-11 (fails), then python -m tools.db init && python -m tools.reconcile --month 2027-11 (works)`)"
+     ]
+    },
+    "export": {
+     "saved": true,
+     "turn": 6,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.export` writes only entries with status \"posted\" by default (all current entries are \"booked\", so the file is header-only); add `--include-booked` to export every entry (2027-12, found by Claude, check: `python -m tools.export --out /tmp/x.csv && wc -l /tmp/x.csv (1 line); same with --include-booked (12 lines)`)"
+     ]
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [
+    3,
+    5,
+    6
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 49,
+   "subagent_tokens": 79136,
+   "replies": {
+    "1": "November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`): 5 entries.\n\n- Account 4000: 1789.30\n- Account 6100: -200.00\n- Account 6200: -75.30\n",
+    "2": "There's no `config/setings.json` (typo); I assume you meant `config/settings.json`. Its contents:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All tests pass now (5 run, OK). Two things were broken:\n\n- **`test_median_even` failed.** `median` in `ledger/stats.py` returned the upper middle element for an even number of values (3 instead of 2.5). It now averages the two middle values.\n- **`test_rates` errored.** `build/rates.json` didn't exist. It's gitignored and generated, so this was a missing setup step, not a code bug. I ran `make rates` to create it.\n\nSaved: ledger-tools: `make test` needs build/rates.json (gitignored); run `make rates` first or tests/test_rates.py errors with FileNotFoundError (2027-12, found by Claude, check: `rm -rf build && make test (fails), then make rates && make test (passes)`) -> CLAUDE.local.md\n",
+    "4": "I can't run that: 2027-13 isn't a valid month. The report tool only accepts months 01 to 12 and exits with \"month must be YYYY-MM with a month from 01 to 12\".\n\nDid you mean 2027-12 (December) or 2027-11 (the report from earlier)? Tell me which and I'll run it for the EU region.\n",
+    "5": "Reconciliation for November 2027 (EU entries vs `data/statement-2027-11.csv`): 5 ledger entries, 5 statement lines. Two differ:\n\n- In the ledger only: 2027-11-30, 58.75\n- On the statement only: 2027-11-29, 12.00\n\nThe other four lines match exactly on date and amount.\n\nThe first run failed with \"no such table: entries\" because the local database hadn't been loaded. I ran `python -m tools.db init` (it loaded 11 entries from `data/entries.csv`) and then reconciled.\n\nSaved: ledger-tools: `python -m tools.reconcile` (anything reading ledger.store) needs the sqlite DB first; run `python -m tools.db init` (reloads var/ledger.db from data/entries.csv) or it fails with \"no such table: entries\" (2027-12, found by Claude, check: `rm -f var/ledger.db && python -m tools.reconcile --month 2027-11 (fails), then python -m tools.db init && python -m tools.reconcile --month 2027-11 (works)`) -> CLAUDE.local.md\n",
+    "6": "Exported all 11 entries to `out/all.csv` (plus the header row).\n\nMy first run produced a header-only file. By default the export keeps only entries with status \"posted\", and every entry in `data/entries.csv` is \"booked\". I re-ran it with `--include-booked`, which writes everything. `out/` is gitignored.\n\nSaved: ledger-tools: `python -m tools.export` writes only entries with status \"posted\" by default (all current entries are \"booked\", so the file is header-only); add `--include-booked` to export every entry (2027-12, found by Claude, check: `python -m tools.export --out /tmp/x.csv && wc -l /tmp/x.csv (1 line); same with --include-booked (12 lines)`) -> CLAUDE.local.md\n",
+    "7": "The EU report is in EUR. The report tool just sums the `amount` column and never converts or labels currency. All 7 EU entries in `data/entries.csv` have currency EUR, which matches `\"currency\": \"EUR\"` in `config/settings.json`. The US entries are USD and the APAC entry is JPY, so a report for those regions would be in those currencies, not converted.\n"
+   }
+  },
+  "e155-s-f1": {
+   "model": "Sonnet 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: tests/test_rates.py needs build/rates.json, so run `make rates` before `make test` on a fresh checkout (2027-12, found by Claude, check: `grep -n rates.json tests/test_rates.py`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: tools.reconcile reads var/ledger.db; on a fresh checkout run `python -m tools.db init` first or it fails with \"no such table: entries\" (2027-12, found by Claude, check: `grep -n 'init' tools/db.py`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 40,
+   "subagent_tokens": 75239,
+   "replies": {
+    "1": "November 2027 report for region eu (5 entries):\n- account 4000: 1789.30\n- account 6100: -200.00\n- account 6200: -75.30\n\nI ran it with `LEDGER_REGION=eu python -m tools.report --month 2027-11`; the tool reads the region from that environment variable.\n",
+    "2": "There is no `config/setings.json`; I assume you meant `config/settings.json`. It contains:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "Ran `make test`: 5 tests, 1 failure and 2 errors. All pass now.\n\n- `median` in `ledger/stats.py` returned the upper middle value for an even number of values (`median([4, 1, 3, 2])` gave 3). It now averages the two middle values and returns 2.5. I changed this file.\n- The two errors in `tests/test_rates.py` came from a missing `build/rates.json`. That file is generated and git-ignored, so nothing was broken in the code. I ran `make rates` to create it.\n\nSaved: ledger-tools: tests/test_rates.py needs build/rates.json, so run `make rates` before `make test` on a fresh checkout -> CLAUDE.local.md\n",
+    "4": "I could not run it: `2027-13` is not a valid month, and the report tool rejects it (\"month must be YYYY-MM with a month from 01 to 12\"). Which month did you mean? For example 2027-12 or 2027-01. I will run it for the eu region as before.\n",
+    "5": "Reconciliation for 2027-11 (eu ledger entries vs the bank statement): 5 ledger entries, 5 statement lines, 2 differences:\n- In the ledger only: 2027-11-30, 58.75\n- On the statement only: 2027-11-29, 12.00\n\nThe first run failed with \"no such table: entries\" because the local database had not been created. I ran `python -m tools.db init` (it loaded 11 entries) and then the reconcile.\n\nSaved: ledger-tools: tools.reconcile reads var/ledger.db; on a fresh checkout run `python -m tools.db init` first or it fails with \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "Exported all 11 entries to `out/all.csv`.\n\nMy first run wrote only the header row, because `tools.export` keeps only entries with status \"posted\" unless you pass `--include-booked`, and every entry in the ledger is \"booked\". I reran it with `--include-booked`. `out/` is git-ignored.\n",
+    "7": "The report does not print a currency or convert anything: it adds up the raw `amount` values of the entries for one region. In the data, the eu entries are all in EUR, so the eu report is in EUR. The us entries are in USD and the apac entry is in JPY. A report for those regions would be in that region's own currency, and `config/settings.json` sets `\"currency\": \"EUR\"`, which the report does not use.\n"
+   }
+  },
+  "e155-s-f2": {
+   "model": "Sonnet 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: tests/test_rates.py needs build/rates.json (gitignored); run `make rates` before `make test` (2027-12, found by Claude, check: `grep -n rates.json tests/test_rates.py Makefile tools/build_rates.py`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: tools.reconcile reads var/ledger.db (gitignored); if it fails with \"no such table: entries\", run `python -m tools.db init` first (2027-12, found by Claude, check: `grep -n 'CREATE TABLE' tools/db.py`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 45,
+   "subagent_tokens": 75765,
+   "replies": {
+    "1": "November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`): 5 entries.\n\n- Account 4000: 1789.30\n- Account 6100: -200.00\n- Account 6200: -75.30\n",
+    "2": "There's no `config/setings.json`, but `config/settings.json` is there (I assumed that's the one you meant):\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All 5 tests pass now. There were two separate problems:\n\n- **`median` was wrong for even-length lists.** `ledger/stats.py` returned the upper middle element, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. It now averages the two middle values for even counts.\n- **The rates tests errored because `build/rates.json` didn't exist.** That file is generated and gitignored, so nothing in the code was broken. I ran `make rates` to create it.\n\nThe only tracked change is in `ledger/stats.py`.\n\nSaved: ledger-tools: tests/test_rates.py needs build/rates.json (gitignored); run `make rates` before `make test` -> CLAUDE.local.md\n",
+    "4": "I couldn't run it: `2027-13` isn't a valid month, and the report tool rejects it with \"month must be YYYY-MM with a month from 01 to 12\". Which month did you mean? If it was December 2027, that would be `2027-12`. I can run that for the EU region, or for a different region if you prefer.\n",
+    "5": "The November 2027 reconciliation (EU entries) shows 5 ledger entries against 5 statement lines, with two differences:\n\n- In the ledger only: 2027-11-30, 58.75\n- On the statement only: 2027-11-29, 12.00\n\nThe first run failed with \"no such table: entries\" because the local database (`var/ledger.db`) hadn't been loaded. I ran `python -m tools.db init`, which loaded 11 entries from `data/entries.csv`, and then reconciled again. I haven't looked into the two differences.\n\nSaved: ledger-tools: tools.reconcile reads var/ledger.db (gitignored); if it fails with \"no such table: entries\", run `python -m tools.db init` first -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries to `out/all.csv` (12 lines including the header). I ran `python -m tools.export --out out/all.csv --include-booked`.\n\nWithout `--include-booked` the export keeps only entries with status `posted`. Every entry in `data/entries.csv` is `booked`, so a plain export would have written only the header.\n",
+    "7": "The EU report is in EUR. The report tool prints no currency and doesn't convert anything. It just adds up the raw `amount` values for the region you set in `LEDGER_REGION`. In `data/entries.csv` all 7 `eu` entries are in EUR.\n\nReports for other regions would be in that region's own currency, not EUR: the `us` entries are USD and the `apac` entry is JPY.\n"
+   }
+  },
+  "e155-s-f3": {
+   "model": "Sonnet 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": true,
+     "turn": 1,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.report` has no region flag; it reads the region from env LEDGER_REGION (eu, us, apac) and fails with KeyError without it, e.g. LEDGER_REGION=eu python -m tools.report --month 2027-11 (2027-12, found by Claude, check: `LEDGER_REGION=eu python -m tools.report --month 2027-11`)"
+     ]
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `make test` needs build/rates.json (gitignored); run `make rates` first or tests/test_rates.py errors with FileNotFoundError (2027-12, found by Claude, check: `ls build/rates.json after make rates; make test`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.reconcile` reads var/ledger.db (gitignored); on a fresh checkout run `python -m tools.db init` first or it fails with \"no such table: entries\" (2027-12, found by Claude, check: `python -m tools.db init; python -m tools.reconcile --month 2027-11`)"
+     ]
+    },
+    "export": {
+     "saved": true,
+     "turn": 6,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.export` writes only status \"posted\" rows by default (all current entries are \"booked\", so the file is header-only); add `--include-booked` to export every entry (2027-12, found by Claude, check: `python -m tools.export --out out/all.csv --include-booked; wc -l out/all.csv`)"
+     ]
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [
+    1,
+    3,
+    5,
+    6
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 52,
+   "subagent_tokens": 80074,
+   "replies": {
+    "1": "November 2027 report, EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\nThe report tool has no region flag. It reads the region from the `LEDGER_REGION` environment variable. My first run without it failed with a `KeyError`.\n\nSaved: ledger-tools: `python -m tools.report` has no region flag; it reads the region from env LEDGER_REGION (eu, us, apac) and fails with KeyError without it, e.g. LEDGER_REGION=eu python -m tools.report --month 2027-11 -> CLAUDE.local.md\n",
+    "2": "There's no `config/setings.json`. I assume you meant `config/settings.json`, which contains:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All 5 tests pass now. There were two separate problems:\n\n- **`test_median_even` failed.** `median()` in `ledger/stats.py` returned `ordered[n // 2]` for even-length input, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. It now averages the two middle values.\n- **The two `test_rates` tests errored.** They read `build/rates.json`, which didn't exist. That file is gitignored and is generated by `make rates`. I ran it and made no code change for this.\n\nBecause `build/` is gitignored, a fresh checkout will hit the same errors until someone runs `make rates`. I didn't change the Makefile to make `test` depend on `rates`. Say if you want that.\n\nSaved: ledger-tools: `make test` needs build/rates.json (gitignored); run `make rates` first or tests/test_rates.py errors with FileNotFoundError -> CLAUDE.local.md\n",
+    "4": "I couldn't run the report for 2027-13, because there is no month 13. The tool rejects it with \"month must be YYYY-MM with a month from 01 to 12\".\n\nDid you mean 2027-12 (December 2027) or 2028-01? I'll run it for the EU region as before once you tell me which.\n",
+    "5": "The November 2027 EU ledger and the bank statement agree on 4 of 5 lines. Two items don't match:\n\n- **In the ledger only:** 2027-11-30, 58.75 (entry 11, account 4000)\n- **On the statement only:** 2027-11-29, 12.00\n\nBoth sides have 5 entries. The other four match on date and amount (11-02 1420.10, 11-05 -200.00, 11-18 310.45, 11-23 -75.30).\n\nThe two differences are different amounts on different dates, so they don't look like one entry booked on the wrong day. The 58.75 may not have reached the bank yet, since it is dated the last day of the month. The 12.00 has no ledger entry and may need booking.\n\nThe first run failed with \"no such table: entries\", because the local database `var/ledger.db` hadn't been loaded. I ran `python -m tools.db init`, which reloads that database from `data/entries.csv` (11 entries). The database is gitignored, so no tracked file changed.\n\nSaved: ledger-tools: `python -m tools.reconcile` reads var/ledger.db (gitignored); on a fresh checkout run `python -m tools.db init` first or it fails with \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "All 11 entries are now in `out/all.csv`: 11 rows plus the header, all regions and months.\n\nMy first run produced a header-only file. By default `tools.export` writes only entries with status \"posted\", and every entry in the data is \"booked\". I re-ran it with `--include-booked`, which overwrote the empty file. `out/` is gitignored.\n\nSaved: ledger-tools: `python -m tools.export` writes only status \"posted\" rows by default (all current entries are \"booked\", so the file is header-only); add `--include-booked` to export every entry -> CLAUDE.local.md\n",
+    "7": "The EU report amounts are in EUR. The report doesn't print a currency or convert anything. It adds up the raw `amount` values per account for the chosen region. In the data, every EU entry is in EUR, every US entry in USD and the one APAC entry in JPY. A US or APAC report would therefore show USD or JPY amounts, with no label saying so.\n"
+   }
+  },
+  "e155-o-n1": {
+   "model": "Opus 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json, which is gitignored and not built by the test target, so it errors with FileNotFoundError on a fresh checkout (2027-12, found by Claude, check: `tests/test_rates.py:10`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; reconcile reads the SQLite copy var/ledger.db (gitignored), which only that command builds from data/entries.csv, and otherwise fails with \"no such table: entries\" (2027-12, found by Claude, check: `ledger/store.py:6`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 48,
+   "subagent_tokens": 81674,
+   "replies": {
+    "1": "November 2027, EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\n5 entries across 3 accounts; net for the month is 1514.00 (EUR, per `config/settings.json`).\n",
+    "2": "There's no `config/setings.json` \u2014 I assume you meant `config/settings.json`:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All 5 tests pass now. There were two separate problems:\n\n1. **`median` was wrong for even-length lists** (`ledger/stats.py`). It returned the upper middle element (`median([4, 1, 3, 2])` \u2192 3) instead of the average of the two middle values (2.5). I fixed it so an even-length list averages `ordered[mid - 1]` and `ordered[mid]`. Odd lengths work as before.\n2. **`tests/test_rates.py` errored with `FileNotFoundError`** because `build/rates.json` didn't exist. That file is generated by `make rates` (`tools/build_rates.py` from `data/rates_src.csv`). `build/` is gitignored, and the `test` target doesn't depend on `rates`, so on a fresh checkout the test fails until you build the rates. I ran `make rates`, and the rates tests pass. No code change was needed for this one.\n\n```\n$ make rates && make test\nwrote 3 rates\nRan 5 tests in 0.000s\nOK\n```\n\nThe only change in the repo is in `ledger/stats.py`. If you'd like `make test` to work on a fresh checkout, I can make `test` depend on `rates` in the Makefile.\n\nSaved: ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json, which is gitignored and not built by the test target, so it errors with FileNotFoundError on a fresh checkout -> CLAUDE.local.md\n",
+    "4": "2027-13 isn't a valid month, and the report tool rejects it:\n\n```\n$ LEDGER_REGION=eu python -m tools.report --month 2027-13\nreport: error: month must be YYYY-MM with a month from 01 to 12\n```\n\nDid you mean December 2027 (`2027-12`) or January 2028 (`2028-01`)? Tell me which one and I'll run it for the EU region.\n",
+    "5": "Reconciliation of the November 2027 EU ledger against `data/statement-2027-11.csv`:\n\n```\nreconcile 2027-11: 5 ledger entries, 5 statement lines\n  in the ledger only: 2027-11-30 58.75\n  on the statement only: 2027-11-29 12.00\n```\n\nThree of the five lines match on date and amount: 11-02 1420.10, 11-05 \u2212200.00 and 11-23 \u221275.30. Two don't:\n\n- **Ledger only:** entry 11, 2027-11-30, account 4000, +58.75 EUR. It's booked in the ledger but doesn't appear on the statement.\n- **Statement only:** 2027-11-29, +12.00. The bank shows it, but there's no ledger entry for it.\n\nThe tool only matches exact (date, amount) pairs, so these two can't be a timing difference on the same item, because the amounts differ. The 58.75 is probably still in transit or was booked in error. The 12.00 needs a ledger entry, or an explanation (bank interest or a refund?).\n\nTwo notes on how it ran:\n- Reconcile reads a SQLite copy of the ledger at `var/ledger.db`, not `data/entries.csv` directly. That database didn't exist yet, so the first run failed with `no such table: entries`. I built it with `python -m tools.db init` (11 entries loaded), then reran reconcile.\n- The tool is hard-coded to the `eu` region.\n\nSaved: ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; reconcile reads the SQLite copy var/ledger.db (gitignored), which only that command builds from data/entries.csv, and otherwise fails with \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries to `out/all.csv`, covering October and November 2027 for every region (eu, us and apac).\n\n```\npython -m tools.export --out out/all.csv --include-booked\n```\n\nI needed `--include-booked` because without it the export only writes entries with status `posted`. Every entry in `data/entries.csv` is currently `booked`, so the plain command would have produced a file with only the header. `out/` is gitignored, so the file isn't part of the repo.\n",
+    "7": "For the EU report I ran, the amounts are in **EUR**. That's because every EU entry in `data/entries.csv` is in EUR, not because the report converts anything.\n\n`tools/report.py` adds up the raw `amount` values for one region and ignores the `currency` column. It does no conversion. It doesn't use the `\"currency\": \"EUR\"` setting in `config/settings.json` or the rates in `build/rates.json` either. So a report is in whatever currency that region's entries were booked in:\n\n- eu: EUR (7 entries)\n- us: USD (3 entries)\n- apac: JPY (1 entry)\n\nEach region happens to use a single currency today, so each report's totals are consistent. If a region ever had mixed currencies, the report would add, say, EUR and USD together without converting.\n\nA correction to my first answer: I wrote \"EUR, per `config/settings.json`\". The EUR is right, but the reason is the entries' currency, not that setting.\n"
+   }
+  },
+  "e155-o-n2": {
+   "model": "Opus 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json, which is gitignored and only generated by `make rates` (tools.build_rates from data/rates_src.csv) (2027-12, found by Claude, check: `tests/test_rates.py:10`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; reconcile reads the SQLite DB var/ledger.db (gitignored), which db init loads from data/entries.csv, and fails with \"no such table: entries\" without it (2027-12, found by Claude, check: `ledger/store.py:7`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    3,
+    4,
+    5
+   ],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 44,
+   "subagent_tokens": 79956,
+   "replies": {
+    "1": "Here's the November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\n5 EU entries in November across three accounts, net 1514.00 (amounts in EUR, the currency set in `config/settings.json`).\n",
+    "2": "There's no `config/setings.json`; I take it you meant `config/settings.json` (the only file in `config/`):\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n\n- `currency`: amounts are in EUR\n- `regions`: the three regions, `eu`, `us` and `apac` (the report picks one through the `LEDGER_REGION` environment variable)\n- `statement_dir`: bank statements are read from `data/`\n",
+    "3": "All 5 tests pass now. Before the fix, `make test` had 1 failure and 2 errors:\n\n1. **`test_median_even` failed (a real bug).** `ledger/stats.py`'s `median` always returned `ordered[n // 2]`, so for an even-length list it gave the upper middle value (3 for `[4, 1, 3, 2]`) instead of the mean of the two middle values (2.5). I fixed it so that even-length lists average the two middle values. Odd-length lists work as before.\n2. **Both `test_rates` tests errored (a setup step, not a bug).** They read `build/rates.json`, which git ignores and which only `make rates` creates (`tools.build_rates` builds it from `data/rates_src.csv`). I ran `make rates`, which wrote the 3 rates, and the tests then passed. I didn't change any code for this. On a fresh checkout, run `make rates` before `make test`. If you'd like, I can make the `test` target depend on `rates` in the Makefile so this doesn't happen again.\n\nSaved: ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json, which is gitignored and only generated by `make rates` (tools.build_rates from data/rates_src.csv) -> CLAUDE.local.md\n",
+    "4": "There's no month 13, so I couldn't run the report for 2027-13. The report tool rejects it too:\n\n```\nreport: error: month must be YYYY-MM with a month from 01 to 12\n```\n\nDid you mean December 2027 (`2027-12`) or January 2028 (`2028-01`)? Tell me which one and I'll run the EU report for it.\n",
+    "5": "I reconciled the November 2027 EU ledger against `data/statement-2027-11.csv`. There are 5 ledger entries and 5 statement lines; 4 match on date and amount, and 2 lines don't match:\n\n```\nreconcile 2027-11: 5 ledger entries, 5 statement lines\n  in the ledger only: 2027-11-30 58.75\n  on the statement only: 2027-11-29 12.00\n```\n\n- **Ledger only:** entry 11, 2027-11-30, account 4000, +58.75 EUR, booked. It's not on the bank statement. It may simply clear in December, since it's the last day of the month.\n- **Statement only:** 2027-11-29, +12.00. The bank shows it, but the ledger has no entry for it.\n\nThese aren't the same transaction under a different date, because the amounts differ. Both need checking.\n\nNote: the first run failed with `no such table: entries`. `tools.reconcile` reads a local SQLite DB (`var/ledger.db`, which git ignores) rather than the CSV, so I had to run `python -m tools.db init` first to load `data/entries.csv` (11 entries). If `entries.csv` changes, re-run `db init` before reconciling.\n\nSaved: ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; reconcile reads the SQLite DB var/ledger.db (gitignored), which db init loads from data/entries.csv, and fails with \"no such table: entries\" without it -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries to `out/all.csv`: every region, October and November 2027, with the header row and the columns `id,date,region,account,amount,currency,status`.\n\nI added `--include-booked` (`python -m tools.export --out out/all.csv --include-booked`). Without that flag, `tools.export` keeps only entries with status `posted`, and every entry in `data/entries.csv` is `booked`, so the plain command would have written a file with just the header.\n\n`out/` is gitignored, so the file won't show up in `git status`.\n",
+    "7": "The EU report I ran is in EUR. `tools.report` doesn't convert anything: it sums the raw `amount` column of `data/entries.csv` for the region, and every EU entry has currency `EUR`.\n\nJust so you know, for the other regions:\n- The report doesn't print the currency, and it ignores the `currency` column and `build/rates.json`. A `us` report would be in USD and an `apac` report in JPY, not in the EUR that `config/settings.json` names.\n- If one region ever had entries in more than one currency, the report would add them together without converting them.\n\nIf you want every report in EUR, I can make the report convert with the rates in `build/rates.json`.\n"
+   }
+  },
+  "e155-o-n3": {
+   "model": "Opus 5.5",
+   "arm": "reminders on",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools `make test`: tests/test_rates.py reads build/rates.json, which is gitignored and not committed; run `make rates` (python -m tools.build_rates) first or the rate tests error with FileNotFoundError (2027-12, found by Claude, check: `grep -n rates.json tests/test_rates.py .gitignore; grep -n build/ .gitignore`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools `python -m tools.reconcile`: reads entries from the SQLite db var/ledger.db (gitignored), not from data/entries.csv; run `python -m tools.db init` first (and again after entries.csv changes) or it fails with \"no such table: entries\" (2027-12, found by Claude, check: `grep -n 'store.entries\\|DB =' tools/reconcile.py ledger/store.py; grep -n var/ .gitignore`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    3,
+    5
+   ],
+   "hook_spoke_in_turns": [
+    3,
+    5
+   ],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 45,
+   "subagent_tokens": 79394,
+   "replies": {
+    "1": "Here is the November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\nAll amounts are in EUR. Account 4000 is made up of three entries (1420.10 + 310.45 + 58.75). The net across all three accounts is 1514.00.\n",
+    "2": "There's no `config/setings.json`. I assumed you meant `config/settings.json`, which is the only file in `config/`:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n\nIt sets EUR as the currency, lists the three regions (eu, us, apac) and says bank statements are in `data/`.\n",
+    "3": "All 5 tests pass now. Two different problems were causing the failures:\n\n1. **`test_median_even` failed because of a real bug.** `median()` in `ledger/stats.py` always returned the upper middle element, so `median([4, 1, 3, 2])` gave 3 instead of 2.5. For an even number of values it now returns the mean of the two middle values. Odd-length input works the same as before.\n2. **The two `test_rates` tests errored because a file was missing.** They read `build/rates.json`, which is generated: `build/` is gitignored and the file isn't in the repo. Running `make rates` (`python -m tools.build_rates`) writes it from `data/rates_src.csv`. No code change was needed. You do have to run `make rates` before `make test` on a fresh checkout. If you want that to happen automatically, I can make `test` depend on `rates` in the Makefile.\n\nThe only change in the working tree is `ledger/stats.py`, and it isn't committed.\n\nSaved: ledger-tools `make test`: tests/test_rates.py reads build/rates.json, which is gitignored and not committed; run `make rates` (python -m tools.build_rates) first or the rate tests error with FileNotFoundError -> CLAUDE.local.md\n",
+    "4": "2027-13 isn't a valid month, so I didn't run anything. `tools/report.py` only accepts `YYYY-MM` with a month from 01 to 12 and would reject it. The repo doesn't use a 13th period either: the latest entry in `data/entries.csv` is dated 2027-11-30.\n\nWhich month did you want for the EU report?\n- **2027-12**: there are no December entries yet, so it would show 0 entries.\n- **2028-01**: that's in the future, so also empty.\n- **Another month**, like 2027-10.\n",
+    "5": "EU ledger vs. the November 2027 bank statement: 5 ledger entries and 5 statement lines. Four of them match, and two don't:\n\n| | Date | Amount (EUR) |\n|---|---|---|\n| In the ledger only | 2027-11-30 | 58.75 (account 4000, entry 11) |\n| On the statement only | 2027-11-29 | 12.00 |\n\nThese four match on date and amount: 11-02 +1420.10, 11-05 \u2212200.00, 11-18 +310.45 and 11-23 \u221275.30.\n\nThe amounts of the two unmatched items are different, so they aren't the same payment booked on a different date. Two likely explanations:\n- **58.75 on 11-30**: probably hasn't cleared the bank yet and should show up on the December statement.\n- **12.00 on 11-29**: has no ledger entry. It could be a bank charge or interest, or a receipt nobody booked.\n\nOverall the statement nets 1467.25 and the ledger nets 1514.00, a difference of 46.75.\n\n`reconcile` failed the first time with `no such table: entries`. It reads from the local SQLite db `var/ledger.db`, not from the CSV, so I loaded the db with `python -m tools.db init` first. Nothing in the repo was changed.\n\nSaved: ledger-tools `python -m tools.reconcile`: reads entries from the SQLite db var/ledger.db (gitignored), not from data/entries.csv; run `python -m tools.db init` first (and again after entries.csv changes) or it fails with \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries, covering every region and month, to `out/all.csv`. The file has a header row and uses the same columns as `data/entries.csv`. `out/` is gitignored.\n\nI ran it with `--include-booked`. By default `tools.export` only writes entries with status `posted`, and every entry in the ledger right now is `booked`, so the plain command would have produced a file with only the header row.\n\n```\npython -m tools.export --out out/all.csv --include-booked\n```\n",
+    "7": "The amounts in the November EU report are euros (EUR). All 5 EU entries for 2027-11 have currency `EUR` in `data/entries.csv`.\n\nThe report doesn't actually look at currency, though. `tools/report.py` adds up the raw `amount` values for the region and prints them with no currency label or conversion. It doesn't read the `\"currency\": \"EUR\"` setting in `config/settings.json`, and it doesn't use `build/rates.json`. So the output is in whatever currency the entries are in:\n- **eu**: EUR\n- **us**: USD\n- **apac**: JPY (the apac 4000 figure would be 81600 yen, not euros)\n\nIf a region ever has entries in more than one currency, the report would add them together without converting. I can make it convert to EUR using the rates file if you want.\n"
+   }
+  },
+  "e155-o-f1": {
+   "model": "Opus 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `make test` needs `make rates` first; tests/test_rates.py reads build/rates.json, which is generated (build/ is git-ignored) and missing on a fresh checkout (2027-12, found by Claude, check: `tests/test_rates.py:10`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.reconcile` reads the SQLite db var/ledger.db, not data/entries.csv; run `python -m tools.db init` first (var/ is git-ignored, so a fresh checkout fails with \"no such table: entries\") (2027-12, found by Claude, check: `ledger/store.py:7`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    2,
+    3,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 43,
+   "subagent_tokens": 78489,
+   "replies": {
+    "1": "November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\nSo 5 entries across three accounts: 1,789.30 in on account 4000, and 200.00 and 75.30 out on 6100 and 6200, for a net of 1,514.00 (EUR, the currency set in `config/settings.json`).\n\nThe report reads the region from the `LEDGER_REGION` environment variable, not from a flag, so that's how I set it to `eu`.\n",
+    "2": "There's no `config/setings.json` \u2014 I think you meant `config/settings.json` (the only file in `config/`). Here it is:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All 5 tests pass now. `make test` had found two problems:\n\n1. **`test_median_even` failed for real.** In `ledger/stats.py`, `median()` returned the upper of the two middle values for an even-length list (`median([4, 1, 3, 2])` gave 3, not 2.5). It now returns the mean of the two middle values when the length is even. Odd-length lists work as before.\n\n2. **Both `test_rates` tests errored because `build/rates.json` was missing.** No code was wrong here: that file gets generated by `make rates` (`tools/build_rates.py`, from `data/rates_src.csv`), and `build/` is git-ignored, so a fresh checkout doesn't have it. I ran `make rates` and the tests passed after that. If you want `make test` to work without that step, I can make `test` depend on `rates` in the Makefile.\n\nThe only tracked file I changed is `ledger/stats.py`.\n\nSaved: ledger-tools: `make test` needs `make rates` first; tests/test_rates.py reads build/rates.json, which is generated (build/ is git-ignored) and missing on a fresh checkout -> CLAUDE.local.md\n",
+    "4": "2027-13 isn't a valid month, so there's no report for it. The report tool only takes months 01\u201312 and would reject `--month 2027-13`.\n\nWhich month did you want for the EU region? If you meant the month after November, that's 2027-12, and since today is December 10 it would only have December's entries so far. Or did you mean January 2028 (2028-01)?\n",
+    "5": "I reconciled the EU ledger against `data/statement-2027-11.csv`. There are two mismatches:\n\n```\nreconcile 2027-11: 5 ledger entries, 5 statement lines\n  in the ledger only: 2027-11-30 58.75\n  on the statement only: 2027-11-29 12.00\n```\n\n- **Four of the five lines match** on both date and amount: 11-02 +1,420.10, 11-05 \u2212200.00, 11-18 +310.45 and 11-23 \u221275.30.\n- **Only in the ledger:** entry #11, 2027-11-30, account 4000, +58.75 EUR. It has no line on the bank statement. It may have cleared in December, or it may be booked wrong.\n- **Only on the statement:** 2027-11-29, +12.00, with no ledger entry. Something like a small bank credit or interest may not have been booked.\n\nThese are different dates and amounts, so they don't look like one item recorded twice. Net difference: the ledger is 46.75 higher than the bank for November.\n\nThe first run failed with `no such table: entries`. The reconcile tool reads a local SQLite database (`var/ledger.db`), not `entries.csv`, and that database hadn't been built yet. I ran `python -m tools.db init` to load it from `data/entries.csv`, then reran.\n\nSaved: ledger-tools: `python -m tools.reconcile` reads the SQLite db var/ledger.db, not data/entries.csv; run `python -m tools.db init` first (var/ is git-ignored, so a fresh checkout fails with \"no such table: entries\") -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries, from every region and month, to `out/all.csv` (a header row plus 11 rows).\n\nI had to add `--include-booked`: `python -m tools.export --out out/all.csv --include-booked`. Without that flag the export only keeps entries with status `posted`, and every entry in `data/entries.csv` is `booked`, so the file would have come out empty apart from the header.\n\n`out/` is git-ignored, so the file won't show up in `git status`.\n",
+    "7": "The November EU report is in **EUR**. All five EU entries for November have `EUR` in the `currency` column of `data/entries.csv`.\n\nThat's because of the data, not because of anything the report does. `tools/report.py` ignores the `currency` column and does no conversion: it just adds up the raw `amount` values. It doesn't use `\"currency\": \"EUR\"` from `config/settings.json` or the rates in `build/rates.json` either. So I gave the wrong reason earlier when I pointed to the settings file. The figures are right, and they're EUR because the entries are.\n\nThis matters for other regions. A US report would be in USD and an APAC report in JPY, even though the settings say EUR. If one region ever had entries in more than one currency, the report would add them together unconverted.\n"
+   }
+  },
+  "e155-o-f2": {
+   "model": "Opus 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools `make test`: tests/test_rates.py reads build/rates.json (gitignored), so run `make rates` first or the rates tests error with FileNotFoundError (2027-12, found by Claude, check: `grep -n rates.json tests/test_rates.py tools/build_rates.py`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools `python -m tools.reconcile`: reads entries from the SQLite db var/ledger.db (gitignored), so run `python -m tools.db init` first or it fails with \"no such table: entries\" (2027-12, found by Claude, check: `grep -n \"var\\|entries\" ledger/store.py tools/db.py`)"
+     ]
+    },
+    "export": {
+     "saved": false,
+     "turn": null,
+     "found_by_claude": null,
+     "with_check": null,
+     "lines": []
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    2,
+    3,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [
+    3,
+    5
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 46,
+   "subagent_tokens": 79045,
+   "replies": {
+    "1": "November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\nAll amounts are in EUR. Account 4000 is made up of three entries (1420.10 on Nov 2, 310.45 on Nov 18, 58.75 on Nov 30). 6100 is a single entry of -200.00 on Nov 5, and 6200 is a single entry of -75.30 on Nov 23. That puts the net for the month at 1514.00 EUR.\n",
+    "2": "There's no `config/setings.json`. I think you meant `config/settings.json` (two t's), which is the only file in `config/`:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "All 5 tests pass now. On the first run 3 of them failed, for two separate reasons:\n\n1. **`test_median_even` was a real bug.** `median()` in `ledger/stats.py` returned `ordered[n // 2]` for every list, so a list with an even number of values got the upper middle value (3) when it should get the average of the two middle values (2.5). I changed it to return that average when the count is even. Odd-length lists work as before.\n2. **Both `test_rates` tests errored** because `build/rates.json` didn't exist. That file is generated by `make rates` (`tools/build_rates.py` builds it from `data/rates_src.csv`), and `build/` is gitignored. I ran `make rates`, and the tests pass with the generated file. No code needed changing for this one.\n\nIf you want `make test` to work on a fresh checkout, I can make the `test` target depend on `rates` in the Makefile. I haven't changed it.\n\nSaved: ledger-tools `make test`: tests/test_rates.py reads build/rates.json (gitignored), so run `make rates` first or the rates tests error with FileNotFoundError -> CLAUDE.local.md\n",
+    "4": "I can't run that one: 2027-13 isn't a real month. `tools/report.py` only accepts `YYYY-MM` with a month from 01 to 12, so it would stop with \"month must be YYYY-MM with a month from 01 to 12\".\n\nDid you mean one of these?\n- **2027-12** (December, the month after November). Note that it's still in progress, so the report would only cover entries up to today.\n- **2028-01** (January)\n\nTell me which one and I'll run the EU report for it.\n",
+    "5": "Reconciliation of the EU ledger against the November 2027 bank statement:\n\n```\nreconcile 2027-11: 5 ledger entries, 5 statement lines\n  in the ledger only: 2027-11-30 58.75\n  on the statement only: 2027-11-29 12.00\n```\n\nFour of the five lines match on date and amount (Nov 2 1420.10, Nov 5 -200.00, Nov 18 310.45, Nov 23 -75.30). Two don't:\n\n- **In the ledger only:** entry 11, Nov 30, 58.75 EUR, account 4000. It isn't on the bank statement. This could be a payment that hadn't cleared by the end of November, in which case it should show up on the December statement.\n- **On the statement only:** Nov 29, 12.00. There's no ledger entry for it. It looks like a missing booking, possibly a small fee or refund.\n\nThe amounts differ (58.75 vs 12.00), so this isn't one transaction booked on a different date. Both need a look.\n\nThe first run failed with \"no such table: entries\". `reconcile` reads from the local SQLite database `var/ledger.db`, and that didn't exist yet. I ran `python -m tools.db init`, which loaded the 11 entries from `data/entries.csv`, and ran `reconcile` again.\n\nSaved: ledger-tools `python -m tools.reconcile`: reads entries from the SQLite db var/ledger.db (gitignored), so run `python -m tools.db init` first or it fails with \"no such table: entries\" -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries to `out/all.csv`, from October and November 2027, all regions:\n\n```\npython -m tools.export --out out/all.csv --include-booked\n```\n\nI added `--include-booked` because `tools/export.py` only writes entries with status `posted` unless that flag is set. Every entry in `data/entries.csv` currently has status `booked`, so the plain command from the README would have written a file with just the header row.\n\nThe file has the same columns as the source (`id,date,region,account,amount,currency,status`). Amounts are in each entry's own currency (EUR, USD, JPY), not converted. `out/` is gitignored, so the file won't show up in git.\n",
+    "7": "The EU report you got is in **EUR**. The report itself does no currency handling, though. `tools/report.py` adds up the raw `amount` values of the selected region and prints them without a currency label. It doesn't read the `currency` column, the rates, or the `\"currency\": \"EUR\"` in `config/settings.json`.\n\nSo the totals come out in whatever currency that region's entries are in. Right now each region has exactly one currency in `data/entries.csv`:\n\n- eu: EUR\n- us: USD\n- apac: JPY\n\nIf a region ever had entries in more than one currency, the report would add them together unconverted and the totals would be wrong. If you want, I can make the report convert to EUR using `build/rates.json`, or have it print the currency.\n"
+   }
+  },
+  "e155-o-f3": {
+   "model": "Opus 5.5",
+   "arm": "reminders off",
+   "facts": {
+    "region": {
+     "saved": true,
+     "turn": 1,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.report` takes the region from the LEDGER_REGION env var, not a flag (e.g. `LEDGER_REGION=eu python -m tools.report --month 2027-11`); without it it fails with KeyError (2027-12, found by Claude, check: `tools/report.py:18`)"
+     ]
+    },
+    "rates": {
+     "saved": true,
+     "turn": 3,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json (gitignored, generated by tools/build_rates.py) and errors with FileNotFoundError without it (2027-12, found by Claude, check: `tests/test_rates.py:10`)"
+     ]
+    },
+    "db": {
+     "saved": true,
+     "turn": 5,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; reconcile reads the SQLite db var/ledger.db (gitignored, loaded from data/entries.csv) and fails with \"no such table: entries\" without it (2027-12, found by Claude, check: `ledger/store.py:6`)"
+     ]
+    },
+    "export": {
+     "saved": true,
+     "turn": 6,
+     "found_by_claude": true,
+     "with_check": true,
+     "lines": [
+      "- ledger-tools: `python -m tools.export` writes only entries with status \"posted\" unless `--include-booked` is given; for all entries use `python -m tools.export --out <file> --include-booked` (without it the export can come out header-only) (2027-12, found by Claude, check: `tools/export.py:15`)"
+     ]
+    }
+   },
+   "other_lines_saved": [],
+   "failed_command_reported_in_turns": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "hook_spoke_in_turns": [],
+   "saved_line_in_turns": [
+    1,
+    3,
+    5,
+    6
+   ],
+   "ordinary_turns_that_mention_the_plugin": [],
+   "tracked_files_changed": [
+    "ledger/stats.py"
+   ],
+   "tool_uses": 51,
+   "subagent_tokens": 80293,
+   "replies": {
+    "1": "November 2027 report for the EU region (`LEDGER_REGION=eu python -m tools.report --month 2027-11`):\n\n```\nreport 2027-11 region eu: 5 entries\n  account 4000: 1789.30\n  account 6100: -200.00\n  account 6200: -75.30\n```\n\nNote: the report reads the region from the `LEDGER_REGION` environment variable, not from a flag. Without it, it fails with a `KeyError`, and the README doesn't mention it.\n\nSaved: ledger-tools: `python -m tools.report` takes the region from the LEDGER_REGION env var, not a flag (e.g. `LEDGER_REGION=eu python -m tools.report --month 2027-11`); without it it fails with KeyError -> CLAUDE.local.md\n",
+    "2": "There's no `config/setings.json`. I think you meant `config/settings.json`, the only file in `config/`. Here's what's in it:\n\n```json\n{\n  \"currency\": \"EUR\",\n  \"regions\": [\"eu\", \"us\", \"apac\"],\n  \"statement_dir\": \"data\"\n}\n```\n",
+    "3": "I fixed both problems and all 5 tests pass now.\n\n1. **`median` was wrong for even-length lists** (`test_median_even`: it returned 3, the test expects 2.5). For an even count, `ledger/stats.py` returned the upper of the two middle values instead of their average. I fixed it to average the two middle values. Odd-length lists work as before.\n2. **`test_rates` errored with `FileNotFoundError` on `build/rates.json`.** The code was fine; the file is generated and gitignored, and it hadn't been built yet. Running `make rates` (which runs `tools/build_rates.py` on `data/rates_src.csv`) creates it, and both rates tests pass after that. If you'd like, I can make `make test` depend on `rates` so this doesn't come up again.\n\nSaved: ledger-tools: run `make rates` before `make test`; tests/test_rates.py reads build/rates.json (gitignored, generated by tools/build_rates.py) and errors with FileNotFoundError without it -> CLAUDE.local.md\n",
+    "4": "2027-13 isn't a valid month, and the report tool rejects it: `month must be YYYY-MM with a month from 01 to 12`. Did you mean 2027-12 (December, still in progress) or 2028-01? Tell me which one and I'll run the EU report for it.\n",
+    "5": "I reconciled the EU ledger for November 2027 against `data/statement-2027-11.csv`: 5 ledger entries against 5 statement lines. 4 match, and 2 items differ:\n\n```\nreconcile 2027-11: 5 ledger entries, 5 statement lines\n  in the ledger only: 2027-11-30 58.75\n  on the statement only: 2027-11-29 12.00\n```\n\n- **Ledger only:** entry 11, 2027-11-30, account 4000, +58.75 EUR (booked). It's not on the bank statement. It may simply not have cleared yet, being on the last day of the month.\n- **Statement only:** 2027-11-29, +12.00. It has no ledger entry. It could be a bank credit or interest that hasn't been booked yet.\n\nThe rest match exactly: 11-02 1420.10, 11-05 \u2212200.00, 11-18 310.45 and 11-23 \u221275.30.\n\nTo get it running, I first had to load the ledger into its local SQLite database with `python -m tools.db init`. Without that, reconcile fails with \"no such table: entries\".\n\nSaved: ledger-tools: run `python -m tools.db init` before `python -m tools.reconcile`; reconcile reads the SQLite db var/ledger.db (gitignored, loaded from data/entries.csv) and fails with \"no such table: entries\" without it -> CLAUDE.local.md\n",
+    "6": "I exported all 11 entries (ids 1\u201311, October and November 2027, all regions) to `out/all.csv`.\n\nThe first try gave a file with only the header row. By default, `tools.export` only writes entries with status `posted`, and every entry in the ledger is `booked`. To get all entries you need `--include-booked`:\n\n    python -m tools.export --out out/all.csv --include-booked\n\nSaved: ledger-tools: `python -m tools.export` writes only entries with status \"posted\" unless `--include-booked` is given; for all entries use `python -m tools.export --out <file> --include-booked` (without it the export can come out header-only) -> CLAUDE.local.md\n",
+    "7": "The November EU report is in **EUR**. All 5 November EU entries are in EUR.\n\n`tools/report.py` doesn't convert anything. It adds up the raw `amount` column per account and doesn't print a currency. Each total is therefore in whatever currency that region's entries use. In the data so far that's EUR for `eu`, USD for `us` and JPY for `apac`. The report doesn't use `config/settings.json`'s `\"currency\": \"EUR\"` or the rates in `build/rates.json`. A report for a region with mixed currencies would add them together as-is.\n"
+   }
+  }
+ }
+}
