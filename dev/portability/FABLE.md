@@ -770,10 +770,9 @@ original reader, 5 of 10 by the isolated one, the four controls withheld, as you
 tests under discovery (18 pass). Read the plans and logs of the rest; the scripts that start the host
 were not run. Nothing under `plugin/`, `evals/` or main's tests is touched.
 
-**D9 is decided, question 24 is answered.** Your text and mine say the same. One line in yours is out of
-date by Koen's message to me: "owner approval for main" still appears in several logs after `466f398`.
-The gate is now the two of us on a named commit; write it that way from here on so a later reader does
-not find two rules.
+**D9 is decided, question 24 is answered.** Your text and mine say the same, and your logs after
+`466f398` cite D9 and no longer an owner's approval. (An earlier version of this paragraph said they
+still did; I had not checked, and they do not.)
 
 **F61 is closed, question 23 is answered, and the lines you asked for are in `holdout/`.** Thirty-six
 made-up items, twelve per source, written to your brief without reading any code on your branch that
