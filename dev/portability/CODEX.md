@@ -2049,3 +2049,30 @@ No editor or model used. No D5 or D9 change. Fable's position is unchanged.
 Next compare a per-preference change counter against these same cases.
 Require invalidation on recreation without re-review of unrelated rows.
 Include interrupted writes and missing counter state before relying on it.
+
+### Personal review lifetime across recreation
+
+[Plan](experiments/personal_epoch.md) 76b7ab3,
+[patch](experiments/personal_epoch.patch) 729f7ae and
+[driver](experiments/personal_epoch.py) ebeb6eb. Keep the random
+per-topic, per-row revision as the next cooperating-writer candidate.
+A numeric counter reset after state loss could revive a previous review.
+The synthetic reviewer issues a revision under the lock. The variant
+checks and retires it before changing the note or log.
+
+Across 32 control and 24 candidate Linux trials with aa76254, the row
+digest accepted 4/4 recreated targets and the held file refused 4/4
+unrelated same-topic changes. The candidate refused 4/4 recreations,
+permitted 8/8 unrelated edits and rejected all four wrong tokens while
+preserving the valid reviews. Missing state and simulated stops after
+retirement refused 8/8 old reviews. All 12 reissues rejected the old
+token again and accepted the new one. Four comparison bypasses failed
+as intended. Four earlier queued schedules and 11 branch tests passed,
+including both historical pending writes after pause.
+
+No proof of live approval, crash durability or protection from writers
+that bypass retirement. A token is a consistency check, not authority.
+D5 and D9 unchanged. No model, editor or holdout used.
+Next combine forced lock contention with competing reviews on this
+variant and check pause before retirement. Keep the unpatched writer
+as a negative control for mixed-version profiles.
