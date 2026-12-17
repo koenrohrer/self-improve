@@ -97,13 +97,8 @@ def replay(proc, work, route, reply):
     raise RuntimeError("turn did not finish")
 
 
-def trial(home, source, server, route, length=len(PEER), *, measure=False):
-    padding = length - len(PEER)
-    require(padding >= 0, "short fixture")
-    peer = OLD + (" Internal reports only." * (1 + padding // 20))[:padding] + PEER[len(OLD):]
-    require(len(peer) == length and peer.endswith(MARK + "."), "wrong fixture length")
-    work, config, plugin = home / "work", home / ".codex", home / "plugin"
-    stage(source, plugin)
+def profile(home, server):
+    work, config = home / "work", home / ".codex"
     work.mkdir()
     config.mkdir()
     env = dict(PATH=os.environ["PATH"], HOME=str(home), USERPROFILE=str(home),
@@ -123,6 +118,50 @@ stream_max_retries = 0
 enabled = false
 """)
 
+    return work, env
+
+
+def relay(server, work, env, route, reply):
+    server.requests = []
+    server.route = route
+    with subprocess.Popen(["codex", "app-server"], env=env, cwd=work, text=True,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL) as proc:
+        try:
+            tid = replay(proc, work, route, reply)
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+    require(len(server.requests) == 2, "wrong request count")
+    for path, headers, body in server.requests:
+        require(path == "/v1/responses" and headers["thread-id"] == headers["session-id"] == tid,
+                "unexpected request")
+    first, second = [r[2] for r in server.requests]
+    tool = "exec_command" if route == "shell" else TOOL
+    require(any(t.get("name") == tool for t in first["tools"]), "tool missing")
+    call, = [m for m in second["input"] if m.get("type") == "function_call"
+             and m.get("call_id") == CALL]
+    require(call["name"] == tool, "wrong call")
+    result, = [m["output"] for m in second["input"] if m.get("type") == "function_call_output"
+               and m.get("call_id") == CALL]
+    if isinstance(result, list):
+        item, = result
+        result = item["text"]
+    return tid, first, second, result
+
+
+def trial(home, source, server, route, length=len(PEER), *, measure=False):
+    padding = length - len(PEER)
+    require(padding >= 0, "short fixture")
+    peer = OLD + (" Internal reports only." * (1 + padding // 20))[:padding] + PEER[len(OLD):]
+    require(len(peer) == length and peer.endswith(MARK + "."), "wrong fixture length")
+    plugin = home / "plugin"
+    stage(source, plugin)
+    work, env = profile(home, server)
+
     def save(sid, text, *flags):
         result = subprocess.run(["bash", plugin / "hooks/si.sh", "note", "conventions",
                                  "--session", sid, *flags], input=text + "\n", text=True,
@@ -141,36 +180,9 @@ enabled = false
     output = work / "reply.txt"
     output.write_text(reply)
     before = [p.read_bytes() for p in (note, log, output)]
-    server.requests = []
-    server.route = route
-    with subprocess.Popen(["codex", "app-server"], env=env, cwd=work, text=True,
-                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as proc:
-        try:
-            tid = replay(proc, work, route, reply)
-        finally:
-            proc.terminate()
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                proc.kill()
+    _, first, second, result = relay(server, work, env, route, reply)
     require(before == [p.read_bytes() for p in (note, log, output)], "store changed")
-    require(len(server.requests) == 2, "wrong request count")
-    for path, headers, body in server.requests:
-        require(path == "/v1/responses" and headers["thread-id"] == headers["session-id"] == tid,
-                "unexpected request")
-    first, second = [r[2] for r in server.requests]
     require(MARK not in json.dumps(first), "first request leaked marker")
-    tool = "exec_command" if route == "shell" else TOOL
-    require(any(t.get("name") == tool for t in first["tools"]), "tool missing")
-    call, = [m for m in second["input"] if m.get("type") == "function_call"
-             and m.get("call_id") == CALL]
-    require(call["name"] == tool, "wrong call")
-    result, = [m["output"] for m in second["input"] if m.get("type") == "function_call_output"
-               and m.get("call_id") == CALL]
-    if isinstance(result, list):
-        item, = result
-        result = item["text"]
     if route == "shell" and "bwrap" in result and "NETLINK_ROUTE" in result:
         require(MARK not in json.dumps(second), "unexpected marker")
         print("shell inconclusive: bwrap NETLINK_ROUTE")
