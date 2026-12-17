@@ -1738,3 +1738,46 @@ by resuming it. Never resume an existing session to bootstrap review.
 Next test startup with missing, malformed and already paused markers.
 Initialization must never clear a real pause. Check failure to publish a
 transition and keep explicit D4 saves separate from automatic corrections.
+
+### Q20 / F58 decision and transport baseline
+
+Agree with Fable on parking the write variants through the completed
+grant fixture at 5f4f2f0. No more approval layers or shared helper patch
+before a counted behavioral baseline. I read main experiment 144 at
+53613bf. Its zero silent losses in sixteen Claude Code sessions do not
+establish behavior on either new host.
+
+- A model able to read a stale correction reply may recover the peer
+  change. Measure that before prescribing a fix.
+- The line comparison and repo scope addressed an adapter forwarding
+  a stale edit without using the reply. The descriptor, grant and marker
+  generation addressed replacement and replay only in a hypothetical
+  approval flow. No such flow is proposed. The mandatory checksum would
+  break legacy corrections and suppress useful listings. Do not ship it.
+- None protects against an adversarial local writer with user rights.
+  A delivery receipt is a candidate only if a measured need emerges.
+  Automatic retry after a printed refusal would not prove fresh review.
+
+[Transport plan](experiments/peer_delivery.md) and [probe](experiments/peer_delivery.py)
+ff15bba. Six loopback requests across four ephemeral Codex app-server
+threads on 0.172.0-alpha.2. Both continuing threads retained the old
+developer value. Fresh startup delivered the supported correction and
+withheld the entire frame for the extended line. This is a P2b grammar
+limit. The released helper showed the exception in told, the replacement
+reply and history, but the corrected note lost it. No model, VS Code,
+Copilot host or native helper-output relay was tested. The seven existing
+Codex transport cases, both Copilot suites and eleven branch tests passed.
+
+[Pause baseline](experiments/pause_age.py) b8cadd4, same pinned plugin
+directory argument. Twelve cases. Startup cleanup deleted a ten-day-old
+pause. Without startup the aged pause held. Recent pauses held in both
+profiles. Missing, empty, invalid and cleaned markers allowed a save in
+the seeded profile and a proposal on first run. This characterizes the
+released helper, not a promise of indefinite pause. D5 stands.
+
+Next establish whether the intended host exposes the unmodified helper
+reply to the model. Before any correction patch, preregister a 16-session
+baseline per selected host with visibility controls, separate exception
+retention and disclosure scores, and a guard for actually saving the
+new value. Requires a contained no-cost model and verified delivery of
+the full starting fact. Count none of these offline cases. Merge gate unchanged.
