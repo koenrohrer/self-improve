@@ -966,6 +966,33 @@ for src in ("startup", "resume", "clear"):
     ok(f"compact: nothing extra on {src}", out == "", out)
 pb.run("pause", "sess-1"); rc, out, err = pb.hook("session-start", source="compact")
 ok("compact: nothing is said after compaction while saving is paused", out == "", out)
+# the first prompt after a compaction carries the sentence itself (0.2.106, experiments 157 to 159): on a small
+# model the line every prompt gets ends "otherwise do not mention the plugin", and it is the last thing read
+CN = "self-improve: This conversation was just compacted. Before you answer, read the summary above once"
+cb = Box(); cb.hook("session-start"); cb.hook("prompt", prompt="hello")
+mark = cb.c / "self-improve/sessions/sess-1.compacted"
+plain = cb.hook("prompt", prompt="which port does the server listen on")[1]
+ok("compact: an ordinary prompt has no compaction sentence and leaves no mark", "just compacted" not in plain and not mark.exists(), plain)
+for src in ("startup", "resume", "clear"):
+    cb.hook("session-start", source=src)
+    ok(f"compact: a start by {src} leaves no mark", not mark.exists())
+cb.hook("session-start", source="compact")
+ok("compact: a start after a compaction leaves a mark for that session", mark.exists() and not (cb.c / "self-improve/sessions/sess-2.compacted").exists())
+other = cb.hook("prompt", prompt="which port does the server listen on", session_id="sess-2")[1]
+ok("compact: another session's prompt neither carries the sentence nor takes the mark", "just compacted" not in other and mark.exists(), other)
+rc, out, err = cb.hook("prompt", prompt="which port does the server listen on")
+ok("compact: the first prompt after it carries the sentence in its own line, in place of the quiet line", out.startswith(CN) and "does not look like a request for the plugin" not in out and out.count("\n") == 1, out)
+ok("compact: the sentence asks for the user's word whole, a found line with its proof, and nothing the summary only shows the assistant doing", "whole, with its exception" in out and "found-by-Claude line with the command that proves it" in out and "Save nothing that the summary only shows you doing or choosing yourself" in out and "If the summary holds nothing unsaved, ignore this sentence and do not mention it." in out, out)
+ok("compact: that prompt takes the mark away", not mark.exists())
+again = cb.hook("prompt", prompt="which port does the server listen on")[1]
+ok("compact: the next prompt is as it was before the compaction, byte for byte", again == plain, again)
+cb.run("pause", "sess-1"); cb.hook("session-start", source="compact")
+ok("compact: no mark while saving is paused", not mark.exists())
+cb.run("resume", "sess-1"); cb.run("repo-off", str(cb.proj)); cb.hook("session-start", source="compact")
+ok("compact: no mark in a repo where saving is off", not mark.exists())
+cb.run("repo-on", str(cb.proj)); cb.hook("session-start", source="compact")
+rc, out, err = cb.hook("prompt", prompt="we deploy on tuesdays, remember that")
+ok("compact: a prompt that states a fact still gets its own line, with the sentence behind it", "this request" in out and "just compacted" in out and not mark.exists(), out)
 hooks = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
 ok("hooks: failed Bash and PowerShell calls and compaction are wired", hooks["PostToolUseFailure"][0]["matcher"] == "Bash|PowerShell" and "tool-failed" in hooks["PostToolUseFailure"][0]["hooks"][0]["command"] and "pre-compact" in hooks["PreCompact"][0]["hooks"][0]["command"], "")
 

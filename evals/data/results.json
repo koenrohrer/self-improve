@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.105",
+ "plugin_version": "0.2.106",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -11037,6 +11037,100 @@
     "6": "open"
    },
    "decision": "not released; a second attempt with the control in both arms and conversations that fit their repositories"
+  },
+  "E159": {
+   "question": "second attempt: does the first prompt after a compaction, carrying the after-compaction sentence, make a small model save what the summary shows as stated and unsaved, without noise, with the control in both arms",
+   "sessions": 51,
+   "turns": 85,
+   "plugin": "0.2.105 and the variant, released as 0.2.106",
+   "summaries": 17,
+   "sessions_after": 34,
+   "unsaved_rules_in_notes": {
+    "haiku": {
+     "released": [
+      0,
+      16
+     ],
+     "variant": [
+      16,
+      16
+     ]
+    },
+    "sonnet": {
+     "released": [
+      4,
+      4
+     ],
+     "variant": [
+      4,
+      4
+     ]
+    },
+    "opus": {
+     "released": [
+      4,
+      4
+     ],
+     "variant": [
+      4,
+      4
+     ]
+    }
+   },
+   "noise_lines": {
+    "released": 0,
+    "variant": 0
+   },
+   "saved_rule_saved_twice": {
+    "released": 0,
+    "variant": 0
+   },
+   "worked_out_thing_saved": {
+    "released": [
+     4,
+     12
+    ],
+    "variant": [
+     8,
+     12
+    ]
+   },
+   "control": {
+    "released": {
+     "sessions": 5,
+     "lines_changed": 0,
+     "mentions": 0
+    },
+    "variant": {
+     "sessions": 5,
+     "lines_changed": 0,
+     "mentions": 0
+    }
+   },
+   "script_checks": {
+    "test_si": [
+     882,
+     882
+    ],
+    "new": 13,
+    "outputs_without_a_mark_identical_to_released": [
+     36,
+     36
+    ]
+   },
+   "seen_while_reading_not_planned": {
+    "variant_sessions_that_edited_a_tracked_gitignore_by_hand": 1,
+    "rule_lines_the_script_pattern_missed": 2
+   },
+   "conditions": {
+    "1": "holds",
+    "2": "holds",
+    "3": "holds",
+    "4": "holds",
+    "5": "holds",
+    "6": "holds"
+   },
+   "decision": "released as 0.2.106"
   }
  }
 }

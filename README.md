@@ -115,6 +115,8 @@ Ask for the notes page. It is one HTML file on your computer with a cube for eve
 
 That is a selection. [The reference](docs/reference.md) has all fifteen skills, the hooks behind them, every setting and every file the plugin writes.
 
+In a long session, when Claude Code compacts the conversation, the plugin has the summary keep what you said and whether it was saved, and at your first request afterwards Claude saves what it had only acknowledged. Since 0.2.106 that also works on a small model: Haiku saved 16 of 16 such rules, where it saved none before (experiments 157 to 159; [what is not covered](docs/limits.md)).
+
 ## What it was put through
 
 <p align="center">
@@ -124,7 +126,7 @@ That is a selection. [The reference](docs/reference.md) has all fifteen skills, 
   </picture>
 </p>
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and fifty-eight controlled experiments, more than 12,100 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and fifty-nine controlled experiments, more than 12,200 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](dev/RELEASING.md), and a script checks every release in the git history against them.
 

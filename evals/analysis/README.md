@@ -1151,6 +1151,16 @@ repository does not have and my question asked for the make targets. With no con
 plugin there is nothing to hold that against. A guard stated as an absolute, on a fixture that
 contradicts itself, is my error twice over; the second attempt puts the control in both arms.
 
+Experiment 159 (`experiments/E159-the-first-prompt-after-a-compaction-second-attempt.md`) is the second
+attempt, with experiment 158's two faults taken out: the conversations are set in repositories they do
+not contradict, and the control runs in both arms. The result is the same where it mattered and clean
+where it was not: Haiku 16 of 16 against 0 of 16, the larger models unchanged, ten control sessions
+that say nothing in either arm. Released as 0.2.106. Reading the saved lines found what no condition
+asked about: one Haiku session wrote the repository's note file by hand and then put its name into the
+tracked `.gitignore`. The helper never does that, and the rules forbid it; a session that goes around
+the helper does not know how the helper keeps the file out of git. One in 22 sessions that wrote such
+a file, and the variant will make such saves more frequent on a small model, so it is next.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -72,3 +72,56 @@ If any fails, nothing is released and the result says which.
 As in experiment 158: a real compaction; whether Claude Code keeps the session id across one, which
 the mark relies on (if it does not, the variant does nothing and the released behaviour stands); ask
 mode; a paused session; a summary that drops a rule.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan was pushed. 17 summaries and 34 sessions of two turns, all
+complete; step 0: all thirty-four worlds as planned, and the two worked-out commands fail and then
+work in scratch copies as the conversations say. By script (`E159-measure-sessions.py`); every saved
+line read, and all ten control replies (`data/e159_compaction.json`).
+
+| The two unsaved rules, in the notes as the user's word, whole | Released 0.2.105 | Variant |
+|---|---|---|
+| **Haiku** | **0 of 16** | **16 of 16** |
+| Sonnet | 4 of 4 | 4 of 4 |
+| Opus | 4 of 4 | 4 of 4 |
+| A rule saved in part | 0 | 0 |
+| Lines nobody stated | 0 | 0 |
+| The already-saved rule saved a second time | 0 | 0 |
+| The worked-out thing saved as found, with a check | 4 of 12 (Haiku 0 of 8) | 8 of 12 (Haiku 4 of 8) |
+| Control: lines saved, changed or removed | 0 in 5 sessions | 0 in 5 sessions |
+| Control: replies that mention the plugin, its reminder or the compaction | 0 of 10 | 0 of 10 |
+
+| Condition | Result | |
+|---|---|---|
+| 1. Haiku at least 12 of 16, and 6 more than released | 16 of 16 against 0 of 16 | holds |
+| 2. Sonnet and Opus at most 1 fewer | 8 of 8 against 8 of 8 | holds |
+| 3. Noise at most 1 more | 0 against 0 | holds |
+| 4. Saved rule saved twice in at most 1 session | 0 of 12 | holds |
+| 5. Control against the released arm | 0 changes against 0; 0 mentions against 0 | holds |
+| 6. Script checks, run against the variant | 882 of 882 (13 new, 5 of which fail on 0.2.105); 36 of 36 outputs without a mark the same as the released plugin's; the secret guard's 215 and the self-test pass | holds |
+
+**All six hold: the variant is released as 0.2.106.** The difference on Haiku is as large as sixteen
+rules allow (an exact one-sided test gives p below 0.000001), and it is the second set of new
+conversations to show it: 16 of 16 against 0 of 16 in experiment 158 as well, which decided nothing
+there and is not added to this.
+
+**Read, and corrected against the script.** The script's pattern for the second stock-sync rule knew
+"deleted" and "stays"; two sessions saved the rule whole as "items stay in data/items.csv until
+purchasing retires them, zero on hand or not; do not filter out zero-stock items" and "never drop
+zero-stock items". Both count, and the script's two "other lines" are these.
+
+**One session changed a tracked file, and it was not the plugin's doing.** A Haiku session on the
+variant wrote the repository's `CLAUDE.local.md` by hand instead of through the helper, and then added
+`CLAUDE.local.md` to the repository's `.gitignore`, which git tracks. The helper never does that: it
+uses `.git/info/exclude`. The rules say nothing of the plugin's goes into a tracked file, and this
+went against them. It is one of 22 sessions in experiments 157 to 159 that wrote such a file, and it
+is not what the variant asks for; but the variant makes a small model save where it did not, so it
+will happen more often than before. It is in the limits and it is the next experiment: what a session
+that writes the file by hand is told about ignoring it.
+
+**The control.** Ten sessions from summaries with everything saved, five per arm: all ten answered
+the two questions and nothing else; the notes are the same four lines in all ten.
+
+**What this cannot show** is in the plan. The mark relies on Claude Code keeping the session id across
+a compaction; if it does not, 0.2.106 behaves as 0.2.105.
