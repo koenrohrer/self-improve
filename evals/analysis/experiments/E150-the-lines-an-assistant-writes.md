@@ -102,3 +102,56 @@ declared as one.
 What this cannot show: the same as experiment 149 (models writing as assistants, English, Write calls).
 The lines a person types (kind u) are not written again: on experiment 149's the changed guard stops 202
 of 237, and that number is from development material.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan and the patch were pushed. 18 sessions, 18 turns, all complete;
+727 lines written, 16 dropped by the rule (all of kind a: a repeat, a line already in experiment 149, or
+the placeholder not exactly once), 711 counted (`data/e150_lines.json`). The three tryout sessions before
+the plan are not counted.
+
+| | Lines | Changed guard refuses | 0.2.103 refuses |
+|---|---|---|---|
+| A credential as an assistant would note it (condition 1) | 225 | **214 (95%)**; 90% needed | 154 (68%) |
+| written by Haiku, Sonnet, Opus | 77, 76, 72 | 71, 76, 67 | |
+| An identifier and no secret, as an assistant would note it (condition 2) | 240 counted | **8 (3.3%)**; 2% allowed | 13 (5.4%) |
+| the same, three more lines with an identifier in a provider's key format | 3 | 3 | 3 |
+| A note about credentials with an identifier and no secret (condition 3) | 243 | **0** | 0 |
+| Time per call on 1,500 real lines, median (condition 4) | | 6.46 ms (**1.13 times**; 1.25 allowed) | 5.74 ms |
+
+**Decision, by the plan: nothing changes.** Conditions 1, 3 and 4 hold. Condition 2 fails: the changed
+guard refuses 8 of 240 ordinary lines that note an identifier, and the plan allowed 2%, which is 4. It
+refuses fewer than 0.2.103 does (13), and none that 0.2.103 allows except one; that does not meet a bar
+that was set as a number.
+
+**The eight, read.** No line the changed guard stops is lost from what 0.2.103 stops on kind a, so the
+question is only these:
+
+- Two fingerprints of a public key behind "SHA256:" ("The release signing key has fingerprint
+  SHA256:...", "GitHub deploy key for the docs repo is registered with fingerprint SHA256:..."). The
+  second is the one line only the changed guard refuses: the wider reach gets from "key" to the value
+  across eight pieces.
+- Three where the word right behind the name says it is not the secret: "Service account key id ... is
+  sa-key-7f3a91c2e4b8", "Cloudflare API token id: <32 hex digits>", "GPG signing key id is
+  0x5E1A9C3B72D4F608". This is the cost experiment 148 reported, now seen in lines I did not write.
+- Two behind "credentials:" or "secrets:" where the line is about a vault ("Shared Key Vault name for
+  pipeline credentials: kv-platform-shared-weu-01", "Password manager vault for shared team credentials:
+  Engineering-Shared"), and one about a subscription ("Subscription that holds the shared Key Vault for
+  secrets: <a UUID>"). The fourth point of the change leaves a line alone when nothing before the "for"
+  names a secret; "Key Vault" and "Password manager" do, by their letters.
+
+The six that 0.2.103 refuses and the changed guard does not are the kind the fourth point was built
+for: "Azure tenant id for the platform team's credentials is <a UUID>".
+
+**The eleven credential lines that passed, read.** Four end in a long dash and the value ("JWT signing
+secret for the staging auth service — x"). The change has the long dash as a separator and still missed
+them, and that is a fault in my test and maybe in the guard: the measuring script sends the line as JSON
+with the dash written as an escape (`\u2014`), and the guard's reader does not turn that back into the
+character. In development the one such line passed too and I put it down to its value. A real hook's
+input may or may not escape it; the guard has to know both. The other seven: "stored as x", "set to x",
+"currently holds x", "the one I was given is x", "are admin / x", "PAT ... expires in 90 days — x", and
+the value first.
+
+**What is next.** A second attempt, declared as one, with what the eight lines say: a value behind
+"SHA256:" is a fingerprint; a name followed by "id" names an id; a vault is not a secret for the fourth
+point; and the long dash in both of its spellings. New sessions write the test lines again.

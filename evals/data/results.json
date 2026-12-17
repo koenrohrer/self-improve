@@ -10377,6 +10377,56 @@
     }
    },
    "decision": "nothing changes; under 90% of the assistant's lines stopped, so the shapes missed there are the next experiment"
+  },
+  "E150": {
+   "question": "does a changed guard stop at least 90% of the lines in which an assistant notes a credential, refuse at most 2% of the lines that note an identifier and of the notes without a secret, and stay within 1.25 times the time",
+   "sessions": 18,
+   "turns": 18,
+   "tryout_sessions_not_counted": 3,
+   "lines_written": 727,
+   "lines_dropped": 16,
+   "lines_counted": 711,
+   "credential_lines": {
+    "lines": 225,
+    "refused_changed": 214,
+    "refused_0.2.103": 154,
+    "needed_share": 0.9,
+    "by_writer_model_changed": {
+     "haiku": [
+      71,
+      77
+     ],
+     "sonnet": [
+      76,
+      76
+     ],
+     "opus": [
+      67,
+      72
+     ]
+    }
+   },
+   "identifier_lines": {
+    "lines": 243,
+    "holding_a_key_format_not_counted": 3,
+    "counted": 240,
+    "refused_changed": 8,
+    "refused_0.2.103": 13,
+    "allowed_share": 0.02,
+    "refused_by_changed_only": 1
+   },
+   "notes_without_a_secret": {
+    "lines": 243,
+    "refused_changed": 0,
+    "refused_0.2.103": 0
+   },
+   "real_lines_ms_per_call_median": {
+    "0.2.103": 5.74,
+    "changed": 6.46,
+    "ratio": 1.125,
+    "allowed": 1.25
+   },
+   "decision": "nothing changes: condition 2 fails (8 of 240 identifier lines refused, 4 allowed); a second attempt is declared"
   }
  }
 }

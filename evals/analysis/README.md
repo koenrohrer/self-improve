@@ -1054,6 +1054,16 @@ are passwords that the guard only knows behind the word "password", and fourteen
 shape passed for that reason alone. The next experiment is on the shapes missed, tested on lines from
 new sessions.
 
+Experiment 150 (`experiments/E150-the-lines-an-assistant-writes.md`) tested a change for both sides of
+what experiment 149 and three tryout sessions had found, and missed its own bar by four lines. On lines
+from new sessions the changed guard stops 214 of 225 credentials as an assistant would note them (0.2.103:
+154), refuses none of 243 notes without a secret, and takes 1.13 times the time. Of 240 lines that note
+an identifier and no secret it refuses 8, where 2% was allowed; 0.2.103 refuses 13. Better than the
+released guard on every count is not what the plan asked, so it is not released. The eight say what the
+second attempt needs: a fingerprint behind "SHA256:", a name followed by "id", a vault that is not a
+secret. Reading the credential lines that passed also showed that the long dash, when it arrives as a
+JSON escape, is not seen as a dash: the script that measures sends it that way, and I had not checked.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
