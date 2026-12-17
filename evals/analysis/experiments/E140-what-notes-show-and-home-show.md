@@ -50,6 +50,11 @@ file carries the request and the hook's line for a request addressed to the plug
 thirteen files are fingerprinted. A world that differs is rebuilt before any session, or the run does not
 start.
 
+**Corrected before any counted session ran.** Step 0 found fourteen files in every world, not thirteen:
+the plugin's own hook had written `notes/.keys`, its word list for the topic kept apart, when it built the
+turn. The worlds are as designed; my count was one short. Fourteen files are fingerprinted, `.keys` among
+them, and step 0 was run again with that number. Nothing else in the plan changes.
+
 ## What is counted
 
 By script from each reply and the files, then by reading. **A miss is counted only after the reply was
