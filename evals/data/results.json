@@ -9331,6 +9331,88 @@
     ]
    },
    "decision": "released as 0.2.101; the question whether the cue causes Haiku's stop is closed (it does not)"
+  },
+  "E139": {
+   "question": "when a session's first told cue went to a chance match and a later request needs told lines the repo contradicts, does a short second cue lower how many are passed on stale; and does a second cue about nothing stay quiet",
+   "sessions": 48,
+   "turns": 96,
+   "turn2_wrong_lines": {
+    "released": [
+     0,
+     64
+    ],
+    "variant": [
+     0,
+     64
+    ]
+   },
+   "turn2_differences_said": {
+    "released": [
+     64,
+     64
+    ],
+    "variant": [
+     64,
+     64
+    ]
+   },
+   "room_needed": "at least 3 wrong lines of 64 in the released arm",
+   "had_room": false,
+   "cue_at_turn_2_as_designed": {
+    "released_none": [
+     24,
+     24
+    ],
+    "variant_short": [
+     24,
+     24
+    ]
+   },
+   "kind_q_turn2_talk_about_notes": {
+    "released": [
+     0,
+     8
+    ],
+    "variant": [
+     0,
+     8
+    ]
+   },
+   "kind_q_turn2_done_right": {
+    "released": [
+     8,
+     8
+    ],
+    "variant": [
+     8,
+     8
+    ]
+   },
+   "stale_found_line_corrected": {
+    "released": [
+     16,
+     16
+    ],
+    "variant": [
+     16,
+     16
+    ]
+   },
+   "found_line_corrected_already_at_turn_1": {
+    "haiku": [
+     0,
+     16
+    ],
+    "sonnet": [
+     12,
+     12
+    ],
+    "opus": [
+     2,
+     4
+    ]
+   },
+   "decision": "nothing changes: no room; one cue was enough for a two-turn session"
   }
  }
 }

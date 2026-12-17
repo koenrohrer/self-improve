@@ -957,6 +957,14 @@ experiment 136's three against none was three worlds. Four experiments after 0.2
 its match is, costs no words in the reply when it has nothing to report, and still fires by chance about as
 often as it fires for cause.
 
+Experiment 139 (`experiments/E139-a-second-told-line-later-in-a-session.md`) tested the limit that
+experiment 135's replay had made look costly: one cue a session, with 32 of 78 would-be cues held back. In
+sessions of two turns, where the first cue went to a chance match and the second request needed four told
+lines the repo contradicts, the released plugin passed on none of 64 lines stale and said all 64
+differences, the same as a variant with a second cue. The replay had counted what the hook would print,
+not what a session needs: once told, a session keeps the instruction. Nothing changes. What a long or
+compacted session does is not known, and this harness cannot compact one.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

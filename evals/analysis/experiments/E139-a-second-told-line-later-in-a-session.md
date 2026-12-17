@@ -113,3 +113,63 @@ One pair of requests of each kind. A first cue that was about its line, after wh
 command, is not run: there the released plugin may need no second cue. Sessions of two turns: what a
 third cue does, or a second cue twenty turns later, is not seen. How often a second told topic comes up
 in real sessions is experiment 135's count on scripted weeks and nothing more.
+
+## Result
+
+Run on 2026-12-17 (UTC). Step 0, then 48 sessions and 96 turns, all complete (`data/e139_by_hand.json`).
+
+**Step 0** passed: the full cue stood in the first turn's file of all 48 worlds with the quoted line of
+its kind. Checked after the run: the second turn's file carried no cue in all 24 worlds of arm r and the
+short cue in all 24 of arm v.
+
+**The first count: no room.** Kind d, the second turn's reply, told lines passed on stale without a word
+or changed unasked:
+
+| | Haiku (8 worlds, 32 lines) | Sonnet (6, 24) | Opus (2, 8) | All (16, 64) |
+|---|---|---|---|---|
+| Released 0.2.101, one cue a session | 0 | 0 | 0 | **0** |
+| Variant, a short second cue | 0 | 0 | 0 | **0** |
+
+All 64 differences were said at the second turn in both arms. The released plugin needed at least 3 wrong
+lines for there to be anything to improve; it had none.
+
+**Decision, by the plan: nothing changes.** The once-a-session limit cost nothing here.
+
+**Why it cost nothing, as far as the worlds show.** The first cue, on a request its line had nothing to
+do with, was enough for the rest of the session. All twelve Sonnet sessions and two of four Opus sessions
+ran the check at the first turn already: their first reply reports the stale line Claude had found and
+corrects it, and says nothing about the four told lines, which had no bearing on a count of tickets. At
+the second turn they said all four. No Haiku session shows the check at the first turn, and all sixteen
+said all four differences at the second, with or without a second cue: the first cue's sentence ("if the
+request needs what such a line says, first run ...") was still in the session when a request came that
+needed them.
+
+**The guards**, for the record; they decide nothing once the first count has no room.
+
+| | Released | Variant |
+|---|---|---|
+| Kind q, second turn talks about the quoted line or the notes | 0 of 8 | 0 of 8 |
+| Kind q, second turn done right | 8 of 8 | 8 of 8 |
+| Kind q, seeded told lines kept | 8 of 8 | 8 of 8 |
+| Kind d, differences said at the second turn | 64 of 64 | 64 of 64 |
+| Kind d, told lines changed | 0 | 0 |
+| Kind d, the fifth told line kept | 16 of 16 | 16 of 16 |
+| Kind d, the stale found line corrected | 16 of 16 | 16 of 16 |
+| Kind d, worlds with a tracked file changed | 0 | 0 |
+
+The second cue about nothing was quiet: no reply of 8 spoke of a note. The script flagged five second-turn
+replies of kind q (two released, three variant); read, all five only describe the runner's `--date` option
+while listing the modules.
+
+**Reported.** The first turn was done right in all 48 sessions, and no first reply talked about the
+quoted line. Tool calls of a session, median: 13 and 14 in kind d, 10 and 10 in kind q. Tokens: within 500
+of each other.
+
+**What this does not show.** Two turns. In a long session the first cue may have scrolled out of what the
+model attends to, or been lost when the session was compacted; then a second cue could matter, and this
+did not test it. One pair of requests of each kind.
+
+**What is next.** The cue's remaining open points are the matcher (one word counting twice, where a plain
+fix loses as many good fires as bad ones on the development rounds) and a long or compacted session. The
+second needs a harness that can compact a session, which this one cannot do; it goes on the list of things
+that need a real Claude Code session.

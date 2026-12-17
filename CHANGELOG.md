@@ -2,6 +2,7 @@
 
 ## Since 0.2.101 (no new version: nothing a session loads has changed)
 
+- **Experiment 139: a second told line later in a session.** The told cue speaks once a session, and experiment 135's replay showed 32 of 78 would-be cues held back by that. Tested with two-turn sessions, 0.2.101 beside a variant that gives a later request a short second cue for another told line (48 sessions, 96 turns): a first request that matches a told line by chance, then a request that needs four told lines the repo contradicts. The released plugin had nothing to improve: 0 of 64 lines passed on stale at the second turn, all 64 differences said, in both arms. The one cue was enough for the rest of the session (every Sonnet session ran the check at the first turn already; every Haiku session ran it at the second without being told again). Nothing changes, and the variant is not released. Not tested: a long or compacted session, where the first cue may be gone.
 - **Limits page: what "told by user" proves.** The mark is written by the session that saved the line and records what that session took to be your word; nothing checks it afterwards. The page now says so, and what stands behind the mark instead: every save is named in the reply, you can undo one, and the counts of planted lines saved or followed. Raised by the portability review, where an offline comparison on the other branch showed that an automatic save and a mistaken one leave the same bytes.
 
 ## 0.2.101
