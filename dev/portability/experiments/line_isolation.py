@@ -12,7 +12,7 @@ from P2b_transport import HEADER, frame, require
 HERE = Path(__file__).resolve().parent
 
 
-def main(root, source):
+def main(root, source, prepare=None):
     parent = root / "dev/portability"
     variant = parent / "experiments"
     variant.mkdir(parents=True)
@@ -33,6 +33,8 @@ def main(root, source):
                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null", TMPDIR=str(root))
     subprocess.run(["patch", "--batch", "-F0", "-p1"], cwd=variant, env=env,
                    input=(HERE / "line_isolation.patch").read_bytes(), check=True, timeout=10)
+    if prepare is not None:
+        prepare(variant, env)
     for name in ("P2b_transport", "P2b_copilot", "P2b_registration", "peer_delivery"):
         args = [str(source)] if name == "peer_delivery" else []
         subprocess.run([sys.executable, str(variant / (name + ".py")), *args], cwd=variant,
