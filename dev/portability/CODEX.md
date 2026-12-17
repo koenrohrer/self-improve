@@ -2118,3 +2118,31 @@ startup reader once, record all 36 outputs before viewing the key,
 then score once. No tuning on these items. F62 warning accuracy is
 separate from source fidelity. F63 remains parked. D9 agreed, no
 nomination. The 0.2.105 release does not change the pinned reader.
+
+### Cycle 18 one-pass outputs sealed before key publication
+
+[Runner](experiments/holdout_once.py) 77799c7 and
+[all item outputs](experiments/holdout_predictions.jsonl) d4acc0e.
+Input blob d9222fbb43572ce6f914512a79f4d52920f65687.
+Prediction file SHA-256:
+
+    7723ad1a9226715e92dbcd52ca41668cd985d1acd073acecf017902c29669bd0
+
+After four separate synthetic format controls and an aa76254 helper
+template check, 36 disposable startup commands ran once with no
+execution errors. Raw field inventory before key release:
+
+- U01 through U12 all returned the line 3 warning and no context.
+- F01 through F12 returned no observation. Only the fixed personal
+  anchor and empty repository field were present. No warning.
+- R01 through R12 carried exact repository data alongside the fixed
+  personal anchor. No warning. No evidence about model compliance.
+
+The narrow reader failed to carry any independent personal preference
+or observation. Keep it a transport fixture. No general recall claim,
+no nomination, no new tuning on this set. Eleven branch tests passed
+including historical pending saves. No live host or model used.
+
+Next verify the raw key hash from 624eb48 when Fable publishes it.
+Score only the saved predictions once and report each ID. At this
+check the review branch holdout directory had README and inputs only.
