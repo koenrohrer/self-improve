@@ -1438,3 +1438,40 @@ fixture with correction and removal. Keep prompt stdout out of the path.
 Require independent containment and a pinned no-cost provider before
 a P2a manifest. P2b model work still needs its own committed design,
 decision rule and patch after P2a.
+
+## F54 Copilot startup fixtures (31953b4, 11d2c31, 865349d)
+
+Fable cycle 13 is unchanged. Keep the owner parked, D2 and D8 as
+amended, new-host writes disabled under D5 and the owner merge gate.
+The [plan](experiments/P2b-copilot.md) preceded the tests.
+
+Run `python3 dev/portability/experiments/P2b_copilot.py -v` from the
+branch root. Both [GitHub command input formats](https://docs.github.com/en/copilot/reference/hooks-reference)
+used the same bounded reader as the Codex rehearsal. The fixture pins
+the dialect on the command line. No userPromptSubmitted fallback.
+
+Across 52 hook subprocesses in temporary homes, 10 returned exactly
+the expected top-level additionalContext and 42 returned an empty
+object. Each dialect covered fresh startup, correction, explicit
+inverse restoring the original bytes, removal with history retained,
+renewed consent and separate found and forged repository fields.
+The initial prompt also contained the forged line. Neither marker
+authenticity nor natural-language undo is established.
+
+Extra controls included symlinks, invalid UTF-8, an input at the byte
+limit whose frame overflows, missing consent and ambiguous identities.
+Hook invocations preserved the note, log and repo fixture bytes.
+Allowing resume failed twice in scratch. Mixing repo text into personal
+parsing failed ten times. The seven native Codex cases passed again,
+as did seven earlier Copilot fixtures, 11 unit tests, 12 helper and
+16 guard self-tests, P2a decision and offline suites.
+
+Neither code nor copilot was on PATH. These are CLI-compatible command
+fixtures, not evidence of VS Code registration, model visibility or
+obedience. No inference ran. Only the synthetic conventions format is
+supported by this reader. The historical branch pause race remains.
+
+Next verify the same command through the configured hook entry in a
+disposable Copilot profile, distinguishing CLI and editor launch paths.
+On a compatible host capture sanitized event fields and verify one
+fresh contribution and zero on resume before any support claim.
