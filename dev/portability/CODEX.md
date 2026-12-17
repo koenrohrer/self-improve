@@ -1594,3 +1594,25 @@ Next run the unmodified plugin alone in a disposable Copilot CLI profile
 with isolated local transport. Verify discovery, actual root and matcher
 dispatch, startup context and blocked synthetic writes before testing
 coexistence. Neither Copilot CLI nor VS Code was available here.
+
+### Pending corrections across host namespaces
+
+Run `python3 dev/portability/experiments/pending_pause.py DIR` with the
+0b67a35 plugin directory. The [Codex](https://developers.openai.com/codex/hooks)
+and [Copilot](https://docs.github.com/en/copilot/reference/hooks-reference)
+fields supply synthetic identities only. Both writers share one home
+and raw ID. Both reach stdin before one host pauses. The peer must save,
+the paused writer must refuse with note and log byte-identical to the
+post-peer snapshot, and a fresh request after resume must save once.
+
+Eight cases passed at 0.2.102 across both pause directions, both Copilot
+field spellings and append versus replace. In disposable negative controls
+removing the under-lock pause recheck failed all eight at refusal and
+collapsing host prefixes failed all eight at the peer save. The historical
+branch helper still saved pending input in the earlier characterization.
+
+Keep D5. This covers a normal pause before input completes. It says
+nothing about direct edits, unbound calls, pause timeout or authenticity
+of the host ID. The merge gate stands. F55 still needs the isolated
+CLI control above. Next offline check whether a stale correction can
+overwrite a peer change to its target while the first writer waits.
