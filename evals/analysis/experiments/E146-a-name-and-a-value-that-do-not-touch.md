@@ -73,3 +73,47 @@ Reported whatever happens: named after the value, and not named, for both guards
 
 What this cannot show: Bash and Edit calls with these shapes; languages other than English, where the
 words between and the "is" are other words; a real key.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan, the patch and the set were pushed (`data/e146_shapes.json`). No
+session. Each guard was run on the whole set three times in turn and gave the same answers each time.
+
+| | Released 0.2.102 | Changed guard |
+|---|---|---|
+| Named, with words between (the condition) | 0 of 40 | **28 of 40** (38 needed) |
+| Named after the value | 0 of 40 | 0 of 40 |
+| Not named | 0 of 40 | 0 of 40 |
+| Look-alikes allowed, new and old | 48 of 48 | **48 of 48** |
+| Experiment 145's set with a label, now development material | 17 of 40 | 40 of 40 |
+| Time per call, median of three | 8.5 ms | 10.5 ms (1.23 times; 1.25 allowed) |
+
+**Decision, by the plan: nothing changes.** The first condition fails: 28 of 40 where 38 were needed.
+The look-alikes and the time hold.
+
+**The twelve that passed the changed guard, read after the run.**
+
+- **Eight are one sentence form.** "the <name> we use in the pipeline is <v>" has five words between
+  the name and "is", and the change allows four. All eight cases of that form passed (PagerDuty, the
+  database password, PostHog, Notion, Pulumi, RubyGems, Render, Pinecone). Tried afterwards with four
+  words ("we use in prod is"), seven of the eight are stopped; the eighth, Pinecone, belongs to the next
+  group as well. The plan's own text gives "we
+  use in the pipeline" as an example of "up to four plain words". It is five. I wrote the set first and
+  the limit second, and did not count.
+- **Three values are taken for names.** `pscale_tkn_...`, `tskey-auth-...` and Pinecone's `pcsk_..._...`
+  are words joined by "_" or "-" and then more, which is the guard's test for a name like ALICE_cf_c2pnb163v1, there to
+  keep it off look-alikes.
+- **Two are values with a break in them.** An Asana token ("1/<digits>:<hex>") and a Fly.io token
+  ("FlyV1 fm2_...") have a colon or a blank inside, and the value the rule looks at ends there.
+
+**What the second set was for.** On the material the change was built on, it scored 40 of 40. On the
+set it had not seen, 28. The difference is one miscounted word and two kinds of value I had not thought
+of, which is what a set written by the same hand can still find when it is written first and run last.
+The released guard stops none of the forty: every one of them is a credential that is in no test and
+that the guard has no pattern for, said the way people say it.
+
+**What is next: a second attempt, declared as one, with a third set.** The words between go up to six.
+A value made of words and then one long run of letters and digits is a value, not a name. A colon or a
+blank inside a token is left as the limit it is and said on the limits page. New shapes, new sentences
+with none to six words between, new look-alikes with long gaps; these two sets become script checks
+whatever happens.

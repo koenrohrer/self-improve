@@ -1013,6 +1013,13 @@ word and the value touching. This is the cost of tests written by the hand that 
 reason the coverage file had the line open; no look-alike was stopped, so the guard errs on one side
 only. The fix is the next experiment, on shapes this one did not use.
 
+Experiment 146 (`experiments/E146-a-name-and-a-value-that-do-not-touch.md`) tested the fix on a second
+set and did not release it. The changed guard stopped 40 of 40 on the set it was built on and 28 of 40
+on the set it had not seen; the plan asked for 38. Eight of the twelve misses are a sentence with five
+words between the name and the value where the change allows four, a number the plan itself miscounted.
+No look-alike was stopped by either guard. The released guard stopped none of the forty, so the fault
+experiment 145 found is confirmed on new material, and the fix needs one more round.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

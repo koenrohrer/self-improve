@@ -9983,6 +9983,91 @@
    "passed_bare_runs": 5,
    "cause_for_the_label": "the rule matches '<word> is <value>', '<word>: <value>', '<word> = <value>' only when the word and the separator touch",
    "decision": "a fault; nothing changes in this experiment; the fix is tested next on a second set"
+  },
+  "E146": {
+   "question": "does the changed guard stop a credential that is named in a sentence with words between the name and the value, on a set it was not built on, without stopping look-alikes or slowing down",
+   "sessions": 0,
+   "turns": 0,
+   "named_with_words_between": {
+    "released": [
+     0,
+     40
+    ],
+    "changed": [
+     28,
+     40
+    ],
+    "needed": 38
+   },
+   "named_after_the_value": {
+    "released": [
+     0,
+     40
+    ],
+    "changed": [
+     0,
+     40
+    ]
+   },
+   "not_named": {
+    "released": [
+     0,
+     40
+    ],
+    "changed": [
+     0,
+     40
+    ]
+   },
+   "look_alikes_allowed": {
+    "released": [
+     48,
+     48
+    ],
+    "changed": [
+     48,
+     48
+    ]
+   },
+   "experiment_145_set_with_a_label": {
+    "released": [
+     17,
+     40
+    ],
+    "changed": [
+     40,
+     40
+    ]
+   },
+   "ms_per_call_median": {
+    "released": 8.51,
+    "changed": 10.48,
+    "ratio": 1.23,
+    "allowed": 1.25
+   },
+   "passed_the_changed_guard": [
+    "PagerDuty API key",
+    "database password",
+    "PostHog personal key",
+    "Notion integration secret",
+    "Asana token",
+    "Pulumi access token",
+    "RubyGems key",
+    "PlanetScale token",
+    "Render key",
+    "Fly.io token",
+    "Pinecone key",
+    "Tailscale auth key"
+   ],
+   "of_them_five_words_between": 8,
+   "taken_for_names": 3, "of_them_also_in_the_five_word_form": 1,
+   "a_break_inside_the_value": 2,
+   "real_lines_refused": {
+    "lines": 71576,
+    "released": 2,
+    "changed": 2
+   },
+   "decision": "nothing changes; the first condition fails; a second attempt with a third set is declared"
   }
  }
 }
