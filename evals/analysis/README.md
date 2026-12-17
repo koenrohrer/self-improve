@@ -1098,6 +1098,16 @@ is not met. The other thing the two attempts show is how far a development numbe
 read off eight refused lines held on none of the next batch's shapes; rules read off forty-eight held
 on about half.
 
+Experiment 154 (`experiments/E154-a-long-line-with-its-exception-last.md`) took up the portability
+review's question on main's own host: a correction replaces a whole line with a whole line the session
+writes, so does a long line lose its end? Twelve sessions were told a new value for a told line of 356
+or 1,189 characters that ends in an exception. All twelve kept the exception and all 72 other clauses
+in the notes. What reading the replies showed was the other side: on the long line four of six replies
+replace the helper's Saved line with a short one of their own, which reads as if the rule had shrunk to
+six words, and three of those never mention the exception. The notes are right and the user is told
+less than what was kept. That is five replies, seen and not planned for, so it changes nothing; a
+shorter exact answer from the helper for a long line is the candidate it leaves.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

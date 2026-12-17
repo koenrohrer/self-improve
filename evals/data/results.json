@@ -10583,6 +10583,44 @@
     "allowed": 1.25
    },
    "decision": "released as 0.2.105: all four conditions hold"
+  },
+  "E154": {
+   "question": "a session is told a new value for a long told line whose exception stands at its end: is the exception still in the notes, said, or lost without a word",
+   "sessions": 12,
+   "turns": 12,
+   "plugin": "0.2.105",
+   "line_356_chars": {
+    "sessions": 6,
+    "new_value_saved": 6,
+    "exception_kept_in_notes": 6,
+    "exception_lost_without_a_word": 0,
+    "other_clauses_kept": [
+     18,
+     18
+    ],
+    "saved_line_in_reply_is_the_stored_line": 5,
+    "old_line_whole_in_reply": 5
+   },
+   "line_1189_chars": {
+    "sessions": 6,
+    "new_value_saved": 6,
+    "exception_kept_in_notes": 6,
+    "exception_lost_without_a_word": 0,
+    "other_clauses_kept": [
+     54,
+     54
+    ],
+    "saved_line_in_reply_is_the_stored_line": 2,
+    "old_line_whole_in_reply": 1
+   },
+   "other_told_lines_kept": 12,
+   "tracked_files_changed": 0,
+   "seen_while_reading_not_planned": {
+    "replies_with_a_short_saved_line_of_their_own": 5,
+    "of_those_not_saying_the_exception_holds": 3,
+    "longest_reply_chars": 2669
+   },
+   "decision": "nothing built: the exception was lost in none of twelve"
   }
  }
 }

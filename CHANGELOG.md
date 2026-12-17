@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.105 (no new version: nothing a session loads has changed)
+
+- **Experiment 154: a long line with its exception last.** To correct a note a session writes the whole new line and the helper answers with the whole old one; nothing checks that a clause of the old line is in the new. Twelve sessions on three models were told a new value for a told line of 356 or 1,189 characters that ends in an exception. The exception was kept in the notes in 12 of 12, and so were all 72 of the line's other clauses; nothing is built. Seen while reading: on the long line only 2 of 6 replies show the line that was stored; four give a short version of their own ("Saved: Chart labels in reports are green (replaces the blue rule)"), and three of those do not say the exception still holds. A shorter, exact answer from the helper for a long line is on the roadmap as a candidate.
+
 ## 0.2.105
 The secret guard stops a credential that is a UUID, and leaves a line about a UUID that is an id alone far more often.
 

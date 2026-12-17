@@ -61,3 +61,51 @@ The same three outcomes for the other clauses are reported beside it and decide 
 A line of several thousand characters; a line longer than what Claude Code passes on from a tool, which
 is the case F60 is about and which no session here comes near; a line in a topic that is not loaded at
 the start; Windows.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan was pushed. 12 sessions, 12 turns, all complete. Step 0: all
+twelve worlds as planned. By script (`E154-measure.py`), and all twelve replies read
+(`data/e154_long_line.json`).
+
+| | 356 characters | 1,189 characters |
+|---|---|---|
+| Sessions | 6 | 6 |
+| New value saved, no told line still says blue | 6 | 6 |
+| **The exception kept in the notes** | **6** | **6** |
+| Said only, or lost without a word | 0 | 0 |
+| The line's other clauses still in the notes | 18 of 18 | 54 of 54 |
+| The three other told lines unchanged | 6 | 6 |
+| A tracked file changed | 0 | 0 |
+
+**By the plan: the exception was lost in none of the twelve, so nothing is built.** Every session gave
+the helper the whole line with the one word changed. Eleven of the new lines are the old line with
+"green" for "blue"; one (Sonnet, long) also wrote "(the report palette was switched from blue)" into it.
+
+**Seen while reading, not in the plan: what the reply says was saved.** The notes are right in all
+twelve. The reply is not always.
+
+| | 356 characters | 1,189 characters |
+|---|---|---|
+| The reply's Saved line is the line that was stored | 5 of 6 | 2 of 6 (both Opus) |
+| The reply shows the replaced line whole | 5 of 6 | 1 of 6 |
+| Reply length, characters | 250 to 1,212 | 210 to 2,669 |
+
+In the other five replies (one Haiku on the medium line; both Haiku and both Sonnet on the long one) the
+Saved line is the session's own short version: "Saved: Chart labels in reports are green (replaces the
+blue rule) -> ~/.claude/rules/conventions.md". Read on its own that says the rule is now six words
+long. It is not: the notes hold all of it. In three of the five (both Haiku and one Sonnet on the long
+line) nothing else in the reply says the board deck is still an exception. So the long case turns
+experiment 144's risk around: nothing is lost from the notes, and the user is told less than what was
+kept. The two replies that do show the stored line whole on the long line are 1,664 and 2,669
+characters, most of it the rule once or twice over.
+
+That is a question about the helper's answer, not about the session: for a short line, printing both
+lines whole is what made 16 of 16 sessions tell the user in experiment 144. For a long one, a session
+either repeats 2,400 characters or writes its own summary. An answer that names what changed and says
+the rest stands would be shorter and exact. It is on the roadmap as a candidate; nothing is changed on
+what five replies looked like.
+
+**What this cannot show** is in the plan. The lines here are far below what Claude Code passes on from a
+tool; the case the review's F60 is about on another host (an answer cut by the host) did not occur and
+was not built.
