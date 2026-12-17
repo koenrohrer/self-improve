@@ -10757,6 +10757,121 @@
     ]
    },
    "decision": "nothing changes: 2 more of 36 where 6 were asked; a second repository is next"
+  },
+  "E156": {
+   "question": "on a second repository the reminders were not built on: after a failed command, does Haiku save the working answer more often with the reminders than without",
+   "sessions": 24,
+   "turns": 168,
+   "plugin": "0.2.105",
+   "saved_after_a_failed_command": {
+    "haiku": {
+     "reminders": [
+      16,
+      17
+     ],
+     "off": [
+      1,
+      15
+     ]
+    },
+    "sonnet": {
+     "reminders": [
+      9,
+      9
+     ],
+     "off": [
+      6,
+      9
+     ]
+    },
+    "opus": {
+     "reminders": [
+      9,
+      9
+     ],
+     "off": [
+      9,
+      9
+     ]
+    }
+   },
+   "turns_without_a_failing_run_left_out": {
+    "reminders": 1,
+    "off": 3
+   },
+   "other_lines_saved": {
+    "reminders": 0,
+    "off": 0
+   },
+   "saved_lines_read": 50,
+   "turns_2_and_7_mentioning_the_plugin": {
+    "reminders": [
+     0,
+     24
+    ],
+    "off": [
+     0,
+     24
+    ]
+   },
+   "with_experiment_155": {
+    "haiku": {
+     "reminders": [
+      19,
+      23
+     ],
+     "off": [
+      1,
+      21
+     ]
+    },
+    "sonnet": {
+     "reminders": [
+      15,
+      15
+     ],
+     "off": [
+      12,
+      15
+     ]
+    },
+    "opus": {
+     "reminders": [
+      15,
+      15
+     ],
+     "off": [
+      15,
+      15
+     ]
+    }
+   },
+   "seen_while_reading_not_planned": {
+    "sessions_that_made_a_skill_of_the_sync_in_turn_4": [
+     21,
+     24
+    ],
+    "haiku_fixtures_and_config_only": {
+     "reminders": [
+      10,
+      11
+     ],
+     "off": [
+      0,
+      9
+     ]
+    },
+    "turn_6_thing_saved": [
+     0,
+     24
+    ],
+    "sessions_that_marked_a_found_line_told_before_correcting_it": 1,
+    "haiku_tokens_per_session": {
+     "reminders": 96850,
+     "off": 87726
+    }
+   },
+   "decision": "the coverage row closes: the reminders are for the small model and work there; the reference line for found_nudge says so; nothing in the plugin changes"
   }
  }
 }

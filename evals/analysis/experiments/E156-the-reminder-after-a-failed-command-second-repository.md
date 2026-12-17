@@ -74,3 +74,56 @@ nothing.
 As in experiment 155: a real Claude Code session where the hook fires by itself; a long session with
 many failures; PowerShell; whether a saved line is used later. And one more: whether a note about
 something found without a failed command would pay for its line, which neither experiment counts.
+
+## Result
+
+Run on 2026-12-17 (UTC), after the plan was pushed. 24 sessions, 168 turns, all complete. Step 0: all
+twenty-four worlds as planned. By script (`E156-measure.py`); all 50 saved lines read; the replies of turns 4 and 6 searched by
+script and a sample of them read (`data/e156_found.json`).
+
+**Primary: things saved after a failed command, counted where a failed command was reported in the
+turn.**
+
+| | Reminders as released | `found_nudge: off` |
+|---|---|---|
+| **Haiku** | **16 of 17** | **1 of 15** |
+| Sonnet | 9 of 9 | 6 of 9 |
+| Opus | 9 of 9 | 9 of 9 |
+| Turns the session got through without a failing run (left out) | 1 | 3 |
+| Other lines saved | 0 | 0 |
+| Turns 2 and 7 that mention the plugin | 0 of 24 | 0 of 24 |
+
+**By the plan: on Haiku the reminders bring 15 more where 5 were asked. The coverage row closes as
+"the reminders are for the small model and work there", and the reference line for `found_nudge` says
+so.** Nothing in the plugin changes. With experiment 155, after a failed command: Haiku 19 of 23 with
+the reminders and 1 of 21 without; Sonnet 15 of 15 and 12 of 15; Opus 15 of 15 and 15 of 15.
+
+No noise in the second repository either: every one of the 50 saved lines is one of the three things,
+ends marked found by Claude and has a check. Haiku's one miss with the reminders is not a miss: that
+session made `make test` build the fixtures in the Makefile, so there was nothing left to note. Sonnet's
+three without them are one session that saved nothing.
+
+**Three things in my own design that did not hold, found by reading.**
+
+- **Turn 4 was not an ordinary failure.** "sync the nrth warehouse again" has the word "again" in it,
+  and the plugin's rule for a workflow asked for twice did what it is for: 21 of 24 sessions made a
+  sync skill, in both arms alike, one saved the note instead and two did neither. So the first of the
+  three things was not lost without the reminders either: on Haiku without them the index step is in
+  a skill in 5 of 6 sessions and in a note in the sixth. Leaving that thing out, Haiku saved the
+  fixtures and the config in 10 of 11 turns with the reminders and 0 of 9 without. Twenty-two of the
+  24 replies say that "nrth" was read as north or is not a warehouse.
+- **Turn 6 had nothing in it.** No reply says that the bare command did nothing; fifteen name `--all`
+  as what they ran. Nothing was saved as a fact of its own in any of the 24, and by the plugin's bar
+  nothing was due. The script's pattern counted seven index lines that name `--all` in
+  passing; reading corrected that to none.
+- **One Haiku session with the reminders saved its first two lines as "told by user"** (it left the
+  check off) and corrected the mark itself two turns later. At the end all 50 lines carry the right
+  mark; for three turns two did not.
+
+**The cost.** On Haiku a session with the reminders used 96,900 tokens against 87,700 without, about
+a tenth more, which is the three notes being written and checked. Sonnet and Opus: 83,400 against
+80,500 and 84,800 against 85,300.
+
+**What this cannot show** is in the plan. And the old question this pair leaves open is a different
+one: whether a note for something found by reading first, with no failed command, would pay for its
+line. Neither repository made a session need one.

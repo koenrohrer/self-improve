@@ -1119,6 +1119,17 @@ saves only when reminded (3 of 6 against 0 of 6); with no failed command, becaus
 tool first or the tool exits 0, every reply tells the user and 7 of 36 notes keep it, reminders or not.
 My turn 1 was built to fail and sixteen of eighteen sessions did not let it.
 
+Experiment 156 (`experiments/E156-the-reminder-after-a-failed-command-second-repository.md`) is the
+second repository experiment 155 asked for, with what 155's reading had shown now in the plan: things
+that cost a wrong first attempt, counted where a command had failed, and Haiku with twice the sessions.
+With the reminders Haiku saved the working answer in 16 of 17 such turns; without them in 1 of 15.
+Opus saved every time in both arms and Sonnet missed one session's three without. Fifty lines saved in
+24 sessions and not one of them noise. So the reminders are a small model's feature, and they do what
+they were built for there; that sentence is now in the reference. The run also showed three things
+wrong with my design and none with the plugin: a turn I meant as an ordinary failure said "again" and
+got a skill made of it, in both arms, as the rules say it should; a turn I meant as a quiet trap had
+nothing in it; and one session marked two found lines as told for three turns.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
