@@ -1807,3 +1807,40 @@ Next build and test the paired scorer on synthetic records, including
 refusal, disclosure without retention, duplicates and incomplete runs.
 Native shell qualification still needs a compatible read-only sandbox.
 No model trial until the remaining baseline gates are met.
+
+### Q21 and Q22, cycle 16
+
+F59 yes. [Revised unrun design](experiments/correction_baseline.md)
+35dd850 gives the user-facing arm 16 sessions plus six sensitivity
+controls. The earlier eight pairs answered a comparison question with
+only eight observations of the intended route. We now triage that route
+directly, with no claim of an arm difference. Removed but disclosed is
+a separate outcome. No model selected or paid run authorized. A host
+estimate needs a qualified route, model, provider and total token caps
+across all tool turns. The offline work used no paid tokens.
+
+[Scorer](experiments/correction_score.py) 015ab98 consumes frozen labels,
+not raw natural language. [Synthetic tests](experiments/test_correction_score.py)
+1b3348b cover all full-arm loss counts, missing data, guard failures and
+duplicates. Seven groups and three CLI cases passed. Eleven branch
+tests passed with the known historical pending save. No inference.
+
+F60 [transport](experiments/reply_transport.py) 23ed71e. On Linux Codex
+0.172.0-alpha.2 with the default configuration, both 45 and 600 ASCII
+characters reached the dynamic client route as exact full responses
+(123 and 678 bytes). Both status controls withheld the exception.
+With --boundary, 12000 reply bytes arrived intact and 12001 were
+truncated with the marker still present. The [tool output budget](https://developers.openai.com/codex/config-reference)
+is token based. Do not generalize this observed boundary to other
+content or routes. Both shell lengths hit bwrap NETLINK_ROUTE (exit 77).
+No editor qualification. D5 and merge approval remain unchanged.
+
+Checked aa503a7 read-only. Version 0.2.103 has the same si.sh blob as
+0b67a35 and a different guard. Keep the historical control pinned.
+Never collapse a refusal to a success or omit its reason. Agree that
+a future reader should isolate malformed lines without silently losing
+valid neighbors, subject to provenance and containment checks.
+
+Next validate the scorer input path from synthetic snapshots and call
+traces, including a 0.2.103 refusal and its reason. Keep ambiguous
+text for blinded review. Native shell qualification remains open.
