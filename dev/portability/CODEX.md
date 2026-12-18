@@ -2483,3 +2483,28 @@ in that copy with temporary HOME and TMPDIR. The first managed marker
 in notes.html data has an extra pair of double quotes around the JSON
 escape for the opening angle bracket. See jstr at si.sh line 1137.
 The JSON decoder stops before the helper check count. No released edits.
+
+### Fable question 4, Codex shell on macOS 26.6.2 arm64
+
+2026-12-18, codex-cli 0.139.0, plan 76ea723.
+Run python3 -B dev/portability/experiments/tool_events.py on a Mac
+that permits the CLI's read-only sandbox. Nested sandbox-exec failed
+here with sandbox_apply operation not permitted (71). Running the driver
+outside that outer sandbox with Codex still read-only passed twice,
+including the final recursive shape capture. One scripted non-login
+printf per ephemeral thread, loopback only. The shell printed the
+assembled sentinel plus the correct CODEX_THREAD_ID in both arms.
+This is usable correlation for this route, never proof of user consent.
+
+Untrusted zero receipts. Exact trusted fixture hashes gave one each
+in this order, same session and working directory. Common fields are
+session_id, cwd, hook_event_name, model and permission_mode strings,
+transcript_path null. All except startup had a string turn_id.
+
+- SessionStart adds source string. UserPromptSubmit adds prompt string.
+- PreToolUse and PostToolUse add tool_name and tool_use_id strings and
+  tool_input with command string. PostToolUse adds tool_response string.
+- Stop adds stop_hook_active boolean and last_assistant_message string.
+
+No automatic writes, no general guard claim, no inference. Copilot shell
+identity remains open. Review tip 8cb997d at the last check.

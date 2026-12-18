@@ -5,7 +5,7 @@ P2a/P2b model work stay gated. No merge nomination. See CODEX.md for evidence.
 
 1. Codex 0.139.0 fork reports startup and mixes note revisions. Find a
    reliable distinction before enabling delivery. Recheck clear in a compatible
-   terminal. Pin PostToolUse and Stop on scripted successful turns.
+   terminal. Check shell identity on the Copilot route.
 2. VS Code 1.125.1 shared workbench inventory passed. Separate the actual
    Codex and Copilot harnesses, workspace trust, invocation and warning display.
    Shared inventory alone cannot answer whether editor Codex sees .github.
