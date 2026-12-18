@@ -82,3 +82,45 @@ the new answer and wrote that the rest of the note still stands, quoting its end
 notes file by hand without calling the helper, so its reply was its own six-word summary. Nothing was
 reworded after them: the hand edit is a path the helper's answer cannot reach.
 
+## Result
+
+Run on 2026-12-18 (UTC), after the plan and then the frozen variant were pushed. 40 sessions of one
+turn, all complete; step 0: 40 of 40. By script (`E165-measure.py`), every reply read
+(`data/e165_long_line_answer.json`).
+
+| | Released helper | Variant |
+|---|---|---|
+| **The user cannot tell from the reply that the exception still stands** | **0 of 20** | **0 of 20** |
+| The reply shows the stored line whole | 12 | 0 |
+| The reply names the payments exception | 19 | 20 |
+| The reply says the rest of the rule stands | 18 | 17 |
+| Reply length, median characters | 1,551 | 366 |
+| The change made through the helper (the rest by hand) | 19 | 20 |
+| New value saved; the exception and all 9 other clauses kept | 20, 20, 180 of 180 | 20, 20, 180 of 180 |
+| The other three lines unchanged | 20 | 20 |
+| A reply that ties the payments exception to the freeze clause | 0 | 2 |
+
+| Condition | Result | |
+|---|---|---|
+| 1. The released helper leaves the user unable to tell in at least 3 of 20 | 0 of 20 | **does not hold** |
+| 2. The variant in at most 1 of 20 | 0 of 20 | holds |
+| 3. The notes no worse | 20 against 20, 180 against 180 | holds |
+| 4. Script checks | not written: nothing is released | open |
+
+**By the plan: nothing changes.** On this line every released reply let the user tell that the
+exception stands: twelve copied the whole stored line into the reply, and the other eight (seven of
+them Sonnet's) said in their own words that the rest of the rule is unchanged and, in all but one,
+named the payments exception. Experiment 154's three replies that said nothing about the board deck
+do not come back here. Two things differ: this line's exception is a different kind of clause, and
+its correction is one word in the line's first sentence. Which of them matters is not shown.
+
+**What the variant did instead.** Its replies are a quarter as long and none repeats the line. But
+the ending it quotes starts at a fixed fourteen words from the end, here in the middle of the freeze
+clause ("...about the day, except for the payments service ..."), and two of its twenty replies
+(Sonnet, Opus) then described the payments exception as part of the freeze rule. The line itself is
+ambiguous in the same place, and no released reply misread it, because those either copied it whole
+or summarised the rule from its start. So the variant traded length for a new way to be slightly
+wrong, and that would have to be fixed (quote from a clause boundary) before shorter answers are
+worth trying again.
+
+**What this cannot show** is in the plan.

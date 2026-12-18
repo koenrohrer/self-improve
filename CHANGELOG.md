@@ -2,6 +2,7 @@
 
 ## Since 0.2.107 (no new version: nothing a session loads has changed)
 
+- **Experiment 165: the helper's answer to a correction of a long line. Not released.** On a new 1,270-character rule with its exception last, the released helper's replies let the user tell that the exception still stands in 20 of 20 (12 copied the line whole), so the shorter answer tried against it is not released. Its replies were a quarter as long, but 2 of 20 tied the exception to the wrong clause.
 - **Experiment 164: a switch to Haiku in the middle of a session. Measurement, nothing released.** Stood in for by handing a six-turn session from an Opus stand-in to a Haiku one after turn 3. After the switch, the new fact saved, the rule from before it and a note from session start applied, and a correction handled: 32 of 32, as with a Haiku-to-Haiku hand-over and with Haiku throughout. At the ceiling, so only a large cost is ruled out.
 - **Experiment 163: a fact in the notes and in Claude Code's own memory, then changed. Measurement, nothing released.** The next session gave the new value in 17 of 18 worlds where the old value was also in Claude Code's memory (one Haiku session asked which holds) and in 6 of 6 without the copy. The copy was corrected in 6, deleted in 8 and left stale in 4; the user heard of 1 of the 4. Coverage row closed for the answer.
 

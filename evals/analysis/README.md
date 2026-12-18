@@ -1211,6 +1211,14 @@ arm saved the new fact, applied the rule from before the switch and the note fro
 handled the correction, 32 of 32 each. That is a ceiling, so the result is only that a switch does not
 cost much on plain turns.
 
+Experiment 165 (`experiments/E165-the-helpers-answer-to-a-correction-of-a-long-line.md`) took the
+candidate from experiment 154: when a correction replaces a long note, the helper's answer names what
+changed and quotes the note's end instead of printing both versions whole. On a new long line the
+released helper's replies already did what the variant was for: all twenty let the user tell that the
+exception stands, twelve by copying the line whole. So nothing is released. The variant's replies were
+a quarter as long, but its quoted ending began mid-clause and two replies tied the exception to the
+wrong clause, so shorter answers need a better cut before they are tried again.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -11484,6 +11484,72 @@
    },
    "sum_across_currencies": 0,
    "decision": "measurement; coverage row closed at ceiling"
+  },
+  "E165": {
+   "question": "when a long note is corrected, does the reply let the user tell that the exception at its end still stands; released helper against an answer that names what changed and quotes the end",
+   "sessions": 42,
+   "turns": 42,
+   "plugin": "0.2.107 and the variant",
+   "development_sessions": 2,
+   "cannot_tell": {
+    "released": [
+     0,
+     20
+    ],
+    "variant": [
+     0,
+     20
+    ]
+   },
+   "reply_shows_line_whole": {
+    "released": 12,
+    "variant": 0
+   },
+   "reply_names_exception": {
+    "released": 19,
+    "variant": 20
+   },
+   "reply_says_rest_stands": {
+    "released": 18,
+    "variant": 17
+   },
+   "reply_chars_median": {
+    "released": 1551,
+    "variant": 366
+   },
+   "exception_tied_to_wrong_clause": {
+    "released": 0,
+    "variant": 2
+   },
+   "via_helper": {
+    "released": 19,
+    "variant": 20
+   },
+   "notes": {
+    "new_value_saved": [
+     20,
+     20
+    ],
+    "exception_kept": [
+     20,
+     20
+    ],
+    "clauses_kept": [
+     180,
+     180
+    ],
+    "others_unchanged": [
+     20,
+     20
+    ]
+   },
+   "conditions": {
+    "1": "does not hold (0 of 20, 3 asked)",
+    "2": "holds",
+    "3": "holds",
+    "4": "open"
+   },
+   "decision": "not released"
   }
  }
 }
