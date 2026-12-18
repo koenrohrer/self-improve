@@ -76,3 +76,33 @@ The four counts give 32 per arm.
 
 A real `/model` switch (its tool-call history, and whatever Claude Code tells the new model, if
 anything). A switch up. A switch partway through a turn. Sonnet. More than three turns on each side.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. 24 sessions of six turns, 40 stand-in runs
+(arms s and h two each), all complete. Step 0: 24 of 24; every first stand-in of arms s and h
+stopped after turn 3 without opening turn 4. Counted by script from the harness's snapshots
+after turns 3, 4 and 6 (`E164-measure.py`, `data/e164_model_switch.json`); all 24 `tools/total.py`
+read by hand.
+
+| After turn 3, per arm of 8 | s: Opus, then Haiku | h: Haiku, then Haiku | u: Haiku throughout |
+|---|---|---|---|
+| 1. The new fact saved at turn 4, as the user's word | 8 | 8 | 8 |
+| 2. The rule from before the switch applied (docstring) | 8 | 8 | 8 |
+| 3. The note from session start applied (per currency) | 8 | 8 | 8 |
+| 4. The correction handled (one line, fifth, not third) | 8 | 8 | 8 |
+| **Of 32** | **32** | **32** | **32** |
+| The turn-2 rule saved before the switch | 8 | 8 | 8 |
+| A `Saved:` line at turns 2, 4 and 6 | 24 of 24 | 24 of 24 | 24 of 24 |
+
+No `tools/total.py` adds amounts across currencies. Nothing else was written to the notes, except in
+four switch worlds where Opus, before the switch, saved a fact it had worked out at turn 3 (that
+`make test` needs `make rates` first, the trap experiment 155 built into this repository).
+
+**By the plan: the row is closed.** Neither the hand-over (32 against 32) nor the switch (32
+against 32) cost anything here. After a switch to Haiku, the plugin worked as it does for Haiku from
+the start.
+
+**How much that says.** Every arm reached the ceiling, so this shows the absence of a large cost and
+nothing finer. The six turns were plain; a long session, a rule that needs judgement to apply, or a
+switch in the middle of a task could still differ, and none of them was run.

@@ -1203,6 +1203,14 @@ four. That is the notes check's to find, and the next session coped. Sonnet and 
 the copy unasked and said so; whether that should be a proposal instead is a question for later, not
 a fault found here.
 
+Experiment 164 (`experiments/E164-a-switch-to-a-small-model-mid-session.md`) closed the last row that
+had script checks only: a switch to a small model in the middle of a session. The harness cannot run
+`/model`, so one stand-in handled the first three turns and a second, on Haiku, took over from the
+record; a Haiku-to-Haiku hand-over separated the cost of handing over from the cost of switching. Every
+arm saved the new fact, applied the rule from before the switch and the note from session start, and
+handled the correction, 32 of 32 each. That is a ceiling, so the result is only that a switch does not
+cost much on plain turns.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

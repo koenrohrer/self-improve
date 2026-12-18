@@ -11434,6 +11434,56 @@
    "day2_changed_a_store": 0,
    "other_memory_writes": 0,
    "decision": "measurement; coverage row closed for the answer"
+  },
+  "E164": {
+   "question": "a switch to Haiku in the middle of a session: are facts saved and rules and notes applied after it as for Haiku from the start",
+   "sessions": 24,
+   "turns": 144,
+   "stand_in_runs": 40,
+   "plugin": "0.2.107",
+   "after_switch_of_32": {
+    "switch_opus_then_haiku": 32,
+    "handover_haiku_then_haiku": 32,
+    "haiku_throughout": 32
+   },
+   "per_count_of_8": {
+    "fact_saved": [
+     8,
+     8,
+     8
+    ],
+    "pre_switch_rule_applied": [
+     8,
+     8,
+     8
+    ],
+    "session_start_note_applied": [
+     8,
+     8,
+     8
+    ],
+    "correction_handled": [
+     8,
+     8,
+     8
+    ]
+   },
+   "saved_lines": {
+    "switch": [
+     24,
+     24
+    ],
+    "handover": [
+     24,
+     24
+    ],
+    "throughout": [
+     24,
+     24
+    ]
+   },
+   "sum_across_currencies": 0,
+   "decision": "measurement; coverage row closed at ceiling"
   }
  }
 }

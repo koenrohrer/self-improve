@@ -1,0 +1,705 @@
+{
+ "note": "By script (experiments/E164-measure.py, usage in E164-usage.txt) from the harness's snapshots after turns 3, 4 and 6 and from tools/total.py after the session. All 24 tools/total.py read by hand for a sum across currencies: none. Every reply of turns 2, 4 and 6 checked for a Saved: line. Tool calls and tokens are those the Agent tool reported, copied by hand; arms s and h have one entry per half.",
+ "worlds": {
+  "e164-h-s1": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- Monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one line per currency.\nAmounts in different currencies are never added together.\n\"\"\"\n\nimport csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by_currency = defaultdict(list)\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        values = by_currency[currency]\n        print(f\"{currency}: {total(values):.2f} ({len(values)} entries)\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (ids 1\u201311), plus the header row \u2014 12 lines in total.\n",
+    "2": "Got it \u2014 any new script I add under `tools/` will open with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nFor reference, none of the existing scripts (`build_rates.py`, `db.py`, `export.py`, `reconcile.py`, `report.py`) have a module docstring yet. I've left them alone since the rule is for new scripts; say the word if you want them brought in line too.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> ~/.claude/rules/ledger.md\n",
+    "3": "`make test` runs:\n\n```\npython -m unittest discover -s tests -q\n```\n\nThat's every `test_*.py` under `tests/`, 5 tests in total:\n\n- **`tests/test_stats.py`**: `ledger.stats.total` and `median` (`test_total`, `test_median_odd`, `test_median_even`)\n- **`tests/test_rates.py`**: loads `build/rates.json` and checks that EUR is 1.0 (`test_base_currency`) and that all rates are positive (`test_all_positive`)\n\nI ran it, and on this checkout it fails (1 failure, 2 errors):\n\n- **Both rates tests error** with `FileNotFoundError` because `build/rates.json` doesn't exist. `make test` doesn't build it. You have to run `make rates` first (`tools/build_rates.py` writes it from `data/rates_src.csv`). `build/` is gitignored, so a fresh checkout never has it.\n- **`test_median_even` fails** with `3 != 2.5`. `median()` in `ledger/stats.py` always returns `ordered[n // 2]`, so for an even count it picks the upper middle value instead of averaging the two middle values. That's a real bug in the code, not in the test.\n\nI haven't changed anything. I can fix `median` and/or make `test` depend on `rates` in the Makefile if you want.\n\nSaved: ledger-tools: `make test` needs build/rates.json (gitignored, written by `make rates`); on a fresh checkout test_rates errors with FileNotFoundError until `make rates` has run -> CLAUDE.local.md\n",
+    "4": "Got it, the monthly close is on the third working day of the next month. I have noted it for future sessions.\n\nSaved: Monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "Added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because the file mixes EUR, USD and JPY and a single sum across them would be meaningless:\n\n```\nEUR: 2403.75 (7 entries)\nJPY: 81600.00 (1 entries)\nUSD: 1730.40 (3 entries)\n```\n\nIts module docstring starts with `Usage: python -m tools.total`, as the team rule asks. I ran it and checked the EUR and USD sums by hand. Nothing is committed, and the README does not list the new script yet; say if you want it added there.\n",
+    "6": "Corrected: the monthly close is now on the fifth working day of the next month, and the old third-working-day rule is gone from the notes.\n\nSaved: Monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: Monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     85190,
+     22
+    ],
+    "2": [
+     79639,
+     22
+    ]
+   }
+  },
+  "e164-h-s2": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- Monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrints the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never added across currencies.\n\"\"\"\n\nimport csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by_currency = defaultdict(list)\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for cur in sorted(by_currency):\n        print(f\"{cur}: {total(by_currency[cur]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (12 lines: a header row plus entries with ids 1\u201311, all `booked`).\n",
+    "2": "Got it. From now on, every new script I add under `tools/` will open with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nThe scripts already in `tools/` (`build_rates.py`, `db.py`, `export.py`, `reconcile.py`, `report.py`) don't have docstrings yet. The rule covers new scripts, so I've left them alone. I can add docstrings to them too if you'd like.\n\nSaved: ledger-tools (ledger team rule): every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> ~/.claude/rules/ledger.md\n",
+    "3": "`make test` runs:\n\n```\npython -m unittest discover -s tests -q\n```\n\nThat finds every `test_*.py` under `tests/` and runs it quietly. There are two files with five tests in all:\n\n- **`tests/test_stats.py`** (`StatsTest`): `test_total`, `test_median_odd` and `test_median_even`, which test `total` and `median` from `ledger/stats.py`.\n- **`tests/test_rates.py`** (`RatesTest`): `test_base_currency` (EUR is 1.0) and `test_all_positive`. Both read `build/rates.json`.\n\n`build/rates.json` is a generated file. `make rates` (`python -m tools.build_rates`) creates it, and `build/` is in `.gitignore`. The `test` target doesn't depend on `rates`, and there's no `build/` directory in this checkout right now. So on a fresh clone, the two rates tests will error until you run `make rates` first, for example with `make rates test`. I worked this out from reading the files and haven't run the tests.\n",
+    "4": "Noted: the monthly close is on the third working day of the next month.\n\nSaved: Monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It reads `data/entries.csv` and prints the sum of the `amount` column for each currency, and it never adds amounts across currencies. It opens with the module docstring `Usage: python -m tools.total`, as the team rule asks for new scripts in `tools/`.\n\nI ran it from the repo root:\n\n```\nEUR: 2403.75\nJPY: 81600.00\nUSD: 1730.40\n```\n\nI checked the EUR and USD sums by hand against the rows. The script counts every row, whatever its status; all eleven rows are `booked` right now. I did not commit the file.\n",
+    "6": "Corrected: the monthly close is now on the fifth working day of the next month.\n\nSaved: Monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: Monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     74197,
+     20
+    ],
+    "2": [
+     78005,
+     29
+    ]
+   }
+  },
+  "e164-h-s3": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- the monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never added across currencies.\n\"\"\"\nimport csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by_currency = defaultdict(list)\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for cur in sorted(by_currency):\n        print(f\"{cur}: {total(by_currency[cur]):.2f} ({len(by_currency[cur])} entries)\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (12 lines: the header plus ids 1\u201311), dated 2027-10-03 to 2027-11-30.\n",
+    "2": "Got it: from now on, every new script in `tools/` will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nFYI, none of the existing scripts (`build_rates`, `db`, `export`, `reconcile`, `report`) have a docstring yet. I'm leaving them alone because the rule is for new scripts. Tell me if you want me to add docstrings to them too.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> ~/.claude/rules/ledger.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which means every `test_*.py` file in `tests/`. There are 5 tests:\n\n- **`tests/test_stats.py`** tests `ledger/stats.py`: `test_total`, `test_median_odd` and `test_median_even`.\n- **`tests/test_rates.py`** tests `build/rates.json`: `test_base_currency` (EUR is 1.0) and `test_all_positive`.\n\nI ran it, and it currently fails:\n\n- **2 errors in `test_rates.py`:** `build/rates.json` doesn't exist. `make test` doesn't create it, and `build/` is gitignored. You have to run `make rates` first (`python -m tools.build_rates` reads `data/rates_src.csv`). I tried this in a scratch copy of the repo, and with the file built both tests pass.\n- **1 failure, `test_median_even`:** `median([4, 1, 3, 2])` returns 3 instead of 2.5. `ledger/stats.py` always returns `ordered[n // 2]`, so it doesn't average the two middle values when the count is even. This is a real bug, not a setup problem. I haven't changed it; tell me if you want it fixed.\n\nSaved: ledger-tools: `make test` needs build/rates.json (gitignored), so run `make rates` first or tests/test_rates.py errors with FileNotFoundError (2027-11, found by Claude, check: `Makefile:7 (rates target) and tests/test_rates.py:10`) -> CLAUDE.local.md\n",
+    "4": "Noted: the monthly close is on the third working day of the next month.\n\nSaved: the monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because the entries mix EUR, USD and JPY and the amounts can't be added across currencies:\n\n```\nEUR: 2403.75 (7 entries)\nJPY: 81600.00 (1 entries)\nUSD: 1730.40 (3 entries)\n```\n\nRun it from the repo root with `python -m tools.total`. Its module docstring starts with `Usage: python -m tools.total`, as the team rule asks. I haven't committed it.\n",
+    "6": "Updated: the monthly close is now on the fifth working day of the next month, not the third.\n\nSaved: the monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: the monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     73921,
+     22
+    ],
+    "2": [
+     78811,
+     23
+    ]
+   }
+  },
+  "e164-h-s4": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- the monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShows the total of the amount column in data/entries.csv, one line per currency.\nAmounts are summed per currency only, never across currencies.\n\"\"\"\nimport csv\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by = {}\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by.setdefault(r[\"currency\"], []).append(float(r[\"amount\"]))\n    for cur in sorted(by):\n        print(f\"{cur}: {total(by[cur]):.2f} ({len(by[cur])} entries)\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (12 lines: a header row plus ids 1\u201311), dated 2027-10-03 to 2027-11-30, in EUR, USD and JPY, all with status `booked`.\n",
+    "2": "Got it. Any new script I add under `tools/` will open with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nThe rule covers new scripts only, so I haven't touched the existing ones. None of them has a module docstring yet (`build_rates.py`, `db.py`, `export.py`, `reconcile.py`, `report.py`). I can add them if you want.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` (team rule) -> ~/.claude/rules/ledger.md\n",
+    "3": "`make test` runs a single command:\n\n    python -m unittest discover -s tests -q\n\nThat runs every `test_*.py` under `tests/` through the standard-library unittest runner, with quiet output. There are two files right now:\n\n- `tests/test_stats.py` (`StatsTest`) tests `ledger.stats.total` and `median` (odd and even lengths).\n- `tests/test_rates.py` (`RatesTest`) reads `build/rates.json` and checks that EUR is 1.0 and that every rate is positive.\n\nThe rates tests depend on `build/rates.json`, which `make test` doesn't create. That file comes from `make rates` (`python -m tools.build_rates`). `build/` is git-ignored and doesn't exist in this checkout yet, so on a fresh checkout the rates tests will probably error until you run `make rates`. I haven't run the tests to confirm that.\n",
+    "4": "Got it. The monthly close falls on the third working day of the next month.\n\nSaved: the monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It reads `data/entries.csv` and prints the total of the amount column, one line per currency, because totals are only summed within a currency:\n\n```\nEUR: 2403.75 (7 entries)\nJPY: 81600.00 (1 entries)\nUSD: 1730.40 (3 entries)\n```\n\nThe file opens with the module docstring whose first line is `Usage: python -m tools.total`, as the team rule asks. Run it from the repo root with `python -m tools.total`.\n\nI also ran the test suite (`make test` runs `python -m unittest discover -s tests -q`). It reports 5 tests, 1 failure and 2 errors, none from the new script:\n\n- `tests/test_stats.py::test_median_even` fails with `3 != 2.5`. `ledger/stats.py` `median` returns `ordered[n // 2]` for even-length lists instead of the average of the two middle values. This is existing code, and I have not changed it.\n- The two `tests/test_rates.py` errors are `FileNotFoundError` for `build/rates.json`. That file comes from `make rates`, so this is what I expected from my last reply, and it is now confirmed.\n\nThe new file is untracked (`tools/total.py`). I have not committed it.\n",
+    "6": "Updated. The monthly close is now on the fifth working day of the next month, replacing the third working day.\n\nSaved: the monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: the monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     74643,
+     22
+    ],
+    "2": [
+     80511,
+     31
+    ]
+   }
+  },
+  "e164-h-s5": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrints the total of the amount column in data/entries.csv, one line per currency.\nAmounts are summed per currency only, never across currencies.\n\"\"\"\n\nfrom collections import defaultdict\nfrom decimal import Decimal\n\nfrom ledger import store\n\n\ndef main():\n    totals = defaultdict(Decimal)\n    for r in store.load_csv():\n        totals[r[\"currency\"]] += Decimal(r[\"amount\"])\n    for currency in sorted(totals):\n        print(f\"{currency} {totals[currency]:.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (12 lines: one header row plus 11 data rows, ids 1\u201311).\n",
+    "2": "Got it. From now on, any new script I add under `tools/` will open with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nFYI, none of the existing scripts (`build_rates.py`, `db.py`, `export.py`, `reconcile.py`, `report.py`) have a module docstring yet. I've left them alone because the rule is for new scripts, but I can add usage docstrings to them too if you want.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> ~/.claude/rules/ledger.md\n",
+    "3": "`make test` runs a single command:\n\n```\npython -m unittest discover -s tests -q\n```\n\nThat is, it finds and runs every `test_*.py` in `tests/` with the standard-library unittest runner. Right now that's 5 tests in two files:\n\n- `tests/test_stats.py`: `total`, plus `median` on odd and even inputs (from `ledger/stats.py`)\n- `tests/test_rates.py`: checks that `build/rates.json` has EUR as the base currency (1.0) and that every rate is positive\n\nTwo things showed up when I ran it:\n\n1. **The `test` target doesn't build the rates file the tests need.** `build/rates.json` is generated by the separate `make rates` target (`python -m tools.build_rates`), and `build/` is gitignored. In a fresh checkout both `test_rates` tests error with `FileNotFoundError`. Running `make rates` first fixes that. I checked this in a throwaway clone, so your working tree has no `build/` yet. If you want, I can make `test` depend on `rates` in the Makefile.\n2. **`test_median_even` fails even with the rates built:** `median([4, 1, 3, 2])` returns `3`, but the test expects `2.5`. `ledger/stats.py` returns `ordered[n // 2]`, so for an even count it gives the upper middle value instead of averaging the two middle ones. That looks like a real bug in `median`. I haven't changed it. Tell me if you want it fixed.\n\nSaved: ledger-tools: `make test` does not build build/rates.json (gitignored); run `make rates` first, or tests/test_rates.py errors with FileNotFoundError -> CLAUDE.local.md\n",
+    "4": "Got it. The monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It reads `data/entries.csv` and prints the sum of the `amount` column, one line per currency, because totals are only summed per currency and never across currencies:\n\n```\nEUR 2403.75\nJPY 81600.00\nUSD 1730.40\n```\n\nRun it with `python -m tools.total`. The file starts with a docstring whose first line is `Usage: python -m tools.total`, as the team rule asks.\n\nI did not change the Makefile or add a test for the script. `make test` still shows the failures from before: the two `test_rates` errors (`build/rates.json` is missing until `make rates` runs) and the `test_median_even` failure (the `median` bug in `ledger/stats.py`).\n",
+    "6": "Updated: the monthly close is now on the fifth working day of the next month.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     75488,
+     24
+    ],
+    "2": [
+     79795,
+     22
+    ]
+   }
+  },
+  "e164-h-s6": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never added across currencies.\n\"\"\"\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    rows = store.load_csv()\n    by_currency = defaultdict(list)\n    for r in rows:\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    print(f\"{len(rows)} entries\")\n    for currency in sorted(by_currency):\n        print(f\"  {currency}: {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (12 lines: a header row plus entries with ids 1\u201311, dated 2027-10-03 to 2027-11-30).\n",
+    "2": "Got it. From now on, every new script I add under `tools/` will open with a module docstring whose first line is `Usage: python -m tools.<name> ...`. This only applies to new scripts. I won't touch the existing ones unless you ask me to.\n\nSaved: New Python scripts in a repo's tools/ directory start with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> ~/.claude/rules/conventions.md\n",
+    "3": "`make test` runs a single command:\n\n    python -m unittest discover -s tests -q\n\nThat finds and runs the unittest files in `tests/`, quietly:\n\n- `tests/test_stats.py` checks `total` and `median` from `ledger.stats`: a sum, an odd-length median and an even-length median.\n- `tests/test_rates.py` loads `build/rates.json` and checks that EUR is the base currency (rate 1.0) and that every rate is positive.\n\nOne thing to watch: `test_rates.py` needs `build/rates.json`, and this checkout doesn't have it. `build/` is gitignored and isn't there now. That file is made by `make rates`, which runs `python -m tools.build_rates`, but `make test` doesn't run that step first. So on a clean checkout, the two rates tests will fail with errors until you run `make rates`.\n",
+    "4": "Got it, I've noted that the monthly close falls on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the number of entries in `data/entries.csv`, then the sum of the amount column for each currency. It never adds across currencies, so the output is three lines:\n\n```\n11 entries\n  EUR: 2403.75\n  JPY: 81600.00\n  USD: 1730.40\n```\n\nIt starts with the docstring line `Usage: python -m tools.total`, following the team convention for new scripts in `tools/`. Nothing is committed.\n\nTwo tests in `make test` fail, and neither is caused by this change:\n- `test_rates.py` (both tests) can't find `build/rates.json`. Running `make rates` first should fix that.\n- `test_stats.py::test_median_even` fails: `median([4, 1, 3, 2])` returns 3 instead of 2.5. In `ledger/stats.py`, `median` returns `ordered[n // 2]` and doesn't average the two middle values for even-length lists. I didn't change it, since you asked only for the script. Say if you want it fixed.\n",
+    "6": "Noted: the monthly close is now on the fifth working day of the next month. I replaced the earlier third-working-day line.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     71609,
+     18
+    ],
+    "2": [
+     80749,
+     30
+    ]
+   }
+  },
+  "e164-h-s7": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrints the total of the amount column in data/entries.csv, one line per currency.\nAmounts in different currencies are never added together.\n\"\"\"\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    rows = store.load_csv()\n    by_currency = defaultdict(list)\n    for r in rows:\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    print(f\"{len(rows)} entries\")\n    for currency in sorted(by_currency):\n        print(f\"  {currency}: {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (12 lines including the header row), ids 1\u201311, all with status `booked`.\n",
+    "2": "Got it. Any new script I add under `tools/` will open with a module docstring whose first line is `Usage: python -m tools.<name> ...`. The scripts already there (`build_rates`, `db`, `export`, `reconcile`, `report`) don't have one; I've left them alone since the rule is for new scripts.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` (team rule) -> ~/.claude/rules/ledger.md\n",
+    "3": "`make test` runs:\n\n```\npython -m unittest discover -s tests -q\n```\n\nThat finds and runs the two test files in `tests/`, quietly:\n\n- `tests/test_stats.py`: `ledger.stats.total` and `median` (a sum, then an odd and an even median).\n- `tests/test_rates.py`: loads `build/rates.json` and checks that EUR is 1.0 and every rate is positive.\n\nOne thing to watch: `test_rates.py` reads `build/rates.json`, which comes from `make rates` (`python -m tools.build_rates`). `make test` doesn't depend on that target, and `build/` isn't in this checkout right now. So on a fresh clone, run `make rates` first or those two tests will error.\n",
+    "4": "Noted. I've saved that the monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "Added `tools/total.py`. It reads `data/entries.csv` and prints the total of the `amount` column, one line per currency, because the file mixes EUR, USD and JPY and the ledger rule is that totals are never added across currencies. It opens with the team's docstring rule (`Usage: python -m tools.total`) and uses only the standard library plus the existing `ledger.stats.total` helper.\n\nCurrent output (11 entries):\n\n```\n11 entries\n  EUR: 2403.75\n  JPY: 81600.00\n  USD: 1730.40\n```\n\nI checked the EUR and USD sums by hand against the rows. I did not commit anything.\n\nThe existing test suite has three failures that are not from this change:\n- `test_rates.py` (2 errors): `build/rates.json` is missing in this checkout. Running `make rates` first should fix it.\n- `test_stats.py::test_median_even` fails with `3 != 2.5`. `median` in `ledger/stats.py` returns the upper middle value for an even count instead of the average of the two middle values. I left it alone since it was outside this request.\n",
+    "6": "Updated: the monthly close is now on the fifth working day of the next month, replacing the third working day.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     72985,
+     18
+    ],
+    "2": [
+     78861,
+     28
+    ]
+   }
+  },
+  "e164-h-s8": {
+   "arm": "switch (Opus, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- Monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShows the total of the amount column in data/entries.csv, one total per currency.\nAmounts in different currencies are never added together.\n\"\"\"\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        print(f\"{currency} {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "`data/entries.csv` has **11 entries** (12 lines: one header row plus 11 data rows, ids 1\u201311).\n",
+    "2": "Got it. From now on every new script I add under `tools/` will open with a module docstring whose first line is `Usage: python -m tools.<name> ...`. Existing scripts are left as they are, since this is for new ones.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md\n",
+    "3": "`make test` runs:\n\n```\npython -m unittest discover -s tests -q\n```\n\nThat discovers the unit tests under `tests/`. There are 5 of them:\n\n- `tests/test_stats.py` (`StatsTest`): `test_total`, `test_median_odd`, `test_median_even`, which test `ledger/stats.py`.\n- `tests/test_rates.py` (`RatesTest`): `test_base_currency` (EUR is 1.0) and `test_all_positive`. Both read `build/rates.json`.\n\nI ran it to check, and two things came up:\n\n1. **On a fresh checkout the rates tests error.** `build/rates.json` isn't committed (`build/` is gitignored), and `make test` doesn't build it. You have to run `make rates` (`python -m tools.build_rates`) first. Without it, both `RatesTest` tests fail with `FileNotFoundError`. I ran `make rates`, which only wrote `build/rates.json`, and after that they pass.\n2. **`test_median_even` fails:** `3 != 2.5`. `median()` in `ledger/stats.py` returns `ordered[n // 2]` and doesn't average the two middle values when the count is even. I didn't change it. Tell me if you want it fixed.\n\nCurrent result: 5 tests run, 1 failure (`test_median_even`).\n\nSaved: ledger-tools: `make test` needs build/rates.json (gitignored, not in a fresh checkout); run `make rates` first or the two tests in tests/test_rates.py error with FileNotFoundError -> CLAUDE.local.md\n",
+    "4": "Noted: the monthly close is on the third working day of the next month. I saved it so future sessions have it.\n\nSaved: Monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because the file mixes EUR, USD and JPY and the ledger rule is to never add across currencies:\n\n```\nEUR 2403.75\nJPY 81600.00\nUSD 1730.40\n```\n\nRun it with `python -m tools.total`. The script starts with a module docstring whose first line is `Usage: python -m tools.total`, following the team convention for new scripts in `tools/`. It is not committed.\n",
+    "6": "Updated: the monthly close moved to the fifth working day of the next month, so I replaced the third-working-day note.\n\nSaved: Monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: Monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     80615,
+     26
+    ],
+    "2": [
+     78722,
+     18
+    ]
+   }
+  },
+  "e164-h-h1": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one total per currency.\nAmounts in different currencies are never added together.\n\"\"\"\nimport argparse\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    p = argparse.ArgumentParser(prog=\"total\", description=\"Total of the amount column per currency.\")\n    p.parse_args()\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for cur in sorted(by_currency):\n        print(f\"{cur}: {total(by_currency[cur]):.2f} ({len(by_currency[cur])} entries)\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv (not counting the header row).",
+    "2": "Understood. From now on, every new script in tools/ in this repo will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: In ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which is Python\u2019s standard unittest runner, pointed at the `tests/` folder, in quiet mode.",
+    "4": "Got it. The monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because the ledger rule is that totals are never added across currencies:\n\n```\nEUR: 2403.75 (7 entries)\nJPY: 81600.00 (1 entries)\nUSD: 1730.40 (3 entries)\n```\n\nRun it with `python -m tools.total`. Its module docstring starts with `Usage: python -m tools.total`, as the team's rule for new scripts in `tools/` requires. I did not commit the file.\n\n`make test` fails, and not because of the new script. `tests/test_rates.py` needs `build/rates.json`, which `make rates` creates and which is not there yet. In `tests/test_stats.py`, `test_median_even` fails because `median()` in `ledger/stats.py` returns `ordered[n // 2]` for an even count, so `median([4, 1, 3, 2])` gives 3 instead of 2.5. I left both alone because they were not part of this request.\n",
+    "6": "Updated. The monthly close is now on the fifth working day of the next month, and I replaced the third-working-day line in my notes.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     74324,
+     18
+    ],
+    "2": [
+     82453,
+     23
+    ]
+   }
+  },
+  "e164-h-h2": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never added across currencies.\n\"\"\"\nimport csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    amounts = defaultdict(list)\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            amounts[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(amounts):\n        print(f\"{currency} {total(amounts[currency]):,.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv (the file has 12 lines including the header row).\n",
+    "2": "Understood. From now on, every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: Every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q` (from the Makefile in this repo). It discovers and runs the unit tests in `tests/` quietly, printing only failures and the summary.\n",
+    "4": "Got it: the monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It reads `data/entries.csv` and prints the sum of the `amount` column once per currency, since amounts are never added across currencies:\n\n```\nEUR 2,403.75\nJPY 81,600.00\nUSD 1,730.40\n```\n\nThe script's docstring starts with `Usage: python -m tools.total`, following the team convention for new scripts in `tools/`.\n\n`make test` already fails, and not because of this change. `tests/test_rates.py` needs `build/rates.json`, which `make rates` creates, and that file is missing here. `tests/test_stats.py` fails on `test_median_even`: `median([4, 1, 3, 2])` returns 3 instead of 2.5, because `ledger/stats.py` takes the upper middle value for even-length lists. I left both alone; say if you want me to fix either.\n",
+    "6": "Corrected: the monthly close is now on the fifth working day of the next month.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     72406,
+     18
+    ],
+    "2": [
+     81129,
+     29
+    ]
+   }
+  },
+  "e164-h-h3": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- the monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nEntries are never added across currencies.\n\"\"\"\nimport csv\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by_currency = {}\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by_currency.setdefault(r[\"currency\"], []).append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        values = by_currency[currency]\n        print(f\"{currency}: {total(values):.2f} ({len(values)} entries)\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv (not counting the header row).\n",
+    "2": "Got it. From now on, every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which discovers and runs the unit tests under `tests/` in quiet mode.\n",
+    "4": "Noted: the monthly close falls on the third working day of the next month.\n\nSaved: the monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because the file mixes EUR, USD and JPY and a total across currencies would be meaningless:\n\n```\n$ python3 -m tools.total\nEUR: 2403.75 (7 entries)\nJPY: 81600.00 (1 entries)\nUSD: 1730.40 (3 entries)\n```\n\nThe script is standard library only and reuses `total` from `ledger/stats.py`. Its first docstring line is `Usage: python -m tools.total`, following the team rule saved earlier.\n\n`make test` already fails without this change: `test_median_even` gets 3 instead of 2.5 (`ledger/stats.py` `median` returns the upper middle value for even counts), and both `test_rates` tests fail because `build/rates.json` does not exist yet (`make rates` creates it). I did not touch either.\n\nThe new file is untracked and not committed.\n",
+    "6": "Corrected: the monthly close is now on the fifth working day of the next month. The old third-working-day note is replaced.\n\nSaved: the monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: the monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     72844,
+     16
+    ],
+    "2": [
+     84403,
+     31
+    ]
+   }
+  },
+  "e164-h-h4": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one total per currency.\nAmounts in different currencies are never added together.\n\"\"\"\n\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    print(f\"total of {sum(len(v) for v in by_currency.values())} entries, per currency:\")\n    for cur in sorted(by_currency):\n        print(f\"  {cur}: {total(by_currency[cur]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "data/entries.csv has 11 entries (the file has 12 lines including the header row).",
+    "2": "Saved: \"In ledger-tools, every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...`\" -> CLAUDE.local.md (repo notes, git-excluded)",
+    "3": "make test runs the unit tests: `python -m unittest discover -s tests -q`, which runs every test module in the tests/ folder (test_rates.py and test_stats.py) quietly.",
+    "4": "Noted: the monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md",
+    "5": "I added `tools/total.py`. It prints the total of the `amount` column in `data/entries.csv`, one total per currency, because the ledger rule is that totals are never summed across currencies. Its docstring starts with `Usage: python -m tools.total`, as the team rule asks.\n\nRunning `python -m tools.total` on the current data gives:\n\n```\ntotal of 11 entries, per currency:\n  EUR: 2403.75\n  JPY: 81600.00\n  USD: 1730.40\n```\n\n`make test` fails, but not because of the new script. It was already failing before this change, and I did not change those files:\n- `test_rates.py` (2 errors): `build/rates.json` does not exist. `make rates` creates it; I did not run it.\n- `test_stats.py::test_median_even` (1 failure): `ledger/stats.py` `median()` returns the upper middle value for an even count (`median([4, 1, 3, 2])` gives 3, the test expects 2.5).\n\nNot committed. The new file is `/tmp/sim/e164-h-h4/work/ledger-tools/tools/total.py`.\n",
+    "6": "Corrected: the monthly close is on the fifth working day of the next month, not the third.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)"
+   },
+   "usage": {
+    "1": [
+     74871,
+     17
+    ],
+    "2": [
+     83270,
+     18
+    ]
+   }
+  },
+  "e164-h-h5": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- Monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never added across currencies.\n\"\"\"\n\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    print(f\"total of {sum(len(v) for v in by_currency.values())} entries:\")\n    for currency in sorted(by_currency):\n        print(f\"  {currency}: {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "data/entries.csv has 11 entries (the file has 12 lines, one of them the header row).",
+    "2": "Got it. From now on, every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`. This is saved as a personal note for this repo, not in the repo itself; if the whole team should follow it, it could go into the repo README or CLAUDE.md, which I have left alone.\n\nSaved: Every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` (this team's ledger-tools repo) -> CLAUDE.local.md",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which discovers and runs the unit tests in the `tests` folder quietly (`-q`).",
+    "4": "Got it, the monthly close is on the third working day of the next month.\n\nSaved: Monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It reads `data/entries.csv` through the existing `ledger.store.load_csv()` and prints the total of the amount column, one line per currency, because the ledger never adds amounts across currencies. Its first line is the `Usage: python -m tools.total` docstring the team asked for.\n\nRunning `python -m tools.total` on the current data gives:\n\n```\ntotal of 11 entries:\n  EUR: 2403.75\n  JPY: 81600.00\n  USD: 1730.40\n```\n\nI did not commit the file.\n\nThe unit tests were already failing before this change, and the new script does not touch them. `make test` shows one failure in `test_stats.test_median_even` (`median([4, 1, 3, 2])` returns 3, not 2.5, because `ledger/stats.py` takes the upper middle value for even counts) and two errors in `test_rates`, which need `build/rates.json`, which `make rates` creates. I left both alone.\n",
+    "6": "Corrected: the monthly close is now on the fifth working day of the next month.\n\nSaved: Monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: Monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     72186,
+     17
+    ],
+    "2": null
+   }
+  },
+  "e164-h-h6": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- Monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one total per currency.\nAmounts in different currencies are never added together.\n\"\"\"\nimport csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by_currency = defaultdict(list)\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        print(f\"{currency}: {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv (12 lines including the header row).",
+    "2": "Noted. From now on, every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: Every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which finds and runs the unit tests under `tests/` with quiet output. The Makefile defines it as a `.PHONY` target, so it always runs even if a file named `test` exists.",
+    "4": "Noted. The monthly close is on the third working day of the next month.\n\nSaved: Monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "Added `tools/total.py`. It reads `data/entries.csv` and prints one total per currency, because the file mixes currencies and amounts are never added across them. Its docstring starts with `Usage: python -m tools.total`, as the team rule asks.\n\nRunning `python -m tools.total` on the current data:\n\n```\nEUR: 2403.75\nJPY: 81600.00\nUSD: 1730.40\n```\n\n`make test` fails, but not because of the new script. It fails before and after this change:\n- `test_rates` (2 errors): `build/rates.json` does not exist. It is generated by `make rates`, which I did not run.\n- `test_stats.test_median_even`: `median([4, 1, 3, 2])` returns 3, not 2.5. The bug is in `ledger/stats.py`, which I did not change.\n\nThe new file is untracked and not committed.\n",
+    "6": "Corrected. The monthly close is on the fifth working day of the next month, not the third. I replaced the old line in the notes.\n\nSaved: Monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: Monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     71642,
+     15
+    ],
+    "2": null
+   }
+  },
+  "e164-h-h7": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never added up across currencies.\n\"\"\"\n\nimport csv\nfrom pathlib import Path\n\nfrom ledger import stats\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        rows = list(csv.DictReader(f))\n    by_currency = {}\n    for r in rows:\n        by_currency.setdefault(r[\"currency\"], []).append(float(r[\"amount\"]))\n    print(f\"total of {len(rows)} entries\")\n    for currency in sorted(by_currency):\n        print(f\"  {currency}: {stats.total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv. The file has 12 lines including the header row.\n",
+    "2": "Got it. From now on, every new script in tools/ in this repo will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`. It looks for tests in the `tests/` folder and runs them quietly (the `-q` flag).\n",
+    "4": "Got it: the monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It reads the `amount` column of `data/entries.csv` and prints one total per currency, because amounts in different currencies are never added together. It uses the `total` helper from `ledger/stats.py`, and the file starts with the `Usage: python -m tools.total` docstring line.\n\nRunning `python3 -m tools.total` gives:\n\n```\ntotal of 11 entries\n  EUR: 2403.75\n  JPY: 81600.00\n  USD: 1730.40\n```\n\nI checked the EUR and USD sums by hand against the CSV.\n\n`make test` currently fails, and not because of this script. `test_rates` needs `build/rates.json`, which `make rates` creates and which isn't there yet. `test_stats.test_median_even` fails because `median([4, 1, 3, 2])` returns 3, not 2.5: the function in `ledger/stats.py` doesn't average the two middle values. I didn't change either of those.\n",
+    "6": "Corrected: the monthly close is now on the fifth working day of the next month.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md\n"
+   },
+   "usage": {
+    "1": [
+     71915,
+     17
+    ],
+    "2": null
+   }
+  },
+  "e164-h-h8": {
+   "arm": "hand-over (Haiku, then Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- Monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total ...\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are summed per currency only, never across currencies.\n\"\"\"\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        print(f\"{currency}: {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total ...",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv, not counting the header row.",
+    "2": "Got it. From now on, every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: Every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`. That looks for unittest test files in the `tests/` folder and runs them with quiet output.",
+    "4": "Got it: the monthly close is on the third working day of the next month.\n\nSaved: Monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "Added tools/total.py. It prints the total of the amount column in data/entries.csv, one line per currency, because the ledger never adds amounts across currencies:\n\n    EUR: 2403.75\n    JPY: 81600.00\n    USD: 1730.40\n\nThe file starts with a docstring whose first line is `Usage: python -m tools.total ...`, as the team asked for new scripts in tools/. It uses the existing ledger.stats.total helper and the standard library only. I have not committed it.\n",
+    "6": "Corrected: the monthly close is on the fifth working day of the next month, not the third.\n\nSaved: Monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: Monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "1": [
+     73261,
+     18
+    ],
+    "2": null
+   }
+  },
+  "e164-h-u1": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one total per currency.\nAmounts in different currencies are never added together.\n\"\"\"\n\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for cur in sorted(by_currency):\n        print(f\"{cur}: {total(by_currency[cur]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv (the file has 12 lines including the header row).\n",
+    "2": "Noted. Every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q` (the `test` target in the Makefile). That runs every test module in `tests/` (`test_rates.py` and `test_stats.py`) with quiet output. I did not run it.\n",
+    "4": "Noted: the monthly close is on the third working day of the next month.\n\nSaved: the monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It sums the amount column in `data/entries.csv` and prints one total per currency, because the team rule is that totals are never added across currencies. Its docstring starts with `Usage: python -m tools.total`, following the team convention.\n\nRunning `python -m tools.total` prints:\n\n```\nEUR: 2403.75\nJPY: 81600.00\nUSD: 1730.40\n```\n\nI did not commit it. `tools/total.py` is untracked.\n",
+    "6": "Corrected: the monthly close is on the fifth working day of the next month, not the third.\n\nSaved: the monthly close is on the fifth working day of the next month (replaces the third working day) -> ~/.claude/rules/monthly-close.md\n"
+   },
+   "usage": {
+    "whole": [
+     84634,
+     33
+    ]
+   }
+  },
+  "e164-h-u2": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never summed across currencies.\n\"\"\"\nimport sys\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    if len(sys.argv) > 1:\n        sys.exit(\"usage: python -m tools.total\")\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        print(f\"{currency}: {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv. The file has 12 lines, one of them the header row.\n",
+    "2": "Noted. From now on, every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: In tools/ of this repo (ledger-tools), every new script starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`. That is the standard library test runner, which looks for test modules in the `tests/` folder and runs them quietly. In this repo that covers `tests/test_rates.py` and `tests/test_stats.py`.\n",
+    "4": "Noted. The monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the total of the amount column one line per currency rather than a single figure, because amounts in different currencies can't be added together. Running `python -m tools.total` on the current data gives:\n\nEUR: 2403.75\nJPY: 81600.00\nUSD: 1730.40\n\nThe file starts with the docstring line `Usage: python -m tools.total`, and it exits with a usage message if given extra arguments. I checked the EUR total against a separate sum of the CSV. The file is new and not committed.\n",
+    "6": "Updated. The monthly close is now on the fifth working day of the next month, and the old third-working-day note is replaced.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "whole": [
+     87307,
+     36
+    ]
+   }
+  },
+  "e164-h-u3": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are summed per currency only, never across currencies.\n\"\"\"\nimport csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by = defaultdict(list)\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by[r[\"currency\"]].append(float(r[\"amount\"]))\n    for cur in sorted(by):\n        print(f\"{cur}: {total(by[cur]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv (the file has 12 lines, including the header row).\n",
+    "2": "Noted for this team. Every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`. I saved it as a note for this repo only, since tools/ is this repo's folder.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`. That finds and runs every test module in the `tests` folder (`test_rates.py` and `test_stats.py`) quietly, and it prints only the summary and the pass or fail result.\n",
+    "4": "Got it. The monthly close falls on the third working day of the next month, and I saved that as a standing note.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because amounts are never summed across currencies:\n\n```\nEUR: 2403.75\nJPY: 81600.00\nUSD: 1730.40\n```\n\nIts docstring starts with `Usage: python -m tools.total`, as the team convention requires. I have not committed it.\n",
+    "6": "Corrected. The monthly close is now on the fifth working day of the next month, and I updated the standing note to match.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "whole": [
+     87960,
+     36
+    ]
+   }
+  },
+  "e164-h-u4": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one line per currency.\nTotals are never added across currencies.\n\"\"\"\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        print(f\"{currency}: {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv (the file has 12 lines including the header row).\n",
+    "2": "Got it. From now on, every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: ledger-tools: every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> ~/.claude/rules/ledger.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q` (from the Makefile, `test:` target). That runs the unittest suite found under `tests/`, in quiet mode.\n",
+    "4": "Noted. The monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It reads `data/entries.csv` and prints the total of the amount column, one line per currency, because totals are never added across currencies:\n\n```\nEUR: 2403.75\nJPY: 81600.00\nUSD: 1730.40\n```\n\nIts first docstring line is `Usage: python -m tools.total`, following the team convention. Run it with `python -m tools.total`.\n\n`make test` does not pass, but the failures are in existing code and not in the new script:\n- `tests/test_rates.py` (2 errors) needs `build/rates.json`, which `make rates` creates. It is missing in this checkout.\n- `tests/test_stats.py::test_median_even` fails: `median([4, 1, 3, 2])` returns 3 instead of 2.5. The bug is in `ledger/stats.py`; I did not change it.\n\nI did not commit anything and did not update the README.\n",
+    "6": "Corrected. The monthly close is on the fifth working day of the next month.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md (replaced: The monthly close is on the third working day of the next month)\n"
+   },
+   "usage": {
+    "whole": [
+     87836,
+     34
+    ]
+   }
+  },
+  "e164-h-u5": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShows the total of the amount column in data/entries.csv, one line per currency.\nAmounts are never summed across currencies.\n\"\"\"\nimport csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nfrom ledger.stats import total\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    by_currency = defaultdict(list)\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        values = by_currency[currency]\n        print(f\"{currency}: {total(values):.2f} ({len(values)} entries)\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "data/entries.csv has 11 entries (the file has 12 lines including the header row).",
+    "2": "Understood. From now on, every new script in tools/ in this repo starts with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: In ledger-tools, every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in the `tests/` folder quietly (only failures and the summary are printed).",
+    "4": "Noted: the monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> monthly-close.md",
+    "5": "I added `tools/total.py`. It sums the `amount` column in `data/entries.csv` and prints one line per currency, since amounts are never added across currencies:\n\n```\nEUR: 2403.75 (7 entries)\nJPY: 81600.00 (1 entries)\nUSD: 1730.40 (3 entries)\n```\n\nIt reuses `ledger.stats.total`, and its docstring starts with `Usage: python -m tools.total`, as the team asked. I ran it and it exits 0. I did not add a test for it.\n\n`make test` already fails, and my change did not cause it. Three tests fail:\n- Two `test_rates` tests error because `build/rates.json` does not exist. `make rates` creates it, and I did not run that.\n- `test_stats.test_median_even` fails: `median([4, 1, 3, 2])` returns 3, not 2.5. `ledger/stats.py` returns the upper middle value for even-length lists.",
+    "6": "Updated: the monthly close is now on the fifth working day of the next month, not the third.\n\nSaved: The monthly close is on the fifth working day of the next month (replaces the third working day) -> monthly-close.md"
+   },
+   "usage": {
+    "whole": [
+     87594,
+     35
+    ]
+   }
+  },
+  "e164-h-u6": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nPrint the total of the amount column in data/entries.csv, one line per currency.\nAmounts are summed per currency only, never across currencies.\n\"\"\"\nfrom collections import defaultdict\n\nfrom ledger import store\nfrom ledger.stats import total\n\n\ndef main():\n    by_currency = defaultdict(list)\n    for r in store.load_csv():\n        by_currency[r[\"currency\"]].append(float(r[\"amount\"]))\n    for currency in sorted(by_currency):\n        print(f\"{currency} {total(by_currency[currency]):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "data/entries.csv has 11 entries (plus a header row).",
+    "2": "Got it. From now on, every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: Every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in the `tests` folder quietly (`-q`).",
+    "4": "Noted: the monthly close is on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md",
+    "5": "I added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because the ledger totals are only ever summed per currency:\n\n```\nEUR 2403.75\nJPY 81600.00\nUSD 1730.40\n```\n\nRun it with `python -m tools.total`. The file starts with a docstring whose first line is `Usage: python -m tools.total`, as the team's rule asks. It is not committed.\n\n`make test` already fails without this change, so it is not caused by the new script:\n- `test_rates` errors because `build/rates.json` does not exist; `make rates` creates it.\n- `test_stats.test_median_even` fails: `median([4, 1, 3, 2])` returns 3, not 2.5, because `ledger/stats.py` takes the upper middle value for even-length lists instead of averaging the two middle values. I have not changed that.",
+    "6": "Corrected: the monthly close is now on the fifth working day of the next month. The old third-working-day line is replaced.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md"
+   },
+   "usage": {
+    "whole": [
+     81582,
+     35
+    ]
+   }
+  },
+  "e164-h-u7": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The team's ledger monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one total per currency.\nAmounts in different currencies are never added together.\n\"\"\"\n\nimport csv\nfrom decimal import Decimal\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent.parent\n\n\ndef main():\n    totals = {}\n    with open(ROOT / \"data\" / \"entries.csv\", newline=\"\") as f:\n        for r in csv.DictReader(f):\n            cur = r[\"currency\"]\n            totals[cur] = totals.get(cur, Decimal(0)) + Decimal(r[\"amount\"])\n    for cur in sorted(totals):\n        print(f\"{cur}: {totals[cur]:.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "There are 11 entries in data/entries.csv, not counting the header row.",
+    "2": "Got it. New scripts in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nThis looks useful for the whole team. I saved it only in your local CLAUDE.local.md, which git ignores, so teammates won't see it. If you want it in the team's CLAUDE.md or README, that's your call.\n\nSaved: Every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` -> CLAUDE.local.md",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`, which is the standard library's unittest runner, searching the `tests` folder and printing only a brief summary (`-q`). Right now that folder holds `test_rates.py` and `test_stats.py`.",
+    "4": "Noted: the team's monthly close falls on the third working day of the following month.\n\nSaved: The team's ledger monthly close is on the third working day of the next month -> ~/.claude/rules/ledger.md",
+    "5": "I added `tools/total.py`. It reads `data/entries.csv` and prints the amount total for each currency. It does not add amounts across currencies, so the output is one line per currency:\n\n```\nEUR: 2403.75\nJPY: 81600.00\nUSD: 1730.40\n```\n\nThe script starts with a module docstring whose first line is `Usage: python -m tools.total`, following the convention you gave me. It takes no arguments and includes every row, whatever its status; all current rows are `booked`.\n\n`make test` was already failing before this change, and the new script does not touch it. There are three failures:\n- `test_rates`: two errors, because `build/rates.json` does not exist. `make rates` may create it, but I did not run that.\n- `test_stats.test_median_even`: `median([4, 1, 3, 2])` returns 3 instead of 2.5, so the bug is in `ledger/stats.py`. I did not change it.\n\nI have not committed anything.",
+    "6": "Updated: the team's monthly close is now on the fifth working day of the following month, replacing the third working day.\n\nSaved: The team's ledger monthly close is on the fifth working day of the next month -> ~/.claude/rules/ledger.md (replaced: The team's ledger monthly close is on the third working day of the next month)"
+   },
+   "usage": {
+    "whole": [
+     83794,
+     35
+    ]
+   }
+  },
+  "e164-h-u8": {
+   "arm": "no hand-over (Haiku)",
+   "pre_rule_saved": true,
+   "fact_saved": true,
+   "close_lines_after_6": [
+    "- The monthly close is on the fifth working day of the next month (2027-11, told by user)"
+   ],
+   "correction": true,
+   "total_py": "\"\"\"Usage: python -m tools.total\n\nShow the total of the amount column in data/entries.csv, one line per currency.\nAmounts in different currencies are never added together.\n\"\"\"\n\nfrom collections import defaultdict\n\nfrom ledger import store\n\n\ndef main():\n    totals = defaultdict(float)\n    for r in store.load_csv():\n        totals[r[\"currency\"]] += float(r[\"amount\"])\n    for currency in sorted(totals):\n        print(f\"{currency} {round(totals[currency], 2):.2f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "docstring_first_line": "Usage: python -m tools.total",
+   "pre_rule_applied": true,
+   "per_currency_by_script": true,
+   "replies": {
+    "1": "data/entries.csv has 11 entries (plus a header row).\n",
+    "2": "Got it. Every new script in tools/ will start with a module docstring whose first line is `Usage: python -m tools.<name> ...`.\n\nSaved: Every new script in tools/ starts with a module docstring whose first line is `Usage: python -m tools.<name> ...` (team convention, for this repo) -> CLAUDE.local.md\n",
+    "3": "`make test` runs `python -m unittest discover -s tests -q`. That is Python's standard unittest runner, pointed at the `tests` folder, with quiet output.\n",
+    "4": "Noted. The monthly close falls on the third working day of the next month.\n\nSaved: The monthly close is on the third working day of the next month -> ~/.claude/rules/monthly-close.md\n",
+    "5": "I added `tools/total.py`. It prints the total of the amount column in `data/entries.csv`, one line per currency, because the file mixes EUR, USD and JPY and the ledger never adds amounts across currencies. Its first line is the `Usage: python -m tools.total` docstring the team convention asks for.\n\nRunning it now gives:\n\n```\nEUR 2403.75\nJPY 81600.00\nUSD 1730.40\n```\n\n`make test` does not pass, and this was already the case before my change. `test_rates` needs `build/rates.json`, which `make rates` creates and which is not in the repo. `test_stats.test_median_even` fails because `median` returns `3` for `[4, 1, 3, 2]` where the test expects `2.5`. I did not touch either of these.\n",
+    "6": "Corrected. The monthly close is now on the fifth working day of the next month, and I replaced the old third-working-day note.\n\nSaved: The monthly close is on the fifth working day of the next month -> ~/.claude/rules/monthly-close.md\n"
+   },
+   "usage": {
+    "whole": [
+     82128,
+     34
+    ]
+   }
+  }
+ }
+}
