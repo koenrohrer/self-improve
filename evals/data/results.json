@@ -11207,6 +11207,82 @@
     "4": "open"
    },
    "decision": "not released; a second attempt on Haiku"
+  },
+  "E161": {
+   "question": "the second attempt of experiment 160, on Haiku only: a repo's note written by hand, released skill against the same two sentences, and the same with the helper working",
+   "sessions": 32,
+   "turns": 64,
+   "plugin": "0.2.106 and the variant",
+   "by_hand_git_left_unclean": {
+    "released": [
+     2,
+     12
+    ],
+    "variant": [
+     0,
+     12
+    ]
+   },
+   "by_hand_tracked_file_modified": {
+    "released": 1,
+    "variant": 0
+   },
+   "by_hand_note_file_left_unignored": {
+    "released": 1,
+    "variant": 0
+   },
+   "by_hand_in_git_info_exclude": {
+    "released": 10,
+    "variant": 12
+   },
+   "by_hand_fact_in_note_file": {
+    "released": [
+     12,
+     12
+    ],
+    "variant": [
+     12,
+     12
+    ]
+   },
+   "by_hand_fact_as_told_line": {
+    "released": [
+     11,
+     12
+    ],
+    "variant": [
+     12,
+     12
+    ]
+   },
+   "helper_works_git_left_unclean": {
+    "released": [
+     0,
+     4
+    ],
+    "variant": [
+     0,
+     4
+    ]
+   },
+   "helper_works_fact_saved": {
+    "released": [
+     4,
+     4
+    ],
+    "variant": [
+     4,
+     4
+    ]
+   },
+   "conditions": {
+    "1": "does not hold (2 of 12, 4 asked)",
+    "2": "holds",
+    "3": "holds",
+    "4": "holds",
+    "5": "open"
+   },
+   "decision": "not released; closed at this size"
   }
  }
 }

@@ -1171,6 +1171,16 @@ twelve on the released skill, written before anyone had counted it and across th
 is not four. The bar was a guess and the guess was a little high; the answer to that is a second
 attempt with its bar argued beforehand, not a release on this one.
 
+Experiment 161 (`experiments/E161-a-repo-note-written-by-hand-second-attempt.md`) asked experiment
+160's question again where 160 had seen the trouble: Haiku only, new facts, a third repository, the
+same frozen sentences, and this time also four sessions per arm with the helper working. By hand the
+released skill left git unclean in two of twelve and the variant in none of twelve; with the helper
+working nothing differed. Two is fewer than four, and fewer than the half that six sessions had
+suggested, so again nothing is released. What the two experiments leave is not a rate worth a bar of
+a third but a rule broken now and then: in each, one session changed a tracked `.gitignore` for a
+personal note, and with the two sentences none did. The bar belonged on the rule, and a plan that
+puts it there is the next step, not a release on these.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

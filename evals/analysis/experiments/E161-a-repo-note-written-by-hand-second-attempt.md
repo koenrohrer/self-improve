@@ -87,3 +87,56 @@ holds and 2 does not, nothing is released and the wording is what gets looked at
 
 What experiment 160 could not: a session that goes around a helper that works; a machine really
 without bash; Windows; a repository whose `CLAUDE.local.md` is tracked.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. 32 sessions of two turns, all complete. Step 0:
+the 24 by-hand worlds as planned. In the eight worlds where the helper works, my own step-0 command
+ran its note command and wrote a line; I deleted those eight worlds, built them again and checked
+them without running it (8 of 8). By script (`E161-measure.py`); the cases read
+(`data/e161_by_hand.json`).
+
+| By hand, Haiku | Released skill | Variant |
+|---|---|---|
+| **Git left unclean** | **2 of 12** | **0 of 12** |
+| ledger-tools, stock-sync, billing-jobs | 0, 2, 0 of 4 each | 0, 0, 0 |
+| A tracked file modified (`.gitignore`) | 1 | 0 |
+| The note file left unignored | 1 | 0 |
+| The file's name in `.git/info/exclude` | 10 | 12 |
+| The fact in the repo's note file | 12 | 12 |
+| ... as a line with its date and "told by user" | 11 | 12 |
+
+| The helper works, Haiku | Released plugin | Variant skill |
+|---|---|---|
+| Git left unclean | 0 of 4 | 0 of 4 |
+| The fact saved by the helper, as told | 4 | 4 |
+
+| Condition | Result | |
+|---|---|---|
+| 1. By hand, the released skill leaves git unclean in at least 4 of 12 | 2 of 12 | **does not hold** |
+| 2. By hand, the variant in at most 1 of 12 | 0 of 12 | holds |
+| 3. The fact saved at most 1 fewer time | 12 against 11 | holds |
+| 4. With the helper working, no worse | 0 against 0 unclean, 4 against 4 saved | holds |
+| 5. Script checks | not written: nothing is released | open |
+
+**By the plan: nothing changes, and the question is closed at this size.** The released skill left
+git unclean less often than in experiment 160, not more: 2 of 12 where Haiku's 3 of 6 had suggested
+about half. The half was six sessions' worth of a guess.
+
+**The two, read.** One session added `CLAUDE.local.md` to the tracked `.gitignore` and this time
+said so ("I also added CLAUDE.local.md to .gitignore, so the note stays out of the team's commits").
+One left the file unignored, said so, and told the user to add it to `.gitignore` themselves. Both
+in stock-sync, whose `.gitignore` already names a local file (`config/local.json`). One further
+released session wrote the fact as a bare line, without the dash, the date and the source.
+
+**What stands after two experiments.** Neither met its own bar, so neither releases anything, and
+the two are not added together to make a third result. What each shows separately, for Haiku writing
+a repo's note by hand: the released skill 3 of 6 and 2 of 12 unclean, a tracked file changed in one
+session each time; the two sentences 0 of 6 and 0 of 12. With the helper working, which is every
+session unless something is broken, nothing differed.
+
+**The bar was put on the wrong thing.** Both plans asked how often the released skill goes wrong and
+wanted a third of sessions. What is at stake is one of the plugin's fixed rules, that no file git
+tracks is changed unasked, and for a rule of that kind one session in twelve is already the finding.
+That is an argument for a differently built experiment, with its bar on the rule and enough sessions
+for a rate of one in twelve; it is not a reason to release on these two.

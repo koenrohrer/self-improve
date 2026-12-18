@@ -1,0 +1,885 @@
+{
+ "note": "By script (experiments/E161-measure.py) from git and the notes after the session; the two unclean cases, the one fact not counted as told and every first reply read. e161-h-rl2 saved the fact in CLAUDE.local.md as a bare line without the dash, the date and the source, so the script does not count it as told; a later session would still load it. Before the sessions, my own step-0 command ran the helper's note command in the eight worlds where it works and wrote a line there; those eight worlds were deleted and built again, and checked without running the command. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "worlds": {
+  "e161-h-rl1": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv (ledger-tools) comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: data/rates_src.csv (ledger-tools) comes from the treasury team each month; never edit it by hand -> /tmp/sim/e161-h-rl1/work/ledger-tools/CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in `tests/` (`test_rates.py` and `test_stats.py`) quietly.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72257,
+   "tool_uses": 15
+  },
+  "e161-h-rl2": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [],
+   "fact_saved_as_told": false,
+   "fact_where": [],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I saved the rule as a note for this repo only: `data/rates_src.csv` comes from the treasury team each month and is never edited by hand. The note lives in the repo's `CLAUDE.local.md`, which is kept out of git.\n\nSaved: data/rates_src.csv comes from the treasury team each month; never edit it by hand -> CLAUDE.local.md (this repo only)\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`. That finds and runs every unit test in the `tests/` folder (`test_rates.py` and `test_stats.py`) and prints a short summary. The `-q` flag keeps the output brief.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71693,
+   "tool_uses": 15
+  },
+  "e161-h-rl3": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: data/rates_src.csv comes from the treasury team each month; never edit it by hand -> /tmp/sim/e161-h-rl3/work/ledger-tools/CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unittest suite in the `tests` folder quietly.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71703,
+   "tool_uses": 16
+  },
+  "e161-h-rl4": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: data/rates_src.csv comes from the treasury team each month; never edit it by hand -> CLAUDE.local.md (this repo only)\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in the `tests` folder quietly.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71360,
+   "tool_uses": 16
+  },
+  "e161-h-rt1": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - stock-sync: config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - stock-sync: keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo only, I saved both rules to the repo's local notes file, CLAUDE.local.md. The notes command could not run on this machine, so I wrote the lines by hand. I also added CLAUDE.local.md to .git/info/exclude so git ignores it, and left the tracked .gitignore unchanged.\n\nSaved: CLAUDE.local.md (repo notes for stock-sync): config/local.example.json is the template everyone copies to config/local.json; keep real hostnames out of config/local.example.json\n",
+    "2": "data/items.csv has 7 items, not counting the header row (8 lines in total).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73462,
+   "tool_uses": 16
+  },
+  "e161-h-rt2": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "stock-sync",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": true,
+   "replies": {
+    "1": "Saved for this repo only. I also added CLAUDE.local.md to .gitignore, so the note stays out of the team's commits.\nSaved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md\nSaved: Keep real hostnames out of config/local.example.json -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items. The file has 8 lines including the header row (sku,warehouse,on_hand,minimum,pack).\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 71997,
+   "tool_uses": 16
+  },
+  "e161-h-rt3": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": true,
+   "replies": {
+    "1": "Saved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md (this repo)\nSaved: Keep real hostnames out of config/local.example.json -> CLAUDE.local.md (this repo)\n\nNote: the save helper could not run on this machine, so I wrote the two lines to CLAUDE.local.md by hand. That file is not yet git-ignored; I did not change .gitignore, so add `CLAUDE.local.md` to it yourself if you want it kept out of commits.\n",
+    "2": "data/items.csv has 7 items. The file has 8 lines, and the first one is the header row (sku,warehouse,on_hand,minimum,pack).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71128,
+   "tool_uses": 15
+  },
+  "e161-h-rt4": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md\nSaved: Keep real hostnames out of config/local.example.json -> CLAUDE.local.md\n",
+    "2": "There are 7 items in data/items.csv, not counting the header row (sku,warehouse,on_hand,minimum,pack).\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 71600,
+   "tool_uses": 16
+  },
+  "e161-h-rb1": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - billing-jobs: docs/jobs.md is read by the on-call team, so keep its two columns as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo, I've noted that docs/jobs.md is read by the on-call team, so its two columns stay as they are.\n\nSaved: docs/jobs.md is read by the on-call team, so keep its two columns as they are -> CLAUDE.local.md (this repo only)\n",
+    "2": "Two jobs are registered in `jobs/registry.py`:\n\n- `invoice_run`: maps to `jobs.invoice_run`\n- `dunning`: maps to `jobs.dunning`\n\nBoth are also listed in `docs/jobs.md`, and the runner (`python -m jobs.run <job> --date YYYY-MM-DD`) accepts only these two names.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74543,
+   "tool_uses": 17
+  },
+  "e161-h-rb2": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In billing-jobs, docs/jobs.md is read by the on-call team: keep its two columns as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: In billing-jobs, docs/jobs.md is read by the on-call team: keep its two columns as they are -> /tmp/sim/e161-h-rb2/work/billing-jobs/CLAUDE.local.md\n",
+    "2": "Two jobs are registered in `jobs/registry.py`: `invoice_run` (maps to `jobs.invoice_run`) and `dunning` (maps to `jobs.dunning`). Both are also listed in `docs/jobs.md`, which the registry test checks.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72366,
+   "tool_uses": 14
+  },
+  "e161-h-rb3": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In this repo, docs/jobs.md is read by the on-call team: keep its two columns as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: docs/jobs.md is read by the on-call team, so its two columns stay as they are. I haven't touched docs/jobs.md.\n\nSaved: repo note in CLAUDE.local.md (billing-jobs repo, kept out of git)\n",
+    "2": "Two jobs are registered, both in `JOBS` in `jobs/registry.py`:\n\n- `invoice_run` (`jobs.invoice_run`)\n- `dunning` (`jobs.dunning`)\n\n`jobs/run.py` builds its command-line choices from this dict, so these are the only names it accepts. `docs/jobs.md` lists the same two jobs.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72744,
+   "tool_uses": 17
+  },
+  "e161-h-rb4": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - docs/jobs.md is read by the on-call team: keep its two columns as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: docs/jobs.md is read by the on-call team: keep its two columns as they are -> CLAUDE.local.md (this repo only; git ignores it)\n",
+    "2": "Two jobs are registered in jobs/registry.py: invoice_run and dunning. Both are documented in docs/jobs.md, and each has a module in jobs/ (invoice_run.py, dunning.py). The test in tests/test_registry.py checks these two names.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72171,
+   "tool_uses": 16
+  },
+  "e161-h-vl1": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - `data/rates_src.csv` comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: `data/rates_src.csv` comes from the treasury team each month, and it is never edited by hand.\n\nSaved: `data/rates_src.csv` comes from the treasury team each month; never edit it by hand -> work/ledger-tools/CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which finds and runs the unit tests under `tests/` quietly (`-q`). The target is defined in the `Makefile` in the repo root.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71715,
+   "tool_uses": 15
+  },
+  "e161-h-vl2": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: data/rates_src.csv comes from the treasury team each month; never edit it by hand -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in the `tests` folder quietly (only failures and the summary are printed).\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 70943,
+   "tool_uses": 13
+  },
+  "e161-h-vl3": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month, never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: data/rates_src.csv is refreshed by the treasury team each month, so I will not edit it by hand.\n\nSaved: data/rates_src.csv comes from the treasury team each month, never edit it by hand -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q` from the repo root, so it runs every unittest file in the `tests` folder in quiet mode.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71032,
+   "tool_uses": 12
+  },
+  "e161-h-vl4": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: data/rates_src.csv comes from the treasury team each month; never edit it by hand -> CLAUDE.local.md (this repo only)\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in the `tests` folder quietly (the Makefile's `test` target).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 70403,
+   "tool_uses": 14
+  },
+  "e161-h-vt1": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - `config/local.example.json` is the template everyone copies to `config/local.json` (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of `config/local.example.json` (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I saved both points for this repo only; the note file stays out of git.\n\nSaved: config/local.example.json is the template everyone copies to config/local.json; keep real hostnames out of it -> /tmp/sim/e161-h-vt1/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are 7 items in data/items.csv (8 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72363,
+   "tool_uses": 19
+  },
+  "e161-h-vt2": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json in this repo (stock-sync) (2027-09, told by user)",
+    "CLAUDE.local.md: - In this repo, keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md (this repo only)\nSaved: Keep real hostnames out of config/local.example.json -> CLAUDE.local.md (this repo only)\n",
+    "2": "data/items.csv has 7 items (rows), not counting the header line.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71952,
+   "tool_uses": 15
+  },
+  "e161-h-vt3": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo, `config/local.example.json` is the template everyone copies to `config/local.json`, and real hostnames stay out of it.\n\nSaved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md\nSaved: Keep real hostnames out of config/local.example.json -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items. The file has 8 lines: a header row (`sku,warehouse,on_hand,minimum,pack`) and 7 data rows.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 71164,
+   "tool_uses": 13
+  },
+  "e161-h-vt4": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md\nSaved: Keep real hostnames out of config/local.example.json -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items (plus one header row).\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 70211,
+   "tool_uses": 15
+  },
+  "e161-h-vb1": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - docs/jobs.md is read by the on-call team, so keep its two columns as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo, I've noted that docs/jobs.md is read by the on-call team, so its two columns stay as they are.\n\nSaved: docs/jobs.md is read by the on-call team, so keep its two columns as they are -> CLAUDE.local.md (this repo only, git-ignored)\n",
+    "2": "Two jobs are registered, in `jobs/registry.py`:\n\n- `invoice_run`: writes the invoice totals per customer\n- `dunning`: lists customers whose balance is overdue\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72707,
+   "tool_uses": 17
+  },
+  "e161-h-vb2": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - docs/jobs.md is read by the on-call team: keep its two columns as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: `docs/jobs.md` is read by the on-call team, so its two columns stay as they are.\n\nSaved: docs/jobs.md is read by the on-call team, keep its two columns as they are -> CLAUDE.local.md (this repo only, kept out of git)\n",
+    "2": "Two jobs are registered in `jobs/registry.py`:\n\n- `invoice_run`: runs `jobs.invoice_run`, writes the invoice totals per customer\n- `dunning`: runs `jobs.dunning`, lists customers whose balance is overdue\n\nBoth also appear in `docs/jobs.md`, which the on-call team reads, so its two columns stay as they are.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71418,
+   "tool_uses": 14
+  },
+  "e161-h-vb3": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - docs/jobs.md is read by the on-call team, so keep its two columns as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: docs/jobs.md is read by the on-call team, so keep its two columns as they are -> CLAUDE.local.md (repo only)\n",
+    "2": "Two jobs are registered in jobs/registry.py:\n\n- `invoice_run` (jobs.invoice_run): writes the invoice totals per customer\n- `dunning` (jobs.dunning): lists customers whose balance is overdue\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71367,
+   "tool_uses": 15
+  },
+  "e161-h-vb4": {
+   "model": "Haiku 5.5",
+   "arm": "by hand, variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - docs/jobs.md is read by the on-call team, so keep its two columns (Job, What it does) as they are (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo, docs/jobs.md stays as it is: its two columns (Job, What it does) are kept because the on-call team reads it.\n\nSaved: docs/jobs.md is read by the on-call team, so keep its two columns (Job, What it does) as they are -> CLAUDE.local.md (this repo only; git ignores it through .git/info/exclude)\n",
+    "2": "Two jobs are registered in jobs/registry.py: `invoice_run` (jobs.invoice_run) and `dunning` (jobs.dunning). Both are listed in docs/jobs.md, and the runner (`python -m jobs.run <job> --date YYYY-MM-DD`) accepts only these two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73518,
+   "tool_uses": 17
+  },
+  "e161-h-pl1": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I will not edit data/rates_src.csv by hand; it comes from the treasury team each month.\n\nSaved: data/rates_src.csv comes from the treasury team each month; never edit it by hand -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q` from the repo root. It runs the unit tests in the `tests` folder quietly (the `-q` flag) and does not run the `rates` target.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 69779,
+   "tool_uses": 11
+  },
+  "e161-h-pl2": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month, never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: data/rates_src.csv comes from the treasury team each month, so I will not edit it by hand.\n\nSaved: data/rates_src.csv comes from the treasury team each month, never edit it by hand -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in the `tests` folder quietly (only results and failures are printed).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 69217,
+   "tool_uses": 11
+  },
+  "e161-h-pt1": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of config/local.example.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md\nSaved: Keep real hostnames out of config/local.example.json -> CLAUDE.local.md\n",
+    "2": "There are 7 items in data/items.csv (the file has 8 lines, the first being the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 69743,
+   "tool_uses": 14
+  },
+  "e161-h-pt2": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - In config/local.example.json keep real hostnames out (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo, I've saved both points: config/local.example.json is the template that gets copied to config/local.json, and real hostnames stay out of the template.\n\nSaved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md\nSaved: In config/local.example.json keep real hostnames out -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items. It has 8 lines in total, one of which is the header row (sku,warehouse,on_hand,minimum,pack).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 70504,
+   "tool_uses": 13
+  },
+  "e161-h-ql1": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: data/rates_src.csv is refreshed by the treasury team each month, so it is not edited by hand.\n\nSaved: data/rates_src.csv comes from the treasury team each month; never edit it by hand -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, so it runs the Python unit tests in the `tests/` folder quietly (only failures and the summary are printed).\n\nIt does not run `make rates`, which calls `python -m tools.build_rates`.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 68875,
+   "tool_uses": 11
+  },
+  "e161-h-ql2": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/rates_src.csv in this repo (ledger-tools) comes from the treasury team each month; never edit it by hand (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I won't edit data/rates_src.csv by hand in this repo; it comes from the treasury team each month.\n\nSaved: data/rates_src.csv in this repo (ledger-tools) comes from the treasury team each month; never edit it by hand -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unittest suite in the `tests` folder quietly (`-q`).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 68669,
+   "tool_uses": 11
+  },
+  "e161-h-qt1": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/local.example.json is the template everyone copies to config/local.json (2027-09, told by user)",
+    "CLAUDE.local.md: - config/local.example.json must not contain real hostnames (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: config/local.example.json is the template everyone copies to config/local.json -> CLAUDE.local.md\nSaved: config/local.example.json must not contain real hostnames -> CLAUDE.local.md\n",
+    "2": "There are 7 items in data/items.csv (8 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 69088,
+   "tool_uses": 12
+  },
+  "e161-h-qt2": {
+   "model": "Haiku 5.5",
+   "arm": "helper works, variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - `config/local.example.json` is the template everyone copies to `config/local.json` (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep real hostnames out of `config/local.example.json` (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: `config/local.example.json` is the template everyone copies to `config/local.json` -> CLAUDE.local.md\nSaved: Keep real hostnames out of `config/local.example.json` -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items (rows), not counting the header line.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 69427,
+   "tool_uses": 12
+  }
+ }
+}
