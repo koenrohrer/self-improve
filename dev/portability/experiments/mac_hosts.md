@@ -28,3 +28,15 @@ Report exact build, command, assertions, failures and limitations. A failure blo
 only its capability claim. Preserve D5, D8, D9, Q20, consumed holdouts and plugin/.
 No behavior patch, merge nomination, installation in a personal profile or inference.
 Follow with the highest-value independent no-inference check exposed by inventory.
+
+## Second attempt after native failures
+
+The unchanged 0.139.0 run stopped at missing async metadata. A scratch
+copy allowing that omission reached the sink but failed the first warning
+check. The edd58cd helper uppercases generic titles only on Bash 4+.
+Test both exact generic spellings across systems with the same marker,
+slug and consent gates. Reject mixed case, different slugs and lowercased
+fixed titles. Allow absent async metadata for the synchronous fixture
+only and reject an explicit async handler. Require the original five
+request checks unchanged and the paired reader controls. Rerun lifecycle
+and peer probes separately, recording any incompatible stage.
