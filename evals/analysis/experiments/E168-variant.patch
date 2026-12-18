@@ -1,0 +1,21 @@
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -574,12 +574,16 @@
+   # Requests the pattern above does not know ("set up the legal team on the gateway"). The hook
+   # keeps the plain words of recent requests in seen.log. When a request resembles one from an
+   # earlier session, the earlier one goes on the done-once list and this one counts as a repeat.
+-  # Questions, statements of fact and requests to the plugin are not kept. A request that names a
++  # Questions, statements of fact and requests to the plugin are not kept; a request that opens with an
++  # instruction is kept even when it also states something. A request that names a
+   # key, token or password ("add a page called api-keys ...", "create a virtual key for the growth
+   # team") is kept only up to that word, and only when the verb is followed by "a", "the" or the
+   # like, so that nothing which reads as if it carries the value is kept ("use X as the token",
+   # "make X the new key", "the key is X", "log in with X").
+-  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "$stated" = 0 ] && [ "${#words[@]}" -le 40 ] \
++  # A request that also states something ("add the rota from this list: ... the first name is the primary") is
++  # kept too when it opens with an instruction: what it describes comes back with the request, every month.
++  if [ "$proc" = 0 ] && [ "$direct" = 0 ] && [ "${#words[@]}" -le 40 ] \
++     && { [ "$stated" = 0 ] || [[ $prompt =~ ^[[:space:]]*((please|pls|now|ok|okay|then|and|just|also)[[:space:]]+)?(add|create|write|make|update|set|run|fix|build|generate|prepare|draft|send|put|move|rename|import|export|publish|schedule|fill|copy|book|post|register|record|enter|load)[[:space:]] ]]; } \
+      && [[ ! $prompt =~ ^[[:space:]]*((and|so|ok|okay|now|then|also|but)[[:space:]]+)?(what|which|who|whose|where|when|why|how|is|are|was|were|does|do|did|should|show|list|explain|tell|describe|read|print|summari[sz]e|find|search|look|compare|count|see|open)([^a-z]|$) ]] \
+      && [[ ! $prompt =~ \?[[:space:]]*$ || $prompt =~ ^[[:space:]]*(can|could|would|will)[[:space:]]+you[[:space:]] ]] \
+      && [[ ! $prompt =~ :// ]]; then
