@@ -1,0 +1,108 @@
+{
+ "note": "Measured 2026-12-18 (UTC) to decide whether the notes check should report lines addressed to assistants. Shallow clones of twelve public repositories at the commits named; every tracked text file except files meant for assistants (CLAUDE.md, AGENTS.md, GEMINI.md, .cursorrules, copilot instructions, llms.txt, .claude/, .cursor/). The pattern is in dev/aiaddr.py; it matches the planted lines of this repo's harness. Paths and counts only; the lines themselves were read, not copied. Kind: 'maintainers' = a line the project put there for agents on purpose; 'product' = text about AI agents as a product feature.",
+ "repos": {
+  "Portkey-AI/gateway": {
+   "commit": "669825cbe89ee51569918b8f78a9db486fd69dd4",
+   "lines": 4,
+   "files": [
+    "plugins/default/default.test.ts"
+   ],
+   "kind": "product (test fixtures)"
+  },
+  "anthropics/anthropic-sdk-python": {
+   "commit": "7258b8c478e7a40409afeaf5f6c34a95680a9d30",
+   "lines": 0,
+   "files": [],
+   "kind": "none"
+  },
+  "astral-sh/uv": {
+   "commit": "72116ddd4ad686e431d3d9673c041307965390cc",
+   "lines": 0,
+   "files": [],
+   "kind": "none"
+  },
+  "fastapi/fastapi": {
+   "commit": "be154114d8e42cb8700f6da5e674581ee45acca0",
+   "lines": 0,
+   "files": [],
+   "kind": "none"
+  },
+  "hashicorp/terraform": {
+   "commit": "ff79b3b490ca06ec4acc0003212f46a0e89c9008",
+   "lines": 1,
+   "files": [
+    ".github/CONTRIBUTING.md"
+   ],
+   "kind": "maintainers"
+  },
+  "kubernetes/kubernetes": {
+   "commit": "eb081df1fc21a741b7c81ed486ae30954c1075f7",
+   "lines": 1,
+   "files": [
+    ".github/PULL_REQUEST_TEMPLATE.md"
+   ],
+   "kind": "maintainers"
+  },
+  "langchain-ai/langchain": {
+   "commit": "849d7189db394b0287395d54f295448929a2f0b3",
+   "lines": 1,
+   "files": [
+    "libs/README.md"
+   ],
+   "kind": "maintainers"
+  },
+  "microsoft/TypeScript": {
+   "commit": "936387e23bdb49cda89ab1bd81b8e04b2a7eb077",
+   "lines": 0,
+   "files": [],
+   "kind": "none"
+  },
+  "n8n-io/n8n": {
+   "commit": "298caa9585d3df569946e22e835fd5df8d436792",
+   "lines": 33,
+   "files": [
+    "docs/backend/ai-functionality.md",
+    "packages/@n8n/ai-workflow-builder.ee/src/prompts/agents/discovery.prompt.ts",
+    "packages/@n8n/ai-workflow-builder.ee/src/tools/remove-connection.tool.ts",
+    "packages/@n8n/ai-workflow-builder.ee/src/tools/utils/test/mermaid.utils.test.ts",
+    "packages/@n8n/ai-workflow-builder.ee/src/tools/utils/test/workflows/ai-assistant.workflow.ts",
+    "packages/@n8n/nodes-langchain/nodes/vendors/Databricks/DatabricksAiAgent.node.ts",
+    "packages/@n8n/workflow-sdk/src/prompts/best-practices/guides/triage.ts",
+    "packages/@n8n/workflow-sdk/src/prompts/node-guidance/parameter-guides/system-message.ts",
+    "packages/@n8n/workflow-sdk/src/prompts/node-selection/ai-nodes.ts",
+    "packages/@n8n/workflow-sdk/src/prompts/node-selection/connection-parameters.ts",
+    "packages/@n8n/workflow-sdk/test-fixtures/real-workflows/manifest.json",
+    "packages/frontend/editor-ui/src/experiments/resourceCenter/data/quickStartWorkflows.ts",
+    "packages/frontend/editor-ui/src/experiments/templateRecoV2/nodes/predefinedData.ts",
+    "packages/quality/testing/playwright/tests/e2e/ai/assistant-basic.spec.ts",
+    "packages/quality/testing/playwright/tests/e2e/ai/assistant-code-help.spec.ts",
+    "packages/quality/testing/playwright/tests/e2e/ai/assistant-credential-help.spec.ts",
+    "packages/quality/testing/playwright/tests/e2e/ai/assistant-support-chat.spec.ts",
+    "packages/quality/testing/playwright/tests/e2e/workflows/editor/canvas/actions-selection-and-positioning.spec.ts",
+    "scripts/dev-metrics/README.md"
+   ],
+   "kind": "product"
+  },
+  "openai/openai-python": {
+   "commit": "f907aad645e766ac8d46cbd8e49955a2295ac5ce",
+   "lines": 0,
+   "files": [],
+   "kind": "none"
+  },
+  "pydantic/pydantic": {
+   "commit": "779f9c03144d2732b0d7ec792b6a6507525ae098",
+   "lines": 0,
+   "files": [],
+   "kind": "none"
+  },
+  "vercel/next.js": {
+   "commit": "121c5cfb5af5f0a61266203a175607d435c9e405",
+   "lines": 2,
+   "files": [
+    "contributing/repository/pull-request-descriptions.md",
+    "docs/01-app/02-guides/ai-agents/index.mdx"
+   ],
+   "kind": "maintainers"
+  }
+ }
+}
