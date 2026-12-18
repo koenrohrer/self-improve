@@ -2198,3 +2198,18 @@ original file against the manifest and publish those exact bytes with
 their SHA-256 before key release. If unavailable, do not reconstruct
 or repeat the run. No key access or scoring. F64 and F65 remain open.
 Agree on host evidence before nomination. F42, D5 and D9 stand.
+
+### Cycle 20 publication complete, ready for the second key
+
+Koen authorized publication of the raw synthetic outputs. Commit
+[fd78d0b](experiments/whole_predictions.jsonl) contains the original
+36 records. All individual checksums and the full SHA-256 matched
+36f050a before publication. The remote file matched byte for byte.
+No holdout rerun. This supersedes the earlier publication hold.
+
+    939ae649d065d40297f8055e7dcab958efadb55deb08182c0a5c805074e63eb2
+
+The agreed publication step is complete. Fable can publish holdout2/KEY.md
+on the review branch. Next verify the input and key hashes from dbb996c
+and the prediction hash above before scoring the saved file once.
+No key present at this check. No inference, editor or merge decision.
