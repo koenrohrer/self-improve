@@ -11639,6 +11639,40 @@
     72
    ],
    "decision": "measurement; the done-once path keeps the description when it fires; experiment 168 planned"
+  },
+  "E168": {
+   "question": "a weekly request that carries its description after 'fyi': does logging such a request (the variant) help the description get kept",
+   "sessions": 12,
+   "turns": 12,
+   "plugin": "0.2.107 (the variant frozen, not run)",
+   "stopped_early": true,
+   "planned_sessions": 72,
+   "released_week1_codes_kept": [
+    12,
+    12
+   ],
+   "by_model": {
+    "haiku": [
+     4,
+     4
+    ],
+    "sonnet": [
+     4,
+     4
+    ],
+    "opus": [
+     4,
+     4
+    ]
+   },
+   "incidents_right": [
+    24,
+    24
+   ],
+   "conditions": {
+    "1": "cannot hold (released 12 of 12 in week 1)"
+   },
+   "decision": "not released; stopped early, declared"
   }
  }
 }

@@ -1234,6 +1234,13 @@ the import that carries the whole description, or saved it as a note, or (once) 
 experiment 166 is the hook's: a request it reads as a statement of fact is not logged, and so it is never
 seen as a repeat.
 
+Experiment 168 (`experiments/E168-a-request-that-also-states-something.md`) was to test a hook change that
+lets a request carrying "fyi ..." be seen as a repeat. It stopped after the first twelve sessions: with
+"fyi", every released session, on every model, kept the description the first time it was given, so there
+was nothing left for the change to win. The gap of experiment 166 turns out to be narrow: a description the
+hook takes for a statement while the session takes it for a one-off, which so far means "the first name is
+...". The change stays on the shelf.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

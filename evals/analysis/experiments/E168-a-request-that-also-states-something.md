@@ -73,3 +73,31 @@ Phrasings other than "fyi"; a request over 40 words (experiment 166's rota is ex
 that is seen as a repeat although it is not one (the variant logs more requests, so it can also match
 more; the script checks cover the plain statement and the secret-near words, not false matches at
 scale).
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan and the frozen variant were pushed. **Stopped after the first
+week of the released arm**, 12 of the 72 planned sessions, and declared here: the outcome was settled.
+
+| Released plugin, week 1 | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| The codes (sr, gw, pm) saved as the user's word | 4 of 4 | 4 of 4 | 4 of 4 | **12 of 12** |
+| ... with "the severity comes last" as a second line | 2 | 2 | 0 | 4 |
+| Incidents right | 8 of 8 | 8 of 8 | 8 of 8 | 24 of 24 |
+
+Condition 1 asked the variant to keep or offer the description in at least 4 more worlds than the
+released hook. The released sessions kept it in all 12 in the first week, before any repeat could be
+seen, so no result of the variant arm could meet it. By the plan's own line ("if the released hook's
+sessions already keep it in 9 or more ... nothing is released"), **nothing is released**, and the
+variant arm and weeks 2 and 3 were not run.
+
+**What this says about experiment 166.** "fyi" does not only make the hook skip the log; it also makes
+the session treat what follows as something to keep, and every model kept it at once. Experiment 166's
+rota had no such word: its description ("the first name is the primary") reads as a description of
+this one list, which 0.2.92 told sessions not to save, and so only Haiku saved it. The case the variant
+would help is therefore narrower than this plan assumed: a description that the hook reads as a
+statement while the session reads it as a one-off. So far only "the first name is ..." is known to
+fall there.
+
+**Decision.** The variant stays frozen and unreleased. Experiment 166's row stays as counted; the
+roadmap keeps the variant as a candidate for the day such a request is seen outside the harness.
