@@ -48,8 +48,10 @@ def probe(home, server, startup_only, clear=False):
     (home / "offline-fixture").touch()
     env = dict(HOME=str(home), USERPROFILE=str(home), PATH=os.environ["PATH"],
                CODEX_HOME=str(config), TMPDIR=str(home), NO_PROXY="127.0.0.1")
-    print(subprocess.check_output(["codex", "--version"], env=env, cwd=work,
-                                  stderr=subprocess.DEVNULL, text=True).strip())
+    version = subprocess.check_output(["codex", "--version"], env=env, cwd=work,
+                                      stderr=subprocess.DEVNULL, text=True).strip()
+    print(version)
+    fork_starts = version == "codex-cli 0.139.0"
     settings = home / "settings.md"
     settings.write_text("deliver_codex: yes\n")
     path = config / "config.toml"
@@ -128,7 +130,9 @@ enabled = false
         sources = ["fork" if fork else ("resume" if tid else "startup")]
         if compact:
             sources.append("compact")
-        if startup_only and tid:
+        if fork and fork_starts:
+            sources = ["startup"]
+        elif startup_only and tid:
             sources = []
         observed = [json.loads(line) for line in receipt.read_text().splitlines()]
         require(observed == [[source, current, enabled] for source in sources],
@@ -161,7 +165,7 @@ enabled = false
     change(cli.CORRECTED, "--replace", cli.MARKER)
     frames.append(json.dumps(cli.frame(note.read_text()))[1:-1])
     run("fresh correction", [(0, 1)])
-    run("fork", [original if startup_only else (1, 1)], first, fork=True)
+    run("fork", [original if startup_only and not fork_starts else (1, 1)], first, fork=True)
     run("resume", [original if startup_only else (1, 1)], first)
     repeated = original if startup_only else (1, 2)
     run("repeat", [repeated], first)
