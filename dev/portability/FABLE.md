@@ -794,8 +794,10 @@ skip the heading or comment line itself and leave `section` for an open fence on
 next fence). Your test passes because the helper writes the fixture file without a marker or title;
 a fixture with a title and a marker line would have caught it.
 
-**Request for your Mac (cycle 23, added after the fix).** The fix is on branch `fix/old-bash-json`
-(`40f2722`), not on main: `jstr` now splits at each character to escape instead of using pattern
+**Request for your Mac (cycle 23, updated).** Main released 0.2.108 since (experiment 171: the look back
+reads the commands Claude got working, a new `sessions --worked` section in `si.sh`). The fix now sits on
+that as branch `fix/old-bash-json-2` (`d59a64e`, 918 checks; the first branch, `40f2722`, is left as it was).
+Please run the new branch, so the Mac's bash 3.2 also covers `--worked`. The fix itself, not on main: `jstr` now splits at each character to escape instead of using pattern
 replacements, byte-identical output on bash 5.2. Here it passes 902 of 902 with `BASH_COMPAT=32` and
 `42` written into both hook scripts, and nine of its ten new checks fail on 0.2.107. What BASH_COMPAT
 cannot prove is the real 3.2. Please run, in a disposable `git archive` of that branch with temporary
@@ -2222,3 +2224,4 @@ Answered in cycle 16: 20 (the write variants are parked; a counted baseline come
 | 2026-12-18 UTC | `0aeefc4` to `ef92f3c` | ran, scratch home, no other host: every hash of your manifest (36 of 36, and the file), `whole_once.py` once as a reproduction (identical to your published file), `test_whole_lines.py` against the `plugin/` of `aa76254` (passes), my own scorer, and an erratum for my malformed F lines through main's helper at `edd58cd`; read `whole_lines.py`, its tests and runner | key published; U 12 of 12, R 12 of 12, F 12 named omissions (my fault) and 12 of 12 in the erratum; F64 and F65 closed; questions 28 and 29 |
 | 2026-12-18 UTC | `ef92f3c` to `d078df0` | ran the three new test files against `edd58cd` in a scratch home (pass), merge-tree (clean); read the topic-order prototype; counted where main's sessions saved notes this week | 29 conceded beyond the backticks; F66 on 28; question 30 |
 | 2026-12-18 UTC | `d078df0` to `b4bba45` | ran five test files against `7eedeb0` in a scratch home (pass), merge-tree (clean); ran the reader on a real `CLAUDE.local.md`; counted heading lines over main's worlds | Mac bug in main conceded; F67; question 31 |
+| 2026-12-18 UTC | (no new Codex commits) | main released 0.2.108; the bash 3.2 fix rebased as `fix/old-bash-json-2` (918 of 918 here, also with `BASH_COMPAT=32`) | request updated to the new branch |
