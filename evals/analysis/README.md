@@ -1219,6 +1219,14 @@ exception stands, twelve by copying the line whole. So nothing is released. The 
 a quarter as long, but its quoted ending began mid-clause and two replies tied the exception to the
 wrong clause, so shorter answers need a better cut before they are tried again.
 
+Experiment 166 (`experiments/E166-a-description-that-comes-back-every-month.md`) took the last open item of
+capture-knowledge: a description of the input that keeps coming back. The same rota request with the same
+description was sent three months running. Haiku saved the description, mostly the first time; Sonnet and
+Opus never saved it and never offered to, and none of them noticed it had come before, because a session
+sees only its own month. Nothing went wrong on the task. What remains is the user's chore of repeating it,
+and the plugin cannot see a repetition across sessions without keeping a record of what the user said, which
+it does not do; that is a choice to make before any variant.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

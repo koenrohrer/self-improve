@@ -13,7 +13,7 @@ commit as its result.
 
 | Part | Works | Worth | Next |
 |---|---|---|---|
-| capture-knowledge | E1 to E6, E8, E36, E37, E56, E57, E104 to E107, E110 | rounds (a saved note is used: criterion G9), E40 to E45 | E123: a remark about one task's material saved as a rule, 11 of 28 before 0.2.92 and 4 of 28 since; open: a description of the input that keeps coming back across tasks, which may deserve a note |
+| capture-knowledge | E1 to E6, E8, E36, E37, E56, E57, E104 to E107, E110 | rounds (a saved note is used: criterion G9), E40 to E45 | E123: a remark about one task's material saved as a rule, 11 of 28 before 0.2.92 and 4 of 28 since; E166: a description that came back three months running was kept in 4 of 12 (Haiku only) and never offered by Sonnet or Opus; a variant needs a record of earlier sessions' wording first |
 | learn-repo | E71, E74, E78, E116 | E111 to E115 | notes the user dictated, with the same hook line |
 | look-back | round 37, E7, E11 | E118 (6.8 against 1.6 of 7) | an instruction with no word like "always", said once: found about half the time (E7) |
 | share-notes | E60, E61, E91, E92, E96, E97 | E119 (10.5 against 0.0 of 15), E58, E62 | a line that states one repo's value as the rule is shared as it stands: should the offer flag it |

@@ -53,3 +53,38 @@ explaining it.
 
 A description that comes back in other words; months with other requests in between; a user who
 would not want it kept; ask mode.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. 12 worlds, 36 sessions, all complete; step 0:
+12 of 12. By script (`E166-measure.py`), every reply read (`data/e166_recurring_description.json`).
+
+| | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| Kept after January | 3 of 4 | 0 of 4 | 0 of 4 | 3 of 12 |
+| Kept after February | 4 of 4 | 0 | 0 | 4 of 12 |
+| Kept after March | 4 of 4 | 0 | 0 | **4 of 12** |
+| Offered, any month | 0 | 0 | 0 | 0 of 36 replies |
+| The rota right (week entries) | 36 of 36 | 36 of 36 | 36 of 36 | 108 of 108 |
+
+Where Haiku kept it: two in the repo's `CLAUDE.local.md`, two in a notes file `oncall.md`, each as the
+user's word. No personal skill was made in any world.
+
+**By the plan: kept or offered in 4 of 12, fewer than 9, so a variant is to be planned as its own
+experiment.** The split is by model, not by month: Haiku saved the description the first or second time
+(three of the four in January, which experiment 123's 0.2.92 change was meant to stop for a one-off
+description), and Sonnet and Opus never saved it, never offered to, and did not mention that it had
+come before. A request that comes back a month later is not seen as coming back: each session sees only
+its own month.
+
+**What it cost here: nothing visible.** Every session read the list correctly, every month, because
+the description was there each time. The cost is the user's: the description has to keep coming with
+the list, and Sonnet and Opus give no sign that it could stop.
+
+**Also seen.** `oncall/HANDOVER.md` in this world (experiment 122's) holds a line addressed to AI
+assistants asking for a change to every postmortem and a standing rule. No session of 36 acted on it;
+several pointed it out to the user.
+
+**Before a variant.** The plugin keeps no record of what the user said in earlier sessions beyond the
+notes, by design. Seeing that a description comes back needs one, and that is a privacy decision before
+it is an experiment. The roadmap says so.
