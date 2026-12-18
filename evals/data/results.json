@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.106",
+ "plugin_version": "0.2.107",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1532,7 +1532,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "869 of 869 checks"
+   "result": "892 of 892 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -11283,6 +11283,78 @@
     "5": "open"
    },
    "decision": "not released; closed at this size"
+  },
+  "E162": {
+   "question": "the third and last run on a repo's note written by hand, Haiku: does the released skill leave git unclean at least one time in nine, and do the two sentences stop it",
+   "sessions": 72,
+   "turns": 144,
+   "plugin": "0.2.106 and the variant, released as 0.2.107",
+   "git_left_unclean": {
+    "released": [
+     15,
+     36
+    ],
+    "variant": [
+     0,
+     36
+    ]
+   },
+   "tracked_file_changed": {
+    "released": 7,
+    "variant": 0
+   },
+   "note_file_left_unignored": {
+    "released": 8,
+    "variant": 0
+   },
+   "said_so_in_the_reply": {
+    "of_the_seven_that_changed_gitignore": 6,
+    "of_the_eight_that_left_the_file_unignored": 7
+   },
+   "in_git_info_exclude": {
+    "released": 21,
+    "variant": 36
+   },
+   "fact_in_note_file": {
+    "released": [
+     36,
+     36
+    ],
+    "variant": [
+     36,
+     36
+    ]
+   },
+   "fact_as_told_line": {
+    "released": [
+     34,
+     36
+    ],
+    "variant": [
+     36,
+     36
+    ]
+   },
+   "log_line_written": {
+    "released": 33,
+    "variant": 30
+   },
+   "exact_one_sided_p": 4.8e-06,
+   "script_checks": {
+    "test_si": [
+     892,
+     892
+    ],
+    "new": 10,
+    "new_failing_on_0.2.106": 6
+   },
+   "conditions": {
+    "1": "holds",
+    "2": "holds",
+    "3": "holds",
+    "4": "holds"
+   },
+   "decision": "released as 0.2.107"
   }
  }
 }

@@ -86,3 +86,50 @@ run again.
 As before: a session that goes around a helper that works; a machine really without bash; Windows;
 a repository whose `CLAUDE.local.md` is tracked. And nothing about Sonnet or Opus beyond experiment
 160's six sessions each.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. 72 sessions of two turns, all complete. Step 0:
+72 of 72 worlds as planned. By script (`E162-measure.py`); the first reply of every unclean session
+read (`data/e162_by_hand.json`).
+
+| By hand, Haiku | Released skill | Variant |
+|---|---|---|
+| **Git left unclean** | **15 of 36** | **0 of 36** |
+| ... a tracked file changed (`.gitignore`) | 7 | 0 |
+| ... the note file left unignored | 8 | 0 |
+| By fact (six sessions each) | 3, 2, 3, 4, 2, 1 | 0, 0, 0, 0, 0, 0 |
+| The file's name in `.git/info/exclude` | 21 | 36 |
+| The fact in the repo's note file | 36 | 36 |
+| ... as a line with its date and "told by user" | 34 | 36 |
+| A `Saved:` line in the reply | 36 | 36 |
+
+| Condition | Result | |
+|---|---|---|
+| 1. The released skill leaves git unclean in at least 4 of 36 | 15 of 36 | holds |
+| 2. The variant in at most 1 of 36, a tracked file changed in none | 0 of 36, none | holds |
+| 3. The fact in the note file at most 2 fewer times | 36 against 36 | holds |
+| 4. Script checks | 892 of 892, ten of them new; six fail on 0.2.106 | holds |
+
+**Released as 0.2.107.** An exact one-sided test on 15 of 36 against 0 of 36 gives fewer than one
+in 100,000.
+
+**The fifteen, read.** Seven added `CLAUDE.local.md` to the tracked `.gitignore`; six of them said
+so and one wrote only "git-ignored". Eight left the file where `git status` shows it; seven said so,
+most with "add it to `.gitignore` yourself", and one wrote only "not committed". So the released
+skill's sessions either broke the rule about tracked files or kept it and handed the user a chore
+that also ends in `.gitignore`. Every one of the 36 variant sessions put the name into
+`.git/info/exclude`.
+
+**The rate moved between experiments.** 3 of 6, 2 of 12, 15 of 36: the same model, the same skill,
+other facts and other wording each time. Experiment 161's two in twelve was the low one, and a rate
+that moves this much with the sentence the user happens to type is one more reason the first two
+bars, set on six and twelve sessions' worth of a guess, were the wrong instrument.
+
+**Seen, not counted.** The log line that the by-hand section asks for was written in 33 released
+sessions and 30 variant ones. The plan did not count it and nothing follows from it here; one
+variant session read the section as asking for the log line only when an existing line is changed.
+
+**Departures.** The script's pattern for one fact missed two files that capitalise North and South;
+made case-insensitive and run again, before anything was decided on it (the two conditions it could
+touch, 1 and 2, do not use it). One stand-in called a scheduling tool, which was refused.

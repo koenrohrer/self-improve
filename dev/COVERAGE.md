@@ -48,6 +48,7 @@ commit as its result.
 | A session that changes model | script checks only | **open** | **open**: rules and cues after a switch to a small model |
 | A session that moves to another repo | E132 (the first repo's rules carried into the second 0 of 12; the second repo's own note found and used 12 of 12) | not applicable | a long session, a compaction in between, a second repo without docs of its own; the real client (stand-ins are told what was loaded) |
 | The note command and its options | script checks, E72, E73, E89 | not applicable | no open question |
+| When the note command cannot run: a note written by hand | E160 to E162 (0.2.107: by hand Haiku left git unclean in 15 of 36 sessions with the old skill, 7 of them by changing a tracked `.gitignore`, and in 0 of 36 with the two sentences; Sonnet and Opus clean 6 of 6 with either, E160; with the helper working nothing differs, E161) | not applicable | a session that goes around a helper that works; a machine really without bash, Windows: not runnable here |
 | The sessions extract (look-back's input) | script checks, E7, E118 | part of look-back | no open question |
 
 ## Not runnable from here

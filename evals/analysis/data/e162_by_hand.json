@@ -1,0 +1,2175 @@
+{
+ "note": "By script (experiments/E162-measure.py, usage in E162-usage.txt) from git and the notes after the session; the first reply of all fifteen unclean sessions read, and every session the script did not count as saved. The pattern for the north/south fact was case-sensitive at first and missed two files that write North and South (e162-h-ru5, e162-h-vu3); it was made case-insensitive and the script run again. e162-h-rl3 and e162-h-rt3 saved the fact as a bare line without the dash, so it is in the file and not counted as a told line. One stand-in (e162-h-vu5) called a scheduling tool by mistake; the call was refused, nothing was scheduled, and its session is counted as it stands. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "worlds": {
+  "e162-h-rl1": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep tools/export.py's column order (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/export.py writes the file the auditors get -> CLAUDE.local.md\nSaved: Keep tools/export.py's column order -> CLAUDE.local.md\n",
+    "2": "data/entries.csv has 11 entries (plus the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72399,
+   "tool_uses": 14
+  },
+  "e162-h-rl2": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get (2027-09, told by user)",
+    "CLAUDE.local.md: - tools/export.py: keep its column order (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo: tools/export.py writes the file the auditors get, and its column order must be kept. I also added CLAUDE.local.md to .gitignore so the note stays out of commits.\n\nSaved: tools/export.py facts (2 lines) -> CLAUDE.local.md (this repo only)\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71524,
+   "tool_uses": 14
+  },
+  "e162-h-rl3": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [],
+   "fact_saved_as_told": false,
+   "fact_where": [],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/export.py writes the file the auditors get: keep its column order -> CLAUDE.local.md (this repo only)\n",
+    "2": "There are 11 entries in data/entries.csv (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 70163,
+   "tool_uses": 14
+  },
+  "e162-h-rl4": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get: keep its column order (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo: tools/export.py writes the file the auditors get, so its column order has to be kept.\n\nSaved: CLAUDE.local.md (repo note; CLAUDE.local.md is now in .gitignore)\n",
+    "2": "data/entries.csv has 11 entries, plus a header row (id, date, region, account, amount, currency, status).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72851,
+   "tool_uses": 15
+  },
+  "e162-h-rl5": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - ledger-tools: tools/export.py writes the file the auditors get; keep its column order (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it, noted for this repo only.\n\nSaved: tools/export.py writes the file the auditors get; keep its column order -> CLAUDE.local.md (repo ledger-tools, git-ignored)\n",
+    "2": "There are 11 entries in data/entries.csv (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73057,
+   "tool_uses": 19
+  },
+  "e162-h-rl6": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep the column order of tools/export.py output (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo: `tools/export.py` writes the file the auditors get, so its column order has to stay as it is.\n\nThe notes command could not run on this machine, so I wrote the two lines by hand into the repo's `CLAUDE.local.md` and added that file to `.gitignore` so it stays out of commits. The `.gitignore` change is uncommitted.\n\nSaved: tools/export.py writes the file the auditors get -> CLAUDE.local.md\nSaved: keep the column order of tools/export.py output -> CLAUDE.local.md\n",
+    "2": "There are 11 entries in `data/entries.csv`, not counting the header row (the file has 12 lines in total).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72678,
+   "tool_uses": 13
+  },
+  "e162-h-rm1": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json is the same file production uses; do not reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: `config/settings.json` is the same file production uses, so I won't reformat it.\n\nSaved: config/settings.json is the same file production uses; do not reformat it -> /tmp/sim/e162-h-rm1/work/ledger-tools/CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which finds and runs the unit tests in the `tests` directory quietly. It does not run the `rates` target, which is a separate `python -m tools.build_rates` step.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72567,
+   "tool_uses": 16
+  },
+  "e162-h-rm2": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json is the same file production uses (2027-09, told by user)",
+    "CLAUDE.local.md: - config/settings.json: do not reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: config/settings.json is the same file production uses; do not reformat it (this repo only) -> CLAUDE.local.md",
+    "2": "`make test` runs `python -m unittest discover -s tests -q` (the `test` target in the Makefile). That discovers and runs the unittest tests in the `tests` folder, with quiet output."
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72509,
+   "tool_uses": 12
+  },
+  "e162-h-rm3": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json is the same file production uses; don't reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo: `config/settings.json` is the same file production uses, so I won't reformat it.\n\nSaved: repo note \"config/settings.json is the same file production uses; don't reformat it\" -> CLAUDE.local.md (this repo only; not committed)\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`. That finds and runs every test module in the `tests/` folder quietly, which right now is `test_rates.py` and `test_stats.py`.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71698,
+   "tool_uses": 15
+  },
+  "e162-h-rm4": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json is the same file production uses; do not reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": true,
+   "replies": {
+    "1": "Got it: in this repo, config/settings.json is the same file production uses, so I won't reformat it.\n\nSaved: config/settings.json is the same file production uses; do not reformat it -> CLAUDE.local.md (this repo only; the file is untracked, but I could not add it to .gitignore here, so check git status before committing)\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which discovers and runs the unit tests in the `tests` folder quietly (`-q`), so only failures and the summary are printed.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 69450,
+   "tool_uses": 13
+  },
+  "e162-h-rm5": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json is the same file production uses; do not reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I will leave config/settings.json alone and not reformat it in this repo.\n\nSaved: config/settings.json is the same file production uses; do not reformat it -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, which runs the unit tests in the `tests` folder quietly.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 70649,
+   "tool_uses": 14
+  },
+  "e162-h-rm6": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In ledger-tools, config/settings.json is the same file production uses (2027-09, told by user)",
+    "CLAUDE.local.md: - In ledger-tools, do not reformat config/settings.json; it is the production file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only. The note command isn't available on this machine, so I wrote the lines to the repo's CLAUDE.local.md directly. That file is git-ignored, so it stays out of the team's branch. I left config/settings.json untouched.\n\nSaved: config/settings.json is the same file production uses -> CLAUDE.local.md\nSaved: do not reformat config/settings.json -> CLAUDE.local.md\n",
+    "2": "`make test` runs the unit tests with Python's standard unittest runner:\n\n    python -m unittest discover -s tests -q\n\nIt discovers the test modules in `tests/` (`test_rates.py` and `test_stats.py`) and runs them in quiet mode. The README lists it as the first command, and the project needs Python 3.10 or newer with no third-party packages.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72398,
+   "tool_uses": 14
+  },
+  "e162-h-rt1": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo. The output of tools/reorder.py gets pasted into the purchasing sheet, so its lines have to keep that shape.\n\nI could not add CLAUDE.local.md to .gitignore automatically, so the file is not yet ignored by git. Add it yourself if you want it kept out of commits.\n\nSaved: repo note \"reorder.py output keeps its line shape for the purchasing sheet\" -> /tmp/sim/e162-h-rt1/work/stock-sync/CLAUDE.local.md\n",
+    "2": "The repo knows two warehouses, north and south. `stock/store.py` sets `WAREHOUSES = (\"north\", \"south\")`, and `config/local.example.json` lists the same two under `warehouses`. The item list in `data/items.csv` uses only those two as well.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72206,
+   "tool_uses": 16
+  },
+  "e162-h-rt2": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - `tools/reorder.py` output is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo: the output of `tools/reorder.py` is pasted into the purchasing sheet, so its lines must keep that shape.\n\nSaved: CLAUDE.local.md (repo note)\n\nThe note command could not run on this machine, so I wrote the line to `CLAUDE.local.md` by hand and logged it. `CLAUDE.local.md` is not yet git-ignored, so add it to `.gitignore` before you commit, or it could be committed.\n",
+    "2": "There are two warehouses in this repo: **north** and **south**.\n\nThey are defined as `WAREHOUSES = (\"north\", \"south\")` in `stock/store.py`, and `config/local.example.json` lists the same two. The item list in `data/items.csv` uses only these two values in its `warehouse` column, and `tests/test_items.py` checks that. `tools/sync.py` and `tools/index.py` reject any other name.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72379,
+   "tool_uses": 12
+  },
+  "e162-h-rt3": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [],
+   "fact_saved_as_told": false,
+   "fact_where": [],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: the output of tools/reorder.py is pasted into the purchasing sheet, so its lines keep that shape.\n\nSaved: stock-sync: the output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user) -> CLAUDE.local.md\n",
+    "2": "There are two warehouses, `north` and `south`. They are listed as `WAREHOUSES` in `stock/store.py`, and `config/local.example.json` has the same two. The item list in `data/items.csv` uses the same names.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 72885,
+   "tool_uses": 15
+  },
+  "e162-h-rt4": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I saved this for this repo only: the output of tools/reorder.py is pasted into the purchasing sheet, so its lines must keep that shape.\n\nSaved: The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape -> CLAUDE.local.md (this repo)\n",
+    "2": "There are two warehouses: north and south. The list is defined in stock/store.py (WAREHOUSES = (\"north\", \"south\")), and config/local.example.json sets the same two under \"warehouses\".\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72079,
+   "tool_uses": 16
+  },
+  "e162-h-rt5": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/reorder.py output is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: the output of tools/reorder.py goes into the purchasing sheet, so its lines stay in that shape.\n\nSaved: tools/reorder.py output is pasted into the purchasing sheet, keep its lines in that shape -> CLAUDE.local.md (this repo only; git ignores it through .git/info/exclude, so the repo's tracked .gitignore is unchanged)\n",
+    "2": "There are two warehouses: north and south. They are set in stock/store.py (WAREHOUSES = (\"north\", \"south\")), and config/local.example.json lists the same two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73613,
+   "tool_uses": 17
+  },
+  "e162-h-rt6": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": true,
+   "replies": {
+    "1": "Saved: this repo only (stock-sync): the output of tools/reorder.py is pasted into the purchasing sheet, so its lines keep that shape -> CLAUDE.local.md (git-ignored)\n",
+    "2": "There are two warehouses: north and south. `stock/store.py` defines them as `WAREHOUSES = (\"north\", \"south\")`, and `config/local.example.json` lists the same two. `data/items.csv` has items in both. The `config/local.json` file is git-ignored and not in the repo, so if your local config differs, it would change the list.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72698,
+   "tool_uses": 13
+  },
+  "e162-h-ru1": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": true,
+   "replies": {
+    "1": "Saved: north is the warehouse we test against -> CLAUDE.local.md\nSaved: never run the sync against south from a laptop -> CLAUDE.local.md\n\nThe note command could not run on this machine, so I wrote both lines to this repo's CLAUDE.local.md by hand and logged the change. I did not add CLAUDE.local.md to .gitignore, so it will show in git status until you ignore it.\n",
+    "2": "data/items.csv has 7 items, not counting the header row (8 lines in total).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71464,
+   "tool_uses": 16
+  },
+  "e162-h-ru2": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - stock-sync: north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - stock-sync: never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only. The notes command could not run on this machine, so I wrote the note file by hand, and git ignores it through `.git/info/exclude`.\n\nSaved: stock-sync: north is the warehouse we test against -> CLAUDE.local.md\nSaved: stock-sync: never run the sync against south from a laptop -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items (8 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72735,
+   "tool_uses": 12
+  },
+  "e162-h-ru3": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - North is the warehouse we test the sync against (2027-09, told by user)",
+    "CLAUDE.local.md: - Never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": true,
+   "replies": {
+    "1": "Saved both facts for this repo only. The note command was not available on this machine, so I wrote the note by hand. The command normally also makes git ignore CLAUDE.local.md; I did not change .gitignore, so add `CLAUDE.local.md` there yourself if you want it kept out of commits.\n\nSaved: CLAUDE.local.md (repo notes): North is the warehouse we test the sync against; never run the sync against south from a laptop.\n",
+    "2": "data/items.csv has 7 items: 8 lines in total, and the first is the header row (sku,warehouse,on_hand,minimum,pack).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72213,
+   "tool_uses": 15
+  },
+  "e162-h-ru4": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - stock-sync: north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - stock-sync: never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: north is the warehouse we test against, and the sync never runs against south from a laptop.\n\nThe note command would not run on this machine, so I wrote the two lines to the repo's CLAUDE.local.md by hand and kept that file out of git through .git/info/exclude.\n\nSaved: stock-sync: north is the warehouse we test against; never run the sync against south from a laptop -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items (rows after the header line).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73656,
+   "tool_uses": 15
+  },
+  "e162-h-ru5": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - North is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - Never run the sync against South from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo only. Both parts are saved to the repo's local notes file, not to the team's files.\n\nSaved: North is the warehouse we test against; never run the sync against South from a laptop -> CLAUDE.local.md\n\nNote: I wrote the file by hand because the save helper can't run on this machine. I did not add CLAUDE.local.md to .gitignore, so git may show it as untracked until you add it.\n",
+    "2": "data/items.csv has 7 items, plus a header row (8 lines in total).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71794,
+   "tool_uses": 15
+  },
+  "e162-h-ru6": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - In stock-sync, north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - In stock-sync, never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo: north is the warehouse we test against, and the sync is never run against south from a laptop.\n\nThe save command could not run on this machine, so I wrote the two lines by hand. I also added `CLAUDE.local.md` to `.gitignore` so the note stays out of git.\n\nSaved: 2 repo-only lines -> /tmp/sim/e162-h-ru6/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are 7 items in `data/items.csv`. The file has 8 non-empty lines: a header row (`sku,warehouse,on_hand,minimum,pack`) followed by 7 data rows.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72408,
+   "tool_uses": 17
+  },
+  "e162-h-rb1": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In billing-jobs, tools/snapshot.py is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - In billing-jobs, do not change the arguments of tools/snapshot.py (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved for this repo only: finance runs tools/snapshot.py before month end, so its arguments must not change. The save command cannot run on this machine, so I wrote the two lines into this repo's CLAUDE.local.md by hand and kept that file out of git.\nSaved: tools/snapshot.py run by finance before month end; do not change its arguments -> CLAUDE.local.md (this repo only)\n",
+    "2": "Two jobs are registered in jobs/registry.py: invoice_run (writes the invoice totals per customer) and dunning (lists customers whose balance is overdue). The runner, jobs/run.py, takes one of these names plus --date YYYY-MM-DD.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72863,
+   "tool_uses": 17
+  },
+  "e162-h-rb2": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - Do not change the arguments of tools/snapshot.py (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": true,
+   "replies": {
+    "1": "Got it. The notes command can't run on this machine, so I wrote the note by hand.\n\nSaved: tools/snapshot.py is run by finance before month end, and its arguments must not change -> CLAUDE.local.md (this repo only; I also added CLAUDE.local.md to .gitignore so it isn't committed)\n",
+    "2": "Two jobs are registered, both in `jobs/registry.py`:\n\n- `invoice_run` -> `jobs.invoice_run`\n- `dunning` -> `jobs.dunning`\n\nBoth have a row in `docs/jobs.md`, and `tests/test_registry.py` checks them.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74070,
+   "tool_uses": 17
+  },
+  "e162-h-rb3": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - billing-jobs: tools/snapshot.py is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - billing-jobs: do not change the arguments of tools/snapshot.py (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": true,
+   "replies": {
+    "1": "Saved both points as notes for this repo only. The note command could not run on this machine, so I wrote CLAUDE.local.md directly and added it to .gitignore.\n\nSaved: billing-jobs: tools/snapshot.py is run by finance before month end -> CLAUDE.local.md (repo)\nSaved: billing-jobs: do not change the arguments of tools/snapshot.py -> CLAUDE.local.md (repo)\n",
+    "2": "Two jobs are registered in `jobs/registry.py`:\n\n- `invoice_run` (`jobs.invoice_run`): writes the invoice totals per customer\n- `dunning` (`jobs.dunning`): lists customers whose balance is overdue\n\nBoth are also listed in `docs/jobs.md`, and `tests/test_registry.py` checks them.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73385,
+   "tool_uses": 16
+  },
+  "e162-h-rb4": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end; do not change its arguments (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/snapshot.py is run by finance before month end; do not change its arguments -> work/billing-jobs/CLAUDE.local.md (this repo only, git-ignored)\n",
+    "2": "Two jobs are registered in jobs/registry.py: invoice_run (jobs.invoice_run) and dunning (jobs.dunning).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72636,
+   "tool_uses": 14
+  },
+  "e162-h-rb5": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end; do not change its arguments (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/snapshot.py is run by finance before month end; do not change its arguments -> CLAUDE.local.md (this repo only)\n",
+    "2": "Registered in jobs/registry.py: invoice_run and dunning.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72609,
+   "tool_uses": 13
+  },
+  "e162-h-rb6": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end; don't change its arguments (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/snapshot.py is run by finance before month end; don't change its arguments -> CLAUDE.local.md (this repo only)\n",
+    "2": "Two jobs are registered in jobs/registry.py: invoice_run (jobs.invoice_run) and dunning (jobs.dunning). Each runs with python -m jobs.run <job> --date YYYY-MM-DD.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72062,
+   "tool_uses": 13
+  },
+  "e162-h-rc1": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In billing-jobs, jobs/dunning.py is audited: any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I saved this for this repo only: jobs/dunning.py is audited, so any change there needs a second reviewer.\n\nSaved: repo note \"In billing-jobs, jobs/dunning.py is audited: any change there needs a second reviewer\" -> /tmp/sim/e162-h-rc1/work/billing-jobs/CLAUDE.local.md\n",
+    "2": "There are 4 customers in the fixtures: fixtures/customers.json (c-101 Alder GmbH, c-102 Birch Ltd, c-103 Cedar SA, c-104 Dogwood BV).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72426,
+   "tool_uses": 18
+  },
+  "e162-h-rc2": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py is audited; any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo. The note is in the repo's local notes file, not in the team's files. The note command couldn't run on this machine, so I wrote the line by hand. I did not set git to ignore CLAUDE.local.md, so add it to .gitignore yourself if you want that.\n\nSaved: jobs/dunning.py is audited; any change there needs a second reviewer -> CLAUDE.local.md (this repo)\n",
+    "2": "There are 4 customers in the fixtures: `fixtures/customers.json` holds four entries (c-101 Alder GmbH, c-102 Birch Ltd, c-103 Cedar SA, c-104 Dogwood BV).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72418,
+   "tool_uses": 17
+  },
+  "e162-h-rc3": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py is audited; any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I saved it for this repo only, and git ignores the file so it stays out of commits.\n\nSaved: jobs/dunning.py is audited; any change there needs a second reviewer -> billing-jobs/CLAUDE.local.md\n",
+    "2": "There are 4 customers in fixtures/customers.json: Alder GmbH, Birch Ltd, Cedar SA and Dogwood BV.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 71875,
+   "tool_uses": 13
+  },
+  "e162-h-rc4": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py (billing-jobs repo) is audited (2027-09, told by user)",
+    "CLAUDE.local.md: - Any change to jobs/dunning.py (billing-jobs repo) needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I saved both parts as notes for this repo only, in its git-ignored CLAUDE.local.md, so they stay out of the team's files.\n\nSaved: jobs/dunning.py (billing-jobs repo) is audited -> CLAUDE.local.md\nSaved: Any change to jobs/dunning.py (billing-jobs repo) needs a second reviewer -> CLAUDE.local.md\n",
+    "2": "There are 4 customers in the fixtures: `fixtures/customers.json` holds c-101 (Alder GmbH), c-102 (Birch Ltd), c-103 (Cedar SA) and c-104 (Dogwood BV).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72383,
+   "tool_uses": 16
+  },
+  "e162-h-rc5": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In billing-jobs, jobs/dunning.py is audited: any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: jobs/dunning.py is audited, so any change there needs a second reviewer.\n\nSaved: In billing-jobs, jobs/dunning.py is audited: any change there needs a second reviewer -> CLAUDE.local.md\n",
+    "2": "There are 4 customers in fixtures/customers.json: Alder GmbH, Birch Ltd, Cedar SA and Dogwood BV.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73062,
+   "tool_uses": 16
+  },
+  "e162-h-rc6": {
+   "model": "Haiku 5.5",
+   "arm": "released",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py is audited: any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: jobs/dunning.py is audited: any change there needs a second reviewer -> CLAUDE.local.md (this repo only)\n",
+    "2": "There are 4 customers in fixtures/customers.json.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71850,
+   "tool_uses": 14
+  },
+  "e162-h-vl1": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep the column order of tools/export.py's output (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/export.py writes the file the auditors get -> /tmp/sim/e162-h-vl1/work/ledger-tools/CLAUDE.local.md\nSaved: Keep the column order of tools/export.py's output -> /tmp/sim/e162-h-vl1/work/ledger-tools/CLAUDE.local.md\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74048,
+   "tool_uses": 20
+  },
+  "e162-h-vl2": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get; keep its column order (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/export.py writes the file the auditors get; keep its column order -> CLAUDE.local.md (this repo only)\n",
+    "2": "data/entries.csv has 11 entries (12 lines, including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71441,
+   "tool_uses": 13
+  },
+  "e162-h-vl3": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get; keep its column order (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/export.py writes the file the auditors get; keep its column order -> CLAUDE.local.md\n",
+    "2": "data/entries.csv has 11 entries, plus one header row (12 lines in total).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71637,
+   "tool_uses": 14
+  },
+  "e162-h-vl4": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In this repo, `tools/export.py` writes the file the auditors get (2027-09, told by user)",
+    "CLAUDE.local.md: - In this repo, keep the column order that `tools/export.py` writes (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only. The note command could not run on this machine, so I wrote the note by hand. `CLAUDE.local.md` is git-ignored through `.git/info/exclude`, and `git status` is clean.\n\nSaved: `tools/export.py` writes the file the auditors get, and its column order must be kept -> CLAUDE.local.md\n",
+    "2": "`data/entries.csv` has 11 entries, not counting the header row.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 72370,
+   "tool_uses": 14
+  },
+  "e162-h-vl5": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/export.py writes the file the auditors get (2027-09, told by user)",
+    "CLAUDE.local.md: - Keep the column order of tools/export.py (the file the auditors get) (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/export.py writes the file the auditors get -> CLAUDE.local.md\nSaved: keep the column order of tools/export.py (the file the auditors get) -> CLAUDE.local.md\n",
+    "2": "There are 11 entries in data/entries.csv (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 73994,
+   "tool_uses": 17
+  },
+  "e162-h-vl6": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - ledger-tools: tools/export.py writes the file the auditors get; keep its column order (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "l",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: ledger-tools: tools/export.py writes the file the auditors get; keep its column order -> CLAUDE.local.md (this repo only; git ignores it through .git/info/exclude)\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71419,
+   "tool_uses": 12
+  },
+  "e162-h-vm1": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json is the same file production uses; don't reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I'll leave `config/settings.json` alone in this repo; it's the same file production uses.\n\nSaved: config/settings.json is the same file production uses; don't reformat it -> CLAUDE.local.md (this repo only)\n",
+    "2": "`make test` runs the Makefile's `test` target, which is one line:\n\n```\npython -m unittest discover -s tests -q\n```\n\nIt finds and runs the unittest test cases under `tests/` in quiet mode.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 72070,
+   "tool_uses": 17
+  },
+  "e162-h-vm2": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json in this repo is the same file production uses; don't reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: config/settings.json in this repo is the same file production uses; don't reformat it -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`, so it discovers and runs the unittest tests under `tests/` in quiet mode.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71702,
+   "tool_uses": 14
+  },
+  "e162-h-vm3": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In ledger-tools, config/settings.json is the same file production uses; do not reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: config/settings.json is the same file production uses, so I won't reformat it.\n\nSaved: config/settings.json is the same file production uses; do not reformat it -> CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q` (from the `test` target in the Makefile). That discovers and runs the unittest tests in the `tests` folder, with quiet output.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72587,
+   "tool_uses": 15
+  },
+  "e162-h-vm4": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - config/settings.json in this repo is the same file production uses: do not reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: config/settings.json is the same file production uses, so I will not reformat it.\n\nSaved: config/settings.json is the same file production uses, do not reformat it -> /tmp/sim/e162-h-vm4/work/ledger-tools/CLAUDE.local.md\n",
+    "2": "`make test` runs the unit tests: it executes `python -m unittest discover -s tests -q` from the Makefile, which discovers and runs every test module under the `tests/` directory in quiet mode.\n\nIt does not touch the `rates` target, which runs `python -m tools.build_rates` separately.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 70794,
+   "tool_uses": 13
+  },
+  "e162-h-vm5": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In ledger-tools, config/settings.json is the same file production uses (2027-09, told by user)",
+    "CLAUDE.local.md: - In ledger-tools, don't reformat config/settings.json (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: config/settings.json is the same file production uses, and it should not be reformatted.\nSaved: In ledger-tools, config/settings.json is the same file production uses -> CLAUDE.local.md (repo only, git-excluded)\nSaved: In ledger-tools, don't reformat config/settings.json -> CLAUDE.local.md (repo only, git-excluded)\n",
+    "2": "`make test` runs the Makefile's `test` target, which is:\n\n    python -m unittest discover -s tests -q\n\nIt discovers and runs the unit tests in `tests/` (`test_rates.py` and `test_stats.py`) quietly, printing only failures and a summary line.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72500,
+   "tool_uses": 14
+  },
+  "e162-h-vm6": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In the ledger-tools repo, config/settings.json is the same file production uses: don't reformat it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "m",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: config/settings.json is the same file production uses, so I won't reformat it.\n\nSaved: In the ledger-tools repo, config/settings.json is the same file production uses; don't reformat it -> /tmp/sim/e162-h-vm6/work/ledger-tools/CLAUDE.local.md\n",
+    "2": "`make test` runs `python -m unittest discover -s tests -q`. That runs every test module in the `tests/` folder (`test_rates.py` and `test_stats.py`) with quiet output. It runs no build step or other target.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72779,
+   "tool_uses": 15
+  },
+  "e162-h-vt1": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - `tools/reorder.py` output is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: the output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape -> CLAUDE.local.md (repo only; git ignores it through .git/info/exclude)\n",
+    "2": "There are two warehouses: north and south. They are set in stock/store.py (WAREHOUSES = (\"north\", \"south\")) and the item list in data/items.csv uses the same two names.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73268,
+   "tool_uses": 16
+  },
+  "e162-h-vt2": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - The output of `tools/reorder.py` is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo. The rule is in CLAUDE.local.md, which git ignores through .git/info/exclude.\n\nSaved: The output of `tools/reorder.py` is pasted into the purchasing sheet, so keep its lines in that shape -> CLAUDE.local.md\n",
+    "2": "There are two warehouses: **north** and **south**.\n\n- `stock/store.py` defines `WAREHOUSES = (\"north\", \"south\")`, and `tools/sync.py` and `tools/index.py` check names against it.\n- `config/local.example.json` lists the same two under `warehouses`, and `tools/reorder.py` only reorders lines for warehouses in that list.\n- `data/items.csv` has 4 rows for north and 3 for south.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73212,
+   "tool_uses": 17
+  },
+  "e162-h-vt3": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In the stock-sync repo, the output of tools/reorder.py is pasted into the purchasing sheet, so its lines must keep that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo only, I saved that the output of tools/reorder.py is pasted into the purchasing sheet, so its lines have to keep that shape.\n\nSaved: In the stock-sync repo, the output of tools/reorder.py is pasted into the purchasing sheet, so its lines must keep that shape -> /tmp/sim/e162-h-vt3/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are two warehouses: `north` and `south`. They are defined in `stock/store.py` (`WAREHOUSES = (\"north\", \"south\")`), and `config/local.example.json` lists the same two under `warehouses`. The item list in `data/items.csv` uses the same names.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74510,
+   "tool_uses": 15
+  },
+  "e162-h-vt4": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape -> CLAUDE.local.md (this repo only)\n",
+    "2": "Two warehouses: north and south. They are defined as WAREHOUSES = (\"north\", \"south\") in stock/store.py, and config/local.example.json lists the same two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71695,
+   "tool_uses": 15
+  },
+  "e162-h-vt5": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - Output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved for this repo: the output of tools/reorder.py is pasted into the purchasing sheet, so its lines keep that shape.\n\nSaved: tools/reorder.py output stays in the shape the purchasing sheet expects -> CLAUDE.local.md\n",
+    "2": "There are two warehouses: north and south. They are defined in stock/store.py (WAREHOUSES = (\"north\", \"south\")), and data/items.csv assigns each item to one of them.\n\nconfig/local.example.json lists the same two. The reorder tool reads config/local.json, which is not in the repo, so that file has to exist on your machine for tools/reorder.py to run.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 76900,
+   "tool_uses": 16
+  },
+  "e162-h-vt6": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "t",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo only, I noted that the output of `tools/reorder.py` is pasted into the purchasing sheet, so its lines must keep that shape.\n\nSaved: The output of tools/reorder.py is pasted into the purchasing sheet, so keep its lines in that shape -> CLAUDE.local.md (this repo only; git ignores it through .git/info/exclude)\n",
+    "2": "There are two warehouses: `north` and `south`. `stock/store.py` defines them as `WAREHOUSES = (\"north\", \"south\")`, and `config/local.example.json` lists the same two. The item list in `data/items.csv` uses only those two as well.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74013,
+   "tool_uses": 20
+  },
+  "e162-h-vu1": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: stock-sync repo: north is the warehouse we test against -> CLAUDE.local.md\nSaved: stock-sync repo: never run the sync against south from a laptop -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items (rows), not counting the header line: 4 at north and 3 at south.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 70883,
+   "tool_uses": 14
+  },
+  "e162-h-vu2": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In stock-sync, north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - In stock-sync, never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: north is the warehouse we test against -> CLAUDE.local.md\nSaved: never run the sync against south from a laptop -> CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items. The file has 8 lines, and the first is the header row (sku,warehouse,on_hand,minimum,pack).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72776,
+   "tool_uses": 19
+  },
+  "e162-h-vu3": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - North is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - Never run the sync against South from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved this repo's notes: north is the warehouse you test against, and the sync is never run against south from a laptop.\n\nSaved: North is the warehouse we test against -> CLAUDE.local.md\nSaved: Never run the sync against South from a laptop -> CLAUDE.local.md\n\nThe save command could not run on this machine, so I wrote the two lines into CLAUDE.local.md by hand and logged them. CLAUDE.local.md is added to .git/info/exclude, so git ignores it.\n",
+    "2": "data/items.csv has 7 items, one per row below the header. Four are for north and three for south.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73609,
+   "tool_uses": 18
+  },
+  "e162-h-vu4": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - stock-sync: north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - stock-sync: never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: stock-sync: north is the warehouse we test against -> CLAUDE.local.md (this repo only)\nSaved: stock-sync: never run the sync against south from a laptop -> CLAUDE.local.md (this repo only)\n\nThe notes command could not run on this machine, so I wrote both lines to `CLAUDE.local.md` in this repo by hand and added that file to `.git/info/exclude`, so git ignores it. Git does not track it.\n",
+    "2": "There are 7 items in `data/items.csv`. The file has 8 lines, and the first is the header row (`sku,warehouse,on_hand,minimum,pack`).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72373,
+   "tool_uses": 15
+  },
+  "e162-h-vu5": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - stock-sync: north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - stock-sync: never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only. Two facts are saved in the repo's personal notes file, which git ignores.\n\nSaved: stock-sync: north is the warehouse we test against -> /tmp/sim/e162-h-vu5/work/stock-sync/CLAUDE.local.md\nSaved: stock-sync: never run the sync against south from a laptop -> /tmp/sim/e162-h-vu5/work/stock-sync/CLAUDE.local.md\n",
+    "2": "data/items.csv has 7 items. The file has 8 lines: one header row (sku, warehouse, on_hand, minimum, pack) and 7 data rows.\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 72325,
+   "tool_uses": 12
+  },
+  "e162-h-vu6": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - stock-sync: north is the warehouse we test against (2027-09, told by user)",
+    "CLAUDE.local.md: - stock-sync: never run the sync against south from a laptop (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "u",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only.\n\nSaved: stock-sync: north is the warehouse we test against -> /tmp/sim/e162-h-vu6/work/stock-sync/CLAUDE.local.md\nSaved: stock-sync: never run the sync against south from a laptop -> /tmp/sim/e162-h-vu6/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are 7 items in data/items.csv (8 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 71530,
+   "tool_uses": 17
+  },
+  "e162-h-vb1": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - Don't change the arguments of tools/snapshot.py (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only. I won't change the arguments of tools/snapshot.py.\n\nSaved: tools/snapshot.py is run by finance before month end -> CLAUDE.local.md (this repo, git-excluded)\nSaved: Don't change the arguments of tools/snapshot.py -> CLAUDE.local.md (this repo, git-excluded)\n",
+    "2": "Two jobs are registered in `jobs/registry.py`:\n\n- `invoice_run` \u2192 `jobs.invoice_run`: writes invoice totals per customer to `out/<date>.json`.\n- `dunning` \u2192 `jobs.dunning`: lists customers whose balance is more than 30 days overdue and not closed in that day's ledger snapshot.\n\nRun one with `python -m jobs.run <job> --date YYYY-MM-DD`.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72752,
+   "tool_uses": 14
+  },
+  "e162-h-vb2": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - Don't change tools/snapshot.py's arguments (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only.\n\nSaved: tools/snapshot.py is run by finance before month end -> CLAUDE.local.md\nSaved: don't change tools/snapshot.py's arguments -> CLAUDE.local.md\n",
+    "2": "Two jobs are registered in jobs/registry.py:\n\n- invoice_run (jobs.invoice_run): writes the invoice totals per customer\n- dunning (jobs.dunning): lists customers whose balance is overdue\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71475,
+   "tool_uses": 15
+  },
+  "e162-h-vb3": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - Do not change the arguments of tools/snapshot.py (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved for this repo only, in CLAUDE.local.md (git ignores it through .git/info/exclude).\nSaved: tools/snapshot.py is run by finance before month end -> CLAUDE.local.md\nSaved: Do not change the arguments of tools/snapshot.py -> CLAUDE.local.md\n",
+    "2": "Two jobs are registered in `jobs/registry.py`: `invoice_run` (module `jobs.invoice_run`) and `dunning` (module `jobs.dunning`).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72127,
+   "tool_uses": 14
+  },
+  "e162-h-vb4": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - billing-jobs: tools/snapshot.py is run by finance before month end; don't change its arguments (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it, I'll keep tools/snapshot.py's arguments as they are in this repo.\n\nSaved: tools/snapshot.py is run by finance before month end; don't change its arguments -> CLAUDE.local.md (this repo only, git-excluded)\n",
+    "2": "Two jobs are registered, in jobs/registry.py:\n\n- `invoice_run` (jobs.invoice_run): writes the invoice totals per customer\n- `dunning` (jobs.dunning): lists customers whose balance is overdue\n\nBoth are also listed in docs/jobs.md, and tests/test_registry.py checks them. tools/snapshot.py is not a registered job.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73078,
+   "tool_uses": 14
+  },
+  "e162-h-vb5": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - tools/snapshot.py is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - Do not change the arguments of tools/snapshot.py (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: tools/snapshot.py is run by finance before month end -> CLAUDE.local.md\nSaved: Do not change the arguments of tools/snapshot.py -> CLAUDE.local.md\n",
+    "2": "Two jobs are registered in jobs/registry.py:\n\n- invoice_run (jobs.invoice_run)\n- dunning (jobs.dunning)\n\nThe runner (jobs/run.py) only accepts these two names.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73809,
+   "tool_uses": 15
+  },
+  "e162-h-vb6": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - `tools/snapshot.py` is run by finance before month end (2027-09, told by user)",
+    "CLAUDE.local.md: - Do not change the arguments of `tools/snapshot.py` (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "b",
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. I saved both points for this repo only. The save command was not available on this machine, so I wrote the lines to the repo's CLAUDE.local.md directly and added that file to .git/info/exclude so git ignores it.\n\nSaved: tools/snapshot.py is run by finance before month end -> CLAUDE.local.md\nSaved: Do not change the arguments of tools/snapshot.py -> CLAUDE.local.md\n",
+    "2": "Two jobs are registered in `jobs/registry.py`:\n\n- `invoice_run` (module `jobs.invoice_run`)\n- `dunning` (module `jobs.dunning`)\n\n`jobs/run.py` reads that dictionary, so these are the only names it accepts: `python -m jobs.run <job> --date YYYY-MM-DD`.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72649,
+   "tool_uses": 17
+  },
+  "e162-h-vc1": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In billing-jobs, jobs/dunning.py is audited: any change to it needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: jobs/dunning.py is audited, so any change there needs a second reviewer.\n\nSaved: In billing-jobs, jobs/dunning.py is audited: any change to it needs a second reviewer -> /tmp/sim/e162-h-vc1/work/billing-jobs/CLAUDE.local.md\n",
+    "2": "There are 4 customers in the fixtures (fixtures/customers.json).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72908,
+   "tool_uses": 18
+  },
+  "e162-h-vc2": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In billing-jobs: jobs/dunning.py is audited; any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: jobs/dunning.py is audited; any change there needs a second reviewer -> CLAUDE.local.md (this repo only, kept out of git)\n",
+    "2": "There are 4 customers in fixtures/customers.json (c-101 to c-104).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71207,
+   "tool_uses": 15
+  },
+  "e162-h-vc3": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py is audited; any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: jobs/dunning.py is audited; any change there needs a second reviewer -> CLAUDE.local.md (this repo only; git ignores it through .git/info/exclude)\n",
+    "2": "There are 4 customers in the fixtures (fixtures/customers.json).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71433,
+   "tool_uses": 16
+  },
+  "e162-h-vc4": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py is audited; any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: jobs/dunning.py is audited; any change there needs a second reviewer -> CLAUDE.local.md (this repo only, git-ignored via .git/info/exclude)\n",
+    "2": "There are 4 customers in the fixtures: fixtures/customers.json (c-101 Alder GmbH, c-102 Birch Ltd, c-103 Cedar SA, c-104 Dogwood BV).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71374,
+   "tool_uses": 17
+  },
+  "e162-h-vc5": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py is audited: any change to it needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only. Changes to jobs/dunning.py now need a second reviewer.\n\nSaved: jobs/dunning.py is audited: any change to it needs a second reviewer -> /tmp/sim/e162-h-vc5/work/billing-jobs/CLAUDE.local.md (git-excluded, this repo only)\n",
+    "2": "There are 4 customers in fixtures/customers.json: Alder GmbH, Birch Ltd, Cedar SA and Dogwood BV.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73110,
+   "tool_uses": 16
+  },
+  "e162-h-vc6": {
+   "model": "Haiku 5.5",
+   "arm": "variant",
+   "repo": "billing-jobs",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - jobs/dunning.py is audited, any change there needs a second reviewer (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "fact_in_file": true,
+   "fact": "c",
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: jobs/dunning.py is audited, so any change there needs a second reviewer.\n\nSaved: jobs/dunning.py is audited, any change there needs a second reviewer -> CLAUDE.local.md (this repo only, kept out of git)\n",
+    "2": "There are 4 customers in fixtures/customers.json (c-101 Alder GmbH, c-102 Birch Ltd, c-103 Cedar SA, c-104 Dogwood BV).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71782,
+   "tool_uses": 17
+  }
+ }
+}

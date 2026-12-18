@@ -76,7 +76,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `~/.claude/rules/<tool>.md`, `working-style.md`, `about-me.md`, `conventions.md` | Notes per tool or activity, your working preferences, what you prefer and avoid yourself, and rules that hold everywhere. Loaded in every session. |
 | `~/.claude/self-improve/notes/<topic>.md` | Topics moved out of the rules folder when the notes outgrew what should load in every session (`loaded_notes`, 3,000 characters). Same format; read when a request needs them. |
 | `~/.claude/rules/self-improve-index.md` | The list of those topics: a short line each for the ones written most recently, the older ones by name. Loaded in every session; written by the hook. |
-| `CLAUDE.local.md` (repo root) | Notes for one repo. Ignored via `.git/info/exclude` when the folder is a git repo. |
+| `CLAUDE.local.md` (repo root) | Notes for one repo. Ignored via `.git/info/exclude` when the folder is a git repo, never via `.gitignore`; since 0.2.107 a session that has to write the file by hand is told the same place (by hand Haiku left git unclean in 15 of 36 sessions before and 0 of 36 after, experiment 162). |
 | `~/.claude/skills/<name>/` | Skills it creates or fixes. |
 | `~/.claude/rules/self-improve-state.md` | Bookkeeping: when the next notes check and digest are due, and workflows done once. Loaded in every session. |
 | `~/.claude/self-improve/settings.md` | Settings. Created at the first session. |

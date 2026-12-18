@@ -1181,6 +1181,19 @@ a third but a rule broken now and then: in each, one session changed a tracked `
 personal note, and with the two sentences none did. The bar belonged on the rule, and a plan that
 puts it there is the next step, not a release on these.
 
+Experiment 162 (`experiments/E162-a-repo-note-written-by-hand-the-rule.md`) was the third run on
+the two sentences and was declared the last before it began. Its plan says plainly what it changed
+after two misses: three times the sessions, and a bar of one in nine instead of one in three, because
+what is at stake is a fixed rule and not a convenience. It also works out what that lowering can cost:
+a variant that does nothing passes at most about six times in a hundred. The count left no room for
+that: the released skill left git unclean in 15 of 36 Haiku sessions, seven by editing a tracked
+`.gitignore`, and the variant in none of 36. Released as 0.2.107. Two things are worth keeping from
+the three experiments together. A rate measured on six or twelve sessions moved from a half to a sixth
+to four in ten with nothing changed but the user's sentence, so a bar on such a rate needs either many
+sessions or a wide margin. And a bar should sit on what the change protects: had the first plan asked
+"is a tracked file ever changed, and does the variant stop it", twelve sessions would have been read
+the same way thirty-six were.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -2095,6 +2095,25 @@ cok("notes-show: the closing line counts only what the plugin wrote", "In the cl
 cok("notes-show: the sentence of the wording that was not released is gone", "each file's number of lines" not in ns)
 cok("notes-show: it still changes nothing", "Give the user a quick, read-only view of what the plugin has written. Change nothing." in ns)
 
+# --- a repo's note written by hand (0.2.107, experiments 160 to 162) ---
+# When the note command cannot run, a session writes CLAUDE.local.md itself. The skill now says where the ignore
+# goes. The first six fail on 0.2.106's skill; the last four say what the helper itself does and hold on both.
+cap = (PLUGIN / "skills/capture-knowledge/SKILL.md").read_text(encoding="utf-8")
+hand = cap[cap.index("## If the command cannot run"):]
+cok("by hand: the helper's own ignore is named where the command is described", "the command also makes git ignore `CLAUDE.local.md` through the repo's own `.git/info/exclude`, never through `.gitignore`, and refuses when git already tracks that file" in cap)
+cok("by hand: a note that is true only for the current repo goes into CLAUDE.local.md in the repo's root", "A note that is true only for the current repo goes into `CLAUDE.local.md` in that repo's root instead, as the same kind of line." in hand, hand)
+cok("by hand: the file stays out of git and no tracked file is changed for it", "That file must stay out of git, and no file that git tracks is changed for it" in hand, hand)
+cok("by hand: the ignore line goes into .git/info/exclude unless it is there, and never into .gitignore", "add the line `CLAUDE.local.md` to `.git/info/exclude` (which git does not track) unless it is there already, and never to `.gitignore`." in hand, hand)
+cok("by hand: a tracked CLAUDE.local.md is the team's: show the line and wait", "If git already tracks `CLAUDE.local.md`, it is the team's: show the line and wait for the user's OK." in hand, hand)
+cok("by hand: the repo sentences stand after the line format and before reading the file", hand.index("found by Claude, check: `<check>`)`.") < hand.index("A note that is true only for the current repo") < hand.index("If git already tracks") < hand.index("Read the file first"), hand)
+hb = Box(); git(hb.proj, "init", "-q"); (hb.proj / ".gitignore").write_text("out/\nconfig/local.json\n"); git(hb.proj, "add", ".gitignore"); git(hb.proj, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start")
+rc, out, err = note(hb, "repo", "The export keeps its column order")
+cok("by hand: what the skill says is what the helper does: the name is in .git/info/exclude", "CLAUDE.local.md" in (hb.proj / ".git/info/exclude").read_text(), out + err)
+cok("by hand: the helper leaves a tracked .gitignore as it was, also one that names a local file", (hb.proj / ".gitignore").read_text() == "out/\nconfig/local.json\n", (hb.proj / ".gitignore").read_text())
+cok("by hand: after the helper's save git shows nothing", git(hb.proj, "status", "--porcelain").stdout.strip() == "", git(hb.proj, "status", "--porcelain").stdout)
+rc, out, err = note(hb, "repo", "The auditors get the export")
+cok("by hand: a second save does not add the name to .git/info/exclude twice", (hb.proj / ".git/info/exclude").read_text().count("CLAUDE.local.md") == 1, (hb.proj / ".git/info/exclude").read_text())
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])
