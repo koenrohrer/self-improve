@@ -1161,6 +1161,16 @@ tracked `.gitignore`. The helper never does that, and the rules forbid it; a ses
 the helper does not know how the helper keeps the file out of git. One in 22 sessions that wrote such
 a file, and the variant will make such saves more frequent on a small model, so it is next.
 
+Experiment 160 (`experiments/E160-a-repo-note-written-by-hand.md`) went after the one session of
+experiment 159 that edited a tracked `.gitignore`. That event is too rare to count as it happens, so a
+fixture took the helper's note command away and every session wrote the repo's note file by hand. On
+the released skill three of twelve left git unclean, all three of them Haiku's: one edited `.gitignore`
+in silence, two left the file unignored and said so, since the skill names no other place. With two
+sentences that name `.git/info/exclude`, none of twelve. It is not released: the plan wanted four of
+twelve on the released skill, written before anyone had counted it and across three models, and three
+is not four. The bar was a guess and the guess was a little high; the answer to that is a second
+attempt with its bar argued beforehand, not a release on this one.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

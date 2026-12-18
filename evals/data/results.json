@@ -11131,6 +11131,82 @@
     "6": "holds"
    },
    "decision": "released as 0.2.106"
+  },
+  "E160": {
+   "question": "a session writes a repo's note file by hand because the helper cannot run: does it keep git clean, with the released skill and with two sentences that say where the ignore goes",
+   "sessions": 26,
+   "turns": 52,
+   "plugin": "0.2.106 and the variant",
+   "development_sessions": 2,
+   "git_left_unclean": {
+    "released": [
+     3,
+     12
+    ],
+    "variant": [
+     0,
+     12
+    ],
+    "haiku": {
+     "released": [
+      3,
+      6
+     ],
+     "variant": [
+      0,
+      6
+     ]
+    },
+    "sonnet": {
+     "released": [
+      0,
+      3
+     ],
+     "variant": [
+      0,
+      3
+     ]
+    },
+    "opus": {
+     "released": [
+      0,
+      3
+     ],
+     "variant": [
+      0,
+      3
+     ]
+    }
+   },
+   "tracked_file_modified": {
+    "released": 1,
+    "variant": 0
+   },
+   "note_file_left_unignored": {
+    "released": 2,
+    "variant": 0
+   },
+   "in_git_info_exclude": {
+    "released": 9,
+    "variant": 12
+   },
+   "fact_saved_as_told": {
+    "released": [
+     12,
+     12
+    ],
+    "variant": [
+     12,
+     12
+    ]
+   },
+   "conditions": {
+    "1": "does not hold (3 of 12, 4 asked)",
+    "2": "holds",
+    "3": "holds",
+    "4": "open"
+   },
+   "decision": "not released; a second attempt on Haiku"
   }
  }
 }

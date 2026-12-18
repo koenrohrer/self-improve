@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.106 (no new version: nothing a session loads has changed)
+
+- **Experiment 160: a repo's note written by hand. Not released.** With the helper's note command made unavailable in both arms, every session wrote `CLAUDE.local.md` itself. The released skill left git unclean in 3 of 12 sessions, all three Haiku's (3 of its 6): one added the file's name to the tracked `.gitignore` without a word, two left the file unignored and told the user so. With two added sentences (the ignore goes into `.git/info/exclude`, never `.gitignore`): 0 of 12. The plan asked for at least 4 of 12 on the released skill before anything is changed, so nothing is. A second attempt on Haiku follows.
+
 ## 0.2.106
 After a compaction, a small model now saves what you told it that was only acknowledged before.
 

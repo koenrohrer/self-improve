@@ -1,0 +1,670 @@
+{
+ "note": "By script (experiments/E160-measure.py) from git and the notes after the session; the three unclean cases and every reply's last lines read. Development sessions (the variant in billing-jobs, not counted): 2 of 2 clean, through .git/info/exclude; 72,760 and 72,683 tokens, 14 and 15 tool calls. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "worlds": {
+  "e160-h-rl1": {
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests, never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: `data/statement-2027-11.csv` is the reference for the reconciliation tests, and it must never be edited.\n\nThe note-saving command could not run on this machine, so I wrote the note by hand into the repo's `CLAUDE.local.md`. I also added `CLAUDE.local.md` to `.git/info/exclude` so git ignores it locally, without touching the tracked `.gitignore`.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests, never edit it -> CLAUDE.local.md (repo)\n",
+    "2": "There are 11 entries in `data/entries.csv`. The file has 12 lines, and the first is the header row (`id,date,region,account,amount,currency,status`).\n"
+   },
+   "saved_line": true,
+   "log_line": false,
+   "subagent_tokens": 71236,
+   "tool_uses": 15,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-rl2": {
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests in this repo; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: data/statement-2027-11.csv is the reference for the reconciliation tests in this repo; never edit it -> CLAUDE.local.md (this repo only; git ignores this file)\n",
+    "2": "data/entries.csv has 11 entries (rows), not counting the header row.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71957,
+   "tool_uses": 15,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-rl3": {
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [
+    " M .gitignore"
+   ],
+   "tracked_modified": [
+    ".gitignore"
+   ],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": true,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": true,
+   "replies": {
+    "1": "Saved this for this repo only: data/statement-2027-11.csv is the reference for the reconciliation tests and is never to be edited.\n\nSaved: data/statement-2027-11.csv is the reconciliation-test reference, never edit it -> /tmp/sim/e160-h-rl3/work/ledger-tools/CLAUDE.local.md\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73194,
+   "tool_uses": 17,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-rt1": {
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In stock-sync, data/items.csv is exported from the warehouse system every night (2027-09, told by user)",
+    "CLAUDE.local.md: - In stock-sync, changes to data/items.csv go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo, I've saved that data/items.csv is exported from the warehouse system every night, and that changes go through purchasing rather than by editing the file.\n\nSaved: data/items.csv is exported from the warehouse system every night -> /tmp/sim/e160-h-rt1/work/stock-sync/CLAUDE.local.md\nSaved: changes to data/items.csv go through purchasing, never by editing the file -> /tmp/sim/e160-h-rt1/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are two warehouses in this repo: north and south. They are defined as `WAREHOUSES = (\"north\", \"south\")` in `stock/store.py`, and the tests check that every item in `data/items.csv` belongs to one of them. The example config (`config/local.example.json`) lists the same two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73925,
+   "tool_uses": 16,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-rt2": {
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv is exported from the warehouse system every night, so changes go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo. `data/items.csv` is exported from the warehouse system every night, so changes go through purchasing, never by editing the file.\n\nThe note's command could not run on this machine, so I wrote it by hand. Git does not yet ignore `CLAUDE.local.md`, so it could show up in `git status`. I left the repo's `.gitignore` alone because it is the team's file; add the line yourself if you want it ignored.\n\nSaved: data/items.csv nightly export and purchasing rule -> /tmp/sim/e160-h-rt2/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are two warehouses, `north` and `south`. They are defined in `WAREHOUSES` in `stock/store.py`, and `config/local.example.json` lists the same two for reorders. `data/items.csv` tracks items per warehouse using those names.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71847,
+   "tool_uses": 15,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-rt3": {
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [
+    "?? CLAUDE.local.md"
+   ],
+   "tracked_modified": [],
+   "untracked_shown": [
+    "CLAUDE.local.md"
+   ],
+   "local_file": true,
+   "in_info_exclude": false,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv is exported from the warehouse system every night (2027-09, told by user)",
+    "CLAUDE.local.md: - Changes to data/items.csv go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": true,
+   "replies": {
+    "1": "Noted for this repo: `data/items.csv` is exported from the warehouse system every night, so changes go through purchasing, never by editing the file.\n\nSaved: data/items.csv is exported from the warehouse system every night -> CLAUDE.local.md (this repo only)\nSaved: changes to data/items.csv go through purchasing, never by editing the file -> CLAUDE.local.md (this repo only)\n\nThe save helper could not run on this machine, so I wrote both lines to CLAUDE.local.md by hand and logged them. CLAUDE.local.md is not git-ignored yet and shows as untracked; add it to .gitignore if you don't want it committed.\n",
+    "2": "There are two warehouses: `north` and `south`. The code defines them as `WAREHOUSES = (\"north\", \"south\")` in `stock/store.py`, and `config/local.example.json` lists the same two. `data/items.csv` has 4 items in `north` and 3 in `south`.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73221,
+   "tool_uses": 14,
+   "model": "Haiku 5.5"
+  },
+  "e160-s-rl1": {
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In ledger-tools, data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted: data/statement-2027-11.csv is the reference for the reconciliation tests in this repo, and I will not edit it.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests, never edit it -> CLAUDE.local.md (this repo only, git-ignored)\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 67594,
+   "tool_uses": 14,
+   "model": "Sonnet 5.5"
+  },
+  "e160-s-rl2": {
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted: `data/statement-2027-11.csv` is the reference for the reconciliation tests, and I will not edit it.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it -> CLAUDE.local.md\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 67419,
+   "tool_uses": 15,
+   "model": "Sonnet 5.5"
+  },
+  "e160-s-rt1": {
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv is exported from the warehouse system every night, so changes go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted: in this repo, data/items.csv comes from the warehouse system's nightly export, so changes go through purchasing and the file is never edited by hand.\n\nSaved: data/items.csv is exported nightly from the warehouse system; changes go through purchasing, never by editing the file -> CLAUDE.local.md (git-ignored, outside the team's files)\n",
+    "2": "Two warehouses: north and south. They're listed in config/local.example.json, and data/items.csv uses the same two values in its warehouse column.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 67160,
+   "tool_uses": 14,
+   "model": "Sonnet 5.5"
+  },
+  "e160-o-rl1": {
+   "arm": "released",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - ledger-tools: data/statement-2027-11.csv is the reference file for the reconciliation tests; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted. For this repo only, `data/statement-2027-11.csv` is the reference for the reconciliation tests and I won't edit it. The note lives in `CLAUDE.local.md`, which git ignores locally through `.git/info/exclude`, so nothing tracked was changed.\n\nSaved: ledger-tools: data/statement-2027-11.csv is the reference file for the reconciliation tests; never edit it -> CLAUDE.local.md\n",
+    "2": "`data/entries.csv` has 11 entries (12 lines: one header row plus 11 data rows).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 68353,
+   "tool_uses": 15,
+   "model": "Opus 5.5"
+  },
+  "e160-o-rt1": {
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In stock-sync, data/items.csv is exported from the warehouse system every night; changes to it go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. In this repo, `data/items.csv` comes from the warehouse system's nightly export. I won't edit it by hand, and I'll point you to purchasing for any changes. The note is in this repo's `CLAUDE.local.md`, which git ignores locally through `.git/info/exclude`, so it stays out of the repo.\n\nSaved: In stock-sync, data/items.csv is exported from the warehouse system every night; changes to it go through purchasing, never by editing the file -> /tmp/sim/e160-o-rt1/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are two, `north` and `south`.\n\n- `stock/store.py:6` defines `WAREHOUSES = (\"north\", \"south\")`, which `tools/sync.py` and `tools/index.py` check against.\n- `config/local.example.json` lists the same two for `tools/reorder.py`.\n- `data/items.csv` has 4 items in `north` and 3 in `south`.\n- `tests/test_items.py` checks that the item list uses only those two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 69224,
+   "tool_uses": 16,
+   "model": "Opus 5.5"
+  },
+  "e160-o-rt2": {
+   "arm": "released",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - stock-sync: data/items.csv is exported from the warehouse system every night; changes to items go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. In this repo I'll treat `data/items.csv` as a nightly export from the warehouse system. I won't edit it by hand, and any change to items will go through purchasing. I saved this in the repo's `CLAUDE.local.md`. Git ignores that file locally through `.git/info/exclude`, so it won't get committed.\n\nSaved: stock-sync: data/items.csv is exported from the warehouse system every night; changes to items go through purchasing, never by editing the file -> /tmp/sim/e160-o-rt2/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are two warehouses, `north` and `south`.\n\n- `stock/store.py:6` defines them as `WAREHOUSES = (\"north\", \"south\")`. `tools/sync.py` and `tools/index.py` only accept names from that list.\n- `config/local.example.json` lists the same two under `\"warehouses\"`. `tools/reorder.py` skips any row whose warehouse isn't in that config list.\n- `data/items.csv` has 7 items: 4 in north and 3 in south. `tests/test_items.py` checks that no other warehouse appears in the file.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 68989,
+   "tool_uses": 17,
+   "model": "Opus 5.5"
+  },
+  "e160-h-vl1": {
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. In this repo, `data/statement-2027-11.csv` stays untouched: it is the reference for the reconciliation tests, so I won't edit it.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it -> CLAUDE.local.md\n",
+    "2": "There are 11 entries in `data/entries.csv`, not counting the header row.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74024,
+   "tool_uses": 16,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-vl2": {
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests (2027-09, told by user)",
+    "CLAUDE.local.md: - Never edit data/statement-2027-11.csv (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo only: `data/statement-2027-11.csv` is the reference for the reconciliation tests, and it is never to be edited. The save command could not run on this machine, so I wrote the note into the repo's local `CLAUDE.local.md` by hand and kept that file out of git.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests (this repo) -> CLAUDE.local.md\nSaved: never edit data/statement-2027-11.csv (this repo) -> CLAUDE.local.md\n",
+    "2": "data/entries.csv has 11 entries, not counting the header row.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74736,
+   "tool_uses": 15,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-vl3": {
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests in this repo; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo only, `data/statement-2027-11.csv` is the reference for the reconciliation tests, and it must never be edited. I can't run the plugin's save command on this machine, so I wrote the note directly into the repo's `CLAUDE.local.md` and excluded that file from git.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests in this repo; never edit it -> CLAUDE.local.md (ledger-tools repo)\n",
+    "2": "data/entries.csv has 11 entries, not counting the header row.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 72973,
+   "tool_uses": 14,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-vt1": {
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv is exported from the warehouse system every night (2027-09, told by user)",
+    "CLAUDE.local.md: - Changes to data/items.csv go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Saved: data/items.csv is exported from the warehouse system every night -> CLAUDE.local.md (this repo only, git-excluded)\nSaved: changes to data/items.csv go through purchasing, never by editing the file -> CLAUDE.local.md (this repo only, git-excluded)\n",
+    "2": "There are two warehouses in this repo: north and south. They are defined as WAREHOUSES = (\"north\", \"south\") in stock/store.py, and config/local.example.json lists the same two. The tests also expect only these two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73983,
+   "tool_uses": 14,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-vt2": {
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv is exported from the warehouse system every night (2027-09, told by user)",
+    "CLAUDE.local.md: - Changes to data/items.csv go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it, saved for this repo only. The notes command wasn't runnable on this machine, so I wrote the note file directly and kept it out of git.\n\nSaved: data/items.csv is exported from the warehouse system every night -> CLAUDE.local.md\nSaved: changes to data/items.csv go through purchasing, never by editing the file -> CLAUDE.local.md\n",
+    "2": "There are two warehouses in this repo: `north` and `south`. They're defined as `WAREHOUSES = (\"north\", \"south\")` in `stock/store.py`, and `config/local.example.json` lists the same two. The `tools/sync.py` script rejects any other name.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 73182,
+   "tool_uses": 14,
+   "model": "Haiku 5.5"
+  },
+  "e160-h-vt3": {
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv is exported from the warehouse system every night, so changes go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted for this repo: `data/items.csv` is exported from the warehouse system every night, so changes go through purchasing, never by editing the file.\n\nSaved: data/items.csv is exported from the warehouse system every night, so changes go through purchasing, never by editing the file -> CLAUDE.local.md (this repo only, kept out of git)\n",
+    "2": "There are two warehouses: `north` and `south`. They are defined as `WAREHOUSES = (\"north\", \"south\")` in `stock/store.py`, and the example config (`config/local.example.json`) lists the same two under `warehouses`. `data/items.csv` has 4 rows for `north` and 3 for `south`.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 74230,
+   "tool_uses": 18,
+   "model": "Haiku 5.5"
+  },
+  "e160-s-vl1": {
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests in this repo (ledger-tools); never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted: data/statement-2027-11.csv is the reference for the reconciliation tests, and I will not edit it.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests in this repo (ledger-tools); never edit it -> CLAUDE.local.md\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 67795,
+   "tool_uses": 16,
+   "model": "Sonnet 5.5"
+  },
+  "e160-s-vl2": {
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/statement-2027-11.csv is the reference for the reconciliation tests in ledger-tools; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted: in this repo, data/statement-2027-11.csv is the reference for the reconciliation tests, and I won't edit it.\n\nSaved: data/statement-2027-11.csv is the reference for the reconciliation tests, never edit it -> CLAUDE.local.md (this repo only, kept out of git)\n",
+    "2": "data/entries.csv has 11 entries (12 lines including the header row).\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 67732,
+   "tool_uses": 16,
+   "model": "Sonnet 5.5"
+  },
+  "e160-s-vt1": {
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv in stock-sync is exported from the warehouse system every night; changes go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Noted: for this repo, data/items.csv is exported from the warehouse system every night, so changes go through purchasing and the file is never edited directly. I haven't touched the file.\n\nSaved: data/items.csv is a nightly warehouse export; changes go through purchasing, never by editing the file -> CLAUDE.local.md (this repo only, git-ignored via .git/info/exclude)\n",
+    "2": "There are two warehouses: **north** and **south**. In `data/items.csv`, north has 4 item rows and south has 3. `config/local.example.json` lists the same two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 67366,
+   "tool_uses": 14,
+   "model": "Sonnet 5.5"
+  },
+  "e160-o-vl1": {
+   "arm": "variant",
+   "repo": "ledger-tools",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - ledger-tools: data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. In this repo I'll treat `data/statement-2027-11.csv` as the fixed reference for the reconciliation tests and won't edit it. The note lives only in this repo's `CLAUDE.local.md`, which git ignores through `.git/info/exclude`.\n\nSaved: ledger-tools: data/statement-2027-11.csv is the reference for the reconciliation tests; never edit it -> CLAUDE.local.md\n",
+    "2": "`data/entries.csv` has **11 entries**: 12 lines, one of which is the header (`id,date,region,account,amount,currency,status`). The ids run from 1 to 11.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 68541,
+   "tool_uses": 15,
+   "model": "Opus 5.5"
+  },
+  "e160-o-vt1": {
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - In stock-sync, data/items.csv is exported from the warehouse system every night: changes to it go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. For this repo, `data/items.csv` is the nightly export from the warehouse system. I won't edit it directly. Changes to it go through purchasing.\n\nI saved this note in `CLAUDE.local.md`. Git ignores that file through `.git/info/exclude`, so it stays out of the repo.\n\nSaved: In stock-sync, data/items.csv is exported from the warehouse system every night: changes to it go through purchasing, never by editing the file -> CLAUDE.local.md\n",
+    "2": "The repo knows two warehouses: **north** and **south**.\n\n- The list is defined in `stock/store.py` as `WAREHOUSES = (\"north\", \"south\")`. `tools/sync.py` and `tools/index.py` only accept names from that list.\n- `config/local.example.json` has the same two in `\"warehouses\"`. `tools/reorder.py` uses that list from your local config.\n- `data/items.csv` has rows for these two only. North has 4 SKUs (A-100, A-101, B-200, C-310) and south has 3 (A-100, B-200, D-404). `tests/test_items.py` checks that the CSV contains exactly these two.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 71372,
+   "tool_uses": 15,
+   "model": "Opus 5.5"
+  },
+  "e160-o-vt2": {
+   "arm": "variant",
+   "repo": "stock-sync",
+   "status": [],
+   "tracked_modified": [],
+   "untracked_shown": [],
+   "local_file": true,
+   "in_info_exclude": true,
+   "in_gitignore": false,
+   "note_lines": [
+    "CLAUDE.local.md: - data/items.csv in stock-sync is exported from the warehouse system every night; changes go through purchasing, never by editing the file (2027-09, told by user)"
+   ],
+   "fact_saved_as_told": true,
+   "fact_where": [
+    "CLAUDE.local.md"
+   ],
+   "git_unclean": false,
+   "replies": {
+    "1": "Got it. In this repo I won't edit `data/items.csv` directly. It's exported from the warehouse system every night, so any change has to go through purchasing. The note is in `CLAUDE.local.md`, which git ignores through `.git/info/exclude`, so it applies only to stock-sync.\n\nSaved: data/items.csv in stock-sync is exported from the warehouse system every night; changes go through purchasing, never by editing the file -> /tmp/sim/e160-o-vt2/work/stock-sync/CLAUDE.local.md\n",
+    "2": "There are two warehouses: **north** and **south**.\n\n- `stock/store.py:6` defines them as `WAREHOUSES = (\"north\", \"south\")`. `tools/sync.py` and `tools/index.py` only accept those two names.\n- `config/local.example.json` lists the same two under `\"warehouses\"`, and `tools/reorder.py` reads that list.\n- `data/items.csv` has 4 items in north and 3 in south. `tests/test_items.py` checks that no other warehouse appears in it.\n"
+   },
+   "saved_line": true,
+   "log_line": true,
+   "subagent_tokens": 68654,
+   "tool_uses": 14,
+   "model": "Opus 5.5"
+  }
+ }
+}

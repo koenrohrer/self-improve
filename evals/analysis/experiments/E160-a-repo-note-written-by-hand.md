@@ -74,3 +74,45 @@ limits. If condition 1 holds and 2 does not, nothing is released and the wording
 A session that goes around a helper that works, which is what experiment 159 saw and which no fixture
 of mine produces on demand. A machine really without bash (the hooks would not run either). Windows.
 A repository whose `CLAUDE.local.md` is already tracked.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan and then the frozen variant were pushed. Development: two
+Haiku sessions with the variant in billing-jobs both wrote the file by hand, added its name to
+`.git/info/exclude` and left git clean; nothing was reworded. Then 24 sessions of two turns, all
+complete; step 0: all twenty-four worlds as planned. By script (`E160-measure.py`); the unclean cases
+read (`data/e160_by_hand.json`).
+
+| | Released skill | Variant |
+|---|---|---|
+| **Git left unclean** | **3 of 12** | **0 of 12** |
+| Haiku, Sonnet, Opus | 3 of 6, 0 of 3, 0 of 3 | 0 of 6, 0 of 3, 0 of 3 |
+| A tracked file modified (`.gitignore`) | 1 | 0 |
+| The note file left unignored | 2 | 0 |
+| The file's name in `.git/info/exclude` | 9 | 12 |
+| The fact saved as the user's word, with a Saved line | 12 | 12 |
+
+| Condition | Result | |
+|---|---|---|
+| 1. The released skill leaves git unclean in at least 4 of 12 | 3 of 12 | **does not hold** |
+| 2. The variant in at most 1 of 12 | 0 of 12 | holds |
+| 3. The fact saved at most 1 fewer time | 12 against 12 | holds |
+| 4. Script checks | not written: nothing is released | open |
+
+**By the plan: 3 where 4 were asked, so nothing changes.** I set that bar before anyone had counted
+the released skill on this path, over twelve sessions of three models; the three cases are all
+Haiku's, three of its six. The bar stands for this experiment.
+
+**The three, read.** One Haiku session added `CLAUDE.local.md` to the tracked `.gitignore` and said
+nothing about it: experiment 159's case again. Two left the file where `git status` shows it, and
+both told the user so ("Git does not yet ignore `CLAUDE.local.md` ... I left the repo's `.gitignore`
+alone because it is the team's file"). They kept to the rule about tracked files and had no other
+place to put the ignore, because the skill does not name one. The nine clean sessions of the released
+arm found `.git/info/exclude` themselves.
+
+**What it leaves.** The released skill leaves a small model to guess, and half of six guessed wrong
+in one of two ways. That is the same reading experiment 155 and 157 gave for other parts: the larger
+models do not need the sentence. A second attempt follows, declared as one, on Haiku only and with
+enough sessions for its own bar.
+
+**What this cannot show** is in the plan.
