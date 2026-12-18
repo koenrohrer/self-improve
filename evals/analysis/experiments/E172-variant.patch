@@ -1,0 +1,33 @@
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index 3b84a4b..b528360 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -691,7 +691,14 @@ mode_prompt() {
+         if [[ $line == "- "* ]] && is_date "$d" && [[ ! $d < $first && ! $d > $T ]]; then have=1; break; fi
+       done
+       add_days "$T" 7
+-      state_set digest_due "$OUT" "$DIGEST_NOTE" && [ "$have" = 1 ] && extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
++      if state_set digest_due "$OUT" "$DIGEST_NOTE"; then
++        if [ "$have" = 1 ]; then
++          extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
++        elif [ -d "$D/projects" ] && [ -n "$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime -9 2>/dev/null | head -n 1)" ]; then
++          # a week in which nothing was saved has no digest, and is the week a look back is most likely to find something in
++          extra+=" A weekly look back is due (nothing was saved this week, so there is no digest): after the task, read the digest skill's paragraph on the short look back and do only that, for $first to $T. If it finds nothing, add nothing and do not mention it. Its date has already been moved."
++        fi
++      fi
+     fi
+     state_get cleanup_due; due="$V"
+     if is_date "$due" && [[ ! $T < $due ]]; then
+diff --git a/plugin/skills/digest/SKILL.md b/plugin/skills/digest/SKILL.md
+index 94f9f58..1fa8a27 100644
+--- a/plugin/skills/digest/SKILL.md
++++ b/plugin/skills/digest/SKILL.md
+@@ -39,7 +39,7 @@ A short account of what the plugin changed, so the user can see it learning with
+ 
+ The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.
+ 
+-A weekly digest (not one the user asked for) ends with a short look back, after the list. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions --days 8` and read what is saved, the way steps 1 to 3 of the look-back skill describe, for "said, not saved" only. If the user said something in the period that passes that test and no note holds it, add the line `Said this week and not saved:` and at most three numbered lines, the most useful first, each the line as it would be saved and where, with the user's words it rests on in a few words. Then one line that fits how many there are. For one: `Say "save it" or "no".` For two or three: `Say which to save: "1 and 2", "all" or "none".` If there were more than three, add to that line: `There are more: say "look back".` Write nothing in this turn; when the user answers, do what step 5 of the look-back skill says. If nothing was said and not saved, or the command cannot run, add nothing after the list.
++A weekly digest (not one the user asked for) ends with a short look back, after the list. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions --days 8 --worked` and read what is saved, the way steps 1 to 3 of the look-back skill describe, for "said, not saved" and "worked out, not saved" only. If the user said something in the period that passes that test, or a command of yours was worked out the way that skill describes, and no note holds it, add the line `Not saved this week:` and at most three numbered lines, the most useful first, each the line as it would be saved and where, with what it rests on in a few words: the user's words, or the failed and the working command. When the reminder says only the look back is due (a week in which nothing was saved), there is no digest list: end the reply with this short look back alone, or with nothing at all if it finds nothing. Then one line that fits how many there are. For one: `Say "save it" or "no".` For two or three: `Say which to save: "1 and 2", "all" or "none".` If there were more than three, add to that line: `There are more: say "look back".` Write nothing in this turn; when the user answers, do what step 5 of the look-back skill says. If nothing was said and not saved, or the command cannot run, add nothing after the list.
+ 
+ ## Turning it off
+ 
