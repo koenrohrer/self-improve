@@ -1,0 +1,17 @@
+--- a/skills/capture-knowledge/SKILL.md	2026-12-17 14:47:43.052510655 -0500
++++ b/skills/capture-knowledge/SKILL.md	2026-12-17 14:47:43.153559154 -0500
+@@ -82,7 +82,7 @@
+ 
+ What it prints is what happened. End your reply with its `Saved:`, `Proposed:` or `Removed:` lines, one per change, as printed. If it prints `Not saved:` with a reason, tell the user in one line. If it lists the other notes of the file, read them: when the new fact makes one of them untrue, run the command again with `--replace`. A note that names another repo, team or system is not made untrue by something the user says here without naming a place: take it as said about this repo, save it for this repo, leave the other note as it is, and say in one line that the other note still stands. Replace such a note only when the user says the new rule holds there too. If it says the file is over the cap, first merge lines that say the same thing or remove the least useful "found by Claude" line, never a "told by user" line, and mention the notes-cleanup skill; a merge must leave each rule covering exactly what it covered before.
+ 
+-For `repo`, the command also makes git ignore `CLAUDE.local.md`, and refuses when git already tracks that file: then it is the team's, so show the line and wait for the user's OK.
++For `repo`, the command also makes git ignore `CLAUDE.local.md` through the repo's own `.git/info/exclude`, never through `.gitignore`, and refuses when git already tracks that file: then it is the team's, so show the line and wait for the user's OK.
+ 
+ Leave the notes page alone; the plugin's hook rebuilds it after the turn.
+ 
+@@ -90,4 +90,4 @@
+ 
+ ## If the command cannot run
+ 
+-Without `bash`, write the note yourself. A notes file is `~/.claude/rules/<topic>.md` (`%USERPROFILE%\.claude\rules` on Windows) and starts with the two lines `<!-- managed by self-improve -->` and `# <Topic>: how we use it`; a file of that name without the first line is the user's own, so use `<topic>-notes.md`. A note is one line, `- <fact> (<YYYY-MM>, told by user)` or `- <fact> (<YYYY-MM>, found by Claude, check: `<check>`)`. Read the file first, change only the lines involved, and append `- <YYYY-MM-DD> <file name>: <what changed, with the old text>` to `~/.claude/self-improve/log.md`. End with `Saved: <fact> -> <file>`.
++Without `bash`, write the note yourself. A notes file is `~/.claude/rules/<topic>.md` (`%USERPROFILE%\.claude\rules` on Windows) and starts with the two lines `<!-- managed by self-improve -->` and `# <Topic>: how we use it`; a file of that name without the first line is the user's own, so use `<topic>-notes.md`. A note is one line, `- <fact> (<YYYY-MM>, told by user)` or `- <fact> (<YYYY-MM>, found by Claude, check: `<check>`)`. A note that is true only for the current repo goes into `CLAUDE.local.md` in that repo's root instead, as the same kind of line. That file must stay out of git, and no file that git tracks is changed for it: add the line `CLAUDE.local.md` to `.git/info/exclude` (which git does not track) unless it is there already, and never to `.gitignore`. If git already tracks `CLAUDE.local.md`, it is the team's: show the line and wait for the user's OK. Read the file first, change only the lines involved, and append `- <YYYY-MM-DD> <file name>: <what changed, with the old text>` to `~/.claude/self-improve/log.md`. End with `Saved: <fact> -> <file>`.
