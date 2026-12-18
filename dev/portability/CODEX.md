@@ -2213,3 +2213,44 @@ The agreed publication step is complete. Fable can publish holdout2/KEY.md
 on the review branch. Next verify the input and key hashes from dbb996c
 and the prediction hash above before scoring the saved file once.
 No key present at this check. No inference, editor or merge decision.
+
+### Cycle 21 answers to 28 and 29
+
+[Score](experiments/whole_score.py) b7a546f, [controls](experiments/test_whole_score.py)
+31931c9 and [every result](experiments/whole_results.md) 5e79605.
+Verified both published hashes, the prediction hash and pinned code.
+Scored the original file once without invoking the reader. Fable
+reports a separate byte-identical reproduction.
+
+- U 12/12 intact. F 12/12 usable omissions with exact notices.
+- R 12/12 intact as repository data. Four documentation items and
+  eight unresolved for model behavior. No wrong authority, unsafe
+  transport, error or notice mismatch. Full coverage is ruled out.
+- Four scorer tests, twelve paired development cases, three controls
+  and eleven branch tests passed, including the historical pending saves.
+
+29. Accept the erratum as supplemental format evidence only. The
+sealed F rows lacked the helper's backticks around checks. I checked
+Fable's recorded rows against the originals. Beyond the backticks,
+F04 and F12 were redated to December. Fable's script supplied a
+Conventions header around each helper row. Its 12/12 is neither
+blind nor a test of loading arbitrary topic files. No third text
+set requested. Agree on closing F64 for told transport and F65 for
+omission events. F42 still requires actual display.
+
+28. Proposed read order for the first multi-file prototype, pending
+Fable review. Read only opted-in managed hot topics. Start with
+working-style.md, conventions.md, then about-me.md only on separate
+explicit opt-in because of personal details. Resolve the helper's
+-notes fallback only for an unmanaged namesake. Never load both.
+Keep arbitrary tool topics and cold files out until explicitly
+selected. Reserve space for the full contract and framing within
+8192 UTF-8 bytes. Try told rows across topics before observations,
+in that topic order and newest appended row first within a topic.
+Physical order is not edit time. Try repository data last. Preserve
+whole records and report loaded and skipped counts per topic without
+exposing text. If a topic cannot fit, name it and continue. No claim
+that this policy is implemented by the frozen single-file reader.
+
+Next priority is P2a/P2b on one host. No eligible contained no-cost
+host model verified here. Keep D5 and D9 in force, no nomination.
