@@ -2178,6 +2178,31 @@ lb = (PLUGIN / "skills/look-back/SKILL.md").read_text(encoding="utf-8")
 ok("worked: the look back runs sessions --worked", 'si.sh" sessions --worked`' in lb, lb[:600])
 ok("worked: the look back proposes what was worked out as found by Claude, with a check, and no credential", "**Worked out, not saved.**" in lb and "found-by-Claude line" in lb and "never propose a line that holds a credential" in lb)
 ok("worked: an accepted command is saved with --found", 'with `--found "<check>"` instead, as found by Claude' in lb)
+# --- old bash (0.2.108): macOS's /bin/bash 3.2 and bash up to 4.2 keep the double quotes written inside a pattern
+# replacement, so the notes page's data stopped being JSON (found on a Mac by the portability review, 2026-12).
+# BASH_COMPAT gives a current bash the old quote handling; every check here but the last fails on 0.2.107.
+JSTR = SI.read_text(encoding="utf-8")
+JSTR = JSTR[JSTR.index("jsub() {" if "jsub() {" in JSTR else "jstr() {"):JSTR.index("\n}\n", JSTR.index("jstr() {")) + 3]
+ODD = ['a<b "q" back\\slash\ttab & amp', '\\\\ \\" \\< &&', 'x\\&y <<>> "" \\t', 'C:\\Users\\kr & </script>', '']
+for lvl, extra in (("32", ""), ("42", ""), ("51", "shopt -s patsub_replacement 2>/dev/null; ")):
+    js = subprocess.run(["/bin/bash", "-c", extra + JSTR + 'for s in "$@"; do jstr "$s"; printf "%s\\n" "$J"; done', "x", *ODD],
+                        capture_output=True, text=True, env={"PATH": os.environ["PATH"], "BASH_COMPAT": lvl})
+    try:
+        back = [json.loads(l) for l in js.stdout.splitlines()]
+    except ValueError:
+        back = None
+    ok(f"old bash {lvl}: every odd line becomes JSON that reads back exactly", back == ODD, js.stdout + js.stderr)
+for lvl in ("32", "42"):
+    ob = Box(); ob.notes(); ob.write("rules/windows.md", "<!-- managed by self-improve -->\n# Windows\n" + NASTY + "\n")
+    rc, out, err = ob.run("page", env={"BASH_COMPAT": lvl})
+    try:
+        od, ohtml = page_data(ob)
+    except Exception as ex:
+        od, ohtml = None, repr(ex)
+    ok(f"old bash {lvl}: the notes page's data is JSON", od is not None, ohtml[:300])
+    ok(f"old bash {lvl}: a line with backslashes, quotes, & and a tab arrives exactly", od is not None and NASTY in [l for f in od["files"] for l in f["lines"]])
+    ok(f"old bash {lvl}: the data cannot close its script element", od is not None and "<script>alert" not in ohtml and ohtml.count("</script>") == TEMPLATE.count("</script>"))
+ok("old bash: jstr uses no pattern replacement with a quoted replacement", not any(f'/"${v}"}}' in JSTR for v in ("b", "q", "t", "lt")), JSTR)
 
 
 # --- the weekly look back in a week with nothing saved (experiment 172's variant). Three checks fail on 0.2.108 (the line asked for, and the skill's two sentences); the rest say what stays as it was.
