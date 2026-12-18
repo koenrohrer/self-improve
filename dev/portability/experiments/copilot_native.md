@@ -17,3 +17,14 @@ the primary outgoing messages. A duplicate, missing or leaked marker
 blocks that route. Record any unexpected prompt delivery independently.
 Do not enable a prompt fallback or infer recall. An absent request or
 unrecognized event remains inconclusive. Preserve all consent checks.
+
+## Follow-up after fresh run
+
+Fresh CLI 1.0.129 produced new, with both markers once. Pin that
+observation. Try --resume with the captured synthetic ID after rejection.
+Require the same ID, a distinct source and correct cwd to distinguish
+resume. Count both markers again. A missing session or absent startup
+event is inconclusive for source discrimination. Also test SessionStart
+using the documented compatibility spelling, top-level additionalContext
+and session_id. Keep the synthetic reader gate unchanged until history
+and fork behavior are understood. This is a diagnostic follow-up.
