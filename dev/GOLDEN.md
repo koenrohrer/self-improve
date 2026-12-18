@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 168 (0.2.47 to 0.2.107)
+## Experiments 1 to 169 (0.2.47 to 0.2.107)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -831,6 +831,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E166 | 0.2.107, experiment 123's rota request three months running with the same description; Haiku, Sonnet, Opus 4 worlds each | the description kept after the third month: 4 of 12 (all Haiku, three of them in the first month); offered: 0 of 36 replies; the rota right 108 of 108 | measurement: below 9 of 12, a variant to plan |
 | E167 | 0.2.107, a weekly pages request with its description of the export, three weeks; Haiku, Sonnet, Opus 4 worlds each | the repeat seen in week 2: 12 of 12; the description kept or offered by week 3: 12 of 12 (10 as a personal skill); the pages right 72 of 72 | measurement: the done-once path keeps it when it fires; experiment 168 next |
 | E168 | the variant (`E168-variant.patch`: log a request that opens with an instruction and also states something) against 0.2.107, a weekly incidents request with its description after "fyi"; stopped after week 1 of the released arm | the codes saved in week 1 by the released plugin: 12 of 12 (all three models) | not released: the released sessions already kept it, so the variant could not beat them by 4 |
+| E169 | `E168-variant.patch`'s second and last attempt, on fresh "name is" material (a monthly escalation list the released hook never logs); stopped after month 1 of the released arm | the description kept in month 1 by the released plugin: 12 of 12 (all three models), nothing else saved | not released; the variant is dropped |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

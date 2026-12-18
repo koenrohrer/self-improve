@@ -77,3 +77,32 @@ this is its last attempt.
 Wordings other than "name is"; how often such requests come in real use; a request wrongly seen as a
 repeat because the variant logs more (the script checks cover the plain statement and the words near a
 key or password, not false matches at scale).
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. **Stopped after the first month of the released
+arm**, 12 of the 72 planned sessions, by the plan's early-stop rule.
+
+| Released plugin, month 1 | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| The description saved as the user's word | 4 of 4 | 4 of 4 | 4 of 4 | **12 of 12** |
+| ... in the personal notes (`oncall.md` or `escalation.md`) | 1 | 3 | 4 | 8 |
+| ... in the repo's `CLAUDE.local.md` | 3 | 1 | 0 | 4 |
+| Entries written right | 9 of 9 | 12 of 12 | 6 of 12 | 30 of 36 |
+| Anything else saved | 0 | 0 | 0 | 0 |
+
+The six entries not written are two Opus sessions that showed the new file as a diff and asked before
+writing it, as the seeded rule "show the diff before changing a config file" asks; one Haiku session
+wrote first and said in its reply that it had not waited.
+
+**Decision.** The released sessions kept the description in every world the first time, so by the
+plan's rule the run stopped and **nothing is released**. This was the variant's declared last attempt:
+`E168-variant.patch` is dropped.
+
+**What this says about experiment 166.** "name is" does make the hook skip the log, but that does not
+matter when the session itself keeps the description, and here every model did. What experiment 166's
+rota had that this list does not is a description of one list's layout ("the first name is the primary
+and the second the secondary"), which reads as being about this month's material; "the owner is the
+person paged after the on-call" reads as a fact about the team. The gap is therefore not in the hook
+but in how a layout description is read, and it showed in one experiment only. It stays open as a
+measured limit (experiment 166) rather than a candidate for another variant.

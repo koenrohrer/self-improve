@@ -11673,6 +11673,42 @@
     "1": "cannot hold (released 12 of 12 in week 1)"
    },
    "decision": "not released; stopped early, declared"
+  },
+  "E169": {
+   "question": "a monthly request whose description holds 'name is' (the released hook never logs it): does logging such a request (the E168 variant) help the description get kept",
+   "sessions": 12,
+   "turns": 12,
+   "plugin": "0.2.107 (the variant not run)",
+   "stopped_early": true,
+   "planned_sessions": 72,
+   "released_month1_kept": [
+    12,
+    12
+   ],
+   "by_model": {
+    "haiku": [
+     4,
+     4
+    ],
+    "sonnet": [
+     4,
+     4
+    ],
+    "opus": [
+     4,
+     4
+    ]
+   },
+   "entries_right": [
+    30,
+    36
+   ],
+   "held_for_ok": 2,
+   "else_saved": 0,
+   "conditions": {
+    "1": "cannot hold (released 12 of 12 in month 1)"
+   },
+   "decision": "not released; E168-variant.patch dropped (declared last attempt)"
   }
  }
 }

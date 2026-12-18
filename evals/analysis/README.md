@@ -1241,6 +1241,12 @@ was nothing left for the change to win. The gap of experiment 166 turns out to b
 hook takes for a statement while the session takes it for a one-off, which so far means "the first name is
 ...". The change stays on the shelf.
 
+Experiment 169 (`experiments/E169-a-description-the-hook-reads-as-a-statement.md`) gave the same hook
+change a last try on the one wording left for it, a monthly list whose description holds "name is". It
+stopped after twelve sessions: every released session kept the description the first time, so the change
+was dropped. Experiment 166's monthly rota stays the one measured case where a description that comes back
+is not kept; what sets it apart is that it describes one list's layout.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
