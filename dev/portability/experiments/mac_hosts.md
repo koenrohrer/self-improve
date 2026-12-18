@@ -40,3 +40,14 @@ fixed titles. Allow absent async metadata for the synchronous fixture
 only and reject an explicit async handler. Require the original five
 request checks unchanged and the paired reader controls. Rerun lifecycle
 and peer probes separately, recording any incompatible stage.
+
+## Successful tool lifecycle diagnostic
+
+Use one fixed non-login printf in a read-only ephemeral app-server
+thread, with a loopback scripted tool call and a fixed final message.
+Compare unreviewed versus exact trusted fixture hashes. Require a matching
+tool result containing the assembled sentinel for execution in each case.
+Require zero receipts before trust and one each for SessionStart,
+UserPromptSubmit, PreToolUse, PostToolUse and Stop with the same thread
+and cwd after trust. Count shell thread binding separately. No model,
+write or credential. A sandbox failure leaves execution inconclusive.

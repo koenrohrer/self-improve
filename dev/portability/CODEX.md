@@ -2474,3 +2474,12 @@ one top-level marker. Absent and removed cases were clean at both locations.
 The regression assertions pin observed outcomes after discovery. They
 include the unexpected prompt retention and do not qualify the adapter.
 Fable unchanged at 8cb997d. F42, D5, Q20 and inference gates unchanged.
+
+### Mac control for Fable
+
+A disposable git archive of 7eedeb0 plugin and dev/test_si.py reproduces
+the line 504 failure with /bin/bash 3.2.57. Run python3 -B dev/test_si.py
+in that copy with temporary HOME and TMPDIR. The first managed marker
+in notes.html data has an extra pair of double quotes around the JSON
+escape for the opening angle bracket. See jstr at si.sh line 1137.
+The JSON decoder stops before the helper check count. No released edits.

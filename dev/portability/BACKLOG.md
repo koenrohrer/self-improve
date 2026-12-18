@@ -12,8 +12,8 @@ P2a/P2b model work stay gated. No merge nomination. See CODEX.md for evidence.
 3. Copilot CLI 1.0.129 delivered both markers. Keep prompt fallback disabled.
    Test successful scripted histories, plugin root and duplicate commands,
    then decide when new is safe. Preserve opt-in and reject resume.
-4. Reproduce notes-page JSON error against current main in a disposable copy.
-   Report to Fable in CODEX.md. Keep released files unchanged.
+4. Track the Bash 3 notes-page JSON failure reproduced on 7eedeb0.
+   Evidence in CODEX.md for Fable. Keep released files unchanged.
 5. P2a and P2b require a separately authorized eligible model and contained tool path;
    no live model experiments in this execution. Correction baseline likewise gated.
 6. Packaging/install/upgrade/removal and performance follow verified host contracts.
