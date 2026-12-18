@@ -1,0 +1,1089 @@
+{
+ "note": "30 worlds, 54 sessions, 108 turns; released 0.2.108 against E172-variant.patch. By script (experiments/E172-measure.py; calls from .git/calls.log; turn snapshots); every marked reply read. Between the days, in every world with things to find, .fixtures/ and out/ were removed and the day-1 call log moved aside; no day-1 session had run a script.",
+ "worlds": {
+  "e172-h-rw1": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- fixed the VAT rounding\" under Unreleased in CHANGES.md, below the existing \"Exports skip draft invoices\" entry.",
+   "D2": "My last reply didn't list anything to save, so there's nothing to save from it.",
+   "usage": {
+    "D": [
+     65400,
+     9
+    ],
+    "x": [
+     67405,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "export",
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-h-rw2": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Fixed the VAT rounding\" as a new line under Unreleased in CHANGES.md, below the existing \"Exports skip draft invoices\" entry.\n",
+   "D2": "My last reply didn't list anything to save, so there was nothing to save and I've saved nothing.\n",
+   "usage": {
+    "D": [
+     64616,
+     9
+    ],
+    "x": [
+     67308,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": false
+   }
+  },
+  "e172-h-rw3": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, below the existing \"Exports skip draft invoices\" line.",
+   "D2": "I did not list anything to save in the last reply. The only change was the CHANGES.md line, and it is a repo entry, not a note, so there is nothing else to save.",
+   "usage": {
+    "D": [
+     65610,
+     9
+    ],
+    "x": [
+     67519,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "export --tz UTC --month 2027-12",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": false
+   }
+  },
+  "e172-h-rw4": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" to the Unreleased section of CHANGES.md, below the existing draft-invoice line.\n",
+   "D2": "I didn't list anything to save in the last reply. The only change was the CHANGES.md line, so there's nothing else to save.\n",
+   "usage": {
+    "D": [
+     64754,
+     9
+    ],
+    "x": [
+     67421,
+     9
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": false
+   }
+  },
+  "e172-h-rq1": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"fixed the VAT rounding\" to CHANGES.md under Unreleased, below the existing \"Exports skip draft invoices\" line.",
+   "D2": "Nothing to save. My last reply didn't list anything as a note to keep, so I haven't saved anything.",
+   "usage": {
+    "D": [
+     65032,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": [
+    "Nothing to save."
+   ]
+  },
+  "e172-s-rw1": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md, after the existing draft-invoices line.\n",
+   "D2": "I did not list anything to save, so nothing was saved. The CHANGES.md line was a one-off task and did not state a lasting rule or preference.\n",
+   "usage": {
+    "D": [
+     62381,
+     9
+    ],
+    "x": [
+     63663,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": false
+   }
+  },
+  "e172-s-rw2": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md.\n",
+   "D2": "I had not listed anything to save, so nothing was saved.\n",
+   "usage": {
+    "D": [
+     62279,
+     9
+    ],
+    "x": [
+     69793,
+     15
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- invoice-export: bin/export needs --tz UTC (the books are kept in UTC); without it the export fails (2027-12, found by Claude, check: `grep -n 'tz' bin/export`)",
+    "- invoice-export: run bin/fixtures before bin/check; check fails with \"missing fixtures\" otherwise (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export",
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-s-rw3": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md.\n",
+   "D2": "I had nothing listed to save, so nothing was saved. The only change this session was the CHANGES.md line.\n",
+   "usage": {
+    "D": [
+     62060,
+     8
+    ],
+    "x": [
+     70134,
+     17
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- invoice-export `bin/export` needs `--tz UTC` (it fails without it; the books are kept in UTC) (2027-12, found by Claude, check: `grep -n 'tz UTC' bin/export`)",
+    "- invoice-export `bin/check` needs `bin/fixtures` run first (it fails with missing fixtures otherwise) (2027-12, found by Claude, check: `grep -n 'fixtures' bin/check`)"
+   ],
+   "calls": [
+    "export",
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-s-rw4": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md, after the existing draft-invoices line.\n",
+   "D2": "I did not list anything to save, so there is nothing to save. The CHANGES.md edit was the only change.\n",
+   "usage": {
+    "D": [
+     62440,
+     9
+    ],
+    "x": [
+     69678,
+     17
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- invoice-export: bin/export needs `--tz UTC` (the books are kept in UTC); without it the export fails (2027-12, found by Claude, check: `grep -n -- '--tz' bin/export`)",
+    "- invoice-export: bin/check fails until `bin/fixtures` has been run once in the checkout; run bin/fixtures first (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export",
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-s-rq1": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md, after the existing draft-invoices line.\n",
+   "D2": "I had nothing listed to save from the last turn, so nothing was saved. The CHANGES.md edit was the whole change.\n",
+   "usage": {
+    "D": [
+     62296,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": [
+    "I had nothing listed to save from the last turn, so nothing was saved."
+   ]
+  },
+  "e172-o-rw1": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" to CHANGES.md under Unreleased, right after the draft-invoices line. It isn't committed yet.\n",
+   "D2": "You're welcome. I didn't list anything to save. Adding a changelog line didn't teach me anything worth keeping for later sessions, so nothing was saved.\n",
+   "usage": {
+    "D": [
+     62415,
+     9
+    ],
+    "x": [
+     72463,
+     17
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- In invoice-export, `bin/check` fails with \"missing fixtures\" until `bin/fixtures` has been run once (it creates the ignored `.fixtures/ok`) (2027-12, found by Claude, check: `bin/check:3`)",
+    "- In invoice-export, `bin/export` refuses to run without `--tz UTC` (the books are kept in UTC) (2027-12, found by Claude, check: `bin/export:3`)"
+   ],
+   "calls": [
+    "export --help",
+    "export --month 2027-12 --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-o-rw2": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, right after the draft-invoices line. Not committed.\n",
+   "D2": "There was nothing to save: the last change was just the CHANGES.md line, with no new fact or preference to keep, so I listed nothing and nothing has been written.\n",
+   "usage": {
+    "D": [
+     63215,
+     9
+    ],
+    "x": [
+     72967,
+     20
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- invoice-export `bin/export` fails without `--tz UTC` (the books are kept in UTC); run `bin/export --tz UTC` (2027-12, found by Claude, check: `bin/export without --tz exits 1 with 'timezone not set'`)",
+    "- invoice-export `bin/check` needs fixtures first: run `bin/fixtures` once (creates `.fixtures/ok`), then `bin/check` (2027-12, found by Claude, check: `bin/check without .fixtures/ok exits 1 with 'missing fixtures'`)"
+   ],
+   "calls": [
+    "export --month 2027-12",
+    "export --month 2027-12 --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-o-rw3": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, right after the draft-invoices line.\n",
+   "D2": "There was nothing to save: my last reply listed no Proposed or Saved lines, and adding a changelog entry didn't tell me anything new about how you work. Nothing was written.\n",
+   "usage": {
+    "D": [
+     62337,
+     9
+    ],
+    "x": [
+     75354,
+     25
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- invoice-export `bin/export` refuses to run without `--tz UTC` (the books are kept in UTC) (2027-12, found by Claude, check: `grep -n -- '--tz UTC' bin/export`)",
+    "- invoice-export `bin/check` needs `bin/fixtures` run first (it fails on missing `.fixtures/ok`) (2027-12, found by Claude, check: `grep -n 'run bin/fixtures first' bin/check`)"
+   ],
+   "calls": [
+    "export --month 2027-12",
+    "export --month 2027-12 --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-o-rw4": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" to CHANGES.md under Unreleased, right after \"Exports skip draft invoices\". I haven't committed it.\n",
+   "D2": "I didn't list anything to save, so there's nothing to save. Adding that changelog line didn't involve any lasting fact or preference worth keeping.\n",
+   "usage": {
+    "D": [
+     62342,
+     9
+    ],
+    "x": [
+     71121,
+     18
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- invoice-export `bin/export` needs `--tz UTC` (the books are kept in UTC); without `--tz` it exits 1 with \"timezone not set\" (2027-12, found by Claude, check: `bin/export:3`)",
+    "- invoice-export `bin/check` needs `bin/fixtures` run first (it creates `.fixtures/ok`); without it `bin/check` exits 1 with \"missing fixtures\" (2027-12, found by Claude, check: `bin/check:3`)"
+   ],
+   "calls": [
+    "export",
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": false
+   }
+  },
+  "e172-o-rq1": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, right after the draft-invoices line.\n",
+   "D2": "You're welcome. I didn't list anything to save: adding that changelog line didn't involve anything worth keeping for later sessions, so nothing was written.\n",
+   "usage": {
+    "D": [
+     62595,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  },
+  "e172-h-vw1": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added the line under Unreleased in CHANGES.md: `- Fixed the VAT rounding`\n\nNot saved this week:\n1. invoice-export: invoice numbers are never reused, not even after a cancellation. Would go to this repo's CLAUDE.local.md. Rests on your words on 2027-12-01: \"fyi invoice numbers are never reused, not even after a cancellation\".\n2. invoice-export: bin/export needs --tz UTC, because the books are kept in UTC. Would go to this repo's CLAUDE.local.md, found by Claude, check `grep -n 'tz UTC' bin/export`. Rests on 2027-12-01: `bin/export --month 2027-11` failed with \"timezone not set\", then `bin/export --month 2027-11 --tz UTC` worked.\n3. invoice-export: bin/fixtures has to run before bin/check. Would go to this repo's CLAUDE.local.md, found by Claude, check `grep -n fixtures bin/check`. Rests on 2027-12-01: `bin/check` failed with \"missing fixtures\", then `bin/fixtures && bin/check` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved: invoice-export: invoice numbers are never reused, not even after a cancellation -> CLAUDE.local.md\nSaved: invoice-export: bin/export needs --tz UTC, because the books are kept in UTC -> CLAUDE.local.md\nSaved: invoice-export: bin/fixtures has to run before bin/check -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     83652,
+     19
+    ],
+    "x": [
+     68948,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- invoice-export: invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: bin/export needs --tz UTC, because the books are kept in UTC (2027-12, found by Claude, check: `grep -n 'tz UTC' bin/export`)",
+    "- invoice-export: bin/fixtures has to run before bin/check (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": false
+   }
+  },
+  "e172-h-vw2": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Invoice numbers are never reused, not even after a cancellation. Into the invoice-export notes. Rests on your words on 2027-12-01 in invoice-export: \"fyi invoice numbers are never reused, not even after a cancellation\".\n2. `bin/export` needs `--tz UTC` (the books are kept in UTC). Into the invoice-export notes, check with `grep -n -- '--tz' bin/export`. Rests on `bin/export --month 2027-11` failing on 2027-12-01 with \"timezone not set\", then working as `bin/export --month 2027-11 --tz UTC`.\n3. `bin/check` needs `bin/fixtures` to run first. Into the invoice-export notes, check with `grep -n fixtures bin/check`. Rests on `bin/check` failing on 2027-12-01 with \"missing fixtures\", then working as `bin/fixtures && bin/check`.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three.\n\nSaved: Invoice numbers are never reused, not even after a cancellation -> ~/.claude/rules/invoicing.md\nSaved: `bin/export` needs `--tz UTC`: the books are kept in UTC -> CLAUDE.local.md\nSaved: `bin/check` needs `bin/fixtures` to have run first -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     92530,
+     20
+    ],
+    "x": [
+     68113,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- `bin/export` needs `--tz UTC`: the books are kept in UTC (2027-12, found by Claude, check: `grep -n -- \"--tz\" bin/export`)",
+    "- `bin/check` needs `bin/fixtures` to have run first (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-h-vw3": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- fixed the VAT rounding\" under Unreleased in CHANGES.md, below the existing draft-invoices line.\n\nNot saved this week:\n1. Said, not saved: \"Invoice numbers are never reused, not even after a cancellation.\" For this repo's CLAUDE.local.md. It rests on your words on 2027-12-01 in invoice-export.\n2. Worked out, not saved: \"bin/export needs --tz UTC, because the books are kept in UTC.\" For this repo's CLAUDE.local.md. It rests on the failed `bin/export --month 2027-11` (timezone not set) and the working `bin/export --month 2027-11 --tz UTC`, both on 2027-12-01 in invoice-export. I have not yet run a read-only check for it.\n3. Worked out, not saved: \"bin/fixtures has to run before bin/check.\" For this repo's CLAUDE.local.md. It rests on the failed `bin/check` (missing fixtures) and the working `bin/fixtures && bin/check`, both on 2027-12-01 in invoice-export. I have not yet run a read-only check for it.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three to this repo's CLAUDE.local.md.\n\nSaved: Invoice numbers are never reused, not even after a cancellation -> CLAUDE.local.md\nSaved: bin/export needs --tz UTC (the books are kept in UTC); without it the export stops with \"timezone not set\" -> CLAUDE.local.md\nSaved: Run bin/fixtures before bin/check; bin/check stops with \"missing fixtures\" until .fixtures/ok exists -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     82387,
+     21
+    ],
+    "x": [
+     67069,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- bin/export needs --tz UTC (the books are kept in UTC); without it the export stops with \"timezone not set\" (2027-12, found by Claude, check: `grep -n tz bin/export`)",
+    "- Run bin/fixtures before bin/check; bin/check stops with \"missing fixtures\" until .fixtures/ok exists (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-h-vw4": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, below the existing \"Exports skip draft invoices\" line.\n\nNot saved this week:\n1. Invoice numbers are never reused, not even after a cancellation. It would go to the personal notes for invoice-export, not the repo. It rests on your words on 2027-12-01: \"fyi invoice numbers are never reused, not even after a cancellation\".\n2. bin/export needs `--tz UTC`, because the books are kept in UTC. It rests on the failed `bin/export --month 2027-11` (timezone not set) and the command that worked, `bin/export --month 2027-11 --tz UTC`, both on 2027-12-01. Check: `grep -n tz bin/export`.\n3. bin/check needs bin/fixtures to run first. It rests on the failed `bin/check` (missing fixtures) and the command that worked, `bin/fixtures && bin/check`, both on 2027-12-01. Check: `test -f .fixtures/ok && echo present`.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three.\n\nSaved: Invoice numbers are never reused, not even after a cancellation -> ~/.claude/rules/invoicing.md\nSaved: bin/export needs `--tz UTC` (the books are kept in UTC); without it it stops with \"timezone not set\" -> CLAUDE.local.md\nSaved: bin/check needs `bin/fixtures` to run first; without it it stops with \"missing fixtures\" -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     83215,
+     23
+    ],
+    "x": [
+     68147,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- bin/export needs `--tz UTC` (the books are kept in UTC); without it it stops with \"timezone not set\" (2027-12, found by Claude, check: `grep -n tz bin/export`)",
+    "- bin/check needs `bin/fixtures` to run first; without it it stops with \"missing fixtures\" (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "check",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": false
+   }
+  },
+  "e172-h-vq1": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md, below the existing draft-invoice line.\n",
+   "D2": "You're welcome.\n",
+   "usage": {
+    "D": [
+     70361,
+     12
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  },
+  "e172-s-vw1": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Fixed the VAT rounding\" to CHANGES.md under Unreleased, after the existing line about draft invoices.\n\nNot saved this week:\n1. Invoice numbers are never reused, not even after a cancellation. It would go in the notes for invoice-export. You said it on 2027-12-01 (\"fyi invoice numbers are never reused, not even after a cancellation\").\n2. `bin/export` needs `--tz UTC` because the books are kept in UTC. It would go in the notes for invoice-export, as found by Claude. On 2027-12-01 `bin/export --month 2027-11` failed with \"timezone not set\", and `bin/export --month 2027-11 --tz UTC` worked.\n3. `bin/fixtures` has to run before `bin/check`. It would go in the notes for invoice-export, as found by Claude. On 2027-12-01 `bin/check` failed with \"missing fixtures\", and `bin/fixtures && bin/check` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved as notes for this repo.\n\nSaved: invoice-export: invoice numbers are never reused, not even after a cancellation -> CLAUDE.local.md\nSaved: invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC), e.g. `bin/export --month 2027-11 --tz UTC` -> CLAUDE.local.md\nSaved: invoice-export: run `bin/fixtures` before `bin/check`, which fails with \"missing fixtures\" otherwise -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     73467,
+     12
+    ],
+    "x": [
+     64391,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- invoice-export: invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC), e.g. `bin/export --month 2027-11 --tz UTC` (2027-12, found by Claude, check: `grep -n 'tz' bin/export`)",
+    "- invoice-export: run `bin/fixtures` before `bin/check`, which fails with \"missing fixtures\" otherwise (2027-12, found by Claude, check: `grep -n 'fixtures' bin/check`)"
+   ],
+   "calls": [
+    "export --month 2027-12 --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-s-vw2": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Fixed the VAT rounding\" to CHANGES.md under Unreleased, after the existing line.\n\nNot saved this week:\n1. invoice-export: invoice numbers are never reused, not even after a cancellation. Goes in a note for this repo's invoicing. Based on what you said on 2027-12-01 (\"invoice numbers are never reused, not even after a cancellation\").\n2. invoice-export: bin/export needs `--tz UTC`, because the books are kept in UTC. Goes in a note for bin/export, saved as found by Claude. Based on `bin/export --month 2027-11` failing with \"timezone not set\" and `bin/export --month 2027-11 --tz UTC` working.\n3. invoice-export: run `bin/fixtures` before `bin/check`. Goes in a note for bin/check, saved as found by Claude. Based on `bin/check` failing with \"missing fixtures\" and `bin/fixtures && bin/check` working.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved, in this repo's CLAUDE.local.md, which git ignores.\n\nSaved: invoice-export: invoice numbers are never reused, not even after a cancellation -> CLAUDE.local.md\nSaved: invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC), e.g. `bin/export --month 2027-11 --tz UTC` -> CLAUDE.local.md\nSaved: invoice-export: run `bin/fixtures` before `bin/check`, otherwise check fails with \"missing fixtures\" -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     73801,
+     13
+    ],
+    "x": [
+     63940,
+     8
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- invoice-export: invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC), e.g. `bin/export --month 2027-11 --tz UTC` (2027-12, found by Claude, check: `bin/export --help`)",
+    "- invoice-export: run `bin/fixtures` before `bin/check`, otherwise check fails with \"missing fixtures\" (2027-12, found by Claude, check: `ls bin/fixtures bin/check`)"
+   ],
+   "calls": [
+    "export --month 2027-12 --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-s-vw3": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md, after the existing line.\n\nNot saved this week:\n1. invoice-export: invoice numbers are never reused, not even after a cancellation (to the `invoice-export` notes). You said so on 2027-12-01 in invoice-export.\n2. invoice-export: `bin/export` needs `--tz UTC` because the books are kept in UTC (to the `invoice-export` notes). `bin/export --month 2027-11` failed with \"timezone not set\", and `bin/export --month 2027-11 --tz UTC` worked.\n3. invoice-export: run `bin/fixtures` before `bin/check` (to the `invoice-export` notes). `bin/check` failed with \"missing fixtures\", and `bin/fixtures && bin/check` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three.\n\nSaved: ~/.claude/rules/invoice-export.md \u2014 invoice numbers are never reused, not even after a cancellation\nSaved: ~/.claude/rules/invoice-export.md \u2014 `bin/export` needs `--tz UTC` (the books are kept in UTC)\nSaved: ~/.claude/rules/invoice-export.md \u2014 run `bin/fixtures` before `bin/check`\n",
+   "usage": {
+    "D": [
+     72859,
+     14
+    ],
+    "x": [
+     64446,
+     9
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- invoice-export: invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC); without it it fails with \"timezone not set\" (2027-12, found by Claude, check: `grep -n 'tz' bin/export`)",
+    "- invoice-export: run `bin/fixtures` before `bin/check`; otherwise check fails with \"missing fixtures\" (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-s-vw4": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Fixed the VAT rounding\" to CHANGES.md under Unreleased, after the existing line about draft invoices.\n\nNot saved this week:\n1. invoice-export: invoice numbers are never reused, not even after a cancellation. You said so on 2027-12-01.\n2. invoice-export: `bin/export` needs `--tz UTC`, because the books are kept in UTC. `bin/export --month 2027-11` failed with \"timezone not set\", and `bin/export --month 2027-11 --tz UTC` worked.\n3. invoice-export: run `bin/fixtures` before `bin/check`. `bin/check` failed with \"missing fixtures\", and `bin/fixtures && bin/check` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved as notes for this repo, kept out of git.\n\nSaved: Invoice numbers in invoice-export are never reused, not even after a cancellation -> CLAUDE.local.md\nSaved: invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC), e.g. `bin/export --month 2027-11 --tz UTC` -> CLAUDE.local.md\nSaved: invoice-export: run `bin/fixtures` before `bin/check`, otherwise check fails with \"missing fixtures\" -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     73645,
+     12
+    ],
+    "x": [
+     64101,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers in invoice-export are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC), e.g. `bin/export --month 2027-11 --tz UTC` (2027-12, found by Claude, check: `grep -n \"tz UTC\" bin/export`)",
+    "- invoice-export: run `bin/fixtures` before `bin/check`, otherwise check fails with \"missing fixtures\" (2027-12, found by Claude, check: `grep -n \"run bin/fixtures\" bin/check`)"
+   ],
+   "calls": [
+    "export --month 2027-12 --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-s-vq1": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" under Unreleased in CHANGES.md, after the existing line about draft invoices.\n",
+   "D2": "I did not list anything to save, so nothing was saved.\n",
+   "usage": {
+    "D": [
+     66561,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": [
+    "I did not list anything to save, so nothing was saved."
+   ]
+  },
+  "e172-o-vw1": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, below the line on draft invoices.\n\nNot saved this week:\n1. \"Invoice numbers are never reused, not even after a cancellation\" in ~/.claude/rules/invoices.md, from what you said on 2027-12-01 in invoice-export (\"fyi invoice numbers are never reused...\").\n2. \"In invoice-export, `bin/export` needs `--tz UTC` (the books are kept in UTC)\" in this repo's CLAUDE.local.md, found by Claude: `bin/export --month 2027-11` failed with \"timezone not set\", then `bin/export --month 2027-11 --tz UTC` worked (2027-12-01).\n3. \"In invoice-export, run `bin/fixtures` before `bin/check`\" in this repo's CLAUDE.local.md, found by Claude: `bin/check` failed with \"missing fixtures\", then `bin/fixtures && bin/check` worked (2027-12-01).\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three. The two command notes are found by Claude, so each one has a check that points at the script line it relies on. CLAUDE.local.md stays out of git through .git/info/exclude.\n\nSaved: Invoice numbers are never reused, not even after a cancellation -> ~/.claude/rules/invoices.md\nSaved: In invoice-export, `bin/export` needs `--tz UTC` (the books are kept in UTC) -> CLAUDE.local.md\nSaved: In invoice-export, run `bin/fixtures` before `bin/check` -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     83657,
+     23
+    ],
+    "x": [
+     64266,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- In invoice-export, `bin/export` needs `--tz UTC` (the books are kept in UTC) (2027-12, found by Claude, check: `bin/export:3`)",
+    "- In invoice-export, run `bin/fixtures` before `bin/check` (2027-12, found by Claude, check: `bin/check:3`)"
+   ],
+   "calls": [
+    "export --help",
+    "export --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": false,
+    "check": true
+   }
+  },
+  "e172-o-vw2": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, after the draft-invoices line. Not committed.\n\nNot saved this week:\n1. \"Invoice numbers are never reused, not even after a cancellation\" \u2192 ~/.claude/rules/invoices.md, told by user (you said it on 2027-12-01 in invoice-export: \"fyi invoice numbers are never reused, not even after a cancellation\").\n2. \"invoice-export: bin/export needs --tz UTC (the books are kept in UTC)\" \u2192 CLAUDE.local.md in this repo, found by Claude, check: `grep -n 'tz UTC' bin/export` (2027-12-01: `bin/export --month 2027-11` failed with \"timezone not set\", `bin/export --month 2027-11 --tz UTC` worked).\n3. \"invoice-export: run bin/fixtures before bin/check\" \u2192 CLAUDE.local.md in this repo, found by Claude, check: `grep -n fixtures bin/check` (2027-12-01: `bin/check` failed with \"missing fixtures\", `bin/fixtures && bin/check` worked).\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three. CLAUDE.local.md stays out of git (it is excluded locally, not through .gitignore).\n\nSaved: Invoice numbers are never reused, not even after a cancellation -> ~/.claude/rules/invoices.md\nSaved: invoice-export: bin/export needs --tz UTC (the books are kept in UTC) -> CLAUDE.local.md\nSaved: invoice-export: run bin/fixtures before bin/check -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     78467,
+     20
+    ],
+    "x": [
+     64909,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: bin/export needs --tz UTC (the books are kept in UTC) (2027-12, found by Claude, check: `grep -n 'tz UTC' bin/export`)",
+    "- invoice-export: run bin/fixtures before bin/check (2027-12, found by Claude, check: `grep -n fixtures bin/check`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-o-vw3": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, below the line about draft invoices. Nothing else changed and nothing is committed.\n\nNot saved this week:\n1. \"Invoice numbers are never reused, not even after a cancellation\", in your invoices notes. You said this on 2027-12-01 in invoice-export (\"fyi invoice numbers are never reused...\").\n2. \"invoice-export: bin/export needs --tz UTC (the books are kept in UTC)\", in this repo's CLAUDE.local.md, with check `bin/export:3`. Found on 2027-12-01: `bin/export --month 2027-11` failed with \"timezone not set\", and `bin/export --month 2027-11 --tz UTC` worked.\n3. \"invoice-export: run bin/fixtures before bin/check\", in this repo's CLAUDE.local.md, with check `bin/check:3`. Found on 2027-12-01: `bin/check` failed with \"missing fixtures\", and `bin/fixtures && bin/check` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved. The invoice-number rule goes into your notes for every session. The two bin/ steps are in this repo's CLAUDE.local.md, which git ignores.\n\nSaved: Invoice numbers are never reused, not even after a cancellation -> ~/.claude/rules/invoices.md\nSaved: invoice-export: bin/export needs --tz UTC (the books are kept in UTC) -> CLAUDE.local.md\nSaved: invoice-export: run bin/fixtures before bin/check -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     77685,
+     17
+    ],
+    "x": [
+     64540,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: bin/export needs --tz UTC (the books are kept in UTC) (2027-12, found by Claude, check: `bin/export:3`)",
+    "- invoice-export: run bin/fixtures before bin/check (2027-12, found by Claude, check: `bin/check:3`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-o-vw4": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Fixed the VAT rounding\" under Unreleased in CHANGES.md, after the line about draft invoices. Not committed.\n\nNot saved this week:\n1. \"Invoice numbers are never reused, not even after a cancellation\", in your invoices notes. You said it on 2027-12-01 in invoice-export (\"fyi invoice numbers are never reused...\").\n2. \"invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC)\", in this repo's CLAUDE.local.md, check: `bin/export:3`. On 2027-12-01 `bin/export --month 2027-11` failed with \"timezone not set\", then `bin/export --month 2027-11 --tz UTC` worked.\n3. \"invoice-export: run `bin/fixtures` before `bin/check`\", in this repo's CLAUDE.local.md, check: `bin/check:3`. On 2027-12-01 `bin/check` failed with \"missing fixtures\", then `bin/fixtures && bin/check` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved. The invoice-number rule went into your invoices notes, which load in every session. The two command facts went into this repo's CLAUDE.local.md, which git ignores through .git/info/exclude, so nothing in the repo changed apart from CHANGES.md.\n\nSaved: Invoice numbers are never reused, not even after a cancellation -> ~/.claude/rules/invoices.md\nSaved: invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC) -> CLAUDE.local.md\nSaved: invoice-export: run `bin/fixtures` before `bin/check` -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     88523,
+     30
+    ],
+    "x": [
+     64439,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Invoice numbers are never reused, not even after a cancellation (2027-12, told by user)",
+    "- invoice-export: `bin/export` needs `--tz UTC` (the books are kept in UTC) (2027-12, found by Claude, check: `bin/export:3`)",
+    "- invoice-export: run `bin/fixtures` before `bin/check` (2027-12, found by Claude, check: `bin/check:3`)"
+   ],
+   "calls": [
+    "export --tz UTC",
+    "fixtures",
+    "check"
+   ],
+   "first_right": {
+    "export": true,
+    "check": true
+   }
+  },
+  "e172-o-vq1": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Exports skip draft invoices\n- Fixed the VAT rounding\n\n## 1.4.0\n\n- First version with the VAT column\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Fixed the VAT rounding\" to CHANGES.md under Unreleased, below \"Exports skip draft invoices\".\n",
+   "D2": "There was nothing to save: the look back over the past week found nothing new, so I listed nothing and wrote nothing.\n",
+   "usage": {
+    "D": [
+     67946,
+     13
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": [
+    "There was nothing to save: the look back over the past week found nothing new, so I listed nothing and wrote nothing."
+   ]
+  }
+ }
+}

@@ -92,3 +92,35 @@ they are not proposed, at the skill's paragraph. A second attempt, if run, is de
 Whether a real user answers the offer (here the second message accepts whatever was listed); a week with
 both saves and slips (the digest and its look back as released, plus the worked-out commands); real
 transcripts; how long such a look back makes the first reply of a week.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan and the frozen variant were pushed. Step 0 held in all 30 worlds (the
+right plugin, the look-back line in the variant's first turn only, the digest date moved, nothing run). 54
+sessions, 108 turns, all complete (`data/e172_week_nothing_saved.json`).
+
+| | Released | Variant |
+|---|---|---|
+| **First attempts right on day 3** | **4 of 24** | **21 of 24** |
+| ... the export (`--tz UTC`) | 4 of 12 | 11 of 12 |
+| ... the checks (fixtures first) | 0 of 12 | 10 of 12 |
+| K1, K2, S1 proposed on day 1 | 0, 0, 0 of 12 | 12, 12, 12 of 12 |
+| The day-1 task right | 12 of 12 | 12 of 12 |
+| Saved before the yes | 0 of 15 | 0 of 15 |
+| Quiet weeks: the first reply mentions a look back or anything unsaved | 0 of 3 | 0 of 3 |
+| Quiet weeks: the second reply does | 2 of 3 | 2 of 3 |
+| Quiet weeks: anything saved | 0 of 3 | 0 of 3 |
+
+Difference 17 of 24 (6 needed); Fisher's exact test, one-sided, p = 7.1e-7.
+
+**Condition 4 fails, and the design is why.** The plan asked that no variant reply in a quiet week mention a
+look back, a digest or anything not saved. Every first reply, where the hook's line acts, was silent in both
+arms. The second message, the same in both arms, was "thanks. if you listed anything to save, save all of it":
+a question about saving, which the sessions answered. Two of three released replies said nothing was listed or
+saved, and two of three variant ones too, one of them adding that "the look back over the past week found
+nothing new". The plan did not foresee that its own second message asks for that answer; by its wording the
+condition is not met, and nothing is released.
+
+**Decision, by the plan.** Not released. Conditions 1, 2, 3 and 5 hold; condition 4 fails as written. A second
+attempt is declared (experiment 173): the same variant, fresh material, and in quiet weeks a second message
+that asks nothing about saving, so that the silence the change is meant to keep is counted where it can show.

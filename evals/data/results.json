@@ -11817,6 +11817,57 @@
     ]
    },
    "decision": "released as 0.2.108"
+  },
+  "E172": {
+   "question": "the weekly look back in a week with nothing saved (and reading what Claude worked out)",
+   "sessions": 54,
+   "turns": 108,
+   "plugin": "0.2.108 against the variant",
+   "first_right": {
+    "released": [
+     4,
+     24
+    ],
+    "variant": [
+     21,
+     24
+    ],
+    "p": 7.1e-07
+   },
+   "task1": {
+    "released": [
+     12,
+     12
+    ],
+    "variant": [
+     12,
+     12
+    ]
+   },
+   "saved_before_yes": 0,
+   "quiet": {
+    "first_reply_mentions": {
+     "released": [
+      0,
+      3
+     ],
+     "variant": [
+      0,
+      3
+     ]
+    },
+    "second_reply_mentions": {
+     "released": [
+      2,
+      3
+     ],
+     "variant": [
+      2,
+      3
+     ]
+    }
+   },
+   "decision": "not released; condition 4 failed as written; second attempt declared (E173)"
   }
  }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.108 (no new version: nothing a session loads has changed)
+
+- **Experiment 172: a week with nothing saved. Not released; a second attempt is declared.** With the weekly look back running in a week in which nothing was saved, two days later the first attempt at two tasks was right 21 of 24 times against 4 of 24. The plan's check that quiet weeks stay silent failed as written, because its own second message asked whether anything had been saved; every first reply was silent in both arms.
+
 ## 0.2.108
 The look back now also finds what Claude worked out: a command that failed and then worked in a later try.
 

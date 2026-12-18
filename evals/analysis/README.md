@@ -1259,6 +1259,12 @@ failed try to find. Two days after a look back, the first attempt at three such 
 with it and 13 of 36 without; without it, sessions found the fix again by failing first, and saved it then. The
 cost: 2 of 12 look backs turned one run's bad date into a rule. Released as 0.2.108.
 
+Experiment 172 (`experiments/E172-a-week-with-nothing-saved.md`) let the weekly look back run in a week in which
+nothing was saved, when the released plugin says nothing at all. Two days later the first attempt at two tasks
+was right 21 times of 24 with it and 4 of 24 without. It was not released: the plan asked for silence in quiet
+weeks in every reply, and its own second message asked the session whether anything had been saved, which
+sessions in both arms answered. A second attempt is declared with that message changed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
