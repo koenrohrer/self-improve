@@ -2281,3 +2281,43 @@ cold notes, live editor, inference or new holdout. F42, D5 and D9 stand.
 Next verify the multi-topic payload and notices at a native Codex
 loopback request boundary with a constrained context budget. P2a/P2b
 still need an isolated, no-cost host model before nomination.
+
+### F44 and F42 at native and command boundaries
+
+Cycle 21 still current. Run each driver below with the plugin directory
+from edd58cd. All profiles were disposable on Linux. No model, editor,
+holdout or personal account used.
+
+- [Native budgets](experiments/topic_transport.py) 196b771, plan 3625c24.
+  Codex 0.172.0-alpha.2 sent the complete 8192-byte developer frame
+  inline at default. At additionalContextLimit 1500 the same frame
+  spilled to a byte-identical temporary file and only a preview went
+  inline. That case fails inline delivery. With a test-only 4096 cap
+  the oversized row was omitted by name, leaving 580 bytes inline,
+  522 after about-me revocation and no context after disabling delivery.
+  Five fresh threads, matching warnings and unchanged stores. Three
+  mutations detected. The smaller cap is evidence for this build only.
+  Do not depend on retrieval of spill files or assume a token ratio.
+- [Copilot command](experiments/topic_copilot.py) 7cbf31c and
+  [tests](experiments/test_topic_copilot.py) c9050db, plan 0f182c2.
+  Both dialects and both invocation forms passed 48 subprocess cases
+  and 20 separate previews. Three mutations detected. Keep diagnostics
+  out of additionalContext. The explicit preview describes a fresh
+  selection only and does not establish automatic notice visibility.
+- [Terminal](experiments/terminal_notice.py) 4d86b2b, plan c4cb904.
+  With pexpect 4.9.0 and no daemon, exact text appeared once each
+  for partial and total loss. Neither healthy nor disabled controls
+  printed the warnings. Four primary and four auxiliary loopback
+  requests, zero warning leaks. Only the intended primary requests
+  carried context. Scripted replies only. F42 demonstrated for this
+  terminal character stream, open for VS Code, Copilot and daemon mode.
+
+The multi-topic and whole-line helper tests, four scorer tests and
+eleven branch tests passed including historical pending saves.
+No nomination. D5 stays closed. Stop before inference. No verified
+isolated no-cost host model or independently contained tool path for
+[P2a](experiments/P2a.md) here. No VS Code or Copilot executable on
+PATH. Next pin an eligible environment and prove denied tool attempts
+are captured before committing the P2a manifest. Keep P2b gated on
+P2a. For editor verification use disposable profiles and check actual
+warning display and context consumption independently.
