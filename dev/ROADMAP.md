@@ -122,6 +122,33 @@ A personal preference was not kept at all before 0.2.44 and is now; the test is 
 
 Public datasets still to use: LongMemEval for updating what was said (its data is on Hugging Face, which the test sandbox could not reach); preferences that are only implied by a conversation (our own set); more SkillsBench tasks that have room for a skill, on a setup that can run containers.
 
+## Priority list (2026-12-18): from tuning to new abilities
+
+The user asked what would improve the plugin drastically, then: "Add all of these to your priority list and
+make a plan and start experimenting autonomously. You own all decisions." Read before choosing: the last
+dozen experiments mostly found the released plugin already doing the thing, so tuning the present abilities
+has run its course. These five come first, in this order, each as experiments with the plan committed first:
+
+1. **Learn from past sessions without being asked, including what Claude worked out.** The look back is
+   worth having (experiment 118: 6.8 against 1.6 of 7 lasting things followed the week after) but it reads
+   only what the user typed, and only when asked. Two steps, each its own experiment:
+   - 1a. What Claude worked out: a command that failed and then worked in a later attempt, in more than one
+     session, read from the transcripts' tool calls and results, proposed as a found-by-Claude line with
+     the command that proves it. The released look back cannot see these at all.
+   - 1b. Offered, not waited for: once a week the plugin offers the look back itself; counted on what the
+     next week's work follows, against the released plugin where nobody asks.
+2. **Real team memory.** A shared team repo: notes proposed by pull request (review is the curation), a
+   read-only copy on each laptop refreshed with the digest, a correction reaching everyone. Built and
+   counted on two made-up laptops and the test repo; the inbox stays as it is.
+3. **Notes earn their place.** Count which notes come up in real work (the prompt hook already matches a
+   request to the lines it touches); a note that has not come up in a long time is offered for retirement,
+   one that keeps being contradicted is flagged. First the pinned topic gone stale and the stale note no
+   repo contradicts (the two "not tested" lines of the coverage list), then the count.
+4. **Real Claude Code sessions.** Everything so far is stand-in sessions. A runner that plays a round's
+   turns through `claude -p` in a scratch home, ready for the user's Windows VM or a pipeline with a key
+   the user controls; until then it is built and checked in dry mode only.
+5. **Codex and Copilot, read only,** as the portability review agrees; Codex owns host evidence.
+
 ## Next: evidence, and sharing that does not spread mistakes
 
 A note is judged once, when it is saved. Nothing afterwards tells the plugin whether it helped. The direction, each
