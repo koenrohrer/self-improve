@@ -2370,3 +2370,29 @@ Next verify discovery, removal, startup warning visibility and actual
 context delivery separately on disposable VS Code harnesses. No editor
 or Copilot binary here. Keep P2a blocked on a contained no-cost host
 and committed manifest, P2b gated on P2a. No merge nomination.
+
+### Release pause baseline and F66 command boundary
+
+- [Pending cycle](experiments/pending_cycle.py) f8c85d8, plan e88bd62.
+  The historical branch test still reproduces a pending write during
+  pause. On the unmodified edd58cd helper (0.2.107), all eight pending
+  operations refused while held and fresh attempts succeeded after resume.
+  All eight survived a full pause and resume before stdin completed.
+  Eight peer cycles allowed the target write. These cover append and
+  replace in personal and repo files with synthetic qualified identities,
+  exact note bytes and one log addition per save. No timeout or override.
+  Treat pause as a state check here. Do not promise cancellation of old
+  input. D5 remains closed and the Q20 hold on write variants stands.
+- [Copilot command](experiments/active_copilot.py) bd11897,
+  [tests](experiments/test_active_copilot.py) 2c6d251, plan 84fba36.
+  56 subprocess cases and 24 previews passed across both startup dialects
+  and both invocation forms. Sibling, changed and revoked checkout cases
+  kept only personal rows. Old consent alone gave no output fields.
+  Preview counts stay separate. No prompt fallback. This checks neither
+  host registration nor consumption. Previous 48 commands, 20 previews,
+  five native loopback cases, helper comparison and 11 branch tests passed.
+
+Review unchanged at db8bda2. Next check both harnesses in isolated VS Code
+profiles, beginning with skill discovery and removal without a turn.
+Observe actual startup event fields before relaxing any filter. Keep model
+trials gated and the existing merge restriction.
