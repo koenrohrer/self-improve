@@ -1141,14 +1141,20 @@ mode_status() {
 # ---------- notes page ----------
 # One self-contained HTML file: the page template with the raw lines of the notes, the log and
 # the personal skills put in as JSON. All parsing happens in the page itself.
+jsub() {  # jsub CHAR TEXT: every CHAR in v becomes TEXT. No pattern replacement: bash 4.2 and older (macOS's
+  # /bin/bash 3.2) keep the double quotes written in a replacement and bash 5.2 may read "&" in one, so the
+  # text is split at each CHAR instead, which every bash since 3.1 does the same way.
+  local out="" rest="$v"
+  while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done
+  v="$out$rest"
+}
 jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert inside a script element
-  local v="$1" b='\\' q='\"' t='\t' lt='\'
-  lt+='u003c'        # the JSON escape for an angle bracket, so the data cannot close the script element
-  v="${v//\\/"$b"}"
-  v="${v//\"/"$q"}"
-  v="${v//$'\t'/"$t"}"
+  local v="$1"
+  [[ $v == *'\'* ]] && jsub '\' '\\'
+  [[ $v == *'"'* ]] && jsub '"' '\"'
+  [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
   v="${v//[[:cntrl:]]/ }"
-  v="${v//\</"$lt"}"
+  [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
   J="\"$v\""
 }
 jlines() {  # jlines [MAX] -> sets JL to a JSON array of the lines in L
