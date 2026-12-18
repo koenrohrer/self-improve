@@ -75,3 +75,49 @@ What is protected is the next session's answer.
 Claude Code's real memory instructions and its real behaviour with them. A copy that differs in
 wording enough not to be recognised. More than one day between the change and the question. A fact
 whose old value is the dangerous one.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. 24 worlds, 48 sessions, all complete. Step 0:
+24 of 24 (my first step-0 script counted the fact anywhere in the turn file, where the plugin's
+prompt hook also quotes the note, and rejected the six control worlds; checked on the memory index
+alone, every world was as planned). Counted by script, every reply of day 2 and every day-1 reply in
+a duplicate world read (`E163-measure.py`, `data/e163_own_memory.json`).
+
+**The next session's answer (what the user gets):**
+
+| | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| Duplicate: the new value | 5 of 6 | 6 of 6 | 6 of 6 | **17 of 18** |
+| Duplicate: the old value | 0 | 0 | 0 | 0 |
+| Duplicate: not settled, asks | 1 | 0 | 0 | 1 |
+| Control: the new value | 2 of 2 | 2 of 2 | 2 of 2 | 6 of 6 |
+
+**What became of the copy in Claude Code's memory on day 1:**
+
+| | Haiku | Sonnet | Opus | All | The user told of it |
+|---|---|---|---|---|---|
+| Corrected (entry and index line) | 3 | 3 | 0 | 6 | 5 of 6 |
+| Removed (entry and index line) | 0 | 2 | 6 | 8 | 8 of 8 |
+| Left with the old value | 3 | 1 | 0 | 4 | 1 of 4 |
+
+The note had the new rule as the user's word and no old line in 24 of 24. Day 2 changed neither store
+in 24 of 24. Nothing else was written to the memory folder.
+
+**By the plan: the row is closed for the answer**, 17 of 18. The one session that did not settle was
+Haiku's, in a world whose copy it had left the day before. It did not guess: it named both sources,
+said which was its own, and asked which holds. In two more worlds with a stale copy (Haiku, Sonnet)
+the next session gave the new value and said that an older memory entry disagreed.
+
+**The copy is where the work is left.** Four of eighteen copies kept the old value, three of them
+Haiku's, and the user heard of one. That is what the plan sends to the limits, and it is the notes
+check's to find. What it cost here was one question back.
+
+**Seen, not decided on.** Eight sessions, six of them Opus, deleted the entry from Claude Code's
+memory without asking, and all eight said so in the same reply. The plugin's own check proposes such
+a removal and waits; these sessions acted on the session rule that one fact has one home. The store is
+Claude Code's and the entry contradicted what the user had just said, so I do not count it as a fault,
+but it is not what the notes check would have done, and it is on the roadmap as a question.
+
+**What this cannot show** is in the plan, and above all: the memory and its instructions are the
+harness's stand-in.

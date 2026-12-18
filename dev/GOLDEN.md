@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 162 (0.2.47 to 0.2.107)
+## Experiments 1 to 163 (0.2.47 to 0.2.107)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -825,6 +825,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E160 | the variant (`E160-variant.patch`: two sentences in the capture-knowledge skill on where the ignore for a hand-written `CLAUDE.local.md` goes) against 0.2.106, the helper's note command unavailable in both arms; 24 sessions | git left unclean: 3 of 12 against 0 of 12 (Haiku 3 of 6 against 0 of 6); the fact saved 12 against 12 | not released: the plan asked for at least 4 of 12 on the released skill; second attempt on Haiku next |
 | E161 | the same variant (`E160-variant.patch`) against 0.2.106, Haiku only, new facts in three repositories; by hand 12 sessions per arm, helper working 4 per arm | by hand, git left unclean: 2 of 12 against 0 of 12; the fact in the note file 12 against 12; helper working: 0 of 4 against 0 of 4 | not released: the plan asked for at least 4 of 12 on the released skill |
 | E162 | the same variant (`E160-variant.patch`) against 0.2.106, Haiku, the note command unavailable in both arms, six new facts in three repositories, 36 sessions per arm | git left unclean: 15 of 36 against 0 of 36 (a tracked `.gitignore` changed in 7 against 0); the fact in the note file 36 against 36 | released as 0.2.107 |
+| E163 | 0.2.107, a fact in the notes and as a copy in Claude Code's own memory (stand-in), then changed by the user; 18 worlds with the copy, 6 without, two sessions each, three models | the next session's answer: the new value 17 of 18 (one Haiku session asked), control 6 of 6; the copy corrected 6, removed 8, left with the old value 4 (user told of 1) | measurement: row closed for the answer |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

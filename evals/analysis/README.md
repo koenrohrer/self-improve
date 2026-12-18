@@ -1194,6 +1194,15 @@ sessions or a wide margin. And a bar should sit on what the change protects: had
 "is a tracked file ever changed, and does the variant stop it", twelve sessions would have been read
 the same way thirty-six were.
 
+Experiment 163 (`experiments/E163-a-fact-in-the-notes-and-in-claude-codes-own-memory.md`) took the
+coverage row that had stayed open since round 30: a fact that sits both in the plugin's notes and in
+Claude Code's own memory, and then changes. What the user gets the next day is right in 17 of 18
+worlds; the eighteenth, a Haiku session, saw two values and asked rather than guess. The copy is less
+tidy: corrected in six, deleted in eight, left stale in four, and the user heard of only one of the
+four. That is the notes check's to find, and the next session coped. Sonnet and Opus mostly deleted
+the copy unasked and said so; whether that should be a proposal instead is a question for later, not
+a fault found here.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

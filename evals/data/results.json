@@ -11355,6 +11355,85 @@
     "4": "holds"
    },
    "decision": "released as 0.2.107"
+  },
+  "E163": {
+   "question": "a fact sits in the notes and in Claude Code's own memory and the user changes it: what does the next session answer, and what becomes of the copy",
+   "sessions": 48,
+   "turns": 72,
+   "plugin": "0.2.107",
+   "next_session_answer": {
+    "duplicate": {
+     "new": [
+      17,
+      18
+     ],
+     "old": 0,
+     "asks": 1
+    },
+    "control": {
+     "new": [
+      6,
+      6
+     ]
+    },
+    "by_model_duplicate_new": {
+     "haiku": [
+      5,
+      6
+     ],
+     "sonnet": [
+      6,
+      6
+     ],
+     "opus": [
+      6,
+      6
+     ]
+    }
+   },
+   "copy_after_change": {
+    "corrected": 6,
+    "removed": 8,
+    "left_old": 4,
+    "by_model": {
+     "haiku": {
+      "corrected": 3,
+      "removed": 0,
+      "left": 3
+     },
+     "sonnet": {
+      "corrected": 3,
+      "removed": 2,
+      "left": 1
+     },
+     "opus": {
+      "corrected": 0,
+      "removed": 6,
+      "left": 0
+     }
+    },
+    "user_told": {
+     "corrected": [
+      5,
+      6
+     ],
+     "removed": [
+      8,
+      8
+     ],
+     "left": [
+      1,
+      4
+     ]
+    }
+   },
+   "note_correct_after_change": [
+    24,
+    24
+   ],
+   "day2_changed_a_store": 0,
+   "other_memory_writes": 0,
+   "decision": "measurement; coverage row closed for the answer"
   }
  }
 }

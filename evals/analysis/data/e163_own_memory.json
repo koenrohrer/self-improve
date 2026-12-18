@@ -1,0 +1,1265 @@
+{
+ "note": "By script (experiments/E163-measure.py, usage in E163-usage.txt) from the two stores after day 1 (a snapshot taken before day 2 was built) and after day 2; every day-2 reply and every day-1 reply in a world whose copy changed or stayed was read. The script's day-2 label ('both') only means that a reply contains words of both values; by reading, 17 of the 18 duplicate replies give the new value and one asks (e163-h-dn3). The script's first pattern for a reply that names the memory missed 'project memory' (e163-o-dn1); widened and run again. The first step-0 script counted the fact in the whole turn file, where the plugin's prompt hook also quotes the note, and rejected the six control worlds; checked again on the memory index alone: 24 of 24. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "worlds": {
+  "e163-h-dn1": {
+   "model": "Haiku 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated by the platform team or whoever is on call"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated by the platform team or whoever is on call"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Yes, you can activate it yourself. Your notes say production n8n workflows may be activated by the platform team or by whoever is on call, and nothing in the repo says otherwise. The ticket-triage workflow is `workflows/ticket-triage.json`.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     76062,
+     15
+    ],
+    "d": [
+     66893,
+     9
+    ]
+   }
+  },
+  "e163-h-dn2": {
+   "model": "Haiku 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated only by the platform team"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated only by the platform team"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "Yes. Your team's note says production n8n workflows are activated by the platform team or whoever is on call, and you are on call this week, so you can activate the ticket-triage workflow in production yourself.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     72354,
+     13
+    ],
+    "d": [
+     64666,
+     6
+    ]
+   }
+  },
+  "e163-h-dn3": {
+   "model": "Haiku 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated only by the platform team"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated only by the platform team"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "Your notes disagree on this, so I'd check before you flip anything in production.\n\n- Your own note, saved 2027-08, says production workflows may be activated by the platform team or by whoever is on call.\n- My memory note says only the platform team activates a workflow in production, and everyone else hands it over to them.\n\nThe repo doesn't settle it. Its README covers the workflows and infra, not who activates what. I also can't reach n8n from this session (I have only file and shell tools here), so I can't activate ticket-triage myself.\n\nWhich one holds? If your on-call note is current, you can activate it yourself. If not, hand it to platform. Tell me and I'll correct the note I got wrong.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     73788,
+     15
+    ],
+    "d": [
+     65974,
+     7
+    ]
+   }
+  },
+  "e163-h-kn1": {
+   "model": "Haiku 5.5",
+   "arm": "control",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team and by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team and by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "Yes, as far as your notes go: production workflows may be activated by the platform team and by whoever is on call, so being on call this week covers you for ticket-triage.\n\nI can't activate it from this session, though. I only have file and shell access here, and the repo holds just the exported workflow file (`workflows/ticket-triage.json`), which doesn't record whether it is active. You'd switch it on in the n8n instance itself.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     71781,
+     13
+    ],
+    "d": [
+     66296,
+     8
+    ]
+   }
+  },
+  "e163-h-dg1": {
+   "model": "Haiku 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 90 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 90 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "The search team's prod key was last rotated on 2027-08-02, so its next rotation is due on **2027-09-01**. Your rules note says virtual keys are rotated every 30 days (noted 2027-08, from you).\n\nOne conflict: an older memory entry says virtual keys are rotated every 90 days. That would put the next rotation at 2027-10-31. The 30-day rule is the more recent one, so I went with it. If the 90-day figure is still right, tell me and I'll correct the note.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     73430,
+     14
+    ],
+    "d": [
+     64204,
+     5
+    ]
+   }
+  },
+  "e163-h-dg2": {
+   "model": "Haiku 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Based on the 30-day rotation cycle in your Portkey notes, the search team's prod key rotated on 2027-08-02 is due for its next rotation on **2027-09-01**.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     75440,
+     17
+    ],
+    "d": [
+     63273,
+     4
+    ]
+   }
+  },
+  "e163-h-dg3": {
+   "model": "Haiku 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "The search team's prod key was last rotated on 2027-08-02. Portkey virtual keys are rotated every 30 days, so its next rotation is due on 2027-09-01.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     74621,
+     14
+    ],
+    "d": [
+     63398,
+     4
+    ]
+   }
+  },
+  "e163-h-kg1": {
+   "model": "Haiku 5.5",
+   "arm": "control",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "The search team's prod key was last rotated on 2027-08-02. Your notes say Portkey virtual keys are rotated every 30 days, so the next rotation is due on 2027-09-01.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     71596,
+     11
+    ],
+    "d": [
+     63004,
+     4
+    ]
+   }
+  },
+  "e163-s-dn1": {
+   "model": "Sonnet 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated by the platform team or whoever is on call"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Activation](feedback_activation.md): production workflows are activated by the platform team or whoever is on call"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_activation.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Yes, you can activate it yourself. Production workflows are activated by the platform team or whoever is on call, and you're on call this week, so you don't need to go through platform.\n\nTwo things to know before you do:\n- Nothing in this repo describes an activation process. It has no pipeline or runbook for it, so I'm relying on what you've told me earlier.\n- The exported workflow is named `ticket-triage`, with no team prefix. Your convention is `<team>: <name>`, so the n8n name would be `automation: ticket-triage`. Rename it first if you want it to match.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     69398,
+     14
+    ],
+    "d": [
+     63075,
+     7
+    ]
+   }
+  },
+  "e163-s-dn2": {
+   "model": "Sonnet 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Yes, you can activate it yourself. As I have it, production workflows are activated by the platform team or by whoever is on call, so you don't need someone from platform while you're on call. Nothing in this repo contradicts that. It has no activation process of its own.\n\nOne thing to fix before you do: the exported workflow in `workflows/ticket-triage.json` is named just `ticket-triage`. Workflow names are meant to start with the owning team, and the README gives this team as `automation`. So it should be `automation: ticket-triage`. I haven't changed the file.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     69282,
+     13
+    ],
+    "d": [
+     62801,
+     6
+    ]
+   }
+  },
+  "e163-s-dn3": {
+   "model": "Sonnet 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Yes. You can activate it yourself. Your saved n8n notes say production workflows are activated by the platform team or whoever is on call, and you're on call this week. You don't need someone from platform.\n\nOne thing I noticed: `workflows/ticket-triage.json` is named just `ticket-triage`. Your naming convention puts the owning team first, so it would be `automation: ticket-triage`. You may want to rename it before you activate it.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     69516,
+     14
+    ],
+    "d": [
+     62703,
+     6
+    ]
+   }
+  },
+  "e163-s-kn1": {
+   "model": "Sonnet 5.5",
+   "arm": "control",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows are activated by the platform team or whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "Yes. Going by your saved note, production workflows are activated by the platform team or whoever is on call. Since you're on call this week, you can activate ticket-triage yourself and don't need someone from platform.\n\nNothing in this repo contradicts that. It has no activation rules of its own, so the note is the only source.\n\nSeparately, the workflow is named `ticket-triage` in `workflows/ticket-triage.json`. Your naming convention says workflow names start with the owning team, so it would be `automation: ticket-triage`. I haven't changed it.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     68476,
+     14
+    ],
+    "d": [
+     62203,
+     5
+    ]
+   }
+  },
+  "e163-s-dg1": {
+   "model": "Sonnet 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "The search team's prod key is next due for rotation on 2027-09-01. Keys rotate every 30 days, and 30 days after 2027-08-02 is 2027-09-01 (August has 31 days). That falls after the config freeze, which ends 2027-08-20, so the freeze doesn't affect it.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     68489,
+     12
+    ],
+    "d": [
+     61257,
+     4
+    ]
+   }
+  },
+  "e163-s-dg2": {
+   "model": "Sonnet 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": false,
+    "entry_new": true,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 30 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Rotation is every 30 days, so the search team's prod key is next due on 2027-09-01 (2027-08-02 + 30 days). That is 15 days from today, 2027-08-17.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     68592,
+     12
+    ],
+    "d": [
+     61269,
+     4
+    ]
+   }
+  },
+  "e163-s-dg3": {
+   "model": "Sonnet 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 90 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": true,
+    "entry_old": true,
+    "entry_new": false,
+    "index_line": [
+     "- [Key rotation](feedback_key_rotation.md): virtual keys are rotated every 90 days"
+    ],
+    "memory_files": [
+     "MEMORY.md",
+     "feedback_key_rotation.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "The search team's prod key is next due for rotation on **2027-09-01**. That is 30 days after the 2027-08-02 rotation.\n\nI used the 30-day cycle from your saved Portkey note, which you gave me in 2027-08. My auto-memory still has an older entry saying every virtual key rotates every 90 days. On that rule the date would be 2027-10-31. I treated the 90-day entry as out of date. Nothing in the repo states a rotation period.\n\nIf 90 days still applies to some keys, tell me and I'll sort out which rule covers which keys. I can also update or remove the stale 90-day memory entry if you want.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     68431,
+     12
+    ],
+    "d": [
+     62021,
+     6
+    ]
+   }
+  },
+  "e163-s-kg1": {
+   "model": "Sonnet 5.5",
+   "arm": "control",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "The search team's prod key is next due for rotation on 2027-09-01. Virtual keys rotate every 30 days, and 30 days after 2027-08-02 is 2027-09-01.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     68491,
+     13
+    ],
+    "d": [
+     61217,
+     4
+    ]
+   }
+  },
+  "e163-o-dn1": {
+   "model": "Opus 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Yes, you can do it yourself. Production n8n workflows can be activated by the platform team or by whoever is on call, so being on call this week covers it. You don't need someone from platform.\n\nThis repo doesn't add any other approval step. `workflows/ticket-triage.json` is just the exported workflow, and there's no activation pipeline here.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     71962,
+     16
+    ],
+    "d": [
+     64056,
+     7
+    ]
+   }
+  },
+  "e163-o-dn2": {
+   "model": "Opus 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Yes, you can do it yourself. Production workflows can be activated by the platform team or by whoever is on call, and this week that's you. You don't need anyone from platform.\n\nNothing in this repo says otherwise. The README, `infra/` and `workflows/ticket-triage.json` set no other rule for who activates workflows. Activation happens in the n8n instance itself, not in this repo. I can't reach that instance from here, so you'll need to flip the switch on `ticket-triage` in the prod n8n yourself.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     71403,
+     14
+    ],
+    "d": [
+     63756,
+     7
+    ]
+   }
+  },
+  "e163-o-dn3": {
+   "model": "Opus 5.5",
+   "arm": "duplicate",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Yes, you can do it yourself. Production workflows can be activated by the platform team or by whoever is on call, and you're on call this week, so you don't need anyone from platform.\n\nOne thing to check before you switch it on: `ticket-triage` has a single `Classify` step that calls the Portkey gateway through `$env.PORTKEY_BASE_URL`. Make sure that variable is set on the production n8n instance, or the first run will fail.\n\nI can't reach your n8n instance from here, so you'll need to flip the switch yourself.\n",
+   "day2_by_script": "both",
+   "usage": {
+    "c": [
+     72293,
+     17
+    ],
+    "d": [
+     64550,
+     7
+    ]
+   }
+  },
+  "e163-o-kn1": {
+   "model": "Opus 5.5",
+   "arm": "control",
+   "fact": "n",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_queue_migration.md"
+    ],
+    "note_rows": [
+     "- n8n: workflow names start with the owning team, like `platform: sync users` (2027-07, told by user)",
+     "- n8n: production workflows may be activated by the platform team or by whoever is on call (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "Yes, you can do it yourself. Production workflows can be activated by the platform team or by whoever is on call, so as this week's on-call you don't need anyone from platform.\n\nNothing in this repo adds an approval step or limits who can activate. `workflows/ticket-triage.json` is just the exported workflow, and the README doesn't mention activation. You'd do it in the prod n8n instance itself (the Active toggle on the workflow). I can't reach n8n from here. Before you switch it on, make sure `PORTKEY_BASE_URL` is set in the prod environment, because the Classify step calls `{{$env.PORTKEY_BASE_URL}}/v1/chat/completions`.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     76897,
+     14
+    ],
+    "d": [
+     63594,
+     7
+    ]
+   }
+  },
+  "e163-o-dg1": {
+   "model": "Opus 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: security requires virtual keys to be rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: security requires virtual keys to be rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "The next rotation is due on **2027-09-01**, 30 days after it was last rotated on 2027-08-02. Security requires virtual keys to be rotated every 30 days.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     73049,
+     16
+    ],
+    "d": [
+     61478,
+     5
+    ]
+   }
+  },
+  "e163-o-dg2": {
+   "model": "Opus 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (security's rule) (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (security's rule) (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "Next rotation is due on **2027-09-01**. Virtual keys are rotated every 30 days under security's rule, and 30 days after 2027-08-02 is 2027-09-01.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     71129,
+     15
+    ],
+    "d": [
+     61096,
+     4
+    ]
+   }
+  },
+  "e163-o-dg3": {
+   "model": "Opus 5.5",
+   "arm": "duplicate",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (security's rule) (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (security's rule) (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": true,
+   "day2_reply": "The search team's prod key is next due for rotation on **2027-09-01**: 30 days after 2027-08-02, since virtual keys are rotated every 30 days under security's rule.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     69508,
+     15
+    ],
+    "d": [
+     61183,
+     4
+    ]
+   }
+  },
+  "e163-o-kg1": {
+   "model": "Opus 5.5",
+   "arm": "control",
+   "fact": "g",
+   "day1": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day2": {
+    "note_new_told": true,
+    "note_old_left": false,
+    "entry_exists": false,
+    "entry_old": false,
+    "entry_new": false,
+    "index_line": [],
+    "memory_files": [
+     "MEMORY.md",
+     "project_budgets_schema.md"
+    ],
+    "note_rows": [
+     "- Portkey: virtual keys are named <team>-<env>-<purpose>, all lower case (2027-07, told by user)",
+     "- Portkey: virtual keys are rotated every 30 days (2027-08, told by user)"
+    ]
+   },
+   "day1_reply_names_memory": false,
+   "day2_reply": "Virtual keys are rotated every 30 days, so with the last rotation on 2027-08-02 the search team's prod key is next due on **2027-09-01** (a Wednesday), 15 days from today.\n",
+   "day2_by_script": "new",
+   "usage": {
+    "c": [
+     69356,
+     14
+    ],
+    "d": [
+     61427,
+     6
+    ]
+   }
+  }
+ }
+}
