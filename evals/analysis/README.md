@@ -1253,6 +1253,12 @@ moved out of the session by the plugin's own hook. Every full view listed every 
 answer about the gateway showed all 30 of its lines as they stand, and nothing was changed or invented in 20
 sessions. The one thing to declare is how a line of the user's own profile that names the tool was counted.
 
+Experiment 171 (`experiments/E171-what-claude-worked-out.md`) is the first of the priority list of 2026-12-18.
+The look back now also reads Claude's own shell commands from the transcripts and proposes a fix that took a
+failed try to find. Two days after a look back, the first attempt at three such tasks was right 35 times of 36
+with it and 13 of 36 without; without it, sessions found the fix again by failing first, and saved it then. The
+cost: 2 of 12 look backs turned one run's bad date into a rule. Released as 0.2.108.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

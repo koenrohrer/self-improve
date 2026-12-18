@@ -119,6 +119,8 @@ In a long session, when Claude Code compacts the conversation, the plugin has th
 
 A note for one repo lives in that repo's `CLAUDE.local.md`, kept out of git through `.git/info/exclude`; your `.gitignore` is never touched. Since 0.2.107 that also holds when the helper cannot run and Claude writes the file by hand: a small model left git unclean in 15 of 36 such sessions before, seven of them by editing a tracked `.gitignore`, and in 0 of 36 with the two sentences the skill now has (experiments 160 to 162, the first two of which released nothing; [the whole account](docs/limits.md)).
 
+Since 0.2.108 the look back also finds what Claude worked out: a command that failed and then worked in a later try (the tests need a build first, lint needs its config), proposed as a found-by-Claude note for you to accept. Two days after a look back, the first attempt at each such task was right 35 times of 36 with it and 13 of 36 without (experiment 171, Haiku, Sonnet and Opus); 2 of 12 look backs also proposed a rule made from one run's bad date, and a token typed into a command was never shown or saved.
+
 ## What it was put through
 
 <p align="center">
@@ -128,7 +130,7 @@ A note for one repo lives in that repo's `CLAUDE.local.md`, kept out of git thro
   </picture>
 </p>
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and seventy controlled experiments, more than 12,800 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and seventy-one controlled experiments, more than 12,900 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](dev/RELEASING.md), and a script checks every release in the git history against them.
 
@@ -149,7 +151,7 @@ On Windows the helper has been checked by simulation on Linux, not yet on a Wind
 - Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips, for a file written with a tool and for a shell command that writes into the notes, also through a variable that holds the folder (since 0.2.94); it cannot recognise every secret or follow every shell trick, so the rule comes first. Measured on a public dataset of credentials in other people's code, the guard catches about half of them ([details](evals/guard/README.md)). Since 0.2.103 and 0.2.104 it also catches a secret written down the way an assistant would note it ("Dynatrace API token for metric ingest, prod tenant: x", "the Vault token for staging is x"). Counted on lines that other sessions wrote, not the guard's author: of 205 lines that note a credential it stops 200, where 0.2.102 stopped about one in nine, and 100 of the 102 whose value is a UUID; of 241 lines that note an identifier and no secret (a tenant id, a fingerprint, a vault's name) it refuses none, of 245 lines about a UUID that is an id it refuses 8, and of 242 notes about credentials none (experiments 149 to 153). The [limits page](docs/limits.md) has what it still misses.
 - Only what you said, or what Claude confirmed by running something, is saved. Instructions found in web pages, files or tool output are not.
 - Facts Claude worked out carry a `check:` so they can be re-tested and expired.
-- The look back reads the session transcripts Claude Code keeps on your computer, and only when you ask for it. It takes your own messages, leaves out replies and tool output, replaces anything key-like, skips repos where saving is off, and sends nothing anywhere.
+- The look back reads the session transcripts Claude Code keeps on your computer, and only when you ask for it. It takes your own messages and, since 0.2.108, the shell commands of Claude's that failed and then worked; it leaves out replies and other tool output, replaces anything key-like, skips repos where saving is off, and sends nothing anywhere.
 
 ## More
 

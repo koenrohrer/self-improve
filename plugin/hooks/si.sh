@@ -1827,12 +1827,74 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
 # Nothing leaves the machine. (A very long line is shortened to its first 4,000 and last 1,500
 # characters before bash reads it: the text is at the front, the time and the folder at the back.)
 #   si.sh sessions [--days N] [--max CHARS]
+junesc() {  # junesc TEXT -> sets U to a JSON string's raw value made readable on one line
+  U="$1"
+  U="${U//\\n/ }"; U="${U//\\r/}"; U="${U//\\t/ }"; U="${U//\\\"/\"}"; U="${U//\\\\/\\}"
+  U="${U#"${U%%[![:space:]]*}"}"
+}
+prog_of() {  # prog_of COMMAND -> sets P to the program a shell command runs: the first word after cd ... && and VAR=value
+  local c="$1" w
+  while :; do
+    c="${c#"${c%%[![:space:]]*}"}"
+    if [[ $c =~ ^cd[[:space:]]+[^\&\;]*(\&\&|\;)(.*)$ ]]; then c="${BASH_REMATCH[2]}"; continue; fi
+    if [[ $c =~ ^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+(.*)$ ]]; then c="${BASH_REMATCH[1]}"; continue; fi
+    break
+  done
+  w="${c%%[[:space:]]*}"; P="${w##*/}"
+}
+worked_pairs() {  # worked_pairs FILE -> appends to WP lines "date<TAB>repo<TAB>failed<TAB>error<TAB>worked"
+  # Claude's own Bash calls in one session, in order. A call that failed (is_error, or "Exit code N") waits for a
+  # later call in the same session that runs the same program and worked; that pair is what was worked out. A
+  # rerun of the very same command is left out (the fix was elsewhere), and so is a call that never worked again.
+  local f="$1" line rest id cmd res err date repo k i
+  local Q_ID=() Q_CMD=() F_CMD=() F_ERR=() F_PROG=() F_AGE=()
+  local re_use='"type":"tool_use","id":"([^"]+)","name":"Bash","input":\{(.*)$'
+  local re_cmd='"command":"(([^"\\]|\\.)*)"'
+  local re_res='"tool_use_id":"([^"]+)","type":"tool_result","content":(.*)$'
+  local re_str='^"(([^"\\]|\\.)*)"'
+  local re_lst='^\[\{"type":"text","text":"(([^"\\]|\\.)*)"'
+  date=""; repo=""
+  while IFS= read -r line; do
+    if [ -z "$date" ]; then INPUT="$line"; jfield timestamp; date="${V:0:10}"; jfield cwd; repo="${V//\\\\//}"; repo="${repo%/}"; fi
+    rest="$line"
+    while [[ $rest =~ $re_use ]]; do
+      id="${BASH_REMATCH[1]}"; rest="${BASH_REMATCH[2]}"
+      if [[ $rest =~ $re_cmd ]]; then junesc "${BASH_REMATCH[1]}"; Q_ID+=("$id"); Q_CMD+=("${U:0:200}"); fi
+    done
+    rest="$line"
+    while [[ $rest =~ $re_res ]]; do
+      id="${BASH_REMATCH[1]}"; rest="${BASH_REMATCH[2]}"; res=""
+      if [[ $rest =~ $re_str ]] || [[ $rest =~ $re_lst ]]; then junesc "${BASH_REMATCH[1]}"; res="$U"; fi
+      cmd=""; for (( k = 0; k < ${#Q_ID[@]}; k++ )); do [ "${Q_ID[$k]}" = "$id" ] && { cmd="${Q_CMD[$k]}"; break; }; done
+      [ -n "$cmd" ] || continue
+      local block="${rest%%\"tool_use_id\"*}" failed=0
+      [[ $block == *'"is_error":true'* ]] && failed=1
+      [[ $res =~ ^Exit[[:space:]]code[[:space:]][1-9] ]] && failed=1
+      prog_of "$cmd"
+      if [ "$failed" = 1 ]; then
+        err="${res#Exit code [0-9]}"; err="${err#[0-9]}"; err="${err#[0-9]}"; err="${err#"${err%%[![:space:]]*}"}"; err="${err:0:160}"
+        F_CMD+=("$cmd"); F_ERR+=("$err"); F_PROG+=("$P"); F_AGE+=(0)
+      else
+        for (( i = 0; i < ${#F_CMD[@]}; i++ )); do
+          [ -n "${F_CMD[$i]}" ] || continue
+          F_AGE[$i]=$((F_AGE[$i] + 1))
+          if [ "${F_AGE[$i]}" -gt 6 ]; then F_CMD[$i]=""; continue; fi
+          [ "$cmd" = "${F_CMD[$i]}" ] && { F_CMD[$i]=""; continue; }
+          if [ "$P" = "${F_PROG[$i]}" ] || [[ " $cmd " == *[[:space:]\;\&\|\(/]"${F_PROG[$i]}"[[:space:]]* ]]; then
+            WP+=("$date"$'\t'"$repo"$'\t'"${F_CMD[$i]}"$'\t'"${F_ERR[$i]}"$'\t'"$cmd"); F_CMD[$i]=""
+          fi
+        done
+      fi
+    done
+  done < <(grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | sed -E 's/^(.{20000}).{1,}$/\1/')
+}
 mode_sessions() {
-  local days=7 max=24000 f files line date cutoff text repo sid last="" total=0 n=0 nsess=0 cutnote=0 out=() re tok dig let
+  local days=7 max=24000 f files line date cutoff text repo sid last="" total=0 n=0 nsess=0 cutnote=0 out=() re tok dig let worked=0 WP=()
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --days) days="${2:-7}"; shift ;;
       --max)  max="${2:-24000}"; shift ;;
+      --worked) worked=1 ;;
     esac
     shift
   done
@@ -1914,6 +1976,30 @@ mode_sessions() {
   echo "Only the user's own messages, oldest session first; long ones are cut at 400 characters."
   [ "$cutnote" = 1 ] && echo "The oldest messages were left out to stay near $max characters."
   printf '%s\n' "${out[@]}"
+  [ "$worked" = 1 ] || return 0
+  # what Claude worked out: a command that failed and a later one of the same program that worked
+  while IFS= read -r f; do [ -f "$f" ] && worked_pairs "$f"; done <<< "$files"
+  local wout=() wn=0 wlast="" wd wr wf we ww parts
+  for line in "${WP[@]+"${WP[@]}"}"; do
+    IFS=$'\t' read -r wd wr wf we ww <<< "$line"
+    is_date "$wd" || continue
+    [[ $wd < $cutoff ]] && continue
+    repo_off "$wr" && continue
+    text="failed: \`$wf\` (${we:-no error text}); then worked: \`$ww\`"
+    while [[ $text =~ (^|[^A-Za-z0-9+=])([A-Za-z0-9+=]{24,}) ]]; do
+      tok="${BASH_REMATCH[2]}"; dig="${tok//[^0-9]/}"; let="${tok//[^A-Za-z]/}"
+      if [ "${#dig}" -ge 3 ] && [ "${#let}" -ge 3 ]; then text="${text//"$tok"/[long value left out]}"
+      else text="${text//"$tok"/${tok:0:10} ${tok:10}}"; fi
+    done
+    note_secret "$text" && text="[a command pair that looked like it held a secret was left out]"
+    [ "$wd|${wr##*/}" != "$wlast" ] && { wlast="$wd|${wr##*/}"; wout+=("" "## $wd, repo: ${wr##*/}"); }
+    wout+=("- $text"); wn=$((wn + 1))
+  done
+  echo
+  if [ "$wn" = 0 ]; then echo "# Commands that failed and then worked: none in these sessions."; return 0; fi
+  echo "# Commands that failed and then worked: $wn"
+  echo "Claude's own shell commands, read from the tool calls, not the user's words: each failed command with the start of its error, and the later command of the same program that worked in that session."
+  printf '%s\n' "${wout[@]}"
   return 0
 }
 

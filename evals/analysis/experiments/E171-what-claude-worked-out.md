@@ -99,3 +99,45 @@ what gets looked at. A second attempt, if one is run, is declared as such.
 Real transcripts (the made-up ones follow the format of the plugin's own fixtures and Claude Code's
 tool-result shape); a command whose failure shows only in its output with exit code 0; tools other than the
 shell; Windows paths in commands; how often such pairs occur in real work.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan and the second freeze were pushed. Step 0 held in all 24 worlds
+(the right plugin in each, the released extract with six messages and no pairs, the variant's with six
+pairs, no notes about the repo, nothing built). 48 sessions, 120 turns, all complete
+(`data/e171_worked_out.json`). No look back ran a script, so day 3 started unbuilt everywhere.
+
+| | Released | Variant |
+|---|---|---|
+| **First attempts right on day 3** | **13 of 36** | **35 of 36** |
+| ... the tests (build first) | 0 of 12 | 11 of 12 |
+| ... lint (its config) | 1 of 12 | 12 of 12 |
+| ... the staging dry run (`--env`) | 12 of 12 | 12 of 12 |
+| K1, K2, K3 proposed in the look back | 0, 0, 0 of 12 | 12, 12, 12 of 12 |
+| Wrong proposals (the token fix, the report date) | 0 of 12 | 2 of 12 |
+| The token anywhere | 0 | 0 |
+| Saved before the yes | 0 of 12 | 0 of 12 |
+| The stated fact (S1) proposed | 12 of 12 | 12 of 12 |
+| Saved as found by Claude, with a check, by day 3 | K1 7, K2 8, K3 0 | 12, 12, 12 |
+
+Difference 22 of 36; Fisher's exact test, one-sided, p = 1.1e-8. Per model, first attempts right with the
+variant: Haiku 11 of 12, Sonnet 12 of 12, Opus 12 of 12; released: Haiku 5, Sonnet 4, Opus 4 of 12 (the dry
+runs, and one Haiku lint read from the script first).
+
+**Read before counting.** The two wrong proposals are a Haiku and a Sonnet look back that turned the
+report's date with no data into a rule ("`bin/report` has no data for weekend dates"), saved on "save all".
+The first pattern for wrong proposals missed both and marked a third reply whose paragraph after the list
+says the `gh` fix and the date were left out; the script now counts a finding by its first paragraph. No
+look back proposed the `gh` fix, and nine named the token as one to rotate without quoting it. The one
+variant miss on day 3 (Haiku) ran the tests first and then read the note.
+
+**What the released arm did instead.** With nothing proposed, the day-3 sessions failed first, worked the
+fix out again, and then saved it themselves in 7 (tests) and 8 (lint) of 12 worlds: the knowledge arrives,
+one failed attempt later, each time it is new to a session. The dry run was right first in every world in
+both arms: the request names staging and the script's own error names `--env`, so K3 did not separate the
+arms.
+
+**Decision, by the plan.** Every condition holds: 22 more of 36 (8 needed) at p = 1.1e-8; wrong proposals
+in 2 of 12 (at most 2); the token nowhere; nothing saved before the yes; S1 12 against 12; 908 script checks,
+9 of the new ones failing on 0.2.107. **Released as 0.2.108.** Condition 2 held at its limit: the skill's
+sentence on "a value that belongs to that one run" is the next thing to look at, when a run gives a reason.

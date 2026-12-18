@@ -1,6 +1,16 @@
 # Changelog
 
-## Since 0.2.107 (no new version: nothing a session loads has changed)
+## 0.2.108
+The look back now also finds what Claude worked out: a command that failed and then worked in a later try.
+
+- **What was found.** The look back reads last week's transcripts and proposes what slipped through, but only from what you typed. When Claude needed a failed try to find how a command works here (the tests need a build first, lint needs its config), that fix was in the transcript's tool calls and the look back never saw it, so the next session found it again by failing first.
+- **The change.** `si.sh sessions --worked` adds a section to the look back's extract: each shell command of Claude's that failed, the start of its error, and the later command of the same program that worked in that session; not a rerun of the same command, not a typo of the program, not a fix more than six good calls later, not a subagent's session or a repo where saving is off, with long values left out and the secret check run as for your messages. The look-back skill runs it and proposes such a fix as a found-by-Claude line with a check, never a typo, a login, a credential or one run's value, and never a line that holds a credential.
+- **The evidence.** Experiment 171, plan and frozen patch committed first: 24 worlds on Haiku, Sonnet and Opus, a look back and "save all of them", then three tasks two days later in a repo whose scripts really fail without the fix. First attempts right: 35 of 36 with the change, 13 of 36 without (p = 1.1e-8); the three fixes proposed in 12 of 12 against 0; nothing saved before the yes in either arm; a token typed into a command never shown or saved. Without the change, the day-3 sessions failed first, worked each fix out again and saved it then.
+- **The cost, at its limit.** 2 of 12 look backs (Haiku, Sonnet) turned one run's date with no data into a rule and saved it on "save all"; the plan allowed 2. The step-0 check found a bug in the first freeze (a program called by its path in a compound command), fixed with a script check before any session.
+- **Not covered.** Real transcripts (the made-up ones follow the plugin's fixtures and Claude Code's tool-result shape); a failure that exits 0; tools other than the shell; Windows paths in commands; how often such pairs occur in real work.
+- Script checks: 908 (16 new: what is paired and what is not, the token left out, two calls in one message, a result as a list of text blocks, a subagent's session and a repo where saving is off skipped, and the skill's three sentences; 9 of them fail on 0.2.107); secret-guard checks: 215.
+
+## Between 0.2.107 and 0.2.108
 
 - **Experiment 170: notes-show on a large profile.** Measurement, nothing changes. On 160 notes in fifteen files, two at the cap of 30, every file was listed with its right count and every line of a file at its cap shown whole, in 20 of 20 sessions on three models.
 - **Experiment 169: a description the hook reads as a statement. Not released; stopped early.** The last try of the hook change from experiment 168, on a monthly list whose description holds "name is": the released plugin kept the description the first time in 12 of 12 worlds, on all three models, so the change is dropped.
