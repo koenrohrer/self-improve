@@ -1,0 +1,39 @@
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -1466,6 +1466,23 @@
+   return 0
+ }
+ note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && rmdir "$SI/note.lock" 2>/dev/null; NOTE_LOCKED=0; }
++long_change() {  # long_change OLD NEW -> LC = what changed, LT = the note's last words; false for a short note (then both lines are shown whole)
++  # For a note over 500 characters both lines whole run to thousands of characters, and a reply then summarises
++  # them in its own words and can drop what stands at the end. Name the words that changed and quote the end.
++  LC=""; LT=""
++  [ "${#1}" -gt 500 ] || return 1
++  local o=() n=() p=0 s=0 i a b tail
++  read -r -a o <<< "$1"; read -r -a n <<< "$2"
++  while [ "$p" -lt "${#o[@]}" ] && [ "$p" -lt "${#n[@]}" ] && [ "${o[$p]}" = "${n[$p]}" ]; do p=$((p + 1)); done
++  while [ $((p + s)) -lt "${#o[@]}" ] && [ $((p + s)) -lt "${#n[@]}" ] && [ "${o[$((${#o[@]} - 1 - s))]}" = "${n[$((${#n[@]} - 1 - s))]}" ]; do s=$((s + 1)); done
++  [ $((p + s)) -gt 0 ] || return 1
++  a="${o[*]:$p:$((${#o[@]} - p - s))}"; b="${n[*]:$p:$((${#n[@]} - p - s))}"
++  [ "${#a}" -le 300 ] && [ "${#b}" -le 300 ] || return 1
++  i=$((${#n[@]} - 14)); [ "$i" -lt 0 ] && i=0
++  tail="${n[*]:$i}"
++  LC="\"${a:-(nothing)}\" to \"${b:-(nothing)}\""; LT="$tail"
++  return 0
++}
+ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
+   FT="${1#- }"
+   local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude[^)]*)\)[[:space:]]*$'
+@@ -1647,7 +1664,11 @@
+     if [ "$n" = 1 ]; then said+=("Already saved, nothing written: $low -> $shown"); continue; fi
+     if [ -n "$replace" ]; then
+       printf '%s\n' "- $T $name: replaced \"${W[$k]}\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
+-      fact_text "${W[$k]}"; said+=("Saved: $low -> $shown (replaced: $FT)")
++      fact_text "${W[$k]}"
++      if long_change "$FT" "$low"; then
++        said+=("Saved: changed $LC -> $shown (the rest of this note of ${#low} characters is unchanged and still ends: \"...$LT\")")
++        said+=("Note for your reply: say what changed and that the rest of the note, including how it ends, still stands. There is no need to repeat the whole note.")
++      else said+=("Saved: $low -> $shown (replaced: $FT)"); fi
+       W[$k]="$line"
+     else
+       W+=("$line")

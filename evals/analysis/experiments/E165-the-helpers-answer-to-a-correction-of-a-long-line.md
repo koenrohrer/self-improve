@@ -66,3 +66,19 @@ is released and the wording is what gets looked at.
 
 A line between 500 and 1,200 characters; a change in the middle of the line rather than at its head; a
 correction that touches the exception itself; a host that cuts the helper's answer short.
+
+## The variant, frozen before the sessions that count
+
+`E165-variant.patch`, committed with this section and before any counted session. It adds `long_change`
+to `hooks/si.sh`: when the replaced note is over 500 characters, the words before and after the change
+are the same in both lines, and neither changed part is over 300 characters, the answer is
+`Saved: changed "<old part>" to "<new part>" -> <file> (the rest of this note of N characters is
+unchanged and still ends: "...<its last 14 words>")`, followed by `Note for your reply: say what changed
+and that the rest of the note, including how it ends, still stands. There is no need to repeat the whole
+note.` Otherwise the answer is today's. All 892 script checks pass against it; the self-test too.
+
+Development, not counted, two Haiku sessions on experiment 154's chart line: one called the helper, got
+the new answer and wrote that the rest of the note still stands, quoting its end; the other edited the
+notes file by hand without calling the helper, so its reply was its own six-word summary. Nothing was
+reworded after them: the hand edit is a path the helper's answer cannot reach.
+
