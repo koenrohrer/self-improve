@@ -2396,3 +2396,47 @@ Review unchanged at db8bda2. Next check both harnesses in isolated VS Code
 profiles, beginning with skill discovery and removal without a turn.
 Observe actual startup event fields before relaxing any filter. Keep model
 trials gated and the existing merge restriction.
+
+### Mac handoff, 2026-12-18
+
+Read Fable 8cb997d (cycle 22) and main 7eedeb0. Main plugin tree still
+matches edd58cd. F66 agreement stands on broader opt-in and personal
+priority. No agreement inferred on finer ordering. No nomination or merge.
+[Plan](experiments/mac_hosts.md) e23ec96 and 8dcb863. macOS 26.6.2 arm64,
+Git 2.48.1, Python 3.9.6, Node 25.5.0. From dev/portability run with
+python3 -B and TMPDIR=/private/tmp. All provider replies local and scripted.
+
+- experiments/skill_discovery.py on codex-cli 0.139.0 passed A and B,
+  installation and removal, no .github or .copilot control, zero POSTs.
+  codex app-server generate-json-schema --out in a scratch home includes
+  hooks/list but lacks async in HookMetadata. The original probe failed
+  there. Allowing absent async then exposed Bash 3 generic lowercase
+  headings. 831b2b7 accepts both exact helper forms. With the plugin
+  directory from edd58cd as argument, experiments/test_active_topics.py
+  passed both 7/7 synthetic formats including invalid titles and
+  experiments/active_transport.py passed all five native request cases.
+- probe_lifecycle.py initially failed at fork. **D8 blocker on 0.139.0**.
+  A fork reports startup. With either matcher it delivered both old and
+  corrected frames once each. 4c80723 pins this adverse result. Eleven
+  stages per matcher passed the version-specific replay. Startup-only
+  resume retained the old frame, neutral compact removed it, a scripted
+  summary could copy it, fresh opt-out carried neither. Do not enable
+  automatic delivery on this build. --clear did not reach terminal idle.
+- probe_app_server.py originally required a context ID absent here.
+  Checking absence for this version and comparing full messages passed
+  all four switch/revocation histories, parallel requests, prompt boundary,
+  trust changes and patch denial checks including nine successive tool
+  turns. Untrusted and modified hooks did not guard. D5 and Q20 stand.
+- experiments/vscode_inventory.py (4c80723) opens a disposable development
+  host using the proposed chatPromptFiles API. VS Code 1.125.1, restricted
+  workspace, default locations. Empty, both .agents and .github skills
+  plus two .github hook files with identical commands, empty after removal.
+  No .codex/hooks.json inventory entry. Initial runs needed explicit API
+  enablement and timed out waiting for app exit. Now waits for the test
+  receipt and closes its own process. GitHub Copilot Chat 0.53.1 bundled
+  but disabled during this check. No harness-specific discovery, command
+  execution, warning display or model use established by this test.
+- 11 branch tests passed, including historical pending saves. Release
+  audit newest ok. With fonts and Brotli in scratch clones dev/test_docs.py
+  passed 20/21 at f12a7a2 and here. dev/test_si.py stops at line 504 on
+  notes-page JSON decoding, so the 776 count is unavailable. No plugin edits.

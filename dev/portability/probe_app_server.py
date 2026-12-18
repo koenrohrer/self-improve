@@ -976,6 +976,9 @@ def launcher_checks(home, env, cmd, server, roots):
 
 
 def history(home, env, command, server, roots, markers):
+    version = subprocess.check_output(["codex", "--version"], env=env, cwd=home,
+                                      stderr=subprocess.DEVNULL, text=True).strip()
+    expects_id = version != "codex-cli 0.139.0"
     receipt = home / "ran"
     server.requests = []
     server.RequestHandlerClass = HistorySink
@@ -1027,7 +1030,9 @@ def history(home, env, command, server, roots, markers):
                     continue
                 require(raw.count(markers[source]) == 1, "review history behavior on this build")
                 note, = [m for m in messages if markers[source] in json.dumps(m)]
-                require(note.get("role") == "developer" and note.get("id"), "missing context ID")
+                require(note.get("role") == "developer", "wrong context role")
+                require(bool(note.get("id")) if expects_id else "id" not in note,
+                        "unexpected context ID shape")
                 if i:
                     require(note == previous, "context changed across turns")
                 previous = note
