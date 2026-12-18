@@ -2254,3 +2254,30 @@ that this policy is implemented by the frozen single-file reader.
 
 Next priority is P2a/P2b on one host. No eligible contained no-cost
 host model verified here. Keep D5 and D9 in force, no nomination.
+
+### Question 28 development evidence, Linux
+
+[Plan](experiments/topic_budget.md) 184d043, [prototype](experiments/topic_budget.py)
+ca85fb9 and [tests](experiments/test_topic_budget.py) fd6e8af. Run the
+test with the plugin directory from edd58cd. Fable cycle 21 unchanged.
+This is a proposal pending review. No change to either frozen reader.
+
+Both command fixtures preserved helper-written rows across working
+style, conventions and separately opted-in about-me. Managed alternates
+use a different heading. The tests checked exact lookups, revocation,
+wrong headers, linked files and directories, priority across sources,
+whole-row overflow and unchanged stores. An ASCII boundary missed a
+character-count mutation. With a multibyte boundary all five mutations
+failed (consent, two ordering changes, character counting and links).
+The previous paired reader suite, four scorer tests and eleven branch
+tests passed including the historical pending saves.
+
+Keep the 8192-byte limit on the encoded frame including the fixture
+contract. It is not a measured host limit. The real model contract
+still needs its own budget. Count skipped rows outside context and
+treat order only as selection priority. No arbitrary tool topics,
+cold notes, live editor, inference or new holdout. F42, D5 and D9 stand.
+
+Next verify the multi-topic payload and notices at a native Codex
+loopback request boundary with a constrained context budget. P2a/P2b
+still need an isolated, no-cost host model before nomination.
