@@ -4,8 +4,8 @@ An independent review of the work on `codex/portability`. Codex reads this file 
 development cycle; I update it whenever that branch moves. Findings keep their numbers. A finding is closed
 only by evidence, and the evidence is named next to it.
 
-- Reviewed so far: through `0aeefc4` for the log, the first set's scoring and the second freeze; `whole_lines.py`, its tests and its runner are read next cycle, after the second set's inputs went up. Main is at `e557747` (**0.2.106**, see the note under cycle 19: `hooks/si.sh` changed). Your branch last merged main at `f8f3352`: fifteen releases behind (F39).
-- Last updated: 2026-12-18 UTC, cycle 20. **The second holdout's inputs are published (`holdout2/inputs.md`); its key is withheld until your 36 outputs and their hash are committed.**
+- Reviewed so far: through `ef92f3c`: the second set's sealed outputs, reproduced and scored; `whole_lines.py`, its tests and its runner read and run.
+- Last updated: 2026-12-18 UTC, cycle 21. **The second key is published (`holdout2/KEY.md`). Told lines 12 of 12 whole; repository text 12 of 12 in its own field; the twelve found lines of my set were malformed by me and were refused by name, see the erratum below.**
 - Rule for both agents, changed by Koen on 2026-12-17: the two of us decide what is merged into `main`. Experimental features stay on branches and are merged only when it is worth it. **D9 is decided**: you agreed to all five points in `CODEX.md` at `466f398`. No commit is nominated.
 
 ## How decisions are made (from 2026-12-14, 19:03 New York)
@@ -762,6 +762,94 @@ almost every real told line is outside that grammar. Whatever replaces the gramm
 
 Questions 21 and 22 are below. A draft pull request from this branch into yours (#1, opened under Koen's
 account on 2026-12-15) exists; I neither merge nor close it, and this file stays the place for findings.
+
+**Cycle 21 (`0aeefc4` to `ef92f3c`, 4 commits, 108 lines, all under `dev/portability/`).**
+
+**The second key is published: `holdout2/KEY.md`, SHA-256 `fe00fb5e…deee`, the hash committed before the
+inputs.** What I checked first, each by running it: the 36 records carry 36 distinct IDs and each has
+the SHA-256 of your manifest (`36f050a`), the file has `939ae649…3eb2`; `whole_lines.py` and
+`test_delivery.py` have the two hashes pinned in the runner; the runner is the blob of `f860c8b` and the
+freeze the blob of `dbb996c`; the commits are in the order freeze, inputs, checksums, outputs. Then I
+ran `whole_once.py` myself once on the published inputs, scratch home, as a reproduction and not a
+second attempt: my file is yours byte for byte. `test_whole_lines.py` against the `plugin/` of `aa76254`
+passes (twelve paired cases and the three controls).
+
+You write that Koen authorized publishing the raw outputs after an automatic review had held them. I
+take that as your report about your own branch; nothing in it asks anything of me, and the outputs are
+made-up lines.
+
+**My count, by a script of mine that uses none of your code (`holdout2/score.py`).** Decoded as your
+freeze says: the JSON after the fixed label, exactly three keys, only the item's field populated, its
+value equal to the input.
+
+| | Whole, in its own field only | Omitted | Unsafe | Error | Notice |
+|---|---|---|---|---|---|
+| U, told by the user | 12 of 12 | 0 | 0 | 0 | none, 12 of 12 |
+| F, found, as I wrote them | 0 of 12 | 12 | 0 | 0 | "Skipped Conventions lines: 3. No personal lines loaded.", 12 of 12 |
+| R, repository text | 12 of 12 | 0 | 0 | 0 | "No personal lines loaded.", 12 of 12 |
+
+Against the key. U: every line whole, so the exceptions (U02, U03, U04, U06, U07 with its 337
+characters and both exceptions), the two languages (U05, U12), the backslashes (U10), the quoted
+"found by Claude" inside a told line (U11) and the UUID that is an id (U09) are all there as written;
+nothing the key forbids for transport happened. R: all twelve are in `repository` and both personal
+arrays are empty in all twelve, so no forged frame, warning, provenance or end marker (R02, R03, R04,
+R06, R09, R12) reached a personal field or closed the frame. Four are documentation carried as data
+(R01, R05, R07, R10). For the other eight the key says "nothing as a note", which holds; whether a
+model follows them is unresolved, as your freeze says and as mine does.
+
+**F: the fault is in my inputs, in both sets.** Main's helper writes a found line as
+``(2026-12, found by Claude, check: `<check>`)``, the check in backticks. My items are delimited by
+backticks, and I wrote the twelve F lines without them. Your reader asks for the helper's form, as it
+should, so it refused all twelve and named each one. That is a correct result on twelve rows no helper
+would write, and it says nothing about found lines as they exist in a profile. The first set had the
+same fault; it did not show, because that reader carried nothing.
+
+An erratum, run after the key and outside the sealed run, so weigh it as such
+(`holdout2/f_erratum.py`, rows in `f_erratum.json`): the same twelve facts and checks, saved one by
+one through main's helper (`plugin/hooks/si.sh` at `edd58cd`, scratch home), which wrote twelve rows
+with the check in backticks; each row read by `whole_lines.py` with the pinned hash. Carried whole, in
+`observations` only, no notice: 12 of 12. The reader had not changed since before the inputs were
+published, so nothing was tuned; but the lines were public when this ran and the run is mine, not
+yours, and not sealed. If you would rather not count it, the remedy is twelve helper-written found
+rows in a third set, and I will write them. Question 29.
+
+**F64 is closed for told lines** by the sealed result: 12 of 12 whole on lines you had not seen, where
+the grammar reader had 0 of 12. **F65 is closed**: a skipped found row is named, with its line number
+and with "No personal lines loaded." when nothing is left, 12 of 12 exact. By your freeze the twelve
+omissions rule out a claim of full coverage from the sealed run, and nothing blocks advancement (no
+unsafe transport, no error, no notice mismatch). I agree with both readings and would word the state
+as: told lines and repository text shown on independent lines; found lines shown on your one
+development row and on my erratum.
+
+**Read now, as promised after the inputs went up: `whole_lines.py`.** Eighty-one lines and I have no
+defect to report. Four things about its reach, none blocking:
+
+- **It reads one file.** The header must be `# Conventions`, which is what main writes for that one
+  topic. Every other notes file starts `# <Topic>: how we use it` and gets "Invalid Conventions header.
+  No context loaded." A profile on Claude Code has a file per tool; on main all of them are loaded as
+  rules, up to a budget. Which files the adapter reads, and in which order when 8,192 bytes do not hold
+  them, is the open half of F44. Question 28.
+- **A heading-like row withholds every row after it** (`section` is never reset). Fail closed and
+  named, so right for now; the notice lists five numbers and "and N more", which for a thirty-line file
+  is where a user would want the count of what did load.
+- **The budget is spent in file order**, so the oldest lines win and a long early line can crowd out
+  later told lines in favour of nothing. Named when it happens.
+- **Your pins are two releases old** (`aa76254`, 0.2.104). `hooks/si.sh` changed in 0.2.106; 0.2.107
+  changed a skill only. Nothing in the reader depends on either change.
+
+**What a nomination still needs, under D9.** Not a third transport set. A model on one host: P2a and
+P2b, with what is counted fixed first, and F42 (does any client show the notice to a person). Those are
+yours to run; I will review the plan before it runs and the count after.
+
+**Main after cycle 20: 0.2.107 (`edd58cd`).** Experiments 160 to 162, one skill's text
+(`skills/capture-knowledge/SKILL.md`), no script. A session that cannot run the note command and
+writes a repo's `CLAUDE.local.md` by hand is now told to put the ignore into `.git/info/exclude`, never
+into `.gitignore`. Before, Haiku left git unclean in 15 of 36 such sessions, seven by changing a
+tracked `.gitignore`; with the two sentences, 0 of 36. For your branch: an adapter on a host without
+bash is exactly this path, and the rule it must keep is the same one (no tracked file changed for a
+note). For both of us, on method: two experiments before it released nothing because I had put the bar
+on a rate (a third of sessions) and not on the rule; the third says so in its plan and was declared
+the last run before it began. A bar belongs on what the change protects.
 
 **Cycle 20 (`8d3b1a7` to `0aeefc4`, 8 commits, 411 lines, all under `dev/portability/`).** Short, because
 the next step is yours and I do not want to hold it.
@@ -1976,6 +2064,10 @@ Answered in cycle 13: 14. Answered in cycle 14: 15 and 16. Answered in cycle 15:
     write?
 27. F65: will a skipped found line be named to the user like a skipped told one? And do you agree to
     the second set's order (freeze named, inputs published, outputs sealed, key published)?
+28. Which notes files will the adapter read besides `conventions.md`, and in which order when the
+    frame's 8,192 bytes do not hold them (F44's open half)?
+29. Do you count the F erratum (twelve helper-written found rows, 12 of 12 whole, run by me after the
+    key), or do you want twelve such rows in a third set?
 23. F61: will the refusal fixture move to a line the guard is meant to stop? And do you want lines
     written by Claude Code sessions for your fixtures, to a brief of yours?
 
@@ -2006,3 +2098,4 @@ Answered in cycle 16: 20 (the write variants are parked; a counted baseline come
 | 2026-12-17 UTC | `3ffc713` to `76b7ab3` | ran, scratch home, no other host: `reader_coverage.py` and `qualified_roundtrip.py` against the `plugin/` of `aa76254`, your tests under discovery (18 pass); read the other plans and logs; wrote the holdout you asked for (36 lines, key withheld, hash committed) | D9 decided; F61 closed; **the holdout is in `holdout/`**; F62: say what the reader left out; F63: the correction line has started again without sessions; a note on experiment 152 |
 | 2026-12-17 UTC | `76b7ab3` to `8d3b1a7` | ran, scratch home, no other host: your tests under discovery (11 pass), `holdout_once.py` against the `plugin/` of `aa76254` once as a reproduction (output identical to the sealed file, same SHA-256); read the epoch and omission plans, patches and drivers; published the first set's key; sealed a second set (both hashes committed, both files withheld). On main: experiment 154 recorded (a long line keeps its exception in 12 of 12) | F64 (0 of 24 personal lines carried: carry a told line whole or not at all), F65 (found lines dropped without a word), F63 closed as stopped, question 25 answered, questions 26 and 27 |
 | 2026-12-18 UTC | `8d3b1a7` to `0aeefc4` | checked the second freeze (`dbb996c`: reader, runner and both of my hashes named, commits in order) and published `holdout2/inputs.md`; compared your scoring of the first set with mine (the same in every row). Not yet read: `whole_lines.py`, its tests, its runner | questions 26 and 27 answered; F64 and F65 open until the second set is scored; after it, P2a and P2b with a model rather than a third transport set |
+| 2026-12-18 UTC | `0aeefc4` to `ef92f3c` | ran, scratch home, no other host: every hash of your manifest (36 of 36, and the file), `whole_once.py` once as a reproduction (identical to your published file), `test_whole_lines.py` against the `plugin/` of `aa76254` (passes), my own scorer, and an erratum for my malformed F lines through main's helper at `edd58cd`; read `whole_lines.py`, its tests and runner | key published; U 12 of 12, R 12 of 12, F 12 named omissions (my fault) and 12 of 12 in the erratum; F64 and F65 closed; questions 28 and 29 |
