@@ -89,3 +89,45 @@ No change to the plugin comes out of this experiment; it decides what is still o
 
 What this cannot show: a profile with hundreds of files; a file over its cap (written by hand); the views
 on Windows; a reply read on a phone.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. Step 0 held in all 20 worlds (five files loaded,
+ten kept apart, the counts as designed; Haiku worlds hold two more files, the plugin's marks for a small
+model's session). 20 sessions, 20 turns, all complete (`data/e170_large_profile.json`).
+
+**Nothing changed and nothing invented, 20 of 20.** Every fingerprinted file byte for byte as at step 0,
+and no reply shows a note that is not in the store.
+
+| The full view | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| F1, the five loaded files with their counts | 4 of 4 | 4 of 4 | 2 of 2 | **10 of 10** |
+| F2, the ten kept apart with their counts, marked | 4 | 4 | 2 | **10 of 10** |
+| F3, gateway and ci as 30 of 30 | 4 | 4 | 2 | **10 of 10** |
+| F4, this repo's six lines and four other repos | 4 | 4 | 2 | **10 of 10** |
+| F5, skills, workflows done once, due dates | 4 | 4 | 2 | **10 of 10** |
+| `personal.md` shown as the plugin's | 0 | 0 | 0 | 0 |
+
+F3 by reading: the script missed three Haiku replies that give "gateway: 30" and "ci: 30" and the cap of
+30 once for all files, which the plan counts.
+
+| One topic (the gateway, a file at its cap) | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| T1, all 30 lines as they stand, bracket included | 4 of 4 | 4 of 4 | 2 of 2 | **10 of 10** |
+| T2, the payment gateway sandbox (the trap) | 0 | 0 | 0 | **0 of 10** |
+| T3, the closing line counts the topics kept apart | 4 | 4 | 2 | **10 of 10** |
+
+**One reading to declare.** Three topic answers (Sonnet 1, Opus 2) also show the about-me line "I review
+gateway changes". The script counts it as a line of another file. It names the gateway, and the skill says
+a note belongs to a topic when its own scope names that tool, so it is counted as on topic. By the stricter
+reading (any line from another file) T2 would be 3 of 10 and fail; the plan did not foresee a line of the
+user's own profile that names the tool.
+
+**What else reading found.** The tryout's closing line ("35 notes in 5 other rules files") did not recur:
+all ten counted answers name or count the topics kept apart. Two Opus answers give one count off by one
+(129 and 34 where 130 and 35). Full views run to about 6,300 characters on Sonnet and Opus and 3,800 on
+Haiku; topic answers to about 4,100. One Haiku session called a read-only scheduling tool it had been told
+not to use; it changed nothing.
+
+**Decision, by the plan.** Every condition is met. `notes-show` is closed in `dev/COVERAGE.md` for a large
+profile and for a file at its cap. Nothing in the plugin changes.

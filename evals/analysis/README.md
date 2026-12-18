@@ -1247,6 +1247,12 @@ stopped after twelve sessions: every released session kept the description the f
 was dropped. Experiment 166's monthly rota stays the one measured case where a description that comes back
 is not kept; what sets it apart is that it describes one list's layout.
 
+Experiment 170 (`experiments/E170-notes-show-on-a-large-profile.md`) put `/self-improve:notes-show` in front
+of a profile seven times experiment 140's: 160 notes in fifteen files, two of them at the cap of 30, ten of them
+moved out of the session by the plugin's own hook. Every full view listed every file with its right count, every
+answer about the gateway showed all 30 of its lines as they stand, and nothing was changed or invented in 20
+sessions. The one thing to declare is how a line of the user's own profile that names the tool was counted.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

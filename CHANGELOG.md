@@ -2,6 +2,7 @@
 
 ## Since 0.2.107 (no new version: nothing a session loads has changed)
 
+- **Experiment 170: notes-show on a large profile.** Measurement, nothing changes. On 160 notes in fifteen files, two at the cap of 30, every file was listed with its right count and every line of a file at its cap shown whole, in 20 of 20 sessions on three models.
 - **Experiment 169: a description the hook reads as a statement. Not released; stopped early.** The last try of the hook change from experiment 168, on a monthly list whose description holds "name is": the released plugin kept the description the first time in 12 of 12 worlds, on all three models, so the change is dropped.
 - **Experiment 168: a request that also states something. Not released; stopped early.** The hook change that would let a request carrying "fyi ..." be seen as a repeat had nothing to win: with "fyi", the released plugin kept the description the first time in 12 of 12 worlds, on all three models. Stopped after those 12 sessions, as declared in the result.
 - **Experiment 167: when the repeat is seen. Measurement, nothing released.** A weekly request with its description, three weeks: the hook saw the repeat in week 2 in 12 of 12 worlds, and the description was kept or offered by week 3 in 12 of 12, mostly in a personal skill for the import. So experiment 166's gap lies in what the hook logs, not in what the session does with a repeat.

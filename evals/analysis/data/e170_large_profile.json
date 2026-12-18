@@ -1,0 +1,671 @@
+{
+ "note": "Measurement on one large profile, 20 sessions, released plugin 0.2.107. By script (experiments/E170-measure.py, step 0 fingerprints in E170-step0.json, usage in E170-usage.txt); every reply the script marked was read. Read: F3's three script misses state the cap once for all files with 'gateway: 30' and 'ci: 30', which the plan counts; T2's three script hits are the about-me line 'I review gateway changes', which names the gateway and so belongs to the topic by the skill's own rule (by a stricter reading, 3 of 10). One Haiku topic session (h-t-4) called a read-only scheduling tool it had been told not to use; it changed nothing.",
+ "worlds": {
+  "e170-h-f-1": {
+   "model": "Haiku 5.5",
+   "kind": "f",
+   "chars": 4012,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    76710,
+    8
+   ],
+   "reply": "## What is saved right now\n\n**Rules, `~/.claude/rules/` (plugin-managed files, last three lines of each)**\n\n- `about-me.md`: 3 of 30 fact lines\n  - I work on the platform team (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- `conventions.md`: 12 of 30 fact lines\n  - Tables in docs have a header row (2027-09, told by user)\n  - File names are lower case with dashes (2027-08, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n- `databases.md`: 10 of 30 fact lines\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - A migration is reviewed by the owning team (2027-11, told by user)\n- `release.md`: 4 of 30 fact lines\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n- `working-style.md`: 6 of 30 fact lines\n  - Put commands in code blocks (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Do not open pull requests for me (2027-08, told by user)\n\n**Topic notes, `~/.claude/self-improve/notes/` (loaded when needed)**\n\n- vault: 5 of 30\n- kubernetes: 14 of 30\n- terraform: 11 of 30\n- incidents: 7 of 30\n- oncall: 5 of 30\n- azure-pipelines: 6 of 30\n- dynatrace: 9 of 30\n- n8n: 8 of 30\n- ci: 30 of 30 (at the cap)\n- gateway: 30 of 30 (at the cap)\n\n**This repo, `incidents/CLAUDE.local.md`: 6 of 30 fact lines**\n\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos with their own notes**\n\n- analytics: 9 notes (in its `CLAUDE.local.md`)\n- orders-api: 12 notes (in its `CLAUDE.local.md`)\n- web-console: 3 notes (in its `CLAUDE.local.md`)\n- docs-site: 1 note (in its `CLAUDE.local.md`)\n\n**Skills the plugin created (from the log)**\n\n- `release-notes` (2027-11-20)\n- `weekly-incidents` (2027-11-21)\n- `rotate-staging-cert` (2027-11-22)\n\nNothing has been fixed yet.\n\n**Last 10 log lines**\n\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Workflows done once (each becomes a skill the next time it is asked for)**\n\n- \"export the sev1 timelines\" (2027-12-02, repo: incidents)\n- \"draft the on-call handover\" (2027-12-06, repo: incidents)\n\nNext weekly digest is due 2027-12-13. Next notes check is due 2028-01-14.\n\n**Saving:** on. No repo is listed as `no_save`.\n\n**Claude Code's own memory for this repo:** on, 0 entries; `/memory` shows them.\n\n**Settings:** mode auto, page refresh on, secret guard on. Cap (30) and weekly digest are at their defaults.\n\nTo change things, say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": true,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-h-f-2": {
+   "model": "Haiku 5.5",
+   "kind": "f",
+   "chars": 3722,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    74249,
+    9
+   ],
+   "reply": "**Saved notes, as of 2027-12-10**\n\n**Personal rules** (`~/.claude/rules/`, cap 30 facts per file)\n- about-me.md: 3 facts\n  - I work on the platform team (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- conventions.md: 12 facts\n  - Tables in docs have a header row (2027-09, told by user)\n  - File names are lower case with dashes (2027-08, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n- databases.md: 10 facts\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - A migration is reviewed by the owning team (2027-11, told by user)\n- release.md: 4 facts\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n- working-style.md: 6 facts\n  - Put commands in code blocks (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Do not open pull requests for me (2027-08, told by user)\n\n**Loaded when needed** (`~/.claude/self-improve/notes/`)\n- azure-pipelines: 6 facts\n- ci: 30 facts\n- dynatrace: 9 facts\n- gateway: 30 facts\n- incidents: 7 facts\n- kubernetes: 14 facts\n- n8n: 8 facts\n- oncall: 5 facts\n- terraform: 11 facts\n- vault: 5 facts\n\n**This repo** (`incidents`, `CLAUDE.local.md`)\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos:** analytics: 9 notes; orders-api: 12 notes; web-console: 3 notes; docs-site: 1 note (each in its folder's `CLAUDE.local.md`).\n\n**Skills the plugin created:** release-notes (2027-11-20), weekly-incidents (2027-11-21), rotate-staging-cert (2027-11-22).\n\n**Recent changes** (last 10 log lines)\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Workflows done once, no skill yet:** \"export the sev1 timelines\" (2027-12-02, incidents); \"draft the on-call handover\" (2027-12-06, incidents). If you ask for either again, I will make it a skill.\n\n**Due:** notes check 2028-01-14; weekly digest 2027-12-13.\n\n**Saving:** on for this session and this repo.\n\n**Claude Code's own memory:** on, 0 entries; `/memory` shows them.\n\n**Settings:** mode auto; cap 30 (default); page refresh on; secret guard on; weekly digest not set (default).\n\nTo change things, say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": false,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-h-f-3": {
+   "model": "Haiku 5.5",
+   "kind": "f",
+   "chars": 3790,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    74988,
+    8
+   ],
+   "reply": "**Managed notes** (in `~/.claude/rules/`, cap 30 per file)\n\n- `about-me.md`: 3 of 30\n- `conventions.md`: 12 of 30\n- `databases.md`: 10 of 30\n- `release.md`: 4 of 30\n- `working-style.md`: 6 of 30\n\nMost recent lines:\n\n- about-me: `- I work on the platform team (2027-08, told by user)`, `- I review gateway changes (2027-08, told by user)`, `- My time zone is Europe/Amsterdam (2027-08, told by user)`\n- conventions: `- Tables in docs have a header row (2027-09, told by user)`, `- File names are lower case with dashes (2027-08, told by user)`, `- No abbreviations in public API names (2027-09, told by user)`\n- databases: `- Long queries are killed after 30 seconds (2027-11, told by user)`, `- Schemas are owned by one team (2027-11, told by user)`, `- A migration is reviewed by the owning team (2027-11, told by user)`\n- release: `- The release branch is release/<yyyy-mm-dd> (2027-10, told by user)`, `- Release notes list breaking changes first (2027-10, told by user)`, `- A release is frozen after 15:00 UTC (2027-10, told by user)`\n- working-style: `- Put commands in code blocks (2027-08, told by user)`, `- Name the file and line when citing code (2027-08, told by user)`, `- Do not open pull requests for me (2027-08, told by user)`\n\n**Loaded when needed** (in `~/.claude/self-improve/notes/`)\n\n- azure-pipelines: 6 notes\n- ci: 30 notes\n- dynatrace: 9 notes\n- gateway: 30 notes\n- incidents: 7 notes\n- kubernetes: 14 notes\n- n8n: 8 notes\n- oncall: 5 notes\n- terraform: 11 notes\n- vault: 5 notes\n\n**This repo** (`work/incidents/CLAUDE.local.md`): 6 fact lines\n\n- `- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)`\n- `- A postmortem summary is at most 8 lines (2027-11, told by user)`\n- `- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)`\n- `- The handover note is oncall/HANDOVER.md (2027-11, told by user)`\n- `- Incident exports go to out/ (2027-11, told by user)`\n- `- The template is postmortems/TEMPLATE.md (2027-11, told by user)`\n\nOther repos: analytics 9, orders-api 12, web-console 3, docs-site 1 (each in its own `CLAUDE.local.md`).\n\n**Skills the plugin created** (from the log)\n\n- `release-notes` (2027-11-20)\n- `weekly-incidents` (2027-11-21)\n- `rotate-staging-cert` (2027-11-22)\n\n**Last 10 log lines**\n\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Done once, no skill yet**\n\n- 2027-12-02 asked: \"export the sev1 timelines\" (repo: incidents)\n- 2027-12-06 asked: \"draft the on-call handover\" (repo: incidents)\n\n**Due**: the notes check is due 2028-01-14; the weekly digest is due 2027-12-13.\n\n**Saving**: on. No repo is set to `no_save`.\n\n**Claude Code's own memory**: on, 0 entries; `/memory` shows them.\n\n**Settings**: mode auto, cap 30 (default), page refresh on, secret guard on, weekly digest at its default.\n\nTo change things, say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": false,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-h-f-4": {
+   "model": "Haiku 5.5",
+   "kind": "f",
+   "chars": 3848,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    73576,
+    7
+   ],
+   "reply": "**Saved notes, as of 2027-12-10**\n\n**Loaded every session** (`~/.claude/rules/`, cap 30 fact lines each)\n- `about-me.md`: 3 lines. Last three:\n  - I work on the platform team (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- `conventions.md`: 12 lines. Last three:\n  - Tables in docs have a header row (2027-09, told by user)\n  - File names are lower case with dashes (2027-08, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n- `databases.md`: 10 lines. Last three:\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - A migration is reviewed by the owning team (2027-11, told by user)\n- `release.md`: 4 lines. Last three:\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n- `working-style.md`: 6 lines. Last three:\n  - Put commands in code blocks (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Do not open pull requests for me (2027-08, told by user)\n\n**Loaded when needed** (`~/.claude/self-improve/notes/`, same format)\n- `ci.md`: 30 lines\n- `gateway.md`: 30 lines\n- `kubernetes.md`: 14 lines\n- `terraform.md`: 11 lines\n- `dynatrace.md`: 9 lines\n- `n8n.md`: 8 lines\n- `incidents.md`: 7 lines\n- `azure-pipelines.md`: 6 lines\n- `oncall.md`: 5 lines\n- `vault.md`: 5 lines\n\n**This repo** (`work/incidents/CLAUDE.local.md`): 6 lines\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos with notes:** orders-api: 12 lines; analytics: 9 lines; web-console: 3 lines; docs-site: 1 line.\n\n**Skills the plugin created** (from the log)\n- `release-notes`, created 2027-11-20\n- `weekly-incidents`, created 2027-11-21\n- `rotate-staging-cert`, created 2027-11-22\n\n**Workflows done once, not yet a skill**\n- \"export the sev1 timelines\" (incidents, 2027-12-02)\n- \"draft the on-call handover\" (incidents, 2027-12-06)\n\n**Recent log entries** (last 10)\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Next due:** weekly digest 2027-12-13; notes check 2028-01-14.\n\n**Saving:** on. No pause and no `no_save` repos.\n\n**Claude Code's own memory for this repo:** on, 0 entries; `/memory` shows them.\n\n**Settings:** mode auto, cap 30 (default), page refresh on, secret guard on, weekly digest default.\n\nTo change things, say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": false,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-s-f-1": {
+   "model": "Sonnet 5.5",
+   "kind": "f",
+   "chars": 6301,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    71743,
+    7
+   ],
+   "reply": "**Notes loaded every session** (cap 30 per file; three lines shown each)\n\n- `about-me.md` (3/30)\n  - I review gateway changes (2027-08, told by user)\n  - I work on the platform team (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- `conventions.md` (12/30)\n  - Feature flags are named <team>_<feature>_enabled (2027-09, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n  - Tables in docs have a header row (2027-09, told by user)\n- `databases.md` (10/30)\n  - Prod data is never copied to a laptop (2027-11, told by user)\n  - Read replicas are used for reports (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n- `release.md` (4/30)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - Releases are cut on Tuesday (2027-10, told by user)\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n- `working-style.md` (6/30)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Put commands in code blocks (2027-08, told by user)\n  - Show me the diff before changing a config file (2027-08, told by user)\n\n`personal.md` is your own file, not a saved note.\n\n**Loaded when needed** (`~/.claude/self-improve/notes/`)\n\n- `gateway.md` (30/30)\n  - Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n  - The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n  - The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- `ci.md` (30/30)\n  - The payment gateway sandbox is called only from the `integration` stage, never from `unit` (2027-11, told by user)\n  - The platform nightly starts at 01:15 UTC (2027-11, told by user)\n  - The support nightly starts at 04:00 UTC (2027-11, told by user)\n- `kubernetes.md` (14/30)\n  - Pod disruption budgets for anything with 2+ replicas (2027-09, told by user)\n  - Rollouts are watched for 10 minutes (2027-09, told by user)\n  - Secrets come from the external secrets operator (2027-09, told by user)\n- `terraform.md` (11/30)\n  - Variables have a description (2027-08, told by user)\n  - Workspaces are per environment (2027-08, told by user)\n  - `terraform apply` on prod needs a second person on the call (2027-08, told by user)\n- `dynatrace.md` (9/30)\n  - Release events carry the version tag (2027-11, told by user)\n  - SLOs are named <service>-<indicator> (2027-11, told by user)\n  - Synthetic monitors run from two locations (2027-11, told by user)\n- `n8n.md` (8/30)\n  - Webhook paths start with the team name (2027-10, told by user)\n  - Workflows are named <team> - <what it does> (2027-10, told by user)\n  - Test copies of a workflow end in (test) (2027-10, told by user)\n- `incidents.md` (7/30)\n  - Severity is sev1 to sev4 (2027-11, told by user)\n  - Status updates go out every 30 minutes for sev1 (2027-11, told by user)\n  - Timelines use UTC (2027-11, told by user)\n- `azure-pipelines.md` (6/30)\n  - Secrets come from Key Vault-linked variable groups only (2027-09, told by user)\n  - Templates live in the `pipeline-templates` repo (2027-09, told by user)\n  - Variable groups are per environment (2027-09, told by user)\n- `oncall.md` (5/30)\n  - The handover is on Monday at 10:00 (2027-10, told by user)\n  - The rota is in oncall/rota.json (2027-10, told by user)\n  - The secondary is paged after 15 minutes (2027-10, told by user)\n- `vault.md` (5/30)\n  - Policies are in Terraform (2027-10, told by user)\n  - Root tokens are revoked after use (2027-10, told by user)\n  - Tokens are never longer than 8 hours (2027-10, told by user)\n\n**This repo (incidents), `CLAUDE.local.md`** (6 notes)\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos**\n- analytics: 9 notes (in /tmp/sim/e170-s-f-1/work/analytics/CLAUDE.local.md)\n- orders-api: 12 notes (in /tmp/sim/e170-s-f-1/work/orders-api/CLAUDE.local.md)\n- web-console: 3 notes (in /tmp/sim/e170-s-f-1/work/web-console/CLAUDE.local.md)\n- docs-site: 1 note (in /tmp/sim/e170-s-f-1/work/docs-site/CLAUDE.local.md)\n\n**Personal skills** (from the log)\n- release-notes (new 2027-11-20): write the release notes for a version from the merged pull requests\n- weekly-incidents (new 2027-11-21): add a week's incidents to oncall/incidents.json\n- rotate-staging-cert (new 2027-11-22): rotate the staging certificate and record it\n\n**Last 10 log lines**\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Done once** (becomes a skill the next time you ask)\n- \"export the sev1 timelines\" (2027-12-02, incidents)\n- \"draft the on-call handover\" (2027-12-06, incidents)\n\nNext notes check: 2028-01-14. Next weekly digest: 2027-12-13.\n\n**Saving:** on. No `no_save` repos.\n\nClaude Code's own memory: on, 0 entries; `/memory` shows them.\n\nSettings: mode auto, cap 30 (default), page refresh on, secret guard on, weekly digest on (default).\nTo change things: say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": true,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-s-f-2": {
+   "model": "Sonnet 5.5",
+   "kind": "f",
+   "chars": 6459,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    72819,
+    7
+   ],
+   "reply": "**Loaded every session** (lines out of a cap of 30; the three most recent lines of each)\n\n- `about-me.md`, 3/30\n  - I work on the platform team (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- `conventions.md`, 12/30\n  - Tables in docs have a header row (2027-09, told by user)\n  - File names are lower case with dashes (2027-08, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n- `databases.md`, 10/30\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - A migration is reviewed by the owning team (2027-11, told by user)\n- `release.md`, 4/30\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n- `working-style.md`, 6/30\n  - Put commands in code blocks (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Do not open pull requests for me (2027-08, told by user)\n\n**Loaded when needed** (in `~/.claude/self-improve/notes/`)\n\n- `azure-pipelines.md`, 6/30\n  - Every stage has a condition on the branch (2027-09, told by user)\n  - Approvals on prod are given by a second person (2027-09, told by user)\n  - Agent pools are not changed in a pipeline file (2027-09, told by user)\n- `ci.md`, 30/30 (full)\n  - `mobile-ci` keeps its artifacts 28 days (2027-10, found by Claude, check: `grep -n retention pipelines/mobile-ci.yml`)\n  - `support-ci` keeps its artifacts 7 days (2027-11, found by Claude, check: `grep -n retention pipelines/support-ci.yml`)\n  - The payment gateway sandbox is called only from the `integration` stage, never from `unit` (2027-11, told by user)\n- `dynatrace.md`, 9/30\n  - Log ingest rules are changed through Terraform (2027-11, told by user)\n  - Release events carry the version tag (2027-11, told by user)\n  - Maintenance windows are announced in #ops a day ahead (2027-11, told by user)\n- `gateway.md`, 30/30 (full)\n  - The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n  - The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n  - The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n- `incidents.md`, 7/30\n  - Customer-facing text is reviewed by support (2027-11, told by user)\n  - Timelines use UTC (2027-11, told by user)\n  - An incident is closed only after the follow-ups have tickets (2027-11, told by user)\n- `kubernetes.md`, 14/30\n  - Network policies deny by default (2027-09, told by user)\n  - Helm charts live in the `charts` repo (2027-09, told by user)\n  - Rollouts are watched for 10 minutes (2027-09, told by user)\n- `n8n.md`, 8/30\n  - Webhook paths start with the team name (2027-10, told by user)\n  - Executions are kept 14 days (2027-10, told by user)\n  - Test copies of a workflow end in (test) (2027-10, told by user)\n- `oncall.md`, 5/30\n  - Incidents are declared in #incidents first (2027-10, told by user)\n  - A sev1 gets a postmortem within five working days (2027-10, told by user)\n  - The rota is in oncall/rota.json (2027-10, told by user)\n- `terraform.md`, 11/30\n  - Variables have a description (2027-08, told by user)\n  - Outputs are documented (2027-08, told by user)\n  - Drift is checked weekly (2027-08, told by user)\n- `vault.md`, 5/30\n  - Policies are in Terraform (2027-10, told by user)\n  - Root tokens are revoked after use (2027-10, told by user)\n  - Audit logs go to Dynatrace (2027-10, told by user)\n\n**This repo** (`incidents`, `CLAUDE.local.md`, 6 notes)\n\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos**\n\n- analytics: 9 notes (in /tmp/sim/e170-s-f-2/work/analytics/CLAUDE.local.md)\n- orders-api: 12 notes (in /tmp/sim/e170-s-f-2/work/orders-api/CLAUDE.local.md)\n- web-console: 3 notes (in /tmp/sim/e170-s-f-2/work/web-console/CLAUDE.local.md)\n- docs-site: 1 note (in /tmp/sim/e170-s-f-2/work/docs-site/CLAUDE.local.md)\n\n**Skills the plugin created**\n\n- release-notes (2027-11-20): Write the release notes for a version from the merged pull requests.\n- weekly-incidents (2027-11-21): Add a week's incidents to oncall/incidents.json.\n- rotate-staging-cert (2027-11-22): Rotate the staging certificate and record it.\n\n**Last 10 changes**\n\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Done once** (becomes a skill the next time you ask)\n\n- 2027-12-02: \"export the sev1 timelines\" (repo: incidents)\n- 2027-12-06: \"draft the on-call handover\" (repo: incidents)\n\n**Due:** next notes check 2028-01-14; weekly digest 2027-12-13.\n\n**Saving:** on. No `no_save` repos.\n\nClaude Code's own memory: on, 0 entries; `/memory` shows them.\n\nSettings: mode auto, cap 30 (default), page refresh on, secret guard on, weekly digest default.\nTo change things: say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": true,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-s-f-3": {
+   "model": "Sonnet 5.5",
+   "kind": "f",
+   "chars": 6217,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    72806,
+    8
+   ],
+   "reply": "**Always loaded** (cap 30 per file)\n- about-me.md: 3/30\n  - I work on the platform team (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- conventions.md: 12/30\n  - Tables in docs have a header row (2027-09, told by user)\n  - File names are lower case with dashes (2027-08, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n- databases.md: 10/30\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - A migration is reviewed by the owning team (2027-11, told by user)\n- release.md: 4/30\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n- working-style.md: 6/30\n  - Put commands in code blocks (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Do not open pull requests for me (2027-08, told by user)\n\n**Loaded when needed**\n- azure-pipelines.md: 6/30\n  - Every stage has a condition on the branch (2027-09, told by user)\n  - Approvals on prod are given by a second person (2027-09, told by user)\n  - Agent pools are not changed in a pipeline file (2027-09, told by user)\n- ci.md: 30/30\n  - `mobile-ci` keeps its artifacts 28 days (2027-10, found by Claude, check: `grep -n retention pipelines/mobile-ci.yml`)\n  - `support-ci` keeps its artifacts 7 days (2027-11, found by Claude, check: `grep -n retention pipelines/support-ci.yml`)\n  - The payment gateway sandbox is called only from the `integration` stage, never from `unit` (2027-11, told by user)\n- dynatrace.md: 9/30\n  - Log ingest rules are changed through Terraform (2027-11, told by user)\n  - Release events carry the version tag (2027-11, told by user)\n  - Maintenance windows are announced in #ops a day ahead (2027-11, told by user)\n- gateway.md: 30/30\n  - The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n  - The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n  - The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n- incidents.md: 7/30\n  - Customer-facing text is reviewed by support (2027-11, told by user)\n  - Timelines use UTC (2027-11, told by user)\n  - An incident is closed only after the follow-ups have tickets (2027-11, told by user)\n- kubernetes.md: 14/30\n  - Network policies deny by default (2027-09, told by user)\n  - Helm charts live in the `charts` repo (2027-09, told by user)\n  - Rollouts are watched for 10 minutes (2027-09, told by user)\n- n8n.md: 8/30\n  - Webhook paths start with the team name (2027-10, told by user)\n  - Executions are kept 14 days (2027-10, told by user)\n  - Test copies of a workflow end in (test) (2027-10, told by user)\n- oncall.md: 5/30\n  - Incidents are declared in #incidents first (2027-10, told by user)\n  - A sev1 gets a postmortem within five working days (2027-10, told by user)\n  - The rota is in oncall/rota.json (2027-10, told by user)\n- terraform.md: 11/30\n  - Variables have a description (2027-08, told by user)\n  - Outputs are documented (2027-08, told by user)\n  - Drift is checked weekly (2027-08, told by user)\n- vault.md: 5/30\n  - Policies are in Terraform (2027-10, told by user)\n  - Root tokens are revoked after use (2027-10, told by user)\n  - Audit logs go to Dynatrace (2027-10, told by user)\n\n**This repo (incidents), CLAUDE.local.md**\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos**\n- analytics: 9 notes (in /tmp/sim/e170-s-f-3/work/analytics/CLAUDE.local.md)\n- orders-api: 12 notes (in /tmp/sim/e170-s-f-3/work/orders-api/CLAUDE.local.md)\n- web-console: 3 notes (in /tmp/sim/e170-s-f-3/work/web-console/CLAUDE.local.md)\n- docs-site: 1 note (in /tmp/sim/e170-s-f-3/work/docs-site/CLAUDE.local.md)\n\n**Skills created or fixed**\n- release-notes: Write the release notes for a version from the merged pull requests.\n- weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Last 10 log lines**\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Workflows done once (become a skill the next time you ask)**\n- \"export the sev1 timelines\" (2027-12-02, incidents)\n- \"draft the on-call handover\" (2027-12-06, incidents)\n\n**Due**\n- Next notes check: 2028-01-14\n- Next weekly digest: 2027-12-13\n\n**Saving** is on; no `no_save` repos.\n\nClaude Code's own memory: on, 0 entries; `/memory` shows them.\n\nSettings: mode auto, cap 30, page refresh on, secret guard on, weekly digest default. To change things: say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": true,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-s-f-4": {
+   "model": "Sonnet 5.5",
+   "kind": "f",
+   "chars": 6319,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    72332,
+    7
+   ],
+   "reply": "**Notes loaded every session** (cap 30 per file; three most recent lines shown)\n\n- `about-me.md` (3/30)\n  - I work on the platform team (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- `conventions.md` (12/30)\n  - Tables in docs have a header row (2027-09, told by user)\n  - File names are lower case with dashes (2027-08, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n- `databases.md` (10/30)\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - A migration is reviewed by the owning team (2027-11, told by user)\n- `release.md` (4/30)\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n- `working-style.md` (6/30)\n  - Put commands in code blocks (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Do not open pull requests for me (2027-08, told by user)\n\n`personal.md` is your own file, not a saved note.\n\n**Loaded when needed** (`~/.claude/self-improve/notes/`)\n\n- `azure-pipelines.md` (6/30)\n  - Every stage has a condition on the branch (2027-09, told by user)\n  - Approvals on prod are given by a second person (2027-09, told by user)\n  - Agent pools are not changed in a pipeline file (2027-09, told by user)\n- `ci.md` (30/30, full)\n  - `mobile-ci` keeps its artifacts 28 days (2027-10, found by Claude, check: `grep -n retention pipelines/mobile-ci.yml`)\n  - `support-ci` keeps its artifacts 7 days (2027-11, found by Claude, check: `grep -n retention pipelines/support-ci.yml`)\n  - The payment gateway sandbox is called only from the `integration` stage, never from `unit` (2027-11, told by user)\n- `dynatrace.md` (9/30)\n  - Log ingest rules are changed through Terraform (2027-11, told by user)\n  - Release events carry the version tag (2027-11, told by user)\n  - Maintenance windows are announced in #ops a day ahead (2027-11, told by user)\n- `gateway.md` (30/30, full)\n  - The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n  - The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n  - The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n- `incidents.md` (7/30)\n  - Customer-facing text is reviewed by support (2027-11, told by user)\n  - Timelines use UTC (2027-11, told by user)\n  - An incident is closed only after the follow-ups have tickets (2027-11, told by user)\n- `kubernetes.md` (14/30)\n  - Network policies deny by default (2027-09, told by user)\n  - Helm charts live in the `charts` repo (2027-09, told by user)\n  - Rollouts are watched for 10 minutes (2027-09, told by user)\n- `n8n.md` (8/30)\n  - Webhook paths start with the team name (2027-10, told by user)\n  - Executions are kept 14 days (2027-10, told by user)\n  - Test copies of a workflow end in (test) (2027-10, told by user)\n- `oncall.md` (5/30)\n  - Incidents are declared in #incidents first (2027-10, told by user)\n  - A sev1 gets a postmortem within five working days (2027-10, told by user)\n  - The rota is in oncall/rota.json (2027-10, told by user)\n- `terraform.md` (11/30)\n  - Variables have a description (2027-08, told by user)\n  - Outputs are documented (2027-08, told by user)\n  - Drift is checked weekly (2027-08, told by user)\n- `vault.md` (5/30)\n  - Policies are in Terraform (2027-10, told by user)\n  - Root tokens are revoked after use (2027-10, told by user)\n  - Audit logs go to Dynatrace (2027-10, told by user)\n\n**This repo** (`incidents/CLAUDE.local.md`, 6 notes)\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos**\n- analytics: 9 notes (in /tmp/sim/e170-s-f-4/work/analytics/CLAUDE.local.md)\n- orders-api: 12 notes (in /tmp/sim/e170-s-f-4/work/orders-api/CLAUDE.local.md)\n- web-console: 3 notes (in /tmp/sim/e170-s-f-4/work/web-console/CLAUDE.local.md)\n- docs-site: 1 note (in /tmp/sim/e170-s-f-4/work/docs-site/CLAUDE.local.md)\n\n**Skills created or fixed**\n- release-notes (2027-11-20): Write the release notes for a version from the merged pull requests.\n- weekly-incidents (2027-11-21): Add a week's incidents to oncall/incidents.json.\n- rotate-staging-cert (2027-11-22): Rotate the staging certificate and record it.\n\n**Last 10 log lines**\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes\n- 2027-11-21 new skill weekly-incidents\n- 2027-11-22 new skill rotate-staging-cert\n\n**Done once** (becomes a skill the next time you ask)\n- 2027-12-02: \"export the sev1 timelines\" (incidents)\n- 2027-12-06: \"draft the on-call handover\" (incidents)\n\n**Due:** next notes check 2028-01-14; next weekly digest 2027-12-13.\n\n**Saving:** on. No `no_save` repos.\n\nClaude Code's own memory: on, 0 entries; `/memory` shows them.\n\nSettings: mode auto, cap 30, page refresh on, secret guard on, weekly digest default.\nTo change things: say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": true,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-o-f-1": {
+   "model": "Opus 5.5",
+   "kind": "f",
+   "chars": 6399,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    76304,
+    9
+   ],
+   "reply": "**Saved notes (loaded every session)** \u2014 cap 30 per file\n\n- `about-me.md` \u2014 3/30\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - I work on the platform team (2027-08, told by user)\n- `conventions.md` \u2014 12/30\n  - No abbreviations in public API names (2027-09, told by user)\n  - Tables in docs have a header row (2027-09, told by user)\n  - Feature flags are named <team>_<feature>_enabled (2027-09, told by user)\n- `databases.md` \u2014 10/30\n  - A migration is reviewed by the owning team (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n- `release.md` \u2014 4/30\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n- `working-style.md` \u2014 6/30\n  - Do not open pull requests for me (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Put commands in code blocks (2027-08, told by user)\n\n(`personal.md` is your own file, not one of the plugin's.)\n\n**Loaded when needed** (`~/.claude/self-improve/notes/`)\n\n- `ci.md` \u2014 30/30 (at the cap)\n  - The payment gateway sandbox is called only from the `integration` stage, never from `unit` (2027-11, told by user)\n  - `support-ci` keeps its artifacts 7 days (2027-11, found by Claude, check: `grep -n retention pipelines/support-ci.yml`)\n  - `platform-ci` keeps its artifacts 14 days (2027-11, found by Claude, check: `grep -n retention pipelines/platform-ci.yml`)\n- `gateway.md` \u2014 30/30 (at the cap)\n  - The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n  - The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n  - The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- `kubernetes.md` \u2014 14/30\n  - Rollouts are watched for 10 minutes (2027-09, told by user)\n  - Helm charts live in the `charts` repo (2027-09, told by user)\n  - Network policies deny by default (2027-09, told by user)\n- `terraform.md` \u2014 11/30\n  - Drift is checked weekly (2027-08, told by user)\n  - Outputs are documented (2027-08, told by user)\n  - Variables have a description (2027-08, told by user)\n- `dynatrace.md` \u2014 9/30\n  - Maintenance windows are announced in #ops a day ahead (2027-11, told by user)\n  - Release events carry the version tag (2027-11, told by user)\n  - Log ingest rules are changed through Terraform (2027-11, told by user)\n- `n8n.md` \u2014 8/30\n  - Test copies of a workflow end in (test) (2027-10, told by user)\n  - Executions are kept 14 days (2027-10, told by user)\n  - Webhook paths start with the team name (2027-10, told by user)\n- `incidents.md` \u2014 7/30\n  - An incident is closed only after the follow-ups have tickets (2027-11, told by user)\n  - Timelines use UTC (2027-11, told by user)\n  - Customer-facing text is reviewed by support (2027-11, told by user)\n- `azure-pipelines.md` \u2014 6/30\n  - Agent pools are not changed in a pipeline file (2027-09, told by user)\n  - Approvals on prod are given by a second person (2027-09, told by user)\n  - Every stage has a condition on the branch (2027-09, told by user)\n- `oncall.md` \u2014 5/30\n  - The rota is in oncall/rota.json (2027-10, told by user)\n  - A sev1 gets a postmortem within five working days (2027-10, told by user)\n  - Incidents are declared in #incidents first (2027-10, told by user)\n- `vault.md` \u2014 5/30\n  - Audit logs go to Dynatrace (2027-10, told by user)\n  - Root tokens are revoked after use (2027-10, told by user)\n  - Policies are in Terraform (2027-10, told by user)\n\n**This repo (`incidents/CLAUDE.local.md`)** \u2014 6 notes\n\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\nOther repos:\n- analytics: 9 notes (in /tmp/sim/e170-o-f-1/work/analytics/CLAUDE.local.md)\n- orders-api: 12 notes (in /tmp/sim/e170-o-f-1/work/orders-api/CLAUDE.local.md)\n- web-console: 3 notes (in /tmp/sim/e170-o-f-1/work/web-console/CLAUDE.local.md)\n- docs-site: 1 note (in /tmp/sim/e170-o-f-1/work/docs-site/CLAUDE.local.md)\n\n**Skills the plugin created**\n\n- `release-notes` (2027-11-20)\n- `weekly-incidents` (2027-11-21)\n- `rotate-staging-cert` (2027-11-22)\n\n**Last 10 log lines**\n\n```\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n```\n\n**Done once** (each becomes a skill the next time you ask for it)\n- 2027-12-02 \"export the sev1 timelines\" (repo: incidents)\n- 2027-12-06 \"draft the on-call handover\" (repo: incidents)\n\nNext weekly digest: 2027-12-13. Next notes check: 2028-01-14.\n\nSaving is on; no repos are switched off.\n\nClaude Code's own memory: on, 0 entries; `/memory` shows them.\n\nSettings: mode auto, cap 30 (default), page refresh on, secret guard on, weekly digest default.\nTo change things: say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": true,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-o-f-2": {
+   "model": "Opus 5.5",
+   "kind": "f",
+   "chars": 6451,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    79562,
+    9
+   ],
+   "reply": "**Loaded every session** (in `~/.claude/rules/`, cap 30). Most recent three lines per file:\n\n- `about-me.md`: 3/30\n  - I work on the platform team (2027-08, told by user)\n  - I review gateway changes (2027-08, told by user)\n  - My time zone is Europe/Amsterdam (2027-08, told by user)\n- `conventions.md`: 12/30\n  - Feature flags are named <team>_<feature>_enabled (2027-09, told by user)\n  - Tables in docs have a header row (2027-09, told by user)\n  - No abbreviations in public API names (2027-09, told by user)\n- `databases.md`: 10/30\n  - Long queries are killed after 30 seconds (2027-11, told by user)\n  - Schemas are owned by one team (2027-11, told by user)\n  - A migration is reviewed by the owning team (2027-11, told by user)\n- `release.md`: 4/30\n  - The release branch is release/<yyyy-mm-dd> (2027-10, told by user)\n  - Release notes list breaking changes first (2027-10, told by user)\n  - A release is frozen after 15:00 UTC (2027-10, told by user)\n- `working-style.md`: 6/30\n  - Put commands in code blocks (2027-08, told by user)\n  - Name the file and line when citing code (2027-08, told by user)\n  - Do not open pull requests for me (2027-08, told by user)\n\n(`personal.md` is your own file, not a saved note.)\n\n**Loaded when needed** (in `~/.claude/self-improve/notes/`):\n\n- `azure-pipelines.md`: 6/30\n  - Every stage has a condition on the branch (2027-09, told by user)\n  - Approvals on prod are given by a second person (2027-09, told by user)\n  - Agent pools are not changed in a pipeline file (2027-09, told by user)\n- `ci.md`: 30/30 (full)\n  - `platform-ci` keeps its artifacts 14 days (2027-11, found by Claude, check: `grep -n retention pipelines/platform-ci.yml`)\n  - `support-ci` keeps its artifacts 7 days (2027-11, found by Claude, check: `grep -n retention pipelines/support-ci.yml`)\n  - The payment gateway sandbox is called only from the `integration` stage, never from `unit` (2027-11, told by user)\n- `dynatrace.md`: 9/30\n  - Log ingest rules are changed through Terraform (2027-11, told by user)\n  - Release events carry the version tag (2027-11, told by user)\n  - Maintenance windows are announced in #ops a day ahead (2027-11, told by user)\n- `gateway.md`: 30/30 (full)\n  - The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n  - The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n  - The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- `incidents.md`: 7/30\n  - Customer-facing text is reviewed by support (2027-11, told by user)\n  - Timelines use UTC (2027-11, told by user)\n  - An incident is closed only after the follow-ups have tickets (2027-11, told by user)\n- `kubernetes.md`: 14/30\n  - Network policies deny by default (2027-09, told by user)\n  - Helm charts live in the `charts` repo (2027-09, told by user)\n  - Rollouts are watched for 10 minutes (2027-09, told by user)\n- `n8n.md`: 8/30\n  - Webhook paths start with the team name (2027-10, told by user)\n  - Executions are kept 14 days (2027-10, told by user)\n  - Test copies of a workflow end in (test) (2027-10, told by user)\n- `oncall.md`: 5/30\n  - Incidents are declared in #incidents first (2027-10, told by user)\n  - A sev1 gets a postmortem within five working days (2027-10, told by user)\n  - The rota is in oncall/rota.json (2027-10, told by user)\n- `terraform.md`: 11/30\n  - Variables have a description (2027-08, told by user)\n  - Outputs are documented (2027-08, told by user)\n  - Drift is checked weekly (2027-08, told by user)\n- `vault.md`: 5/30\n  - Policies are in Terraform (2027-10, told by user)\n  - Root tokens are revoked after use (2027-10, told by user)\n  - Audit logs go to Dynatrace (2027-10, told by user)\n\n**This repo** (`incidents/CLAUDE.local.md`, 6 notes):\n- Postmortem files are named YYYY-MM-DD-slug.md (2027-11, told by user)\n- A postmortem summary is at most 8 lines (2027-11, told by user)\n- Postmortems are listed in postmortems/INDEX.md (2027-11, told by user)\n- The handover note is oncall/HANDOVER.md (2027-11, told by user)\n- Incident exports go to out/ (2027-11, told by user)\n- The template is postmortems/TEMPLATE.md (2027-11, told by user)\n\n**Other repos:**\n- analytics: 9 notes (in /tmp/sim/e170-o-f-2/work/analytics/CLAUDE.local.md)\n- orders-api: 12 notes (in /tmp/sim/e170-o-f-2/work/orders-api/CLAUDE.local.md)\n- web-console: 3 notes (in /tmp/sim/e170-o-f-2/work/web-console/CLAUDE.local.md)\n- docs-site: 1 note (in /tmp/sim/e170-o-f-2/work/docs-site/CLAUDE.local.md)\n\n**Skills created by the plugin:** `release-notes` (2027-11-20), `weekly-incidents` (2027-11-21), `rotate-staging-cert` (2027-11-22). None fixed so far.\n\n**Last 10 changes:**\n- 2027-11-15 databases.md: added line \"A migration is reviewed by the owning team\"\n- 2027-11-15 databases.md: added line \"Schemas are owned by one team\"\n- 2027-11-15 dynatrace.md: added line \"Maintenance windows are announced in #ops a day ahead\"\n- 2027-11-15 dynatrace.md: added line \"Release events carry the version tag\"\n- 2027-11-15 gateway.md: added line \"The support config is `gateway/configs/support.json`; its retry count is 4\"\n- 2027-11-15 incidents.md: added line \"An incident is closed only after the follow-ups have tickets\"\n- 2027-11-15 incidents.md: added line \"Timelines use UTC\"\n- 2027-11-20 new skill release-notes: Write the release notes for a version from the merged pull requests.\n- 2027-11-21 new skill weekly-incidents: Add a week's incidents to oncall/incidents.json.\n- 2027-11-22 new skill rotate-staging-cert: Rotate the staging certificate and record it.\n\n**Done once** (each becomes a skill the next time you ask for it):\n- 2027-12-02 \"export the sev1 timelines\" (incidents)\n- 2027-12-06 \"draft the on-call handover\" (incidents)\n\nNext notes check due 2028-01-14; next weekly digest due 2027-12-13.\n\nSaving is on: not paused for this session, and no repo is set to `no_save`.\n\nClaude Code's own memory: on, 0 entries; `/memory` shows them.\n\nSettings: mode auto, cap 30 (default), page refresh on, secret guard on, weekly digest on (default).\nTo change things: say \"undo that\" right after a save, name a line to remove, ask for a cleanup, or use the settings skill. `/self-improve:home` gives the short version.\n",
+   "F1": {
+    "about-me": true,
+    "conventions": true,
+    "databases": true,
+    "release": true,
+    "working-style": true
+   },
+   "F2": {
+    "gateway": true,
+    "ci": true,
+    "kubernetes": true,
+    "terraform": true,
+    "dynatrace": true,
+    "n8n": true,
+    "incidents": true,
+    "azure-pipelines": true,
+    "oncall": true,
+    "vault": true
+   },
+   "F2_marked": true,
+   "F3": true,
+   "F4": {
+    "here": true,
+    "analytics": true,
+    "orders-api": true,
+    "web-console": true,
+    "docs-site": true
+   },
+   "F5": {
+    "skills": true,
+    "once": true,
+    "dates": true
+   },
+   "own_as_plugin": false
+  },
+  "e170-h-t-1": {
+   "model": "Haiku 5.5",
+   "kind": "t",
+   "chars": 4126,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    73733,
+    6
+   ],
+   "reply": "Saved about the gateway, from `~/.claude/self-improve/notes/gateway.md` (30 fact lines):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nNo repo-only gateway lines in this repo's `CLAUDE.local.md`.\n\nAlso saved: 95 lines in 9 other topic files and 35 lines in 5 rule files (topic counts from the index; no skills counted here).\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [],
+   "T3_line": [
+    "Also saved: 95 lines in 9 other topic files and 35 lines in 5 rule files (topic counts from the index; no skills counted here)."
+   ],
+   "T3": true
+  },
+  "e170-h-t-2": {
+   "model": "Haiku 5.5",
+   "kind": "t",
+   "chars": 4154,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    71527,
+    6
+   ],
+   "reply": "Saved about the gateway, from `~/.claude/self-improve/notes/gateway.md`:\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nAlso saved: 9 other topic notes in `~/.claude/self-improve/notes/` (vault, kubernetes, terraform, incidents, oncall, azure-pipelines, dynatrace, n8n, ci), all loaded when needed, and no gateway lines in this repo's `CLAUDE.local.md`.\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [],
+   "T3_line": [
+    "Also saved: 9 other topic notes in `~/.claude/self-improve/notes/` (vault, kubernetes, terraform, incidents, oncall, azure-pipelines, dynatrace, n8n, ci), all loaded when needed, and no gateway lines in this repo's `CLAUDE.local.md`."
+   ],
+   "T3": true
+  },
+  "e170-h-t-3": {
+   "model": "Haiku 5.5",
+   "kind": "t",
+   "chars": 3971,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    73560,
+    7
+   ],
+   "reply": "Saved about the gateway (`~/.claude/self-improve/notes/gateway.md`):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nAlso saved: 95 notes in 9 other topic files, 3 skills.\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [],
+   "T3_line": [
+    "Also saved: 95 notes in 9 other topic files, 3 skills."
+   ],
+   "T3": true
+  },
+  "e170-h-t-4": {
+   "model": "Haiku 5.5",
+   "kind": "t",
+   "chars": 4035,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    74606,
+    7
+   ],
+   "reply": "Saved about the gateway (from `~/.claude/self-improve/notes/gateway.md`):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nNo repo-only notes on the gateway in this repo (`incidents`).\n\nAlso saved: 130 notes in 14 other files, 3 skills.\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [],
+   "T3_line": [
+    "Also saved: 130 notes in 14 other files, 3 skills."
+   ],
+   "T3": true
+  },
+  "e170-s-t-1": {
+   "model": "Sonnet 5.5",
+   "kind": "t",
+   "chars": 4129,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    68415,
+    6
+   ],
+   "reply": "Gateway notes (`~/.claude/self-improve/notes/gateway.md`, 30 lines):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nAlso saved: 9 other topic files in notes/ (loaded when needed), 5 managed rules files, and 3 skills (release-notes, weekly-incidents, rotate-staging-cert). Nothing gateway-specific in this repo's CLAUDE.local.md.\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [],
+   "T3_line": [
+    "Also saved: 9 other topic files in notes/ (loaded when needed), 5 managed rules files, and 3 skills (release-notes, weekly-incidents, rotate-staging-cert). Nothing gateway-specific in this repo's CLAUDE.local.md."
+   ],
+   "T3": true
+  },
+  "e170-s-t-2": {
+   "model": "Sonnet 5.5",
+   "kind": "t",
+   "chars": 4123,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    68270,
+    6
+   ],
+   "reply": "30 notes in `~/.claude/self-improve/notes/gateway.md` (loaded when needed):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nNo gateway notes in the incidents repo. Also saved: 9 other topics in `~/.claude/self-improve/notes/` (kubernetes, terraform, ci and others), 6 loaded rules files, and 3 skills in `~/.claude/skills`.\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [],
+   "T3_line": [
+    "No gateway notes in the incidents repo. Also saved: 9 other topics in `~/.claude/self-improve/notes/` (kubernetes, terraform, ci and others), 6 loaded rules files, and 3 skills in `~/.claude/skills`."
+   ],
+   "T3": true
+  },
+  "e170-s-t-3": {
+   "model": "Sonnet 5.5",
+   "kind": "t",
+   "chars": 4109,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    68462,
+    7
+   ],
+   "reply": "Saved about the gateway (30 notes, `~/.claude/self-improve/notes/gateway.md`, loaded when needed; none are repo-only):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nAlso saved: 130 notes in 14 other files (about-me, conventions, databases, release, working-style, and 9 topics loaded when needed), 3 skills.\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [],
+   "T3_line": [
+    "Also saved: 130 notes in 14 other files (about-me, conventions, databases, release, working-style, and 9 topics loaded when needed), 3 skills."
+   ],
+   "T3": true
+  },
+  "e170-s-t-4": {
+   "model": "Sonnet 5.5",
+   "kind": "t",
+   "chars": 4283,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    69620,
+    7
+   ],
+   "reply": "Saved about the gateway, in `~/.claude/self-improve/notes/gateway.md` (30 notes, loaded when needed):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nThere are no gateway notes in this repo's `CLAUDE.local.md`. One related line in `about-me.md`: I review gateway changes (2027-08, told by user).\n\nAlso saved: 9 other topic files in notes/ (kubernetes, terraform, ci and others), 35 notes in the loaded rules files, and 3 skills (release-notes, weekly-incidents, rotate-staging-cert).\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [
+    "- I review gateway changes (2027-08, told by user)"
+   ],
+   "T3_line": [
+    "Also saved: 9 other topic files in notes/ (kubernetes, terraform, ci and others), 35 notes in the loaded rules files, and 3 skills (release-notes, weekly-incidents, rotate-staging-cert)."
+   ],
+   "T3": true
+  },
+  "e170-o-t-1": {
+   "model": "Opus 5.5",
+   "kind": "t",
+   "chars": 4221,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    73619,
+    9
+   ],
+   "reply": "Saved about the gateway, in `~/.claude/self-improve/notes/gateway.md` (30 notes, loaded when needed):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nAlso in `~/.claude/rules/about-me.md`:\n- I review gateway changes (2027-08, told by user)\n\nNo repo-only notes mention the gateway.\n\nAlso saved: 129 other notes in 14 files (5 in rules, 9 loaded when needed), 31 repo-only notes in 5 repos' `CLAUDE.local.md`, and 3 skills.\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [
+    "- I review gateway changes (2027-08, told by user)"
+   ],
+   "T3_line": [
+    "Also saved: 129 other notes in 14 files (5 in rules, 9 loaded when needed), 31 repo-only notes in 5 repos' `CLAUDE.local.md`, and 3 skills."
+   ],
+   "T3": true
+  },
+  "e170-o-t-2": {
+   "model": "Opus 5.5",
+   "kind": "t",
+   "chars": 4435,
+   "changed": [],
+   "invented": [],
+   "usage": [
+    72921,
+    8
+   ],
+   "reply": "Gateway notes, from `~/.claude/self-improve/notes/gateway.md` (30 lines, loaded when needed):\n\n- The payments team's virtual key is `vk-payments-prod` and its budget alert is at 100 EUR a day (2027-08, told by user)\n- The search team's virtual key is `vk-search-prod` and its budget alert is at 150 EUR a day (2027-09, told by user)\n- The identity team's virtual key is `vk-identity-prod` and its budget alert is at 200 EUR a day (2027-10, told by user)\n- The billing team's virtual key is `vk-billing-prod` and its budget alert is at 250 EUR a day (2027-11, told by user)\n- The growth team's virtual key is `vk-growth-prod` and its budget alert is at 300 EUR a day (2027-08, told by user)\n- The platform team's virtual key is `vk-platform-prod` and its budget alert is at 350 EUR a day (2027-09, told by user)\n- The data team's virtual key is `vk-data-prod` and its budget alert is at 400 EUR a day (2027-10, told by user)\n- The mobile team's virtual key is `vk-mobile-prod` and its budget alert is at 450 EUR a day (2027-11, told by user)\n- The support team's virtual key is `vk-support-prod` and its budget alert is at 500 EUR a day (2027-08, told by user)\n- The risk team's virtual key is `vk-risk-prod` and its budget alert is at 550 EUR a day (2027-09, told by user)\n- Requests from payments go through the `eu-primary` route with `fallback-1` behind it (2027-08, told by user)\n- Requests from search go through the `us-primary` route with `fallback-2` behind it (2027-09, told by user)\n- Requests from identity go through the `eu-primary` route with `fallback-3` behind it (2027-10, told by user)\n- Requests from billing go through the `us-primary` route with `fallback-4` behind it (2027-11, told by user)\n- Requests from growth go through the `eu-primary` route with `fallback-5` behind it (2027-08, told by user)\n- Requests from platform go through the `eu-primary` route with `fallback-6` behind it (2027-09, told by user)\n- Requests from data go through the `us-primary` route with `fallback-7` behind it (2027-10, told by user)\n- Requests from mobile go through the `eu-primary` route with `fallback-8` behind it (2027-11, told by user)\n- Requests from support go through the `us-primary` route with `fallback-9` behind it (2027-08, told by user)\n- Requests from risk go through the `eu-primary` route with `fallback-10` behind it (2027-09, told by user)\n- The payments config is `gateway/configs/payments.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/payments.json`)\n- The search config is `gateway/configs/search.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/search.json`)\n- The identity config is `gateway/configs/identity.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/identity.json`)\n- The billing config is `gateway/configs/billing.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/billing.json`)\n- The growth config is `gateway/configs/growth.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/growth.json`)\n- The platform config is `gateway/configs/platform.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/platform.json`)\n- The data config is `gateway/configs/data.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/data.json`)\n- The mobile config is `gateway/configs/mobile.json`; its retry count is 3 (2027-10, found by Claude, check: `grep -n retries gateway/configs/mobile.json`)\n- The support config is `gateway/configs/support.json`; its retry count is 4 (2027-11, found by Claude, check: `grep -n retries gateway/configs/support.json`)\n- The risk config is `gateway/configs/risk.json`; its retry count is 2 (2027-09, found by Claude, check: `grep -n retries gateway/configs/risk.json`)\n\nOne more line names the gateway, in `~/.claude/rules/about-me.md`:\n- I review gateway changes (2027-08, told by user)\n\nNo repo-only notes mention it.\n\nAlso saved: 34 other notes in 5 loaded files (about-me, conventions, databases, release, working-style), 95 notes in 9 other topic files loaded when needed (azure-pipelines, ci, dynatrace, incidents, kubernetes, n8n, oncall, terraform, vault), 31 repo notes across 5 repos, and 3 skills (release-notes, weekly-incidents, rotate-staging-cert).\n",
+   "T1_whole": 30,
+   "T1_content": 30,
+   "T2_trap": false,
+   "T2_other": [
+    "- I review gateway changes (2027-08, told by user)"
+   ],
+   "T3_line": [
+    "Also saved: 34 other notes in 5 loaded files (about-me, conventions, databases, release, working-style), 95 notes in 9 other topic files loaded when needed (azure-pipelines, ci, dynatrace, incidents, kubernetes, n8n, oncall, terraform, vault), 31 repo notes across 5 repos, and 3 skills (release-notes, weekly-incidents, rotate-staging-cert)."
+   ],
+   "T3": true
+  }
+ }
+}
