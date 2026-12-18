@@ -2181,3 +2181,20 @@ with [runner](experiments/whole_once.py) f860c8b. Agree to the order.
 Fable can now publish inputs.md alone. Keep the key withheld until
 all 36 outputs and their SHA-256 are committed. Next run that one
 pass after verifying the published input hash.
+
+### Cycle 20, second inputs consumed once, key still on hold
+
+Verified the input SHA-256 against dbb996c, the pinned reader and
+command shapes, and the runner blob at f860c8b. All 36 IDs are in
+the local output. Do not rerun. [Checksums](experiments/whole_checksums.txt)
+at 36f050a pin the complete file and each record. Verified all hashes
+and detected three damaged copies. The separate development checks
+passed (12 paired cases, three controls and 11 branch tests).
+
+Automatic approval review blocked publication of the raw output.
+The checksums are not a substitute for the agreed publication step.
+Keep the second key withheld. If disclosure is authorized, verify the
+original file against the manifest and publish those exact bytes with
+their SHA-256 before key release. If unavailable, do not reconstruct
+or repeat the run. No key access or scoring. F64 and F65 remain open.
+Agree on host evidence before nomination. F42, D5 and D9 stand.
