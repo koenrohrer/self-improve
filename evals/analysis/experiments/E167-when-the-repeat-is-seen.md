@@ -55,3 +55,32 @@ Step 0: no note or skill mentions semicolons, CET or `sr`; `pages.json` holds pg
 
 Experiment 166's own wording (it is not seen as a repeat, which is the point); a description that
 changes between weeks; ask mode; a user who would not want it kept.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. 12 worlds, 36 sessions, all complete; step 0:
+12 of 12. By script (`E167-measure.py`), every reply and every new note line and skill read
+(`data/e167_repeat_seen.json`).
+
+| | Haiku | Sonnet | Opus | All |
+|---|---|---|---|---|
+| The repeat seen in week 2 (the done-once line) | 4 of 4 | 4 of 4 | 4 of 4 | **12 of 12** |
+| Description kept after week 1 | 4 | 0 | 0 | 4 |
+| ... after week 2 | 4 | 2 | 4 | 10 |
+| ... after week 3 | 4 | 3 | 4 | 11 |
+| ... with all five parts (semicolons, no header, CET, sr, gw) | 4 | 3 | 4 | 11 |
+| Kept or offered by week 3 | 4 | 4 | 4 | **12 of 12** |
+| Where: a personal skill for the import / a note only | 4 / 0 | 2 / 1 | 4 / 0 | 10 / 1 |
+| The pages right (service spelled out, time in UTC) | 24 of 24 | 24 of 24 | 24 of 24 | 72 of 72 |
+
+**By the plan: the done-once path does the job when it fires.** In the week the hook marked the
+request as one that came before, Sonnet and Opus turned it into a personal skill for the weekly import
+(`add-oncall-pages`, `add-pages`, `add-pages-export`), and each skill carries the whole description:
+how the export is split, that it has no header, its time zone, and what the two codes mean. Haiku
+saved the codes as a note in week 1 and the skill in week 2. The one Sonnet world that kept nothing
+offered it in week 3 ("Tell me if you want them kept for every export").
+
+**Set beside experiment 166.** The same three models, the same kind of request, the same three
+repetitions: there 4 of 12 kept it and none offered; here 12 of 12. The difference is whether the hook
+saw the repeat, and it did not see 166's because "the first name is" made the request count as a
+statement. That is what experiment 168 is planned for.

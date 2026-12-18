@@ -11598,6 +11598,47 @@
     36
    ],
    "decision": "measurement; below 9 of 12, a variant to plan after a privacy decision"
+  },
+  "E167": {
+   "question": "when the hook sees a request come back, is the description that comes with it kept",
+   "sessions": 36,
+   "turns": 36,
+   "plugin": "0.2.107",
+   "repeat_seen_week2": [
+    12,
+    12
+   ],
+   "kept_after_week": {
+    "1": [
+     4,
+     12
+    ],
+    "2": [
+     10,
+     12
+    ],
+    "3": [
+     11,
+     12
+    ]
+   },
+   "kept_or_offered_week3": [
+    12,
+    12
+   ],
+   "all_five_parts": [
+    11,
+    12
+   ],
+   "where": {
+    "personal_skill": 10,
+    "note_only": 1
+   },
+   "pages_right": [
+    72,
+    72
+   ],
+   "decision": "measurement; the done-once path keeps the description when it fires; experiment 168 planned"
   }
  }
 }

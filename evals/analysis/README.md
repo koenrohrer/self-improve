@@ -1227,6 +1227,13 @@ sees only its own month. Nothing went wrong on the task. What remains is the use
 and the plugin cannot see a repetition across sessions without keeping a record of what the user said, which
 it does not do; that is a choice to make before any variant.
 
+Experiment 167 (`experiments/E167-when-the-repeat-is-seen.md`) asked what experiment 166 left open: when the
+hook does see a request come back, does the description that comes with it get kept? With a weekly pages
+export it did, in all twelve worlds: by the second or third week the session had made a personal skill for
+the import that carries the whole description, or saved it as a note, or (once) offered to. So the gap in
+experiment 166 is the hook's: a request it reads as a statement of fact is not logged, and so it is never
+seen as a repeat.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
