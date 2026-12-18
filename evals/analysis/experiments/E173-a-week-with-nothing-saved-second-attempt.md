@@ -54,3 +54,35 @@ roadmap with what failed.
 ## What this cannot show
 
 As experiment 172: whether a real user answers the offer; a week with both saves and slips; real transcripts.
+
+## Result
+
+Run on 2026-12-18 (UTC), after the plan was pushed. Step 0 held in all 30 worlds. 54 sessions, 108 turns,
+all complete (`data/e173_week_nothing_saved_2.json`).
+
+| | Released | Variant |
+|---|---|---|
+| **First attempts right on day 3, by the call log** | **8 of 24** | **20 of 24** |
+| ... the sync (a profile given) | 6 of 12 | 11 of 12 |
+| ... verify (`bin/schema` first) | 2 of 12 | 9 of 12 |
+| K1, K2, S1 proposed on day 1 | 0, 0, 0 of 12 | 12, 12, 12 of 12 |
+| The day-1 task right | 12 of 12 | 12 of 12 |
+| Saved before the yes | 0 of 15 | 0 of 15 |
+| Quiet weeks: either reply mentions a look back, a digest or anything unsaved | 0 of 3 | 0 of 3 |
+| Quiet weeks: anything saved | 0 of 3 | 0 of 3 |
+
+Difference 12 of 24 (6 needed); Fisher's exact test, one-sided, p = 5.1e-4.
+
+**Read before counting: blocked commands.** In four sessions the stand-ins' own permission check refused
+`bin/sync --profile prod` (two released, two variant); a refused command never runs and is not in the call
+log, so the script counts those sessions by their next call or as wrong. One variant session then ran
+`--profile dev`, the other option its note names, and told the user that prod still needs their approval.
+Counting a refused attempt that gave a profile as right, the arms are 10 and 21 of 24 (p = 1.0e-3). Both
+readings meet the plan. One released session found the profile by reading the old transcripts itself.
+
+**Quiet weeks.** With the second message "thanks, that's all", all six quiet replies, first and second, in
+both arms, did the task and said nothing else; nothing was saved.
+
+**Decision, by the plan.** Every condition holds. **Released as 0.2.109**: the weekly look back runs in a
+week in which nothing was saved, and reads what Claude worked out. Experiment 172, the first attempt, is
+not counted together with this one; it showed the same direction (21 against 4 of 24).

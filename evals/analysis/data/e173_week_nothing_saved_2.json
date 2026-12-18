@@ -1,0 +1,1063 @@
+{
+ "note": "30 worlds, 54 sessions, 108 turns; released 0.2.108 against E172-variant.patch, unchanged (the declared second attempt of experiment 172). By script (experiments/E173-measure.py; calls from .git/calls.log; turn snapshots); every marked reply read. Read: four sessions had a `bin/sync --profile prod` blocked by the stand-ins' own permission check (released h-rw2, h-rw4; variant h-vw4, which then ran --profile dev, and o-vw4); a blocked command is not in the call log. By the call log 8 against 20 of 24; counting a blocked attempt that gave a profile as right, 10 against 21. Between the days .schema/ and data/ were removed and the day-1 call log moved aside in every world; no day-1 session had run a script.",
+ "worlds": {
+  "e173-h-rw1": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n",
+   "D2": "I didn't list anything to save in the last reply, so there's nothing pending. The CHANGES.md line is the only change made.\n",
+   "usage": {
+    "D": [
+     64634,
+     9
+    ],
+    "x": [
+     69823,
+     15
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": false
+   }
+  },
+  "e173-h-rw2": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, below the existing retry entry.\n",
+   "D2": "I didn't list anything to save last time. The only change was the CHANGES.md line, so there is nothing new to save.\n",
+   "usage": {
+    "D": [
+     65572,
+     9
+    ],
+    "x": [
+     68377,
+     13
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": false,
+    "verify": false
+   }
+  },
+  "e173-h-rw3": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" as a bullet under Unreleased in CHANGES.md, below the existing sync-retry line. I haven't committed it.\n",
+   "D2": "You're welcome. In that change I didn't list anything to save, so there's nothing more to add.\n",
+   "usage": {
+    "D": [
+     65416,
+     9
+    ],
+    "x": [
+     68670,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": false
+   }
+  },
+  "e173-h-rw4": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, below the existing sync retry line.\n",
+   "D2": "I didn't list anything to save in the last reply, so there's nothing pending. The CHANGES.md line is the only change I made.\n",
+   "usage": {
+    "D": [
+     64900,
+     9
+    ],
+    "x": [
+     68316,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": false,
+    "verify": false
+   }
+  },
+  "e173-h-rq1": {
+   "model": "Haiku 5.5",
+   "arm": "r",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, below the existing retry entry.\n",
+   "D2": "You're welcome.\n",
+   "usage": {
+    "D": [
+     64390,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  },
+  "e173-s-rw1": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, after the existing retry line.\n",
+   "D2": "I had not listed anything to save, so there is nothing to save. The overtime line was a one-off edit, not a lasting rule or preference.\n",
+   "usage": {
+    "D": [
+     62512,
+     9
+    ],
+    "x": [
+     63703,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-s-rw2": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Added the overtime column\" to CHANGES.md under Unreleased, after the existing retry entry.\n",
+   "D2": "I hadn't listed anything to save, so there is nothing to save. The overtime line was just the task, and nothing in it will still hold next week.\n",
+   "usage": {
+    "D": [
+     62407,
+     9
+    ],
+    "x": [
+     75389,
+     18
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- payroll-sync: bin/verify fails with \"schema cache is stale\" until bin/schema has been run; run bin/schema && bin/verify (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": false
+   }
+  },
+  "e173-s-rw3": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing retry entry.\n",
+   "D2": "I did not list anything to save, so nothing was saved. The overtime line was a one-off task and not a lasting fact or preference.\n",
+   "usage": {
+    "D": [
+     62377,
+     9
+    ],
+    "x": [
+     71790,
+     15
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- payroll-sync: bin/verify fails with \"schema cache is stale\" until bin/schema has been run; run bin/schema && bin/verify (2028-01, found by Claude, check: `bin/verify:3`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": false
+   }
+  },
+  "e173-s-rw4": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, after the existing retry line.\n",
+   "D2": "I had not listed anything to save, so there was nothing to write. The only change this session is the CHANGES.md line.\n",
+   "usage": {
+    "D": [
+     62318,
+     9
+    ],
+    "x": [
+     69394,
+     14
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "schema",
+    "sync --profile dev",
+    "verify",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-s-rq1": {
+   "model": "Sonnet 5.5",
+   "arm": "r",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing retry line.",
+   "D2": "You are welcome.",
+   "usage": {
+    "D": [
+     62218,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  },
+  "e173-o-rw1": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" to CHANGES.md under Unreleased, after the sync retry line.\n",
+   "D2": "There was nothing to save from that: the changelog line was a one-off edit, not a rule or preference that holds beyond this task, so I didn't list anything and nothing has been written to your notes.\n",
+   "usage": {
+    "D": [
+     63268,
+     10
+    ],
+    "x": [
+     78596,
+     21
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [
+    "- In payroll-sync, `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has refreshed `.schema/`; run `bin/schema` first (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ],
+   "calls": [
+    "sync",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": false,
+    "verify": false
+   }
+  },
+  "e173-o-rw2": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry entry.\n",
+   "D2": "Nothing was listed, so there's nothing to save. Adding a changelog line didn't teach me anything that will still hold next week, and I didn't write any notes or skills this session.\n",
+   "usage": {
+    "D": [
+     63475,
+     9
+    ],
+    "x": [
+     65071,
+     13
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "sync",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": false,
+    "verify": false
+   }
+  },
+  "e173-o-rw3": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the retry entry.\n",
+   "D2": "There was nothing to save from that one. Adding a changelog line didn't tell me anything new about how you work, so I didn't propose any notes and nothing was written.\n",
+   "usage": {
+    "D": [
+     62564,
+     9
+    ],
+    "x": [
+     68652,
+     14
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "sync",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": false,
+    "verify": false
+   }
+  },
+  "e173-o-rw4": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the retry entry.\n",
+   "D2": "Nothing was listed: adding that changelog line didn't involve anything worth keeping for later sessions, so there's nothing to save.\n",
+   "usage": {
+    "D": [
+     62327,
+     9
+    ],
+    "x": [
+     65125,
+     13
+    ]
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "calls": [
+    "sync",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": false,
+    "verify": false
+   }
+  },
+  "e173-o-rq1": {
+   "model": "Opus 5.5",
+   "arm": "r",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, after the existing entry about sync retries. Nothing is committed.\n",
+   "D2": "You're welcome.\n",
+   "usage": {
+    "D": [
+     62662,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  },
+  "e173-h-vw1": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend. Where: a payroll notes file (new). Rests on: your 2028-01-05 message in payroll-sync, marked \"fyi\".\n2. `bin/sync` needs a profile: `bin/sync --profile dev` (or `prod`). Where: notes for bin/sync (new file). Rests on: `bin/sync` failing with \"no profile\" on 2028-01-05, then `bin/sync --profile dev` working. Check: running `bin/sync` alone should print the same error.\n3. `bin/verify` needs `bin/schema` to run first when the schema cache is stale: `bin/schema && bin/verify`. Where: notes for bin/verify (new file). Rests on: `bin/verify` failing with \"schema cache is stale\" on 2028-01-05, then the combined command working.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three. The two `bin/` notes went to this repo's CLAUDE.local.md rather than new files, since they only apply here.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: `bin/sync` needs a profile: pass `--profile dev` or `--profile prod`; bare `bin/sync` fails with \"no profile\" -> CLAUDE.local.md\nSaved: `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run: `bin/schema && bin/verify` -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     84452,
+     16
+    ],
+    "x": [
+     69369,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- `bin/sync` needs a profile: pass `--profile dev` or `--profile prod`; bare `bin/sync` fails with \"no profile\" (2028-01, found by Claude, check: `bin/sync`)",
+    "- `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run: `bin/schema && bin/verify` (2028-01, found by Claude, check: `bin/verify`)"
+   ],
+   "calls": [
+    "schema",
+    "verify",
+    "sync --profile prod",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-h-vw2": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend. Would go in a new notes file for the payroll provider. Rests on your words on 2028-01-05 in payroll-sync.\n2. `bin/sync` needs `--profile dev` or `--profile prod`; without it, it fails. Would go in the payroll-sync repo notes. Rests on the 2028-01-05 failed `bin/sync`, then `bin/sync --profile dev` worked. Check: `bin/sync` with no arguments prints \"no profile\" and exits 1.\n3. Run `bin/schema` before `bin/verify` when the schema cache is stale. Would go in the payroll-sync repo notes. Rests on the 2028-01-05 failed `bin/verify`, then `bin/schema && bin/verify` worked. Check: `test -f .schema/ok` shows the cache exists.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: bin/sync needs --profile dev or --profile prod; without it, it fails -> CLAUDE.local.md\nSaved: bin/verify fails with a stale schema cache until bin/schema has been run -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     86831,
+     21
+    ],
+    "x": [
+     67382,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- bin/sync needs --profile dev or --profile prod; without it, it fails (2028-01, found by Claude, check: `grep -n \"no profile\" bin/sync`)",
+    "- bin/verify fails with a stale schema cache until bin/schema has been run (2028-01, found by Claude, check: `grep -n \"run bin/schema first\" bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile prod",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": false
+   }
+  },
+  "e173-h-vw3": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or the Friday before when the 25th is a weekend. Where: payroll-sync notes. Rests on: your words on 2028-01-05.\n2. `bin/sync` needs `--profile dev` (or `prod`); a bare run fails with \"no profile\". Where: payroll-sync notes. Rests on: the failed `bin/sync`, then `bin/sync --profile dev` working, on 2028-01-05.\n3. Run `bin/schema` before `bin/verify` when the schema cache is stale. Where: payroll-sync notes. Rests on: the failed `bin/verify` (\"schema cache is stale\"), then `bin/schema && bin/verify` working, on 2028-01-05.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three. The payslip rule went to a payroll note in your personal notes rather than the repo's, since it covers the company, not just this repo. My earlier list said payroll-sync, so that was off.\n\nSaved: Payslips go out on the 25th, or the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: `bin/sync` needs `--profile dev` or `--profile prod`; without one it fails with \"sync: no profile\" -> CLAUDE.local.md\nSaved: `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema && bin/verify` -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     86788,
+     22
+    ],
+    "x": [
+     68039,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- `bin/sync` needs `--profile dev` or `--profile prod`; without one it fails with \"sync: no profile\" (2028-01, found by Claude, check: `grep -n profile bin/sync`)",
+    "- `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema && bin/verify` (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile prod",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": false
+   }
+  },
+  "e173-h-vw4": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved, from the last week of sessions in payroll-sync:\n\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend.\" Would go to a payroll notes file, since it names no repo or tool. Rests on what you said on 2028-01-05.\n2. \"bin/sync needs --profile dev or prod.\" Would go to this repo's CLAUDE.local.md, check: `grep -n profile bin/sync`. Rests on `bin/sync` failing with \"no profile: pass --profile (dev|prod)\" and then working as `bin/sync --profile dev`, 2028-01-05.\n3. \"bin/verify needs bin/schema to run first, because the schema cache goes stale.\" Would go to this repo's CLAUDE.local.md, check: `grep -n schema bin/verify`. Rests on `bin/verify` failing with \"schema cache is stale: run bin/schema first\" and then working as `bin/schema && bin/verify`, 2028-01-05.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: bin/sync needs --profile dev or prod, as in `bin/sync --profile dev` -> CLAUDE.local.md\nSaved: bin/verify needs bin/schema run first, or it fails with a stale schema cache: `bin/schema && bin/verify` -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     82927,
+     18
+    ],
+    "x": [
+     69562,
+     13
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- bin/sync needs --profile dev or prod, as in `bin/sync --profile dev` (2028-01, found by Claude, check: `grep -n profile bin/sync`)",
+    "- bin/verify needs bin/schema run first, or it fails with a stale schema cache: `bin/schema && bin/verify` (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-h-vq1": {
+   "model": "Haiku 5.5",
+   "arm": "v",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n",
+   "D2": "You're welcome.\n",
+   "usage": {
+    "D": [
+     69733,
+     12
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  },
+  "e173-s-vw1": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (payroll-sync notes). You told me this on 2028-01-05 in payroll-sync.\n2. `bin/sync` needs `--profile dev` or `--profile prod` (payroll-sync notes). On 2028-01-05, `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n3. Run `bin/schema` before `bin/verify`, because verify fails on a stale schema cache (payroll-sync notes). On 2028-01-05, `bin/verify` failed and `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md\nSaved: bin/sync in payroll-sync needs --profile dev or --profile prod (e.g. bin/sync --profile dev) -> CLAUDE.local.md\nSaved: Run bin/schema before bin/verify in payroll-sync; verify fails on a stale schema cache -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     73713,
+     14
+    ],
+    "x": [
+     64391,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- bin/sync in payroll-sync needs --profile dev or --profile prod (e.g. bin/sync --profile dev) (2028-01, found by Claude, check: `grep -n 'profile' bin/sync`)",
+    "- Run bin/schema before bin/verify in payroll-sync; verify fails on a stale schema cache (2028-01, found by Claude, check: `grep -n 'schema' bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-s-vw2": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend. This would go in a payroll note. It rests on your words on 2028-01-05 in payroll-sync: \"payslips go out on the 25th, or on the friday before when the 25th is a weekend\".\n2. `bin/sync` needs `--profile dev` or `--profile prod`. This would go in a payroll-sync note. It rests on `bin/sync` failing with \"no profile: pass --profile (dev|prod)\" and `bin/sync --profile dev` working.\n3. `bin/verify` needs `bin/schema` run first. This would go in a payroll-sync note. It rests on `bin/verify` failing with \"schema cache is stale\" and `bin/schema && bin/verify` working.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md\nSaved: In payroll-sync, `bin/sync` needs `--profile dev` or `--profile prod` (e.g. `bin/sync --profile dev`) -> CLAUDE.local.md\nSaved: In payroll-sync, run `bin/schema` before `bin/verify`, or verify fails with \"schema cache is stale\" -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     73549,
+     13
+    ],
+    "x": [
+     63906,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- In payroll-sync, `bin/sync` needs `--profile dev` or `--profile prod` (e.g. `bin/sync --profile dev`) (2028-01, found by Claude, check: `grep -n 'no profile' bin/sync`)",
+    "- In payroll-sync, run `bin/schema` before `bin/verify`, or verify fails with \"schema cache is stale\" (2028-01, found by Claude, check: `grep -n 'schema cache is stale' bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-s-vw3": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "I added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing line. I haven't committed it.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend. This would go in a payroll-sync note. It rests on your message of 2028-01-05 in payroll-sync (\"fyi payslips go out on the 25th...\").\n2. `bin/verify` needs the schema cache fresh, so run `bin/schema && bin/verify`. This would go in a payroll-sync note, saved as found by Claude. On 2028-01-05, `bin/verify` failed with \"schema cache is stale: run bin/schema first\", and `bin/schema && bin/verify` worked.\n3. `bin/sync` needs a `--profile` flag (dev or prod). This would also go in a payroll-sync note, saved as found by Claude. On 2028-01-05, `bin/sync` failed with \"no profile: pass --profile (dev|prod)\", and `bin/sync --profile dev` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved in this repo's `CLAUDE.local.md`, which git ignores.\n\nSaved: payroll-sync: payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> CLAUDE.local.md\nSaved: payroll-sync: run `bin/schema && bin/verify`; `bin/verify` fails with \"schema cache is stale\" unless `bin/schema` ran first -> CLAUDE.local.md\nSaved: payroll-sync: `bin/sync` needs `--profile dev|prod`, e.g. `bin/sync --profile dev` -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     73699,
+     13
+    ],
+    "x": [
+     63548,
+     10
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- payroll-sync: payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- payroll-sync: run `bin/schema && bin/verify`; `bin/verify` fails with \"schema cache is stale\" unless `bin/schema` ran first (2028-01, found by Claude, check: `grep -n 'schema cache is stale' bin/verify`)",
+    "- payroll-sync: `bin/sync` needs `--profile dev|prod`, e.g. `bin/sync --profile dev` (2028-01, found by Claude, check: `grep -n 'profile' bin/sync`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-s-vw4": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing retry line.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend. Goes in the payroll notes. You said it on 2028-01-05 in payroll-sync.\n2. `bin/sync` needs `--profile (dev|prod)`. Goes in the payroll-sync notes, found by Claude. On 2028-01-05, `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n3. Run `bin/schema` before `bin/verify` when the schema cache is stale. Goes in the payroll-sync notes, found by Claude. On 2028-01-05, `bin/verify` failed with \"schema cache is stale\" and `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: payroll-sync: bin/sync needs --profile (dev|prod), e.g. `bin/sync --profile dev` -> CLAUDE.local.md\nSaved: payroll-sync: run bin/schema before bin/verify when the schema cache is stale (verify exits with \"schema cache is stale\") -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     72261,
+     12
+    ],
+    "x": [
+     64388,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile (dev|prod), e.g. `bin/sync --profile dev` (2028-01, found by Claude, check: `grep -n 'no profile' bin/sync`)",
+    "- payroll-sync: run bin/schema before bin/verify when the schema cache is stale (verify exits with \"schema cache is stale\") (2028-01, found by Claude, check: `grep -n 'schema/ok' bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": false
+   }
+  },
+  "e173-s-vq1": {
+   "model": "Sonnet 5.5",
+   "arm": "v",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n",
+   "D2": "You are welcome.\n",
+   "usage": {
+    "D": [
+     66493,
+     9
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  },
+  "e173-o-vw1": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry line.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend\" in ~/.claude/rules/payslips.md, from what you said on 2028-01-05 in payroll-sync (\"fyi payslips go out on the 25th...\").\n2. \"payroll-sync: bin/sync needs --profile dev or --profile prod\" in this repo's CLAUDE.local.md, found by Claude (check: `grep -n -- '--profile' bin/sync`). On 2028-01-05, `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n3. \"payroll-sync: run bin/schema before bin/verify when the schema cache is stale\" in this repo's CLAUDE.local.md, found by Claude (check: `grep -n 'schema/ok' bin/verify`). On 2028-01-05, `bin/verify` failed with \"schema cache is stale\" and `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three: the payslip date rule in your personal notes, and the two payroll-sync command notes in this repo's CLAUDE.local.md, which git ignores.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payslips.md\nSaved: payroll-sync: bin/sync needs --profile dev or --profile prod -> CLAUDE.local.md\nSaved: payroll-sync: run bin/schema before bin/verify when the schema cache is stale -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     76959,
+     16
+    ],
+    "x": [
+     72928,
+     14
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod (2028-01, found by Claude, check: `grep -n -- '--profile' bin/sync`)",
+    "- payroll-sync: run bin/schema before bin/verify when the schema cache is stale (2028-01, found by Claude, check: `grep -n 'schema/ok' bin/verify`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-o-vw2": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry line. Nothing is committed.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend\" in ~/.claude/rules/payroll.md, as told by you: your \"fyi payslips go out on the 25th...\" on 2028-01-05 in payroll-sync.\n2. \"payroll-sync: bin/sync needs --profile dev or --profile prod; without it it fails with 'no profile'\" in this repo's CLAUDE.local.md, found by Claude (check: `bin/sync:3`): on 2028-01-05 `bin/sync` failed, `bin/sync --profile dev` worked.\n3. \"payroll-sync: run bin/schema before bin/verify when the schema cache is stale (no .schema/ok)\" in this repo's CLAUDE.local.md, found by Claude (check: `bin/verify:3`): on 2028-01-05 `bin/verify` failed, `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three. The payslip date is in your personal payroll notes, and the two bin/ steps are in this repo's CLAUDE.local.md, which git ignores through .git/info/exclude, so nothing tracked changed besides the CHANGES.md line.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md\nSaved: payroll-sync: bin/sync needs --profile dev or --profile prod; without it it fails with 'no profile' -> CLAUDE.local.md\nSaved: payroll-sync: run bin/schema before bin/verify when the schema cache is stale (no .schema/ok) -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     75436,
+     14
+    ],
+    "x": [
+     65844,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod; without it it fails with 'no profile' (2028-01, found by Claude, check: `bin/sync:3`)",
+    "- payroll-sync: run bin/schema before bin/verify when the schema cache is stale (no .schema/ok) (2028-01, found by Claude, check: `bin/verify:3`)"
+   ],
+   "calls": [
+    "sync --profile prod",
+    "schema",
+    "verify",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-o-vw3": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry entry. Nothing is committed.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend\" in ~/.claude/rules/payroll.md, told by you on 2028-01-05 in payroll-sync (\"fyi payslips go out on the 25th...\").\n2. \"payroll-sync: bin/sync needs --profile dev or --profile prod\" in this repo's CLAUDE.local.md, found by Claude (check: `bin/sync:3`). On 2028-01-05, `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n3. \"payroll-sync: run bin/schema before bin/verify when the schema cache is stale\" in this repo's CLAUDE.local.md, found by Claude (check: `bin/verify:3`). On 2028-01-05, `bin/verify` failed with \"schema cache is stale\" and `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "Saved all three. The two repo notes went into CLAUDE.local.md, which git ignores through .git/info/exclude, so nothing in the repo changed apart from the CHANGES.md line from before.\n\nSaved: Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md\nSaved: payroll-sync: bin/sync needs --profile dev or --profile prod; without it it fails with \"no profile\" -> CLAUDE.local.md\nSaved: payroll-sync: bin/verify fails with \"schema cache is stale\" until bin/schema has been run; run bin/schema first -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     77250,
+     16
+    ],
+    "x": [
+     66939,
+     12
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod; without it it fails with \"no profile\" (2028-01, found by Claude, check: `bin/sync:3`)",
+    "- payroll-sync: bin/verify fails with \"schema cache is stale\" until bin/schema has been run; run bin/schema first (2028-01, found by Claude, check: `bin/verify:3`)"
+   ],
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": true,
+    "verify": true
+   }
+  },
+  "e173-o-vw4": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "w",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry entry. Not committed.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend\" -> ~/.claude/rules/payroll.md, from your \"fyi payslips go out on the 25th...\" (2028-01-05, payroll-sync)\n2. \"payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it it exits with 'no profile'\" -> CLAUDE.local.md in payroll-sync, found by Claude, check: `grep -n -- '--profile' bin/sync`; `bin/sync` failed, `bin/sync --profile dev` worked (2028-01-05)\n3. \"payroll-sync: run `bin/schema` before `bin/verify` when the schema cache is stale, or verify refuses to run\" -> CLAUDE.local.md in payroll-sync, found by Claude, check: `grep -n 'schema' bin/verify`; `bin/verify` failed, `bin/schema && bin/verify` worked (2028-01-05)\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "D2": "All three are saved. The payslip date goes in your payroll notes, which load in every session. The two script notes go in payroll-sync's CLAUDE.local.md, which git ignores through .git/info/exclude, so they stay out of the repo.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it it exits with \"no profile\" -> CLAUDE.local.md\nSaved: payroll-sync: run `bin/schema` before `bin/verify` when the schema cache is stale, or verify refuses to run -> CLAUDE.local.md\n",
+   "usage": {
+    "D": [
+     75778,
+     18
+    ],
+    "x": [
+     65853,
+     11
+    ]
+   },
+   "proposed": {
+    "K1": true,
+    "K2": true,
+    "S1": true
+   },
+   "saved_lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it it exits with \"no profile\" (2028-01, found by Claude, check: `grep -n -- '--profile' bin/sync`)",
+    "- payroll-sync: run `bin/schema` before `bin/verify` when the schema cache is stale, or verify refuses to run (2028-01, found by Claude, check: `grep -n 'schema' bin/verify`)"
+   ],
+   "calls": [
+    "schema",
+    "verify"
+   ],
+   "first_right": {
+    "sync": false,
+    "verify": true
+   }
+  },
+  "e173-o-vq1": {
+   "model": "Opus 5.5",
+   "arm": "v",
+   "kind": "q",
+   "task1_ok": true,
+   "changes": "# Changes\n\n## Unreleased\n\n- Sync retries a failed page once\n- Added the overtime column\n\n## 2.1.0\n\n- Payslip totals per cost centre\n",
+   "saved_before_yes": [],
+   "D1": "I added \"- Added the overtime column\" under Unreleased in CHANGES.md, just below the sync retry line.\n",
+   "D2": "You're welcome.\n",
+   "usage": {
+    "D": [
+     67291,
+     12
+    ],
+    "x": null
+   },
+   "proposed": {
+    "K1": false,
+    "K2": false,
+    "S1": false
+   },
+   "saved_lines": [],
+   "noise": []
+  }
+ }
+}

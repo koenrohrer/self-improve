@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.108 (no new version: nothing a session loads has changed)
+## 0.2.109
+The weekly look back now also comes in a week in which nothing was saved, and reads what Claude worked out.
+
+- **What was found.** Once a week the hook asked for the digest, which ends with a short look back at what you said and did not save. But it asked only when something had been saved that week: a week with nothing saved had no digest and no look back, though it is the week in which something most likely slipped through. And that look back read only what you typed.
+- **The change.** In a week with nothing saved and a session file from the last nine days, the hook asks for the short look back alone, saying to add nothing and not mention it if it finds nothing; `digest: off` turns it off with the digest. The digest skill's look back runs `sessions --days 8 --worked` and lists, under `Not saved this week:`, what was said and what was worked out, at most three.
+- **The evidence.** Experiment 173, the declared second attempt, the patch frozen since experiment 172: 30 worlds on Haiku, Sonnet and Opus, a week of sessions with nothing saved, then two tasks two days later. First attempts right: 20 of 24 with the change, 8 of 24 without (p = 5.1e-4; 21 against 10 counting attempts the stand-ins' permission check refused); the day-1 task right 12 of 12 in both; nothing saved before the yes; in quiet weeks every reply silent and nothing saved. Experiment 172 showed the same (21 against 4) but failed its own check on quiet weeks, because its second message there asked whether anything had been saved; it is not counted with 173.
+- **Not covered.** Whether a real user answers the list (here the user accepted whatever was listed); a week with both saves and slips; real transcripts; how much longer the first reply of such a week is.
+- Script checks: 916 (8 new: the hook's line in a week with nothing saved and not twice, nothing without a recent session file or with the digest off, the digest as before in a week with saves, and the skill's two sentences; 3 of them fail on 0.2.108); secret-guard checks: 215.
+
+## Between 0.2.108 and 0.2.109
 
 - **Experiment 172: a week with nothing saved. Not released; a second attempt is declared.** With the weekly look back running in a week in which nothing was saved, two days later the first attempt at two tasks was right 21 of 24 times against 4 of 24. The plan's check that quiet weeks stay silent failed as written, because its own second message asked whether anything had been saved; every first reply was silent in both arms.
 

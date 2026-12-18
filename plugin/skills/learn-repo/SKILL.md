@@ -6,7 +6,7 @@ description: >
   /self-improve:learn-repo. It reads the current repository and writes the first
   personal notes for the tools the user names, so the user does not have to explain them.
 metadata:
-  version: "0.2.108"
+  version: "0.2.109"
 ---
 
 # Learn from this repo

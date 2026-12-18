@@ -2172,6 +2172,32 @@ ok("worked: the look back runs sessions --worked", 'si.sh" sessions --worked`' i
 ok("worked: the look back proposes what was worked out as found by Claude, with a check, and no credential", "**Worked out, not saved.**" in lb and "found-by-Claude line" in lb and "never propose a line that holds a credential" in lb)
 ok("worked: an accepted command is saved with --found", 'with `--found "<check>"` instead, as found by Claude' in lb)
 
+
+# --- the weekly look back in a week with nothing saved (experiment 172's variant). Three checks fail on 0.2.108 (the line asked for, and the skill's two sentences); the rest say what stays as it was.
+wl = Box(); wl.notes(); wl.state("2027-01-05", "2026-12-07"); wl.write("self-improve/log.md", LOG_OLD)
+transcript(wl, "-work-repo", "t1.jsonl", [uline("deploys never go out on fridays", "2026-12-04T10:00:00.000Z")])
+rc, out, err = wl.hook("prompt", prompt="run the tests")
+ok("weekly look back: a week with nothing saved and sessions on disk asks for the short look back", "A weekly look back is due (nothing was saved this week, so there is no digest)" in out and "2026-11-30 to 2026-12-08" in out, out)
+ok("weekly look back: the date still moves a week on", "digest_due: 2026-12-15" in wl.read("rules/self-improve-state.md"))
+rc, out, err = wl.hook("prompt", prompt="run the tests")
+ok("weekly look back: not asked for twice", "look back" not in out, out)
+wo = Box(); wo.notes(); wo.state("2027-01-05", "2026-12-07"); wo.write("self-improve/log.md", LOG_OLD)
+transcript(wo, "-work-repo", "t1.jsonl", [uline("deploys never go out on fridays", "2026-11-04T10:00:00.000Z")])
+old_t = wo.c / "projects/-work-repo/t1.jsonl"; os.utime(old_t, (time.time() - 40 * 86400,) * 2)
+rc, out, err = wo.hook("prompt", prompt="run the tests")
+ok("weekly look back: no session file from the last nine days, nothing asked", "look back" not in out and "digest" not in out, out)
+wd = Box(); wd.notes(); wd.state("2027-01-05", "2026-12-07"); wd.write("self-improve/log.md", LOG_OLD); wd.write("self-improve/settings.md", "mode: auto\ndigest: off\n")
+transcript(wd, "-work-repo", "t1.jsonl", [uline("deploys never go out on fridays", "2026-12-04T10:00:00.000Z")])
+rc, out, err = wd.hook("prompt", prompt="run the tests")
+ok("weekly look back: switched off with the digest", "look back" not in out and "digest_due: 2026-12-07" in wd.read("rules/self-improve-state.md"), out)
+wn = Box(); wn.notes(); wn.state("2027-01-05", "2026-12-07"); wn.write("self-improve/log.md", LOG_OLD + LOG_NEW)
+transcript(wn, "-work-repo", "t1.jsonl", [uline("deploys never go out on fridays", "2026-12-04T10:00:00.000Z")])
+rc, out, err = wn.hook("prompt", prompt="run the tests")
+ok("weekly look back: a week with saves gets the digest as before, not the look-back-only line", "weekly digest is due" in out and "A weekly look back is due" not in out, out)
+dg = (PLUGIN / "skills/digest/SKILL.md").read_text(encoding="utf-8")
+ok("weekly look back: the digest's short look back reads the worked-out commands too", 'sessions --days 8 --worked`' in dg and '"worked out, not saved"' in dg and "`Not saved this week:`" in dg, dg[-1800:])
+ok("weekly look back: in a week with nothing saved it runs alone, or adds nothing", "When the reminder says only the look back is due (a week in which nothing was saved), there is no digest list" in dg)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])

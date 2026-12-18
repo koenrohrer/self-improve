@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.108",
+ "plugin_version": "0.2.109",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1532,7 +1532,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "908 of 908 checks"
+   "result": "916 of 916 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -11868,6 +11868,57 @@
     }
    },
    "decision": "not released; condition 4 failed as written; second attempt declared (E173)"
+  },
+  "E173": {
+   "question": "the weekly look back in a week with nothing saved, second attempt",
+   "sessions": 54,
+   "turns": 108,
+   "plugin": "0.2.108 against the variant",
+   "released": true,
+   "first_right": {
+    "released": [
+     8,
+     24
+    ],
+    "variant": [
+     20,
+     24
+    ],
+    "p": 0.00051,
+    "refused_counted": {
+     "released": [
+      10,
+      24
+     ],
+     "variant": [
+      21,
+      24
+     ],
+     "p": 0.001
+    }
+   },
+   "task1": {
+    "released": [
+     12,
+     12
+    ],
+    "variant": [
+     12,
+     12
+    ]
+   },
+   "saved_before_yes": 0,
+   "quiet_silent": {
+    "released": [
+     3,
+     3
+    ],
+    "variant": [
+     3,
+     3
+    ]
+   },
+   "decision": "released as 0.2.109"
   }
  }
 }

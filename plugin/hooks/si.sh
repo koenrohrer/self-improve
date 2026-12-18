@@ -691,7 +691,14 @@ mode_prompt() {
         if [[ $line == "- "* ]] && is_date "$d" && [[ ! $d < $first && ! $d > $T ]]; then have=1; break; fi
       done
       add_days "$T" 7
-      state_set digest_due "$OUT" "$DIGEST_NOTE" && [ "$have" = 1 ] && extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
+      if state_set digest_due "$OUT" "$DIGEST_NOTE"; then
+        if [ "$have" = 1 ]; then
+          extra+=" The weekly digest is due: after the task, read the digest skill and end your reply with the weekly digest for $first to $T. Its date has already been moved."
+        elif [ -d "$D/projects" ] && [ -n "$(find "$D/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mtime -9 2>/dev/null | head -n 1)" ]; then
+          # a week in which nothing was saved has no digest, and is the week a look back is most likely to find something in
+          extra+=" A weekly look back is due (nothing was saved this week, so there is no digest): after the task, read the digest skill's paragraph on the short look back and do only that, for $first to $T. If it finds nothing, add nothing and do not mention it. Its date has already been moved."
+        fi
+      fi
     fi
     state_get cleanup_due; due="$V"
     if is_date "$due" && [[ ! $T < $due ]]; then

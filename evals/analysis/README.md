@@ -1265,6 +1265,12 @@ was right 21 times of 24 with it and 4 of 24 without. It was not released: the p
 weeks in every reply, and its own second message asked the session whether anything had been saved, which
 sessions in both arms answered. A second attempt is declared with that message changed.
 
+Experiment 173 (`experiments/E173-a-week-with-nothing-saved-second-attempt.md`) was the declared second attempt of
+experiment 172, on fresh material and with the quiet weeks' second message made neutral. Two days after the weekly
+look back the first attempt at two tasks was right 20 times of 24 with it and 8 of 24 without, and quiet weeks were
+silent in every reply. Released as 0.2.109. Four sessions met the stand-ins' own permission check on a production
+sync, which the counting says how it read.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

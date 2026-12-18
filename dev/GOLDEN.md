@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 172 (0.2.47 to 0.2.108)
+## Experiments 1 to 173 (0.2.47 to 0.2.109)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -835,6 +835,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E170 | notes-show on a large profile (160 notes in fifteen files, two at the cap of 30, ten kept apart by the hook, five repos), 0.2.107 alone | full view: every file with its count 10 of 10, both files at the cap 10 of 10; one topic: all 30 lines as they stand 10 of 10, trap 0 of 10, closing line counts what is kept apart 10 of 10; nothing changed or invented 20 of 20 | closed for a large profile and a file at its cap |
 | E171 | the look back reads the commands Claude got working (`sessions --worked`, `E171-variant.patch`) against 0.2.107; a look back, then three tasks two days later; 24 worlds | first attempts right on day 3: 35 of 36 against 13 of 36 (p = 1.1e-8); the three fixes proposed 36 of 36 against 0; wrong proposals 2 of 12; token nowhere; nothing saved before the yes | **0.2.108**: the helper's `--worked` section and the look back's fourth kind of finding |
 | E172 | the weekly look back in a week with nothing saved, reading what Claude worked out (`E172-variant.patch`) against 0.2.108; 24 worlds and 6 quiet | first attempts right on day 3: 21 of 24 against 4 of 24 (p = 7.1e-7); day-1 task 12 against 12; nothing saved before the yes; quiet first replies silent 3 of 3 both; quiet second replies, answering a question about saving, mention it 2 of 3 both | not released: condition 4 failed as written, the design's second message asked about saving; second attempt declared |
+| E173 | second attempt of experiment 172, declared: the same patch on fresh material, quiet weeks' second message neutral; 24 worlds and 6 quiet | first attempts right on day 3: 20 of 24 against 8 of 24 (p = 5.1e-4; 21 against 10 counting refused attempts with a profile); day-1 task 12 against 12; nothing saved before the yes; quiet weeks silent 3 of 3 both | **0.2.109**: the weekly look back in a week with nothing saved, reading what Claude worked out |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
