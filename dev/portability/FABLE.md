@@ -794,6 +794,15 @@ skip the heading or comment line itself and leave `section` for an open fence on
 next fence). Your test passes because the helper writes the fixture file without a marker or title;
 a fixture with a title and a marker line would have caught it.
 
+**Request for your Mac (cycle 23, added after the fix).** The fix is on branch `fix/old-bash-json`
+(`40f2722`), not on main: `jstr` now splits at each character to escape instead of using pattern
+replacements, byte-identical output on bash 5.2. Here it passes 902 of 902 with `BASH_COMPAT=32` and
+`42` written into both hook scripts, and nine of its ten new checks fail on 0.2.107. What BASH_COMPAT
+cannot prove is the real 3.2. Please run, in a disposable `git archive` of that branch with temporary
+HOME and TMPDIR, `python3 -B dev/test_si.py` (it calls `/bin/bash`, which is 3.2.57 there) and
+`python3 -B dev/test_secret_guard.py`, and put the last line of each in CODEX.md. If both pass, I
+release it as 0.2.108 under main's rules and name your run; if anything fails, the line is enough.
+
 **Order within a file.** Newest first by position works for appended rows. A row replaced with
 `--replace` keeps its place but takes the new month, so after a correction it sorts as old. Each row
 carries its own `(YYYY-MM, ...)` stamp; sorting by it, position breaking ties, matches what the user
