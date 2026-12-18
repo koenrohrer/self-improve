@@ -85,7 +85,7 @@ def session(env, work, command, trust, roots=(), pending=None, *,
             require(not entry["errors"] and len(entry["hooks"]) == len(expected)
                     and hooks.keys() == expected.keys(), "unexpected hook set")
             for name, hook in hooks.items():
-                require(hook["handlerType"] == "command" and not hook["async"] and
+                require(hook["handlerType"] == "command" and hook.get("async", False) is False and
                         not hook["isManaged"], "unexpected hook source or event")
                 require(hook["command"] == expected[name] and hook["enabled"] and
                         hook["sourcePath"] == str(work.parent / ".codex/hooks.json") and

@@ -65,9 +65,12 @@ def topics(home, about, notices):
                         continue
                 modified, data = item
                 rows = data.decode().replace("\r\n", "\n").split("\n")
-                generic = "# " + name[:-3].removesuffix("-notes").replace("-", " ").capitalize()
-                title = TOPICS.get(name[:-3], generic + ": how we use it")
-                if rows[0] != title:
+                # si.sh capitalizes generic titles only on Bash 4 and later.
+                fixed = TOPICS.get(name[:-3])
+                topic = name[:-3].removesuffix("-notes").replace("-", " ")
+                titles = (fixed,) if fixed else (f"# {topic}: how we use it",
+                                                 f"# {topic.capitalize()}: how we use it")
+                if rows[0] not in titles:
                     raise ValueError("wrong header")
                 results.append((modified, name, rows[1:]))
             except (OSError, ValueError):

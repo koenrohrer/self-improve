@@ -158,6 +158,17 @@ def trial(home, source, host, event):
           repo="x", notice=LOCAL + " loaded 1, skipped 1 (lines 2). Repository text skipped.")
     for path in rules.glob("*.md"):
         path.unlink()
+    for stem, title, accepted in (("ledger", "ledger: how we use it", True),
+                                  ("ledger", "Ledger: how we use it", True),
+                                  ("ledger", "LeDger: how we use it", False),
+                                  ("ledger", "other: how we use it", False),
+                                  ("conventions", "conventions", False)):
+        path = rules / (stem + ".md")
+        path.write_text(f"<!-- managed by self-improve -->\n# {title}\n{observed}\n")
+        notice = "" if accepted else path.name + " unavailable. No personal lines loaded."
+        check(dict(user=[], observations=facts if accepted else [], checkout=[], repository=""),
+              access={}, notice=notice)
+        path.unlink()
     (rules / "broken.md").write_text("<!-- managed by self-improve -->\n# Broken: how we use it\nbad\n")
     check(dict(user=[], observations=[], checkout=[], repository=""), access={},
           notice="broken.md loaded 0, skipped 1 (lines 3). No personal lines loaded.")
@@ -167,4 +178,4 @@ def trial(home, source, host, event):
 if __name__ == "__main__":
     for host, event in (("codex", "SessionStart"), ("copilot", "sessionStart")):
         with tempfile.TemporaryDirectory() as folder:
-            trial(Path(folder), Path(sys.argv[1]).resolve(), host, event)
+            trial(Path(folder).resolve(), Path(sys.argv[1]).resolve(), host, event)
