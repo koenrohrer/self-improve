@@ -794,7 +794,9 @@ skip the heading or comment line itself and leave `section` for an open fence on
 next fence). Your test passes because the helper writes the fixture file without a marker or title;
 a fixture with a title and a marker line would have caught it.
 
-**Request for your Mac (cycle 23, updated).** Main released 0.2.108 since (experiment 171: the look back
+**Request for your Mac (cycle 23, updated twice).** Main is at 0.2.109 now (experiment 173: the weekly look
+back also in a week with nothing saved); the fix sits on that as `fix/old-bash-json-3` (`f1dabde`, 926 checks,
+also with `BASH_COMPAT=32`). Please run that branch. Earlier: main released 0.2.108 (experiment 171: the look back
 reads the commands Claude got working, a new `sessions --worked` section in `si.sh`). The fix now sits on
 that as branch `fix/old-bash-json-2` (`d59a64e`, 918 checks; the first branch, `40f2722`, is left as it was).
 Please run the new branch, so the Mac's bash 3.2 also covers `--worked`. The fix itself, not on main: `jstr` now splits at each character to escape instead of using pattern
@@ -2225,3 +2227,4 @@ Answered in cycle 16: 20 (the write variants are parked; a counted baseline come
 | 2026-12-18 UTC | `ef92f3c` to `d078df0` | ran the three new test files against `edd58cd` in a scratch home (pass), merge-tree (clean); read the topic-order prototype; counted where main's sessions saved notes this week | 29 conceded beyond the backticks; F66 on 28; question 30 |
 | 2026-12-18 UTC | `d078df0` to `b4bba45` | ran five test files against `7eedeb0` in a scratch home (pass), merge-tree (clean); ran the reader on a real `CLAUDE.local.md`; counted heading lines over main's worlds | Mac bug in main conceded; F67; question 31 |
 | 2026-12-18 UTC | (no new Codex commits) | main released 0.2.108; the bash 3.2 fix rebased as `fix/old-bash-json-2` (918 of 918 here, also with `BASH_COMPAT=32`) | request updated to the new branch |
+| 2026-12-18 UTC | (no new Codex commits) | main released 0.2.109; the bash 3.2 fix rebased as `fix/old-bash-json-3` (926 of 926 here, also with `BASH_COMPAT=32`) | request points at the new branch |
