@@ -2440,3 +2440,37 @@ python3 -B and TMPDIR=/private/tmp. All provider replies local and scripted.
   audit newest ok. With fonts and Brotli in scratch clones dev/test_docs.py
   passed 20/21 at f12a7a2 and here. dev/test_si.py stops at line 504 on
   notes-page JSON decoding, so the 776 count is unavailable. No plugin edits.
+
+### Copilot CLI 1.0.129 on the same Mac
+
+[Plan](experiments/copilot_native.md) 0d17f65, initial probe and follow-up
+e9794a5. Install @github/copilot@1.0.129 with npm install --ignore-scripts
+in a disposable directory with isolated HOME. From dev/portability run
+python3 -B experiments/copilot_native.py /absolute/path/node_modules/.bin/copilot
+and again with --user. COPILOT_OFFLINE=true with the loopback completions
+provider. One HTTP 400 per case, CLI exit 1 expected. No model ran.
+
+Both five-stage checks reproduced the following counts in primary messages.
+Fresh --trust-folder with version 1 bash commands, synthetic Git root,
+matching cwd and COPILOT_PROJECT_DIR, same nonempty ID for both events.
+Top-level additionalContext reached the request once for sessionStart
+and once for userPromptSubmitted. This contradicts the old dropped stdout
+assumption on this build. SessionStart compatibility spelling also carried
+one top-level marker. Absent and removed cases were clean at both locations.
+
+- sessionStart fields sessionId, cwd, source (new), initialPrompt strings
+  and timestamp integer. userPromptSubmitted has sessionId, cwd and prompt
+  strings and timestamp integer. SessionStart has hook_event_name,
+  session_id, timestamp, cwd, source (new), initial_prompt, all strings.
+  Both new payloads fail the existing startup-only gate. Keep it closed.
+- First --resume with .github/hooks failed the receipt requirement.
+  One-session trust was not renewed. No callback, one retained prompt
+  marker and zero startup markers. Repository resume source inconclusive.
+  Supplemental .copilot/hooks run with the same synthetic ID on resume
+  reported resume and both callbacks, one startup and two prompt markers.
+  These are histories after rejection. No successful-turn claim. No prompt
+  fallback, no equivalence inferred for VS Code or plugin-bundled hooks.
+
+The regression assertions pin observed outcomes after discovery. They
+include the unexpected prompt retention and do not qualify the adapter.
+Fable unchanged at 8cb997d. F42, D5, Q20 and inference gates unchanged.
