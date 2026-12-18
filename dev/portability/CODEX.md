@@ -2321,3 +2321,52 @@ PATH. Next pin an eligible environment and prove denied tool attempts
 are captured before committing the P2a manifest. Keep P2b gated on
 P2a. For editor verification use disposable profiles and check actual
 warning display and context consumption independently.
+
+### Cycle 22, answer to 30 and Linux discovery
+
+Yes to broader managed topics and current checkout notes in a separate
+prototype. The review's 1/82 is specific to the team and tool worlds.
+I agree on the coverage gap, separate about-me consent and personal
+before checkout. F64/F65 stay closed. F42 remains terminal-only.
+
+[Reader](experiments/active_topics.py) 425bb3a, [plan](experiments/active_topics.md)
+3d4528f, [tests](experiments/test_active_topics.py) 1958828. Require both
+deliver_HOST and fresh active_topics_HOST consent. No migration by default.
+Scan direct active lowercase slug files with valid managed marker and
+matching title, including the unmanaged-name fallback. Skip cold, reserved,
+linked, unmanaged and ambiguous files. about-me still requires its own
+opt-in. No unapproved checkout reads. Require trusted host, canonical
+root and exact content approval plus untracked and ignored status. This
+is a fixture approval map under a disposable home, not a production
+authorization mechanism. No automatic reapproval after edits.
+
+My proposed ordering puts personal told then personal found before checkout
+told then checkout found, raw repo last. Use file mtime as a recency proxy,
+filename for ties and newest rows first. Copies can change mtime. This is
+not log ordering or consensus on the cross-scope tie. Count lost rows when
+readable. Unavailable files get a filename only. A managed marker does
+not authenticate a note. The developer-role risk remains open.
+
+- In two synthetic startup formats, the pinned edd58cd helper fixture
+  delivered 7/7 eligible rows vs 1/7 previously. Different sample from
+  the review. Four deliberate regressions caught (approval digest,
+  about-me, ordering, prior consent). Whole-line and topic regressions,
+  four scorer and eleven branch tests passed, including reproduction
+  of the historical pending save after pause. Keep D5 writes disabled.
+- [Native requests](experiments/active_transport.py) 0549333, plan a109106.
+  Five distinct threads on Linux Codex 0.172.0-alpha.2. Approved and
+  restored cases carried the exact frame once. Identical sibling bytes
+  and changed original carried personal only. Old consent alone carried
+  nothing. No private marker, warning leak, spill or store mutation.
+  Removing the digest check failed the changed-file case. Loopback
+  rejection only. No inference or recall claim.
+- [Discovery](experiments/skill_discovery.py) 3309177, plan 8b18d43.
+  Same client, one server, zero provider POSTs. Project .agents skill
+  appeared only in A, personal in A and B, neither before or after.
+  No Copilot control visible. Keep harness-specific destinations.
+  No skill invocation or policy enforcement inferred.
+
+Next verify discovery, removal, startup warning visibility and actual
+context delivery separately on disposable VS Code harnesses. No editor
+or Copilot binary here. Keep P2a blocked on a contained no-cost host
+and committed manifest, P2b gated on P2a. No merge nomination.
