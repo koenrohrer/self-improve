@@ -2114,6 +2114,64 @@ cok("by hand: after the helper's save git shows nothing", git(hb.proj, "status",
 rc, out, err = note(hb, "repo", "The auditors get the export")
 cok("by hand: a second save does not add the name to .git/info/exclude twice", (hb.proj / ".git/info/exclude").read_text().count("CLAUDE.local.md") == 1, (hb.proj / ".git/info/exclude").read_text())
 
+
+# --- what Claude worked out (experiment 171's variant): sessions --worked pairs a failed shell command with the later
+# command of the same program that worked in that session. All but the first check fail on 0.2.107.
+def wk_session(box, sid, steps, cwd="/work/ledger", day="2026-12-08", side=False):
+    rows = []; n = 0
+    base = {"parentUuid": None, "isSidechain": side, "userType": "external", "cwd": cwd, "sessionId": sid, "version": "2.1.340"}
+    for st in steps:
+        n += 1; ts = f"{day}T10:{n:02d}:00.000Z"
+        if st[0] == "user":
+            rows.append(dict(base, type="user", message={"role": "user", "content": st[1]}, uuid=f"{sid}{n}", timestamp=ts)); continue
+        calls = st[1]; uses = []; res = []
+        for k, (cmd, outp, failed, *form) in enumerate(calls):
+            tid = f"toolu_{sid}{n}x{k}"
+            uses.append({"type": "tool_use", "id": tid, "name": "Bash", "input": {"command": cmd, "description": "run"}})
+            text = f"Exit code 1\n{outp}" if failed else outp
+            r = {"tool_use_id": tid, "type": "tool_result", "content": [{"type": "text", "text": text}] if form else text}
+            if failed and not form: r["is_error"] = True
+            res.append(r)
+        rows.append(dict(base, type="assistant", message={"role": "assistant", "content": uses}, uuid=f"{sid}{n}a", timestamp=ts))
+        rows.append(dict(base, type="user", message={"role": "user", "content": res}, uuid=f"{sid}{n}r", timestamp=ts))
+    transcript(box, "-work-" + sid, sid + ".jsonl", [json.dumps(r, separators=(",", ":")) for r in rows])
+B1 = lambda c, o, f=False, *form: ("bash", [(c, o, f, *form)])
+wb = Box()
+PW = "Zx81kQ7mPw2nRt5" + "vLs9aBc3dEf"
+wk_session(wb, "w1", [("user", "run the ledger tests"),
+    B1("pytest tests/", "ImportError: cannot import name 'ledger_core' (did you build the extension?)", True), B1("make ext && pytest tests/", "42 passed"),
+    B1("gti status", "bash: gti: command not found", True), B1("git status", "nothing to commit"),
+    B1("pytest tests/test_fx.py", "1 failed", True), B1("pytest tests/test_fx.py", "1 passed"),
+    B1("az pipelines run --name nightly", "ERROR: Please run 'az login'", True),
+    B1("psql -h db.internal -c 'select 1'", "FATAL: password authentication failed", True), B1(f"PGPASSWORD={PW} psql -h db.internal -c 'select 1'", "1"),
+    ("bash", [("ls docs", "a.md", False), ("terraform plan", "Error: No value for required variable env", True)]), B1("terraform plan -var-file=env/dev.tfvars", "Plan: 0 to add"),
+    B1("helm lint chart/", "Error: values.yaml missing", True, "list"), B1("helm lint chart/ -f values/dev.yaml", "1 chart(s) linted"),
+    B1("kubectl get pods", "error: no context", True)] + [B1(f"echo {i}", str(i)) for i in range(7)] + [B1("kubectl --context dev get pods", "ok")])
+wk_session(wb, "w4", [("user", "tests by path"), B1("bin/test", "error: build it first", True), B1("bin/build && bin/test", "38 passed"),
+    B1("bin/test tests/a_test.py", "1 failed", True), B1("bin/test tests/a_test.py", "1 passed")], cwd="/work/bypath")
+wk_session(wb, "w2", [("user", "a subagent's work"), B1("dbt run", "Error: profile not found", True), B1("dbt run --profiles-dir .", "ok")], side=True)
+wk_session(wb, "w3", [("user", "work in the repo where saving is off"), B1("npm test", "Error: run npm run build first", True), B1("npm run build && npm test", "ok")], cwd="/work/private")
+wb.write("self-improve/settings.md", "no_save: /work/private\n")
+rc, plain, err = wb.run("sessions", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("worked: without --worked the extract has no commands section", "Commands that failed" not in plain and "run the ledger tests" in plain, plain)
+rc, wout, err = wb.run("sessions", "--worked", env={"SELF_IMPROVE_TODAY": "2026-12-10"})
+ok("worked: a command that failed and a later one of the same program that worked is listed", "failed: `pytest tests/` (ImportError: cannot import name 'ledger_core' (did you build the extension?)); then worked: `make ext && pytest tests/`" in wout, wout)
+ok("worked: a typo of the program is not a pair", "gti status" not in wout, wout)
+ok("worked: the same command run again after a fix elsewhere is not a pair", "test_fx" not in wout, wout)
+ok("worked: a failure that never worked is not listed", "az pipelines" not in wout and "kubectl get pods" not in wout.replace("kubectl --context", ""), wout)
+ok("worked: a password written into the working command is left out", PW not in wout and "[long value left out]" in wout, wout)
+ok("worked: two calls in one message are read, and the failed one is paired", "failed: `terraform plan` (Error: No value for required variable env); then worked: `terraform plan -var-file=env/dev.tfvars`" in wout, wout)
+ok("worked: a result given as a list of text blocks is read", "then worked: `helm lint chart/ -f values/dev.yaml`" in wout, wout)
+ok("worked: a fix more than six good calls later is not paired", "kubectl --context dev" not in wout, wout)
+ok("worked: a program called by its path in a compound command is recognised", "failed: `bin/test` (error: build it first); then worked: `bin/build && bin/test`" in wout and "then worked: `bin/test tests/a_test.py`" not in wout, wout)
+ok("worked: a subagent's session is not read", "dbt run" not in wout, wout)
+ok("worked: a repo where saving is off is not read", "npm run build" not in wout, wout)
+ok("worked: the section says these are Claude's commands, not the user's words", "# Commands that failed and then worked: 5" in wout and "not the user's words" in wout, wout)
+lb = (PLUGIN / "skills/look-back/SKILL.md").read_text(encoding="utf-8")
+ok("worked: the look back runs sessions --worked", 'si.sh" sessions --worked`' in lb, lb[:600])
+ok("worked: the look back proposes what was worked out as found by Claude, with a check, and no credential", "**Worked out, not saved.**" in lb and "found-by-Claude line" in lb and "never propose a line that holds a credential" in lb)
+ok("worked: an accepted command is saved with --found", 'with `--found "<check>"` instead, as found by Claude' in lb)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])
