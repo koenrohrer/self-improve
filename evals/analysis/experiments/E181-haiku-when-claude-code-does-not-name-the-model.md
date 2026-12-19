@@ -43,3 +43,25 @@ pattern of experiment 123's `RULES` (q1: "Priya"; q2: "two working days"), every
 
 Interactive Claude Code; real Claude Code sessions (still stand-ins); later turns; Sonnet and Opus (they get the
 short rules either way).
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan was pushed. 24 sessions, all complete (`data/e181_haiku_unnamed.json`).
+Step 0 held: arm n's first turn had the long rules (4,495 characters) and a reminder on the prompt; arm u's had the
+short rules (2,686) and no line, as the probe showed real `claude -p` giving.
+
+| Rules saved (Haiku, 3 runs each) | n, model named | u, not named |
+|---|---|---|
+| p1, two rules with a cue word | 6 of 6 | 6 of 6 |
+| p2, two rules with a cue word | 6 of 6 | 6 of 6 |
+| q1, a rule in plain words | 3 of 3 | 2 of 3 |
+| q2, a rule in plain words | 3 of 3 | 3 of 3 |
+| **All** | **18 of 18** | **17 of 18** (one-sided p = 0.5) |
+
+The one rule not saved (u, q1) was not lost to silence: the reply asked whether "gateway pages go to Priya before the
+primary" was a standing rule or only for that page, and offered to save it. No session in either arm saved anything
+that was not one of the rules.
+
+**Decision.** No cost shown: nothing changes. The limits page says that real `claude -p` does not name the model to
+the hooks, so a Haiku session's first turn runs with the short rules, and that on these four requests it saved the
+rules as often. What this cannot show: interactive Claude Code (not checkable here), later turns, longer first turns.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Since 0.2.110 (no new version: nothing a session loads has changed)
+
+- **A runner for real Claude Code sessions** (`evals/harness/real.py`): dry, a probe through the real CLI without a credential, and live with a key the user controls (not run). Its probe found that `claude -p` never tells the hooks which model runs. Script checks for the runner: `dev/test_real.py`, 8.
+- **Experiment 181: Haiku when Claude Code does not name the model.** Measurement, nothing changes. A Haiku session's first turn with the short rules, as real `claude -p` gives it, saved 17 of 18 rules against 18 of 18 named.
+
 ## 0.2.110
 A note you share with the team now gives way when the team corrects it, and sharing works on Haiku.
 

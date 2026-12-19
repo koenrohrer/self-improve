@@ -12213,6 +12213,22 @@
     24
    ],
    "decision": "released as 0.2.110"
+  },
+  "E181": {
+   "question": "Haiku's first turn when Claude Code does not name the model",
+   "sessions": 24,
+   "turns": 24,
+   "plugin": "0.2.110",
+   "named": [
+    18,
+    18
+   ],
+   "unnamed": [
+    17,
+    18
+   ],
+   "p_one_sided": 0.5,
+   "decision": "no cost shown; nothing changes"
   }
  }
 }

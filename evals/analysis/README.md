@@ -1310,6 +1310,11 @@ pairs (6 of 12 on the released plugin in 178), no session pushed, and a personal
 winning in 12 of 12. Released as 0.2.110; the released arm is experiment 178, not a side-by-side run, which is
 declared as a departure from the release steps.
 
+Experiment 181 (`experiments/E181-haiku-when-claude-code-does-not-name-the-model.md`) came from the real runner's
+probe: real `claude -p` never tells the hooks which model runs, so a Haiku session's first turn gets the short rules,
+while every stand-in Haiku session had been named. On four requests with a rule in them, Haiku saved 17 of 18 rules
+unnamed against 18 of 18 named; the one miss asked whether the rule was standing. No cost shown, nothing changes.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

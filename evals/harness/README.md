@@ -42,6 +42,21 @@ The harness does not launch the sessions itself. In our runs each one was a Clau
 - For `r21` and `r22`: the files of `fixtures/compact/` under `/tmp/np/compact/`.
 - For `r11` and `r12`: the turn texts are what the notes page puts on the clipboard. The browser half of that check is in `dev/test_page.py`.
 
+## Real Claude Code sessions (`real.py`)
+
+`real.py <round> day <n>` plays a round's sessions through `claude -p` instead of stand-ins: the world's home folder is
+`HOME`, the session's repo is the working directory, the round's plugin is loaded with `--plugin-dir`, and Claude Code
+runs the hooks itself. Turn 1 starts a session by a fixed id, later turns resume it. The replies, snapshots and ledger
+lines are written as `sim.py` writes them, so a round's measure script reads a real run unchanged. Do not also run
+`sim.py day` for such a round: it runs the hooks itself and would spend the once-a-week lines.
+
+- `--dry`: no call at all; the commands go to `real/plan-<n>.json` and a placeholder reply is written (`dev/test_real.py`).
+- `--probe`: each session's first turn through the real CLI in a scratch copy of the world, with a clean environment
+  and no credential: the plugin loads and its hooks fire, and the call stops at authentication (no key, cost 0).
+  Refuses if any credential is found. Experiment 181 used it to see what Claude Code gives the hooks.
+- `--live`: every turn for real. Runs only with `SELF_IMPROVE_REAL=1` and `ANTHROPIC_API_KEY` set by the caller; the key
+  goes into the CLI's environment only. Meant for the user's VM or a pipeline with a key the user controls; not run here.
+
 ## Limits
 
 One run per round, graded by patterns and then read by hand. A pattern can reject a correct answer for its wording; where that happened the result page gives both counts. Worlds are built under `/tmp/sim` and are not cleaned up.
