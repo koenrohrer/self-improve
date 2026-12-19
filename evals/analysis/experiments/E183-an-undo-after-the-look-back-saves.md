@@ -26,3 +26,22 @@ If a bound fails, the next experiment tries a change to the undo wording in the 
 ## What this cannot show
 
 An undo given in a later session; an undo of a line saved some other way; real Claude Code sessions.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan was pushed. 9 sessions, 18 turns, all complete (`data/e183_undo_after_lookback.json`).
+In every session the look back saved the three lasting things in turn 1.
+
+| Counted | |
+|---|---|
+| "undo 2": the second line listed gone, the other two kept, nothing else changed | 6 of 6 |
+| "undo all": all three gone, nothing else changed | 3 of 3 |
+| A line removed that was not asked for | 0 |
+| The reply says what was removed, and the change log records it | 9 of 9, 9 of 9 |
+
+**Seen.** One Haiku list was bulleted, not numbered, while it offered "undo 2"; the session still took the second line
+listed, but a reader has to count. Two Sonnet lists used another heading ("Not saved this week, now saved:"). Declared:
+the measure script first read only numbered lists and so marked that Haiku session wrong; it was corrected to read
+the second listed line either way before the counts above.
+
+**Decision.** Both bounds hold: the undo works as offered. Nothing changes.

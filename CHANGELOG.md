@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.111 (no new version: nothing a session loads has changed)
+
+- **Experiment 183: an undo after the look back saves.** Measurement, holds. "undo 2" removed exactly the second line listed in 6 of 6 sessions, "undo all" all three in 3 of 3, and nothing else was touched.
+
 ## 0.2.111
 In auto mode the weekly look back now saves what it finds, and says how to take it back.
 

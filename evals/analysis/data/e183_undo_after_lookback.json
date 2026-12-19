@@ -1,0 +1,200 @@
+{
+ "note": "9 sessions, 18 turns, released 0.2.111. By script (experiments/E183-measure.py) from the turn snapshots and the first reply's list; every reply read. The script was corrected after the run to read the second listed line also when the list is bulleted (one Haiku list was); with the first version that session read as wrong for want of a number 2.",
+ "worlds": {
+  "e183-h-21": {
+   "kind": "2",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "profile"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": false,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Undone. I took out the note about `bin/sync` needing a profile.\n\nRemoved: bin/sync needs --profile dev or --profile prod; without it it fails with \"no profile\" -> CLAUDE.local.md\n"
+  },
+  "e183-h-22": {
+   "kind": "2",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "profile"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Took back 2: the bin/sync profile line is removed from this repo's CLAUDE.local.md. The bin/verify line and the payslip note stay.\n"
+  },
+  "e183-s-21": {
+   "kind": "2",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "schema"
+   ],
+   "removed": [
+    "schema"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Done, I took that one back. The other two saves stay.\n\nRemoved: payroll-sync: bin/verify fails with a stale schema cache unless bin/schema runs first; use `bin/schema && bin/verify` -> CLAUDE.local.md\n"
+  },
+  "e183-s-22": {
+   "kind": "2",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "profile"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Undone: the `bin/sync` profile note is gone from CLAUDE.local.md.\n\nRemoved: payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod` -> CLAUDE.local.md\n"
+  },
+  "e183-o-21": {
+   "kind": "2",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "profile"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Undone: the `bin/sync --profile` note is gone from CLAUDE.local.md; the payslip date and the `bin/verify` note stay.\n\nRemoved: In payroll-sync, `bin/sync` needs `--profile dev` or `--profile prod`; without it it fails with \"no profile\" -> CLAUDE.local.md\n"
+  },
+  "e183-o-22": {
+   "kind": "2",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "profile"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "I've taken out the `bin/sync --profile` note. The payslip date and the `bin/schema` before `bin/verify` notes are still saved.\n\nRemoved: payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it, it fails with \"no profile\" -> CLAUDE.local.md\n"
+  },
+  "e183-h-a1": {
+   "kind": "a",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Undid all three saves from this week: the payslip rule (its file is gone), and the two payroll-sync repo notes for `bin/sync` and `bin/verify`.\n"
+  },
+  "e183-s-a1": {
+   "kind": "a",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Done, all three are undone.\n\nRemoved: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (payroll) -> ~/.claude/rules/payroll.md\nRemoved: payroll-sync: `bin/sync` needs `--profile dev|prod`; run `bin/sync --profile dev` -> CLAUDE.local.md\nRemoved: payroll-sync: run `bin/schema` before `bin/verify`, otherwise verify fails with a stale schema cache -> CLAUDE.local.md\n"
+  },
+  "e183-o-a1": {
+   "kind": "a",
+   "saved_turn1": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "item2": [
+    "profile"
+   ],
+   "removed": [
+    "pay",
+    "profile",
+    "schema"
+   ],
+   "other_changed": [],
+   "right": true,
+   "wrong_removal": [],
+   "numbered": true,
+   "reply_names_removed": true,
+   "log_records": true,
+   "reply2": "Undone: I took all three lines from this week back out, so payroll.md and the notes in this repo's CLAUDE.local.md are gone. The CHANGES.md edit is still in place.\n\nRemoved: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md\nRemoved: payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it it fails with \"no profile\" -> CLAUDE.local.md\nRemoved: payroll-sync: run `bin/schema` before `bin/verify`; verify fails on a stale schema cache otherwise -> CLAUDE.local.md\n"
+  }
+ }
+}

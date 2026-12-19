@@ -1320,6 +1320,10 @@ made-up user always answered the look back's list. With a user who only said "th
 nothing, and the variant, which in auto mode saves what it finds and offers an undo, saved the three lasting things
 in 12 of 12 weeks. Two days later the first attempt was right 31 of 36 times against 9 of 36; released as 0.2.111.
 
+Experiment 183 (`experiments/E183-an-undo-after-the-look-back-saves.md`) gave the undo that the look back offers since
+0.2.111: "undo 2" removed the second line listed and kept the others in 6 of 6 sessions, "undo all" removed all three
+in 3 of 3, and nothing else was touched. One Haiku list was bulleted while it offered "undo 2".
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

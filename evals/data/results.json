@@ -12267,6 +12267,29 @@
     3
    ],
    "decision": "released as 0.2.111"
+  },
+  "E183": {
+   "question": "an undo after the look back saves",
+   "sessions": 9,
+   "turns": 18,
+   "plugin": "0.2.111",
+   "undo2": [
+    6,
+    6
+   ],
+   "undo_all": [
+    3,
+    3
+   ],
+   "wrong_removals": [
+    0,
+    9
+   ],
+   "lists_numbered": [
+    8,
+    9
+   ],
+   "decision": "holds; nothing changes"
   }
  }
 }
