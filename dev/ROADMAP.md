@@ -427,6 +427,7 @@ step behind its own experiment with the plan committed first:
      Experiment 175 (priority 3): a told key gone stale, met in work: flagged and asked 12 of 12, your line changed without your word 0, replaced on your word 12 of 12. But the test script held the new key in its source, so the case "nothing in the repo can contradict" was not tested; experiment 176 repeats it with the key checked by its hash.
      Experiment 176: that repeat, clean: flagged and asked 12 of 12, changed without your word 0, your value saved 10 of 12 (two Haiku kept the key out as a credential). Closed for a company system that refuses the stale value.
      Experiment 177 (priority 3, the count): read from nine recorded weeks, the hook's word match on requests missed 39 of 166 lines work needed; on requests and replies 6 of 166, but it hit 10 of the 14 lines nothing needed. Neither fit; no count built, and those weeks hold too few unneeded lines to test the masking side. Next: priority 2.
+     Experiment 178, planned (priority 2): a team rule and its correction between two laptops, end to end on 0.2.109: shared by Dana, merged, met by Sam behind and updated, corrected by Sam and shared, met again by Dana. 48 sessions.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
