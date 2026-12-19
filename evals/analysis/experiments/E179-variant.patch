@@ -1,0 +1,48 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index aca9e0f..4a7ed39 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1530,7 +1530,7 @@ before = sorted((p.name, p.read_bytes()) for p in team.iterdir())
+ rc, out, err = cb.hook("session-start")
+ ok("company notes: the folder's notes are shown at the start of a session, with what they are", rc == 0 and "self-improve: company notes, shared by the user's team and kept in " + str(team) in out and "[conventions.md]" in out and 'signed "The Platform Team"' in out and "not a notes file" not in out, out + err)
+ ok("company notes: the repo's README and the like are not shown as notes (0.2.71)", "[README.md]" not in out and "how to contribute" not in out and "[Contributing.md]" not in out and "[conventions.md]" in out, out)
+-ok("company notes: the user's own note wins, the folder is never written, a differing fact is saved as the user's own", "the user's own note wins" in out and "never write to it" in out and "save it as their own note in the usual way and say in one line that the company note says otherwise" in out, out)
++ok("company notes: the user's own note wins unless the user shared it, the folder changes only by a share branch, a differing fact is saved as the user's own", "the user's own note wins, except a note whose brackets say" in out and "shared with the team" in out and "do not change it in place" in out and "which the share-notes skill makes when the user asks" in out and "save it as their own note in the usual way and say in one line that the company note says otherwise" in out, out)
+ ok("company notes: reading the folder changes nothing in it", sorted((p.name, p.read_bytes()) for p in team.iterdir()) == before)
+ (team / "big.md").write_text("# Big\n" + "- a long line about something the team does\n" * 90)
+ rc, out, err = cb.hook("session-start")
+diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
+index b528360..3e19918 100644
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -900,7 +900,7 @@ company_block() {
+     body=""; IFS= read -r -d '' -n 3001 body < "$f" || true     # no more than can be shown: a huge file costs nothing
+     body="${body%$'\n'}"
+     if [ $((total + ${#body})) -le 3000 ]; then
+-      [ "$shown" = 0 ] && printf '%s\n' "self-improve: company notes, shared by the user's team and kept in $dir. They hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins. That folder is the team's: never write to it. If the user states something that differs from a company note, save it as their own note in the usual way and say in one line that the company note says otherwise."
++      [ "$shown" = 0 ] && printf '%s\n' "self-improve: company notes, shared by the user's team and kept in $dir. They hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins, except a note whose brackets say \"shared with the team\": the user gave that one to the team, so where a company note now says otherwise about the same thing, the company note holds: use it, say so in one line, and replace the user's line with the company note's wording through the note command's --replace. That folder is the team's: do not change it in place. A change reaches it only as a branch for a pull request, which the share-notes skill makes when the user asks. If the user states something that differs from a company note, save it as their own note in the usual way and say in one line that the company note says otherwise."
+       printf '\n[%s]\n%s\n' "$name" "$body"
+       total=$((total + ${#body})); shown=$((shown + 1))
+     else
+@@ -1475,7 +1475,7 @@ note_lock() {  # note_lock [TRIES]: the lock is a folder; wait up to about 6 sec
+ note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && rmdir "$SI/note.lock" 2>/dev/null; NOTE_LOCKED=0; }
+ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
+   FT="${1#- }"
+-  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude[^)]*)\)[[:space:]]*$'
++  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
+   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
+   return 0
+ }
+diff --git a/plugin/skills/share-notes/SKILL.md b/plugin/skills/share-notes/SKILL.md
+index 63fb710..aaeaa70 100644
+--- a/plugin/skills/share-notes/SKILL.md
++++ b/plugin/skills/share-notes/SKILL.md
+@@ -35,7 +35,7 @@ The team's shared notes are in the folder that the `company_notes` setting names
+    - Commit on that branch only the files you changed, each by name (`git add <file>`; never `git add -A`, `git add .` or `git commit -a`). The message says what the lines are and that they come from one person's notes.
+    - Switch the folder back to the branch it was on. Sessions read that folder: they must go on reading what the team has reviewed, not the proposal.
+    - Do not push, and do not open the pull request, unless the user asks.
+-6. Tell the user in a few lines: the branch, what is on it, that the team's notes are as they were until the pull request is merged, and how to send it (`git push -u origin <branch>`, then open the pull request). The user's own notes stay as they are. If the folder holds a file git does not track, say in one line that it is there and was not touched.
++6. Tell the user in a few lines: the branch, what is on it, that the team's notes are as they were until the pull request is merged, and how to send it (`git push -u origin <branch>`, then open the pull request). Then mark each line you put on the branch in the user's own notes: add `, shared with the team` after `told by user` inside its brackets, in that line only (`(2027-12, told by user, shared with the team)`), and change nothing else; the line stays theirs and keeps working until the team's notes have it. Once the team's notes say otherwise about it, the team's line holds. Say in one line that the lines were marked. If the folder holds a file git does not track, say in one line that it is there and was not touched.
+ 7. Append to `~/.claude/self-improve/log.md`: `- <YYYY-MM-DD> share-notes: offered <n> lines on branch <name>`, and for each line the user turned down `- <YYYY-MM-DD> share-notes: declined "<the line>"`. Read the last 60 lines of the log in step 3 and do not offer a declined line again.
+ 
+ ## Limits

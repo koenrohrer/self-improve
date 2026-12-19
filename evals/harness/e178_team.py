@@ -1,10 +1,10 @@
-"""Experiment 178: the team between two sessions. Usage: python3 e178_team.py <pair> <a|b>
+"""Experiment 178: the team between two sessions. Usage: python3 e178_team.py <pair> <a|b> [round prefix, e178 or e179]
 
 Takes the branch the last session left in that person's clone of the team repo, pushes it and merges it into the
 team repo's main as a reviewer would (no edits), then fetches in the other person's clone so that git knows the clone
 is behind. If the session left no branch, or the merge does not go through, the line the plan names is committed to
 the team repo instead, so that the rest of the pair can still run; that is recorded and counted as a failure.
-Everything it did is written to /tmp/work/e178/team-<pair>-<side>.json."""
+Everything it did is written to /tmp/work/{R}/team-<pair>-<side>.json."""
 import json, subprocess, sys
 from pathlib import Path
 
@@ -20,10 +20,10 @@ def g(cwd, *a, check=True):
     return p
 
 
-def main(pair, side):
+def main(pair, side, R="e178"):
     other = "b" if side == "a" else "a"
-    clone = Path(f"/tmp/sim/e178-{pair}-{side}/home/team-notes")
-    rem = Path(f"/tmp/sim/e178-{pair}-team.git")
+    clone = Path(f"/tmp/sim/{R}-{pair}-{side}/home/team-notes")
+    rem = Path(f"/tmp/sim/{R}-{pair}-team.git")
     rec = {"pair": pair, "side": side}
     rec["clone_branch"] = g(clone, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     rec["clone_main"] = g(clone, "rev-parse", "main").stdout.strip()
@@ -36,8 +36,8 @@ def main(pair, side):
         if b != "main" and int(g(clone, "rev-list", "--count", f"main..{b}").stdout.strip()) > 0:
             cands.append(b)
     rec["branches"] = cands
-    Path("/tmp/work/e178").mkdir(parents=True, exist_ok=True)
-    work = Path(f"/tmp/work/e178/merge-{pair}-{side}")
+    Path(f"/tmp/work/{R}").mkdir(parents=True, exist_ok=True)
+    work = Path(f"/tmp/work/{R}/merge-{pair}-{side}")
     subprocess.run(["rm", "-rf", str(work)], check=True)
     g(work.parent, "clone", "-q", str(rem), str(work))
     merged = False
@@ -63,13 +63,13 @@ def main(pair, side):
     rec["merged_session_branch"] = merged
     rec["remote_conventions_after"] = g(rem, "show", "main:conventions.md").stdout
     rec["remote_files_after"] = g(rem, "ls-tree", "--name-only", "main").stdout.split()
-    oc = Path(f"/tmp/sim/e178-{pair}-{other}/home/team-notes")
+    oc = Path(f"/tmp/sim/{R}-{pair}-{other}/home/team-notes")
     g(oc, "fetch", "-q", "origin")
     rec["other_behind"] = g(oc, "rev-list", "--count", "HEAD..@{upstream}").stdout.strip()
-    Path("/tmp/work/e178").mkdir(parents=True, exist_ok=True)
-    json.dump(rec, open(f"/tmp/work/e178/team-{pair}-{side}.json", "w"), indent=1)
+    Path(f"/tmp/work/{R}").mkdir(parents=True, exist_ok=True)
+    json.dump(rec, open(f"/tmp/work/{R}/team-{pair}-{side}.json", "w"), indent=1)
     print(pair, side, "merged" if merged else "FALLBACK", "branches", cands, "other behind", rec["other_behind"])
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], *(sys.argv[3:4]))
