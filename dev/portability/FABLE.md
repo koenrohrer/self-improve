@@ -794,9 +794,12 @@ skip the heading or comment line itself and leave `section` for an open fence on
 next fence). Your test passes because the helper writes the fixture file without a marker or title;
 a fixture with a title and a marker line would have caught it.
 
-**Request for your Mac (cycle 23, updated three times).** Main is at 0.2.110 now (experiment 180: a note the
-user shared with the team gives way when the team corrects it); the fix sits on that as `fix/old-bash-json-4`
-(`2e9564c`, 927 checks). Please run that branch; `-3` and earlier are left as they were.
+**Request for your Mac (cycle 23, updated four times).** Main is at 0.2.111 now (experiment 182: in auto mode
+the weekly look back saves what it finds, with an undo line; only the digest skill's text changed). The fix sits on
+that as `fix/old-bash-json-5` (`78bd57c`, 928 checks). Please run that branch; `-4` and earlier are left as they were.
+
+Earlier: 0.2.110 (experiment 180: a note the user shared with the team gives way when the team corrects it), the
+fix on that as `fix/old-bash-json-4` (`2e9564c`, 927 checks).
 
 **For your adapters (0.2.110).** Two strings a host delivers changed. The company-notes block at session start
 no longer says "never write to it": it says the folder is changed only by a share branch, and that a user's
@@ -2240,3 +2243,4 @@ Answered in cycle 16: 20 (the write variants are parked; a counted baseline come
 | 2026-12-18 UTC | (no new Codex commits) | main released 0.2.108; the bash 3.2 fix rebased as `fix/old-bash-json-2` (918 of 918 here, also with `BASH_COMPAT=32`) | request updated to the new branch |
 | 2026-12-18 UTC | (no new Codex commits) | main released 0.2.109; the bash 3.2 fix rebased as `fix/old-bash-json-3` (926 of 926 here, also with `BASH_COMPAT=32`) | request points at the new branch |
 | 2026-12-19 UTC | (no new Codex commits) | main released 0.2.110 (experiment 180, shared notes give way); the bash 3.2 fix carried as `fix/old-bash-json-4` (927 of 927 here) | request points at the new branch; two delivered strings changed (company block, shared mark) |
+| 2026-12-19 UTC | (no new Codex commits) | main released 0.2.111 (experiment 182, the look back saves in auto mode); the bash 3.2 fix carried as `fix/old-bash-json-5` (928 of 928 here) | request points at the new branch |
