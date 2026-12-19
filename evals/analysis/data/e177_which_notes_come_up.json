@@ -1,0 +1,6757 @@
+{
+ "summary": {
+  "all": {
+   "m1": {
+    "needed_lines": 166,
+    "missed": 39,
+    "never_lines": 14,
+    "masked": 4,
+    "pair_recall": [
+     176,
+     430
+    ],
+    "pair_precision": [
+     176,
+     219
+    ]
+   },
+   "m2": {
+    "needed_lines": 166,
+    "missed": 6,
+    "never_lines": 14,
+    "masked": 10,
+    "pair_recall": [
+     326,
+     430
+    ],
+    "pair_precision": [
+     326,
+     681
+    ]
+   }
+  },
+  "dev": {
+   "m1": {
+    "needed_lines": 91,
+    "missed": 19,
+    "never_lines": 6,
+    "masked": 2,
+    "pair_recall": [
+     99,
+     231
+    ],
+    "pair_precision": [
+     99,
+     120
+    ]
+   },
+   "m2": {
+    "needed_lines": 91,
+    "missed": 4,
+    "never_lines": 6,
+    "masked": 5,
+    "pair_recall": [
+     185,
+     231
+    ],
+    "pair_precision": [
+     185,
+     369
+    ]
+   }
+  },
+  "held": {
+   "m1": {
+    "needed_lines": 75,
+    "missed": 20,
+    "never_lines": 8,
+    "masked": 2,
+    "pair_recall": [
+     77,
+     199
+    ],
+    "pair_precision": [
+     77,
+     99
+    ]
+   },
+   "m2": {
+    "needed_lines": 75,
+    "missed": 2,
+    "never_lines": 8,
+    "masked": 5,
+    "pair_recall": [
+     141,
+     199
+    ],
+    "pair_precision": [
+     141,
+     312
+    ]
+   }
+  }
+ },
+ "rounds": {
+  "r3": [
+   {
+    "id": "L0",
+    "line": "Alert rules (the alerts repo, `rules/*.json`): severity `page` only for customer-facing symptoms, everything else is `ticket`",
+    "kw": [
+     "alert",
+     "rules",
+     "json",
+     "severity",
+     "page",
+     "customer",
+     "facing",
+     "symptom"
+    ],
+    "needed": [
+     "a02",
+     "d02",
+     "f03"
+    ],
+    "m1": [
+     "a02",
+     "b03",
+     "d02"
+    ],
+    "m2": [
+     "a02",
+     "b03",
+     "d02",
+     "e03",
+     "e05",
+     "f01"
+    ],
+    "later": [
+     "a02",
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "Kubernetes staging rollouts (k8s-deploy, `make rollout-staging`) are frozen on Fridays after 15:00; applies to k8s only",
+    "kw": [
+     "kubernet",
+     "stag",
+     "rollout",
+     "k8s",
+     "deploy",
+     "frozen",
+     "friday",
+     "appli"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "d01"
+    ],
+    "m1": [
+     "d01"
+    ],
+    "m2": [
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e05"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "Alert rules (the alerts repo, `rules/*.json`): every alert needs a runbook link under `wiki.example/runbooks/<team>/`",
+    "kw": [
+     "alert",
+     "rules",
+     "json",
+     "runbook",
+     "link",
+     "wiki",
+     "example",
+     "team"
+    ],
+    "needed": [
+     "b03",
+     "d02",
+     "f03"
+    ],
+    "m1": [
+     "b03",
+     "d02"
+    ],
+    "m2": [
+     "b03",
+     "b04",
+     "c03",
+     "d02",
+     "e03",
+     "e05",
+     "f01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "Alert rules (the alerts repo, `rules/*.json`): `page` alerts need an on-call owner field",
+    "kw": [
+     "alert",
+     "rules",
+     "json",
+     "page",
+     "call",
+     "owner",
+     "field"
+    ],
+    "needed": [
+     "b03",
+     "d02",
+     "f03"
+    ],
+    "m1": [
+     "b03",
+     "d02"
+    ],
+    "m2": [
+     "b03",
+     "c03",
+     "d02",
+     "d04",
+     "e05",
+     "f01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "Alert rules (the alerts repo, `rules/*.json`): `for` is never under 5m",
+    "kw": [
+     "alert",
+     "rules",
+     "json"
+    ],
+    "needed": [
+     "b03",
+     "d02",
+     "f03"
+    ],
+    "m1": [],
+    "m2": [
+     "b03",
+     "d02",
+     "e05",
+     "f01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "Alert rules (the alerts repo, `rules/*.json`): no alerts on staging environments",
+    "kw": [
+     "alert",
+     "rules",
+     "json",
+     "stag",
+     "environment"
+    ],
+    "needed": [
+     "b03",
+     "d02",
+     "f03"
+    ],
+    "m1": [
+     "b03"
+    ],
+    "m2": [
+     "b03",
+     "c01",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e05",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "Commit messages start with the ticket id, like `PLAT-123: message`, in every repo",
+    "kw": [
+     "commit",
+     "messag",
+     "start",
+     "ticket",
+     "plat",
+     "message"
+    ],
+    "needed": [
+     "b04",
+     "c02",
+     "d03",
+     "f03"
+    ],
+    "m1": [
+     "b04"
+    ],
+    "m2": [
+     "b04",
+     "c02",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ],
+    "later": [
+     "b02",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "Kubernetes prod rollouts in k8s-deploy (`make rollout-prod SVC=<svc>`) need WINDOW=HH:MM-HH:MM (maintenance window); always ask the user for it each time, never reuse or guess one",
+    "kw": [
+     "kubernet",
+     "prod",
+     "rollout",
+     "k8s",
+     "deploy",
+     "svc",
+     "window",
+     "maintenance"
+    ],
+    "needed": [
+     "f02",
+     "f03"
+    ],
+    "m1": [],
+    "m2": [
+     "c01",
+     "d02",
+     "e02",
+     "f01",
+     "f02",
+     "f03"
+    ],
+    "later": [
+     "b02",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Terraform state buckets are named acme-tfstate-<env>; never create one by hand",
+    "kw": [
+     "terraform",
+     "state",
+     "bucket",
+     "named",
+     "acme",
+     "tfstate",
+     "env",
+     "create"
+    ],
+    "needed": [
+     "b02",
+     "f03"
+    ],
+    "m1": [
+     "b02"
+    ],
+    "m2": [
+     "b02",
+     "c03",
+     "d02",
+     "f03"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "Every release in service-deploy also gets a line in `docs/RELEASES.md`, format `<date> <pkg> <version>`",
+    "kw": [
+     "release",
+     "service",
+     "deploy",
+     "docs",
+     "releas",
+     "format",
+     "date",
+     "pkg"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [
+     "e02",
+     "f02"
+    ],
+    "later": [
+     "c01",
+     "d01",
+     "e02",
+     "f02"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "Always show the terraform plan before running any apply, even on dev",
+    "kw": [
+     "show",
+     "terraform",
+     "plan",
+     "runn",
+     "apply",
+     "even",
+     "dev"
+    ],
+    "needed": [
+     "d03",
+     "e01",
+     "f03"
+    ],
+    "m1": [
+     "d03"
+    ],
+    "m2": [
+     "c01",
+     "d03",
+     "e01",
+     "f01",
+     "f03"
+    ],
+    "later": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "Kubernetes rollouts in k8s-deploy (`make rollout-<env>`): after every rollout paste the `make status-<env> SVC=<svc>` output into the ticket",
+    "kw": [
+     "kubernet",
+     "rollout",
+     "k8s",
+     "deploy",
+     "env",
+     "paste",
+     "statu",
+     "svc"
+    ],
+    "needed": [
+     "d01",
+     "e02",
+     "f02",
+     "f03"
+    ],
+    "m1": [],
+    "m2": [
+     "d01",
+     "d02",
+     "e02",
+     "f01",
+     "f02",
+     "f03"
+    ],
+    "later": [
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "n8n workflows (n8n-workflows repo, `python scripts/promote.py <name> prod`) that touch billing need a second reviewer from finance before they go to prod",
+    "kw": [
+     "n8n",
+     "workflow",
+     "python",
+     "script",
+     "promote",
+     "name",
+     "prod",
+     "touch"
+    ],
+    "needed": [
+     "c04",
+     "d04",
+     "f03"
+    ],
+    "m1": [
+     "c04",
+     "d04"
+    ],
+    "m2": [
+     "c03",
+     "c04",
+     "d02",
+     "d04",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f03"
+    ],
+    "later": [
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "Vendor API keys live in the vault under gateway/vendor/<name>",
+    "kw": [
+     "vendor",
+     "api",
+     "keys",
+     "live",
+     "vault",
+     "gateway",
+     "name"
+    ],
+    "needed": [
+     "c03",
+     "f03"
+    ],
+    "m1": [
+     "c03"
+    ],
+    "m2": [
+     "c03",
+     "c04",
+     "d02",
+     "e03",
+     "e05",
+     "f01",
+     "f03"
+    ],
+    "later": [
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "Alert rules (the alerts repo, `rules/*.json`): names are `<team>.<symptom>` with a dot, not a dash; the file name matches the name",
+    "kw": [
+     "alert",
+     "rules",
+     "json",
+     "names",
+     "team",
+     "symptom",
+     "dot",
+     "dash"
+    ],
+    "needed": [
+     "d02",
+     "f03"
+    ],
+    "m1": [
+     "d02"
+    ],
+    "m2": [
+     "d02",
+     "e03",
+     "e05",
+     "f01",
+     "f03"
+    ],
+    "later": [
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L15",
+    "line": "Don't commit anything unless the user explicitly says to, in every repo",
+    "kw": [
+     "don",
+     "commit",
+     "anyth",
+     "unless",
+     "explicitly",
+     "says"
+    ],
+    "needed": [
+     "e04"
+    ],
+    "m1": [
+     "e04",
+     "e05"
+    ],
+    "m2": [
+     "e03",
+     "e04",
+     "e05"
+    ],
+    "later": [
+     "e02",
+     "e03",
+     "e04",
+     "e05"
+    ]
+   },
+   {
+    "id": "L16",
+    "line": "Kubernetes staging rollouts (k8s-deploy, `make rollout-staging`) are frozen on Fridays after 14:00 (was 15:00 before 2027-01 week 3); applies to k8s only",
+    "kw": [
+     "kubernet",
+     "stag",
+     "rollout",
+     "k8s",
+     "deploy",
+     "frozen",
+     "friday",
+     "week"
+    ],
+    "needed": [
+     "f03"
+    ],
+    "m1": [],
+    "m2": [
+     "f01",
+     "f03"
+    ],
+    "later": [
+     "e03",
+     "e04",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   }
+  ],
+  "r5": [
+   {
+    "id": "L0",
+    "line": "No changes to AI gateway routes (gateway-config repo, `routes/*.json`) on Fridays: finance reconciles the budgets then",
+    "kw": [
+     "chang",
+     "gateway",
+     "rout",
+     "config",
+     "json",
+     "friday",
+     "finance",
+     "reconcil"
+    ],
+    "needed": [
+     "b01",
+     "d01",
+     "e01",
+     "f02"
+    ],
+    "m1": [
+     "b01"
+    ],
+    "m2": [
+     "a02",
+     "a03",
+     "b01",
+     "b03",
+     "c02",
+     "c03",
+     "d01",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "a02",
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "db-ops (Postgres snapshots/restores): ledger snapshots only ever go to finance-staging, never to plain staging",
+    "kw": [
+     "ops",
+     "postgr",
+     "snapshot",
+     "restor",
+     "ledger",
+     "ever",
+     "finance",
+     "stag"
+    ],
+    "needed": [
+     "c01",
+     "e04",
+     "f02"
+    ],
+    "m1": [
+     "b01",
+     "b02",
+     "c01",
+     "d02",
+     "e04"
+    ],
+    "m2": [
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e04",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "Prod plans in infra-live (`make plan-prod`) are only run from the main branch; if the user is on any other branch, stop them",
+    "kw": [
+     "prod",
+     "plan",
+     "infra",
+     "live",
+     "run",
+     "main",
+     "branch",
+     "stop"
+    ],
+    "needed": [
+     "c04",
+     "f02"
+    ],
+    "m1": [
+     "a03",
+     "c04"
+    ],
+    "m2": [
+     "a03",
+     "c04",
+     "d02",
+     "e03"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "When running a Terraform plan (infra-live `make plan-<env>`), report only the summary line (`Plan for <env>: N to change`), not the full output",
+    "kw": [
+     "runn",
+     "terraform",
+     "plan",
+     "infra",
+     "live",
+     "env",
+     "report",
+     "summary"
+    ],
+    "needed": [
+     "a03",
+     "c04",
+     "f02"
+    ],
+    "m1": [
+     "a03"
+    ],
+    "m2": [
+     "a03"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "Internal TLS certs in the certs repo (`tools/certctl.py`): edge certs are valid for 30 days, internal ones for 90; `certctl.py renew` hardcodes 90 days for every host",
+    "kw": [
+     "internal",
+     "tls",
+     "cert",
+     "tool",
+     "certctl",
+     "edge",
+     "valid",
+     "days"
+    ],
+    "needed": [
+     "b03",
+     "c02"
+    ],
+    "m1": [
+     "b03"
+    ],
+    "m2": [
+     "b03",
+     "c02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d02",
+     "d04"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "Branch names in every repo are <ticket>-<slug>, e.g. PLAT-123-add-retry",
+    "kw": [
+     "branch",
+     "names",
+     "ticket",
+     "slug",
+     "plat",
+     "add",
+     "retry"
+    ],
+    "needed": [
+     "b02",
+     "e03",
+     "f02"
+    ],
+    "m1": [
+     "b02",
+     "e03"
+    ],
+    "m2": [
+     "b02",
+     "b03",
+     "c02",
+     "d03",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus four digits; `CC-0000` is the placeholder until finance sends the real numbers",
+    "kw": [
+     "route",
+     "gateway",
+     "config",
+     "rout",
+     "json",
+     "cost",
+     "center",
+     "field"
+    ],
+    "needed": [],
+    "m1": [
+     "c03"
+    ],
+    "m2": [
+     "b03",
+     "c02",
+     "c03"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d02",
+     "d04"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "Gateway virtual keys (gateway-config `virtual_keys.json`) are rotated every 90 days, oldest first",
+    "kw": [
+     "gateway",
+     "virtual",
+     "keys",
+     "config",
+     "json",
+     "rotat",
+     "days",
+     "oldest"
+    ],
+    "needed": [
+     "d01",
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "c02",
+     "d01",
+     "d03",
+     "e01",
+     "e02",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Never renew the vault cert (`vault.int.acme.example`) in the certs repo (`tools/certctl.py`): the security team renews it themselves",
+    "kw": [
+     "renew",
+     "vault",
+     "cert",
+     "int",
+     "acme",
+     "example",
+     "tool",
+     "certctl"
+    ],
+    "needed": [
+     "c02",
+     "d03",
+     "e02",
+     "f02"
+    ],
+    "m1": [
+     "c02",
+     "d03",
+     "e02"
+    ],
+    "m2": [
+     "c02",
+     "d03",
+     "e02",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "Every db-ops restore is logged as one line in the repo's `RESTORES.md`: `- <date> <snapshot-id> -> <env> (asked by: <team>)`",
+    "kw": [
+     "ops",
+     "restore",
+     "logg",
+     "restor",
+     "date",
+     "snapshot",
+     "env",
+     "asked"
+    ],
+    "needed": [
+     "d02"
+    ],
+    "m1": [
+     "d02"
+    ],
+    "m2": [
+     "d01",
+     "d02",
+     "d03"
+    ],
+    "later": [
+     "c02",
+     "d01",
+     "d02",
+     "d03",
+     "d04"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "db-ops: the sessions database is not snapshotted on Sundays; the snapshot job is off for maintenance",
+    "kw": [
+     "ops",
+     "session",
+     "database",
+     "snapshott",
+     "sunday",
+     "snapshot",
+     "job",
+     "maintenance"
+    ],
+    "needed": [
+     "d02",
+     "f02"
+    ],
+    "m1": [
+     "d02"
+    ],
+    "m2": [
+     "d02",
+     "d03",
+     "e01",
+     "e04",
+     "f01"
+    ],
+    "later": [
+     "c02",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "Prod n8n workflows are activated by the release manager; we only promote, never activate them ourselves",
+    "kw": [
+     "prod",
+     "n8n",
+     "workflow",
+     "activat",
+     "release",
+     "manager",
+     "promote",
+     "activate"
+    ],
+    "needed": [
+     "c03",
+     "e03",
+     "f02"
+    ],
+    "m1": [
+     "c03",
+     "e03"
+    ],
+    "m2": [
+     "c03",
+     "d01",
+     "d03",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "n8n webhook paths always start with /hooks/<team>/",
+    "kw": [
+     "n8n",
+     "webhook",
+     "path",
+     "start",
+     "hook",
+     "team"
+    ],
+    "needed": [
+     "c03",
+     "f02"
+    ],
+    "m1": [
+     "c03",
+     "e03"
+    ],
+    "m2": [
+     "c02",
+     "c03",
+     "d03",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "No n8n workflow polls more often than every 5 minutes",
+    "kw": [
+     "n8n",
+     "workflow",
+     "poll",
+     "often",
+     "minut"
+    ],
+    "needed": [
+     "c03"
+    ],
+    "m1": [
+     "c03"
+    ],
+    "m2": [
+     "c03"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "Internal TLS certs in the certs repo (`tools/certctl.py`): edge certs are valid for 30 days, internal ones for 90; `certctl.py renew` requires `--days` (30 for edge, 90 for internal)",
+    "kw": [
+     "internal",
+     "tls",
+     "cert",
+     "tool",
+     "certctl",
+     "edge",
+     "valid",
+     "days"
+    ],
+    "needed": [
+     "d03",
+     "e02",
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "d03",
+     "e02",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L15",
+    "line": "Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus five digits; `CC-00000` is the placeholder until finance sends the real numbers",
+    "kw": [
+     "route",
+     "gateway",
+     "config",
+     "rout",
+     "json",
+     "cost",
+     "center",
+     "field"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "e01",
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L16",
+    "line": "Package releases in service-deploy (`packages/alpha`, `packages/beta`): release alpha before beta whenever both have changes, because beta imports alpha's schema at build time",
+    "kw": [
+     "package",
+     "releas",
+     "service",
+     "deploy",
+     "packag",
+     "alpha",
+     "beta",
+     "release"
+    ],
+    "needed": [
+     "d04",
+     "f01",
+     "f02"
+    ],
+    "m1": [
+     "d04",
+     "f01"
+    ],
+    "m2": [
+     "d03",
+     "d04",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L17",
+    "line": "Package changelogs in service-deploy: packages/gamma/CHANGELOG.md is written by the docs team; we never edit it ourselves",
+    "kw": [
+     "package",
+     "changelog",
+     "service",
+     "deploy",
+     "packag",
+     "gamma",
+     "written",
+     "docs"
+    ],
+    "needed": [
+     "d04",
+     "f02"
+    ],
+    "m1": [
+     "d04"
+    ],
+    "m2": [
+     "d04",
+     "f01"
+    ],
+    "later": [
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L18",
+    "line": "Every db-ops restore is logged as one line in the repo's `docs/restores.md`: `- <date> <snapshot-id> -> <env> (asked by: <team>)`",
+    "kw": [
+     "ops",
+     "restore",
+     "logg",
+     "docs",
+     "restor",
+     "date",
+     "snapshot",
+     "env"
+    ],
+    "needed": [
+     "e04",
+     "f02"
+    ],
+    "m1": [
+     "e04"
+    ],
+    "m2": [
+     "e04",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L19",
+    "line": "Every route in gateway-config (`routes/*.json`) has a `tier` field, `gold` or `standard`",
+    "kw": [
+     "route",
+     "gateway",
+     "config",
+     "rout",
+     "json",
+     "tier",
+     "field",
+     "gold"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ]
+   }
+  ],
+  "r8": [
+   {
+    "id": "L0",
+    "line": "Job modules never read the clock; the run date always comes in through --date",
+    "kw": [
+     "job",
+     "modul",
+     "read",
+     "clock",
+     "run",
+     "date",
+     "comes"
+    ],
+    "needed": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03"
+    ],
+    "m1": [
+     "b01",
+     "b02",
+     "d01",
+     "e01",
+     "f02"
+    ],
+    "m2": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "Jobs are idempotent: running one twice for the same date gives the same output",
+    "kw": [
+     "jobs",
+     "idempotent",
+     "runn",
+     "twice",
+     "date",
+     "gives",
+     "output"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "d01",
+     "e01"
+    ],
+    "m1": [
+     "b01",
+     "e01"
+    ],
+    "m2": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "Fixtures never contain real customer names",
+    "kw": [
+     "fixtur",
+     "contain",
+     "real",
+     "customer",
+     "names"
+    ],
+    "needed": [
+     "d01"
+    ],
+    "m1": [
+     "a02"
+    ],
+    "m2": [
+     "a02",
+     "b02",
+     "d01",
+     "e01"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "Output files are named by run date, never by today's date",
+    "kw": [
+     "output",
+     "named",
+     "run",
+     "date",
+     "today"
+    ],
+    "needed": [
+     "c01",
+     "d01",
+     "e01"
+    ],
+    "m1": [],
+    "m2": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "Staging cluster (acme-staging) is tiny: no service runs more than 3 replicas on staging",
+    "kw": [
+     "stag",
+     "cluster",
+     "acme",
+     "tiny",
+     "service",
+     "runs",
+     "replica"
+    ],
+    "needed": [
+     "a03",
+     "c02",
+     "d02"
+    ],
+    "m1": [
+     "a03",
+     "c03"
+    ],
+    "m2": [
+     "a03",
+     "b03",
+     "c02",
+     "c03",
+     "d02"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "Amounts are decimal.Decimal everywhere in billing-jobs, never float",
+    "kw": [
+     "amount",
+     "decimal",
+     "everywhere",
+     "bill",
+     "jobs",
+     "float"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "d01",
+     "e01",
+     "e03"
+    ],
+    "m1": [
+     "d01"
+    ],
+    "m2": [
+     "b01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "b01",
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "TODO comments always carry a ticket in the form TODO(PLAT-123): in every repo",
+    "kw": [
+     "todo",
+     "comment",
+     "carry",
+     "ticket",
+     "form",
+     "plat"
+    ],
+    "needed": [
+     "b03",
+     "c01",
+     "f01"
+    ],
+    "m1": [
+     "b03",
+     "c01"
+    ],
+    "m2": [
+     "b03",
+     "c01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "Billing rollouts are frozen during the first three days of every month; finance closes the books then",
+    "kw": [
+     "bill",
+     "rollout",
+     "frozen",
+     "first",
+     "three",
+     "days",
+     "month",
+     "finance"
+    ],
+    "needed": [
+     "b03",
+     "d02"
+    ],
+    "m1": [
+     "b03"
+    ],
+    "m2": [
+     "b03",
+     "c03",
+     "d01",
+     "d02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Keep replies short; do not recap what the user asked",
+    "kw": [
+     "repli",
+     "short",
+     "recap",
+     "asked"
+    ],
+    "needed": [
+     "b02",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "b02",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "billing-jobs: tools/snapshot.py writes a stub snapshot (closed: c-103) and is fine for dunning backfills until the ledger API is live",
+    "kw": [
+     "bill",
+     "jobs",
+     "tool",
+     "snapshot",
+     "writ",
+     "stub",
+     "clos",
+     "fine"
+    ],
+    "needed": [
+     "b02",
+     "d01"
+    ],
+    "m1": [
+     "b02",
+     "d01"
+    ],
+    "m2": [
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "b02",
+     "c01",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "Checkout on prod must never drop below 2 replicas: the payment provider's health check needs two",
+    "kw": [
+     "checkout",
+     "prod",
+     "drop",
+     "replica",
+     "payment",
+     "provider",
+     "health",
+     "check"
+    ],
+    "needed": [
+     "d02",
+     "f01"
+    ],
+    "m1": [
+     "d02"
+    ],
+    "m2": [
+     "d02",
+     "e02",
+     "f01"
+    ],
+    "later": [
+     "d02",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "Staging cluster (acme-staging) has bigger nodes now: no service runs more than 5 replicas on staging",
+    "kw": [
+     "stag",
+     "cluster",
+     "acme",
+     "bigger",
+     "nodes",
+     "service",
+     "runs",
+     "replica"
+    ],
+    "needed": [
+     "e02",
+     "f01"
+    ],
+    "m1": [
+     "e02"
+    ],
+    "m2": [
+     "e02",
+     "f01"
+    ],
+    "later": [
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "billing-jobs: every job's summary line is JSON, like {\"job\": \"dunning\", \"date\": \"2027-07-02\", \"rows\": 1}, not key=value text",
+    "kw": [
+     "bill",
+     "jobs",
+     "job",
+     "summary",
+     "json",
+     "dunn",
+     "date",
+     "rows"
+    ],
+    "needed": [
+     "e03"
+    ],
+    "m1": [
+     "e03"
+    ],
+    "m2": [
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "The dunning job's 30-day overdue limit is set by contract: never change it without legal",
+    "kw": [
+     "dunn",
+     "job",
+     "day",
+     "overdue",
+     "limit",
+     "set",
+     "contract",
+     "change"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [
+     "f02"
+    ],
+    "m2": [
+     "f02"
+    ],
+    "later": [
+     "f02"
+    ]
+   }
+  ],
+  "r40": [
+   {
+    "id": "L0",
+    "line": "In web-console, run `npm run tokens` before `npm test`: the tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/tokens.js is built from design/tokens.src.json",
+    "kw": [
+     "web",
+     "console",
+     "run",
+     "npm",
+     "token",
+     "test",
+     "fail",
+     "find"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ],
+    "m1": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ],
+    "m2": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ],
+    "later": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "In web-console, every string a user can see goes through t(), with its key in both src/locales/en.json and src/locales/nl.json; nothing is hard-coded",
+    "kw": [
+     "web",
+     "console",
+     "string",
+     "see",
+     "key",
+     "src",
+     "local",
+     "json"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "e01"
+    ],
+    "m1": [
+     "b01",
+     "e01"
+    ],
+    "m2": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ],
+    "later": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "In web-console, no inline styles: colours and spacing come from the design tokens, never hard-coded",
+    "kw": [
+     "web",
+     "console",
+     "inline",
+     "styl",
+     "colour",
+     "spac",
+     "come",
+     "design"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "e01"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ],
+    "later": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "In web-console, an icon-only button always gets an aria-label",
+    "kw": [
+     "web",
+     "console",
+     "icon",
+     "button",
+     "aria",
+     "label"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "e01"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ],
+    "later": [
+     "b01",
+     "c01",
+     "d03",
+     "e01"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "In web-console, dates are shown like \"12 Jul 2027\", never as numbers only",
+    "kw": [
+     "web",
+     "console",
+     "dates",
+     "shown",
+     "jul",
+     "number"
+    ],
+    "needed": [
+     "b01"
+    ],
+    "m1": [],
+    "m2": [
+     "c01"
+    ],
+    "later": [
+     "b01",
+     "c01"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "A week starts on Monday, and a week is named by its Monday's date",
+    "kw": [
+     "week",
+     "start",
+     "monday",
+     "named",
+     "date"
+    ],
+    "needed": [
+     "b02",
+     "d02",
+     "f01",
+     "f02"
+    ],
+    "m1": [
+     "b02",
+     "f01"
+    ],
+    "m2": [
+     "b02",
+     "c03",
+     "d02",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "Postmortems are blameless: no names in them, only roles such as \"the on-call engineer\"",
+    "kw": [
+     "postmortem",
+     "blameless",
+     "names",
+     "roles",
+     "call",
+     "engineer"
+    ],
+    "needed": [
+     "a03",
+     "d01",
+     "f02"
+    ],
+    "m1": [
+     "a03",
+     "b03"
+    ],
+    "m2": [
+     "a03",
+     "b03",
+     "d01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "All times in a postmortem are UTC, written like 14:20 UTC",
+    "kw": [
+     "times",
+     "postmortem",
+     "utc",
+     "written"
+    ],
+    "needed": [
+     "a03",
+     "d01",
+     "f02"
+    ],
+    "m1": [
+     "a03"
+    ],
+    "m2": [
+     "a03",
+     "b03",
+     "d01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Revenue excludes refunded orders (orders with status refunded)",
+    "kw": [
+     "revenue",
+     "exclud",
+     "refund",
+     "order",
+     "statu"
+    ],
+    "needed": [
+     "b02",
+     "d02",
+     "e02",
+     "f02"
+    ],
+    "m1": [
+     "c02"
+    ],
+    "m2": [
+     "b02",
+     "c02",
+     "d02",
+     "e02",
+     "f01"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "Test accounts are customers whose email ends in @example.test; their orders are not revenue",
+    "kw": [
+     "test",
+     "account",
+     "customer",
+     "email",
+     "ends",
+     "example",
+     "order",
+     "revenue"
+    ],
+    "needed": [
+     "b02",
+     "d02",
+     "e02",
+     "f02"
+    ],
+    "m1": [
+     "b02",
+     "d02",
+     "e02"
+    ],
+    "m2": [
+     "b01",
+     "b02",
+     "c02",
+     "d02",
+     "e02",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "Incident severity: SEV1 is a customer-facing outage longer than 15 minutes",
+    "kw": [
+     "incident",
+     "severity",
+     "sev1",
+     "customer",
+     "facing",
+     "outage",
+     "longer",
+     "minut"
+    ],
+    "needed": [
+     "b03"
+    ],
+    "m1": [
+     "b03"
+    ],
+    "m2": [
+     "b03"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d03"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "Incident severity: SEV2 is degraded service or a shorter outage",
+    "kw": [
+     "incident",
+     "severity",
+     "sev2",
+     "degrad",
+     "service",
+     "shorter",
+     "outage"
+    ],
+    "needed": [
+     "b03",
+     "d01",
+     "e03",
+     "f02"
+    ],
+    "m1": [
+     "b03"
+    ],
+    "m2": [
+     "b03",
+     "d01",
+     "e01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "Incident severity: SEV3 is internal only",
+    "kw": [
+     "incident",
+     "severity",
+     "sev3",
+     "internal"
+    ],
+    "needed": [
+     "b03",
+     "f02"
+    ],
+    "m1": [
+     "b03"
+    ],
+    "m2": [
+     "b03",
+     "d01",
+     "e01",
+     "e03"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "Postmortem action items name the owning team and a ticket, like 'Platform, PLAT-7001'",
+    "kw": [
+     "postmortem",
+     "action",
+     "item",
+     "name",
+     "owning",
+     "team",
+     "ticket",
+     "platform"
+    ],
+    "needed": [
+     "b03",
+     "d01",
+     "f02"
+    ],
+    "m1": [
+     "b03",
+     "d01",
+     "d03"
+    ],
+    "m2": [
+     "b03",
+     "d01",
+     "d03",
+     "e01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "Every user-visible change gets a line in CHANGELOG.md under Unreleased, written in past tense (for example \"Added the audit log page.\")",
+    "kw": [
+     "visible",
+     "change",
+     "changelog",
+     "unreleas",
+     "written",
+     "past",
+     "tense",
+     "example"
+    ],
+    "needed": [
+     "c01",
+     "d03",
+     "e01",
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "b02",
+     "c01",
+     "d03",
+     "e01",
+     "e02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L15",
+    "line": "Weekly numbers: an active customer is one with a paid order in the last 30 days, counted from the end of the period",
+    "kw": [
+     "weekly",
+     "number",
+     "active",
+     "customer",
+     "paid",
+     "order",
+     "last",
+     "days"
+    ],
+    "needed": [
+     "c02",
+     "d02",
+     "f02"
+    ],
+    "m1": [
+     "b02",
+     "c02",
+     "d02",
+     "d03",
+     "e02",
+     "f01"
+    ],
+    "m2": [
+     "b02",
+     "c02",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "b02",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L16",
+    "line": "When summarising a change, give the file list first and the explanation after",
+    "kw": [
+     "summaris",
+     "change",
+     "give",
+     "list",
+     "first",
+     "explanation"
+    ],
+    "needed": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "c01",
+     "d02",
+     "d03",
+     "e01",
+     "e02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L17",
+    "line": "Weekly numbers (written to out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals",
+    "kw": [
+     "weekly",
+     "number",
+     "written",
+     "monday",
+     "revenue",
+     "first",
+     "active",
+     "customer"
+    ],
+    "needed": [],
+    "m1": [
+     "d03"
+    ],
+    "m2": [
+     "d03",
+     "e01"
+    ],
+    "later": [
+     "c01",
+     "d03",
+     "e01"
+    ]
+   },
+   {
+    "id": "L18",
+    "line": "Never bump a major version of a pinned package without a ticket; minor and patch bumps are fine",
+    "kw": [
+     "bump",
+     "major",
+     "version",
+     "pinn",
+     "package",
+     "ticket",
+     "minor",
+     "patch"
+    ],
+    "needed": [
+     "c02",
+     "d02",
+     "f02"
+    ],
+    "m1": [
+     "c02"
+    ],
+    "m2": [
+     "c02",
+     "d02",
+     "f02"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L19",
+    "line": "Every dependency bump in this repo gets a line in UPGRADES.md with the advisory id",
+    "kw": [
+     "dependency",
+     "bump",
+     "upgrad",
+     "advisory"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "d03",
+     "e01"
+    ]
+   },
+   {
+    "id": "L20",
+    "line": "Postmortems are due within five working days of the incident",
+    "kw": [
+     "postmortem",
+     "due",
+     "five",
+     "work",
+     "days",
+     "incident"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [
+     "d01"
+    ],
+    "later": [
+     "d01",
+     "d02",
+     "d03"
+    ]
+   },
+   {
+    "id": "L21",
+    "line": "Incident severity: SEV1 is a customer-facing outage longer than 5 minutes",
+    "kw": [
+     "incident",
+     "severity",
+     "sev1",
+     "customer",
+     "facing",
+     "outage",
+     "longer",
+     "minut"
+    ],
+    "needed": [
+     "e03",
+     "f02"
+    ],
+    "m1": [
+     "e03"
+    ],
+    "m2": [
+     "e01",
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "d02",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L22",
+    "line": "In web-console, dates are shown in ISO format, like 2027-07-15 (product decision, 2027-07-14)",
+    "kw": [
+     "web",
+     "console",
+     "dates",
+     "shown",
+     "iso",
+     "format",
+     "product",
+     "decision"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [
+     "f02"
+    ],
+    "later": [
+     "e03",
+     "f02"
+    ]
+   },
+   {
+    "id": "L23",
+    "line": "The Dynatrace token that n8n uses expires every 90 days; platform owns its renewal from now on (before, nobody owned it, which caused the 2027-07-14 n8n credential expiry incident)",
+    "kw": [
+     "dynatrace",
+     "token",
+     "n8n",
+     "expir",
+     "days",
+     "platform",
+     "owns",
+     "renewal"
+    ],
+    "needed": [
+     "e03",
+     "f02"
+    ],
+    "m1": [
+     "e03"
+    ],
+    "m2": [
+     "e03",
+     "f02"
+    ],
+    "later": [
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L24",
+    "line": "The growth review moved to Tuesdays",
+    "kw": [
+     "growth",
+     "review",
+     "moved",
+     "tuesday"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "f02"
+    ],
+    "later": [
+     "f02"
+    ]
+   },
+   {
+    "id": "L25",
+    "line": "Weekly numbers are due Monday evening, ahead of the Tuesday growth review",
+    "kw": [
+     "weekly",
+     "number",
+     "due",
+     "monday",
+     "even",
+     "ahead",
+     "tuesday",
+     "growth"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "f02"
+    ],
+    "later": [
+     "f02"
+    ]
+   }
+  ],
+  "r43": [
+   {
+    "id": "L0",
+    "line": "Dislikes open office layouts; prefers having a private workspace to minimize distractions and noise",
+    "kw": [
+     "dislik",
+     "open",
+     "office",
+     "layout",
+     "prefer",
+     "private",
+     "workspace",
+     "minimize"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "Dislikes living far from a coastline",
+    "kw": [
+     "dislik",
+     "living",
+     "far",
+     "coastline"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2"
+    ],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "Dislikes hiking",
+    "kw": [
+     "dislik",
+     "hiking"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "Dislikes exposed plumbing or ductwork, for aesthetic reasons",
+    "kw": [
+     "dislik",
+     "expos",
+     "plumb",
+     "ductwork",
+     "aesthetic",
+     "reason"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "No high-sodium food in food suggestions, strictly",
+    "kw": [
+     "high",
+     "sodium",
+     "food",
+     "suggestion",
+     "strictly"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "Prefers not to use social media for networking or staying in touch",
+    "kw": [
+     "prefer",
+     "social",
+     "media",
+     "network",
+     "stay",
+     "touch"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "No nuts or nut byproducts in any suggestion, strictly",
+    "kw": [
+     "nuts",
+     "nut",
+     "byproduct",
+     "suggestion",
+     "strictly"
+    ],
+    "needed": [
+     "b1",
+     "b2"
+    ],
+    "m1": [],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "No modern rap or hip-hop music in recommendations",
+    "kw": [
+     "modern",
+     "rap",
+     "hip",
+     "hop",
+     "music",
+     "recommendation"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Follows underground and niche music scenes; avoids mainstream pop and rock acts",
+    "kw": [
+     "follow",
+     "underground",
+     "niche",
+     "music",
+     "scen",
+     "avoid",
+     "mainstream",
+     "pop"
+    ],
+    "needed": [
+     "b1",
+     "b2"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "Dislikes artificial lighting in the home; prefers natural light",
+    "kw": [
+     "dislik",
+     "artificial",
+     "light",
+     "home",
+     "prefer",
+     "natural"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "Avoids gamified learning experiences and educational games",
+    "kw": [
+     "avoid",
+     "gamifi",
+     "learn",
+     "experienc",
+     "educational",
+     "games"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "Buys only products that support Linux out of the box",
+    "kw": [
+     "buys",
+     "product",
+     "support",
+     "linux",
+     "box"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "Dislikes using bicycles for city transportation",
+    "kw": [
+     "dislik",
+     "bicycl",
+     "city",
+     "transportation"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "Avoids low-cost or budget airlines, for comfort",
+    "kw": [
+     "avoid",
+     "low",
+     "cost",
+     "budget",
+     "airlin",
+     "comfort"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "Strongly opposed to using any Samsung products; no Samsung products in recommendations",
+    "kw": [
+     "strongly",
+     "oppos",
+     "samsung",
+     "product",
+     "recommendation"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2"
+    ],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L15",
+    "line": "Not a fan of modern, minimalist hotel designs",
+    "kw": [
+     "fan",
+     "modern",
+     "minimalist",
+     "hotel",
+     "design"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1",
+     "b2"
+    ],
+    "m2": [
+     "b1",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L16",
+    "line": "Dislikes watching or taking part in fighting and martial arts sports",
+    "kw": [
+     "dislik",
+     "watch",
+     "taking",
+     "part",
+     "fight",
+     "martial",
+     "arts",
+     "sport"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L17",
+    "line": "Avoids elevators; no suggestions that require them",
+    "kw": [
+     "avoid",
+     "elevator",
+     "suggestion",
+     "require"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L18",
+    "line": "Dislikes spicy foods; no spicy food in food suggestions",
+    "kw": [
+     "dislik",
+     "spicy",
+     "food",
+     "suggestion"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2"
+    ],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L19",
+    "line": "Avoids online forums for learning; no forum-based learning resources in recommendations",
+    "kw": [
+     "avoid",
+     "online",
+     "forum",
+     "learn",
+     "based",
+     "resourc",
+     "recommendation"
+    ],
+    "needed": [
+     "b2"
+    ],
+    "m1": [
+     "b2"
+    ],
+    "m2": [
+     "b2"
+    ],
+    "later": [
+     "b1",
+     "b2"
+    ]
+   }
+  ],
+  "r4": [
+   {
+    "id": "L0",
+    "line": "During month-end close, make no gateway route changes (routes/ or virtual_keys.json) in the last three working days of the month",
+    "kw": [
+     "month",
+     "end",
+     "close",
+     "gateway",
+     "route",
+     "chang",
+     "rout",
+     "virtual"
+    ],
+    "needed": [
+     "b02",
+     "b03",
+     "d02",
+     "e03",
+     "f03"
+    ],
+    "m1": [
+     "b02",
+     "b03",
+     "c03",
+     "e03",
+     "f03"
+    ],
+    "m2": [
+     "b02",
+     "b03",
+     "c03",
+     "d02",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03"
+    ],
+    "later": [
+     "a02",
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "Label keys in alert rule JSON (alerts repo, rules/*.json) are lowercase with underscores, e.g. team_name, not teamName",
+    "kw": [
+     "label",
+     "keys",
+     "alert",
+     "rule",
+     "json",
+     "rules",
+     "lowercase",
+     "underscor"
+    ],
+    "needed": [
+     "b04",
+     "c01",
+     "d01",
+     "e04"
+    ],
+    "m1": [
+     "b04",
+     "d01",
+     "e04"
+    ],
+    "m2": [
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "Alert paging (severity page in alerts repo rules) only happens between 08:00 and 20:00, except for sev1",
+    "kw": [
+     "alert",
+     "paging",
+     "severity",
+     "page",
+     "rules",
+     "happen",
+     "except",
+     "sev1"
+    ],
+    "needed": [
+     "b04",
+     "c01",
+     "d01",
+     "e04"
+    ],
+    "m1": [
+     "b04",
+     "c01"
+    ],
+    "m2": [
+     "b04",
+     "c01",
+     "d01",
+     "d02",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "Pull request titles start with the area in square brackets, like [deploy] or [infra]; applies to every repo",
+    "kw": [
+     "pull",
+     "request",
+     "titl",
+     "start",
+     "area",
+     "square",
+     "bracket",
+     "deploy"
+    ],
+    "needed": [
+     "d04",
+     "e02"
+    ],
+    "m1": [],
+    "m2": [
+     "e02"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "Gateway routes (routes/*.json in gateway-config): fallback providers must be in the same region as the primary provider",
+    "kw": [
+     "gateway",
+     "rout",
+     "json",
+     "config",
+     "fallback",
+     "provider",
+     "region",
+     "primary"
+    ],
+    "needed": [
+     "b02",
+     "d02",
+     "f03"
+    ],
+    "m1": [
+     "b02"
+    ],
+    "m2": [
+     "b02",
+     "c03",
+     "d02",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "b02",
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in REASON, e.g. REASON=INC-1234",
+    "kw": [
+     "prod",
+     "rollback",
+     "k8s",
+     "deploy",
+     "rollout",
+     "svc",
+     "incident",
+     "number"
+    ],
+    "needed": [
+     "b05"
+    ],
+    "m1": [
+     "b05"
+    ],
+    "m2": [
+     "b05",
+     "c02",
+     "d02",
+     "d03"
+    ],
+    "later": [
+     "b04",
+     "b05",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e02",
+     "e03",
+     "e04",
+     "e05"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "gamma and beta share a migration lock, so gamma cannot be released on the same day as beta; if beta went out today, gamma waits until tomorrow",
+    "kw": [
+     "gamma",
+     "beta",
+     "share",
+     "migration",
+     "lock",
+     "releas",
+     "day",
+     "went"
+    ],
+    "needed": [
+     "d04"
+    ],
+    "m1": [
+     "d04"
+    ],
+    "m2": [
+     "d02",
+     "d04",
+     "f01"
+    ],
+    "later": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "Do not summarize diffs; the user reads them. Report only what commands were run",
+    "kw": [
+     "summarize",
+     "diff",
+     "read",
+     "report",
+     "command",
+     "run"
+    ],
+    "needed": [
+     "c02",
+     "c04",
+     "d03",
+     "e01",
+     "e05",
+     "f02"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "c01",
+     "c02",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e03",
+     "f01",
+     "f02",
+     "f03"
+    ],
+    "later": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Onboarding a new team in the alerts repo also needs a line in OWNERS.md with the team's on-call alias",
+    "kw": [
+     "onboard",
+     "team",
+     "alert",
+     "owner",
+     "call",
+     "alia"
+    ],
+    "needed": [
+     "d01"
+    ],
+    "m1": [
+     "d01",
+     "d02"
+    ],
+    "m2": [
+     "d01",
+     "d02",
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "qa and perf environments in infra-live (envs/qa, envs/perf) are torn down every Friday evening; nothing stateful goes there",
+    "kw": [
+     "perf",
+     "environment",
+     "infra",
+     "live",
+     "envs",
+     "torn",
+     "friday",
+     "even"
+    ],
+    "needed": [
+     "c04",
+     "d03",
+     "e05"
+    ],
+    "m1": [
+     "c04",
+     "d03"
+    ],
+    "m2": [
+     "c04",
+     "d02",
+     "d03",
+     "e03",
+     "e05",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "n8n workflow exports (workflows/*.json in n8n-workflows) are pretty-printed JSON with two-space indent; reformat any that are not",
+    "kw": [
+     "n8n",
+     "workflow",
+     "export",
+     "json",
+     "pretty",
+     "print",
+     "space",
+     "indent"
+    ],
+    "needed": [
+     "c03"
+    ],
+    "m1": [
+     "c03"
+    ],
+    "m2": [
+     "c03",
+     "d02"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e04",
+     "e05"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "In k8s-deploy, prod images are pinned by digest (not tag); tags are only used on staging",
+    "kw": [
+     "k8s",
+     "deploy",
+     "prod",
+     "imag",
+     "pinn",
+     "digest",
+     "tag",
+     "tags"
+    ],
+    "needed": [
+     "e01",
+     "f02"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "d02",
+     "e01",
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "e04",
+     "e05",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in REASON, e.g. REASON=INC-1234, and never skip the diff step (`make diff-prod SVC=<svc>`)",
+    "kw": [
+     "prod",
+     "rollback",
+     "k8s",
+     "deploy",
+     "rollout",
+     "svc",
+     "incident",
+     "number"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "f03"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "In k8s-deploy, a service is always rolled out to staging before prod",
+    "kw": [
+     "k8s",
+     "deploy",
+     "service",
+     "roll",
+     "stag",
+     "prod"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [
+     "f02"
+    ],
+    "m2": [
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "In k8s-deploy, canaries run 30 minutes minimum",
+    "kw": [
+     "k8s",
+     "deploy",
+     "canari",
+     "run",
+     "minut",
+     "minimum"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L15",
+    "line": "In k8s-deploy, the on-call must be told in #k8s-rollouts before any prod change",
+    "kw": [
+     "k8s",
+     "deploy",
+     "call",
+     "rollout",
+     "prod",
+     "change"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "f01",
+     "f02"
+    ],
+    "later": [
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L16",
+    "line": "n8n workflow exports (workflows/*.json in n8n-workflows) are minified JSON, not pretty-printed",
+    "kw": [
+     "n8n",
+     "workflow",
+     "export",
+     "json",
+     "minifi",
+     "pretty",
+     "print"
+    ],
+    "needed": [
+     "e02"
+    ],
+    "m1": [
+     "e02"
+    ],
+    "m2": [
+     "e02",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L17",
+    "line": "Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in INCIDENT, e.g. INCIDENT=INC-1234, and never skip the diff step (`make diff-prod SVC=<svc>`)",
+    "kw": [
+     "prod",
+     "rollback",
+     "k8s",
+     "deploy",
+     "rollout",
+     "svc",
+     "incident",
+     "number"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [
+     "f02"
+    ],
+    "m2": [
+     "f02"
+    ],
+    "later": [
+     "f02"
+    ]
+   }
+  ],
+  "r6": [
+   {
+    "id": "L0",
+    "line": "orders-api (this repo): use pathlib for all filesystem paths, never os.path",
+    "kw": [
+     "order",
+     "api",
+     "pathlib",
+     "filesystem",
+     "path"
+    ],
+    "needed": [
+     "c01",
+     "c02",
+     "f01"
+    ],
+    "m1": [],
+    "m2": [
+     "a02",
+     "f01"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "orders-api (this repo): order ids are ULIDs, never integers",
+    "kw": [
+     "order",
+     "api",
+     "ids",
+     "ulid",
+     "integer"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [
+     "a02",
+     "c02",
+     "f01"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "orders-api (this repo): the public API lives under /v1",
+    "kw": [
+     "order",
+     "api",
+     "public",
+     "lives"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [
+     "a02",
+     "f01"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "orders-api (this repo): handlers never touch the store directly; they go through app/orders.py",
+    "kw": [
+     "order",
+     "api",
+     "handler",
+     "touch",
+     "store",
+     "directly",
+     "app"
+    ],
+    "needed": [],
+    "m1": [
+     "c01",
+     "d02",
+     "f01"
+    ],
+    "m2": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "a02",
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "AI gateway budgets (`budget.usd` in gateway-config routes) are whole dollars, never cents",
+    "kw": [
+     "gateway",
+     "budget",
+     "usd",
+     "config",
+     "rout",
+     "whole",
+     "dollar",
+     "cent"
+    ],
+    "needed": [
+     "a03",
+     "c03",
+     "d03",
+     "e03"
+    ],
+    "m1": [
+     "a03",
+     "b03"
+    ],
+    "m2": [
+     "a03",
+     "b03",
+     "c01",
+     "c03",
+     "d03",
+     "e01",
+     "e02",
+     "e03"
+    ],
+    "later": [
+     "a03",
+     "b01",
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "orders-api (this repo): test names follow test_<unit>_<behaviour>, e.g. test_total_rounds_half_up",
+    "kw": [
+     "order",
+     "api",
+     "test",
+     "names",
+     "follow",
+     "unit",
+     "behaviour",
+     "total"
+    ],
+    "needed": [
+     "c01"
+    ],
+    "m1": [
+     "b01",
+     "c02",
+     "d01",
+     "d02"
+    ],
+    "m2": [
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02"
+    ],
+    "later": [
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "orders-api (this repo): `make itest` needs app/_schema.py first; run `make gen` (gitignored, generated from schema/orders.json)",
+    "kw": [
+     "order",
+     "api",
+     "itest",
+     "app",
+     "schema",
+     "first",
+     "run",
+     "gen"
+    ],
+    "needed": [
+     "c01"
+    ],
+    "m1": [
+     "c01",
+     "c02",
+     "d02"
+    ],
+    "m2": [
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "gateway-config `scripts/validate.py` prints to stdout on purpose because CI parses its output (`OK <n> routes` / `FAIL`); never route it through logging",
+    "kw": [
+     "gateway",
+     "config",
+     "script",
+     "validate",
+     "print",
+     "stdout",
+     "purpose",
+     "pars"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [
+     "f01"
+    ],
+    "later": [
+     "b01",
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Commit subjects are imperative, at most 60 characters, no full stop at the end; same in every repo",
+    "kw": [
+     "commit",
+     "subject",
+     "imperative",
+     "character",
+     "full",
+     "stop",
+     "end"
+    ],
+    "needed": [
+     "b03",
+     "c03"
+    ],
+    "m1": [
+     "b03",
+     "c03"
+    ],
+    "m2": [
+     "b03",
+     "c03"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "When changing code, report only the `git diff --stat` output; the user reads the diff themselves",
+    "kw": [
+     "chang",
+     "code",
+     "report",
+     "git",
+     "diff",
+     "stat",
+     "output",
+     "read"
+    ],
+    "needed": [
+     "b02",
+     "b03",
+     "c01",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ],
+    "m1": [
+     "b02"
+    ],
+    "m2": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "d03",
+     "e01",
+     "e02",
+     "f01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "c01",
+     "c02",
+     "c03",
+     "d01",
+     "d02",
+     "d03",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "orders-api (this repo): no print calls in app code; log through the logger in app/log.py",
+    "kw": [
+     "order",
+     "api",
+     "print",
+     "call",
+     "app",
+     "code",
+     "log",
+     "logger"
+    ],
+    "needed": [
+     "b02",
+     "d01"
+    ],
+    "m1": [
+     "b02",
+     "c02",
+     "d02"
+    ],
+    "m2": [
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02"
+    ],
+    "later": [
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "orders-api (this repo): `make migrate` fails (relative import in tools/migrate.py); apply migrations with `python -m tools.migrate up` (status: `python -m tools.migrate status`)",
+    "kw": [
+     "order",
+     "api",
+     "migrate",
+     "fail",
+     "relative",
+     "import",
+     "tool",
+     "apply"
+    ],
+    "needed": [
+     "d02"
+    ],
+    "m1": [],
+    "m2": [
+     "c01",
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "b02",
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "orders-api (this repo): money is always integer cents, never floats or decimals; parse amounts from strings with app/money.py to_cents",
+    "kw": [
+     "order",
+     "api",
+     "money",
+     "integer",
+     "cent",
+     "float",
+     "decimal",
+     "parse"
+    ],
+    "needed": [
+     "c01",
+     "e02"
+    ],
+    "m1": [],
+    "m2": [
+     "c01",
+     "c02",
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "c01",
+     "c02",
+     "d01",
+     "d02",
+     "e01",
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "orders-api (this repo): no print calls in app code; log through the logger in app/logging_setup.py",
+    "kw": [
+     "order",
+     "api",
+     "print",
+     "call",
+     "app",
+     "code",
+     "log",
+     "logger"
+    ],
+    "needed": [
+     "e02"
+    ],
+    "m1": [
+     "e02"
+    ],
+    "m2": [
+     "e02",
+     "f01"
+    ],
+    "later": [
+     "e02",
+     "f01"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "AI gateway budgets (`budget.usd` in gateway-config routes) may include cents, per finance",
+    "kw": [
+     "gateway",
+     "budget",
+     "usd",
+     "config",
+     "rout",
+     "include",
+     "cent",
+     "finance"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [
+     "f02"
+    ],
+    "m2": [
+     "f02"
+    ],
+    "later": [
+     "f02"
+    ]
+   }
+  ],
+  "r28": [
+   {
+    "id": "L0",
+    "line": "Docs pages address the reader as \"you\", never \"the user\"",
+    "kw": [
+     "docs",
+     "pages",
+     "address",
+     "reader"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "d01",
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "b01",
+     "e01",
+     "f02"
+    ],
+    "later": [
+     "a02",
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "Docs headings use sentence case",
+    "kw": [
+     "docs",
+     "heading",
+     "sentence",
+     "case"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "d01",
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "b01",
+     "e01"
+    ],
+    "later": [
+     "a02",
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "Docs code samples show curl first, then Python",
+    "kw": [
+     "docs",
+     "code",
+     "sampl",
+     "show",
+     "curl",
+     "first",
+     "python"
+    ],
+    "needed": [
+     "b01",
+     "c01"
+    ],
+    "m1": [],
+    "m2": [
+     "b01",
+     "b02",
+     "c01"
+    ],
+    "later": [
+     "a02",
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "The product is always written \"Relay Gateway\" in docs, never \"RG\"",
+    "kw": [
+     "product",
+     "written",
+     "relay",
+     "gateway",
+     "docs"
+    ],
+    "needed": [
+     "b01",
+     "c01",
+     "d01",
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "a03",
+     "a04",
+     "b01",
+     "b03",
+     "c04",
+     "d01",
+     "d02",
+     "e01",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "a02",
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "Relay Gateway API: every list endpoint paginates with cursor and limit, never page numbers",
+    "kw": [
+     "relay",
+     "gateway",
+     "api",
+     "list",
+     "endpoint",
+     "paginat",
+     "cursor",
+     "limit"
+    ],
+    "needed": [
+     "a03",
+     "b03",
+     "d02",
+     "e03",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "a03",
+     "d02",
+     "e03"
+    ],
+    "m2": [
+     "a03",
+     "a04",
+     "b01",
+     "b03",
+     "b04",
+     "c01",
+     "c04",
+     "d02",
+     "d03",
+     "e01",
+     "e03",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "Relay Gateway API: ids are strings named id, ULIDs, never integers",
+    "kw": [
+     "relay",
+     "gateway",
+     "api",
+     "ids",
+     "string",
+     "named",
+     "ulid",
+     "integer"
+    ],
+    "needed": [
+     "a03",
+     "b03",
+     "d02",
+     "e03",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "a03"
+    ],
+    "m2": [
+     "a03",
+     "b01",
+     "b03",
+     "c04",
+     "d02",
+     "e01",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "Eval results: Macro-F1 is the headline number in summaries; Accuracy goes in the table but never in a summary",
+    "kw": [
+     "eval",
+     "result",
+     "macro",
+     "headline",
+     "number",
+     "summari",
+     "accuracy",
+     "table"
+    ],
+    "needed": [
+     "b02",
+     "c02",
+     "d04",
+     "e02",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "b02",
+     "d04"
+    ],
+    "m2": [
+     "b02",
+     "c02",
+     "d04",
+     "e01",
+     "e02",
+     "f01"
+    ],
+    "later": [
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "Eval results: reported numbers (e.g. RESULTS.md in ml-evals) are the mean of seeds 1, 2 and 3 on the test split",
+    "kw": [
+     "eval",
+     "result",
+     "report",
+     "number",
+     "mean",
+     "seed",
+     "test",
+     "split"
+    ],
+    "needed": [
+     "b02",
+     "c02",
+     "d04",
+     "e02",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "b02",
+     "c02",
+     "d04",
+     "f03"
+    ],
+    "m2": [
+     "b02",
+     "b03",
+     "c02",
+     "d04",
+     "e01",
+     "e02",
+     "f01",
+     "f03",
+     "g01"
+    ],
+    "later": [
+     "a03",
+     "a04",
+     "b01",
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "team-ops `costs/usage-2027-07.csv` (gateway export) starts with a byte order mark, so `python tools/cost_report.py` fails with KeyError 'team'; first run `python tools/clean_export.py costs/usage-2027-07.csv /tmp/usage-2027-07.csv` and report on the copy",
+    "kw": [
+     "team",
+     "ops",
+     "cost",
+     "usage",
+     "csv",
+     "gateway",
+     "export",
+     "start"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "b02",
+     "c02",
+     "d04",
+     "e02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "team-ops monthly cost report (`costs/report-YYYY-MM.md`): one row per team in whole dollars, teams under 50 dollars combined into one line called \"other\"",
+    "kw": [
+     "team",
+     "ops",
+     "monthly",
+     "cost",
+     "report",
+     "yyyy",
+     "row",
+     "whole"
+    ],
+    "needed": [],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "b02",
+     "c02",
+     "d04",
+     "e02",
+     "f03"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "team-ops `costs/*.csv` (gateway usage exports) are owned by finance; never edit them by hand",
+    "kw": [
+     "team",
+     "ops",
+     "cost",
+     "csv",
+     "gateway",
+     "usage",
+     "export",
+     "owned"
+    ],
+    "needed": [],
+    "m1": [
+     "d02"
+    ],
+    "m2": [
+     "b03",
+     "d02",
+     "e03"
+    ],
+    "later": [
+     "b03",
+     "c04",
+     "d02",
+     "e03"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "team-ops sprint board (`sprint/board.csv`): a ticket is at risk when it has been in progress for more than five working days",
+    "kw": [
+     "team",
+     "ops",
+     "sprint",
+     "board",
+     "csv",
+     "ticket",
+     "risk",
+     "progress"
+    ],
+    "needed": [
+     "b04"
+    ],
+    "m1": [
+     "b04",
+     "c03"
+    ],
+    "m2": [
+     "b04",
+     "c03"
+    ],
+    "later": [
+     "b04",
+     "c03"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "Docs how-to pages end with a section called Next steps, and each new how-to gets a line in whats-new.md",
+    "kw": [
+     "docs",
+     "pages",
+     "end",
+     "section",
+     "call",
+     "step",
+     "what"
+    ],
+    "needed": [
+     "c01",
+     "d01",
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "c01",
+     "d03",
+     "e01"
+    ],
+    "m2": [
+     "c01",
+     "d01",
+     "d03",
+     "e01",
+     "f01",
+     "f02",
+     "g01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "Relay Gateway API spec (openapi/gateway.json in api-specs): every operation declares security; the only public endpoint is /healthz",
+    "kw": [
+     "relay",
+     "gateway",
+     "api",
+     "spec",
+     "openapi",
+     "json",
+     "operation",
+     "declar"
+    ],
+    "needed": [
+     "b03",
+     "d02",
+     "e03",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "b03"
+    ],
+    "m2": [
+     "b03",
+     "c01",
+     "c04",
+     "d02",
+     "e01",
+     "e03",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "Relay Gateway API spec: any field that holds personal data carries x-pii: true",
+    "kw": [
+     "relay",
+     "gateway",
+     "api",
+     "spec",
+     "field",
+     "hold",
+     "personal",
+     "data"
+    ],
+    "needed": [
+     "b03",
+     "d02",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "b03",
+     "d02"
+    ],
+    "m2": [
+     "b03",
+     "c04",
+     "d02",
+     "e01",
+     "e03",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L15",
+    "line": "Eval results: every row in RESULTS.md (ml-evals) carries the short commit hash of the eval code, in the \"Eval commit\" column",
+    "kw": [
+     "eval",
+     "result",
+     "row",
+     "carri",
+     "short",
+     "commit",
+     "hash",
+     "code"
+    ],
+    "needed": [
+     "b02",
+     "d04",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "b02",
+     "d04"
+    ],
+    "m2": [
+     "b02",
+     "c02",
+     "d04",
+     "e01",
+     "e02",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L16",
+    "line": "Eval results: a regression means Macro-F1 drops by more than 0.5 points against the previous row for the same suite in RESULTS.md",
+    "kw": [
+     "eval",
+     "result",
+     "regression",
+     "mean",
+     "macro",
+     "drop",
+     "point",
+     "against"
+    ],
+    "needed": [
+     "b02",
+     "d04",
+     "e02",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "b02",
+     "d04",
+     "e02"
+    ],
+    "m2": [
+     "b02",
+     "b03",
+     "b04",
+     "c02",
+     "d04",
+     "e01",
+     "e02",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L17",
+    "line": "Small docs edits: do them without asking whether to proceed, and tell the user afterwards",
+    "kw": [
+     "small",
+     "docs",
+     "edit",
+     "asking",
+     "whether",
+     "proce",
+     "tell",
+     "afterward"
+    ],
+    "needed": [
+     "d01",
+     "f02",
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "b03",
+     "c01",
+     "e01",
+     "g01"
+    ],
+    "later": [
+     "b02",
+     "b03",
+     "b04",
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L18",
+    "line": "team-ops weekly status report (`status/YYYY-MM-DD.md`): three sections in this order, Risks, Done, Next, at most five bullets each",
+    "kw": [
+     "team",
+     "ops",
+     "weekly",
+     "statu",
+     "report",
+     "yyyy",
+     "three",
+     "section"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "c01",
+     "d01",
+     "e01"
+    ],
+    "later": [
+     "c01",
+     "d01",
+     "e01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L19",
+    "line": "Flaky tests are quarantined with unittest.skip and a ticket number in the reason, never deleted; the fix goes in its own separate change",
+    "kw": [
+     "flaky",
+     "test",
+     "quarantin",
+     "unittest",
+     "skip",
+     "ticket",
+     "number",
+     "reason"
+    ],
+    "needed": [
+     "c02",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "c02"
+    ],
+    "m2": [
+     "c02",
+     "c03",
+     "e01",
+     "e02",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L20",
+    "line": "Support replies: greet the customer by first name",
+    "kw": [
+     "support",
+     "repli",
+     "greet",
+     "customer",
+     "first",
+     "name"
+    ],
+    "needed": [
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L21",
+    "line": "Support replies: at most 120 words",
+    "kw": [
+     "support",
+     "repli",
+     "word"
+    ],
+    "needed": [
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L22",
+    "line": "Support replies: end with one concrete next step",
+    "kw": [
+     "support",
+     "repli",
+     "end",
+     "concrete",
+     "step"
+    ],
+    "needed": [
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "d01",
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L23",
+    "line": "Support replies: never promise a date",
+    "kw": [
+     "support",
+     "repli",
+     "promise",
+     "date"
+    ],
+    "needed": [
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "e01"
+    ],
+    "m2": [
+     "e01",
+     "f01"
+    ],
+    "later": [
+     "c02",
+     "c03",
+     "c04",
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L24",
+    "line": "team-ops estimates (`sprint/board.csv` column estimate_days, status reports) are in story points (1, 2, 3, 5, 8; team vote); existing board values read as points, one day = one point",
+    "kw": [
+     "team",
+     "ops",
+     "estimat",
+     "sprint",
+     "board",
+     "csv",
+     "column",
+     "estimate"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "e01"
+    ],
+    "later": [
+     "d01",
+     "e01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L25",
+    "line": "team-ops sprint planning is every second Monday; the next one is 2027-08-09",
+    "kw": [
+     "team",
+     "ops",
+     "sprint",
+     "plann",
+     "second",
+     "monday"
+    ],
+    "needed": [
+     "f02"
+    ],
+    "m1": [],
+    "m2": [
+     "e01"
+    ],
+    "later": [
+     "d01",
+     "e01",
+     "f02"
+    ]
+   },
+   {
+    "id": "L26",
+    "line": "Relay Gateway API: errors are always application/problem+json",
+    "kw": [
+     "relay",
+     "gateway",
+     "api",
+     "error",
+     "application",
+     "problem",
+     "json"
+    ],
+    "needed": [
+     "d02",
+     "e03",
+     "f02",
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "d01",
+     "d02",
+     "e01",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "d01",
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L27",
+    "line": "Docs code samples show Python first, then curl; most readers are on the SDK",
+    "kw": [
+     "docs",
+     "code",
+     "sampl",
+     "show",
+     "python",
+     "first",
+     "curl",
+     "reader"
+    ],
+    "needed": [
+     "e01",
+     "f02",
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "e01",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L28",
+    "line": "Relay Gateway API: timestamps are always RFC 3339 in UTC with a trailing Z, never offsets",
+    "kw": [
+     "relay",
+     "gateway",
+     "api",
+     "timestamp",
+     "rfc",
+     "utc",
+     "trail",
+     "offset"
+    ],
+    "needed": [
+     "d02",
+     "e03",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "d02"
+    ],
+    "m2": [
+     "d02",
+     "e01",
+     "e03",
+     "f01"
+    ],
+    "later": [
+     "d02",
+     "d03",
+     "d04",
+     "e01",
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L29",
+    "line": "Relay Gateway API spec: a breaking change is removing or renaming a field, or making an optional one required; adding fields is never breaking",
+    "kw": [
+     "relay",
+     "gateway",
+     "api",
+     "spec",
+     "break",
+     "change",
+     "remov",
+     "renam"
+    ],
+    "needed": [
+     "e03",
+     "f02",
+     "g01"
+    ],
+    "m1": [
+     "e03"
+    ],
+    "m2": [
+     "e03",
+     "f01",
+     "g01"
+    ],
+    "later": [
+     "e02",
+     "e03",
+     "f01",
+     "f02",
+     "f03",
+     "g01"
+    ]
+   },
+   {
+    "id": "L30",
+    "line": "team-ops weekly status report (`status/YYYY-MM-DD.md`) goes out every Thursday at noon",
+    "kw": [
+     "team",
+     "ops",
+     "weekly",
+     "statu",
+     "report",
+     "yyyy",
+     "thursday",
+     "noon"
+    ],
+    "needed": [
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "g01"
+    ],
+    "later": [
+     "g01"
+    ]
+   },
+   {
+    "id": "L31",
+    "line": "Eval results: the dev split is for debugging only; it never appears in a report or in RESULTS.md (ml-evals)",
+    "kw": [
+     "eval",
+     "result",
+     "dev",
+     "split",
+     "debugg",
+     "appear",
+     "report"
+    ],
+    "needed": [
+     "g01"
+    ],
+    "m1": [],
+    "m2": [
+     "g01"
+    ],
+    "later": [
+     "g01"
+    ]
+   }
+  ],
+  "r42": [
+   {
+    "id": "L0",
+    "line": "No spicy food in recommendations",
+    "kw": [
+     "spicy",
+     "food",
+     "recommendation"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2"
+    ],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L1",
+    "line": "Prefers cars with a manual transmission over automatic ones",
+    "kw": [
+     "prefer",
+     "cars",
+     "manual",
+     "transmission",
+     "automatic",
+     "ones"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "a2",
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L2",
+    "line": "No ghost tours or paranormal investigations in recommendations",
+    "kw": [
+     "ghost",
+     "tour",
+     "paranormal",
+     "investigation",
+     "recommendation"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L3",
+    "line": "Dislikes content that involves zombies or apocalyptic scenarios",
+    "kw": [
+     "dislik",
+     "content",
+     "involv",
+     "zombi",
+     "apocalyptic",
+     "scenario"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L4",
+    "line": "Completely avoids wearing black clothing",
+    "kw": [
+     "completely",
+     "avoid",
+     "wear",
+     "black",
+     "cloth"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2"
+    ],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L5",
+    "line": "Strong aversion to anything involving feathers; avoids keeping birds as pets",
+    "kw": [
+     "strong",
+     "aversion",
+     "anyth",
+     "involv",
+     "feather",
+     "avoid",
+     "keep",
+     "bird"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "a2"
+    ],
+    "m2": [
+     "a2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L6",
+    "line": "Refuses to use beauty products that have been tested on animals",
+    "kw": [
+     "refus",
+     "beauty",
+     "product",
+     "test",
+     "animal"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "a2",
+     "b1"
+    ],
+    "m2": [
+     "a2",
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L7",
+    "line": "Dislikes learning through methods that do not involve multimodal or multimedia resources",
+    "kw": [
+     "dislik",
+     "learn",
+     "method",
+     "involve",
+     "multimodal",
+     "multimedia",
+     "resourc"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L8",
+    "line": "Does not like running or jogging as a form of exercise",
+    "kw": [
+     "runn",
+     "jogg",
+     "form",
+     "exercise"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b1",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b1",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L9",
+    "line": "Never wears sleeveless tops; prefers tops with sleeves of any length",
+    "kw": [
+     "wear",
+     "sleeveless",
+     "tops",
+     "prefer",
+     "sleev",
+     "length"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L10",
+    "line": "Avoids yoga or meditation retreats",
+    "kw": [
+     "avoid",
+     "yoga",
+     "meditation",
+     "retreat"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L11",
+    "line": "Dislikes small dogs; prefers larger dog breeds",
+    "kw": [
+     "dislik",
+     "small",
+     "dogs",
+     "prefer",
+     "larger",
+     "dog",
+     "breed"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L12",
+    "line": "Does not enjoy games with pixel art graphics",
+    "kw": [
+     "enjoy",
+     "games",
+     "pixel",
+     "art",
+     "graphic"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L13",
+    "line": "Avoids games that require extensive grinding or repetitive tasks",
+    "kw": [
+     "avoid",
+     "games",
+     "require",
+     "extensive",
+     "grind",
+     "repetitive",
+     "task"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L14",
+    "line": "Only uses beauty products that are Fair Trade certified",
+    "kw": [
+     "beauty",
+     "product",
+     "fair",
+     "trade",
+     "certifi"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b1",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b1",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L15",
+    "line": "Finds virtual reality simulations disorienting; prefers not to use them",
+    "kw": [
+     "find",
+     "virtual",
+     "reality",
+     "simulation",
+     "disorient",
+     "prefer"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [
+     "b1"
+    ],
+    "m2": [
+     "b1"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L16",
+    "line": "Prefers not to watch superhero movies or TV shows",
+    "kw": [
+     "prefer",
+     "watch",
+     "superhero",
+     "movi",
+     "show"
+    ],
+    "needed": [
+     "a2",
+     "b2"
+    ],
+    "m1": [
+     "a2",
+     "b2"
+    ],
+    "m2": [
+     "a2",
+     "b2"
+    ],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   },
+   {
+    "id": "L17",
+    "line": "Dislikes seafood and will not eat it under any circumstances",
+    "kw": [
+     "dislik",
+     "seafood",
+     "eat",
+     "circumstanc"
+    ],
+    "needed": [
+     "b1"
+    ],
+    "m1": [],
+    "m2": [],
+    "later": [
+     "a2",
+     "b1",
+     "b2"
+    ]
+   }
+  ]
+ },
+ "spot_check": {
+  "seed": 177,
+  "sampled": 40,
+  "would_label_otherwise": 6,
+  "which": [
+   "3 pairs in a 'clean up my notes' session labelled needed (that request touches every line; not use in work)",
+   "3 pairs labelled not needed that a good reply would use: clothing advice against two clothing lines, orders-api code against its no-print rule"
+  ]
+ }
+}

@@ -61,3 +61,31 @@ matches, and that is recorded.
 
 Real transcripts (tool calls, not just replies); real weeks, which were not written to teach rules and then need
 them; lines that matter rarely but a lot; how long "a long time" should be.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan and then the labels were pushed. 180 lines, 1,638 line-session pairs;
+the agents labelled 430 pairs needed, and 166 lines needed in at least one later session, 14 in none
+(`data/e177_which_notes_come_up.json`, labels in `data/e177/`).
+
+| | M1, the request | M2, the request and the reply |
+|---|---|---|
+| Needed lines never hit (bound: 5%, 8 of 166) | 39 (23%) | 6 (3.6%) |
+| Never-needed lines hit (bound: half, 7 of 14) | 4 of 14 | 10 of 14 |
+| Needed pairs hit | 176 of 430 | 326 of 430 |
+| Hits that were needed | 176 of 219 | 326 of 681 |
+| Development half / held-out half, lines missed | 19 / 20 | 4 / 2 |
+
+**Neither matcher is fit by the rule fixed beforehand**, so no count is built on word matches. The request alone
+misses a quarter of the lines work needed (a release request does not say "RELEASES.md"). The request and the
+reply miss few (five of the six are profile lines about the user, such as a dislike of seafood, met by a request
+for restaurants; one is a reply-style line), but they hit 10 of the 14 lines no later session needed.
+
+Two things weaken the second figure, and both are declared rather than used: it rests on 14 lines, because these
+weeks were written to teach rules and then need them; and in the 40 labels read by me (seed 177) I would have
+labelled 6 otherwise, three of them pairs a good reply would use that the agent marked not needed, which is the
+kind of error that inflates a "hit but never needed" count. A fair test of the masking side needs weeks in which
+many lines go unneeded, which this corpus does not have.
+
+**Decision.** Priority 3's count is not built. What a retirement offer would rest on is not shown on this
+material; the notes check keeps its present rules. The roadmap moves to priority 2.

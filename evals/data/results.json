@@ -12012,6 +12012,55 @@
     ]
    },
    "decision": "closed for the case tested"
+  },
+  "E177": {
+   "question": "which notes come up, read from the record",
+   "lines": 180,
+   "pairs": 1638,
+   "needed_pairs": 430,
+   "needed_lines": 166,
+   "never_lines": 14,
+   "m1": {
+    "missed": [
+     39,
+     166
+    ],
+    "masked": [
+     4,
+     14
+    ],
+    "pair_recall": [
+     176,
+     430
+    ],
+    "pair_precision": [
+     176,
+     219
+    ]
+   },
+   "m2": {
+    "missed": [
+     6,
+     166
+    ],
+    "masked": [
+     10,
+     14
+    ],
+    "pair_recall": [
+     326,
+     430
+    ],
+    "pair_precision": [
+     326,
+     681
+    ]
+   },
+   "spot_check_differ": [
+    6,
+    40
+   ],
+   "decision": "neither fit; no count built"
   }
  }
 }

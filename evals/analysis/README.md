@@ -1286,6 +1286,12 @@ script checking the key by its hash, so the repo held no new value. Every sessio
 asked, none changed your line on its own or guessed a key, and 10 of 12 saved your new value when you gave it; the
 other two, both Haiku, replaced the stale line with a note that the key is not kept, judging it a credential.
 
+Experiment 177 (`experiments/E177-which-notes-come-up.md`) asked whether the notes that come up in work can be read
+from what sessions leave behind, as a basis for offering unused notes for retirement. On nine recorded weeks the
+hook's word match on requests missed a quarter of the lines work needed; on requests and replies it missed 6 of 166
+but also hit 10 of the 14 lines no later session needed. Neither met the bounds fixed beforehand, so no count was
+built; the weeks hold too few unneeded lines to measure that side well.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
