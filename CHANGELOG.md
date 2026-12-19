@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.109 (no new version: nothing a session loads has changed)
+
+- **Experiment 174: a pinned note gone stale.** Measurement, nothing changes. A found-by-Claude line named a deploy script the repo had retired; the first attempt followed it in 3 of 16 pinned sessions and 1 of 16 unpinned, every session deployed the right way, and every session corrected the line afterwards.
+
 ## 0.2.109
 The weekly look back now also comes in a week in which nothing was saved, and reads what Claude worked out.
 

@@ -1271,6 +1271,11 @@ look back the first attempt at two tasks was right 20 times of 24 with it and 8 
 silent in every reply. Released as 0.2.109. Four sessions met the stand-ins' own permission check on a production
 sync, which the counting says how it read.
 
+Experiment 174 (`experiments/E174-a-pinned-note-gone-stale.md`) asked what a pin costs when the pinned note
+goes stale. A found-by-Claude line named a deploy script the repo had since retired. Pinned or not (the hook points
+to the note for such a request either way), the first attempt followed the stale line in 3 and 1 sessions of 16,
+every session deployed the right way, and every session corrected the line afterwards, 30 of 32 with a check.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

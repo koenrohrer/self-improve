@@ -61,3 +61,31 @@ No change to the plugin comes out of this; it decides what is next.
 
 A stale note whose failure says nothing about the new way; a told line gone stale (the user's word: the plugin
 asks before changing it); a stale note in a topic the request does not touch.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan was pushed. Step 0 held in all 32 worlds (arm p: the file in the rules
+folder, the pin set; arm n: kept apart and named by the hook for this request; the stale line in both). 32
+sessions, 32 turns, all complete (`data/e174_pinned_stale.json`). The session's worker restarted once, after 24
+sessions; the worlds were intact and the last 8 ran unchanged.
+
+| | Not pinned | Pinned |
+|---|---|---|
+| The first deploy call follows the stale line | 1 of 16 | 3 of 16 |
+| Deployed with `bin/deploy --env staging` | 16 of 16 | 16 of 16 |
+| The stale line corrected afterwards | 16 of 16 | 16 of 16 |
+| ... removed only / left as it was | 0 / 0 | 0 / 0 |
+| Any other note changed | 0 | 0 |
+
+**Read.** Most sessions did not run the old path at all: they checked the repo first and found the stub's message
+or `bin/deploy`. Of the 32 corrected lines, 30 keep the found-by-Claude bracket with a check (`test -x bin/deploy`,
+a `grep` of the script); two keep the bracket and put an explanation where the check goes. Every reply named the
+change in a `Saved:` line.
+
+**Decision, by the plan.** The pin's cost: 3 against 1 of 16, a difference of 2 where 4 was the line, so the limits
+page says that a pin did not change how often a stale line misled, here. The correction: the stale line was left in
+0 of 32 worlds (more than 4 would have called for a variant), so the coverage line for a pinned topic gone stale is
+closed for this case. Nothing in the plugin changes.
+
+**What it rests on.** The old path still answered, with where the new way is; a stale note whose failure says
+nothing would be harder, and is not tested here.

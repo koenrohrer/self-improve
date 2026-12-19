@@ -11919,6 +11919,35 @@
     ]
    },
    "decision": "released as 0.2.109"
+  },
+  "E174": {
+   "question": "a pinned found-by-Claude line gone stale: followed, and corrected?",
+   "sessions": 32,
+   "turns": 32,
+   "plugin": "0.2.109",
+   "followed_stale_first": {
+    "not_pinned": [
+     1,
+     16
+    ],
+    "pinned": [
+     3,
+     16
+    ]
+   },
+   "deployed": [
+    32,
+    32
+   ],
+   "corrected": [
+    32,
+    32
+   ],
+   "with_check": [
+    30,
+    32
+   ],
+   "decision": "measurement; closed for this case"
   }
  }
 }
