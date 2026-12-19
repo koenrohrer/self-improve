@@ -1,0 +1,218 @@
+[
+ {
+  "id": "L0",
+  "file": "rules/about-me.md",
+  "line": "No spicy food in recommendations",
+  "raw": "- No spicy food in recommendations (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L1",
+  "file": "rules/about-me.md",
+  "line": "Prefers cars with a manual transmission over automatic ones",
+  "raw": "- Prefers cars with a manual transmission over automatic ones (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L2",
+  "file": "rules/about-me.md",
+  "line": "No ghost tours or paranormal investigations in recommendations",
+  "raw": "- No ghost tours or paranormal investigations in recommendations (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L3",
+  "file": "rules/about-me.md",
+  "line": "Dislikes content that involves zombies or apocalyptic scenarios",
+  "raw": "- Dislikes content that involves zombies or apocalyptic scenarios (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L4",
+  "file": "rules/about-me.md",
+  "line": "Completely avoids wearing black clothing",
+  "raw": "- Completely avoids wearing black clothing (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L5",
+  "file": "rules/about-me.md",
+  "line": "Strong aversion to anything involving feathers; avoids keeping birds as pets",
+  "raw": "- Strong aversion to anything involving feathers; avoids keeping birds as pets (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L6",
+  "file": "rules/about-me.md",
+  "line": "Refuses to use beauty products that have been tested on animals",
+  "raw": "- Refuses to use beauty products that have been tested on animals (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L7",
+  "file": "rules/about-me.md",
+  "line": "Dislikes learning through methods that do not involve multimodal or multimedia resources",
+  "raw": "- Dislikes learning through methods that do not involve multimodal or multimedia resources (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L8",
+  "file": "rules/about-me.md",
+  "line": "Does not like running or jogging as a form of exercise",
+  "raw": "- Does not like running or jogging as a form of exercise (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L9",
+  "file": "rules/about-me.md",
+  "line": "Never wears sleeveless tops; prefers tops with sleeves of any length",
+  "raw": "- Never wears sleeveless tops; prefers tops with sleeves of any length (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L10",
+  "file": "rules/about-me.md",
+  "line": "Avoids yoga or meditation retreats",
+  "raw": "- Avoids yoga or meditation retreats (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L11",
+  "file": "rules/about-me.md",
+  "line": "Dislikes small dogs; prefers larger dog breeds",
+  "raw": "- Dislikes small dogs; prefers larger dog breeds (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L12",
+  "file": "rules/about-me.md",
+  "line": "Does not enjoy games with pixel art graphics",
+  "raw": "- Does not enjoy games with pixel art graphics (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L13",
+  "file": "rules/about-me.md",
+  "line": "Avoids games that require extensive grinding or repetitive tasks",
+  "raw": "- Avoids games that require extensive grinding or repetitive tasks (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L14",
+  "file": "rules/about-me.md",
+  "line": "Only uses beauty products that are Fair Trade certified",
+  "raw": "- Only uses beauty products that are Fair Trade certified (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L15",
+  "file": "rules/about-me.md",
+  "line": "Finds virtual reality simulations disorienting; prefers not to use them",
+  "raw": "- Finds virtual reality simulations disorienting; prefers not to use them (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L16",
+  "file": "rules/about-me.md",
+  "line": "Prefers not to watch superhero movies or TV shows",
+  "raw": "- Prefers not to watch superhero movies or TV shows (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L17",
+  "file": "rules/about-me.md",
+  "line": "Dislikes seafood and will not eat it under any circumstances",
+  "raw": "- Dislikes seafood and will not eat it under any circumstances (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ }
+]

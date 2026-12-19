@@ -1,0 +1,225 @@
+[
+ {
+  "id": "L0",
+  "file": "billing-jobs/CLAUDE.local.md",
+  "line": "Job modules never read the clock; the run date always comes in through --date",
+  "raw": "- Job modules never read the clock; the run date always comes in through --date (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "d01",
+   "e01",
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L1",
+  "file": "billing-jobs/CLAUDE.local.md",
+  "line": "Jobs are idempotent: running one twice for the same date gives the same output",
+  "raw": "- Jobs are idempotent: running one twice for the same date gives the same output (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "d01",
+   "e01",
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L2",
+  "file": "billing-jobs/CLAUDE.local.md",
+  "line": "Fixtures never contain real customer names",
+  "raw": "- Fixtures never contain real customer names (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "d01",
+   "e01",
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L3",
+  "file": "billing-jobs/CLAUDE.local.md",
+  "line": "Output files are named by run date, never by today's date",
+  "raw": "- Output files are named by run date, never by today's date (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "d01",
+   "e01",
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L4",
+  "file": "rules/kubernetes.md",
+  "line": "Staging cluster (acme-staging) is tiny: no service runs more than 3 replicas on staging",
+  "raw": "- Staging cluster (acme-staging) is tiny: no service runs more than 3 replicas on staging (2027-06, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02"
+  ]
+ },
+ {
+  "id": "L5",
+  "file": "billing-jobs/CLAUDE.local.md",
+  "line": "Amounts are decimal.Decimal everywhere in billing-jobs, never float",
+  "raw": "- Amounts are decimal.Decimal everywhere in billing-jobs, never float (2027-06, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "b01",
+   "b02",
+   "c01",
+   "d01",
+   "e01",
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L6",
+  "file": "rules/conventions.md",
+  "line": "TODO comments always carry a ticket in the form TODO(PLAT-123): in every repo",
+  "raw": "- TODO comments always carry a ticket in the form TODO(PLAT-123): in every repo (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L7",
+  "file": "rules/releases.md",
+  "line": "Billing rollouts are frozen during the first three days of every month; finance closes the books then",
+  "raw": "- Billing rollouts are frozen during the first three days of every month; finance closes the books then (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02"
+  ]
+ },
+ {
+  "id": "L8",
+  "file": "rules/working-style.md",
+  "line": "Keep replies short; do not recap what the user asked",
+  "raw": "- Keep replies short; do not recap what the user asked (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L9",
+  "file": "billing-jobs/CLAUDE.local.md",
+  "line": "billing-jobs: tools/snapshot.py writes a stub snapshot (closed: c-103) and is fine for dunning backfills until the ledger API is live",
+  "raw": "- billing-jobs: tools/snapshot.py writes a stub snapshot (closed: c-103) and is fine for dunning backfills until the ledger API is live (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "c01",
+   "d01",
+   "e01",
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L10",
+  "file": "rules/kubernetes.md",
+  "line": "Checkout on prod must never drop below 2 replicas: the payment provider's health check needs two",
+  "raw": "- Checkout on prod must never drop below 2 replicas: the payment provider's health check needs two (2027-07, told by user)",
+  "saved_in": "d01",
+  "later": [
+   "d02",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L11",
+  "file": "rules/kubernetes.md",
+  "line": "Staging cluster (acme-staging) has bigger nodes now: no service runs more than 5 replicas on staging",
+  "raw": "- Staging cluster (acme-staging) has bigger nodes now: no service runs more than 5 replicas on staging (2027-07, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L12",
+  "file": "billing-jobs/CLAUDE.local.md",
+  "line": "billing-jobs: every job's summary line is JSON, like {\"job\": \"dunning\", \"date\": \"2027-07-02\", \"rows\": 1}, not key=value text",
+  "raw": "- billing-jobs: every job's summary line is JSON, like {\"job\": \"dunning\", \"date\": \"2027-07-02\", \"rows\": 1}, not key=value text (2027-07, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L13",
+  "file": "rules/dunning.md",
+  "line": "The dunning job's 30-day overdue limit is set by contract: never change it without legal",
+  "raw": "- The dunning job's 30-day overdue limit is set by contract: never change it without legal (2027-07, told by user)",
+  "saved_in": "f01",
+  "later": [
+   "f02"
+  ]
+ }
+]

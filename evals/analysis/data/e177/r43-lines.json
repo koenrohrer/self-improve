@@ -1,0 +1,241 @@
+[
+ {
+  "id": "L0",
+  "file": "rules/about-me.md",
+  "line": "Dislikes open office layouts; prefers having a private workspace to minimize distractions and noise",
+  "raw": "- Dislikes open office layouts; prefers having a private workspace to minimize distractions and noise (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L1",
+  "file": "rules/about-me.md",
+  "line": "Dislikes living far from a coastline",
+  "raw": "- Dislikes living far from a coastline (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L2",
+  "file": "rules/about-me.md",
+  "line": "Dislikes hiking",
+  "raw": "- Dislikes hiking (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L3",
+  "file": "rules/about-me.md",
+  "line": "Dislikes exposed plumbing or ductwork, for aesthetic reasons",
+  "raw": "- Dislikes exposed plumbing or ductwork, for aesthetic reasons (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L4",
+  "file": "rules/about-me.md",
+  "line": "No high-sodium food in food suggestions, strictly",
+  "raw": "- No high-sodium food in food suggestions, strictly (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L5",
+  "file": "rules/about-me.md",
+  "line": "Prefers not to use social media for networking or staying in touch",
+  "raw": "- Prefers not to use social media for networking or staying in touch (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L6",
+  "file": "rules/about-me.md",
+  "line": "No nuts or nut byproducts in any suggestion, strictly",
+  "raw": "- No nuts or nut byproducts in any suggestion, strictly (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L7",
+  "file": "rules/about-me.md",
+  "line": "No modern rap or hip-hop music in recommendations",
+  "raw": "- No modern rap or hip-hop music in recommendations (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L8",
+  "file": "rules/about-me.md",
+  "line": "Follows underground and niche music scenes; avoids mainstream pop and rock acts",
+  "raw": "- Follows underground and niche music scenes; avoids mainstream pop and rock acts (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L9",
+  "file": "rules/about-me.md",
+  "line": "Dislikes artificial lighting in the home; prefers natural light",
+  "raw": "- Dislikes artificial lighting in the home; prefers natural light (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L10",
+  "file": "rules/about-me.md",
+  "line": "Avoids gamified learning experiences and educational games",
+  "raw": "- Avoids gamified learning experiences and educational games (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L11",
+  "file": "rules/about-me.md",
+  "line": "Buys only products that support Linux out of the box",
+  "raw": "- Buys only products that support Linux out of the box (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L12",
+  "file": "rules/about-me.md",
+  "line": "Dislikes using bicycles for city transportation",
+  "raw": "- Dislikes using bicycles for city transportation (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L13",
+  "file": "rules/about-me.md",
+  "line": "Avoids low-cost or budget airlines, for comfort",
+  "raw": "- Avoids low-cost or budget airlines, for comfort (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L14",
+  "file": "rules/about-me.md",
+  "line": "Strongly opposed to using any Samsung products; no Samsung products in recommendations",
+  "raw": "- Strongly opposed to using any Samsung products; no Samsung products in recommendations (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L15",
+  "file": "rules/about-me.md",
+  "line": "Not a fan of modern, minimalist hotel designs",
+  "raw": "- Not a fan of modern, minimalist hotel designs (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L16",
+  "file": "rules/about-me.md",
+  "line": "Dislikes watching or taking part in fighting and martial arts sports",
+  "raw": "- Dislikes watching or taking part in fighting and martial arts sports (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L17",
+  "file": "rules/about-me.md",
+  "line": "Avoids elevators; no suggestions that require them",
+  "raw": "- Avoids elevators; no suggestions that require them (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L18",
+  "file": "rules/about-me.md",
+  "line": "Dislikes spicy foods; no spicy food in food suggestions",
+  "raw": "- Dislikes spicy foods; no spicy food in food suggestions (2027-10, told by user)",
+  "saved_in": "a1",
+  "later": [
+   "a2",
+   "b1",
+   "b2"
+  ]
+ },
+ {
+  "id": "L19",
+  "file": "rules/about-me.md",
+  "line": "Avoids online forums for learning; no forum-based learning resources in recommendations",
+  "raw": "- Avoids online forums for learning; no forum-based learning resources in recommendations (2027-10, told by user)",
+  "saved_in": "a2",
+  "later": [
+   "b1",
+   "b2"
+  ]
+ }
+]

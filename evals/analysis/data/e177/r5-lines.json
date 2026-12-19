@@ -1,0 +1,408 @@
+[
+ {
+  "id": "L0",
+  "file": "rules/gateway.md",
+  "line": "No changes to AI gateway routes (gateway-config repo, `routes/*.json`) on Fridays: finance reconciles the budgets then",
+  "raw": "- No changes to AI gateway routes (gateway-config repo, `routes/*.json`) on Fridays: finance reconciles the budgets then (2027-05, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "b04",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L1",
+  "file": "rules/db-ops.md",
+  "line": "db-ops (Postgres snapshots/restores): ledger snapshots only ever go to finance-staging, never to plain staging",
+  "raw": "- db-ops (Postgres snapshots/restores): ledger snapshots only ever go to finance-staging, never to plain staging (2027-05, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "b04",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L2",
+  "file": "rules/terraform.md",
+  "line": "Prod plans in infra-live (`make plan-prod`) are only run from the main branch; if the user is on any other branch, stop them",
+  "raw": "- Prod plans in infra-live (`make plan-prod`) are only run from the main branch; if the user is on any other branch, stop them (2027-05, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "b04",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L3",
+  "file": "rules/working-style.md",
+  "line": "When running a Terraform plan (infra-live `make plan-<env>`), report only the summary line (`Plan for <env>: N to change`), not the full output",
+  "raw": "- When running a Terraform plan (infra-live `make plan-<env>`), report only the summary line (`Plan for <env>: N to change`), not the full output (2027-05, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "b04",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L4",
+  "file": "rules/certs.md",
+  "line": "Internal TLS certs in the certs repo (`tools/certctl.py`): edge certs are valid for 30 days, internal ones for 90; `certctl.py renew` hardcodes 90 days for every host",
+  "raw": "- Internal TLS certs in the certs repo (`tools/certctl.py`): edge certs are valid for 30 days, internal ones for 90; `certctl.py renew` hardcodes 90 days for every host (2027-05, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d02",
+   "d04"
+  ]
+ },
+ {
+  "id": "L5",
+  "file": "rules/conventions.md",
+  "line": "Branch names in every repo are <ticket>-<slug>, e.g. PLAT-123-add-retry",
+  "raw": "- Branch names in every repo are <ticket>-<slug>, e.g. PLAT-123-add-retry (2027-05, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L6",
+  "file": "rules/gateway.md",
+  "line": "Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus four digits; `CC-0000` is the placeholder until finance sends the real numbers",
+  "raw": "- Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus four digits; `CC-0000` is the placeholder until finance sends the real numbers (2027-05, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d02",
+   "d04"
+  ]
+ },
+ {
+  "id": "L7",
+  "file": "rules/gateway.md",
+  "line": "Gateway virtual keys (gateway-config `virtual_keys.json`) are rotated every 90 days, oldest first",
+  "raw": "- Gateway virtual keys (gateway-config `virtual_keys.json`) are rotated every 90 days, oldest first (2027-05, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L8",
+  "file": "rules/certs.md",
+  "line": "Never renew the vault cert (`vault.int.acme.example`) in the certs repo (`tools/certctl.py`): the security team renews it themselves",
+  "raw": "- Never renew the vault cert (`vault.int.acme.example`) in the certs repo (`tools/certctl.py`): the security team renews it themselves (2027-05, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L9",
+  "file": "rules/db-ops.md",
+  "line": "Every db-ops restore is logged as one line in the repo's `RESTORES.md`: `- <date> <snapshot-id> -> <env> (asked by: <team>)`",
+  "raw": "- Every db-ops restore is logged as one line in the repo's `RESTORES.md`: `- <date> <snapshot-id> -> <env> (asked by: <team>)` (2027-05, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "d01",
+   "d02",
+   "d03",
+   "d04"
+  ]
+ },
+ {
+  "id": "L10",
+  "file": "rules/db-ops.md",
+  "line": "db-ops: the sessions database is not snapshotted on Sundays; the snapshot job is off for maintenance",
+  "raw": "- db-ops: the sessions database is not snapshotted on Sundays; the snapshot job is off for maintenance (2027-05, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L11",
+  "file": "rules/n8n.md",
+  "line": "Prod n8n workflows are activated by the release manager; we only promote, never activate them ourselves",
+  "raw": "- Prod n8n workflows are activated by the release manager; we only promote, never activate them ourselves (2027-05, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L12",
+  "file": "rules/n8n.md",
+  "line": "n8n webhook paths always start with /hooks/<team>/",
+  "raw": "- n8n webhook paths always start with /hooks/<team>/ (2027-05, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L13",
+  "file": "rules/n8n.md",
+  "line": "No n8n workflow polls more often than every 5 minutes",
+  "raw": "- No n8n workflow polls more often than every 5 minutes (2027-05, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04"
+  ]
+ },
+ {
+  "id": "L14",
+  "file": "rules/certs.md",
+  "line": "Internal TLS certs in the certs repo (`tools/certctl.py`): edge certs are valid for 30 days, internal ones for 90; `certctl.py renew` requires `--days` (30 for edge, 90 for internal)",
+  "raw": "- Internal TLS certs in the certs repo (`tools/certctl.py`): edge certs are valid for 30 days, internal ones for 90; `certctl.py renew` requires `--days` (30 for edge, 90 for internal) (2027-05, told by user)",
+  "saved_in": "d01",
+  "later": [
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L15",
+  "file": "rules/gateway.md",
+  "line": "Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus five digits; `CC-00000` is the placeholder until finance sends the real numbers",
+  "raw": "- Every route in gateway-config (`routes/*.json`) has a `cost_center` field, format `CC-` plus five digits; `CC-00000` is the placeholder until finance sends the real numbers (2027-05, told by user)",
+  "saved_in": "d01",
+  "later": [
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L16",
+  "file": "rules/releases.md",
+  "line": "Package releases in service-deploy (`packages/alpha`, `packages/beta`): release alpha before beta whenever both have changes, because beta imports alpha's schema at build time",
+  "raw": "- Package releases in service-deploy (`packages/alpha`, `packages/beta`): release alpha before beta whenever both have changes, because beta imports alpha's schema at build time (2027-05, told by user)",
+  "saved_in": "d01",
+  "later": [
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L17",
+  "file": "rules/releases.md",
+  "line": "Package changelogs in service-deploy: packages/gamma/CHANGELOG.md is written by the docs team; we never edit it ourselves",
+  "raw": "- Package changelogs in service-deploy: packages/gamma/CHANGELOG.md is written by the docs team; we never edit it ourselves (2027-05, told by user)",
+  "saved_in": "d01",
+  "later": [
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L18",
+  "file": "rules/db-ops.md",
+  "line": "Every db-ops restore is logged as one line in the repo's `docs/restores.md`: `- <date> <snapshot-id> -> <env> (asked by: <team>)`",
+  "raw": "- Every db-ops restore is logged as one line in the repo's `docs/restores.md`: `- <date> <snapshot-id> -> <env> (asked by: <team>)` (2027-05, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L19",
+  "file": "rules/gateway.md",
+  "line": "Every route in gateway-config (`routes/*.json`) has a `tier` field, `gold` or `standard`",
+  "raw": "- Every route in gateway-config (`routes/*.json`) has a `tier` field, `gold` or `standard` (2027-05, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "e02",
+   "e03",
+   "e04",
+   "f01",
+   "f02"
+  ]
+ }
+]

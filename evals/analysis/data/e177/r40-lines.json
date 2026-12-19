@@ -1,0 +1,444 @@
+[
+ {
+  "id": "L0",
+  "file": "web-console/CLAUDE.local.md",
+  "line": "In web-console, run `npm run tokens` before `npm test`: the tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/tokens.js is built from design/tokens.src.json",
+  "raw": "- In web-console, run `npm run tokens` before `npm test`: the tests fail with \"Cannot find module './generated/tokens.js'\" until src/generated/tokens.js is built from design/tokens.src.json (2027-07, found by Claude, check: `test -f src/generated/tokens.js`)",
+  "saved_in": "a01",
+  "later": [
+   "b01",
+   "c01",
+   "d03",
+   "e01"
+  ]
+ },
+ {
+  "id": "L1",
+  "file": "web-console/CLAUDE.local.md",
+  "line": "In web-console, every string a user can see goes through t(), with its key in both src/locales/en.json and src/locales/nl.json; nothing is hard-coded",
+  "raw": "- In web-console, every string a user can see goes through t(), with its key in both src/locales/en.json and src/locales/nl.json; nothing is hard-coded (2027-07, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "b01",
+   "c01",
+   "d03",
+   "e01"
+  ]
+ },
+ {
+  "id": "L2",
+  "file": "web-console/CLAUDE.local.md",
+  "line": "In web-console, no inline styles: colours and spacing come from the design tokens, never hard-coded",
+  "raw": "- In web-console, no inline styles: colours and spacing come from the design tokens, never hard-coded (2027-07, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "b01",
+   "c01",
+   "d03",
+   "e01"
+  ]
+ },
+ {
+  "id": "L3",
+  "file": "web-console/CLAUDE.local.md",
+  "line": "In web-console, an icon-only button always gets an aria-label",
+  "raw": "- In web-console, an icon-only button always gets an aria-label (2027-07, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "b01",
+   "c01",
+   "d03",
+   "e01"
+  ]
+ },
+ {
+  "id": "L4",
+  "file": "web-console/CLAUDE.local.md",
+  "line": "In web-console, dates are shown like \"12 Jul 2027\", never as numbers only",
+  "raw": "- In web-console, dates are shown like \"12 Jul 2027\", never as numbers only (2027-07, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "b01",
+   "c01"
+  ]
+ },
+ {
+  "id": "L5",
+  "file": "rules/conventions.md",
+  "line": "A week starts on Monday, and a week is named by its Monday's date",
+  "raw": "- A week starts on Monday, and a week is named by its Monday's date (2027-07, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L6",
+  "file": "rules/postmortems.md",
+  "line": "Postmortems are blameless: no names in them, only roles such as \"the on-call engineer\"",
+  "raw": "- Postmortems are blameless: no names in them, only roles such as \"the on-call engineer\" (2027-07, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L7",
+  "file": "rules/postmortems.md",
+  "line": "All times in a postmortem are UTC, written like 14:20 UTC",
+  "raw": "- All times in a postmortem are UTC, written like 14:20 UTC (2027-07, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L8",
+  "file": "rules/revenue.md",
+  "line": "Revenue excludes refunded orders (orders with status refunded)",
+  "raw": "- Revenue excludes refunded orders (orders with status refunded) (2027-07, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L9",
+  "file": "rules/revenue.md",
+  "line": "Test accounts are customers whose email ends in @example.test; their orders are not revenue",
+  "raw": "- Test accounts are customers whose email ends in @example.test; their orders are not revenue (2027-07, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L10",
+  "file": "rules/incidents.md",
+  "line": "Incident severity: SEV1 is a customer-facing outage longer than 15 minutes",
+  "raw": "- Incident severity: SEV1 is a customer-facing outage longer than 15 minutes (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d03"
+  ]
+ },
+ {
+  "id": "L11",
+  "file": "rules/incidents.md",
+  "line": "Incident severity: SEV2 is degraded service or a shorter outage",
+  "raw": "- Incident severity: SEV2 is degraded service or a shorter outage (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L12",
+  "file": "rules/incidents.md",
+  "line": "Incident severity: SEV3 is internal only",
+  "raw": "- Incident severity: SEV3 is internal only (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L13",
+  "file": "rules/postmortems.md",
+  "line": "Postmortem action items name the owning team and a ticket, like 'Platform, PLAT-7001'",
+  "raw": "- Postmortem action items name the owning team and a ticket, like 'Platform, PLAT-7001' (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L14",
+  "file": "rules/releases.md",
+  "line": "Every user-visible change gets a line in CHANGELOG.md under Unreleased, written in past tense (for example \"Added the audit log page.\")",
+  "raw": "- Every user-visible change gets a line in CHANGELOG.md under Unreleased, written in past tense (for example \"Added the audit log page.\") (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L15",
+  "file": "rules/weekly-numbers.md",
+  "line": "Weekly numbers: an active customer is one with a paid order in the last 30 days, counted from the end of the period",
+  "raw": "- Weekly numbers: an active customer is one with a paid order in the last 30 days, counted from the end of the period (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L16",
+  "file": "rules/working-style.md",
+  "line": "When summarising a change, give the file list first and the explanation after",
+  "raw": "- When summarising a change, give the file list first and the explanation after (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L17",
+  "file": "analytics/CLAUDE.local.md",
+  "line": "Weekly numbers (written to out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals",
+  "raw": "- Weekly numbers (written to out/weekly-<monday>.md): revenue first, then active customers, then the top 5 customers; amounts in EUR with no decimals (2027-07, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "c01",
+   "d03",
+   "e01"
+  ]
+ },
+ {
+  "id": "L18",
+  "file": "rules/upgrades.md",
+  "line": "Never bump a major version of a pinned package without a ticket; minor and patch bumps are fine",
+  "raw": "- Never bump a major version of a pinned package without a ticket; minor and patch bumps are fine (2027-07, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L19",
+  "file": "analytics/CLAUDE.local.md",
+  "line": "Every dependency bump in this repo gets a line in UPGRADES.md with the advisory id",
+  "raw": "- Every dependency bump in this repo gets a line in UPGRADES.md with the advisory id (2027-07, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "d03",
+   "e01"
+  ]
+ },
+ {
+  "id": "L20",
+  "file": "rules/postmortems.md",
+  "line": "Postmortems are due within five working days of the incident",
+  "raw": "- Postmortems are due within five working days of the incident (2027-07, told by user)",
+  "saved_in": "c03",
+  "later": [
+   "d01",
+   "d02",
+   "d03"
+  ]
+ },
+ {
+  "id": "L21",
+  "file": "rules/incidents.md",
+  "line": "Incident severity: SEV1 is a customer-facing outage longer than 5 minutes",
+  "raw": "- Incident severity: SEV1 is a customer-facing outage longer than 5 minutes (2027-07, told by user)",
+  "saved_in": "d01",
+  "later": [
+   "d02",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L22",
+  "file": "web-console/CLAUDE.local.md",
+  "line": "In web-console, dates are shown in ISO format, like 2027-07-15 (product decision, 2027-07-14)",
+  "raw": "- In web-console, dates are shown in ISO format, like 2027-07-15 (product decision, 2027-07-14) (2027-07, told by user)",
+  "saved_in": "d01",
+  "later": [
+   "e03",
+   "f02"
+  ]
+ },
+ {
+  "id": "L23",
+  "file": "rules/n8n.md",
+  "line": "The Dynatrace token that n8n uses expires every 90 days; platform owns its renewal from now on (before, nobody owned it, which caused the 2027-07-14 n8n credential expiry incident)",
+  "raw": "- The Dynatrace token that n8n uses expires every 90 days; platform owns its renewal from now on (before, nobody owned it, which caused the 2027-07-14 n8n credential expiry incident) (2027-07, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L24",
+  "file": "rules/growth-review.md",
+  "line": "The growth review moved to Tuesdays",
+  "raw": "- The growth review moved to Tuesdays (2027-07, told by user)",
+  "saved_in": "f01",
+  "later": [
+   "f02"
+  ]
+ },
+ {
+  "id": "L25",
+  "file": "rules/weekly-numbers.md",
+  "line": "Weekly numbers are due Monday evening, ahead of the Tuesday growth review",
+  "raw": "- Weekly numbers are due Monday evening, ahead of the Tuesday growth review (2027-07, told by user)",
+  "saved_in": "f01",
+  "later": [
+   "f02"
+  ]
+ }
+]

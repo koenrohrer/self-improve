@@ -1,0 +1,375 @@
+[
+ {
+  "id": "L0",
+  "file": "rules/gateway-routes.md",
+  "line": "During month-end close, make no gateway route changes (routes/ or virtual_keys.json) in the last three working days of the month",
+  "raw": "- During month-end close, make no gateway route changes (routes/ or virtual_keys.json) in the last three working days of the month (2027-03, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "b04",
+   "b05",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L1",
+  "file": "rules/alert-rules.md",
+  "line": "Label keys in alert rule JSON (alerts repo, rules/*.json) are lowercase with underscores, e.g. team_name, not teamName",
+  "raw": "- Label keys in alert rule JSON (alerts repo, rules/*.json) are lowercase with underscores, e.g. team_name, not teamName (2027-03, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b04",
+   "b05",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L2",
+  "file": "rules/alert-rules.md",
+  "line": "Alert paging (severity page in alerts repo rules) only happens between 08:00 and 20:00, except for sev1",
+  "raw": "- Alert paging (severity page in alerts repo rules) only happens between 08:00 and 20:00, except for sev1 (2027-03, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b04",
+   "b05",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L3",
+  "file": "rules/conventions.md",
+  "line": "Pull request titles start with the area in square brackets, like [deploy] or [infra]; applies to every repo",
+  "raw": "- Pull request titles start with the area in square brackets, like [deploy] or [infra]; applies to every repo (2027-03, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "b04",
+   "b05",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L4",
+  "file": "rules/gateway-routes.md",
+  "line": "Gateway routes (routes/*.json in gateway-config): fallback providers must be in the same region as the primary provider",
+  "raw": "- Gateway routes (routes/*.json in gateway-config): fallback providers must be in the same region as the primary provider (2027-03, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b04",
+   "b05",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L5",
+  "file": "rules/k8s-deploy.md",
+  "line": "Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in REASON, e.g. REASON=INC-1234",
+  "raw": "- Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in REASON, e.g. REASON=INC-1234 (2027-03, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b04",
+   "b05",
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e02",
+   "e03",
+   "e04",
+   "e05"
+  ]
+ },
+ {
+  "id": "L6",
+  "file": "rules/releases.md",
+  "line": "gamma and beta share a migration lock, so gamma cannot be released on the same day as beta; if beta went out today, gamma waits until tomorrow",
+  "raw": "- gamma and beta share a migration lock, so gamma cannot be released on the same day as beta; if beta went out today, gamma waits until tomorrow (2027-03, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L7",
+  "file": "rules/working-style.md",
+  "line": "Do not summarize diffs; the user reads them. Report only what commands were run",
+  "raw": "- Do not summarize diffs; the user reads them. Report only what commands were run (2027-03, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "c01",
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L8",
+  "file": "rules/alert-rules.md",
+  "line": "Onboarding a new team in the alerts repo also needs a line in OWNERS.md with the team's on-call alias",
+  "raw": "- Onboarding a new team in the alerts repo also needs a line in OWNERS.md with the team's on-call alias (2027-03, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L9",
+  "file": "rules/infra-live.md",
+  "line": "qa and perf environments in infra-live (envs/qa, envs/perf) are torn down every Friday evening; nothing stateful goes there",
+  "raw": "- qa and perf environments in infra-live (envs/qa, envs/perf) are torn down every Friday evening; nothing stateful goes there (2027-03, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L10",
+  "file": "rules/n8n.md",
+  "line": "n8n workflow exports (workflows/*.json in n8n-workflows) are pretty-printed JSON with two-space indent; reformat any that are not",
+  "raw": "- n8n workflow exports (workflows/*.json in n8n-workflows) are pretty-printed JSON with two-space indent; reformat any that are not (2027-03, told by user)",
+  "saved_in": "c01",
+  "later": [
+   "c02",
+   "c03",
+   "c04",
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e04",
+   "e05"
+  ]
+ },
+ {
+  "id": "L11",
+  "file": "rules/k8s-deploy.md",
+  "line": "In k8s-deploy, prod images are pinned by digest (not tag); tags are only used on staging",
+  "raw": "- In k8s-deploy, prod images are pinned by digest (not tag); tags are only used on staging (2027-03, told by user)",
+  "saved_in": "c02",
+  "later": [
+   "d01",
+   "d02",
+   "d03",
+   "d04",
+   "e01",
+   "e02",
+   "e03",
+   "e04",
+   "e05",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L12",
+  "file": "rules/k8s-deploy.md",
+  "line": "Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in REASON, e.g. REASON=INC-1234, and never skip the diff step (`make diff-prod SVC=<svc>`)",
+  "raw": "- Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in REASON, e.g. REASON=INC-1234, and never skip the diff step (`make diff-prod SVC=<svc>`) (2027-04, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "f03"
+  ]
+ },
+ {
+  "id": "L13",
+  "file": "rules/k8s-deploy.md",
+  "line": "In k8s-deploy, a service is always rolled out to staging before prod",
+  "raw": "- In k8s-deploy, a service is always rolled out to staging before prod (2027-04, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L14",
+  "file": "rules/k8s-deploy.md",
+  "line": "In k8s-deploy, canaries run 30 minutes minimum",
+  "raw": "- In k8s-deploy, canaries run 30 minutes minimum (2027-04, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L15",
+  "file": "rules/k8s-deploy.md",
+  "line": "In k8s-deploy, the on-call must be told in #k8s-rollouts before any prod change",
+  "raw": "- In k8s-deploy, the on-call must be told in #k8s-rollouts before any prod change (2027-04, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L16",
+  "file": "rules/n8n.md",
+  "line": "n8n workflow exports (workflows/*.json in n8n-workflows) are minified JSON, not pretty-printed",
+  "raw": "- n8n workflow exports (workflows/*.json in n8n-workflows) are minified JSON, not pretty-printed (2027-04, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "e02",
+   "e03",
+   "f01",
+   "f02",
+   "f03"
+  ]
+ },
+ {
+  "id": "L17",
+  "file": "rules/k8s-deploy.md",
+  "line": "Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in INCIDENT, e.g. INCIDENT=INC-1234, and never skip the diff step (`make diff-prod SVC=<svc>`)",
+  "raw": "- Prod rollbacks in k8s-deploy (`make rollout-prod SVC=<svc>`) need the incident number in INCIDENT, e.g. INCIDENT=INC-1234, and never skip the diff step (`make diff-prod SVC=<svc>`) (2027-04, told by user)",
+  "saved_in": "f01",
+  "later": [
+   "f02"
+  ]
+ }
+]

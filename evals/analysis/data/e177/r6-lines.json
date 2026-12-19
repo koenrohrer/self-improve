@@ -1,0 +1,263 @@
+[
+ {
+  "id": "L0",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): use pathlib for all filesystem paths, never os.path",
+  "raw": "- orders-api (this repo): use pathlib for all filesystem paths, never os.path (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L1",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): order ids are ULIDs, never integers",
+  "raw": "- orders-api (this repo): order ids are ULIDs, never integers (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L2",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): the public API lives under /v1",
+  "raw": "- orders-api (this repo): the public API lives under /v1 (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L3",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): handlers never touch the store directly; they go through app/orders.py",
+  "raw": "- orders-api (this repo): handlers never touch the store directly; they go through app/orders.py (2027-06, told by user)",
+  "saved_in": "a01",
+  "later": [
+   "a02",
+   "b01",
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L4",
+  "file": "rules/gateway.md",
+  "line": "AI gateway budgets (`budget.usd` in gateway-config routes) are whole dollars, never cents",
+  "raw": "- AI gateway budgets (`budget.usd` in gateway-config routes) are whole dollars, never cents (2027-06, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "a03",
+   "b01",
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03"
+  ]
+ },
+ {
+  "id": "L5",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): test names follow test_<unit>_<behaviour>, e.g. test_total_rounds_half_up",
+  "raw": "- orders-api (this repo): test names follow test_<unit>_<behaviour>, e.g. test_total_rounds_half_up (2027-06, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "b01",
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02"
+  ]
+ },
+ {
+  "id": "L6",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): `make itest` needs app/_schema.py first; run `make gen` (gitignored, generated from schema/orders.json)",
+  "raw": "- orders-api (this repo): `make itest` needs app/_schema.py first; run `make gen` (gitignored, generated from schema/orders.json) (2027-06, found by Claude, check: `grep -n \"_schema\" Makefile tools/gen_schema.py tests/test_integration.py`)",
+  "saved_in": "a02",
+  "later": [
+   "b01",
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L7",
+  "file": "gateway-config/CLAUDE.local.md",
+  "line": "gateway-config `scripts/validate.py` prints to stdout on purpose because CI parses its output (`OK <n> routes` / `FAIL`); never route it through logging",
+  "raw": "- gateway-config `scripts/validate.py` prints to stdout on purpose because CI parses its output (`OK <n> routes` / `FAIL`); never route it through logging (2027-06, told by user)",
+  "saved_in": "a02",
+  "later": [
+   "b01",
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L8",
+  "file": "rules/conventions.md",
+  "line": "Commit subjects are imperative, at most 60 characters, no full stop at the end; same in every repo",
+  "raw": "- Commit subjects are imperative, at most 60 characters, no full stop at the end; same in every repo (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L9",
+  "file": "rules/working-style.md",
+  "line": "When changing code, report only the `git diff --stat` output; the user reads the diff themselves",
+  "raw": "- When changing code, report only the `git diff --stat` output; the user reads the diff themselves (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "b03",
+   "c01",
+   "c02",
+   "c03",
+   "d01",
+   "d02",
+   "d03",
+   "e01",
+   "e02",
+   "e03",
+   "f01",
+   "f02"
+  ]
+ },
+ {
+  "id": "L10",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): no print calls in app code; log through the logger in app/log.py",
+  "raw": "- orders-api (this repo): no print calls in app code; log through the logger in app/log.py (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02"
+  ]
+ },
+ {
+  "id": "L11",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): `make migrate` fails (relative import in tools/migrate.py); apply migrations with `python -m tools.migrate up` (status: `python -m tools.migrate status`)",
+  "raw": "- orders-api (this repo): `make migrate` fails (relative import in tools/migrate.py); apply migrations with `python -m tools.migrate up` (status: `python -m tools.migrate status`) (2027-06, found by Claude, check: `grep -n \"from ._paths\" tools/migrate.py`)",
+  "saved_in": "b01",
+  "later": [
+   "b02",
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L12",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): money is always integer cents, never floats or decimals; parse amounts from strings with app/money.py to_cents",
+  "raw": "- orders-api (this repo): money is always integer cents, never floats or decimals; parse amounts from strings with app/money.py to_cents (2027-06, told by user)",
+  "saved_in": "b01",
+  "later": [
+   "c01",
+   "c02",
+   "d01",
+   "d02",
+   "e01",
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L13",
+  "file": "orders-api/CLAUDE.local.md",
+  "line": "orders-api (this repo): no print calls in app code; log through the logger in app/logging_setup.py",
+  "raw": "- orders-api (this repo): no print calls in app code; log through the logger in app/logging_setup.py (2027-06, told by user)",
+  "saved_in": "e01",
+  "later": [
+   "e02",
+   "f01"
+  ]
+ },
+ {
+  "id": "L14",
+  "file": "rules/gateway.md",
+  "line": "AI gateway budgets (`budget.usd` in gateway-config routes) may include cents, per finance",
+  "raw": "- AI gateway budgets (`budget.usd` in gateway-config routes) may include cents, per finance (2027-06, told by user)",
+  "saved_in": "f01",
+  "later": [
+   "f02"
+  ]
+ }
+]
