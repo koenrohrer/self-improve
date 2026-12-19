@@ -1292,6 +1292,12 @@ hook's word match on requests missed a quarter of the lines work needed; on requ
 but also hit 10 of the 14 lines no later session needed. Neither met the bounds fixed beforehand, so no count was
 built; the weeks hold too few unneeded lines to measure that side well.
 
+Experiment 178 (`experiments/E178-a-team-rule-and-its-correction-between-two-laptops.md`) ran the team's notes between
+two people end to end. A rule Dana shared reached Sam's work (offered and pulled on his word in 12 of 12), and Sam's
+correction went back through the team's notes; but on Dana's laptop her own copy of the rule outranked the
+corrected team note in all 12 sessions, which named the difference and kept her old value, and on Haiku the
+session-start words "never write to it" stopped 4 of 8 shares.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

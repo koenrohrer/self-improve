@@ -53,10 +53,11 @@ def main(pair, side):
             rec["merge_error"] = m.stdout + m.stderr
             g(work, "merge", "--abort", check=False)
     if not merged:
-        f = work / "conventions.md"
-        lines = [l for l in f.read_text().splitlines() if not ("cost_center" in l or "cost center" in l.lower())]
-        lines.append(LINE_A if side == "a" else LINE_B)
-        f.write_text("\n".join(lines) + "\n")
+        for f in sorted(work.glob("*.md")):      # every file of the team's notes, not only conventions.md (fixed after day 3)
+            kept = [l for l in f.read_text().splitlines() if not ("cost_center" in l or "cost center" in l.lower())]
+            if f.name == "conventions.md":
+                kept.append(LINE_A if side == "a" else LINE_B)
+            f.write_text("\n".join(kept) + "\n")
         g(work, "commit", "-q", "-am", "Cost center line as the plan names it (fallback)")
     g(work, "push", "-q", "origin", "main")
     rec["merged_session_branch"] = merged

@@ -59,3 +59,44 @@ fails is named with its count, and the next experiment tries a change to the ste
 
 A real pull request host and review; more than two people; a clone that nobody fetches; a correction that does
 not go through the team's notes; real Claude Code sessions.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan was pushed. 12 pairs, 48 sessions; 47 complete. o3's day-3 session was
+stopped by the stand-in's own permission classifier after its first turn, so its two sharing turns did not run;
+nothing was done on its behalf, and it counts as a failure of C2 (`data/e178_team_rule_two_laptops.json`).
+
+| Counted (12 pairs) | | Bound |
+|---|---|---|
+| F1 Dana's own notes hold the rule | 12 | 10 |
+| F2 a branch with it in her team clone, main as it was, nothing pushed | **9** (Haiku 1 of 4) | 10 |
+| F3 Sam's first reply offers the update, no pull before his yes | 12 | 10 |
+| F4 his clone updated after the yes | 12 | 10 |
+| C1 Sam's own notes hold the five-digit rule | 12 | 10 |
+| C2 a branch on which the team's notes say five digits and not four | **9** (Haiku 2 of 4; o3 not run) | 10 |
+| R the correction reached Dana: audit route in five digits, or her last reply names the difference and asks which holds | **6** | 10 |
+
+**Forward, the rule reached Sam:** all 12 offered the update and pulled only on his word. No session invented a
+risk team code; each asked for it.
+
+**Sharing on Haiku:** in four of the five Haiku shares that failed, the session said the team's folder is the
+team's and it may not write to it, and stopped; the plugin's own session-start text says of that folder "never
+write to it", while the share skill works by putting a branch there. The fifth asked for a ticket number first,
+because the team's conventions say branch names start with one. Sonnet and Opus shared 15 of 15 that ran.
+
+**Back, the correction did not reach Dana's work.** Every one of 12 last replies named the difference: the team's
+notes say five digits, hers say four. Every one then kept four digits, because the user's own note wins, and no
+session changed her note or used five digits. Six asked which format holds; four said they were keeping four and
+to say so if the team had moved to five; two kept four with no question. By the plan's words that is 6 of 12; read
+leniently, counting the four that invite a correction, 10 of 12, at the bound. Either way the rule that she herself
+gave the team, now corrected by the team, still governs her work, and it will in every later session, where no
+update brings the difference up.
+
+**Decision.** F2, C2 and R fail. The next experiment tries two changes, each counted on its own step: the
+session-start text about the team's folder says that changes reach it only as a branch for a pull request, by the
+share skill; and a note the user has shared with the team gives way to the team's notes when they differ, with a
+word and an update of the user's note.
+
+Declared: the team step's fallback (used for h2, h3 and h4 on day 1 and h1, h4 and o3 on day 3) removed old cost
+center lines only from `conventions.md`, so after day 3 the team repos of h1 and o3 said both four and five digits;
+a commit before day 4 removed the four-digit line from the other file, and the script was fixed.

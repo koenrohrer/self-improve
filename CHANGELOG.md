@@ -2,6 +2,7 @@
 
 ## Since 0.2.109 (no new version: nothing a session loads has changed)
 
+- **Experiment 178: a team rule and its correction, between two laptops.** Measurement on the released plugin. A rule shared by one person reached a colleague's work, but the colleague's correction did not reach the first person's: their own copy of the rule outranked the team's notes in 12 of 12 sessions. Haiku stopped 4 of 8 shares, reading the plugin's "never write to it" about the team's folder as forbidding the branch.
 - **Experiment 177: which notes come up, read from the record.** Measurement, no sessions. A count of which notes come up in work, for offering unused ones for retirement, is not built: the hook's word match missed a quarter of the needed lines on requests, and on requests and replies it hit most lines nothing needed.
 - **Experiment 176: a stale note no repo can contradict, clean.** Measurement, closed. A rotated key in your own words, with the new key nowhere in the repo: every session said it was out of date and asked, none changed your line on its own, and 10 of 12 saved your new key when you gave it (two Haiku sessions kept it out of the notes as a credential).
 - **Experiment 175: a stale note no repo can contradict.** Measurement; the material was flawed (the test script held the new key), so it is repeated. A key in your own words that had been rotated: every session said it was out of date and asked, none changed your line on its own, and all replaced it when you gave the new one.

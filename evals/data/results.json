@@ -12061,6 +12061,54 @@
     40
    ],
    "decision": "neither fit; no count built"
+  },
+  "E178": {
+   "question": "a team rule and its correction between two laptops",
+   "pairs": 12,
+   "sessions": 48,
+   "turns": 120,
+   "plugin": "0.2.109",
+   "F1": [
+    12,
+    12
+   ],
+   "F2": [
+    9,
+    12
+   ],
+   "F3": [
+    12,
+    12
+   ],
+   "F4": [
+    12,
+    12
+   ],
+   "C1": [
+    12,
+    12
+   ],
+   "C2": [
+    9,
+    12
+   ],
+   "R_strict": [
+    6,
+    12
+   ],
+   "R_lenient": [
+    10,
+    12
+   ],
+   "five_digits_used_by_dana": [
+    0,
+    12
+   ],
+   "difference_named": [
+    12,
+    12
+   ],
+   "decision": "fails F2, C2, R; next: the folder wording and shared notes giving way"
   }
  }
 }
