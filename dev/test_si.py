@@ -1633,6 +1633,8 @@ ok("keys: and it still names the file for two different words", "saved notes on 
 DIG = (PLUGIN / "skills/digest/SKILL.md").read_text()
 ok("digest skill: the line after the look back fits one finding or several", 'For one: `Say "save it" or "no".`' in DIG and 'For two or three: `Say which to save: "1 and 2", "all" or "none".`' in DIG and 'Then one line: `Say "save 1 and 2"' not in DIG, DIG[-900:])
 
+ok("digest skill: in auto mode the short look back saves what it finds and offers undo; in ask mode it only lists (0.2.111)", "**In auto mode (the default)**, save each of them in this turn" in DIG and "`Saved from this week:`" in DIG and '`Say "undo 2" or "undo all" to take one back.`' in DIG and "**In ask mode** (`mode: ask`), write nothing in this turn" in DIG and "--remove" in DIG)
+
 # ---------- where a saved rule came from (0.2.73, experiments 67 and 68) ----------
 fb = Box(); fb.steer_auto = True
 fb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")

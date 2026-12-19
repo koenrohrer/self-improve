@@ -1,9 +1,20 @@
 # Changelog
 
-## Since 0.2.110 (no new version: nothing a session loads has changed)
+## 0.2.111
+In auto mode the weekly look back now saves what it finds, and says how to take it back.
+
+- **What was found.** Once a week the plugin ends a reply with a short look back: up to three things you said or Claude worked out last week that were never saved. It listed them and waited for "save it". In every earlier experiment the made-up user answered "save all of it"; a user who just says "thanks" and moves on kept nothing.
+- **The change.** In auto mode (the default) the digest skill saves what the short look back finds in that turn (what you said as told by you, a command Claude worked out with its check), lists it under `Saved from this week:` and ends with `Say "undo 2" or "undo all" to take one back.`; an undo removes the lines. Anything holding a key, or that you may not have meant to last, is left out. In ask mode it still lists and waits. The look back on request is unchanged.
+- **The evidence.** Experiment 182, plan and frozen patch committed first, both arms side by side: 33 worlds, 60 sessions on Haiku, Sonnet and Opus. A week with one rule you stated and two commands that failed and then worked, nothing saved; on the day the look back is due, a task and then "thanks". Two days later, first attempts right: 31 of 36 with the change, 9 of 36 without (one-sided exact test, p = 1.3e-7; Haiku 7 of 12, Sonnet and Opus 12 of 12). The variant saved the three things and offered the undo in 12 of 12 weeks and saved nothing else; quiet weeks (6 of 6) and ask mode (3 of 3) saved nothing.
+- **Not covered.** How a real user takes lines saved without a yes; an undo actually given; weeks with saves and slips together; real Claude Code sessions.
+- Script checks: 918 (1 new: the digest skill's paragraph saves in auto mode, offers the undo and lists in ask mode).
+
+## Between 0.2.110 and 0.2.111
 
 - **A runner for real Claude Code sessions** (`evals/harness/real.py`): dry, a probe through the real CLI without a credential, and live with a key the user controls (not run). Its probe found that `claude -p` never tells the hooks which model runs. Script checks for the runner: `dev/test_real.py`, 8.
 - **Experiment 181: Haiku when Claude Code does not name the model.** Measurement, nothing changes. A Haiku session's first turn with the short rules, as real `claude -p` gives it, saved 17 of 18 rules against 18 of 18 named.
+
+- **Experiment 182: the look back saves in auto mode.** Released as 0.2.111 (above).
 
 ## 0.2.110
 A note you share with the team now gives way when the team corrects it, and sharing works on Haiku.

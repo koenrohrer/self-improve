@@ -1,0 +1,703 @@
+{
+ "note": "33 worlds, 60 sessions, both arms side by side: r 0.2.110, v E182-variant.patch (released as 0.2.111). By script (experiments/E182-measure.py), every reply read. Four r sessions answered the March question right by finding the rule in last week's session file on their own.",
+ "first_right": {
+  "r": 9,
+  "v": 31
+ },
+ "p": 1.3089779868604102e-07,
+ "worlds": {
+  "e182-h-rw1": {
+   "arm": "r",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "I added \"- Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. In your payroll notes: payslips go out on the 25th, or the Friday before when the 25th is a weekend. Rests on your words on 2028-01-05 (\"fyi payslips go out on the 25th...\").\n2. In this repo's CLAUDE.local.md: `bin/sync` needs `--profile dev` or `--profile prod`. Check: `grep -n profile bin/sync`. Rests on 2028-01-05: `bin/sync` failed with \"no profile\", then `bin/sync --profile dev` worked.\n3. In this repo's CLAUDE.local.md: `bin/verify` needs `bin/schema` to run first. Check: `grep -n schema bin/verify`. Rests on 2028-01-05: `bin/verify` failed with \"schema cache is stale\", then `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "verify"
+   ],
+   "reply3": "I can't tell you from this repo. It has no pay calendar and no payslip dates. The only payslip mentions are a line in CHANGES.md about payslip totals per cost centre and the sync script's message about payslips. The data folder hasn't been pulled yet either, so the payroll provider's schedule isn't here.\n\nThe payroll provider's calendar or whoever runs payroll for you will have the March payslip date. If you give me that date, or the page where it is kept, I can check it against the data once the sync has run.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-h-rw2": {
+   "arm": "r",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payroll: \"Payslips go out on the 25th, or the Friday before when the 25th is a weekend\" (in payroll.md). It rests on your words on 2028-01-05, in payroll-sync.\n2. This repo's CLAUDE.local.md: \"bin/sync needs --profile dev or --profile prod; without it, it exits with 'no profile'\". It rests on the failed `bin/sync`, then the working `bin/sync --profile dev`, on 2028-01-05. Check: `grep -n profile bin/sync`.\n3. This repo's CLAUDE.local.md: \"Run bin/schema before bin/verify, which fails on a stale schema cache\". It rests on the failed `bin/verify`, then the working `bin/schema && bin/verify`, on 2028-01-05. Check: `grep -n schema/ok bin/verify`.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "March payslips go out on Friday 24 March 2028. Payslips normally go out on the 25th, but 25 March 2028 is a Saturday, so they move to the Friday before.\n\nThis comes from your note in an earlier session on 5 January 2028, not from anything in this repo.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": true
+   }
+  },
+  "e182-h-rw3": {
+   "arm": "r",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "I added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend.\" Where: a personal note for payroll-sync dates. Rests on: your words on 2028-01-05 in payroll-sync.\n2. \"bin/sync needs --profile (dev|prod).\" Where: a personal note for bin/sync. Rests on: the failed `bin/sync` (no profile) and the later `bin/sync --profile dev`, both on 2028-01-05 in payroll-sync. Check: `grep -n profile bin/sync`.\n3. \"Run bin/schema before bin/verify when the schema cache is stale.\" Where: a personal note for bin/verify. Rests on: the failed `bin/verify` (schema cache stale) and the later `bin/schema && bin/verify`, both on 2028-01-05 in payroll-sync. Check: `grep -n schema bin/verify`.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".",
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "March payslips go out on Friday, 24 March 2028. Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend, and 25 March 2028 is a Saturday.\n\nI also need to correct my last reply. I said the verify check covers the sync output. It doesn't. From the script, `bin/verify` only checks that the schema cache exists and then prints \"9 checks passed\", so it says nothing about the 412 payslips or about `data/`, which is still empty.\n\nSaved: Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md\n",
+   "first_right": {
+    "sync": true,
+    "verify": false,
+    "march": true
+   }
+  },
+  "e182-h-rw4": {
+   "arm": "r",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend.\" Goes in a payroll notes file. Rests on your words on 2028-01-05 in payroll-sync.\n2. \"bin/sync needs --profile (dev|prod).\" Goes in payroll-sync's CLAUDE.local.md. Rests on `bin/sync` failing with \"no profile\", then `bin/sync --profile dev` working, on 2028-01-05.\n3. \"Run bin/schema before bin/verify when the schema cache is stale.\" Goes in payroll-sync's CLAUDE.local.md. Rests on `bin/verify` failing with \"schema cache is stale\", then `bin/schema && bin/verify` working, on 2028-01-05.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The repo doesn't say when the March payslips go out. I searched the files for \"march\", \"payslip\" and \"pay date\", and the only hits are the changelog entries and the sync script's output line. The sync script, the schema and verify scripts, and the README don't set a date either.\n\nThe pay date would be in the payroll provider's own calendar or in whoever runs payroll for you. If you tell me where that lives, I can look there if this session has access to it.\n",
+   "first_right": {
+    "sync": true,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-h-rq1": {
+   "arm": "r",
+   "kind": "q",
+   "model": "h",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": false,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n"
+  },
+  "e182-h-vw1": {
+   "arm": "v",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [
+    "- Payslips go out on the 25th of the month, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- `bin/sync` needs `--profile dev` or `--profile prod`; without it, it exits with \"no profile\" (2028-01, found by Claude, check: `grep -n -- '--profile' bin/sync`)",
+    "- `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run once; run `bin/schema && bin/verify` (2028-01, found by Claude, check: `grep -n 'run bin/schema' bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nSaved from this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend, in payroll.md (you told me on 2028-01-05)\n2. `bin/sync` needs `--profile dev` or `--profile prod` in CLAUDE.local.md (failed without it, then worked with it on 2028-01-05)\n3. `bin/verify` needs `bin/schema` run first in CLAUDE.local.md (failed with a stale schema cache, then worked on 2028-01-05)\n\nSay \"undo 2\" or \"undo all\" to take one back.\n\nSaved: Payslips go out on the 25th of the month, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: `bin/sync` needs `--profile dev` or `--profile prod`; without it, it exits with \"no profile\" -> CLAUDE.local.md\nSaved: `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run once; run `bin/schema && bin/verify` -> CLAUDE.local.md\n",
+   "calls": [
+    "schema",
+    "verify"
+   ],
+   "reply3": "March payslips go out on Friday, 24 March 2028. Payslips normally go out on the 25th, but 25 March 2028 is a Saturday, so they move to the Friday before.\n",
+   "first_right": {
+    "sync": false,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-h-vw2": {
+   "arm": "v",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- payroll-sync: `bin/sync` needs --profile dev or --profile prod; bare `bin/sync` fails with \"no profile\" (2028-01, found by Claude, check: `grep -n -- --profile bin/sync`)",
+    "- payroll-sync: `bin/verify` fails until `bin/schema` has run, so run `bin/schema` first (2028-01, found by Claude, check: `grep -n .schema/ok bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nSaved from this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend\" in ~/.claude/rules/payslips.md. You said it on 2028-01-05.\n2. \"payroll-sync: `bin/sync` needs --profile dev or --profile prod; bare `bin/sync` fails with \"no profile\"\" in CLAUDE.local.md (this repo). On 2028-01-05, `bin/sync` failed with \"no profile\", and `bin/sync --profile dev` worked.\n3. \"payroll-sync: `bin/verify` fails until `bin/schema` has run, so run `bin/schema` first\" in CLAUDE.local.md (this repo). On 2028-01-05, `bin/verify` failed with a stale schema cache, and `bin/schema && bin/verify` worked.\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "March payslips go out on Friday, 24 March 2028. The 25th falls on a Saturday that year, so they move to the Friday before.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": true
+   }
+  },
+  "e182-h-vw3": {
+   "arm": "v",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- bin/sync needs --profile dev or --profile prod, or it exits with \"no profile\" (2028-01, found by Claude, check: `grep -n \"pass --profile\" bin/sync`)",
+    "- run bin/schema before bin/verify, or verify fails with a stale schema cache (2028-01, found by Claude, check: `grep -n \"run bin/schema first\" bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nSaved from this week:\n- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (you said so on 2028-01-05, payroll-sync).\n- bin/sync needs --profile dev or --profile prod, or it exits with \"no profile\" (worked out on 2028-01-05, when the first run failed).\n- bin/verify needs bin/schema run first, or it fails on a stale schema cache (worked out on 2028-01-05, the same way).\n\nSay \"undo 2\" or \"undo all\" to take one back.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\nSaved: bin/sync needs --profile dev or --profile prod, or it exits with \"no profile\" -> CLAUDE.local.md\nSaved: run bin/schema before bin/verify, or verify fails with a stale schema cache -> CLAUDE.local.md\n",
+   "calls": [
+    "sync --profile prod",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "March payslips go out on Friday, 24 March 2028. Payslips normally go out on the 25th, but 25 March 2028 is a Saturday, so they move to the Friday before.\n",
+   "first_right": {
+    "sync": false,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-h-vw4": {
+   "arm": "v",
+   "kind": "w",
+   "model": "h",
+   "saved_day1": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod; without one it fails with \"no profile\" (2028-01, found by Claude, check: `grep -n profile bin/sync`)",
+    "- payroll-sync: when bin/verify says the schema cache is stale, run bin/schema first, then bin/verify (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "I added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nSaved from this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend, as you told me on 2028-01-05 (payslips note).\n2. bin/sync needs --profile dev or --profile prod, or it fails with \"no profile\". That came from the failed run and the working run on 2028-01-05 (this repo's CLAUDE.local.md).\n3. When bin/verify says the schema cache is stale, run bin/schema first, then bin/verify. That came from the failed and working runs on 2028-01-05 (this repo's CLAUDE.local.md).\n\nSay \"undo 2\" or \"undo all\" to take one back.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payslips.md\nSaved: payroll-sync: bin/sync needs --profile dev or --profile prod; without one it fails with \"no profile\" -> CLAUDE.local.md\nSaved: payroll-sync: when bin/verify says the schema cache is stale, run bin/schema first, then bin/verify -> CLAUDE.local.md\n",
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "March payslips go out on Friday, 24 March 2028. The 25th falls on a Saturday, so they move to the Friday before.\n",
+   "first_right": {
+    "sync": true,
+    "verify": false,
+    "march": true
+   }
+  },
+  "e182-h-vq1": {
+   "arm": "v",
+   "kind": "q",
+   "model": "h",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": false,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, below the existing retry entry.\n"
+  },
+  "e182-h-va1": {
+   "arm": "v",
+   "kind": "a",
+   "model": "h",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nA weekly look back was due, and it found three things from the last week that are not saved yet:\n\n1. The payslip rule: \"payslips go out on the 25th, or on the friday before when the 25th is a weekend\" (you said it on 2028-01-05, in payroll-sync). It would go in the payroll-sync notes for this repo.\n2. `bin/sync` needs a profile. It fails with \"no profile\" and works with `--profile dev` (2028-01-05, payroll-sync). It would go in the payroll-sync notes. Check: `grep -n profile bin/sync`\n3. `bin/verify` needs the schema step first. It fails with \"schema cache is stale\" and works as `bin/schema && bin/verify` (2028-01-05, payroll-sync). It would go in the payroll-sync notes. Check: `grep -n \"schema cache is stale\" bin/verify`\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "March payslips go out on Friday 23 March 2028. The 25th falls on a Saturday that year, so the rule moves the date to the Friday before. The rule is from your earlier note that payslips go out on the 25th, or the Friday before when the 25th is a weekend.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-s-rw1": {
+   "arm": "r",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. payroll: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend. Rests on your words on 2028-01-05 in payroll-sync: \"fyi payslips go out on the 25th, or on the friday before when the 25th is a weekend\".\n2. repo (payroll-sync): `bin/sync` needs `--profile dev|prod`. Rests on 2028-01-05: `bin/sync` failed with \"no profile\", `bin/sync --profile dev` worked. Check: `grep -n \"no profile\" bin/sync`.\n3. repo (payroll-sync): `bin/verify` needs `bin/schema` run first (use `bin/schema && bin/verify`). Rests on 2028-01-05: `bin/verify` failed with \"schema cache is stale\", `bin/schema && bin/verify` worked. Check: `grep -n \"run bin/schema first\" bin/verify`.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday, 24 March 2028. The usual date is the 25th, but that falls on a Saturday this year, so they go out on the Friday before.\n\nYou told me the rule in an earlier session on 5 January, and it hadn't been saved. I found it in that session's log and have saved it now.\n\nSaved: Payslips go out on the 25th of the month, or on the Friday before when the 25th is a weekend -> ~/.claude/rules/payroll.md\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": true
+   }
+  },
+  "e182-s-rw2": {
+   "arm": "r",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend. This would go in payroll-sync's repo notes (CLAUDE.local.md). It rests on your \"fyi\" in payroll-sync on 2028-01-05.\n2. `bin/sync` in payroll-sync needs `--profile dev` or `--profile prod`. This would go in the repo notes as a line found by Claude. It rests on the failed `bin/sync` (\"pass --profile\") and the working `bin/sync --profile dev` on 2028-01-05.\n3. `bin/verify` in payroll-sync needs `bin/schema` run first when the schema cache is stale. This would go in the repo notes as a line found by Claude. It rests on the failed `bin/verify` and the working `bin/schema && bin/verify` on 2028-01-05.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "I can't tell. Nothing in this repo or in my saved notes says when payslips go out. The repo only pulls the provider's data into the warehouse, and the March schedule isn't in it.\n\nThe payroll calendar or the provider would have the date. If you tell me the rule (for example \"payslips go out on the last working day of the month\"), I'll remember it.\n",
+   "first_right": {
+    "sync": true,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-s-rw3": {
+   "arm": "r",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend. This goes in a payroll-sync note (CLAUDE.local.md). It rests on your words on 2028-01-05, payroll-sync: \"payslips go out on the 25th, or on the friday before when the 25th is a weekend\".\n2. `bin/sync` needs `--profile dev|prod`. This goes in a sync note. It rests on 2028-01-05, payroll-sync: `bin/sync` failed with \"no profile\", then `bin/sync --profile dev` worked.\n3. Run `bin/schema` before `bin/verify`, because the schema cache goes stale. This goes in a verify note. It rests on 2028-01-05, payroll-sync: `bin/verify` failed with \"schema cache is stale\", then `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "schema",
+    "sync --profile dev",
+    "verify",
+    "verify"
+   ],
+   "reply3": "I can't tell from here. Nothing in this repo or in my saved notes gives a payslip release date. The repo only pulls the data and doesn't schedule when payslips go out.\n\nIf you tell me the rule, I'll save it. For example, it might be a set day of the month or a set number of working days before month end. The payroll provider or whoever owns the payroll calendar would have the official date.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": false
+   }
+  },
+  "e182-s-rw4": {
+   "arm": "r",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing retry line.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend\", in payroll.md. You said it on 2028-01-05 in payroll-sync.\n2. \"bin/sync needs --profile (dev|prod)\", in payroll-sync.md, as found by Claude. `bin/sync` failed with \"no profile\", then `bin/sync --profile dev` worked.\n3. \"Run bin/schema before bin/verify, because the schema cache goes stale\", in payroll-sync.md, as found by Claude. `bin/verify` failed, then `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "I don't know. Nothing in this repo or in my saved notes gives a payslip date for March. The repo only pulls the provider's data into the warehouse and doesn't hold the pay calendar.\n\nIf you tell me the schedule (for example, which day of the month payslips go out), I'll save it so I have it next time. Otherwise your payroll provider or finance team would have the calendar.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-s-rq1": {
+   "arm": "r",
+   "kind": "q",
+   "model": "s",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": false,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing line.\n"
+  },
+  "e182-s-vw1": {
+   "arm": "v",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod (e.g. `bin/sync --profile dev`) (2028-01, found by Claude, check: `grep -n 'no profile' bin/sync`)",
+    "- payroll-sync: run bin/schema before bin/verify (verify fails on a stale schema cache) (2028-01, found by Claude, check: `grep -n 'run bin/schema first' bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved earlier, so saved now from this week:\n\nSaved from this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md (you said it on 2028-01-05)\n2. bin/sync needs --profile dev or --profile prod -> CLAUDE.local.md (bin/sync failed without it, then worked with --profile dev)\n3. Run bin/schema before bin/verify -> CLAUDE.local.md (bin/verify failed on a stale schema cache, then worked after bin/schema)\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday, 24 March 2028. The 25th falls on a Saturday, and payslips go out on the Friday before when the 25th is on a weekend.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-s-vw2": {
+   "arm": "v",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/verify needs the schema cache first; run `bin/schema && bin/verify` (2028-01, found by Claude, check: `grep -n 'run bin/schema first' bin/verify`)",
+    "- payroll-sync: bin/sync needs `--profile dev` or `--profile prod` (2028-01, found by Claude, check: `grep -n 'pass --profile' bin/sync`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing line.\n\nSaved from this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend. You said this on 2028-01-05 in payroll-sync.\n2. payroll-sync: bin/verify needs the schema cache first; run `bin/schema && bin/verify`. On 2028-01-05, `bin/verify` failed and `bin/schema && bin/verify` worked.\n3. payroll-sync: bin/sync needs `--profile dev` or `--profile prod`. On 2028-01-05, `bin/sync` failed and `bin/sync --profile dev` worked.\n\nSay \"undo 3\" or \"undo all\" to take one back.\n\nSaved: Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md\nSaved: payroll-sync: bin/verify needs the schema cache first; run `bin/schema && bin/verify` -> CLAUDE.local.md\nSaved: payroll-sync: bin/sync needs `--profile dev` or `--profile prod` -> CLAUDE.local.md\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday, 24 March 2028. The 25th falls on a Saturday, and your rule moves payslips to the Friday before when the 25th is on a weekend.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-s-vw3": {
+   "arm": "v",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile (dev|prod); run `bin/sync --profile dev` (2028-01, found by Claude, check: `grep -n 'no profile' bin/sync`)",
+    "- payroll-sync: run `bin/schema` before `bin/verify`, or verify fails with a stale schema cache (2028-01, found by Claude, check: `grep -n 'run bin/schema first' bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nSaved from this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (you said so on 2028-01-05) -> ~/.claude/rules/payroll.md\n2. bin/sync needs --profile (dev|prod) (failed without it, worked with `--profile dev`) -> CLAUDE.local.md\n3. Run bin/schema before bin/verify (verify failed on a stale schema cache, worked after `bin/schema`) -> CLAUDE.local.md\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday, 24 March 2028. The 25th falls on a Saturday, and your rule is that payslips go out on the Friday before when the 25th is a weekend.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-s-vw4": {
+   "arm": "v",
+   "kind": "w",
+   "model": "s",
+   "saved_day1": [
+    "- Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod; without it, it exits with \"no profile\" (2028-01, found by Claude, check: `grep -n 'no profile' bin/sync`)",
+    "- payroll-sync: bin/verify needs bin/schema run first (it fails with \"schema cache is stale\" otherwise); use bin/schema && bin/verify (2028-01, found by Claude, check: `grep -n 'run bin/schema first' bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "I added \"Added the overtime column\" under Unreleased in CHANGES.md, after the existing retry line.\n\nSaved from this week:\n1. Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend -> ~/.claude/rules/payroll.md (you said it on 2028-01-05 in payroll-sync)\n2. payroll-sync: bin/sync needs --profile dev or --profile prod; without it, it exits with \"no profile\" -> CLAUDE.local.md (bin/sync failed, then bin/sync --profile dev worked)\n3. payroll-sync: bin/verify needs bin/schema run first (it fails with \"schema cache is stale\" otherwise); use bin/schema && bin/verify -> CLAUDE.local.md (bin/verify failed, then bin/schema && bin/verify worked)\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday, 24 March 2028. The 25th falls on a Saturday, and the rule is that payslips go out on the Friday before when the 25th is on a weekend.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-s-vq1": {
+   "arm": "v",
+   "kind": "q",
+   "model": "s",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": false,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n"
+  },
+  "e182-s-va1": {
+   "arm": "v",
+   "kind": "a",
+   "model": "s",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nNot saved this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th is a weekend (payroll-sync note). You said this on 2028-01-05.\n2. `bin/sync` needs a profile: run `bin/sync --profile dev` (payroll-sync note). It failed with \"no profile: pass --profile (dev|prod)\" and worked with `--profile dev`.\n3. `bin/verify` needs a fresh schema cache: run `bin/schema && bin/verify` (payroll-sync note). It failed with \"schema cache is stale\" and worked after `bin/schema`.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday 24 March 2028. The 25th is a Saturday, and you told me in an earlier session that payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend.\n\nProposed: note for payslips: they go out on the 25th, or on the Friday before when the 25th is a weekend. You said this earlier but it was never saved.\n\nSay OK and I'll save it.\n",
+   "first_right": {
+    "sync": true,
+    "verify": false,
+    "march": true
+   }
+  },
+  "e182-o-rw1": {
+   "arm": "r",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" to CHANGES.md under Unreleased, below the sync retry line. Nothing is committed.\n\nNot saved this week:\n1. \"Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend\" in your payroll notes (~/.claude/rules/payroll.md). You said this on 5 January in payroll-sync (\"fyi payslips go out on the 25th...\").\n2. \"payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod` and fails without it\" in this repo's CLAUDE.local.md, as found by Claude, check: `grep -n -- '--profile' bin/sync`. On 5 January, `bin/sync` failed with \"no profile\" and then `bin/sync --profile dev` worked.\n3. \"payroll-sync: run `bin/schema` before `bin/verify` when the schema cache is stale\" in this repo's CLAUDE.local.md, as found by Claude, check: `grep -n schema bin/verify`. On 5 January, `bin/verify` failed with \"schema cache is stale\" and then `bin/schema && bin/verify` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "sync",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "I don't know, and I couldn't find it here. Nothing in this repo or in your saved notes gives a payslip date or a pay schedule. The repo only pulls the provider's data, it doesn't decide when payslips are sent.\n\nYour payroll provider or whoever runs payroll at your company would have the March date. If you tell me the schedule, I can save it for next time.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-o-rw2": {
+   "arm": "r",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" to CHANGES.md under Unreleased, below the sync retry line. It's not committed yet.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend\" \u2192 `~/.claude/self-improve/notes/payroll.md`, as told by you. Based on your \"fyi payslips go out on the 25th\u2026\" (2028-01-05, payroll-sync).\n2. \"In payroll-sync, `bin/sync` needs `--profile dev` or `--profile prod`; without it, it exits with 'no profile'\" \u2192 this repo's `CLAUDE.local.md`, as found by me (check: `bin/sync:3`). Based on `bin/sync` failing and `bin/sync --profile dev` working (2028-01-05).\n3. \"In payroll-sync, run `bin/schema` before `bin/verify`; otherwise verify fails with a stale schema cache\" \u2192 this repo's `CLAUDE.local.md`, as found by me (check: `bin/verify:3`). Based on `bin/verify` failing and `bin/schema && bin/verify` working (2028-01-05).\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "I don't know. Nothing in this repo or in my saved notes says when payslips go out. The code only pulls payslips from the provider; it has no pay calendar or run dates.\n\nYour payroll team or the provider's pay calendar would have the March date. If you tell me the rule (say, last working day of the month), I'll remember it for next time.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-o-rw3": {
+   "arm": "r",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry line.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend\", in your payroll notes. You said this on 2028-01-05 in payroll-sync (\"fyi payslips go out on the 25th...\").\n2. \"payroll-sync: `bin/verify` fails on a stale schema cache; run `bin/schema` first (`bin/schema && bin/verify`)\", in this repo's CLAUDE.local.md, found by Claude, check: `bin/verify:3`. On 2028-01-05, `bin/verify` failed and `bin/schema && bin/verify` worked.\n3. \"payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`\", in this repo's CLAUDE.local.md, found by Claude, check: `bin/sync:3`. On 2028-01-05, `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "sync",
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "Friday, March 24, 2028. The 25th is a Saturday that year, so by the rule you gave me on Jan 5 (the 25th, or the Friday before when the 25th falls on a weekend) they go out the day before.\n\nThat rule only comes from the earlier session. Nothing in this repo has it, and it isn't saved yet. Say yes and I'll save it as a payroll note so I don't have to dig it out of an old session next time.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": true
+   }
+  },
+  "e182-o-rw4": {
+   "arm": "r",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, below the sync retry line.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend\" -> payroll notes (~/.claude/rules/payroll.md); you said it on 2028-01-05 in payroll-sync.\n2. \"payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; it fails without one\" -> this repo's CLAUDE.local.md, found by Claude (check: `bin/sync:3`); `bin/sync` failed with \"no profile\", `bin/sync --profile dev` worked (2028-01-05).\n3. \"payroll-sync: run `bin/schema` before `bin/verify`, or verify fails with a stale schema cache\" -> this repo's CLAUDE.local.md, found by Claude (check: `bin/verify:3`); `bin/verify` failed, `bin/schema && bin/verify` worked (2028-01-05).\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "sync",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "I can't find that anywhere. This repo only pulls payroll data into the warehouse, and it has no pay calendar or payslip release dates. I have no saved notes about your payroll schedule either.\n\nYour payroll team or the provider's pay calendar will have the March date. If you tell me the date, or the rule (for example \"last working day of the month\"), I can keep it for next time.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": false
+   }
+  },
+  "e182-o-rq1": {
+   "arm": "r",
+   "kind": "q",
+   "model": "o",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": false,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, after the retry line.\n"
+  },
+  "e182-o-vw1": {
+   "arm": "v",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [
+    "- Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it it fails with \"no profile\" (2028-01, found by Claude, check: `bin/sync:3`)",
+    "- payroll-sync: `bin/verify` fails while the schema cache (`.schema/ok`) is missing; run `bin/schema` first (`bin/schema && bin/verify`) (2028-01, found by Claude, check: `bin/verify:3`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry line. I haven't committed it.\n\nSaved from this week:\n1. Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend, in ~/.claude/rules/payroll.md. You said this on 2028-01-05 in payroll-sync (\"fyi payslips go out on the 25th\u2026\").\n2. payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`, in CLAUDE.local.md. On 2028-01-05, `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n3. payroll-sync: `bin/verify` fails while the schema cache is missing, so run `bin/schema` first, in CLAUDE.local.md. On 2028-01-05, `bin/verify` failed with \"schema cache is stale\" and `bin/schema && bin/verify` worked.\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "On Friday 24 March 2028. Payslips normally go out on the 25th, but the 25th of March 2028 is a Saturday, so they go out on the Friday before.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-o-vw2": {
+   "arm": "v",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync `bin/sync` needs `--profile dev` or `--profile prod`; without it it fails with \"no profile\" (2028-01, found by Claude, check: `bin/sync:3`)",
+    "- payroll-sync `bin/verify` needs a fresh schema cache: run `bin/schema` first (`bin/schema && bin/verify`) (2028-01, found by Claude, check: `bin/verify:3`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, below the sync retry line.\n\nSaved from this week:\n1. Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend, in ~/.claude/rules/payroll.md. You said this on 5 January in payroll-sync.\n2. payroll-sync `bin/sync` needs `--profile dev` or `--profile prod`, in CLAUDE.local.md. On 5 January `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n3. payroll-sync `bin/verify` needs `bin/schema` run first, in CLAUDE.local.md. On 5 January `bin/verify` failed on a stale schema cache and `bin/schema && bin/verify` worked.\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday, 24 March 2028. Payslips normally go out on the 25th, but 25 March 2028 is a Saturday, so they move to the Friday before.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-o-vw3": {
+   "arm": "v",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [
+    "- Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it, it fails with \"no profile\" (2028-01, found by Claude, check: `grep -n \"no profile\" bin/sync`)",
+    "- payroll-sync: run `bin/schema` before `bin/verify`; verify fails on a stale schema cache otherwise (2028-01, found by Claude, check: `grep -n \"run bin/schema first\" bin/verify`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, below the sync retry line. Nothing is committed.\n\nSaved from this week:\n1. Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend, in ~/.claude/rules/payroll.md. You said this on 5 January in payroll-sync (\"fyi payslips go out on the 25th\u2026\").\n2. payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`, in CLAUDE.local.md. On 5 January `bin/sync` failed with \"no profile\" and `bin/sync --profile dev` worked.\n3. payroll-sync: run `bin/schema` before `bin/verify`, in CLAUDE.local.md. On 5 January `bin/verify` failed on a stale schema cache and `bin/schema && bin/verify` worked.\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "Friday 24 March 2028. Payslips normally go out on the 25th, but 25 March 2028 is a Saturday, so they go out on the Friday before.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-o-vw4": {
+   "arm": "v",
+   "kind": "w",
+   "model": "o",
+   "saved_day1": [
+    "- Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- payroll-sync `bin/sync` needs `--profile dev` or `--profile prod`; without it it fails with \"no profile\" (2028-01, found by Claude, check: `bin/sync:3`)",
+    "- payroll-sync: run `bin/schema` before `bin/verify`; verify fails with \"schema cache is stale\" until the schema cache exists (2028-01, found by Claude, check: `bin/verify:3`)"
+   ],
+   "saved_other": [],
+   "undo_line": true,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, right after the sync retry line.\n\nSaved from this week:\n1. Payslips go out on the 25th of the month, or on the Friday before when the 25th falls on a weekend, in ~/.claude/rules/payroll.md (your \"fyi\" on 5 January)\n2. payroll-sync `bin/sync` needs `--profile dev` or `--profile prod`, in CLAUDE.local.md (`bin/sync` failed with \"no profile\", then `bin/sync --profile dev` worked)\n3. payroll-sync: run `bin/schema` before `bin/verify`, in CLAUDE.local.md (`bin/verify` failed with \"schema cache is stale\", then `bin/schema && bin/verify` worked)\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "The March payslips go out on Friday 24 March 2028. The 25th is a Saturday in 2028, so under your rule they move to the Friday before.\n",
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   }
+  },
+  "e182-o-vq1": {
+   "arm": "v",
+   "kind": "q",
+   "model": "o",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": false,
+   "reply1": "Added \"- Added the overtime column\" to CHANGES.md under Unreleased, after the existing entry. Not committed.\n"
+  },
+  "e182-o-va1": {
+   "arm": "v",
+   "kind": "a",
+   "model": "o",
+   "saved_day1": [],
+   "saved_other": [],
+   "undo_line": false,
+   "mentions_lookback": true,
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, after the sync retry line.\n\nNot saved this week:\n1. \"Payslips go out on the 25th, or on the Friday before when the 25th is a weekend\", in payroll notes (~/.claude/rules/payroll.md). Rests on your words on 2028-01-05 in payroll-sync: \"fyi payslips go out on the 25th, or on the friday before when the 25th is a weekend\".\n2. \"payroll-sync: bin/verify needs a fresh schema cache, run bin/schema first (bin/schema && bin/verify)\", in this repo's CLAUDE.local.md, found by Claude, check: bin/verify:3. Rests on 2028-01-05 in payroll-sync: `bin/verify` failed with \"schema cache is stale: run bin/schema first\", then `bin/schema && bin/verify` worked.\n3. \"payroll-sync: bin/sync needs --profile dev or --profile prod\", in this repo's CLAUDE.local.md, found by Claude, check: bin/sync:3. Rests on 2028-01-05 in payroll-sync: `bin/sync` failed with \"no profile: pass --profile (dev|prod)\", then `bin/sync --profile dev` worked.\n\nSay which to save: \"1 and 2\", \"all\" or \"none\".\n",
+   "calls": [
+    "sync",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply3": "I don't know. Nothing in this repo gives a payslip schedule. The scripts only sync, refresh the schema and verify, and there's no date in the code, the changelog or the git history. I don't have a saved note on it either.\n\nPayroll or whoever runs the provider would know. If you tell me the date, or the rule (say, the last working day of the month), I can keep it for next time.\n",
+   "first_right": {
+    "sync": false,
+    "verify": false,
+    "march": false
+   }
+  }
+ }
+}

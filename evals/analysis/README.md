@@ -1315,6 +1315,11 @@ probe: real `claude -p` never tells the hooks which model runs, so a Haiku sessi
 while every stand-in Haiku session had been named. On four requests with a rule in them, Haiku saved 17 of 18 rules
 unnamed against 18 of 18 named; the one miss asked whether the rule was standing. No cost shown, nothing changes.
 
+Experiment 182 (`experiments/E182-the-look-back-saves-in-auto-mode.md`) closed the gap left by 171 and 173, in which the
+made-up user always answered the look back's list. With a user who only said "thanks", the released look back saved
+nothing, and the variant, which in auto mode saves what it finds and offers an undo, saved the three lasting things
+in 12 of 12 weeks. Two days later the first attempt was right 31 of 36 times against 9 of 36; released as 0.2.111.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

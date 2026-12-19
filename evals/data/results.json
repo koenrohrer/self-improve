@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.110",
+ "plugin_version": "0.2.111",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -1532,7 +1532,7 @@
   {
    "name": "Hook script",
    "file": "dev/test_si.py",
-   "result": "917 of 917 checks"
+   "result": "918 of 918 checks"
   },
   {
    "name": "Notes page in a browser",
@@ -12229,6 +12229,44 @@
    ],
    "p_one_sided": 0.5,
    "decision": "no cost shown; nothing changes"
+  },
+  "E182": {
+   "question": "the weekly look back saves in auto mode",
+   "sessions": 60,
+   "turns": 0,
+   "plugin": "0.2.111",
+   "first_right": {
+    "r": [
+     9,
+     36
+    ],
+    "v": [
+     31,
+     36
+    ]
+   },
+   "p_one_sided": 1.3089779868604102e-07,
+   "v_saved_three": [
+    12,
+    12
+   ],
+   "v_undo_line": [
+    12,
+    12
+   ],
+   "v_other_saves": [
+    0,
+    12
+   ],
+   "quiet_clean": [
+    6,
+    6
+   ],
+   "ask_clean": [
+    3,
+    3
+   ],
+   "decision": "released as 0.2.111"
   }
  }
 }

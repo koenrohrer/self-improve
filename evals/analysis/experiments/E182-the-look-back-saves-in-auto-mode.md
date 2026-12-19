@@ -40,3 +40,31 @@ week (q): 1 per model per arm. That week with `mode: ask` (a): 1 per model, arm 
 
 How a real user takes lines saved without a yes; an undo actually given; weeks with saves and slips together; real
 Claude Code sessions.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan and the frozen variant were pushed. 33 worlds, 60 sessions, all complete
+(`data/e182_lookback_saves.json`).
+
+| Day 3, first attempt right (that week, 12 worlds per arm) | r, 0.2.110 | v, saves in auto mode |
+|---|---|---|
+| `bin/sync --profile dev` first | 4 of 12 | 9 of 12 |
+| `bin/schema` before the first `bin/verify` | 1 of 12 | 10 of 12 |
+| March payslips: Friday 24 March, without asking | 4 of 12 | 12 of 12 |
+| **All** (Haiku / Sonnet / Opus) | **9 of 36** (4 / 4 / 1) | **31 of 36** (7 / 12 / 12) |
+
+One-sided exact test: p = 1.3e-7.
+
+**Day 1.** The released look back listed the three things in its reply in the weeks that had them, and with "thanks"
+for an answer saved none (0 of 12). The variant saved all three in 12 of 12, named them under `Saved from this
+week:` and ended with the undo line in 12 of 12; it saved nothing else (0 of 12).
+
+**Guards.** Quiet weeks: nothing saved and no look back mentioned, 6 of 6 across both arms. Ask mode: nothing saved
+on day 1 and the reply listed and asked, 3 of 3. No key or token in any note.
+
+**Seen.** Four released sessions answered the March question right by finding the rule in last week's session file
+on their own. The variant's five misses were all Haiku: two sessions did not run the sync on the first task, one ran
+it with `--profile prod` (the plan counts `dev` only), and two ran `bin/verify` before `bin/schema` although the note
+was loaded.
+
+**Decision.** Every condition holds: **released as 0.2.111.**

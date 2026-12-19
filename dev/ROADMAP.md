@@ -431,7 +431,7 @@ step behind its own experiment with the plan committed first:
      Experiment 179: the correction reached the author 12 of 12 (6), shared 12 of 12 (9), personal line kept 12 of 12; not released, because one session pushed after "ok, go ahead" (the released plugin did the same once in 178). Second attempt: experiment 180.
      Experiment 180: that second attempt held every condition: the correction reached the author 12 of 12, no push, personal line kept 12 of 12. **0.2.110.**
      Priority 4: `evals/harness/real.py` plays a round through real `claude -p` (dry, probe without a credential, live with a key the user controls). Its probe found that `claude -p` never names the model to the hooks. Experiment 181: Haiku's first turn without the name saved 17 of 18 rules against 18 of 18; no cost shown, nothing changes. Next for priority 4: a live run when the user's VM or key is there.
-     Experiment 182, planned (priority 1, the gap left): the weekly short look back saves in auto mode instead of waiting for an answer, with a user who does not answer the list; both arms side by side. 60 sessions.
+     Experiment 182 (priority 1): the weekly look back saves in auto mode, with an undo line: first attempts right 31 of 36 against 9 of 36 with a user who does not answer the list. **0.2.111.**
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
