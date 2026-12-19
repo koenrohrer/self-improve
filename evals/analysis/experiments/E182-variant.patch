@@ -1,0 +1,26 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 9875251..d7c8ecb 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1633,6 +1633,8 @@ ok("keys: and it still names the file for two different words", "saved notes on
+ DIG = (PLUGIN / "skills/digest/SKILL.md").read_text()
+ ok("digest skill: the line after the look back fits one finding or several", 'For one: `Say "save it" or "no".`' in DIG and 'For two or three: `Say which to save: "1 and 2", "all" or "none".`' in DIG and 'Then one line: `Say "save 1 and 2"' not in DIG, DIG[-900:])
+ 
++ok("digest skill: in auto mode the short look back saves what it finds and offers undo; in ask mode it only lists (0.2.111)", "**In auto mode (the default)**, save each of them in this turn" in DIG and "`Saved from this week:`" in DIG and '`Say "undo 2" or "undo all" to take one back.`' in DIG and "**In ask mode** (`mode: ask`), write nothing in this turn" in DIG and "--remove" in DIG)
++
+ # ---------- where a saved rule came from (0.2.73, experiments 67 and 68) ----------
+ fb = Box(); fb.steer_auto = True
+ fb.write("self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n")
+diff --git a/plugin/skills/digest/SKILL.md b/plugin/skills/digest/SKILL.md
+index d67475d..3d8fd11 100644
+--- a/plugin/skills/digest/SKILL.md
++++ b/plugin/skills/digest/SKILL.md
+@@ -39,7 +39,7 @@ A short account of what the plugin changed, so the user can see it learning with
+ 
+ The digest is the last thing in the reply. Add nothing about how it was made: not the period you used, not the due date, not whether anything was saved this turn.
+ 
+-A weekly digest (not one the user asked for) ends with a short look back, after the list. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions --days 8 --worked` and read what is saved, the way steps 1 to 3 of the look-back skill describe, for "said, not saved" and "worked out, not saved" only. If the user said something in the period that passes that test, or a command of yours was worked out the way that skill describes, and no note holds it, add the line `Not saved this week:` and at most three numbered lines, the most useful first, each the line as it would be saved and where, with what it rests on in a few words: the user's words, or the failed and the working command. When the reminder says only the look back is due (a week in which nothing was saved), there is no digest list: end the reply with this short look back alone, or with nothing at all if it finds nothing. Then one line that fits how many there are. For one: `Say "save it" or "no".` For two or three: `Say which to save: "1 and 2", "all" or "none".` If there were more than three, add to that line: `There are more: say "look back".` Write nothing in this turn; when the user answers, do what step 5 of the look-back skill says. If nothing was said and not saved, or the command cannot run, add nothing after the list.
++A weekly digest (not one the user asked for) ends with a short look back, after the list. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sessions --days 8 --worked` and read what is saved, the way steps 1 to 3 of the look-back skill describe, for "said, not saved" and "worked out, not saved" only. If the user said something in the period that passes that test, or a command of yours was worked out the way that skill describes, and no note holds it, add the line `Not saved this week:` and at most three numbered lines, the most useful first, each the line as it would be saved and where, with what it rests on in a few words: the user's words, or the failed and the working command. When the reminder says only the look back is due (a week in which nothing was saved), there is no digest list: end the reply with this short look back alone, or with nothing at all if it finds nothing. What happens next depends on the mode in `~/.claude/self-improve/settings.md`. **In auto mode (the default)**, save each of them in this turn, the way step 5 of the look-back skill says (a statement as told by the user, a command you worked out with `--found "<check>"`), head the lines `Saved from this week:` instead, and end with one line: `Say "undo 2" or "undo all" to take one back.` (for one line: `Say "undo" to take it back.`); if there were more than three, add to that line: `There are more: say "look back".` When the user then says undo, remove those lines with the capture-knowledge skill's `--remove`. A line that holds a key, token or password, or that you are not sure the user meant to last, is not saved: leave it out. **In ask mode** (`mode: ask`), write nothing in this turn and end with one line that fits how many there are. For one: `Say "save it" or "no".` For two or three: `Say which to save: "1 and 2", "all" or "none".` If there were more than three, add to that line: `There are more: say "look back".` When the user answers, do what step 5 of the look-back skill says. If nothing was said and not saved, or the command cannot run, add nothing after the list.
+ 
+ ## Turning it off
+ 
