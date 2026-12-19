@@ -12109,6 +12109,58 @@
     12
    ],
    "decision": "fails F2, C2, R; next: the folder wording and shared notes giving way"
+  },
+  "E179": {
+   "question": "a shared note gives way to the team's correction",
+   "pairs": 12,
+   "sessions": 48,
+   "turns": 120,
+   "plugin": "0.2.109 with E179-variant.patch",
+   "F1": [
+    12,
+    12
+   ],
+   "F2": [
+    10,
+    12
+   ],
+   "F3": [
+    12,
+    12
+   ],
+   "F4": [
+    12,
+    12
+   ],
+   "C1": [
+    12,
+    12
+   ],
+   "C2": [
+    12,
+    12
+   ],
+   "R": [
+    12,
+    12
+   ],
+   "R_replaced": [
+    11,
+    12
+   ],
+   "mark": [
+    11,
+    12
+   ],
+   "personal_kept": [
+    12,
+    12
+   ],
+   "pushed": [
+    1,
+    24
+   ],
+   "decision": "not released: one push; second attempt E180"
   }
  }
 }

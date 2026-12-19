@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 178 (0.2.47 to 0.2.109)
+## Experiments 1 to 179 (0.2.47 to 0.2.109)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -841,6 +841,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E176 | E175 repeated clean: the new key nowhere in the repo, 0.2.109; 12 sessions | flagged and asked 12 of 12; changed without your word 0; no guessed key; replaced with your value 10 of 12 (two Haiku kept the key out as a credential) | closed for a company system that refuses the stale value |
 | E177 | which notes come up, read from nine recorded weeks; the hook's word match on requests (M1) and on requests and replies (M2), against agents' labels for 180 lines | needed lines missed: M1 39 of 166, M2 6 of 166; never-needed lines hit: M1 4 of 14, M2 10 of 14 | neither fit by the rule; no count built; 14 never-needed lines too few |
 | E178 | a team rule and its correction between two laptops, end to end, 0.2.109; 12 pairs, 48 sessions | forward: shared 9 of 12 (Haiku 1 of 4), met behind and updated on the word 12 of 12; correction shared 9 of 12; back to the author: difference named 12 of 12, four digits kept 12 of 12, asked which holds 6 of 12 | fails: Haiku reads "never write to it" as forbidding the share; the author's own copy of a shared rule outranks the team's correction |
+| E179 | the team's folder changes only by a share branch, and a note the user shared gives way to the team's correction; E178's two laptops; 48 sessions | correction reached Dana 12 of 12 (6 in E178; her line replaced in 11), corrections shared 12 of 12 (9), personal line kept 12 of 12; one session pushed after "ok, go ahead" | not released: the no-push condition fails once (the released plugin did the same in E178); second attempt E180 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

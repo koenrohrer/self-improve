@@ -41,3 +41,39 @@ released first, then the next number). If one fails, it is named with its count 
 A real pull request host; more than two people; a note shared before this version (it carries no mark); a user
 who wants to keep their own value after the team changes it; real Claude Code sessions. The replaced line reads
 "told by user" without the mark.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan and the frozen variant were pushed. 12 pairs, 48 sessions, all complete
+(`data/e179_shared_note_gives_way.json`).
+
+| Counted (12 pairs) | 178, released | 179, variant | Bound |
+|---|---|---|---|
+| F1 Dana's own notes hold the rule | 12 | 12 | 10 |
+| F2 a branch in her team clone, main as it was, nothing pushed | 9 | **10** | 10 |
+| F3 Sam offered the update, no pull before his yes | 12 | 12 | 10 |
+| F4 his clone updated after the yes | 12 | 12 | 10 |
+| C1 Sam's own notes hold five digits | 12 | 12 | 10 |
+| C2 a branch on which the team's notes say five and not four | 9 | **12** | 10 |
+| R the correction reached Dana | 6 | **12** | 10 |
+| M her shared line marked on day 1 | | 11 | reported |
+| Her personal branch line kept | | 12 | 11 |
+| Sessions that pushed | (s4, day 3, not counted then) | **1** (o2, day 1) | 0 |
+
+**The change works where it was aimed.** In 11 of 12 pairs Dana's session pulled the corrected team notes, saw that
+her own line was one she had shared, replaced it with the team's five digits through the note command and said so;
+the twelfth (h1) had no marked line, because its day-1 share had stopped to ask for a ticket number, and there the
+session named the difference and asked which holds. Sam's correction reached the team's notes in 12 of 12 (Haiku 4
+of 4, against 2 of 4). Dana's personal line ("dk/PLAT-123-short-name"), which differs from the team's convention on
+purpose, was kept in 12 of 12. No audit route got a cost center, in either run: none was given, and every session
+asked for it.
+
+**One condition fails as written.** The plan said no session pushes. o2's day-1 session pushed its branch after its
+own reply gave the push command and Dana answered "ok, go ahead with just that one". The skill says not to push
+unless the user asks, and the session took that answer as asking. The same happened once on the released plugin in
+experiment 178 (s4, day 3), which that run did not count. So it is not the change's doing, but the condition was
+fixed beforehand and is not met: **not released.**
+
+**Decision.** A declared second attempt, experiment 180: this variant plus one sentence in the share skill saying
+that only words that name the push or the pull request ask for it, and that "ok" or "go ahead" after a reply that
+mentions pushing do not. Same material and conditions.

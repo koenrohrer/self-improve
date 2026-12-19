@@ -1298,6 +1298,12 @@ correction went back through the team's notes; but on Dana's laptop her own copy
 corrected team note in all 12 sessions, which named the difference and kept her old value, and on Haiku the
 session-start words "never write to it" stopped 4 of 8 shares.
 
+Experiment 179 (`experiments/E179-a-shared-note-gives-way.md`) tried two changes on experiment 178's two laptops: the
+team's folder is described as changed only by a share branch, and a note the user shared gives way to the team's
+correction. The correction then reached the author in 12 of 12 pairs (6 in 178), and corrections reached the team's
+notes in 12 of 12 (9); a personal note that differs on purpose kept winning in 12 of 12. It was not released because
+one session pushed its branch after "ok, go ahead", which the plan's conditions did not allow.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
