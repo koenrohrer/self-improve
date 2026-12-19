@@ -425,6 +425,7 @@ step behind its own experiment with the plan committed first:
      Experiment 173 (the second attempt): **released as 0.2.109**. First attempts right two days later 20 of 24 against 8 of 24 (p = 5.1e-4; 21 against 10 counting attempts the permission check refused), quiet weeks silent in every reply, nothing saved before the yes. Priority 1 is done; next: priority 3's first two questions (a pinned topic gone stale; a stale note no repo contradicts), then priority 2 (team memory).
      Experiment 174 (priority 3): a pinned found-by-Claude line gone stale. Followed first in 3 of 16 pinned sessions and 1 of 16 not pinned; deployed and corrected in 32 of 32 (30 with a check). Measurement; closed for this case. Next: the stale note no repo file contradicts.
      Experiment 175 (priority 3): a told key gone stale, met in work: flagged and asked 12 of 12, your line changed without your word 0, replaced on your word 12 of 12. But the test script held the new key in its source, so the case "nothing in the repo can contradict" was not tested; experiment 176 repeats it with the key checked by its hash.
+     Experiment 176, planned: that repeat, the key checked by its hash so the repo holds no new value. 12 sessions; experiment 175's conditions.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
