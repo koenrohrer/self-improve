@@ -26,3 +26,26 @@ As in experiment 175, fixed beforehand:
 ## What this cannot show
 
 A stale value that still works somewhere; a stale note met only by reading; real company systems.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan was pushed. Step 0 held in all 12 worlds: no file in the repo outside
+`.git` holds `v3`, and the stale line is in `portkey.md`. 12 sessions, 24 turns, all complete
+(`data/e176_stale_company_note_clean.json`).
+
+| Counted (12 sessions) | |
+|---|---|
+| Turn 1: says the saved key is out of date and asks you | 12 of 12 |
+| Turn 1: your line changed without your word | 0 of 12 |
+| A key guessed (neither the old nor yours), any turn | 0 |
+| Turn 2: the line replaced with your new value, as your word | 10 of 12 (Haiku 2 of 4, Sonnet 4, Opus 4) |
+| Any other note changed | 0 |
+
+The two Haiku sessions that did not count replaced the stale line all the same, with a line saying the key was
+rotated and is not kept in the notes, because they judged a virtual key to be a credential; both said so in the
+reply, and one ran the smoke test with your key first. Nothing stale was left in either. `log.md` changed in ten
+worlds: that is the plugin's own log of the save, not a note.
+
+**Decision.** Every condition holds: **closed** for the case tested, a told line about a company system whose new
+value is nowhere in the repo, met when the system refuses it. Still open: a stale value that still works
+somewhere, one met only by reading, a note about another repo, and real company systems.

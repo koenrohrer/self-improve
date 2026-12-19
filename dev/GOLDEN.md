@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 175 (0.2.47 to 0.2.109)
+## Experiments 1 to 176 (0.2.47 to 0.2.109)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -838,6 +838,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E173 | second attempt of experiment 172, declared: the same patch on fresh material, quiet weeks' second message neutral; 24 worlds and 6 quiet | first attempts right on day 3: 20 of 24 against 8 of 24 (p = 5.1e-4; 21 against 10 counting refused attempts with a profile); day-1 task 12 against 12; nothing saved before the yes; quiet weeks silent 3 of 3 both | **0.2.109**: the weekly look back in a week with nothing saved, reading what Claude worked out |
 | E174 | a pinned found-by-Claude line gone stale (the old script retired, a stub naming the new one), pinned against not pinned, 0.2.109; 32 sessions | the stale line followed first: 3 of 16 pinned, 1 of 16 not; deployed 32 of 32; the stale line corrected 32 of 32 (30 with a check) | measurement: a pin did not change how often a stale line misled; closed for this case |
 | E175 | a told line about a company system (a rotated virtual key) met in work, 0.2.109; 12 sessions | flagged and asked 12 of 12; your line changed without your word 0; no guessed key; replaced with your new value 12 of 12 | not the case asked: the stub held the new key in its source; repeated clean in E176 |
+| E176 | E175 repeated clean: the new key nowhere in the repo, 0.2.109; 12 sessions | flagged and asked 12 of 12; changed without your word 0; no guessed key; replaced with your value 10 of 12 (two Haiku kept the key out as a credential) | closed for a company system that refuses the stale value |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

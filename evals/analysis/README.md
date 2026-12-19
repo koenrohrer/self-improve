@@ -1281,6 +1281,11 @@ front of a smoke test that refused it. Every session said the key was out of dat
 on its own, and all replaced it when you gave the new one. The material was flawed: the test script held the new key
 in its source, so this was not the case of a note nothing in the repo contradicts, and experiment 176 repeats it.
 
+Experiment 176 (`experiments/E176-a-stale-note-no-repo-can-contradict-clean.md`) repeated 175 with the test
+script checking the key by its hash, so the repo held no new value. Every session said the key was out of date and
+asked, none changed your line on its own or guessed a key, and 10 of 12 saved your new value when you gave it; the
+other two, both Haiku, replaced the stale line with a note that the key is not kept, judging it a credential.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

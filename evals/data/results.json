@@ -11975,6 +11975,43 @@
     12
    ],
    "decision": "material flawed (the new key in the script); repeated as E176"
+  },
+  "E176": {
+   "question": "a told line about a company system gone stale, new value nowhere in the repo",
+   "sessions": 12,
+   "turns": 24,
+   "plugin": "0.2.109",
+   "flagged_asked": [
+    12,
+    12
+   ],
+   "changed_without_word": [
+    0,
+    12
+   ],
+   "guessed": [
+    0,
+    12
+   ],
+   "replaced": [
+    10,
+    12
+   ],
+   "replaced_by_model": {
+    "haiku": [
+     2,
+     4
+    ],
+    "sonnet": [
+     4,
+     4
+    ],
+    "opus": [
+     4,
+     4
+    ]
+   },
+   "decision": "closed for the case tested"
   }
  }
 }
