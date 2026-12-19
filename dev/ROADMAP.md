@@ -429,7 +429,7 @@ step behind its own experiment with the plan committed first:
      Experiment 177 (priority 3, the count): read from nine recorded weeks, the hook's word match on requests missed 39 of 166 lines work needed; on requests and replies 6 of 166, but it hit 10 of the 14 lines nothing needed. Neither fit; no count built, and those weeks hold too few unneeded lines to test the masking side. Next: priority 2.
      Experiment 178 (priority 2): a team rule and its correction between two laptops: the rule reached the colleague (12 of 12), but the author's own copy outranked the team's correction (old value kept 12 of 12, asked 6 of 12), and Haiku stopped 4 of 8 shares on "never write to it". Next: those two changes.
      Experiment 179: the correction reached the author 12 of 12 (6), shared 12 of 12 (9), personal line kept 12 of 12; not released, because one session pushed after "ok, go ahead" (the released plugin did the same once in 178). Second attempt: experiment 180.
-     Experiment 180, planned: that second attempt, the share skill saying only words that name the push ask for it. 48 sessions.
+     Experiment 180: that second attempt held every condition: the correction reached the author 12 of 12, no push, personal line kept 12 of 12. **0.2.110.**
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

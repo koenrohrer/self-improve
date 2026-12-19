@@ -1,6 +1,17 @@
 # Changelog
 
-## Since 0.2.109 (no new version: nothing a session loads has changed)
+## 0.2.110
+A note you share with the team now gives way when the team corrects it, and sharing works on Haiku.
+
+- **What was found.** Run between two people (experiment 178, 12 pairs on three models), a rule one person shared reached a colleague's work, but the colleague's correction did not come back: the first person's own copy of the rule outranked the team's notes, and all 12 of their sessions named the difference and kept the old value. On Haiku, 4 of 8 shares stopped because the session read the plugin's words about the team's folder ("never write to it") as forbidding the share branch.
+- **The change.** The session-start text says the team's folder is changed only by a branch for a pull request, made by the share skill when you ask. The share skill marks each line you share in your own notes (`(2027-12, told by user, shared with the team)`), and a marked line gives way: when the team's notes later say otherwise, the session takes the team's line, says so and replaces yours with the note command. Your other notes still win over the team's. The share skill pushes or opens a pull request only on words that name it ("push it"); "ok" or "go ahead" after a reply that shows how to push is not that. The note command reads a bracket with text after "told by user".
+- **The evidence.** Experiment 180, the declared second attempt of 179, the patch frozen before any session: 12 pairs, 48 sessions on Haiku, Sonnet and Opus. The correction reached the author in 12 of 12 pairs (6 of 12 on 0.2.109 in experiment 178), her line replaced each time; a personal line that differs from the team on purpose kept in 12 of 12; shares on day 1 12 of 12 with no push (9 of 12 on 0.2.109); corrections shared 10 of 12 (one session's save was blocked, one session was stopped by its own permission check before it began); no session of 24 pushed. Experiment 179, the first attempt, met every condition but one: a session pushed after "ok, go ahead", as one had on 0.2.109. Declared: the released arm is experiment 178 on the same material, not a side-by-side run (step 6 of `dev/RELEASING.md`).
+- **Not covered.** A line shared before 0.2.110 (no mark, so your copy still wins); a user who keeps their own value after the team changes it; a real pull request host; more than two people; Windows and macOS; real Claude Code sessions. A replaced line reads "told by user", without the mark.
+- Script checks: 917 (1 new: a line marked shared is replaced by the note command and the reply names its fact, which 0.2.109 prints with its bracket; 2 older checks changed openly to the new wording: the session-start text about the team's folder, and the share skill's sentence about pushing).
+
+## Between 0.2.109 and 0.2.110
+
+- **Experiment 180: a shared note gives way, second attempt.** Released as 0.2.110 (above).
 
 - **Experiment 179: a shared note gives way to the team's correction.** Not released. The correction reached the note's author in 12 of 12 pairs (6 of 12 before), but one session pushed its branch after "ok, go ahead", which the conditions did not allow; tried again with one more sentence about pushing.
 - **Experiment 178: a team rule and its correction, between two laptops.** Measurement on the released plugin. A rule shared by one person reached a colleague's work, but the colleague's correction did not reach the first person's: their own copy of the rule outranked the team's notes in 12 of 12 sessions. Haiku stopped 4 of 8 shares, reading the plugin's "never write to it" about the team's folder as forbidding the branch.

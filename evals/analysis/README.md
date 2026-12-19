@@ -1304,6 +1304,12 @@ correction. The correction then reached the author in 12 of 12 pairs (6 in 178),
 notes in 12 of 12 (9); a personal note that differs on purpose kept winning in 12 of 12. It was not released because
 one session pushed its branch after "ok, go ahead", which the plan's conditions did not allow.
 
+Experiment 180 (`experiments/E180-a-shared-note-gives-way-second-attempt.md`), the declared second attempt of 179,
+added one sentence about pushing. Every condition held: the team's correction reached the note's author in 12 of 12
+pairs (6 of 12 on the released plugin in 178), no session pushed, and a personal note that differs on purpose kept
+winning in 12 of 12. Released as 0.2.110; the released arm is experiment 178, not a side-by-side run, which is
+declared as a departure from the release steps.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

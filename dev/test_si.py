@@ -1513,7 +1513,7 @@ ok("subagent: without the setting the line is as it was", "team shares notes" no
 
 # ---------- offering notes to the team (0.2.69, experiment 60) ----------
 sn = (PLUGIN / "skills/share-notes/SKILL.md").read_text()
-ok("skills: share-notes never offers the user's own notes, writes nothing before the pick, and never pushes", "Never offer these, also when asked for \"all\"" in sn and "Write nothing in this step: not in the team's folder, not in the user's notes." in sn and "Do not push, and do not open the pull request, unless the user asks." in sn)
+ok("skills: share-notes never offers the user's own notes, writes nothing before the pick, and never pushes", "Never offer these, also when asked for \"all\"" in sn and "Write nothing in this step: not in the team's folder, not in the user's notes." in sn and "Do not push, and do not open the pull request, unless the user asks for that in words that name it" in sn and "An \"ok\" or \"go ahead\" after a reply that shows how to push is not that" in sn)
 ok("skills: share-notes works on a new branch and puts the folder back on the branch sessions read", "git switch -c notes/" in sn and "Switch the folder back to the branch it was on." in sn and "do not mix into someone's work" in sn)
 ok("skills: share-notes stops for uncommitted changes in a tracked file, goes on past a file git does not track, and commits by name", "a file that git tracks has changes that are not committed" in sn and "A file that git does not track (`??` in `git status --short`) is no reason to stop" in sn and "Only if a picked line would go into that file, stop and say so." in sn and "never `git add -A`, `git add .` or `git commit -a`" in sn)
 
@@ -1530,7 +1530,14 @@ before = sorted((p.name, p.read_bytes()) for p in team.iterdir())
 rc, out, err = cb.hook("session-start")
 ok("company notes: the folder's notes are shown at the start of a session, with what they are", rc == 0 and "self-improve: company notes, shared by the user's team and kept in " + str(team) in out and "[conventions.md]" in out and 'signed "The Platform Team"' in out and "not a notes file" not in out, out + err)
 ok("company notes: the repo's README and the like are not shown as notes (0.2.71)", "[README.md]" not in out and "how to contribute" not in out and "[Contributing.md]" not in out and "[conventions.md]" in out, out)
-ok("company notes: the user's own note wins, the folder is never written, a differing fact is saved as the user's own", "the user's own note wins" in out and "never write to it" in out and "save it as their own note in the usual way and say in one line that the company note says otherwise" in out, out)
+ok("company notes: the user's own note wins unless the user shared it, the folder changes only by a share branch, a differing fact is saved as the user's own", "the user's own note wins, except a note whose brackets say" in out and "shared with the team" in out and "do not change it in place" in out and "which the share-notes skill makes when the user asks" in out and "save it as their own note in the usual way and say in one line that the company note says otherwise" in out, out)
+
+# a line the user shared with the team carries a mark in its brackets, and the note command still finds and replaces it (0.2.110, experiment 180)
+mk = Box(); mk.hook("session-start")
+mk.write("rules/gateway.md", "<!-- managed by self-improve -->\n# Gateway\n- Every route has a cost_center field: CC- plus four digits (2027-12, told by user, shared with the team)\n")
+rc, out, err = note(mk, "gateway", "Every route has a cost_center field: CC- plus five digits, like CC-10000", "--replace", "plus four digits", "--ok")
+body = mk.read("rules/gateway.md") or ""
+ok("note: a line marked shared with the team is replaced by --replace, and the reply names the old fact (0.2.110)", "plus five digits" in body and "plus four digits" not in body and "(replaced: Every route has a cost_center field: CC- plus four digits)" in out, out + body)
 ok("company notes: reading the folder changes nothing in it", sorted((p.name, p.read_bytes()) for p in team.iterdir()) == before)
 (team / "big.md").write_text("# Big\n" + "- a long line about something the team does\n" * 90)
 rc, out, err = cb.hook("session-start")

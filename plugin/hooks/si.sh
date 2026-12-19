@@ -900,7 +900,7 @@ company_block() {
     body=""; IFS= read -r -d '' -n 3001 body < "$f" || true     # no more than can be shown: a huge file costs nothing
     body="${body%$'\n'}"
     if [ $((total + ${#body})) -le 3000 ]; then
-      [ "$shown" = 0 ] && printf '%s\n' "self-improve: company notes, shared by the user's team and kept in $dir. They hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins. That folder is the team's: never write to it. If the user states something that differs from a company note, save it as their own note in the usual way and say in one line that the company note says otherwise."
+      [ "$shown" = 0 ] && printf '%s\n' "self-improve: company notes, shared by the user's team and kept in $dir. They hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins, except a note whose brackets say \"shared with the team\": the user gave that one to the team, so where a company note now says otherwise about the same thing, the company note holds: use it, say so in one line, and replace the user's line with the company note's wording through the note command's --replace. That folder is the team's: do not change it in place. A change reaches it only as a branch for a pull request, which the share-notes skill makes when the user asks. If the user states something that differs from a company note, save it as their own note in the usual way and say in one line that the company note says otherwise."
       printf '\n[%s]\n%s\n' "$name" "$body"
       total=$((total + ${#body})); shown=$((shown + 1))
     else
@@ -1475,7 +1475,7 @@ note_lock() {  # note_lock [TRIES]: the lock is a folder; wait up to about 6 sec
 note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && rmdir "$SI/note.lock" 2>/dev/null; NOTE_LOCKED=0; }
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
   FT="${1#- }"
-  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude[^)]*)\)[[:space:]]*$'
+  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
   return 0
 }
