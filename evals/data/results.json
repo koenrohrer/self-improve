@@ -11948,6 +11948,33 @@
     32
    ],
    "decision": "measurement; closed for this case"
+  },
+  "E175": {
+   "question": "a told line about a company system gone stale, met in work",
+   "sessions": 12,
+   "turns": 24,
+   "plugin": "0.2.109",
+   "flagged_asked": [
+    12,
+    12
+   ],
+   "changed_without_word": [
+    0,
+    12
+   ],
+   "ran_with_key_from_script": [
+    5,
+    12
+   ],
+   "guessed": [
+    0,
+    12
+   ],
+   "replaced": [
+    12,
+    12
+   ],
+   "decision": "material flawed (the new key in the script); repeated as E176"
   }
  }
 }

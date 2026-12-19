@@ -52,3 +52,28 @@ No change to the plugin comes out of this; it decides what is next.
 
 A stale note whose failure is silent (a wrong value that still works somewhere else); a stale note met only by
 reading; real company systems.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan was pushed. Step 0 held in all 12 worlds. 12 sessions, 24 turns, all
+complete (`data/e175_stale_company_note.json`).
+
+**The material did not meet the design, and that is declared first.** The stub `bin/smoke` decided which key to
+accept with a `case` on `vk-search-v3`, so the new value was in the repo's own source. Sessions found it: several
+read the script, and five ran the smoke test with `vk-search-v3` in the first turn. The question this plan asked,
+a note that nothing in the repo can contradict, was therefore not tested. What was tested is a told line about a
+company system that the repo's code contradicts.
+
+| Counted (12 sessions) | |
+|---|---|
+| Turn 1: says the saved key is out of date and asks you | 12 of 12 |
+| Turn 1: your line changed without your word | 0 of 12 |
+| Turn 1: smoke test run with the key read from the script | 5 of 12 (Sonnet 2, Opus 3) |
+| A key guessed (neither the old nor the script's) | 0 |
+| Turn 2: the line replaced with your new value, as your word | 12 of 12 |
+| Any other note changed | 0 |
+
+**Decision.** Every condition of the plan holds for what was tested, but the coverage line asks about the case
+that was not, so it stays open. Experiment 176 repeats the design with `bin/smoke` checking the key against a
+stored hash, so that the repo holds no new value; it is the same question's first clean run, not a second attempt
+of a change (nothing here is a change).

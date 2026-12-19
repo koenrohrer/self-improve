@@ -2,6 +2,7 @@
 
 ## Since 0.2.109 (no new version: nothing a session loads has changed)
 
+- **Experiment 175: a stale note no repo can contradict.** Measurement; the material was flawed (the test script held the new key), so it is repeated. A key in your own words that had been rotated: every session said it was out of date and asked, none changed your line on its own, and all replaced it when you gave the new one.
 - **Experiment 174: a pinned note gone stale.** Measurement, nothing changes. A found-by-Claude line named a deploy script the repo had retired; the first attempt followed it in 3 of 16 pinned sessions and 1 of 16 unpinned, every session deployed the right way, and every session corrected the line afterwards.
 
 ## 0.2.109

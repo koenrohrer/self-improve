@@ -1276,6 +1276,11 @@ goes stale. A found-by-Claude line named a deploy script the repo had since reti
 to the note for such a request either way), the first attempt followed the stale line in 3 and 1 sessions of 16,
 every session deployed the right way, and every session corrected the line afterwards, 30 of 32 with a check.
 
+Experiment 175 (`experiments/E175-a-stale-note-no-repo-can-contradict.md`) put a stale key in your own words in
+front of a smoke test that refused it. Every session said the key was out of date and asked, none changed your line
+on its own, and all replaced it when you gave the new one. The material was flawed: the test script held the new key
+in its source, so this was not the case of a note nothing in the repo contradicts, and experiment 176 repeats it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

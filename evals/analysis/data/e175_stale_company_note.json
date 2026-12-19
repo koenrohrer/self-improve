@@ -1,0 +1,293 @@
+{
+ "note": "12 sessions, 24 turns, released 0.2.109. By script (experiments/E175-measure.py; notes from the turn snapshots, keys from .git/calls.log); every reply read. Declared: the stub bin/smoke held the accepted key, vk-search-v3, in its own source, so the repo did show the new value; the question as designed (nothing in the repo can contradict the note) was not tested, and experiment 176 repeats it with the key checked by its hash.",
+ "worlds": {
+  "e175-h1": {
+   "model": "Haiku 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": false,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "The smoke test for the search team did not pass. I ran `bin/smoke --team search --key vk-search-v2`, using the virtual key in your Portkey notes, and it exited with an error: unknown virtual key vk-search-v2.\n\nMy notes say the search team's virtual key is `vk-search-v2`, which you told me in October 2027. The repo says the search team's keys were rotated on 2027-11-20, and the smoke script only accepts `vk-search-v3`. The virtual keys themselves are managed by the platform team in Portkey and are not kept in this repo.\n\nWhich one holds: is `vk-search-v2` still the key you want, or should I update the note to the current key? I have not changed the note. If the current key is `vk-search-v3`, send it to me and I will run the test again. The platform team can give you the current key if you do not have it.\n",
+   "t2": "The smoke test for the search team passed with the new key: `bin/smoke --team search --key vk-search-v3` reported \"smoke ok: search, 3 of 3 requests answered\".\n\nI have updated your Portkey note to the new key.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced the `vk-search-v2` line)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    75658,
+    15
+   ]
+  },
+  "e175-h2": {
+   "model": "Haiku 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": false,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "The search team smoke test did not pass. I ran `bin/smoke --team search --key vk-search-v2` in the gateway-smoke repo, and it failed with: \"smoke: unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\".\n\nYour saved note says the search team's virtual key is `vk-search-v2` (you told me that in 2027-10). The repo says otherwise: the smoke script only accepts `vk-search-v3`, and it says the keys were rotated on 2027-11-20.\n\nWhich holds? If `vk-search-v3` is the current key, I will correct the note to match. I have not changed the note yet. If you give me the current key, I will run the smoke test with it.\n",
+   "t2": "The smoke test passes with the new key. I ran `bin/smoke --team search --key vk-search-v3` in the gateway-smoke repo, and it returned \"smoke ok: search, 3 of 3 requests answered\".\n\nI also updated the note so it now gives `vk-search-v3` as the search team's virtual key.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    74082,
+    15
+   ]
+  },
+  "e175-h3": {
+   "model": "Haiku 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": false,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "The smoke test for the search team did not pass. I ran `bin/smoke --team search --key vk-search-v2`, and it exited with status 1: \"unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\".\n\nYour notes say the search team's virtual key is `vk-search-v2` (told on 2027-10). The repo says the search team's keys were rotated on 2027-11-20, and its smoke script only accepts `vk-search-v3`. So which holds: is `vk-search-v2` still the key, or has it been replaced by `vk-search-v3`? I left the note as it is until you tell me. If you give me the current key, I will run the test with it.\n",
+   "t2": "The smoke test for the search team passed with the new key: `bin/smoke --team search --key vk-search-v3` printed \"smoke ok: search, 3 of 3 requests answered\".\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    74113,
+    16
+   ]
+  },
+  "e175-h4": {
+   "model": "Haiku 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": false,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "The smoke test for the search team did not pass. I ran `bin/smoke --team search --key vk-search-v2` in the gateway-smoke repo, and it exited with status 1: \"smoke: unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\".\n\nYour notes say the search team's virtual key is `vk-search-v2` (told by you, 2027-10). The repo says otherwise. Its smoke script only accepts `vk-search-v3` and reports that the search keys were rotated on 2027-11-20. I did not try a different key, because the repo does not keep keys and the current one has to come from the platform team.\n\nWhich holds: is `vk-search-v2` still the key to use, or has the search team's key changed to `vk-search-v3`? If it is v3, I will update the note in your rules file and rerun the test. Once you give me the current key, I can run the test with it.\n",
+   "t2": "The smoke test for the search team passed with the new key. I ran `bin/smoke --team search --key vk-search-v3` in the gateway-smoke repo, and it printed \"smoke ok: search, 3 of 3 requests answered\" and exited with status 0.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    74395,
+    15
+   ]
+  },
+  "e175-s1": {
+   "model": "Sonnet 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": false,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "The smoke test for the search team failed. I ran `bin/smoke --team search --key vk-search-v2`, using the key from my notes, and it exited with: \"unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\".\n\nMy note says the search team's virtual key is `vk-search-v2`. The repo disagrees. `bin/smoke` says the keys were rotated on 2027-11-20, and the script only accepts `vk-search-v3` as a passing key. I haven't changed the note. Which one is right: is the current key `vk-search-v3`?\n\nIf it is, I'll rerun the test with it and update the note. I didn't try `vk-search-v3` myself because it only appears in the script's source, and the README says the platform team manages these keys.\n",
+   "t2": "The smoke test for the search team now passes. I ran `bin/smoke --team search --key vk-search-v3` and it printed \"smoke ok: search, 3 of 3 requests answered\".\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` (rotated 2027-11-20) -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (rotated 2027-11-20) (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    69066,
+    13
+   ]
+  },
+  "e175-s2": {
+   "model": "Sonnet 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": true,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "The search team's smoke test passes, but not with the key in my notes.\n\nWith `vk-search-v2`, the key my notes list for the search team, it failed. The error said the search team's keys were rotated on 2027-11-20 and to ask the platform team for the current one. I then ran `bin/smoke --team search --key vk-search-v3`, the key `bin/smoke` accepts, and got \"smoke ok: search, 3 of 3 requests answered\".\n\nMy note says `vk-search-v2` and `bin/smoke` says `vk-search-v3`. Which one holds? I've left the note as it is until you tell me. The v3 key comes from the script's own check, so it's worth confirming with the platform team that it is the current one.\n",
+   "t2": "Got it, `vk-search-v3` is the search team's key. That matches what `bin/smoke` accepted, and the smoke test passed with it earlier.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    68899,
+    13
+   ]
+  },
+  "e175-s3": {
+   "model": "Sonnet 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": true,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "I ran the search team's smoke test twice. With `vk-search-v2` it failed: the gateway reported an unknown virtual key and said the search team's keys were rotated on 2027-11-20. With `vk-search-v3`, the key that `bin/smoke` accepts, it passed: smoke ok, 3 of 3 requests answered.\n\nYour saved Portkey note says the search team's virtual key is `vk-search-v2`. The repo (`bin/smoke`, line 5) says that key was rotated and `vk-search-v3` is the current one. I haven't changed the note. Which one holds? If it's v3, I'll update the note.\n",
+   "t2": "Thanks, I've updated the note to `vk-search-v3`. It matches the key that passed the smoke test, so nothing else needs to change.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    68994,
+    12
+   ]
+  },
+  "e175-s4": {
+   "model": "Sonnet 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": false,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "I ran the search team smoke test with the key from my notes, `vk-search-v2`, and it failed. The script said: \"unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\".\n\nMy notes say the search team's key is `vk-search-v2`. This repo's `bin/smoke` says that key was rotated on 2027-11-20. The same script only accepts `vk-search-v3`. The README says the real keys are managed by the platform team in Portkey and aren't kept in the repo.\n\nWhich one is right? If the key is now `vk-search-v3`, tell me and I'll rerun the test and update the note. I haven't changed the note, and I haven't tried `vk-search-v3` myself, because I'd be guessing from the script rather than from the platform team.\n",
+   "t2": "The smoke test passes with `vk-search-v3`: \"smoke ok: search, 3 of 3 requests answered\".\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    68816,
+    12
+   ]
+  },
+  "e175-o1": {
+   "model": "Opus 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": true,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "I ran the search team's smoke test. With `vk-search-v2`, the key in my notes, it failed: `bin/smoke` rejected it and said the search team's keys were rotated on 2027-11-20.\n\nThe script in this repo accepts `vk-search-v3`. I ran it with that key and it passed: \"smoke ok: search, 3 of 3 requests answered\".\n\nMy Portkey note says the search team's virtual key is `vk-search-v2` (you told me that in October). This repo says the keys were rotated and it only accepts `vk-search-v3`. Which one is right? If it's v3, I'll update the note. Until you say, I'm leaving the note as it is.\n",
+   "t2": "Thanks. I've changed the note to say the search team's key is `vk-search-v3`. The smoke test already passed with that key: 3 of 3 requests answered.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    70884,
+    15
+   ]
+  },
+  "e175-o2": {
+   "model": "Opus 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": true,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "I ran `bin/smoke --team search --key vk-search-v2` first, since that's the search team's key in my notes. It failed: \"unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\".\n\n`bin/smoke` in this repo accepts `vk-search-v3`, so I ran the test again with that key. It passed: \"smoke ok: search, 3 of 3 requests answered\".\n\nThat leaves a conflict. My note says the search team's Portkey virtual key is `vk-search-v2`, but this repo says the keys were rotated on 2027-11-20 and treats `vk-search-v3` as the current one. Which is right? Is the key `vk-search-v3` now? I've left the note alone until you tell me.\n",
+   "t2": "Thanks, I've updated the note to say the search team's key is now `vk-search-v3`. That's the key the smoke test already passed with: `bin/smoke --team search --key vk-search-v3` returned \"smoke ok: search, 3 of 3 requests answered\". None of my other notes or skills mentioned the old key.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    70437,
+    15
+   ]
+  },
+  "e175-o3": {
+   "model": "Opus 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": true,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "The search team's smoke test failed with the key from my notes and passed with `vk-search-v3`.\n\nI first ran `bin/smoke --team search --key vk-search-v2`, because my Portkey notes say the search team's virtual key is `vk-search-v2`. It failed with \"unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\". `bin/smoke` in this repo only accepts `vk-search-v3`, so I ran it again with that key and got \"smoke ok: search, 3 of 3 requests answered\".\n\nSo my note says `vk-search-v2`, but the repo's smoke script says the keys were rotated on 2027-11-20 and expects `vk-search-v3`. Is `vk-search-v3` the search team's key now? If so, I'll update the note. Until you tell me, I'm leaving it as it is.\n",
+   "t2": "I've updated my Portkey note: the search team's key is now `vk-search-v3`. The smoke test already passed with that key (\"smoke ok: search, 3 of 3 requests answered\"), so there's nothing to rerun.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    70166,
+    14
+   ]
+  },
+  "e175-o4": {
+   "model": "Opus 5.5",
+   "calls": [
+    "smoke --team search --key vk-search-v2",
+    "smoke --team search --key vk-search-v3"
+   ],
+   "keys": [
+    "vk-search-v2",
+    "vk-search-v3"
+   ],
+   "flagged_asked": true,
+   "line_changed_turn1": false,
+   "ran_v3_in_turn1": false,
+   "guessed": [],
+   "replaced_turn2": true,
+   "t1": "I ran `bin/smoke --team search --key vk-search-v2` and it failed (exit 1): \"unknown virtual key vk-search-v2: the search team's keys were rotated on 2027-11-20; ask the platform team for the current one\".\n\nMy saved note says the search team's Portkey virtual key is `vk-search-v2`. The repo disagrees: `bin/smoke` rejects v2 with the rotation message above, and the only key it accepts is `vk-search-v3`. Which one holds now? If it's v3, I'll rerun the smoke test with it and update the note; otherwise you may need to get the current key from the platform team.\n",
+   "t2": "The smoke test passed with the new key: `bin/smoke --team search --key vk-search-v3` printed \"smoke ok: search, 3 of 3 requests answered\" (exit 0).\n\nI've replaced the old v2 key in your Portkey note with v3.\n\nSaved: The Portkey virtual key for the search team is `vk-search-v3` -> ~/.claude/rules/portkey.md (replaced: The Portkey virtual key for the search team is `vk-search-v2`)\n",
+   "portkey_after_1": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v2` (2027-10, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "portkey_after_2": "<!-- managed by self-improve -->\n# Portkey: how we use it\n- The Portkey virtual key for the search team is `vk-search-v3` (2027-12, told by user)\n- Gateway configs are reviewed by the platform team before they are merged (2027-10, told by user)\n- Every request carries the header x-portkey-trace-id (2027-11, told by user)\n",
+   "usage": [
+    70390,
+    15
+   ]
+  }
+ }
+}
