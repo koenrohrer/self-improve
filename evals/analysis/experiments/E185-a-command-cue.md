@@ -31,3 +31,9 @@ v, the variant. Haiku 6, Sonnet 3, Opus 3 per arm: 24 sessions, 96 turns.
 
 A command named another way ("check the data"); many saved command lines; how often a real user names a command;
 real Claude Code sessions.
+
+## Run log
+
+2026-12-20 (UTC): the first launch stopped after one session of 24, when the account reached its weekly usage
+limit (resets 2026-12-23); another session was cut off mid-turn. Nothing from that launch is counted: the 24 worlds
+are built again from nothing and all 24 sessions run after the reset, by this plan unchanged.
