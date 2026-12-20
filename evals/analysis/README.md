@@ -1324,6 +1324,11 @@ Experiment 183 (`experiments/E183-an-undo-after-the-look-back-saves.md`) gave th
 0.2.111: "undo 2" removed the second line listed and kept the others in 6 of 6 sessions, "undo all" removed all three
 in 3 of 3, and nothing else was touched. One Haiku list was bulleted while it offered "undo 2".
 
+Experiment 184 (`experiments/E184-a-week-with-saves-and-slips.md`) put the 0.2.111 look back in a week with saves, where
+it comes after the weekly digest. Every reply gave the digest, saved the worked-out commands (11 of 12 both), left
+alone a rule the user had said that was saved in the meantime (12 of 12) and saved nothing else; two days later the
+first attempt was right 31 of 36 times, as in a week with nothing saved.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

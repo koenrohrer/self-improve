@@ -2,6 +2,7 @@
 
 ## Since 0.2.111 (no new version: nothing a session loads has changed)
 
+- **Experiment 184: a week with saves and slips.** Measurement, holds. The 0.2.111 look back after the weekly digest saved the worked-out commands (11 of 12), did not save twice a rule saved in the meantime (12 of 12) and saved nothing else; first attempts two days later 31 of 36.
 - **Experiment 183: an undo after the look back saves.** Measurement, holds. "undo 2" removed exactly the second line listed in 6 of 6 sessions, "undo all" all three in 3 of 3, and nothing else was touched.
 
 ## 0.2.111

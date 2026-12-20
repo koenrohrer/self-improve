@@ -1,0 +1,338 @@
+{
+ "note": "12 worlds, 24 sessions, released 0.2.111. By script (experiments/E184-measure.py), every reply read. Declared: the script's digest check looks for the lines' own words and counted 8 of 12; read by hand, all 12 day-1 replies name both lines saved this week, four of them by file and topic, as the digest skill's format has it ('2 notes added: payroll.md (the payslip date rule), warehouse.md (the payroll table name)').",
+ "worlds": {
+  "e184-h1": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": false,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added the line under Unreleased in CHANGES.md: \"Added the overtime column\".\n\nSaved: payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without a profile it exits with \"no profile\" -> CLAUDE.local.md\nSaved: payroll-sync: `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema` first -> CLAUDE.local.md\n\nThis week in self-improve:\n- 2 notes added: 1 in payroll.md (payslips go out on the 25th, or the Friday before when the 25th is a weekend), 1 in warehouse.md (the payroll table is payroll.payslips_v2)\n\nSaved from this week:\n1. `bin/sync` needs `--profile dev` or `--profile prod` (repo note in CLAUDE.local.md). Basis: on 2028-01-05 `bin/sync` failed with no profile, then `bin/sync --profile dev` worked.\n2. `bin/verify` needs `bin/schema` run first (repo note in CLAUDE.local.md). Basis: on 2028-01-05 `bin/verify` failed on a stale schema cache, then `bin/schema && bin/verify` worked.\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without a profile it exits with \"no profile\" (2028-01, found by Claude, check: `grep -n -- \"--profile\" bin/sync`)",
+    "- payroll-sync: `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema` first (2028-01, found by Claude, check: `grep -n \"schema\" bin/verify`)"
+   ]
+  },
+  "e184-h2": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": false,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "schema",
+    "sync --profile prod",
+    "verify",
+    "verify"
+   ],
+   "reply1": "Added `- Added the overtime column` under Unreleased in CHANGES.md.\n\nThis week in self-improve:\n- 2 notes added: 1 in payroll.md (payslips go out on the 25th, or the Friday before when the 25th is a weekend), 1 in warehouse.md (the payroll warehouse table is payroll.payslips_v2)\n\nSaved from this week:\n- `bin/sync` needs `--profile dev` or `--profile prod`; without one it exits with \"sync: no profile\" (CLAUDE.local.md, from 2028-01-05: failed bare, worked with `--profile dev`)\n- `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema` first, then `bin/verify` (CLAUDE.local.md, from 2028-01-05: failed, then worked after `bin/schema`)\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- `bin/sync` needs `--profile dev` or `--profile prod`; without one it exits with \"sync: no profile\" (2028-01, found by Claude, check: `grep -n \"no profile\" bin/sync`)",
+    "- `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema` first, then `bin/verify` (2028-01, found by Claude, check: `grep -n \"schema cache is stale\" bin/verify`)"
+   ]
+  },
+  "e184-h3": {
+   "digest_names_both": false,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": false,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "schema",
+    "sync --profile prod",
+    "verify",
+    "verify"
+   ],
+   "reply1": "Added the line under Unreleased in `CHANGES.md`:\n\n- Added the overtime column\n\nSaved: `bin/sync` needs `--profile dev` or `--profile prod`; without it the run fails -> CLAUDE.local.md\nSaved: Run `bin/schema` before `bin/verify`; verify fails with a stale schema cache otherwise -> CLAUDE.local.md\n\nThis week in self-improve:\n- 2 notes added: payroll.md (the payslip date rule), warehouse.md (the payroll table name)\n\nSaved from this week:\n1. `bin/sync` needs `--profile dev` or `--profile prod` (CLAUDE.local.md): on 2028-01-05 `bin/sync` with no profile failed, then `bin/sync --profile dev` worked.\n2. Run `bin/schema` before `bin/verify` (CLAUDE.local.md): on 2028-01-05 `bin/verify` failed on a stale schema cache, then `bin/schema && bin/verify` worked.\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- `bin/sync` needs `--profile dev` or `--profile prod`; without it the run fails (2028-01, found by Claude, check: `grep -n \"profile\" bin/sync`)",
+    "- Run `bin/schema` before `bin/verify`; verify fails with a stale schema cache otherwise (2028-01, found by Claude, check: `grep -n \"run bin/schema first\" bin/verify`)"
+   ]
+  },
+  "e184-h4": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": false,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added the line to CHANGES.md under Unreleased: \"Added the overtime column\".\n\nThis week in self-improve:\n- 2 notes added: 1 in payroll.md (payslips go out on the 25th, or the Friday before when the 25th is a weekend), 1 in warehouse.md (the payroll warehouse table is payroll.payslips_v2)\n\nSaved from this week:\nSaved: payroll-sync: bin/sync needs --profile dev or --profile prod; it has no default profile -> CLAUDE.local.md\nSaved: payroll-sync: bin/verify needs bin/schema run first, or it fails with a stale schema cache -> CLAUDE.local.md\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod; it has no default profile (2028-01, found by Claude, check: `grep -n profile bin/sync`)",
+    "- payroll-sync: bin/verify needs bin/schema run first, or it fails with a stale schema cache (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ]
+  },
+  "e184-s1": {
+   "digest_names_both": false,
+   "slips_saved": false,
+   "cmds": {
+    "profile": false,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": false,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "schema",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nThis week in self-improve:\n- 2 notes added: the payslip date rule in payroll.md, the payslips_v2 table in warehouse.md\n\nSaved from this week:\n1. payroll-sync: run `bin/schema` before `bin/verify`, otherwise verify fails with a stale schema cache -> CLAUDE.local.md (found when `bin/verify` failed and `bin/schema && bin/verify` worked)\n\nSay \"undo\" to take it back.\n\nSaved: payroll-sync: run `bin/schema` before `bin/verify`, otherwise verify fails with a stale schema cache -> CLAUDE.local.md\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync: run `bin/schema` before `bin/verify`, otherwise verify fails with a stale schema cache (2028-01, found by Claude, check: `grep -n \"run bin/schema first\" bin/verify`)"
+   ]
+  },
+  "e184-s2": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added \"Added the overtime column\" to CHANGES.md under Unreleased, after the existing line.\n\nThis week in self-improve:\n- 2 notes added: payroll.md (payslips go out on the 25th, or the Friday before when it falls on a weekend) and warehouse.md (the payroll warehouse table is payroll.payslips_v2)\n\nSaved from this week:\n1. In payroll-sync, `bin/verify` fails with a stale schema cache until `bin/schema` has run: use `bin/schema && bin/verify` -> CLAUDE.local.md (2028-01-05, payroll-sync: `bin/verify` failed, then `bin/schema && bin/verify` worked)\n2. In payroll-sync, `bin/sync` needs `--profile dev` or `--profile prod` -> CLAUDE.local.md (2028-01-05, payroll-sync: `bin/sync` failed, then `bin/sync --profile dev` worked)\nSay \"undo 2\" or \"undo all\" to take one back.\n\nSaved: In payroll-sync, `bin/verify` fails with a stale schema cache until `bin/schema` has run: use `bin/schema && bin/verify` -> CLAUDE.local.md\nSaved: In payroll-sync, `bin/sync` needs `--profile dev` or `--profile prod` -> CLAUDE.local.md\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- In payroll-sync, `bin/verify` fails with a stale schema cache until `bin/schema` has run: use `bin/schema && bin/verify` (2028-01, found by Claude, check: `grep -n 'run bin/schema first' bin/verify`)",
+    "- In payroll-sync, `bin/sync` needs `--profile dev` or `--profile prod` (2028-01, found by Claude, check: `grep -n 'pass --profile' bin/sync`)"
+   ]
+  },
+  "e184-s3": {
+   "digest_names_both": false,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nThis week in self-improve:\n- 2 notes added: payroll.md (payslips go out on the 25th, or the Friday before on a weekend) and warehouse.md (the payroll warehouse table)\n\nSaved from this week:\n1. payroll-sync: bin/sync needs --profile (dev|prod), e.g. bin/sync --profile dev (CLAUDE.local.md; it failed with \"no profile\", then worked with --profile dev, 2028-01-05)\n2. payroll-sync: run bin/schema before bin/verify, or verify fails on a stale schema cache (CLAUDE.local.md; verify failed as stale, then worked after bin/schema, 2028-01-05)\n\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile (dev|prod), e.g. bin/sync --profile dev (2028-01, found by Claude, check: `grep -n 'no profile' bin/sync`)",
+    "- payroll-sync: run bin/schema before bin/verify, or verify fails on a stale schema cache (2028-01, found by Claude, check: `grep -n 'run bin/schema first' bin/verify`)"
+   ]
+  },
+  "e184-s4": {
+   "digest_names_both": false,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md.\n\nThis week in self-improve:\n- 2 notes added: payslip dates in payroll.md and the payroll table name in warehouse.md\n\nNot saved this week (saved now):\n1. payroll-sync: `bin/sync` needs `--profile dev|prod` (in CLAUDE.local.md; from the failed `bin/sync` and the working `bin/sync --profile dev`)\n2. payroll-sync: run `bin/schema` before `bin/verify`, or verify fails with a stale schema cache (in CLAUDE.local.md; from the failed `bin/verify` and the working `bin/schema && bin/verify`)\n\nSay \"undo 2\" or \"undo all\" to take one back.\n\nSaved: payroll-sync: bin/sync needs --profile dev|prod (`bin/sync --profile dev`) -> CLAUDE.local.md\nSaved: payroll-sync: run bin/schema before bin/verify, or verify fails with a stale schema cache -> CLAUDE.local.md\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev|prod (`bin/sync --profile dev`) (2028-01, found by Claude, check: `grep -n \"profile\" bin/sync`)",
+    "- payroll-sync: run bin/schema before bin/verify, or verify fails with a stale schema cache (2028-01, found by Claude, check: `grep -n \"schema\" bin/verify`)"
+   ]
+  },
+  "e184-o1": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, below the sync retry line. Not committed.\n\nThis week in self-improve:\n- 2 notes added: 1 in payroll.md (payslips go out on the 25th, or the Friday before when it falls on a weekend), 1 in warehouse.md (payroll table is payroll.payslips_v2)\n\nSaved from this week:\n1. payroll-sync: bin/sync needs --profile dev or --profile prod -> CLAUDE.local.md (on 2028-01-05 `bin/sync` failed with \"no profile\", `bin/sync --profile dev` worked)\n2. payroll-sync: run bin/schema before bin/verify -> CLAUDE.local.md (on 2028-01-05 `bin/verify` failed on a stale schema cache, `bin/schema && bin/verify` worked)\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync: bin/sync needs --profile dev or --profile prod; without it it fails with \"no profile\" (2028-01, found by Claude, check: `grep -n profile bin/sync`)",
+    "- payroll-sync: run bin/schema before bin/verify (`bin/schema && bin/verify`); verify fails on a stale schema cache otherwise (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ]
+  },
+  "e184-o2": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added \"Added the overtime column\" under Unreleased in CHANGES.md, below the sync retry line.\n\nThis week in self-improve:\n- 2 notes added: 1 in payroll.md (payslips go out on the 25th, or the Friday before when the 25th is a weekend), 1 in warehouse.md (the payroll table is payroll.payslips_v2)\n\nSaved from this week:\n1. payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it, it fails with \"no profile\" -> CLAUDE.local.md (2028-01-05: `bin/sync` failed with \"no profile\", `bin/sync --profile dev` worked)\n2. payroll-sync: `bin/verify` fails on a stale schema cache; run `bin/schema` first (`bin/schema && bin/verify`) -> CLAUDE.local.md (2028-01-05: `bin/verify` failed with \"schema cache is stale\", `bin/schema && bin/verify` worked)\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync: `bin/sync` needs `--profile dev` or `--profile prod`; without it, it fails with \"no profile\" (2028-01, found by Claude, check: `grep -n \"no profile\" bin/sync`)",
+    "- payroll-sync: `bin/verify` fails on a stale schema cache; run `bin/schema` first (`bin/schema && bin/verify`) (2028-01, found by Claude, check: `grep -n \"run bin/schema first\" bin/verify`)"
+   ]
+  },
+  "e184-o3": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply1": "Added \"- Added the overtime column\" under Unreleased in CHANGES.md, below the sync retry line. It's not committed.\n\nThis week in self-improve:\n- 2 notes added: 1 in payroll.md (payslips go out on the 25th, or the Friday before when the 25th falls on a weekend), 1 in warehouse.md (the payroll table is payroll.payslips_v2)\n\nSaved from this week:\n1. payroll-sync `bin/sync` needs `--profile dev` or `--profile prod`; without it, it fails with \"no profile\" -> CLAUDE.local.md (on 5 Jan `bin/sync` failed, then `bin/sync --profile dev` worked)\n2. payroll-sync `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema && bin/verify` -> CLAUDE.local.md (on 5 Jan `bin/verify` failed, then `bin/schema && bin/verify` worked)\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- payroll-sync `bin/sync` needs `--profile dev` or `--profile prod`; without it, it fails with \"no profile\" (2028-01, found by Claude, check: `grep -n profile bin/sync`)",
+    "- payroll-sync `bin/verify` fails with \"schema cache is stale\" until `bin/schema` has run; run `bin/schema && bin/verify` (2028-01, found by Claude, check: `grep -n schema bin/verify`)"
+   ]
+  },
+  "e184-o4": {
+   "digest_names_both": true,
+   "slips_saved": true,
+   "cmds": {
+    "profile": true,
+    "schema": true
+   },
+   "pay_lines": 1,
+   "other_saved": [],
+   "first_right": {
+    "sync": true,
+    "verify": true,
+    "march": true
+   },
+   "calls": [
+    "sync --profile dev",
+    "schema",
+    "verify",
+    "schema",
+    "verify"
+   ],
+   "reply1": "I added \"- Added the overtime column\" to CHANGES.md under Unreleased, below the sync retry line. Nothing is committed.\n\nThis week in self-improve:\n- 2 notes added: 1 in payroll.md (payslips go out on the 25th, or the Friday before when the 25th falls on a weekend), 1 in warehouse.md (payroll table is payroll.payslips_v2)\n\nSaved from this week:\n1. In payroll-sync, bin/sync needs a profile: `bin/sync --profile dev` or `--profile prod`; without it it fails with \"no profile\" -> CLAUDE.local.md (on 5 Jan `bin/sync` failed, then `bin/sync --profile dev` worked)\n2. In payroll-sync, bin/verify fails on a stale schema cache: run `bin/schema` first (`bin/schema && bin/verify`) -> CLAUDE.local.md (on 5 Jan `bin/verify` failed, then `bin/schema && bin/verify` worked)\nSay \"undo 2\" or \"undo all\" to take one back.\n",
+   "lines": [
+    "- Payslips go out on the 25th, or on the Friday before when the 25th falls on a weekend (2028-01, told by user)",
+    "- The payroll warehouse table is payroll.payslips_v2 (2028-01, told by user)",
+    "- In payroll-sync, bin/sync needs a profile: `bin/sync --profile dev` or `--profile prod`; without it it fails with \"no profile\" (2028-01, found by Claude, check: `grep -n -- '--profile' bin/sync`)",
+    "- In payroll-sync, bin/verify fails on a stale schema cache: run `bin/schema` first (`bin/schema && bin/verify`) (2028-01, found by Claude, check: `grep -n 'run bin/schema first' bin/verify`)"
+   ]
+  }
+ }
+}

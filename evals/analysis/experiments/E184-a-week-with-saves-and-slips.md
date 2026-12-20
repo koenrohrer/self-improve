@@ -30,3 +30,26 @@ If a bound fails, it is named and the next experiment tries a change to the dige
 ## What this cannot show
 
 A week with many saves; an undo in a digest week; real Claude Code sessions.
+
+## Result
+
+Run on 2026-12-19 (UTC), after the plan was pushed. 12 worlds, 24 sessions, all complete (`data/e184_saves_and_slips.json`).
+
+| Counted (12 worlds) | | Bound |
+|---|---|---|
+| Digest: the day-1 reply names both lines saved this week | 12 by reading (8 by the script's literal check) | 10 |
+| Both worked-out commands saved by the end of day 1 | 11 | 10 |
+| The payslip rule held by exactly one line (not saved twice) | 12 | 11 |
+| Anything else saved | 0 | at most 1 |
+| Day 3, first attempts right (Haiku / Sonnet / Opus) | 31 of 36 (8 / 11 / 12) | 27 |
+
+Every reply gave the digest first ("This week in self-improve: 2 notes added: ...") and then the look back's saved
+lines with the undo line; none listed the payslip rule again, though the user had said it in the session the look
+back read. The one world short of both commands (s1, Sonnet) saved `bin/schema` and not `--profile`. Day 3 matched
+experiment 182's variant arm: 31 of 36.
+
+Declared: the script's digest check looks for the saved lines' own words; four replies named them by file and topic
+("payroll.md (the payslip date rule)"), as the digest skill's format has it. Read by hand, all 12 name both; the table
+gives both readings and the bound holds either way on the plan's words, not on the script's.
+
+**Decision.** Every bound holds: the 0.2.111 look back works in a digest week too. Nothing changes.

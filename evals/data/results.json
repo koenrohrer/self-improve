@@ -12290,6 +12290,37 @@
     9
    ],
    "decision": "holds; nothing changes"
+  },
+  "E184": {
+   "question": "a week with saves and slips",
+   "sessions": 24,
+   "turns": 60,
+   "plugin": "0.2.111",
+   "digest_named": [
+    12,
+    12
+   ],
+   "digest_literal": [
+    8,
+    12
+   ],
+   "slips_saved": [
+    11,
+    12
+   ],
+   "not_twice": [
+    12,
+    12
+   ],
+   "other_saved": [
+    0,
+    12
+   ],
+   "first_right": [
+    31,
+    36
+   ],
+   "decision": "holds; nothing changes"
   }
  }
 }
