@@ -171,6 +171,18 @@ old = "self-improve: before ending this turn, apply your self-improvement rules.
 ok("prompt: the ordinary line is shorter than the 0.2.6 reminder", 0 < base_len < len(old), f"{base_len} vs {len(old)}")
 rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": "run the tests"}), path="/nonexistent")
 ok("prompt: ordinary turn starts no other program", rc == 0 and out2.startswith(QUIET) and err == "", out2 + err)
+
+# a request that names a command a saved line holds in backticks gets that line again (experiment 185)
+cc = Box(); subprocess.run(["git", "init", "-q", str(cc.proj)])
+(cc.proj / "CLAUDE.local.md").write_text("- payroll-sync: run `bin/schema` before `bin/verify`; verify fails on a stale schema cache (2028-01, found by Claude, check: `grep -n stale bin/report`)\n- payroll-sync: `bin/sync` needs `--profile dev` (2028-01, found by Claude)\n- payroll-sync: `bin/export` needs `--month` (2028-01, found by Claude)\n")
+rc, o, e = cc.hook("prompt", prompt="verify it")
+ok("command cue: a request naming a command gets the saved line about it, without its check", "Your saved notes on a command this request names:" in o and "run `bin/schema` before `bin/verify`" in o and "grep -n stale" not in o and e == "", o + e)
+rc, o, e = cc.hook("prompt", prompt="pull in the latest payroll data")
+ok("command cue: a request naming no saved command gets no such line", "Your saved notes on a command" not in o, o)
+rc, o, e = cc.hook("prompt", prompt="run the report")
+ok("command cue: a command named only in a line's check does not count", "Your saved notes on a command" not in o, o)
+rc, o, e = cc.hook("prompt", prompt="sync, export and verify everything")
+ok("command cue: at most two lines", o.count("payroll-sync:") == 2, o)
 rc, out2, err = b.run("prompt", stdin=json.dumps({"session_id": "s", "cwd": str(b.proj), "prompt": "heads up: we never call providers directly"}), path="/nonexistent")
 ok("prompt: a reminder is built without starting another program", rc == 0 and out2.startswith(MAYBE) and err == "", out2 + err)
 def forget(box):

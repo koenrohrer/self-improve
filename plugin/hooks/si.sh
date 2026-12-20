@@ -874,9 +874,55 @@ mode_prompt() {
       [ -n "$line$extra" ] || line="self-improve:"
     fi
   fi
-  [ -n "$line$extra$idnote$toldcue$wblock$late" ] || return 0
-  printf '%s\n' "$line$extra$idnote$toldcue$wblock$late"
+  # A saved line about a command this request names. A note loaded at the session start is several turns back by the
+  # time "verify it" comes, and in experiments 182 and 184 Haiku ran bin/verify before bin/schema with that note
+  # loaded. So a request that names a command a saved line holds in backticks gets that line again, at most two.
+  local cmdcue=""
+  if [ "$unread" = 0 ] && [ "$direct" = 0 ]; then
+    cmd_touch "$prompt" "$cwd"
+    [ -n "$CT" ] && cmdcue=" Your saved notes on a command this request names: $CT Follow them."
+    [ -n "$cmdcue" ] && [ -z "$line$extra" ] && line="self-improve:"
+  fi
+  [ -n "$line$extra$idnote$toldcue$cmdcue$wblock$late" ] || return 0
+  printf '%s\n' "$line$extra$idnote$toldcue$cmdcue$wblock$late"
   return 0
+}
+
+cmd_touch() {  # cmd_touch PROMPT DIR -> CT: up to two saved lines that hold, in backticks, a command the request names
+  # Runs on every request, so no program is started: lower case, words and paths are taken apart in bash.
+  local prompt="$1" dir="$2" f line text seg tok name n=0 low top up words toks
+  CT=""
+  [ -n "$prompt" ] || return 0
+  if (( BASH_VERSINFO[0] >= 4 )); then low="${prompt,,}"; else low="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]')"; fi
+  low=" ${low//[^a-z0-9_.-]/ } "
+  top="${dir%/}"; up="$top"
+  while [ -n "$up" ] && [ ! -e "$up/.git" ]; do [[ $up == */* ]] || { up=""; break; }; up="${up%/*}"; done
+  [ -n "$up" ] && top="$up"
+  for f in "$top/CLAUDE.local.md" "$RULES"/*.md; do
+    [ -f "$f" ] || continue
+    case "${f##*/}" in self-improve-index.md|self-improve-state.md) continue ;; esac
+    read_lines "$f"
+    [ ${#L[@]} -gt 0 ] || continue
+    [[ ${f##*/} == CLAUDE.local.md || ${L[0]} == *"$MARK"* ]] || continue
+    for line in "${L[@]}"; do
+      [[ $line == "- "*'`'* ]] || continue
+      text="${line#- }"; text="${text%% (20[0-9][0-9]-[0-9][0-9],*}"        # the fact, without its source and its check
+      words=""; seg="$text"
+      while [[ $seg == *'`'*'`'* ]]; do seg="${seg#*\`}"; words+=" ${seg%%\`*}"; seg="${seg#*\`}"; done
+      words="${words//[&|;*?\[]/ }"
+      read -ra toks <<< "$words"
+      for tok in "${toks[@]}"; do
+        [[ $tok == -* ]] && continue
+        name="${tok##*/}"
+        if (( BASH_VERSINFO[0] >= 4 )); then name="${name,,}"; fi
+        [ ${#name} -ge 4 ] || continue
+        case "$name" in grep|bash|sudo|true|false|echo|head|tail|python|python3|node|then|else) continue ;; esac
+        if [[ $low == *" $name "* ]]; then CT+="\"$text\" "; n=$((n + 1)); break; fi
+      done
+      [ $n -ge 2 ] && break 2
+    done
+  done
+  CT="${CT% }"
 }
 
 # ---------- the team's shared notes ----------
