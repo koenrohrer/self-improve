@@ -1,4 +1,4 @@
-# Diagnosis on Linux: the six-writers case on 0.2.111 and 0.2.112. Runs on pushes to this branch only; no permissions, no secrets.
+# Diagnosis on Linux: is the note lock exclusive? Runs on pushes to this branch only; no permissions, no secrets.
 name: lock probe
 on:
   push:
@@ -9,12 +9,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [db88eaa, 4dd80b7]
-        part: [1, 2]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+        os: [ubuntu-24.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     steps:
       - run: |
           git clone -q --branch ci/linux-checks https://github.com/koenrohrer/self-improve.git .
-          mkdir ../arm-${{ matrix.arm }} && git archive ${{ matrix.arm }} plugin | tar -x -C ../arm-${{ matrix.arm }}
-          nproc; python3 dev/lock_probe.py ../arm-${{ matrix.arm }}/plugin 20
+          mkdir ../arm && git archive 4dd80b7 plugin | tar -x -C ../arm; mkdir ../old && git archive db88eaa plugin | tar -x -C ../old
+          ls -l $(which mkdir) $(which rmdir) $(which mv); ls /usr/bin/gnu* 2>/dev/null | head -5
+          for m in mkdir gnumkdir; do command -v $m > /dev/null && timeout 120 bash dev/mkdir_probe.sh $m 500; done
+          timeout 200 python3 dev/lock_probe.py ../arm/plugin 40 | tail -4
+          timeout 200 python3 dev/lock_probe.py ../old/plugin 40 | tail -4
