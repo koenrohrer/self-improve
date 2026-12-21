@@ -54,7 +54,7 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 | 16 | The 2,560-line script is split | one file of 2,560 lines | no file over 600 lines, each with one job; all checks give the same results; no slower | open |
 | 17 | One core, thin adapters | Claude Code, Codex and Copilot code in one place | saving, loading and the guard know no app's name; an adapter is under 150 lines; a made-up fourth app is added in a check without touching the core | open |
 | 18 | Faster hooks on long notes | 200 KB: 3.4 s on a Mac | under 1.5 s for 200 KB, under 15 ms for a note (median, Mac) | **done** in 0.2.116: 0.9 s and 11 ms |
-| 19 | The fast test run covers Windows | Ubuntu and macOS only; first run on Windows: 239 of 242 and 882 of 937; three real faults found, experiment 197 | all 62 sections run on GitHub's Windows machine on every push, none skipped without a written reason | working |
+| 19 | The fast test run covers Windows | Ubuntu and macOS only; first run on Windows: 239 of 242 and 882 of 937; three real faults found, experiment 197 | all 62 sections run on GitHub's Windows machine on every push, none skipped without a written reason | **done** in 0.2.119 (experiment 199): all 62 sections and the guard's checks on every push; 942 and 256 pass |
 
 ## Proof
 

@@ -1,6 +1,19 @@
 # Changelog
 
-## Since 0.2.118 (no new version: nothing a session loads has changed)
+## 0.2.119
+Tested on Windows for the first time, and four faults found there are gone.
+
+- **A long paste.** With a paste of 480 KB the plugin needed 15 to 21 seconds on Windows. Claude Code stops it after five, so that request went without the plugin's line. Now: at most 3.0 seconds (0.3 on a Mac, 2.4 before).
+- **A text full of passwords.** The secret guard needed up to 17 seconds to refuse it on Windows, and is stopped after ten, so the text was written. Now it answers within 7.0 seconds.
+- **Files with Windows line ends** no longer show a stray blank after every line on the notes page.
+- **The notes page** names a repo's notes with a path Windows knows, and is no longer built a second time for nothing.
+- **What changed for everyone.** Of a request over 40,000 characters the plugin now looks at the first and the last 16,000 only. "Pause saving" in the middle of such a paste gets no reminder. Claude itself still reads all of it.
+- **The evidence.** Experiment 199, the declared third attempt after 197 and 198: Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. 40 short and 16 long requests got the same line as before in every run; 8 of 8 clean long notes were let through and 8 of 8 with a secret refused.
+- **Every check now runs on Windows too**, on every push: 942 of the helper script's and 256 of the secret guard's.
+- **Not covered.** A real Claude Code session on Windows; Windows without Git Bash, which the plugin still needs; notes in Codex and Copilot, which stay switched off on Windows.
+- Script checks: 978 with bash 3.2; 985 with a newer bash. 6 new ones.
+
+## Between 0.2.118 and 0.2.119
 
 - **Experiment 198, not released: the second attempt on Windows.** Every script check passes there now, but the probe found that a folder which Git Bash calls `/tmp/...` still gets a name Windows does not know. The third attempt is experiment 199.
 - **Experiment 197, not released: the hooks in time on Windows.** The fix works (a request with a 480 KB paste: at most 2.3 seconds, 17.0 to 20.5 before), but the checks on Windows showed one more fault, and one condition of the plan was badly put. The second attempt is experiment 198.

@@ -34,3 +34,11 @@ The release text is written by a script that reads the verdict and stops unless 
 ## What this cannot show
 
 As in 197 and 198: a statement or a wish to pause saving in the middle of a paste of more than 40,000 characters gets no reminder; a server is not a laptop with a virus scanner; no session was run.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50928841970) and on the user's Mac, after the plan was pushed (`data/e199_in_time_on_windows.json`). On Windows a request with 480 KB is answered in at most 3.0 seconds (14.9 to 20.6 with r), and the
+guard answers for 400 KB within 7.0 (13.5 to 16.7 with r). In all 12 runs: every line for a request as before, 8 of 8 and 8 of 8 long notes, no stray blank, and the folder named in a form the system knows, under both of its names. Script checks: 985 on Ubuntu,
+978 with bash 3.2, 942 on Windows; the guard's 256 everywhere, 256 on Windows.
+
+All five conditions hold: released as 0.2.119.

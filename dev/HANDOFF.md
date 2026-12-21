@@ -1,22 +1,22 @@
 # Handoff: continuing the self-improve loop
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-21 at 0.2.118, after experiment 196.
+`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-21 at 0.2.119, after experiment 199.
 
 ## Where things stand
 
-- **Released:** 0.2.118 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
+- **Released:** 0.2.119 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
   releases: 0.2.113, a note lock that holds on Ubuntu 26.04 (experiment 188); 0.2.114, the saved notes in new Codex and Copilot
   sessions, read only, off by default, not yet run in those apps (experiment 190); 0.2.115, the new design of the notes page,
   approved by the owner, no experiment; 0.2.116, secrets in brackets and in long files (experiment 194); 0.2.117, a secret behind "Login for ..." (experiment 195); 0.2.118,
-  secrets already saved are found again (experiment 196).
-- **Last experiment:** 198. Planned and waiting: 199.
+  secrets already saved are found again (experiment 196); 0.2.119, four faults on Windows (experiment 199).
+- **Last experiment:** 199. No experiment is planned and waiting.
 - **Machines:** GitHub runs every check on each push to `main` and to branches named `ci/...` (`.github/workflows/checks.yml`): Ubuntu 26.04 and 24.04,
   macOS 15, the notes page in Chrome. For an experiment, push the variant with its new checks to a `ci/...` branch and add a job for its probe there.
 - **On this Mac:** the user declined compiling or installing anything. `dev/readme_art.py` and `evals/build.py` need the two typefaces in
   `dev/node_modules`; without `npm install`, take them out of the page template, where they are embedded as base64
   (IBM Plex Mono from any version; Departure Mono, which only the charts still use, from the template of 0.2.114 or older).
-- **Open faults:** on Windows the refusal of an over-long text can come after the hook's ten seconds; a zero-width space in a note becomes a plain space on a Mac.
+- **Open faults:** a zero-width space in a note becomes a plain space on a Mac.
 - **Waiting on a key or a VM:** live runs of `evals/harness/real.py` (real `claude -p` sessions). Dry and probe modes
   work without a credential; live needs `SELF_IMPROVE_REAL=1` and a key the user controls.
 

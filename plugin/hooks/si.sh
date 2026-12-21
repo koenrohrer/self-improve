@@ -21,8 +21,11 @@ CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "si.sh: this script has Windows line endings and is not running" >&2; exit 3; } # keep this comment: it absorbs the stray CR
 
 # Claude Code keeps ~/.claude under %USERPROFILE% on Windows; Git Bash's HOME can point elsewhere (a network share).
+HERE="$PWD"               # the current folder the way Claude Code writes it: Git Bash says /c/Users or /tmp, the hooks are given C:/Users
 case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
-  msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}" ;;
+  msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}"
+    if [[ $PWD =~ ^/([a-z])(/.*)?$ ]]; then HERE="${BASH_REMATCH[1]^^}:${BASH_REMATCH[2]:-/}"
+    elif [[ $PWD == /* ]]; then HERE="$(pwd -W 2>/dev/null)" || HERE="$PWD"; fi ;;   # /tmp, /usr: only Git Bash knows where they are (12 ms)
   *) H="${HOME:-${USERPROFILE:-}}" ;;
 esac
 H="${H//\\//}"
@@ -95,7 +98,8 @@ read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order ma
   L=()
   [ -f "$1" ] || return 0
   local line
-  while IFS= read -r line || [ -n "$line" ]; do L+=("${line%$'\r'}"); done < "$1"
+  # stripped first and added then: inside L+=(...) Git Bash drops the \r out of the pattern and strips nothing
+  while IFS= read -r line || [ -n "$line" ]; do line="${line%$'\r'}"; L+=("$line"); done < "$1"
   [ ${#L[@]} -gt 0 ] && L[0]="${L[0]#$'\xef\xbb\xbf'}"
   return 0
 }
@@ -424,6 +428,12 @@ mode_prompt() {
   fi
   jfield cwd; cwd="${V//\\\\//}"
   jfield prompt; prompt="$V"
+  # A long paste: only its start and its end are looked at, each up to a space, so that no escape is cut in two. Git Bash
+  # takes ten seconds for 500 KB, and the hook is stopped after five. Session and folder come from the whole input, above.
+  if [ "${#prompt}" -gt 40000 ]; then
+    local head="${prompt:0:16000}" tail="${prompt:$((${#prompt} - 16000))}"
+    prompt="${head% *} \\n ${tail#* }"
+  fi
   today
   load_settings
 
@@ -1070,7 +1080,7 @@ mode_session_start() {
 
 # ---------- status (home skill) ----------
 mode_status() {
-  local sid="" dir="${2:-$PWD}" version="" saving="on" mode cap line f facts=0 files=0 skills=0 n cold=0
+  local sid="" dir="${2:-$HERE}" version="" saving="on" mode cap line f facts=0 files=0 skills=0 n cold=0
   clean_id "${1:-}"; sid="$ID"
   today; load_settings; load_state
   read_lines "$ROOT/.claude-plugin/plugin.json"
@@ -1426,7 +1436,7 @@ mode_page_refresh() {
 mode_page() {  # mode_page [--open] [DIR]
   local open=0 dir
   if [ "${1:-}" = "--open" ]; then open=1; shift; fi
-  dir="${1:-$PWD}"; dir="${dir//\\//}"
+  dir="${1:-$HERE}"; dir="${dir//\\//}"
   if ! build_page "$dir"; then echo "Notes page could not be built: $PAGE_ERR"; return 0; fi
   echo "Notes page: $PAGE"
   [ "$open" = 1 ] || return 0
@@ -1531,7 +1541,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
   NT_NAME="$name.md"
 }
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$PWD"
+  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -2101,12 +2111,12 @@ own_memory() {  # own_memory DIR [TRANSCRIPT]: sets AM (on|off), AM_DIR (the fol
 }
 AM_LINE='self-improve: if Claude Code'"'"'s own memory (auto memory) is on, one fact has one home. What you save through this plugin (a rule, definition, preference or correction) is not also written to that memory, and its entries are not copied into notes. The state of the work in a repo is that memory'"'"'s job. A secret value goes in neither.'
 mode_own_memory() {  # own-memory [DIR]: four lines for the skills that compare the two stores
-  local dir="${1:-$PWD}"
+  local dir="${1:-$HERE}"
   own_memory "$dir" ""
   printf 'state: %s\nfolder: %s\nentries: %s\nwatched by the secret guard: %s\n' "$AM" "$AM_DIR" "$AM_N" "$AM_WATCHED"
 }
 repo_root() {  # sets R to the repo root of DIR (or DIR itself outside git), forward slashes
-  local dir="${1:-$PWD}" top
+  local dir="${1:-$HERE}" top
   top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)"
   R="${top:-$dir}"
   R="${R//\\//}"
@@ -2202,7 +2212,7 @@ told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most wo
   return 0
 }
 mode_told() {  # told [DIR]
-  local dir="${1:-$PWD}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat
+  local dir="${1:-$HERE}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat
   local T_TEXT=() T_FILE=() T_KW=() max=60 left=0
   repo_root "$dir"; top="$R"
   for f in "$RULES"/*.md "$COLD"/*.md "$top/CLAUDE.local.md"; do
@@ -2485,7 +2495,7 @@ self_test() {
 mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this repo? Makes git ignore it. One line of output.
   # A fixed check with a fixed answer. Left to Claude, two git commands run together were misread
   # once ("git ls-files; git check-ignore" printed the name, and the file was taken for tracked).
-  local dir="${1:-$PWD}" top excl last
+  local dir="${1:-$HERE}" top excl last
   if ! command -v git > /dev/null 2>&1 || ! top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || [ -z "$top" ]; then
     note_repo "$dir"
     echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."

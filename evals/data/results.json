@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.118",
+ "plugin_version": "0.2.119",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -12716,6 +12716,45 @@
     "v_max": 7.1
    },
    "decision": "not released: the folder's name is wrong for /tmp on Windows; third attempt"
+  },
+  "E199": {
+   "question": "do the hooks answer in time on Windows, with four faults removed",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.118",
+   "checks": [
+    985,
+    985
+   ],
+   "checks_bash_3_2": [
+    978,
+    978
+   ],
+   "checks_windows": [
+    942,
+    942
+   ],
+   "guard_checks": [
+    256,
+    256
+   ],
+   "windows_request_seconds": {
+    "r": [
+     14.9,
+     20.6,
+     19.1
+    ],
+    "v_max": 3.0
+   },
+   "windows_guard_seconds": {
+    "r": [
+     13.5,
+     16.4,
+     16.7
+    ],
+    "v_max": 7.0
+   },
+   "decision": "released as 0.2.119"
   }
  }
 }
