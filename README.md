@@ -82,7 +82,7 @@ Ask for the notes page. It is one HTML file on your computer. Every file is a ri
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-page-dark.png">
-    <img src="assets/notes-page-light.png" width="860" alt="The notes page of the plugin. Title: What Claude has learned. 31 notes in 8 files and 4 skills. Below a search line, eight rings in a row, one per file (azure-pipelines, dynatrace, n8n, portkey, terraform, working-style, this repo, n8n-automation), with 31 wires woven through them. Each wire is bright where it runs through the ring of its own file and dark where it passes the others: red for a note the user stated, a twisted pair for one Claude proved. Under each ring is its count, such as 04/30.">
+    <img src="assets/notes-page-light.png" width="860" alt="The notes page of the plugin. Title: What Claude has learned. 31 notes in 8 files and 4 skills. Below a search field, eight rings in a row, one per file (azure-pipelines, dynatrace, n8n, portkey, terraform, working-style, this repo, n8n-automation), with 31 wires woven through them. Each wire is bright where it runs through the ring of its own file and dark where it passes the others: red for a note the user stated, a twisted pair for one Claude proved. Under each ring is its count, such as 04/30.">
   </picture>
 </p>
 
@@ -91,7 +91,7 @@ Ask for the notes page. It is one HTML file on your computer. Every file is a ri
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-list-dark.png">
-    <img src="assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. Five wires drop through the ring of the file n8n and end one by one at its notes. The open note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy removal request, Copy change request, Copy note. A column on the left lists the files with the number of notes in each.">
+    <img src="assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. Five wires drop through the ring of the file n8n and end one by one at its notes. The open note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy change request, Copy removal request, Copy note. A column on the left lists the files with the number of notes in each.">
   </picture>
 </p>
 

@@ -156,7 +156,8 @@ document.execCommand = function (c) { var ta = document.querySelector('textarea'
 SNAP = """() => {
   const q = (s) => Array.from(document.querySelectorAll(s));
   const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const wide = q('.files *, .rail *, .head *, .bar *, .tools *, .rope *, .foot *').filter(vis).filter(e => !e.closest('svg') && e.getBoundingClientRect().right > window.innerWidth + 1)
+  const rope = document.querySelector('.rope'), swipes = getComputedStyle(rope).overflowX === 'auto' && rope.getBoundingClientRect().right <= window.innerWidth + 1;      // a phone's row of rings scrolls by itself; the page must not
+  const wide = q('.files *, .rail *, .head *, .bar *, .tools *, .rope *, .foot *').filter(vis).filter(e => !e.closest('svg') && !(swipes && e.closest('.rope')) && e.getBoundingClientRect().right > window.innerWidth + 1)
     .slice(0, 3).map(e => e.className + ': ' + (e.textContent || '').slice(0, 40));
   return {
     sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
@@ -472,7 +473,7 @@ def _():
     missing = [t for t in WIN if norm(t) not in [norm(f) for f in s["facts"]]]
     ok("windows-text: backslashes, quotes and percent signs survive", not missing, missing)
     pg = B.open(path)
-    pg.click("#r0-7 > summary"); pg.click("#r0-7 .acts button:first-child"); pg.wait_for_timeout(50)
+    pg.click("#r0-7 > summary"); pg.click("#r0-7 .acts button:nth-child(2)"); pg.wait_for_timeout(50)
     got = pg.evaluate("window.__copied")[-1]
     want = f'Remove this note from {p.c}/rules/windows.md: "The CLI lives in C:\\tools\\acme.exe (2026-12, found by Claude, check: `dir "C:\\tools\\acme.exe"`)"'
     ok("windows-text: the removal request carries the line byte for byte", got == want, f"{got!r}\n         {want!r}")
@@ -793,7 +794,7 @@ def _():
     p = typical(); path = p.build()
     for mode in ("api", "reject", "none"):
         pg = B.open(path, mode=mode)
-        pg.click("#r2-2 > summary"); pg.click("#r2-2 .acts button:first-child"); pg.wait_for_timeout(80)
+        pg.click("#r2-2 > summary"); pg.click("#r2-2 .acts button:nth-child(2)"); pg.wait_for_timeout(80)
         got = pg.evaluate("window.__copied")
         want = f'Remove this note from {p.c}/rules/portkey.md: "Client is always built via make_gateway_client() (2026-12, found by Claude, check: `grep -rn "make_gateway_client" src/`)"'
         ok(f"copy ({mode}): the removal request names the file and the whole line", got and got[-1] == want, f"{got}\n         {want}")
@@ -801,7 +802,7 @@ def _():
         ok(f"copy ({mode}): no helper textarea is left in the page", pg.evaluate("document.querySelectorAll('textarea').length") == 0, "")
         pg.context.close()
     pg = B.open(path)
-    pg.click("#r2-0 > summary"); pg.click("#r2-0 .acts button:nth-child(2)"); pg.wait_for_timeout(50)
+    pg.click("#r2-0 > summary"); pg.click("#r2-0 .acts button:first-child"); pg.wait_for_timeout(50)
     want = f'Change this note in {p.c}/rules/portkey.md: "All LLM calls go through the Portkey gateway; never call providers directly (2026-11, told by user)" to: '
     ok("copy: the change request names the file and the line and ends ready for the new wording", pg.evaluate("window.__copied")[-1] == want, pg.evaluate("window.__copied")[-1])
     ok("copy: ... and the message says what to do with it", "new wording" in pg.inner_text("#toast").lower(), pg.inner_text("#toast"))
@@ -810,7 +811,7 @@ def _():
     pg.click("#w2 .link"); pg.wait_for_timeout(50)
     ok("copy: 'copy path' gives the file path", pg.evaluate("window.__copied")[-1] == f"{p.c}/rules/portkey.md", pg.evaluate("window.__copied"))
     repo_row = pg.evaluate("Array.from(document.querySelectorAll('.file')).findIndex(w => /this repo/i.test(w.querySelector('.file-name').textContent))")
-    pg.click(f"#r{repo_row}-0 > summary"); pg.click(f"#r{repo_row}-0 .acts button:first-child"); pg.wait_for_timeout(50)
+    pg.click(f"#r{repo_row}-0 > summary"); pg.click(f"#r{repo_row}-0 .acts button:nth-child(2)"); pg.wait_for_timeout(50)
     ok("copy: a repo note's request names that repo's CLAUDE.local.md", pg.evaluate("window.__copied")[-1].startswith(f"Remove this note from {p.repo}/CLAUDE.local.md: \"Never change the fixtures"), pg.evaluate("window.__copied")[-1])
     pg.click("#sk0 > summary"); pg.click("#sk0 .acts button"); pg.wait_for_timeout(50)
     ok("copy: a skill's path is its SKILL.md", pg.evaluate("window.__copied")[-1].endswith("/SKILL.md"), pg.evaluate("window.__copied")[-1])
@@ -951,7 +952,7 @@ def _():
     ok("other-repos: the current repo is not listed twice", s["text"].count("Never change the fixtures") == 1, s["text"].count("Never change the fixtures"))
     pg = B.open(path)
     idx = pg.evaluate("Array.from(document.querySelectorAll('.file')).findIndex(w => w.querySelector('.file-name').textContent === 'billing-jobs')")
-    pg.click(f"#r{idx}-0 > summary"); pg.click(f"#r{idx}-0 .acts button:first-child"); pg.wait_for_timeout(50)
+    pg.click(f"#r{idx}-0 > summary"); pg.click(f"#r{idx}-0 .acts button:nth-child(2)"); pg.wait_for_timeout(50)
     ok("other-repos: a removal request names that repo's file", pg.evaluate("window.__copied")[-1] == f'Remove this note from {p.tmp}/work/billing-jobs/CLAUDE.local.md: "Job modules never read the clock (2026-11, told by user)"', pg.evaluate("window.__copied")[-1])
     pg.context.close()
     st = p.status()
