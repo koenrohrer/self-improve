@@ -1,22 +1,43 @@
-# Diagnosis on Linux: is the note lock exclusive? Runs on pushes to this branch only; no permissions, no secrets.
-name: lock probe
+# Experiment 187, on GitHub's machines. Runs on pushes to the branch ci/linux-checks only; no permissions, no secrets.
+name: experiment 187
 on:
   push:
     branches: [ci/linux-checks]
 permissions: {}
+env:
+  CHECKS: "7d0b5e0"
 jobs:
   probe:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-26.04]
+        os: [ubuntu-26.04]
+        arm: [r, v]
+        part: [1, 2, 3, 4]
+        include:
+          - {os: ubuntu-24.04, arm: r, part: 1}
+          - {os: ubuntu-24.04, arm: v, part: 1}
+          - {os: macos-15, arm: v, part: 1}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - run: |
-          git clone -q --branch ci/linux-checks https://github.com/koenrohrer/self-improve.git .
-          mkdir ../arm && git archive 4dd80b7 plugin | tar -x -C ../arm; mkdir ../old && git archive db88eaa plugin | tar -x -C ../old
-          ls -l $(which mkdir) $(which rmdir) $(which mv); ls /usr/bin/gnu* 2>/dev/null | head -5
-          for m in mkdir gnumkdir; do command -v $m > /dev/null && timeout 120 bash dev/mkdir_probe.sh $m 500; done
-          timeout 200 python3 dev/lock_probe.py ../arm/plugin 40 | tail -4
-          timeout 200 python3 dev/lock_probe.py ../old/plugin 40 | tail -4
+          git clone -q https://github.com/koenrohrer/self-improve.git . && mkdir ../arm-${{ matrix.arm }}
+          git archive 4dd80b7 plugin | tar -x -C ../arm-${{ matrix.arm }}
+          if [ ${{ matrix.arm }} = v ]; then P="$PWD/evals/analysis/experiments/E187-variant.patch"; (cd ../arm-v && git apply --directory=plugin "$P"); fi
+          mkdir --version 2>/dev/null | head -1 || true
+          python3 evals/analysis/experiments/E187-probe.py ../arm-${{ matrix.arm }}/plugin 40
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
+        check: [test_si, test_secret_guard]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - run: |
+          git clone -q https://github.com/koenrohrer/self-improve.git . && mkdir ../arm-v
+          git archive 4dd80b7 plugin | tar -x -C ../arm-v; git archive $CHECKS dev/test_si.py dev/test_secret_guard.py | tar -x -C ../arm-v
+          P="$PWD/evals/analysis/experiments/E187-variant.patch"; cd ../arm-v && git apply --directory=plugin "$P"
+          python3 dev/${{ matrix.check }}.py
