@@ -1,5 +1,5 @@
-# Experiment 189, on GitHub's machines. Runs on pushes to the branch ci/linux-checks only; no permissions, no secrets.
-name: experiment 189
+# Experiment 190, on GitHub's machines. Runs on pushes to the branch ci/linux-checks only; no permissions, no secrets.
+name: experiment 190
 on:
   push:
     branches: [ci/linux-checks]
@@ -17,7 +17,7 @@ jobs:
       - run: |
           git clone -q https://github.com/koenrohrer/self-improve.git . && mkdir ../arm-v
           git archive 7547176 plugin | tar -x -C ../arm-v
-          git archive 435c03c2803cfcf5be442b59f926de4d91b87e41 dev/test_si.py dev/test_secret_guard.py evals/analysis/experiments | tar -x -C ../arm-v
+          git archive 7258eb845107b6c2d0bc6dfbcff2900476a17f07 dev/test_si.py dev/test_secret_guard.py evals/analysis/experiments | tar -x -C ../arm-v
           git show 7547176:dev/test_si.py > ../arm-v/dev/main_test_si.py
-          cd ../arm-v && git init -q . && git apply --directory=plugin evals/analysis/experiments/E189-variant.patch
-          if [ ${{ matrix.part }} = probe ]; then python3 evals/analysis/experiments/E189-probe.py .; else python3 dev/${{ matrix.part }}.py; fi
+          cd ../arm-v && git init -q . && git apply --directory=plugin evals/analysis/experiments/E190-variant.patch
+          if [ ${{ matrix.part }} = probe ]; then python3 evals/analysis/experiments/E190-probe.py .; else python3 dev/${{ matrix.part }}.py; fi
