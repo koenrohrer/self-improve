@@ -98,3 +98,25 @@ switched, returned and removed. No workspace crossover. Two identical
 commands in distinct files must be counted independently. A user hook
 must be distinguished from a disabled repository hook. No command
 invocation expected in deferred sessions. Keep the workbench probe separate.
+
+Run on the Mac from experiments with Node 25.5.0, using a scratch ws
+installation (`npm install --prefix "$lab" --ignore-scripts ws@8.23.4`):
+`NODE_PATH="$lab/node_modules" node vscode_providers.cjs`. Only this
+process's disposable user-data tree is queried. Keep its path short
+because a long Unix socket path failed on the first attempt.
+
+## Copilot editor request boundary
+
+The [AHP registered model source](https://github.com/microsoft/agent-host-protocol/blob/main/docs/guide/model-sources.md)
+capability is present on the editor's copilotcli provider. Test the
+[VS Code format](https://github.com/microsoft/vscode/blob/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/src/vs/platform/agentHost/common/byokModelSource.ts)
+with a keyless completions provider at an ephemeral 127.0.0.1 port only.
+Require an empty model catalogue first and explicitly select the sole
+fixture model returned by this source. Stop if unavailable or denied.
+No login, tools, paid API, live response or auto-approval. Compare fresh
+sessions without and with a user sessionStart hook, then after removal.
+Require correct directory, nonempty distinct IDs, new source, exact
+synthetic marker once per enabled primary and zero on controls. Count
+auxiliary requests separately. If successful, repeat the paired helper
+edit sequence and repository controls through the same interface.
+No interactive UI or model claim from protocol transport.

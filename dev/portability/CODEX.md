@@ -2772,3 +2772,19 @@ preToolUse are toolCallId and toolName strings and toolArgs object.
 postToolUse adds toolResult object. No helper or file edits attempted.
 This establishes correlation and a single denial, not consent, enforcement
 on other tools, protection after a pause or qualification for D5.
+
+### VS Code native agent-host discovery (1.151.1, AHP 1.2.0)
+
+[Probe](experiments/vscode_providers.cjs), plan cb5eb03. A long socket
+path failed, so use a short private temporary directory. Two successful
+runs on the actual editor with no added extension. The isolated endpoint
+announced copilotcli, claude and codex, all with zero models. Copilot
+and Codex returned session config schemas. Codex creation failed -32007
+(authentication required). Copilot deferred its backing session until
+first send. No chat sent. The five Copilot sessions showed zero fixture
+entries, five, one, five and zero. Both skills and the user hook were
+enabled. Both repository hooks were disabled. Only the user hook appeared
+in the sibling. No .codex hook visible there. No invocation before first
+send. The absence of GitHub.copilot-chat from the extension host does
+not rule out native Copilot discovery. Only copilotcli advertised model
+source registration. No authorization or security settings changed.
