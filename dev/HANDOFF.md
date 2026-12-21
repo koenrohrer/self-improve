@@ -1,20 +1,22 @@
 # Handoff: continuing the self-improve loop
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.114, after experiment 190.
+`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.115, after experiment 190.
 
 ## Where things stand
 
-- **Released:** 0.2.114 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
+- **Released:** 0.2.115 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
   releases: 0.2.113, a note lock that holds on Ubuntu 26.04 (experiment 188); 0.2.114, the saved notes in new Codex and Copilot
-  sessions, read only, off by default, not yet run in those apps (experiment 190).
+  sessions, read only, off by default, not yet run in those apps (experiment 190); 0.2.115, the new design of the notes page,
+  approved by the owner, no experiment.
 - **Last experiment:** 190. No experiment is planned and waiting.
 - **Machines:** the branch `ci/linux-checks` runs its one workflow on GitHub's Ubuntu and macOS machines at every push to that branch, with no
   permissions and no secrets. It is how the script checks and `dev/test_page.py` run on Linux from here. It is not merged into `main`.
 - **On this Mac:** the user declined compiling or installing anything. `dev/readme_art.py` and `evals/build.py` need the two typefaces in
-  `dev/node_modules`; without `npm install`, take them out of the page template, where they are embedded as base64.
-- **In work elsewhere:** a redesign of the notes page, on `design/notes-page`. It is a change to the plugin and goes through
-  `dev/RELEASING.md` like any other.
+  `dev/node_modules`; without `npm install`, take them out of the page template, where they are embedded as base64
+  (IBM Plex Mono from any version; Departure Mono, which only the charts still use, from the template of 0.2.114 or older).
+- **Open faults:** the secret guard misses a token in angle brackets when `si.sh` asks it (`jstr` writes `<` as `\u003c`, and the guard
+  turns that into a letter); a zero-width space in a note becomes a plain space on a Mac.
 - **Waiting on a key or a VM:** live runs of `evals/harness/real.py` (real `claude -p` sessions). Dry and probe modes
   work without a credential; live needs `SELF_IMPROVE_REAL=1` and a key the user controls.
 
