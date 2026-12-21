@@ -451,6 +451,7 @@ return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-co
 function paintTheme() { themeBtn.textContent = isDark() ? 'Light' : 'Dark'; themeBtn.setAttribute('aria-label', 'Switch to the ' + (isDark() ? 'light' : 'dark') + ' theme'); }
 try { var saved = localStorage.getItem('si-theme'); if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved); } catch (e) {}
 paintTheme();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintTheme); } catch (e) {}
 themeBtn.onclick = function () {
 var next = isDark() ? 'light' : 'dark';
 root.setAttribute('data-theme', next); paintTheme();
