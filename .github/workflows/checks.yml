@@ -1,29 +1,20 @@
-# The script checks on machines the work is not done on. Runs on pushes to this branch only; no permissions, no secrets.
-name: checks
+# Diagnosis on Linux: the six-writers case on 0.2.111 and 0.2.112. Runs on pushes to this branch only; no permissions, no secrets.
+name: lock probe
 on:
   push:
     branches: [ci/linux-checks]
 permissions: {}
 jobs:
-  scripts:
+  probe:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-14, macos-15]
-        check: [test_si, test_secret_guard]
-    runs-on: ${{ matrix.os }}
+        arm: [db88eaa, 4dd80b7]
+        part: [1, 2]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - run: |
-          git clone -q --depth 1 --branch ci/linux-checks https://github.com/koenrohrer/self-improve.git .
-          /bin/bash --version | head -1; uname -sr; python3 --version
-      - run: python3 dev/${{ matrix.check }}.py
-      - run: /bin/bash plugin/hooks/si.sh --self-test
-  page:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - run: git clone -q --depth 1 --branch ci/linux-checks https://github.com/koenrohrer/self-improve.git .
-      - run: |
-          python3 -m venv ../venv && ../venv/bin/pip install -q playwright
-          ../venv/bin/python dev/test_page.py
+          git clone -q --branch ci/linux-checks https://github.com/koenrohrer/self-improve.git .
+          mkdir ../arm-${{ matrix.arm }} && git archive ${{ matrix.arm }} plugin | tar -x -C ../arm-${{ matrix.arm }}
+          nproc; python3 dev/lock_probe.py ../arm-${{ matrix.arm }}/plugin 20
