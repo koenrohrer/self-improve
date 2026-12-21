@@ -449,6 +449,7 @@ step behind its own experiment with the plan committed first:
      Experiment 194: the fourth attempt: brackets, long texts, a refusal when the time runs out, and three quarters of the time saved. **0.2.116.**
      Experiment 195: that gap, and CredData again: 56 to 58 of 60 stopped against 0. **0.2.117.**
      Experiment 196: secrets already saved, found again: 40 of 40. **0.2.118.**
+     Experiment 197: the hooks in time on Windows. Not released; 198 is the second attempt.
      Next: Windows in the checks, and the split of `si.sh` (items 19 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
