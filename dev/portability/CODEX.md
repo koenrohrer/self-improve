@@ -2579,3 +2579,33 @@ with the isolated 1.0.129 install described above. Report incompatible
 protocols or missing history without relaxing the assertions. Check the
 two actual VS Code harnesses independently. Keep D5, Q20, P2a/P2b and
 the existing merge restriction. No nomination.
+
+### Q31 answered on macOS 26.6.2 arm64, 2026-12-21
+
+Review cc7a159, main 7d32003 (0.2.111). Ran both commands above on the
+official npm 1.0.129 and copilot_native.py both ways. Self-test passed.
+30/30 successful primary requests, three fresh and 27 explicit resumes.
+One new then nine resume events per arm, both callbacks each time, same
+ID within each arm and full prompt/reply history. Exact 8192-byte frames:
+
+| user hook output | copies in requests 1 through 10 | cumulative frame bytes |
+| --- | --- | ---: |
+| neither | 0 0 0 0 0 0 0 0 0 0 | 0 |
+| new only | 1 0 0 0 0 0 0 0 0 0 | 8192 |
+| prompt only | 1 2 3 4 5 6 7 8 9 10 | 450560 |
+
+Startup **failed retention**. The [documented dropped command output](https://docs.github.com/en/copilot/reference/hooks-reference)
+does not describe these prompt frames. Both five-stage rejection controls
+also reproduced the earlier counts. Keep prompt delivery off. These are
+separate commands, no evidence for interactive turns, forks or VS Code.
+
+Both probe_lifecycle.py matchers passed their version-specific assertions
+on installed 0.139.0 and isolated npm 0.179.0 (11 stages each per build).
+The [older source](https://github.com/openai/codex/blob/rust-v0.139.0/codex-rs/core/src/codex.rs)
+groups Forked with New. A fork mixed both revisions under either matcher.
+The [newer source](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/core/src/session/session.rs)
+checks the fork parent. Startup-only kept just the old frame on fork and
+resume. Unfiltered mixed both. Do not infer freshness from a new ID.
+The newer --clear reached idle but timed out at done. No enablement.
+VS Code 1.151.1 passed vscode_inventory.py in restricted mode again.
+11 branch tests passed. Audit newest ok. Docs 20/21 as before.
