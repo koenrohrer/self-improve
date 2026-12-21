@@ -1,15 +1,14 @@
 # Handoff: continuing the self-improve loop
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.112, after experiment 187.
+`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.113, after experiment 188.
 
 ## Where things stand
 
-- **Released:** 0.2.112 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
-  releases: 0.2.111, in auto mode the weekly look back saves what it finds and offers "undo 2" (experiment 182);
-  0.2.112, the hooks work with the bash 3.2 and the `sed` that a Mac ships (experiment 186).
-- **Last experiment:** 187, a note lock that holds on Ubuntu 26.04: not released, by a speed check on a shared machine. Planned: 188, its
-  second attempt, the same frozen patch.
+- **Released:** 0.2.113 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
+  releases: 0.2.112, the hooks work with the bash 3.2 and the `sed` that a Mac ships (experiment 186); 0.2.113, a note lock that
+  holds on Ubuntu 26.04, whose `mkdir` can succeed for two at once (experiment 188).
+- **Last experiment:** 188. No experiment is planned and waiting.
 - **Machines:** the branch `ci/linux-checks` runs its one workflow on GitHub's Ubuntu and macOS machines at every push to that branch, with no
   permissions and no secrets. It is how the script checks and `dev/test_page.py` run on Linux from here. It is not merged into `main`.
 - **On this Mac:** the user declined compiling or installing anything. `dev/readme_art.py` and `evals/build.py` need the two typefaces in

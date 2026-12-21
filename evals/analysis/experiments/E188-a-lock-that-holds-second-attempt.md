@@ -31,3 +31,21 @@ There is no third attempt on this patch: if a condition fails, the lock is looke
 ## What this cannot show
 
 As in experiment 187: how often real sessions save in the same instant; Windows; network drives; a real Claude Code session.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (17 jobs, run 50896785533) and on the user's Mac, after the plan was pushed
+(`data/e188_note_lock_second.json`).
+
+| Trials with a lost note, of notes answered "Saved" | r, 0.2.112 | v, the lock file |
+|---|---|---|
+| Ubuntu 26.04 (uutils `mkdir` 0.10.0) | 55 of 160 (82 of 9,600 notes) | 0 of 160 (0 of 9,600) |
+| Ubuntu 24.04 (GNU `mkdir`) | 0 of 40 | 0 of 40 |
+| macOS 15 | | 0 of 40 |
+
+**Decision, by the rule above.** 1: no note missing in v, 0 of 14,400. 2: 55 against 0 trials, exact one-sided p = 1e-19. 3: none refused, 0 of 14,400.
+4: the median of the machines' medians 1.94 s in v, 1.97 s in r. 5: 936 of 936 and 216 of 216 on Ubuntu 26.04 and 24.04, 929 of 929 and 216 of 216 on
+the user's Mac and on macOS 15, where the exception for speed checks was not needed. All hold: released as 0.2.113.
+
+**Declared.** The first look at the results read the wrong run: GitHub had not listed the new one yet, and the newest it gave was experiment 187's. This was
+seen by the run's number and the results were taken again by the commit; nothing above comes from that run.

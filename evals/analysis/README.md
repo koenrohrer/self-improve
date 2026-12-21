@@ -1341,6 +1341,9 @@ Experiment 187 (`experiments/E187-a-lock-that-holds.md`) found that the lock bet
 `mkdir` can succeed for two callers: 0.2.112 lost a note in 65 of 160 stress trials and still answered "Saved". A lock file made by bash lost none in 160. It is not
 released, because the plan asked for every check to pass and a speed check on a shared macOS machine missed its limit by 0.2 ms; experiment 188 is the second attempt.
 
+Experiment 188 (`experiments/E188-a-lock-that-holds-second-attempt.md`), the second attempt, met every condition: on Ubuntu 26.04 0.2.112 lost a note in 55 of
+160 stress trials and the lock file in none, with every script check passing on two Ubuntu and two macOS versions. Released as 0.2.113.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -1481,13 +1481,15 @@ note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude pr
   fi
   return 0
 }
-note_lock() {  # note_lock [TRIES]: the lock is a folder; wait up to about 6 seconds (TRIES tenths of a second), and take over one that is older than a minute
+lock_take() { ( set -C; : > "$SI/note.lock" ) 2>/dev/null; }      # bash creates the file itself, and only if nothing has that name
+lock_drop() { rm -f "$SI/note.lock" 2>/dev/null || rmdir "$SI/note.lock" 2>/dev/null; }      # a folder: the lock of 0.2.112 and before
+note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir of Ubuntu 26.04 (uutils) can succeed for two at once; wait up to about 6 seconds (TRIES tenths of a second), and take over one that is older than a minute
   local i=0 max="${1:-60}"
   mkdir -p "$SI" 2>/dev/null
-  while ! mkdir "$SI/note.lock" 2>/dev/null; do
+  while ! lock_take; do
     i=$((i + 1))
     if [ "$i" -gt "$max" ]; then
-      if [ -n "$(find "$SI/note.lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then rmdir "$SI/note.lock" 2>/dev/null; i=0; continue; fi
+      if [ -n "$(find "$SI/note.lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then lock_drop; i=0; continue; fi
       return 1
     fi
     sleep 0.1 2>/dev/null || sleep 1
@@ -1495,7 +1497,7 @@ note_lock() {  # note_lock [TRIES]: the lock is a folder; wait up to about 6 sec
   NOTE_LOCKED=1
   return 0
 }
-note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && rmdir "$SI/note.lock" 2>/dev/null; NOTE_LOCKED=0; }
+note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && lock_drop; NOTE_LOCKED=0; }
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
   FT="${1#- }"
   local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
