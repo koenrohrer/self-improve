@@ -2256,6 +2256,78 @@ lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
 rc, out, err = lm.run("note", "portkey", stdin="The gateway listens on 8787", path=f"{lbin}:{os.environ['PATH']}")
 ok("lock: a note waits for another session's lock and gives up, whatever mkdir answers", out.startswith("Not saved: another session") and "8787" not in lm.read("rules/portkey.md") and (lm.c / "self-improve/note.lock").is_dir(), out + err)
 
+# --- the notes in Codex and Copilot (experiment 189)
+def agent_box():
+    b = Box(); (b.home / ".codex").mkdir(); (b.home / ".copilot").mkdir()
+    head = "<!-- managed by self-improve -->\n"
+    b.write("rules/conventions.md", head + '# Conventions\n- Use "tabs" in C:\\dir, never <b> or $HOME (2026-12, told by user)\n- The build takes 4 minutes (2026-12, found by Claude, check: `make`)\n')
+    b.write("rules/portkey.md", head + "# Portkey\n- Größe — always µs (2026-11, told by user)\n")
+    b.write("rules/about-me.md", head + "# About me\n- WITHHELD-about (2026-12, told by user)\n")
+    b.write("rules/own.md", "# Mine\n- WITHHELD-own (2026-12, told by user)\n")
+    b.write("self-improve/notes/cold.md", head + "# Cold\n- WITHHELD-cold (2026-12, told by user)\n")
+    (b.root / "team").mkdir(); (b.root / "team/t.md").write_text("- WITHHELD-team (2026-12, told by user)\n")
+    b.write("self-improve/settings.md", f"mode: ask\ncompany_notes: {b.root / 'team'}\n")
+    (b.proj / "CLAUDE.local.md").write_text(head + "- WITHHELD-repo (2026-12, told by user)\n")
+    return b
+CX = {"cwd": "/x", "hook_event_name": "SessionStart", "model": "m", "permission_mode": "default", "session_id": "s", "transcript_path": None}
+def start(b, app, source, **env):      # the way the app does it: its own hooks file names the command
+    f = b.home / (".codex/hooks.json" if app == "codex" else ".copilot/hooks/self-improve.json")
+    h = json.loads(f.read_text())["hooks"]
+    cmd = h["SessionStart"][0]["hooks"][0]["command"] if app == "codex" else h["sessionStart"][0]["bash"]
+    ev = dict(CX, source=source) if app == "codex" else {"sessionId": "s", "timestamp": 1, "cwd": "/x", "source": source, "initialPrompt": 'say "source":"x"'}
+    p = subprocess.run(["/bin/bash", "-c", cmd], input=json.dumps(ev), capture_output=True, text=True, cwd=b.proj, env={"HOME": str(b.home), "PATH": os.environ["PATH"], **env})
+    return p.returncode, p.stdout, p.stderr
+def said(app, out):
+    d = json.loads(out)
+    if app == "codex":
+        assert set(d) == {"hookSpecificOutput"} and set(d["hookSpecificOutput"]) == {"hookEventName", "additionalContext"} and d["hookSpecificOutput"]["hookEventName"] == "SessionStart"
+        return d["hookSpecificOutput"]["additionalContext"]
+    assert set(d) == {"additionalContext"}
+    return d["additionalContext"]
+b = agent_box(); before = b.read("self-improve/settings.md")
+rc, out, err = b.run("agent-start", "codex", stdin=json.dumps(dict(CX, source="startup")))
+ok("agents: nothing leaves before it is switched on", (rc, out, err) == (0, "", ""), out + err)
+rc, out, err = b.run("agents", "status"); ok("agents: both off by default", out == "Codex: off.\nCopilot: off.\n", out + err)
+WANT = ['- [conventions] Use "tabs" in C:\\dir, never <b> or $HOME (2026-12, told by user)', "- [portkey] Größe — always µs (2026-11, told by user)", "- [conventions] The build takes 4 minutes (2026-12, found by Claude, check: `make`)"]
+for app, new, no in (("codex", ("startup", "clear"), ("resume", "fork", "compact")), ("copilot", ("new", "startup"), ("resume",))):
+    b = agent_box(); rc, out, err = b.run("agents", "on", app)
+    ok(f"agents, {app}: on says what goes where", rc == 0 and "read only" in out and "company behind the model" in out and ("/hooks" in out) == (app == "codex"), out + err)
+    ok(f"agents, {app}: the other settings stay", b.read("self-improve/settings.md") == before.replace(before.split("company_notes: ")[1], f"{b.root / 'team'}\n") + f"{app}_notes: on\n", b.read("self-improve/settings.md"))
+    for s in new:
+        rc, out, err = start(b, app, s); text = said(app, out) if out else ""
+        ok(f"agents, {app}: a {s} session gets the notes as written, told before found", rc == 0 and text.split("\n")[1:] == WANT, out + err)
+    ok(f"agents, {app}: about me, team, repo, moved-out and own files stay here", text and "WITHHELD" not in out, out)
+    ok(f"agents, {app}: no second delivery on {', '.join(no)}", all(start(b, app, s) == (0, "", "") for s in no))
+    other = "copilot" if app == "codex" else "codex"
+    ok(f"agents, {app}: the other app gets nothing", b.run("agent-start", other, stdin='{"source":"startup"}')[1] == "")
+    rc, out, err = start(b, app, new[0], CLAUDE_PLUGIN_ROOT="/another/plugin"); ok(f"agents, {app}: another plugin's folder in the environment does not matter", "[portkey]" in out, out + err)
+    b.write("rules/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n- Now ms (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
+    ok(f"agents, {app}: a correction is there in the next session", "Now ms" in out and "always" not in out, out)
+    fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
+    b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
+    ok(f"agents, {app}: a line with a secret in it stays here, the rest goes", fake not in out and "Now ms" in out, "the line was sent" if fake in out else out)
+    moved = b.root / "moved plugin"; shutil.copytree(PLUGIN, moved); b.run("session-start", stdin="{}", plugin=moved, script=moved / "hooks/si.sh")
+    ok(f"agents, {app}: after an update the next Claude Code session points it at the new folder", "moved" in b.read("self-improve/agent-notes.sh") and "Now ms" in start(b, app, new[0])[1], b.read("self-improve/agent-notes.sh"))
+    shutil.rmtree(moved); ok(f"agents, {app}: plugin removed, no notes and no error", start(b, app, new[0]) == (0, "", ""))
+    b.run("agents", "on", app); rc, out, err = b.run("agents", "off", app)
+    f = b.home / (".codex/hooks.json" if app == "codex" else ".copilot/hooks/self-improve.json")
+    ok(f"agents, {app}: off takes the hook away and sends nothing", rc == 0 and not f.exists() and f"{app}_notes: off" in b.read("self-improve/settings.md") and b.run("agent-start", app, stdin='{"source":"startup"}')[1] == "", out + err)
+b = agent_box(); theirs = '{"hooks":{"Stop":[]}}\n'; (b.home / ".codex/hooks.json").write_text(theirs)
+rc, out, err = b.run("agents", "on", "codex")
+ok("agents: a hooks file of the user's is left alone", rc == 1 and out.startswith("Not changed:") and (b.home / ".codex/hooks.json").read_text() == theirs and "codex_notes" not in b.read("self-improve/settings.md"), out + err)
+b = agent_box(); (b.home / ".codex/config.toml").write_text('[features]\nhooks = false\n[[hooks.Stop]]\n'); out = b.run("agents", "on", "codex")[1]
+ok("agents: says that Codex has hooks switched off, and that it has others", "switched off" in out and "two places" in out, out)
+b = Box(); ok("agents: an app that is not there is not set up", b.run("agents", "on", "codex")[1].startswith("Not changed: Codex was not found") and not (b.home / ".codex").exists())
+b = agent_box(); ok("agents: not on Windows", b.run("agents", "on", "codex", env={"SELF_IMPROVE_OS": "msys", "USERPROFILE": str(b.home)})[1].startswith("Not changed: this does not work on Windows"))
+b = agent_box(); b.write("rules/big.md", "<!-- managed by self-improve -->\n# Big\n" + "".join(f"- rule {i} {'ä' * 150} (2026-12, told by user)\n" for i in range(60))); b.run("agents", "on", "codex")
+t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000; text = said("codex", out)
+got = [l for l in text.split("\n") if l.startswith("- ")]
+ok("agents: too many notes: whole lines up to 8,000 bytes, and how many are missing", len(text.encode()) < 8200 and all(l.endswith(("told by user)", "`make`)")) for l in got) and f"({63 - len(got)} more did not fit" in text, text[-200:])
+ok("agents: the hook answers well inside its 10 seconds", agent_ms < 2000, f"{agent_ms:.0f} ms")
+b.write("rules/key.md", "<!-- managed by self-improve -->\n# Key\n- The token is " + "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8 (2026-12, told by user)\n")
+t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000
+ok("agents: also when every line has to be checked alone, with the secret left out", agent_ms < 8000 and "rule 1 " in out and "a1B2c3" not in out, f"{agent_ms:.0f} ms")
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])
