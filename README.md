@@ -132,7 +132,7 @@ Since 0.2.109 that look back also comes by itself. Once a week the plugin alread
   </picture>
 </p>
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and eighty-six controlled experiments, more than 13,900 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and eighty-eight controlled experiments, more than 13,900 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](dev/RELEASING.md), and a script checks every release in the git history against them.
 

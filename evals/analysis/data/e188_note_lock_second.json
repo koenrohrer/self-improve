@@ -1,0 +1,138 @@
+{
+ "note": "GitHub run 50896785533; r = 0.2.112, v = the lock file; 40 trials a job, 60 notes a trial",
+ "jobs": [
+  {
+   "job": "checks (macos-15, test_secret_guard)",
+   "outcome": "success",
+   "lines": [
+    "216/216 passed, about 16 ms per call"
+   ]
+  },
+  {
+   "job": "checks (macos-15, test_si)",
+   "outcome": "success",
+   "lines": [
+    "929/929 passed, prompt hook about 30 ms per call, large page build 164 ms"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-24.04, test_secret_guard)",
+   "outcome": "success",
+   "lines": [
+    "216/216 passed, about 13 ms per call"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-24.04, test_si)",
+   "outcome": "success",
+   "lines": [
+    "936/936 passed, prompt hook about 16 ms per call, large page build 78 ms"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-26.04, test_secret_guard)",
+   "outcome": "success",
+   "lines": [
+    "216/216 passed, about 17 ms per call"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-26.04, test_si)",
+   "outcome": "success",
+   "lines": [
+    "936/936 passed, prompt hook about 20 ms per call, large page build 107 ms"
+   ]
+  },
+  {
+   "job": "probe (macos-15, v, 1)",
+   "outcome": "success",
+   "lines": [
+    "RESULT arm-v trials with a lost note 0 of 40, median 4.73 s, {'there, answer says saved': 2400} longest trial 7.1 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-24.04, r, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (GNU coreutils) 9.4",
+    "RESULT arm-r trials with a lost note 0 of 40, median 1.41 s, {'there, answer says saved': 2400} longest trial 1.7 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-24.04, v, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (GNU coreutils) 9.4",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.42 s, {'there, answer says saved': 2400} longest trial 1.7 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 16 of 40, median 2.05 s, {'there, answer says saved': 2380, 'MISSING, answer says saved': 20} longest trial 3.1 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 2)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 15 of 40, median 1.41 s, {'there, answer says saved': 2385, 'MISSING, answer says saved': 15} longest trial 1.9 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 3)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 6 of 40, median 2.00 s, {'there, answer says saved': 2393, 'MISSING, answer says saved': 7} longest trial 2.2 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 4)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 18 of 40, median 1.93 s, {'there, answer says saved': 2360, 'MISSING, answer says saved': 40} longest trial 3.1 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.95 s, {'there, answer says saved': 2400} longest trial 2.5 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 2)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.51 s, {'there, answer says saved': 2400} longest trial 2.1 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 3)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.97 s, {'there, answer says saved': 2400} longest trial 2.4 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 4)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.93 s, {'there, answer says saved': 2400} longest trial 2.3 s"
+   ]
+  }
+ ],
+ "users_mac_v": [
+  "929/929 passed, prompt hook about 31 ms per call, large page build 126 ms",
+  "216/216 passed, about 12 ms per call"
+ ]
+}

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.113
+Several sessions that save in the same instant no longer lose a note on Ubuntu 26.04.
+
+- **What was found.** Sessions that save at once take turns by a lock, which was a folder made with `mkdir`. The `mkdir` that Ubuntu 26.04 ships (a new one, uutils 0.10.0) can succeed for two callers at once. Both sessions then wrote, one over the other: a note was lost although the reply said `Saved:`. It came to light when 0.2.112 was run on Linux after its release; every earlier version has it too.
+- **The change.** The lock is a file that bash creates itself, which works for one caller only on every system tried. It keeps the old name, so a session on an older version and one on this version still wait for each other.
+- **The evidence.** Experiment 188, the declared second attempt of 187 with the same frozen patch, run on GitHub's machines. Six writers saving ten notes each without a pause, on Ubuntu 26.04: a note lost in 55 of 160 trials on 0.2.112 and in 0 of 160 with the change (one-sided exact test, p = 1e-19); no note refused, no time added. None lost with the change on Ubuntu 24.04 and macOS 15. Experiment 187 had shown the same (65 against 0 of 160) and released nothing, because its rule asked for every check and a speed check missed its limit by 0.2 ms on a shared machine.
+- **Not covered.** How often real sessions save in the same instant (seldom); Windows; a home folder on a network drive; a real Claude Code session. A note lost this way before cannot be brought back; the change log (`~/.claude/self-improve/log.md`) still names it.
+- Script checks: 929 with bash 3.2; 936 with a newer bash. One new: a note waits for another session's lock whatever `mkdir` answers. Changed openly: a 500 KB paste may take 8 seconds under bash 3.2 (a slow macOS machine took 4.2; the hook's limit is 10). Both counts were run: Ubuntu 26.04 and 24.04, macOS 15 and 26.
+
+## Between 0.2.112 and 0.2.113
+
+- **Experiment 188: the note lock, second attempt.** Released as 0.2.113 (above).
+- **Experiment 187: a note lock that holds on Ubuntu 26.04.** Not released, by its own rule; second attempt next. The `mkdir` that Ubuntu 26.04 ships can succeed for two callers at once, so notes that several sessions saved in the same instant could be lost although each was answered "Saved": 65 of 160 stress trials on 0.2.112, 0 of 160 with a lock file that bash creates itself. One speed check on a shared macOS machine took 80.2 ms where 80 is the limit, and the plan asked for every check.
+- **0.2.112 was run on Linux after its release** (GitHub's machines): 934 of 935 bookkeeping checks on Ubuntu 26.04, the one miss being the lost note above, which 0.2.111 has too; 216 of 216 guard checks; 787 of 787 checks of the notes page in a browser.
+
 ## 0.2.112
 The plugin now works with the bash and the `sed` that a Mac ships.
 

@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 186 (0.2.47 to 0.2.112)
+## Experiments 1 to 188 (0.2.47 to 0.2.113)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -849,6 +849,8 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E184 | a week with saves and slips on 0.2.111: the digest and the look back in one reply, one slip saved meanwhile; 24 sessions | digest given 12 of 12; slips saved 11 of 12; the meanwhile-saved rule not saved twice 12 of 12; nothing else saved; day 3 first attempts 31 of 36 | holds |
 | E185 | a command cue: a request that names a command a saved line holds gets that line again, against 0.2.111; 24 sessions | first attempts right 36 of 36 against 36 of 36 (Haiku 18 of 18 in both); the cue only on requests that name a command; nothing saved | not released |
 | E186 | the hooks with the tools a Mac ships (bash 3.2, BSD sed), against 0.2.111, on a Mac; script checks and timings, two rounds, no sessions | bookkeeping checks 928 of 928 (0.2.111 stops at broken page data); guard checks 216 of 216 against 192; a 100 KB note checked in 0.16 s against no answer in 30 s; 0 of 5,000 texts differ | released as 0.2.112; not run on Linux or a newer bash |
+| E187 | a note lock made by bash itself against the folder lock of 0.2.112, where `mkdir` is not exclusive (Ubuntu 26.04); six writers of ten notes each, 160 trials an arm, controls on Ubuntu 24.04 and macOS 15; no sessions | trials with a lost note 65 of 160 against 0 of 160 (p = 7e-24); nothing refused; one speed check on a shared macOS machine 80.2 ms where 80 is the limit | not released, by the condition that every check passes; second attempt declared |
+| E188 | the second attempt of E187, the same frozen patch: a note lock made by bash itself against the folder lock of 0.2.112; the machines for the speed checks named beforehand; no sessions | trials with a lost note on Ubuntu 26.04 55 of 160 against 0 of 160 (p = 1e-19); none refused; every script check on Ubuntu 26.04 and 24.04, macOS 15 and 26 | released as 0.2.113 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

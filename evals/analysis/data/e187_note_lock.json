@@ -1,0 +1,135 @@
+{
+ "note": "GitHub run 50895447202; r = 0.2.112, v = the lock file; 40 trials a job, 60 notes a trial",
+ "jobs": [
+  {
+   "job": "checks (macos-15, test_secret_guard)",
+   "outcome": "success",
+   "lines": [
+    "216/216 passed, about 23 ms per call"
+   ]
+  },
+  {
+   "job": "checks (macos-15, test_si)",
+   "outcome": "failure",
+   "lines": [
+    "FAIL cue: with 120 told lines a request that touches none takes under 80 ms (the words are read from the cache) ",
+    "928/929 passed, prompt hook about 35 ms per call, large page build 140 ms"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-24.04, test_secret_guard)",
+   "outcome": "success",
+   "lines": [
+    "216/216 passed, about 12 ms per call"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-24.04, test_si)",
+   "outcome": "success",
+   "lines": [
+    "936/936 passed, prompt hook about 22 ms per call, large page build 138 ms"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-26.04, test_secret_guard)",
+   "outcome": "success",
+   "lines": [
+    "216/216 passed, about 11 ms per call"
+   ]
+  },
+  {
+   "job": "checks (ubuntu-26.04, test_si)",
+   "outcome": "success",
+   "lines": [
+    "936/936 passed, prompt hook about 21 ms per call, large page build 108 ms"
+   ]
+  },
+  {
+   "job": "probe (macos-15, v, 1)",
+   "outcome": "success",
+   "lines": [
+    "RESULT arm-v trials with a lost note 0 of 40, median 4.32 s, {'there, answer says saved': 2400} longest trial 7.1 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-24.04, r, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (GNU coreutils) 9.4",
+    "RESULT arm-r trials with a lost note 0 of 40, median 1.33 s, {'there, answer says saved': 2400} longest trial 1.6 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-24.04, v, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (GNU coreutils) 9.4",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.77 s, {'there, answer says saved': 2400} longest trial 2.4 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 8 of 40, median 2.06 s, {'there, answer says saved': 2388, 'MISSING, answer says saved': 12} longest trial 2.7 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 2)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 12 of 40, median 2.17 s, {'there, answer says saved': 2375, 'MISSING, answer says saved': 25} longest trial 2.5 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 3)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 9 of 40, median 2.02 s, {'there, answer says saved': 2387, 'MISSING, answer says saved': 13} longest trial 2.7 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, r, 4)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-r trials with a lost note 36 of 40, median 2.20 s, {'there, answer says saved': 2298, 'MISSING, answer says saved': 102} longest trial 3.5 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 1)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.50 s, {'there, answer says saved': 2400} longest trial 1.8 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 2)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.96 s, {'there, answer says saved': 2400} longest trial 2.3 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 3)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 1.66 s, {'there, answer says saved': 2400} longest trial 2.8 s"
+   ]
+  },
+  {
+   "job": "probe (ubuntu-26.04, v, 4)",
+   "outcome": "success",
+   "lines": [
+    "mkdir (uutils coreutils) 0.10.0",
+    "RESULT arm-v trials with a lost note 0 of 40, median 2.37 s, {'there, answer says saved': 2400} longest trial 4.2 s"
+   ]
+  }
+ ]
+}
