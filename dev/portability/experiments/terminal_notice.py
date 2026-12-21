@@ -44,8 +44,8 @@ def terminal(env, work):
 
     try:
         wait("idle")
-        child.send("Return the word ready.")
-        time.sleep(.25)
+        child.send("\x1b[200~Return the word ready.\x1b[201~")
+        time.sleep(.5)
         child.send("\r")
         wait("done")
         child.expect_exact(pexpect.TIMEOUT, timeout=.6)

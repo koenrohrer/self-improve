@@ -2831,3 +2831,20 @@ allowing receipt reuse failed at the outgoing request. Removing editor
 consent while both CLI permissions remained enabled yielded zero bytes.
 This is fresh-session opt-out. History in existing chats can persist.
 Main 1f94709 added handoff tooling with no helper changes.
+
+### Mac Codex notices and budget, CLI 0.179.0
+
+Repeated active_transport.py, topic_transport.py and terminal_notice.py
+from experiments with the pinned edd58cd plugin. Five checkout requests
+passed including sibling, changed digest and withdrawn consent. The
+8192-byte frame arrived inline by default. With additionalContextLimit
+1500 the host sent a preview and wrote the full file. Smaller 580/522
+frames stayed inline and disabled delivery sent zero. The first budget
+run failed during temporary Git cleanup after the second case. All five
+completed on rerun. Treat file spill as a privacy and delivery concern.
+
+The original terminal timing stalled before done. With the bracketed
+paste input from probe_lifecycle, partial and total omissions each printed
+one warning, with the empty message only for total loss. Zero false
+warnings in the other two cases. Four primary and four auxiliary
+requests, no notice leaks. No implication for editor display.

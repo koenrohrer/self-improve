@@ -10,6 +10,7 @@ uses local scripted providers. No new adapter is approved for everyday use.
 | Claude Code existing store, explicit edits | VERIFIED SYNTHETIC | [Staged 0.2.111 helper](experiments/paired_hosts.py), no Claude session |
 | Claude Code native session with the paired adapters | NOT TESTED | No live session or change to plugin |
 | Codex CLI 0.179.0 fresh, fork, resume and clear | VERIFIED NATIVE | L6 [lifecycle](probe_lifecycle.py), [history](experiments/shared_history.py) on Mac |
+| Codex CLI 0.179.0 terminal warnings and context limit | VERIFIED NATIVE | [Four terminal cases](experiments/terminal_notice.py), [budget](experiments/topic_transport.py) 8192 bytes inline by default, file spill at lower host limit |
 | Codex CLI 0.139.0 automatic delivery | BLOCKED | L6 fork gave startup and both revisions |
 | Copilot CLI 1.0.129 fresh diagnostic | VERIFIED NATIVE | L6 [paired requests](experiments/mac_shared.md), driver supplied freshness |
 | Copilot CLI 1.0.129 autonomous delivery | BLOCKED | [Q31](experiments/copilot_history.md), startup lost on nine resumes, prompt duplication, [fork loses startup](experiments/copilot_fork.py) |
