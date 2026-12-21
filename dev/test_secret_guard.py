@@ -7,6 +7,8 @@ tables below 2 means "must be denied" and 0 means "must be allowed". All keys ar
 """
 import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
+BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
+PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
 
 GUARD = Path(__file__).resolve().parent.parent / "plugin" / "hooks" / "secret-guard.sh"
 RULES = "/home/kr/.claude/rules/portkey.md"
@@ -210,7 +212,7 @@ def run(data, home=None, raw=None, indent=None, env_extra=None, script=None):
     env.update(env_extra or {})
     text = raw if raw is not None else json.dumps(data, indent=indent)
     try:
-        p = subprocess.run(["/bin/bash", str(script or GUARD)], input=text, capture_output=True, text=True, env=env, timeout=30)
+        p = subprocess.run([BASH, str(script or GUARD)], input=text, capture_output=True, text=True, env=env, timeout=30)
     except subprocess.TimeoutExpired:      # the hook's own limit is 10 s
         return -1, "no answer in 30 s"
     EXITS.append(p.returncode)
@@ -323,7 +325,7 @@ def main():
             print("FAIL off switch under USERPROFILE")
 
     # A call that has nothing to do with the notes must start no other program.
-    p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})
+    p = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})
     if p.returncode != 0 or p.stdout or p.stderr:
         fails += 1
         print("FAIL fast path:", p.returncode, p.stdout, p.stderr)
@@ -334,7 +336,7 @@ def main():
         crlf.write_bytes(GUARD.read_bytes().replace(b"\n", b"\r\n"))
         for data in (payload("Bash", command="ls -la"), blocked):
             code, _ = run(data, script=crlf)
-            if code != 0 or EXITS[-1] != 0:
+            if os.name != "nt" and (code != 0 or EXITS[-1] != 0):      # Git Bash reads such a copy as it is, and it works
                 fails += 1
                 print("FAIL CRLF copy: denied or exit", EXITS[-1])
 
@@ -342,7 +344,7 @@ def main():
         fails += 1
         print("FAIL the script exited non-zero", sorted(set(EXITS)))
 
-    st = subprocess.run(["bash", str(GUARD), "--self-test"], capture_output=True, text=True)
+    st = subprocess.run([PBASH, str(GUARD), "--self-test"], capture_output=True, text=True)
     if st.returncode != 0 or "ok" not in st.stdout:
         fails += 1
         print("FAIL --self-test:", st.stdout.strip(), st.stderr.strip())
@@ -354,14 +356,14 @@ def main():
     extra = 0
     with tempfile.TemporaryDirectory() as d:
         os.symlink("/bin/cat", Path(d) / "cat")              # the only program it may use
-        p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(blocked), capture_output=True, text=True, env={"PATH": d, "HOME": d})
+        p = subprocess.run([BASH, str(GUARD)], input=json.dumps(blocked), capture_output=True, text=True, env={"PATH": d, "HOME": d})
         extra += 1
         if "permissionDecision" not in p.stdout or p.stderr:
             fails += 1; print("FAIL blocks a secret with only cat on the PATH:", p.stdout[:80], p.stderr[:200])
         long_note = payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 60 + note)
-        p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(long_note), capture_output=True, text=True, env={"PATH": "/nonexistent", "HOME": d})
+        p = subprocess.run([BASH, str(GUARD)], input=json.dumps(long_note), capture_output=True, text=True, env={"PATH": "/nonexistent", "HOME": d})
         extra += 1
-        if p.returncode != 0 or "permissionDecision" in p.stdout:
+        if os.name != "nt" and (p.returncode != 0 or "permissionDecision" in p.stdout):      # Git Bash always has cat
             fails += 1; print("FAIL without cat a long input is let through, not blocked or crashed:", p.returncode, p.stdout[:80])
     big = [("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
            ("250 KB skill full of escaped quotes", 0, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}))),
@@ -381,7 +383,7 @@ def main():
             fails += 1; print(f"FAIL large input, {name}: wanted {want}, got {code} in {dt:.1f}s")
 
     # a text that cannot be checked before the hook is stopped is refused, not let through (experiment 193)
-    t1 = time.time(); r = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(payload("Write", file_path=RULES, content="password: <a1b2> " * 24000)), capture_output=True, text=True); dt = time.time() - t1
+    t1 = time.time(); r = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Write", file_path=RULES, content="password: <a1b2> " * 24000)), capture_output=True, text=True); dt = time.time() - t1
     extra += 1
     if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or dt > 10:
         fails += 1; print(f"FAIL a text that takes too long is refused in time: {dt:.1f}s {r.stdout[:120]}")
@@ -429,7 +431,7 @@ def main():
             ti = {"file_path": path, "content": junk(12)} if rnd.random() < 0.5 else {"content": junk(12), "file_path": path}
             want_path, want_text = raw(path), raw(ti["content"])
         doc = json.dumps({"session_id": "s", "cwd": junk(2), "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": ti}, indent=rnd.choice([None, None, 2]), ensure_ascii=asc)
-        out = subprocess.run(["bash", str(GUARD), "--parse"], input=doc, capture_output=True, text=True).stdout
+        out = subprocess.run([PBASH, str(GUARD), "--parse"], input=doc, capture_output=True, text=True).stdout
         try:
             a = out.index("TOOL\n") + 5; b = out.index("\nTARGET\n", a); c = out.index("\nCMD\n", b + 8); d2 = out.rindex("\nTEXT\n")
             g_tool, g_path, g_cmd, g_text = out[a:b], out[b + 8:c], out[c + 5:d2], out[d2 + 6:-1]
@@ -445,7 +447,7 @@ def main():
     if bad:
         fails += 1; print(f"FAIL parser disagrees with a JSON parser on {bad} of 300 random inputs")
 
-    sp = subprocess.run(["bash", str(GUARD), "--speed"], capture_output=True, text=True)
+    sp = subprocess.run([PBASH, str(GUARD), "--speed"], capture_output=True, text=True)
     extra += 1
     import re as _re
     m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\none program start: \d+ ms\nreading 4000 characters one at a time: \d+ ms\n", sp.stdout)

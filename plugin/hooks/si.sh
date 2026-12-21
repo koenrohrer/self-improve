@@ -95,7 +95,8 @@ read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order ma
   L=()
   [ -f "$1" ] || return 0
   local line
-  while IFS= read -r line || [ -n "$line" ]; do L+=("${line%$'\r'}"); done < "$1"
+  # stripped first and added then: inside L+=(...) Git Bash drops the \r out of the pattern and strips nothing
+  while IFS= read -r line || [ -n "$line" ]; do line="${line%$'\r'}"; L+=("$line"); done < "$1"
   [ ${#L[@]} -gt 0 ] && L[0]="${L[0]#$'\xef\xbb\xbf'}"
   return 0
 }
@@ -424,6 +425,12 @@ mode_prompt() {
   fi
   jfield cwd; cwd="${V//\\\\//}"
   jfield prompt; prompt="$V"
+  # A long paste: only its start and its end are looked at, each up to a space, so that no escape is cut in two. Git Bash
+  # takes ten seconds for 500 KB, and the hook is stopped after five. Session and folder come from the whole input, above.
+  if [ "${#prompt}" -gt 40000 ]; then
+    local head="${prompt:0:16000}" tail="${prompt:$((${#prompt} - 16000))}"
+    prompt="${head% *} \\n ${tail#* }"
+  fi
   today
   load_settings
 
