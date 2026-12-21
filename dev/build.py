@@ -27,10 +27,10 @@ def cr(a,b):
 #            L     C     hue. Light is glass-fibre laminate, dark is the bottle green of a circuit board.
 LIGHT=dict(paper=(.925,.018,160), raise_=(.965,.012,160), text=(.23,.035,170), ink=(.36,.07,166), mute=(.455,.035,168),
     you=(.585,.215,32), claude=(.25,.045,170), bare=(.60,.11,62), line=(.80,.028,162), mark=(.36,.07,166), marked=(.965,.012,160), onyou=(.99,.01,60),
-    core=(.33,.022,170), core2=(.22,.02,170), core3=(.72,.03,165), deep=(.27,.052,168), deep2=(.33,.055,168), ondeep=(.95,.018,150), ondeep2=(.78,.035,160))
+    core=(.33,.022,170), core1=(.42,.025,170), core2=(.22,.02,170), core3=(.80,.03,165))
 DARK =dict(paper=(.235,.045,168),  raise_=(.285,.048,168), text=(.95,.018,150),  ink=(.90,.055,150), mute=(.76,.04,160),
     you=(.69,.20,36), claude=(.93,.05,110), bare=(.70,.11,66), line=(.37,.045,166), mark=(.90,.055,150), marked=(.235,.045,168), onyou=(.18,.04,30),
-    core=(.56,.035,168), core2=(.38,.035,168), core3=(.82,.04,160), deep=(.18,.038,168), deep2=(.235,.045,168), ondeep=(.95,.018,150), ondeep2=(.76,.04,160))
+    core=(.56,.035,168), core1=(.68,.035,166), core2=(.37,.035,168), core3=(.93,.03,160), deep=(.195,.042,168))
 def block(P):
     H={k:hexof(*v) for k,v in P.items()}
     css=' '.join('--%s: %s;'%(k.rstrip('_'),v) for k,v in H.items())
@@ -39,8 +39,8 @@ def block(P):
 def report(H):
     G={'paper':'paper','panel':'raise_'}
     rep={'%s on %s'%(n,g):cr(H[c],H[k]) for n,c in (('text','text'),('label','mute'),('ink','ink')) for g,k in G.items()}
-    rep.update({'text on foot':cr(H['ondeep'],H['deep']),'label on foot':cr(H['ondeep2'],H['deep']),'text on foot panel':cr(H['ondeep'],H['deep2']),
-        'pressed button, message':cr(H['paper'],H['ink']),'found word':cr(H['marked'],H['mark']),'old snapshot':cr(H['onyou'],H['you'])})
+    if 'deep' in H: rep.update({'text on the case':cr(H['text'],H['deep']),'label on the case':cr(H['mute'],H['deep'])})
+    rep.update({'pressed button, message':cr(H['paper'],H['ink']),'found word':cr(H['marked'],H['mark']),'old snapshot':cr(H['onyou'],H['you'])})
     return rep
 for name,P,ph in (('light',LIGHT,'/*__LIGHT__*/'),('dark',DARK,'/*__DARK__*/')):
     css,H=block(P); t=t.replace(ph,css); print(name,H)

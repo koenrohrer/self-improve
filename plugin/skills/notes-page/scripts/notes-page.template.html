@@ -20,12 +20,13 @@
      Three wires: enamelled red is what you said, a twisted pair is what Claude found (the note and its proof),
      bare copper is a line with no source. Red is used for nothing else but what needs you.
      Palette in OKLCH, converted at build time (build.py). */
-  :root { --paper: #ddeae2; --raise: #edf6f1; --text: #09221a; --ink: #094834; --mute: #445d53; --you: #de2e0d; --claude: #04281e; --bare: #af7033; --line: #afc4b8; --mark: #094834; --marked: #edf6f1; --onyou: #fffaf5; --core: #2a3934; --core2: #111e19; --core3: #94aba0; --deep: #032e21; --deep2: #123e30; --ondeep: #e6f2e8; --ondeep2: #a5bfb0;
+  :root { --paper: #ddeae2; --raise: #edf6f1; --text: #09221a; --ink: #094834; --mute: #445d53; --you: #de2e0d; --claude: #04281e; --bare: #af7033; --line: #afc4b8; --mark: #094834; --marked: #edf6f1; --onyou: #fffaf5; --core: #2a3934; --core1: #40524b; --core2: #111e19; --core3: #adc4b9;
     --pix: "Departure Mono", "Cascadia Mono", Consolas, monospace;
     --mono: "Plex Mono", "Cascadia Mono", Consolas, monospace;
     --side: clamp(16px, 4vw, 56px); }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #02251a; --raise: #0c3225; --text: #e6f2e8; --ink: #c5e9cb; --mute: #9cb9a8; --you: #fe6135; --claude: #e9ebc5; --bare: #cd904f; --line: #27473a; --mark: #c5e9cb; --marked: #02251a; --onyou: #200a07; --core: #617b70; --core2: #30493f; --core3: #afcdbb; --deep: #00170e; --deep2: #02251a; --ondeep: #e6f2e8; --ondeep2: #9cb9a8; } }
-  :root[data-theme="dark"] { --paper: #02251a; --raise: #0c3225; --text: #e6f2e8; --ink: #c5e9cb; --mute: #9cb9a8; --you: #fe6135; --claude: #e9ebc5; --bare: #cd904f; --line: #27473a; --mark: #c5e9cb; --marked: #02251a; --onyou: #200a07; --core: #617b70; --core2: #30493f; --core3: #afcdbb; --deep: #00170e; --deep2: #02251a; --ondeep: #e6f2e8; --ondeep2: #9cb9a8; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #02251a; --raise: #0c3225; --text: #e6f2e8; --ink: #c5e9cb; --mute: #9cb9a8; --you: #fe6135; --claude: #e9ebc5; --bare: #cd904f; --line: #27473a; --mark: #c5e9cb; --marked: #02251a; --onyou: #200a07; --core: #617b70; --core1: #85a093; --core2: #2d463c; --core3: #d8eee1; --deep: #001b11; } }
+  :root[data-theme="dark"] { --paper: #02251a; --raise: #0c3225; --text: #e6f2e8; --ink: #c5e9cb; --mute: #9cb9a8; --you: #fe6135; --claude: #e9ebc5; --bare: #cd904f; --line: #27473a; --mark: #c5e9cb; --marked: #02251a; --onyou: #200a07; --core: #617b70; --core1: #85a093; --core2: #2d463c; --core3: #d8eee1; --deep: #001b11; }
+  .case { --paper: #02251a; --raise: #0c3225; --text: #e6f2e8; --ink: #c5e9cb; --mute: #9cb9a8; --you: #fe6135; --claude: #e9ebc5; --bare: #cd904f; --line: #27473a; --mark: #c5e9cb; --marked: #02251a; --onyou: #200a07; --core: #617b70; --core1: #85a093; --core2: #2d463c; --core3: #d8eee1; --deep: #001b11; }
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 96px; background: var(--paper); }
@@ -47,7 +48,7 @@
   .key:active { transform: translateY(1px); }
   .stale { background: var(--you); color: var(--onyou); padding-top: 10px; padding-bottom: 10px; font-weight: 500; overflow-wrap: anywhere; }
 
-  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 32px 64px; align-items: end; padding-top: 28px; padding-bottom: 36px; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 32px 64px; align-items: end; padding-top: 10px; padding-bottom: 28px; }
   .title { font: 400 88px/.95 var(--pix); letter-spacing: -.045em; color: var(--ink); }
   .title span { display: block; }
   .lede { color: var(--mute); overflow-wrap: anywhere; text-wrap: pretty; }
@@ -73,21 +74,20 @@
 
   /* A short piece of each wire: the page's only sign for where a note came from. */
   .wi { display: inline-block; width: 22px; height: 8px; flex: none; overflow: visible; vertical-align: 1px; }
-  .wire path { fill: none; stroke-linecap: butt; }
+  .wire path, .halo { fill: none; stroke-linecap: butt; }
   .w-you { stroke: var(--you); } .w-claude { stroke: var(--claude); } .w-none { stroke: var(--bare); }
-  .w-twist { stroke: var(--paper); }
+  .w-twist { stroke: var(--paper); } .rope .w-twist, .rope .halo { stroke: var(--deep); }
+  .halo { stroke: var(--paper); }
 
   /* The rope. */
-  .rope { position: relative; }
+  .rope { position: relative; background: var(--deep); color: var(--text); padding: 6px 0 14px; }
   .deck { position: relative; }
   .deck svg { display: block; width: 100%; overflow: visible; }
-  .far { fill: none; stroke: var(--core2); }
-  .near { fill: none; stroke: var(--core); }
-  .shine { fill: none; stroke: var(--core3); stroke-linecap: round; }
+  .far, .near, .shine { fill: none; }
+  .far { stroke: var(--core2); } .near { stroke: var(--core); } .shine { stroke: var(--core3); stroke-linecap: round; } .lit { stroke: var(--core1); }
   .wire { cursor: pointer; }
   .wire.off { opacity: .13; }
   .hot path { pointer-events: none; }
-  .hot .halo { stroke: var(--paper); fill: none; }
   .ring { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; }
   .map-name { display: block; font: 400 11px/1.3 var(--pix); color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0 2px; }
   .map-name:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -166,7 +166,7 @@
   .big { font-size: 22px; min-height: 60px; padding: 0 28px; background: var(--ink); color: var(--paper); }
   .big:hover { background: var(--text); }
 
-  .foot { background: var(--deep); color: var(--ondeep); --mute: var(--ondeep2); --text: var(--ondeep); --ink: var(--ondeep); --raise: var(--deep2); padding-top: 56px; padding-bottom: 72px; margin-top: 32px; }
+  .foot { background: var(--deep); color: var(--text); padding-top: 56px; padding-bottom: 72px; margin-top: 32px; }
   .foot-in { max-width: 1248px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 32px; }
   .foot h2 { font: 400 22px/1.2 var(--pix); margin-bottom: 16px; }
   .f-log { grid-column: span 7; } .f-side { grid-column: span 5; display: grid; gap: 40px; align-content: start; }
@@ -244,7 +244,7 @@
   <div class="chips hidden" id="chips" role="group" aria-label="Show notes from"></div>
 </div>
 
-<div class="rope" id="rope"></div>
+<div class="rope case" id="rope"></div>
 
 <div class="body pad">
   <nav class="rail" id="rail" aria-label="Files"><ul class="index" id="index"></ul></nav>
@@ -253,7 +253,7 @@
   </main>
 </div>
 
-<footer class="foot pad"><div class="foot-in">
+<footer class="foot case pad"><div class="foot-in">
   <section class="f-log"><h2>Recent changes</h2><ul class="log" id="log"></ul></section>
   <div class="f-side">
     <section class="hidden" id="onceblock"><h2>Seen once</h2><ul class="log" id="once"></ul>
@@ -532,7 +532,7 @@
     var list = groups.length ? groups : [{ name: 'no notes file yet', facts: [], bare: true }];
     var phone = W < 700, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / (phone ? 112 : list.length > 16 ? 112 : 140)));
     var rows = Math.ceil(list.length / per), at = 0;
-    var A = rows === 1 ? (phone ? 46 : 78) : rows === 2 ? (phone ? 38 : 58) : rows < 5 ? 34 : 24;    /* half the opening of a ring */
+    var A = rows === 1 ? (phone ? 46 : 64) : rows === 2 ? (phone ? 36 : 50) : rows < 5 ? 34 : 24;    /* half the opening of a ring */
     for (var r = 0; r < rows; r++) {
       var n = Math.floor(list.length / rows) + (r < list.length % rows ? 1 : 0);
       deck(list.slice(at, at + n), at, W, A, r, first); at += n;
@@ -541,15 +541,17 @@
   }
   function deck(set, from, W, A, r, first) {
     var m = set.length, phone = W < 700, gap = W / m, all = [], j;
-    var rim = Math.max(5, A * .15), rx = Math.max(9, A * .36), s = Math.min(A * .16, 9, A * 1.72 / cap), w = Math.max(.8, Math.min(3.2, s * .62));
-    set.forEach(function (g, k) { g.facts.forEach(function (f, i) { all.push({ f: f, k: k, i: i, id: 'r' + (from + k) + '-' + i, y: [] }); }); });
+var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), w = Math.max(.8, Math.min(3, s * .64));
+        set.forEach(function (g, k) { g.facts.forEach(function (f, i) { all.push({ f: f, k: k, i: i, id: 'r' + (from + k) + '-' + i, y: [] }); }); });
+    /* every file's wires change sides at a pace of their own, so the rope sweeps instead of repeating */
+    function side(k, j) { return (Math.floor((j + k * 1.7) / (1 + k % 3)) + k) % 2 === 0; }
     /* lanes: at every ring, which wires go through and where the others pass */
     var most = 0;
     for (j = 0; j < m; j++) {
       var up = [], down = [], inn = [];
-      all.forEach(function (t) { if (t.k === j) inn.push(t); else ((t.k * 3 + j + (t.k < j ? 1 : 0)) % 2 ? up : down).push(t); });
+      all.forEach(function (t) { if (t.k === j) inn.push(t); else (side(t.k, j) ? up : down).push(t); });
       var spill = inn.splice(cap);          /* over the cap: these do not fit through the ring */
-      var ls = Math.min(s, A * 1.3 / Math.max(1, all.length / 2));
+      var ls = Math.min(s * .82, A * 1.1 / Math.max(1, all.length / 2));
       inn.forEach(function (t, i) { t.y[j] = (i - (inn.length - 1) / 2) * s; });
       spill.forEach(function (t, i) { t.y[j] = -(A + rim * 2 + 3 + i * Math.max(s, 2)); });
       var over = spill.length * Math.max(s, 2);
@@ -564,24 +566,25 @@
     function half(cls, k, sweep, off, sw) {
       return sv('path', { 'class': cls, 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + (X(k) + off) + ' ' + (mid + A + rim / 2) }, svg);
     }
-    for (j = 0; j < m; j++) half('far', j, 1, 0, rim);
-    var bundle = Math.min(s, A * 1.5 / Math.max(1, all.length)), flat = rx + 4;
+    for (j = 0; j < m; j++) { half('far', j, 1, 0, rim); sv('path', { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
+    var bundle = Math.min(s, A * 1.5 / Math.max(1, all.length)), airy = all.length <= 400;
     all.forEach(function (t, i) {
       var y0 = mid + (i - (all.length - 1) / 2) * bundle, d = 'M-10 ' + y0.toFixed(1), x = -10, y = y0;
       t.pts = [[x, y]];
       for (j = 0; j <= m; j++) {
-        var nx = j < m ? X(j) : W + 10, ny = j < m ? mid + t.y[j] : y0, a = j < m ? nx - flat : nx, c = (x + a) / 2;
+        var nx = j < m ? X(j) : W + 10, ny = j < m ? mid + t.y[j] : y0, fan = ((i * 7) % 11 - 5) * gap * .008, flat = j < m && t.k === j ? rx + rim * .5 : 3, a = j < m ? nx - flat : nx, c = (x + a) / 2 + fan;
         d += 'C' + c.toFixed(1) + ' ' + y.toFixed(1) + ' ' + c.toFixed(1) + ' ' + ny.toFixed(1) + ' ' + a.toFixed(1) + ' ' + ny.toFixed(1);
         t.pts.push([a, ny]);
         if (j < m) { x = nx + flat; d += 'H' + x.toFixed(1); t.pts.push([x, ny]); y = ny; }
       }
-      t.d = d; t.node = wire(d, t.f.kind, w, svg); wires[t.id] = t.node;
+      t.d = d; if (airy) sv('path', { 'class': 'halo', d: d, 'stroke-width': (w + 1.5).toFixed(2) }, svg); t.node = wire(d, t.f.kind, w, svg); wires[t.id] = t.node;
       t.node.style.setProperty('--i', Math.round(Math.min(1400, r * 160 + i * Math.min(28, 900 / all.length))));
     });
     if (first) rope.classList.add('weave');
     for (j = 0; j < m; j++) {
       half('near', j, 0, 0, rim);
-      sv('path', { 'class': 'shine', 'stroke-width': Math.max(1, rim * .16), d: 'M' + (X(j) - rx * .8) + ' ' + (mid - A * .62) + 'Q' + (X(j) - rx - rim * .1) + ' ' + (mid - A * .2) + ' ' + (X(j) - rx - rim * .1) + ' ' + (mid + A * .1) }, svg);
+      half('near lit', j, 0, -rim * .16, rim * .42);
+      sv('path', { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
     }
     var hot = sv('g', { 'class': 'hot' }, svg);
     box.appendChild(svg);
@@ -864,7 +867,11 @@
     });
     if (chipEls.length > 2) { chips.className = 'chips'; paintChips(); }
   }
-  q.addEventListener('input', apply);
+  q.addEventListener('input', function () {
+    apply();
+    var top = files.getBoundingClientRect().top;      /* bring the first match on screen, with the rope still in sight if it fits */
+    if (q.value.trim() && (top < 60 || top > innerHeight * .6)) window.scrollBy(0, top - Math.min(innerHeight * .5, rope.clientHeight + 100));
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && document.activeElement !== q && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); }
     else if (e.key === 'Escape' && (q.value || source !== 'all')) { q.value = ''; source = 'all'; paintChips(); apply(); }
