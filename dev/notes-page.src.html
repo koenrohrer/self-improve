@@ -105,8 +105,9 @@
   .weave .run { stroke-dasharray: 1; animation: thread 1.1s cubic-bezier(.45, .05, .25, 1) backwards; animation-delay: calc(var(--i) * 1ms); }
   .weave .w-twist { animation: arrive .2s linear backwards; animation-delay: calc(var(--i) * 1ms + 1.05s); }
 
-  .body { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 0 56px; padding-top: 40px; max-width: 1360px; margin: 0 auto; }
+  .body { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 0 56px; padding-top: 32px; max-width: 1360px; margin: 0 auto; }
   .rail { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: thin; }
+  .bare { visibility: hidden; }
   .index { list-style: none; padding: 0; }
   .index a { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; text-decoration: none; font-size: 13px; color: var(--mute); }
   .index a span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -129,13 +130,14 @@
   /* The loom: the file's wires come down through the ring and leave the bundle one by one, each to its own note.
      The bundle is one background; every row covers what has already left. */
   .loom { position: relative; }
+  .run-down { position: absolute; left: 0; top: 0; width: var(--g); height: 100%; }
   .row { position: relative; }
   .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 72px 76px; gap: 0 20px; align-items: baseline; padding: 10px 0 10px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
   .row-sum:focus-visible { outline-offset: -1px; }
   .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: 0; background: var(--paper); }
   .tap { position: absolute; left: 0; top: 0; width: 130px; height: 30px; overflow: visible; }
-  .row-fact { font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; text-wrap: pretty; }
+  .row-fact { max-width: 66ch; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; text-wrap: pretty; }
   .row-fact code, .log code { background: var(--raise); padding: 1px 5px; border-radius: 2px; }
   .row-sum:hover .row-fact { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   .row[open] > .row-sum .row-fact { font-weight: 500; }
@@ -168,7 +170,7 @@
   .foot { background: var(--deep); color: var(--text); padding-top: 56px; padding-bottom: 72px; margin-top: 32px; }
   .foot-in { max-width: 1248px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 32px; }
   .foot h2 { font: 400 22px/1.2 var(--pix); margin-bottom: 16px; }
-  .f-log { grid-column: span 7; } .f-side { grid-column: span 5; display: grid; gap: 40px; align-content: start; }
+  .f-side { grid-column: span 5; display: grid; gap: 44px; align-content: start; } .f-log { grid-column: span 7; }
   .log { list-style: none; padding: 0; }
   .log li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 12px; padding: 7px 0; }
   .log.plain li { grid-template-columns: minmax(0, 1fr); }
@@ -179,6 +181,7 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px); z-index: 9; background: var(--ink); color: var(--paper); font: 500 13px/1.45 var(--mono); padding: 12px 18px; border-radius: 3px; border: 1px solid var(--paper); opacity: 0; pointer-events: none; transition: opacity .16s, transform .16s; max-width: calc(100vw - 32px); }
   .toast-on { opacity: 1; transform: translate(-50%, 0); }
 
+  @media (min-width: 1500px) { .title { font-size: 110px; } .head { padding-bottom: 40px; } }
   @media (max-width: 1100px) { .title { font-size: 66px; } }
   @media (max-width: 860px) {
     html { scroll-padding-top: 124px; }
@@ -253,16 +256,17 @@
 </div>
 
 <footer class="foot case pad"><div class="foot-in">
-  <section class="f-log"><h2>Recent changes</h2><ul class="log" id="log"></ul></section>
+  <div class="f-side f-log"><section><h2>Recent changes</h2><ul class="log" id="log"></ul></section>
+    <section><h2>Changing a note</h2>
+      <p class="help">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
+      <p class="help">Each file is plain text, so you can also edit it by hand.</p>
+      <p class="help">This page keeps itself current: it is rebuilt after a turn that changed something, and an open tab reloads within a few seconds.</p></section>
+  </div>
   <div class="f-side">
     <section class="hidden" id="onceblock"><h2>Seen once</h2><ul class="log" id="once"></ul>
       <p class="help">Ask for one of these again and Claude saves the steps as a skill.</p></section>
     <section class="hidden" id="ownblock"><h2>Claude Code's own memory</h2><ul class="log plain" id="own"></ul>
       <p class="help">Kept by Claude Code for this repo, apart from these notes. Type /memory in a session to see or change it.</p></section>
-    <section><h2>Changing a note</h2>
-      <p class="help">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
-      <p class="help">Each file is plain text, so you can also edit it by hand.</p>
-      <p class="help">This page keeps itself current: it is rebuilt after a turn that changed something, and an open tab reloads within a few seconds.</p></section>
   </div>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -492,7 +496,7 @@
     say('No notes yet and ' + skillCount + '.', 'Open a skill to see where it is saved and what the plugin did to it.');
   } else {
     say(plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') + '.',
-      'Every wire is a note. It runs through the ring of its file, and a ring has room for ' + cap + ' per file.');
+      'Every wire is a note and runs through the ring of its file. There is room for ' + cap + ' per file.');
   }
   if (hasSkills) document.getElementById('nomatch').textContent = 'No notes or skills match that filter.';
 
@@ -508,8 +512,8 @@
     return g;
   }
   function sample(kind) {
-    var s = sv('svg', { 'class': 'wi', viewBox: '0 0 22 8', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
-    wire('M0 4H22', kind, 3, s); return s;
+    var s = sv('svg', { 'class': 'wi', viewBox: '0 0 22 8', 'aria-hidden': 'true', focusable: 'false' });
+    var g = wire('M0 4H22', kind, 3, s); if (g.children[1]) g.children[1].setAttribute('stroke-dasharray', '3.4 1.8'); return s;
   }
   /* A skill: a coil of wire. Yours is red, one the plugin made is a pair, one it fixed is red with a pair at its heart. */
   function coil(mark) {
@@ -531,7 +535,7 @@
     var list = groups.length ? groups : [{ name: 'no notes file yet', facts: [], bare: true }];
     var phone = W < 700, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / (phone ? 92 : list.length > 16 ? 112 : 140)));
     var rows = Math.ceil(list.length / per), at = 0;
-    var A = rows === 1 ? (phone ? 44 : 58) : rows === 2 ? (phone ? 30 : 40) : rows < 5 ? 26 : 20;    /* half the opening of a ring */
+    var A = rows === 1 ? (phone ? (list.length < 3 ? 60 : 44) : list.length < 4 ? 78 : 58) : rows === 2 ? (phone ? 30 : 40) : rows < 5 ? 26 : 20;    /* half the opening of a ring */
     for (var r = 0; r < rows; r++) {
       var n = Math.floor(list.length / rows) + (r < list.length % rows ? 1 : 0);
       deck(list.slice(at, at + n), at, W, A, r, first); at += n;
@@ -584,12 +588,16 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
       t.d = d; if (airy) sv('path', { 'class': 'halo', d: d, 'stroke-width': (w + 1.5).toFixed(2) }, svg); t.node = wire(d, t.f.kind, w, svg); wires[t.id] = t.node;
       t.node.style.setProperty('--i', Math.round(Math.min(1400, r * 160 + i * Math.min(28, 900 / all.length))));
     });
+    var hot = sv('g', { 'class': 'hot' }, svg);
+    if (set[0].bare) {
+      wire('M-10 ' + (mid - 14) + 'C' + W * .2 + ' ' + (mid - 60) + ' ' + W * .26 + ' ' + (mid + 30) + ' ' + (W * .5 - rx - 60) + ' ' + (mid - 4), 'you', 3, svg);
+      wire('M-10 ' + (mid + 26) + 'C' + W * .16 + ' ' + (mid + 80) + ' ' + W * .2 + ' ' + (mid - 40) + ' ' + (W * .5 - rx - 130) + ' ' + (mid + 34), 'claude', 3, svg);
+    }
     if (first) rope.classList.add('weave');
     for (j = 0; j < m; j++) {
       half('hoop', j, 0, 0, rim);
       sv('path', { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
     }
-    var hot = sv('g', { 'class': 'hot' }, svg);
     box.appendChild(svg);
     var foot = el('div'); foot.style.cssText = 'position:relative;height:' + 42 + 'px'; box.appendChild(foot);
     set.forEach(function (g, k) {
@@ -629,7 +637,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
     sv('path', { 'class': 'halo', d: t.d, 'stroke-width': D.w + 9 }, D.hot); wire(t.d, t.f.kind, D.w + 2, D.hot); sv('path', { 'class': 'bead', d: t.d, 'stroke-width': D.w + 2, pathLength: 1 }, D.hot);
     tip.textContent = ''; tip.appendChild(document.createTextNode(short(t.f.text, 220)));
     tip.appendChild(el('small', null, (groups[+t.id.slice(1).split('-')[0]].name) + ', ' + WHO[t.f.kind].toLowerCase()));
-    D.box.appendChild(tip); tip.style.top = D.svg.clientHeight + 'px';
+    D.box.appendChild(tip); tip.style.top = D.svg.clientHeight + 46 + 'px';
   }
   var WHO = { you: 'You', claude: 'Claude', none: 'No source' };
   function fill(n) { return pad(n) + '/' + pad(cap) + (n > cap ? ' over' : (n === cap ? ' full' : '')); }
@@ -670,13 +678,19 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   }
   function G() { return window.innerWidth <= 860 ? 30 : 90; }
   var looms = [];
-  /* The bundle is one background, a stripe per wire and a row of dashes on a pair; the wires of hidden notes are left out. */
+  /* The bundle hangs behind the rows from top to bottom; the wires of hidden notes are left out of it. */
   function strand(L) {
     var g = G(), n = L.g.facts.length, s = Math.min(g > 60 ? 9 : 5, (g - 14) / Math.max(1, n)), t = Math.max(1, Math.min(g > 60 ? 2.2 : 1.6, s * .6)), x0 = (g - (n - 1) * s) / 2;
     function x(i) { return x0 + (n - 1 - i) * s; }
     if (L.w !== g) {
       L.w = g;
-      if (L.col) L.head.removeChild(L.col);
+      if (L.col) { L.head.removeChild(L.col); L.loom.removeChild(L.run); }
+      L.run = sv('svg', { 'class': 'run-down', 'aria-hidden': 'true', focusable: 'false' }); L.loom.insertBefore(L.run, L.loom.firstChild);
+      L.g.facts.forEach(function (f, i) {
+        var w = sv('g', { 'class': 'wire' }, L.run), c = x(i).toFixed(2);
+        sv('line', { 'class': 'w-' + f.kind, x1: c, x2: c, y2: '100%', 'stroke-width': (t * (f.kind === 'claude' ? 1.35 : 1)).toFixed(2) }, w);
+        if (f.kind === 'claude') sv('line', { 'class': 'w-twist', x1: c, x2: c, y2: '100%', 'stroke-width': (t * .5).toFixed(2), 'stroke-dasharray': t * 3 + ' ' + t * 1.6 }, w);
+      });
       L.col = collar(L.g, x, t); L.head.appendChild(L.col);
       L.rows.forEach(function (d, i) {
         d.style.setProperty('--x', x(i).toFixed(2) + 'px'); d.style.setProperty('--s', s.toFixed(2) + 'px');
@@ -686,16 +700,9 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
         sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 22, r: 3.2 }, p);
       });
     }
-    var stops = [], twist = [];
-    for (var i = n - 1; i >= 0; i--) {
-      if (L.rows[i].classList.contains('hidden')) continue;
-      var k = L.g.facts[i].kind, w = t * (k === 'claude' ? 1.35 : 1), a = (x(i) - w / 2).toFixed(2) + 'px', b = (x(i) + w / 2).toFixed(2) + 'px';
-      stops.push('transparent ' + a, 'var(--' + VAR[k] + ') ' + a + ' ' + b, 'transparent ' + b);
-      if (k === 'claude' && n <= 60) twist.push('repeating-linear-gradient(var(--paper) 0 ' + t * 3 + 'px,transparent 0 ' + t * 4.6 + 'px) ' + (x(i) - t / 4).toFixed(2) + 'px 0/' + (t / 2).toFixed(2) + 'px 100% no-repeat');
-    }
-    if (stops.length) twist.push('linear-gradient(90deg,' + stops.join(',') + ') 0 0/' + g + 'px 100% no-repeat');
-    L.loom.style.background = twist.join(',') || 'none';
-    Array.prototype.forEach.call(L.col.querySelectorAll('.wire'), function (w, k) { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
+    [L.col, L.run].forEach(function (s) {
+      Array.prototype.forEach.call(s.querySelectorAll('.wire'), function (w, k) { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
+    });
   }
   var VAR = { you: 'you', claude: 'claude', none: 'bare' };
 
@@ -789,6 +796,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   /* The wires are drawn in when the page is opened, not when it reloads itself after a change. */
   var fresh = true;
   try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
+  if (!groups.length) document.getElementById('rail').classList.add('bare');
   weave(fresh);
   window.addEventListener('resize', function () { weave(false); looms.forEach(strand); apply(); });
 
