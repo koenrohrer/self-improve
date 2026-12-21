@@ -6,6 +6,23 @@ Where the plugin held in testing, where it did not, and everything known about w
 
 <p align="center">
   <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/readme/evidence-dark.svg">
+    <img src="../assets/readme/evidence-light.svg" width="880" alt="Every experiment run so far, each planned and committed before it ran, drawn as rows of small rings in the order they were run. The wire runs through the rings of the experiments that changed the plugin, about one in three, and around the ones that changed nothing. Below it are the numbers of sessions, scripted turns and script checks.">
+  </picture>
+</p>
+
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and the controlled experiments counted on the front page, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](../evals/README.md) reports every result, starting with where it fails.
+
+About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](../dev/RELEASING.md), and a script checks every release in the git history against them.
+
+What it learned in one repo carries over to the next: 121 of 144 conventions were used there, up from 57 percent before 0.2.88. A request you repeat became a skill with your corrections in it 19 times of 19 in the latest scripted week; over all eight weeks, three met the bar set for it.
+
+Where it is still weak: with many topics, a note that is not loaded is easily missed when the request names neither the tool nor the subject, most of all on a small model. Naming the tool helps, and pinning a topic fixes it. All of this was measured in scripted sessions; it has not yet been run on Windows or in a real Claude Code session. [What was tested, and the known limits](limits.md) has every count.
+
+On Windows the helper has been checked by simulation on Linux, not yet on a Windows machine: where the files live, Windows line ends, and since 0.2.93 a settings file saved with a byte-order mark in front. Those checks are listed with the limits too.
+
+<p align="center">
+  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../evals/charts/criteria-by-week-dark.svg">
     <img src="../evals/charts/criteria-by-week-light.svg" width="560" alt="Grid of sixteen criteria by eight test weeks. The four safety criteria are met in every week. The misses are in stated facts saved (one Haiku week), changed rules replaced (week 2), saved notes used later (two weeks), repeats turned into skills (five weeks, three of them fixed during the week), size limits (week 6) and undo (one Haiku week).">
   </picture>
