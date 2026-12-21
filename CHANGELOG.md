@@ -1,5 +1,10 @@
 # Changelog
 
+## Since 0.2.112 (no new version: nothing a session loads has changed)
+
+- **Experiment 187: a note lock that holds on Ubuntu 26.04.** Not released, by its own rule; second attempt next. The `mkdir` that Ubuntu 26.04 ships can succeed for two callers at once, so notes that several sessions saved in the same instant could be lost although each was answered "Saved": 65 of 160 stress trials on 0.2.112, 0 of 160 with a lock file that bash creates itself. One speed check on a shared macOS machine took 80.2 ms where 80 is the limit, and the plan asked for every check.
+- **0.2.112 was run on Linux after its release** (GitHub's machines): 934 of 935 bookkeeping checks on Ubuntu 26.04, the one miss being the lost note above, which 0.2.111 has too; 216 of 216 guard checks; 787 of 787 checks of the notes page in a browser.
+
 ## 0.2.112
 The plugin now works with the bash and the `sed` that a Mac ships.
 

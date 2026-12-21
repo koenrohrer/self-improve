@@ -12383,6 +12383,34 @@
    "guard_seconds_100KB_v": 0.16,
    "guard_seconds_100KB_r": null,
    "decision": "released as 0.2.112"
+  },
+  "E187": {
+   "question": "does a lock file made by bash stop notes from being lost where mkdir is not exclusive",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.112",
+   "lossy_trials_r": [
+    65,
+    160
+   ],
+   "lossy_trials_v": [
+    0,
+    160
+   ],
+   "p_one_sided": 7.2e-24,
+   "missing_v": [
+    0,
+    14400
+   ],
+   "refused_v": [
+    0,
+    14400
+   ],
+   "checks_macos15": [
+    928,
+    929
+   ],
+   "decision": "not released; second attempt declared"
   }
  }
 }

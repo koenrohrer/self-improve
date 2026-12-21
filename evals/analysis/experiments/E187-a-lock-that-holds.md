@@ -46,3 +46,29 @@ If any fails, nothing is released. If GitHub does not start or finish a job, tha
 
 How often real sessions save in the same instant (seldom: six writers without a pause is a stress case); Windows; network drives; a real
 Claude Code session.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines after the plan was pushed, 17 jobs (`data/e187_note_lock.json`).
+
+| Trials with a lost note, of notes answered "Saved" | r, 0.2.112 | v, the lock file |
+|---|---|---|
+| Ubuntu 26.04 (uutils `mkdir` 0.10.0) | 65 of 160 (152 of 9,600 notes) | 0 of 160 (0 of 9,600) |
+| Ubuntu 24.04 (GNU `mkdir` 9.4) | 0 of 40 | 0 of 40 |
+| macOS 15 | | 0 of 40 |
+
+| | |
+|---|---|
+| 1. No note missing in v | holds, 0 of 14,400 |
+| 2. More lossy trials in r on Ubuntu 26.04 | holds, exact one-sided p = 7e-24 |
+| 3. Refused with "Not saved" in v | holds, 0 of 14,400 |
+| 4. Median time of a trial, four machines each | holds: r 2.02 to 2.20 s, v 1.50 to 2.37 s |
+| 5. Both test files in full on three systems | **fails**: on macOS 15 928 of 929, the cue's speed check took 80.2 ms where 80 is the limit |
+
+The rest of 5: 936 of 936 on both Ubuntu versions, 216 of 216 guard checks on all three systems; on the user's Mac 929 of 929.
+
+**Decision, by the rule above.** Not released, by condition 5.
+
+**Declared.** The plan held a shared virtual machine to a speed limit, though such a machine had missed another one hours before. The check that missed does not
+touch the lock. That is a fault of the design and not a reason to read the rule another way: the same frozen patch gets a second attempt,
+experiment 188, whose rule says beforehand which machines decide the speed checks.

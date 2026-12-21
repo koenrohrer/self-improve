@@ -1337,6 +1337,10 @@ Experiment 186 (`experiments/E186-the-tools-a-mac-ships.md`) ran the hooks with 
 run. 0.2.111 broke the notes page's data, found no sessions to look back on, and gave no answer on a 100 KB note within 30 seconds; the repaired version passes
 all 928 and 216 checks and takes 0.16 seconds. A hundred and eighty-five experiments on Linux had shown none of it. Released as 0.2.112, itself not yet run on Linux.
 
+Experiment 187 (`experiments/E187-a-lock-that-holds.md`) found that the lock between sessions that save at once does not hold on Ubuntu 26.04, whose
+`mkdir` can succeed for two callers: 0.2.112 lost a note in 65 of 160 stress trials and still answered "Saved". A lock file made by bash lost none in 160. It is not
+released, because the plan asked for every check to pass and a speed check on a shared macOS machine missed its limit by 0.2 ms; experiment 188 is the second attempt.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
