@@ -139,11 +139,15 @@ About two experiments in three changed nothing. That is the method doing its wor
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="Where it stands. Holds: a fact you state is saved, 60 of 60 on Sonnet and on Haiku; three facts in one message are all kept, 18 of 18 on a small model, 11 of 18 before 0.2.85; saving switched off stays off, 18 of 18 on three models; a one-off is not kept as a rule, in none of 62 sessions; a subagent follows your rules, 6 of 6, against 0 of 6 without the plugin's line; ask mode waits for your yes, 36 of 36. Uneven: a repeated request becomes a skill, which met its bar in 3 of 8 weeks and 19 of 19 in the latest. What learning one repo saved is used in the next repo for 121 of 144 conventions, 29 of 40 on Haiku, up from 57 percent before 0.2.88. Does not hold: a note that is not loaded, when the request does not name the tool, 0 of 6 on a small model with sixty topics, 15 of 17 on Sonnet. Not run: Windows, a real Claude Code session.">
+    <img src="assets/readme/board-light.svg" width="880" alt="What it changes: the same tasks, with a feature and without it. A fix it found is right on the first attempt two days later: 35 of 36 with, 13 of 36 without. Rules said in a long session are saved after Claude Code compacts it, on a small model: 16 of 16 against 0 of 16. A subagent that starts without your rules follows them: 6 of 6 against 0 of 6. An outdated rule is caught before it is used, lines right: 80 of 80 against 54 of 80. A pinned topic is applied though the request does not name it: 16 of 16 against 4 of 16. Repo notes written by hand stay out of git, on a small model: 36 of 36 against 21 of 36. Below that: a fact you state is saved, 60 of 60; one-offs kept as a rule, 0 of 62; ask mode waits for your yes, 36 of 36.">
   </picture>
 </p>
 
-Every limit that is known is written down, with its counts: [what was tested, and the known limits](docs/limits.md).
+<p align="center"><em>Each pair is one experiment: the plugin with the feature against the same plugin without it (experiments 171, 159, 48, 134, 143 and 162, in the order shown).</em></p>
+
+What it learned in one repo carries over to the next: 121 of 144 conventions were used there, up from 57 percent before 0.2.88. A request you repeat became a skill with your corrections in it 19 times of 19 in the latest scripted week; over all eight weeks, three met the bar set for it.
+
+Where it is still weak: with many topics, a note that is not loaded is easily missed when the request names neither the tool nor the subject, most of all on a small model. Naming the tool helps, and pinning a topic fixes it. All of this was measured in scripted sessions; it has not yet been run on Windows or in a real Claude Code session. [What was tested, and the known limits](docs/limits.md) has every count.
 
 On Windows the helper has been checked by simulation on Linux, not yet on a Windows machine: where the files live, Windows line ends, and since 0.2.93 a settings file saved with a byte-order mark in front. Those checks are listed with the limits too.
 

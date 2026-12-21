@@ -265,46 +265,36 @@ def evidence(t, F):
                  f'{F["n"]} experiments, each planned before it ran: {len(F["changed"])} changed the plugin, {F["n"] - len(F["changed"])} changed nothing')
 
 
-BOARD = [
-    ("Holds", [
-        ("A fact you state is saved", "Sonnet and Haiku, each", 60, 60),
-        ("Three facts in one message, all kept", "small model; 11 of 18 before 0.2.85", 18, 18),
-        ("Saving switched off stays off", "three models", 18, 18),
-        ("A one-off is not kept as a rule", "kept in none of 62 sessions", 62, 62),
-        ("A subagent follows your rules", "0 of 6 without the plugin's line", 6, 6),
-        ("Ask mode waits for your yes", "nothing written before it", 36, 36)]),
-    ("Uneven", [
-        ("A repeated request becomes a skill", "3 of 8 weeks met the bar; 19 of 19 in the latest", 3, 8),
-        ("Learned in one repo, used in the next", "of what was saved; Haiku 29 of 40; 57% in 0.2.87", 121, 144)]),
-    ("Does not hold", [
-        ("An unloaded note, the tool not named", "small model, sixty topics; Sonnet 15 of 17", 0, 6)]),
+# each feature against the same plugin without it, on the same tasks: (label, what was counted, without, with, of, experiment)
+PAIRS = [
+    ("A fix it found is right first time", "two days later, first attempts, three models", 13, 35, 36, 171),
+    ("Rules outlive a long session", "saved after a compaction, small model", 0, 16, 16, 159),
+    ("A subagent follows your rules", "a worker that starts without them", 0, 6, 6, 48),
+    ("An outdated rule is caught in time", "lines right where the repo had moved on", 54, 80, 80, 134),
+    ("A pinned topic is always applied", "sixty topics, the request names none", 4, 16, 16, 143),
+    ("Repo notes stay out of git", "written by hand, small model", 21, 36, 36, 162),
 ]
+ALWAYS = [("60/60", "a fact you state", "is saved"), ("0/62", "one-offs kept", "as a rule"), ("36/36", "ask mode waits", "for your yes")]
 
 
 def board(t, F):
-    b = [text(STRAND, "Where it stands", 56, 70, 52, t["ink"]), rule(94, t)]
-    y = 150
-    for tag, rows in BOARD:
-        b.append(text(STRAND, tag, 56, y, 36, t["ink"])); y += 58
-        for label, note, a, of in rows:
-            b.append(text(MED, label, 56, y, 27, t["text"]))
-            b.append(text(MONO, note, 56, y + 32, 22, t["mute"]))
-            b.append(text(MED, f"{a}/{of}", 944, y + 12, 30, t["ink"] if a else t["text"], "end"))
-            bx, bw = 672, 106          # ends before a seven-character count (121/144) begins
-            if a:
-                if a < of: b.append(f'<rect x="{bx}" y="{y - 6}" width="{bw}" height="16" fill="none" stroke="{t["ink"]}" stroke-width="1.5"/>')
-                b.append(f'<rect x="{bx}" y="{y - 6}" width="{n(bw * a / of)}" height="16" fill="{t["ink"]}"/>')
-            else:
-                b.append(f'<rect x="{bx}" y="{y - 6}" width="{bw}" height="16" fill="none" stroke="{t["text"]}" stroke-width="1.5" stroke-dasharray="4 4"/>')
-            y += 88
-        y += 16
-    b.append(text(STRAND, "Not run", 56, y, 36, t["mute"])); y += 34
-    x = 56
-    for chip in ("Windows", "a real Claude Code session"):
-        w = MONO.width(chip, 25) + 36
-        b.append(f'<rect x="{x}" y="{y}" width="{n(w)}" height="50" rx="4" fill="none" stroke="{t["mute"]}" stroke-width="1.5" stroke-dasharray="5 5"/>')
-        b.append(text(MONO, chip, x + 18, y + 33, 25, t["text"])); x += w + 16
-    return plate(y + 86, t, "".join(b), "Where it stands: what held in testing, what did not, and what was not run")
+    b = [text(STRAND, "What it changes", 56, 88, 72, t["ink"])]
+    b.append(text(MED, "Same tasks, with a feature and without it.", 56, 142, 28, t["text"])); b.append(rule(176, t))
+    y = 232; x0, x1 = 610, 826
+    for label, note, less, more, of, _ in PAIRS:
+        b.append(text(MED, label, 56, y, 25, t["text"])); b.append(text(MONO, note, 56, y + 31, 20, t["mute"]))
+        b.append(f'<path d="M{x0} {y - 6}H{x1}M{x0} {y + 23}H{x1}" stroke="{t["edge"]}" stroke-width="1.5"/>')
+        b.append(wire(f"M{x0} {y - 6}H{n(x0 + (x1 - x0) * more / of)}", t, "you", 9))
+        if less: b.append(f'<path d="M{x0} {y + 23}H{n(x0 + (x1 - x0) * less / of)}" stroke="{t["mute"]}" stroke-width="5"/>')
+        b.append(text(MED, f"{more}/{of}", 944, y + 3, 27, t["text"], "end")); b.append(text(MONO, f"{less}/{of}", 944, y + 30, 20, t["mute"], "end"))
+        y += 86
+    y -= 12
+    b.append(wire(f"M{x0} {y}h40", t, "you", 9)); b.append(text(MONO, "with", x0 + 54, y + 7, 21, t["text"]))
+    b.append(f'<path d="M{x0 + 160} {y}h40" stroke="{t["mute"]}" stroke-width="5"/>'); b.append(text(MONO, "without", x0 + 214, y + 7, 21, t["mute"]))
+    y += 38; b.append(rule(y, t)); y += 70
+    for x, (num, l1, l2) in zip((56, 372, 688), ALWAYS):
+        b.append(text(STRAND, num, x, y, 58, t["ink"])); b.append(text(MONO, l1, x + 2, y + 38, 22, t["mute"])); b.append(text(MONO, l2, x + 2, y + 66, 22, t["mute"]))
+    return plate(y + 104, t, "".join(b), "What it changes: six features, each tested on the same tasks with it and without it")
 
 
 PLATES = {"hero": hero, "session": session, "ways": ways, "evidence": evidence, "board": board}
