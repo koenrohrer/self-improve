@@ -7,6 +7,7 @@ tables below 2 means "must be denied" and 0 means "must be allowed". All keys ar
 """
 import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
+BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
 
 GUARD = Path(__file__).resolve().parent.parent / "plugin" / "hooks" / "secret-guard.sh"
 RULES = "/home/kr/.claude/rules/portkey.md"
@@ -201,7 +202,7 @@ def run(data, home=None, raw=None, indent=None, env_extra=None, script=None):
     env.update(env_extra or {})
     text = raw if raw is not None else json.dumps(data, indent=indent)
     try:
-        p = subprocess.run(["/bin/bash", str(script or GUARD)], input=text, capture_output=True, text=True, env=env, timeout=30)
+        p = subprocess.run([BASH, str(script or GUARD)], input=text, capture_output=True, text=True, env=env, timeout=30)
     except subprocess.TimeoutExpired:      # the hook's own limit is 10 s
         return -1, "no answer in 30 s"
     EXITS.append(p.returncode)
@@ -314,7 +315,7 @@ def main():
             print("FAIL off switch under USERPROFILE")
 
     # A call that has nothing to do with the notes must start no other program.
-    p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})
+    p = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Bash", command="ls -la")), capture_output=True, text=True, env={"PATH": "/nonexistent"})
     if p.returncode != 0 or p.stdout or p.stderr:
         fails += 1
         print("FAIL fast path:", p.returncode, p.stdout, p.stderr)
@@ -345,12 +346,12 @@ def main():
     extra = 0
     with tempfile.TemporaryDirectory() as d:
         os.symlink("/bin/cat", Path(d) / "cat")              # the only program it may use
-        p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(blocked), capture_output=True, text=True, env={"PATH": d, "HOME": d})
+        p = subprocess.run([BASH, str(GUARD)], input=json.dumps(blocked), capture_output=True, text=True, env={"PATH": d, "HOME": d})
         extra += 1
         if "permissionDecision" not in p.stdout or p.stderr:
             fails += 1; print("FAIL blocks a secret with only cat on the PATH:", p.stdout[:80], p.stderr[:200])
         long_note = payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 60 + note)
-        p = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(long_note), capture_output=True, text=True, env={"PATH": "/nonexistent", "HOME": d})
+        p = subprocess.run([BASH, str(GUARD)], input=json.dumps(long_note), capture_output=True, text=True, env={"PATH": "/nonexistent", "HOME": d})
         extra += 1
         if p.returncode != 0 or "permissionDecision" in p.stdout:
             fails += 1; print("FAIL without cat a long input is let through, not blocked or crashed:", p.returncode, p.stdout[:80])
@@ -372,7 +373,7 @@ def main():
             fails += 1; print(f"FAIL large input, {name}: wanted {want}, got {code} in {dt:.1f}s")
 
     # a text that cannot be checked before the hook is stopped is refused, not let through (experiment 193)
-    t1 = time.time(); r = subprocess.run(["/bin/bash", str(GUARD)], input=json.dumps(payload("Write", file_path=RULES, content="password: <a1b2> " * 24000)), capture_output=True, text=True); dt = time.time() - t1
+    t1 = time.time(); r = subprocess.run([BASH, str(GUARD)], input=json.dumps(payload("Write", file_path=RULES, content="password: <a1b2> " * 24000)), capture_output=True, text=True); dt = time.time() - t1
     extra += 1
     if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or dt > 10:
         fails += 1; print(f"FAIL a text that takes too long is refused in time: {dt:.1f}s {r.stdout[:120]}")
