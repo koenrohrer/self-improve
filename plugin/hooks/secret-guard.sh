@@ -34,7 +34,8 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD 
   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
   # time in proportion to the input. (A regular expression for a whole JSON string, or cutting the
   # input again at each quote, takes time that grows with the square of its length.)
-  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val
+  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0 whole=""
+  (( BASH_VERSINFO[0] < 4 )) && oldb=1
   TOOL=""; TARGET=""; CMD=""; TEXT=""
   set -f; P=($INPUT); set +f
   for p in "${P[@]}"; do
@@ -43,7 +44,9 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD 
       # p is the text between two strings; str is the string before it, P[a..idx-1]
       if [ "$idx" -gt 0 ]; then
         if [ -n "$want" ]; then
-          if [ "$simple" = 1 ]; then val=$str; else val="${P[*]:$a:$((idx - a))}"; fi
+          if [ "$simple" = 1 ]; then val=$str
+          elif [ "$oldb" = 1 ]; then val=$whole      # bash 3.2 puts a stray \177 where a joined piece is empty
+          else val="${P[*]:$a:$((idx - a))}"; fi
           case $want in
             tool_name) [ -n "$TOOL" ] || TOOL=$val ;;
             file_path|notebook_path)
@@ -62,15 +65,16 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD 
           esac
         fi
       fi
-      mode=in; a=$((idx + 1)); simple=1
+      mode=in; a=$((idx + 1)); simple=1; whole=""
       continue
     fi
     # inside a string
     if [[ $p == *\\ ]]; then
       t=$p; k=0
       while [[ $t == *\\ ]]; do t=${t%\\}; k=$((k + 1)); done
-      if (( k % 2 )); then simple=0; continue; fi          # an escaped quote: the string goes on
+      if (( k % 2 )); then simple=0; [ "$oldb" = 1 ] && whole+=$p\"; continue; fi          # an escaped quote: the string goes on
     fi
+    [ "$oldb" = 1 ] && whole+=$p
     str=$p; mode=out
   done
 }
@@ -164,6 +168,7 @@ name_by_parts() { # true when a string of 16 characters or more reads as a name:
   [[ $1 =~ (^|[^0-9A-Fa-f])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}([^0-9A-Fa-f]|$) ]] && return 1
   local v=$1 p c x t total=0 plain=0 n=0 mixed=0 IFS='-_./:+=@~,;!#$%^&*()[]{}<>?|\\ '
   local parts; set -f; parts=($v); set +f
+  IFS=$' \t\n'      # bash 3.2 takes every character in IFS literally inside [[ ]], also the * and [ of a pattern
   for p in "${parts[@]}"; do
     [ -n "$p" ] || continue
     n=$((n + 1)); total=$((total + ${#p}))
@@ -270,22 +275,27 @@ line_secret() { # the newer rules, on one line of text; sets KIND
     rest=${rest#*"${m:0:${#m}/2}"}
   done
 }
+lower_head() { # bash 3.2 replaces with an eye on capitals even under nocasematch: there head is made lower case first
+  (( BASH_VERSINFO[0] >= 4 )) && return
+  local c u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz
+  for ((c = 0; c < 26; c++)); do head=${head//${u:c:1}/${l:c:1}}; done
+}
 modifier_of_other() { # modifier_of_other <text before the name of a secret>: true when that name only says what something else is for
   # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
   # the line is about an id or a ticket, and the word "credentials" hangs on it by "for" or "of". Looked at from the
   # last comma, colon, bracket or line break on; a name of a secret before the "for" keeps the line a secret's
   # ("Passphrase for the SSH key: x").
-  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head
+  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two
   seg=${seg##*". "}; line=${line##*". "}
   shopt -s nocasematch
   # A line that opens with an id is about that id, wherever the name of a secret comes later:
   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
   # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
-    head=${BASH_REMATCH[1]}
+    head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
-    case "$head ${BASH_REMATCH[2]}" in
+    case "$head $two" in
       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
       *) shopt -u nocasematch; return 0 ;;
     esac
@@ -294,7 +304,7 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret>: tr
   if [[ $seg =~ [[:space:]](uses|use|using|has|have|holds|needs|takes|requires|with|via)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]] && [[ ! $seg =~ [[:space:]](that|which|who)[[:space:]]+(uses|use|has|have|holds|needs|takes|requires)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]]; then
     :
   elif [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding|holding|containing|storing)[[:space:]] ]]; then
-    head=${BASH_REMATCH[1]}
+    head=${BASH_REMATCH[1]}; lower_head
     head=${head//key vault/}; head=${head//keyvault/}; head=${head//password manager/}; head=${head//secret manager/}; head=${head//secrets manager/}
     head=${head//key id/}; head=${head//token id/}
     case $head in
@@ -456,6 +466,45 @@ guard_off() { # true when the user switched the guard off in settings.md
   return 1
 }
 
+unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
+  # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
+  local t=$1 p a d first two IFS=$' \t\n'
+  case $t in *\\*)
+    set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
+    t=""; first=1                                              # in order: bash 3.2 finds a[i] by walking there from the start
+    for p in "${a[@]}"; do
+      if [ "$first" = 1 ]; then t=$p; first=0; continue; fi
+      case $p in
+        n*) t+=$'\n'${p#?} ;;
+        [rt]*) t+=" ${p#?}" ;;
+        \"*) t+=$p ;;
+        u201[34]*) t+=-${p#?????} ;;
+        u2192*) t+="->${p#?????}" ;;
+        u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]*) t+=U${p#?????} ;;
+        *) t+='\'$p ;;
+      esac
+    done
+    t=${t%.} ;;
+  esac
+  for d in $'\xe2\x80\x94' $'\xe2\x80\x93' $'\xe2\x86\x92'; do
+    case $t in *"$d"*) ;; *) continue ;; esac
+    a=-; [ "$d" = $'\xe2\x86\x92' ] && a="->"
+    p=$t; t=""
+    while [[ $p == *"$d"* ]]; do t+=${p%%"$d"*}$a; p=${p#*"$d"}; done
+    t+=$p
+  done
+  case $t in *'\\'*)
+    set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
+    t=""; first=1; two=0
+    for p in "${a[@]}"; do
+      if [ "$first" = 1 ]; then t=$p; first=0
+      elif [ "$two" = 1 ]; then t+=$p; two=0                   # the second of two backslashes: one was written already
+      else t+='\'$p; [ -z "$p" ] && two=1; fi
+    done
+    t=${t%.} ;;
+  esac
+  OUT=$t
+}
 unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands for
   # Turns \n into a line end, \r and \t into spaces, and drops the other escapes. \u00f6 and the like are
   # letters, not digits: without the U, "Lösenord" written that way looks random.
@@ -464,6 +513,7 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   # a longer UTF-8 character is an ASCII byte, so the text that comes out is the same.
   local t=$1 had=${LC_ALL+x} old=${LC_ALL-}
   LC_ALL=C
+  if (( BASH_VERSINFO[0] < 4 )); then unescape_old "$t"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return; fi
   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
   case $t in *\\u20[12]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac

@@ -7,6 +7,7 @@ PLUGIN = Path(__file__).resolve().parent.parent / "plugin"   # what an install c
 SI = PLUGIN / "hooks" / "si.sh"
 TODAY = "2026-12-08"
 results = []
+OLD_BASH = int(subprocess.run(["/bin/bash", "-c", "echo $BASH_VERSINFO"], capture_output=True, text=True).stdout) < 4      # macOS: 3.2, which compares file times in whole seconds
 
 
 def ok(name, cond, detail=""):
@@ -16,7 +17,7 @@ def ok(name, cond, detail=""):
 class Box:
     """A throwaway home folder and repo."""
     def __init__(self):
-        self.root = Path(tempfile.mkdtemp(prefix="si-"))
+        self.root = Path(tempfile.mkdtemp(prefix="si-")).resolve()      # /var is a link on a Mac, and git answers with the real path
         self.home = self.root / "home"; self.proj = self.root / "proj"
         self.home.mkdir(); self.proj.mkdir()
         self.c = self.home / ".claude"
@@ -518,7 +519,7 @@ ok("page: empty profile gives an empty page", rc == 0 and d2["files"] == [] and 
 b2 = Box(); broken = b2.root / "plugin"; shutil.copytree(PLUGIN, broken, ignore=shutil.ignore_patterns(".git")); (broken / "skills/notes-page/scripts/notes-page.template.html").unlink()
 rc, out, err = b2.run("page", plugin=broken, script=broken / "hooks/si.sh")
 ok("page: a missing template is reported in one line, exit 0", rc == 0 and out.startswith("Notes page could not be built:") and not (b2.c / "self-improve/notes.html").exists(), out)
-fake = b.root / "bin"; fake.mkdir(); (fake / "xdg-open").write_text('#!/bin/sh\necho "$1" > "%s"\n' % (b.root / "opened")); (fake / "xdg-open").chmod(0o755)
+fake = b.root / "bin"; fake.mkdir(); (fake / "xdg-open").write_text('#!/bin/sh\necho "$1" > "%s"\n' % (b.root / "opened")); (fake / "xdg-open").chmod(0o755); shutil.copy(fake / "xdg-open", fake / "open")      # a Mac's opener is called open
 rc, out, err = b.run("page", "--open", path=f"{fake}:{os.environ['PATH']}")
 ok("page --open: the opener gets the page path", (b.root / "opened").exists() and (b.root / "opened").read_text().strip() == f"{b.c}/self-improve/notes.html", out)
 
@@ -934,7 +935,7 @@ rc, out, err = b24.hook("prompt", prompt=WIDE_YES[0], session_id="h1")
 ok("wide cues: fact_cues: normal switches it off on a small model", not out.startswith(MAYBE + "state a fact"), out[:160])
 b24 = Box(); b24.hook("session-start"); b24.hook("prompt", prompt="hello", session_id="u1")
 import time as _t
-_t.sleep(0.05); (b24.c / "self-improve").mkdir(exist_ok=True); (b24.c / "self-improve/log.md").write_text("- 2026-12-08 conventions.md: added a line\n")
+_t.sleep(1.1 if OLD_BASH else 0.05); (b24.c / "self-improve").mkdir(exist_ok=True); (b24.c / "self-improve/log.md").write_text("- 2026-12-08 conventions.md: added a line\n")
 rc, out, err = b24.hook("prompt", prompt="undo that", session_id="u1")
 ok("round 24: 'undo that' right after a save gets no extra sentence", "Nothing was saved during your previous turn" not in out and "addressed to the plugin" in out, out)
 rc, out, err = b24.hook("prompt", prompt="rewrite the release notes for customers", session_id="u1")
@@ -1082,6 +1083,7 @@ def run_cmd_in(shell, command, stdin, home, extra=None):
     return r.returncode, r.stdout, r.stderr
 SHELLS = [("bash", ["bash", "-c"], {}), ("sh", ["sh", "-c"], {}),
           ("Git Bash stand-in", ["bash", "-c"], {"SELF_IMPROVE_OS": "msys"}), ("Git Bash stand-in, posix mode", ["bash", "--posix", "-c"], {"SELF_IMPROVE_OS": "msys"})]
+if OLD_BASH: SHELLS.pop()      # Git Bash is bash 5; bash 3.2 cannot read "< <(" in posix mode, and nothing starts a Mac's hooks that way
 for label, shell, extra in SHELLS:
     with tempfile.TemporaryDirectory() as home:
         ex = dict(extra); ex["USERPROFILE"] = home
@@ -1888,7 +1890,7 @@ def tok(name, cond, detail=""):
     ok(name, cond, str(detail))
 class TB:
     def __init__(self, git=True, name="proj"):
-        self.root = Path(tempfile.mkdtemp(prefix="told-")); self.home = self.root / "home"; self.proj = self.root / name
+        self.root = Path(tempfile.mkdtemp(prefix="told-")).resolve(); self.home = self.root / "home"; self.proj = self.root / name
         self.home.mkdir(); self.proj.mkdir(); self.c = self.home / ".claude"; (self.c / "rules").mkdir(parents=True)
         if git: subprocess.run(["git", "init", "-q", "."], cwd=self.proj, check=True)
     def note(self, rel, *lines, head=T_HEAD):
@@ -1999,7 +2001,7 @@ def cok(name, cond, detail=""):
     ok(name, cond, str(detail))
 class PB:
     def __init__(self, git=True):
-        self.root = Path(tempfile.mkdtemp(prefix="cue-")); self.home = self.root / "home"; self.proj = self.root / "proj"
+        self.root = Path(tempfile.mkdtemp(prefix="cue-")).resolve(); self.home = self.root / "home"; self.proj = self.root / "proj"
         self.home.mkdir(); self.proj.mkdir(); self.c = self.home / ".claude"; (self.c / "rules").mkdir(parents=True)
         if git: subprocess.run(["git", "init", "-q", "."], cwd=self.proj, check=True)
     def note(self, rel, *lines, head=C_HEAD):
@@ -2231,6 +2233,22 @@ ok("weekly look back: a week with saves gets the digest as before, not the look-
 dg = (PLUGIN / "skills/digest/SKILL.md").read_text(encoding="utf-8")
 ok("weekly look back: the digest's short look back reads the worked-out commands too", 'sessions --days 8 --worked`' in dg and '"worked out, not saved"' in dg and "`Not saved this week:`" in dg, dg[-1800:])
 ok("weekly look back: in a week with nothing saved it runs alone, or adds nothing", "When the reminder says only the look back is due (a week in which nothing was saved), there is no digest list" in dg)
+
+# --- the tools a Mac ships (experiment 186): bash 3.2, and a sed that takes no count above 255
+lk = Box(); real = lk.root / "real-repo"; real.mkdir(); subprocess.run(["git", "init", "-q", str(real)]); os.symlink(real, lk.root / "linked")
+lk.run("repo-off", str(real)); rc, out, err = lk.hook("prompt", prompt="fyi alerts go to #platform-alerts", cwd=str(lk.root / "linked"))
+ok("linked repo: saving switched off in a repo stays off when the session reaches it through a link", "off in this repo" in out and "capture-knowledge" not in out, out + err)
+(real / "sub").mkdir(); rc, out, err = lk.hook("prompt", prompt="fyi alerts go to #platform-alerts", cwd=str(lk.root / "linked/sub"))
+ok("linked repo: also in a subfolder of it", "off in this repo" in out, out + err)
+rc, out, err = lk.hook("prompt", prompt="fyi alerts go to #platform-alerts", cwd=str(lk.proj))
+ok("linked repo: another repo is not switched off by it", "off in this repo" not in out and "capture-knowledge" in out, out + err)
+_src = SI.read_text(encoding="utf-8"); _cut = _src[_src.index("cut_long() {"):_src.index("\n}\n", _src.index("cut_long() {")) + 3]
+_in = "a" * 5500 + "\n" + "b" * 4000 + "c" * 90 + "d" * 1500 + "\nshort\n"
+for ostype in ("darwin25", "linux-gnu") if not OLD_BASH else ("darwin25",):
+    r_ = subprocess.run(["/bin/bash", "-c", f"OSTYPE={ostype}\n" + _cut + "cut_long 4000 1500"], input=_in, capture_output=True, text=True)
+    ok(f"long lines, {ostype}: cut to the first 4000 and the last 1500 characters, others untouched", r_.stdout == "a" * 5500 + "\n" + "b" * 4000 + '"' + "d" * 1500 + "\nshort\n", r_.stdout[-60:] + r_.stderr)
+    r_ = subprocess.run(["/bin/bash", "-c", f"OSTYPE={ostype}\n" + _cut + "cut_long 5000"], input=_in, capture_output=True, text=True)
+    ok(f"long lines, {ostype}: without a tail only the first characters stay", r_.stdout == "a" * 5000 + "\n" + "b" * 4000 + "c" * 90 + "d" * 910 + "\nshort\n", r_.stdout[-60:] + r_.stderr)
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
