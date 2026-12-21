@@ -2933,3 +2933,29 @@ Three completed turns, six provider requests on 1.151.1. Replacing deny
 with ask failed the control. The ordinary 38-request two-CLI plus editor
 regression passed. D5 remains closed. An ID in this shell does not bind
 other tools or prevent direct edits, lost hooks or stale writes.
+
+### Mac 3.2 guard proposal, separate from the reader
+
+[Reproduce](experiments/mac_guard.py) with
+`python3 -Bu dev/portability/experiments/mac_guard.py` in a full
+clone containing 7d32003. This creates and patches a disposable copy
+only. The guard and its test have identical blobs in Fable's 78bd57c
+and main 39ea338. Main's intervening E185 work left the plugin intact.
+
+The original Mac guard run was stopped after one long-file command
+used over two minutes. With a scratch seven-second limit per command,
+the test reported 192/215 including five timeouts. The diagnostic
+counts are unreliable for timed-out cases because no output can look
+like an allow. 17 safe strings were refused. The random parser check
+disagreed on 58/300. Isolating the parser change alone fixed all 58.
+
+The [proposal](experiments/mac_guard.patch) handles the spurious DEL
+byte on an empty final slice element, restores IFS after splitting
+names, accounts for nocasematch in old Bash substitutions and splits
+large replacements only at delimiters. It rejoins before detection.
+The 27 focused comparisons went from 15 errors to zero. 72 escape
+boundary comparisons matched the old decoder. The unmodified suite
+against the patch passed 215/215 twice without diagnostic timeouts,
+about 19 ms per call on /bin/bash 3.2.57. Long uninterrupted strings
+can still be costly. Other platforms unmeasured. No change to released
+files or D5. No merge nomination.
