@@ -56,7 +56,7 @@ too.
     older check that asserted the old behaviour is changed openly, and the changelog says so. *Today:*
     `dev/test_si.py`, `dev/test_secret_guard.py`.
 
-12. **Bump the version in one place of meaning.** The third number goes up by one, in the manifest and in
+12. **Bump the version in one place of meaning.** (`python3 dev/release.py bump`.) The third number goes up by one, in the manifest and in
     every skill, by exact replacement of the old version string and never by a blanket replace. A first
     or second number changes only on the owner's word. *Today:* `plugin/.claude-plugin/plugin.json` and
     each `plugin/skills/*/SKILL.md`.
@@ -73,7 +73,8 @@ too.
     `dev/ROADMAP.md`, `evals/analysis/README.md`, `evals/data/results.json`, `evals/analysis/data/`, then
     `python3 evals/build.py` and `python3 dev/readme_art.py`.
 
-14. **Run every check, and all of them pass.** *Today:* `python3 dev/test_si.py`,
+14. **Run every check, and all of them pass.** *Today:* `python3 dev/release.py check` runs them at the same time:
+    `python3 dev/check.py` (every check of `dev/test_si.py`, side by side),
     `python3 dev/test_secret_guard.py`, `bash plugin/hooks/si.sh --self-test`,
     `claude plugin validate plugin`, `python3 dev/test_docs.py`, `python3 dev/release_audit.py`;
     `python3 dev/test_page.py` when the notes page changed.
@@ -85,6 +86,11 @@ too.
     - The plugin still installs and runs from `plugin/` alone.
     - Whatever could not be run (Windows, macOS, real Claude Code, a real remote) is listed as not
       covered, in the changelog and the README. It is never implied.
+
+    `python3 dev/release.py ship "0.2.N: ..."` does steps 14 and 16 to 18 and stops at the first miss: the audit runs on
+    the commit itself, before the push. (0.2.114 was pushed with the audit failing: the plan and patch had been pushed
+    before the run, but on the experiment's branch, not on `main`. It stays a breach in the audit's count. Since then a
+    plan goes to `main` before the run, as step 5 says.)
 
 16. **One commit, on main, pushed.** The subject starts with the version. No force push, and a push
     refused by a protection is fixed, never bypassed. *Today:* the commit also carries the trailer

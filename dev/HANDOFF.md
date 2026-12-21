@@ -49,7 +49,7 @@ For a new session (person or model) that picks up the work. Read this, then `dev
   (keys: n, version, sessions, turns, doc, result_md, changelog, golden_row, analysis_para, evals_sentence, results,
   edits; for a release add `"released": true, "prev_version"` and write the CHANGELOG section by hand). Then
   `python3 evals/build.py`, `python3 dev/readme_art.py`, `python3 dev/test_docs.py`, update the checks count in
-  `evals/data/results.json` on a release, `timeout 290 python3 dev/release_audit.py`, commit and push. After a
+  `evals/data/results.json` on a release, `python3 dev/release.py ship "0.2.N: ..."`. After a
   release, prove the update path with a scratch `CLAUDE_CONFIG_DIR` (`claude plugin marketplace update koenrohrer`,
   then `claude plugin update self-improve@koenrohrer`, then diff the installed copy against `plugin/`).
 

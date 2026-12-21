@@ -9,11 +9,23 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
 
 # Tests
 
-    python3 test_si.py             # the hook script: prompts, session start, counts, the page data
+    python3 check.py --changed     # while working: only the sections of test_si.py that your change can reach, in seconds
+    python3 check.py               # all of test_si.py's sections side by side: the same checks in about a third of the time
+    python3 release.py check       # every check of a release at the same time, and a scan for secrets and personal data
+    python3 release.py ship "..."  # check, commit, audit, push, and prove an installed copy gets it; stops at the first miss
+
+What those run, each also on its own:
+
+    python3 test_si.py             # the hook script, in order in one process: the reference check.py is measured against
     python3 test_secret_guard.py   # the secret guard
     python3 test_page.py           # the notes page in a real browser
     python3 test_docs.py           # the docs keep step with the plugin: versions, changelog, experiment record, counts
     python3 release_audit.py       # every release in the git history against the steps of RELEASING.md
+    python3 test_real.py           # evals/harness/real.py in dry mode: no call to a model
+
+`check.py --changed` needs to know which functions each section runs: `python3 check.py --map` notes that (half a minute; again
+after a section or a function was added). GitHub runs all of it on every push to `main`, on Ubuntu 26.04 and 24.04 and on macOS 15
+(`.github/workflows/checks.yml`), the notes page in a real browser included.
 
 `test_page.py` builds the page with the real hook script from generated profiles (empty, full, over the cap, 900 notes, odd characters, hostile text, Windows line endings, broken data and more) and opens each one in Chrome at desktop and phone width. It needs `pip install playwright` and a Chrome or Chromium; without them it says so and exits. `--shots DIR` saves screenshots, `-k word` runs the scenarios whose name contains the word.
 
@@ -22,5 +34,12 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
 - `python3 dev/mock_shots.py` builds the notes page from an invented profile and writes the screenshots in `assets/`. Nothing in that profile is real.
 - `python3 dev/strand_font.py` draws the display typeface, Strand, into `dev/fonts/`: letters laid out of parallel wires, like the page's rope. `build.py` embeds it, so run both after changing a letter. Needs numpy, fontTools and brotli.
 - `python3 dev/readme_art.py` draws the README's five pictures into `assets/readme/`, light and dark, in the notes page's look: its two typefaces as outlines, its palette, its rings and wires. The numbers in them (version, experiments, sessions, checks) are read from the repo, so it is run again whenever one changes; `--check` says whether the files are current, and `test_docs.py` runs that.
+
+## Where to find what
+
+`HANDOFF.md` is where to start: the state of things and the rules. `PRINCIPLES.md`, `RELEASING.md` and `DEFINITION_OF_DONE.md` say how
+work is done, `GOLDEN.md` and `COVERAGE.md` what has been tested. `portability/` is the Codex agent's work on other apps: plans, test
+tools and prototypes, nothing the plugin uses. `aiaddr.py` looks for lines in a repo that are addressed to AI assistants; it was used
+for one measurement (`evals/analysis/data/lines_addressed_to_assistants.json`).
 
 `ROADMAP.md` is the plan after 0.2.36: five changes to the design, each with the test that decides whether it ships.
