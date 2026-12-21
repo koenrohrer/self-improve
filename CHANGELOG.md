@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.114
+Your saved notes can now be read by new Codex and Copilot sessions too. Off until you ask for it.
+
+- **What is new.** Say "use my notes in Codex" or "use my notes in Copilot" in Claude Code. From then on a new session there starts with the notes that load in every Claude Code session. A correction or a removal is there in the next new session. "Stop using my notes in Codex" ends it.
+- **Read only.** Codex and Copilot cannot change or save notes through it. "About me", team notes, notes of one repo, topics moved out of the loaded folder and files the plugin did not write are never sent.
+- **Secrets.** Before each start the secret guard has to show that it works, and only lines it passes are sent, also when `secret_guard` is `off` for local saves. If the guard does not work, nothing is sent.
+- **Your step in Codex.** Codex runs a new hook only after you approve it: type `/hooks` there. A `hooks.json` that already holds hooks of yours is left alone, and the plugin says so.
+- **The evidence.** Experiment 190, the declared second attempt of 189: every script check on Ubuntu 26.04 and 24.04 and macOS 15 and 26, and nine faults put in on purpose, all noticed. The first attempt passed its checks too and was held back, because a review found that a note could have left unchecked. The formats come from OpenAI's and GitHub's documents, and scripted runs on the branch `codex/portability` had shown that Codex CLI 0.179.0, Copilot CLI 1.0.129 and Copilot in VS Code 1.151.1 pass on what a hook of this shape prints.
+- **Not covered.** This version was not run in Codex or Copilot, and no model there has been seen to follow a note. Codex CLI 0.139.0 reports a forked session as a new one, so a fork there can hold an old and a corrected note. A resumed Copilot CLI session does not keep the notes. Whether Claude picks the settings skill for such a request was not counted. Windows: the command declines.
+- Script checks: 970 with bash 3.2; 977 with a newer bash. 41 new ones.
+
+## Between 0.2.113 and 0.2.114
+
+- **Experiment 190: the saved notes in Codex and Copilot, second attempt.** Released as 0.2.114 (above).
+- **Experiment 189: the saved notes in Codex and Copilot, first attempt.** Every check passed on four systems, and it was not released: a review of the code found that a note with a secret in it could have gone out unchecked when the secret guard was switched off for local saves or did not work.
+
 ## 0.2.113
 Several sessions that save in the same instant no longer lose a note on Ubuntu 26.04.
 

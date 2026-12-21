@@ -1344,6 +1344,12 @@ released, because the plan asked for every check to pass and a speed check on a 
 Experiment 188 (`experiments/E188-a-lock-that-holds-second-attempt.md`), the second attempt, met every condition: on Ubuntu 26.04 0.2.112 lost a note in 55 of
 160 stress trials and the lock file in none, with every script check passing on two Ubuntu and two macOS versions. Released as 0.2.113.
 
+Experiment 189 (`experiments/E189-notes-in-codex-and-copilot.md`) built the hand-over of saved notes to Codex and Copilot from their documents. Every check passed on four
+systems, and it was held back all the same: a review found a way for a note to leave without the secret check. The checks had not asked that question.
+
+Experiment 190 (`experiments/E190-notes-in-codex-and-copilot-second-attempt.md`), the second attempt, closed that and passed every check on four systems, with nine of nine
+faults noticed. Released as 0.2.114. What no check here can show is whether Codex or Copilot runs the hook, or whether a model there follows the notes.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
