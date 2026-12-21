@@ -2,6 +2,7 @@
 
 ## Since 0.2.118 (no new version: nothing a session loads has changed)
 
+- **Experiment 198, not released: the second attempt on Windows.** Every script check passes there now, but the probe found that a folder which Git Bash calls `/tmp/...` still gets a name Windows does not know. The third attempt is experiment 199.
 - **Experiment 197, not released: the hooks in time on Windows.** The fix works (a request with a 480 KB paste: at most 2.3 seconds, 17.0 to 20.5 before), but the checks on Windows showed one more fault, and one condition of the plan was badly put. The second attempt is experiment 198.
 - **A front page you can read in a minute.** Under 900 words, from 3,160. Before and after, the install line and one number fit on the first screen (807 pixels high as GitHub shows it on a 1,280-pixel window). The details moved word for word into `docs/reference.md` and `docs/limits.md`, and a check keeps the page short.
 

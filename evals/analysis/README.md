@@ -1369,6 +1369,8 @@ Experiment 196 (`experiments/E196-secrets-already-saved.md`) turned the guard on
 
 Experiment 197 (`experiments/E197-in-time-on-windows.md`) was the first on a Windows machine: the hook of a request with a 480 KB paste took 17.0 to 20.5 seconds there and at most 2.3 with the change. Not released: the checks showed a fourth fault.
 
+Experiment 198 (`experiments/E198-in-time-on-windows-second-attempt.md`) kept the times of 197 and passed every script check on Windows. Not released: a folder that Git Bash calls `/tmp/...` still got a name Windows does not know.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
