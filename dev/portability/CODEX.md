@@ -2848,3 +2848,30 @@ paste input from probe_lifecycle, partial and total omissions each printed
 one warning, with the empty message only for total loss. Zero false
 warnings in the other two cases. Four primary and four auxiliary
 requests, no notice leaks. No implication for editor display.
+
+### Claude Code and one-command Mac preview
+
+8c2ab50 plan. [Run](experiments/mac_shared.md) from the root with
+`python3 -IBu dev/portability/mac_preview.py`. Test only. The Apple
+Silicon runner installs pinned clients in a new temporary directory,
+detects VS Code and removes its test installation. It never changes
+the user's installation. Pinned main 7d32003 still matches 1f94709
+for plugin files. No personal login, tool use by a model or inference.
+
+The first paired run and first clean installer run passed 43 requests.
+Nine fresh Claude Code 2.1.354 sessions saw the current preference
+once, including correction and reversal, zero after removal, and no
+adapter frame. The synthetic about-me rule was present once in every
+Claude request. Both rules reached Claude in the sibling. This is global
+native rule discovery even without the plugin. D1 preserves it. Do not
+describe a new adapter's opt-out as a global switch. Both CLIs and VS
+Code Copilot repeated the 34 prior requests with no private marker.
+
+The extended preview adds three independent native Claude requests.
+The standing title appeared zero, once, zero around --plugin-dir with
+the staged 0.2.111 plugin. The state file appeared after startup and
+both synthetic notes remained byte-identical. Deliberately dropping
+the plugin argument failed the title check. Denying directory metadata
+in the Mac sandbox lost bookkeeping despite a correct title. Both are
+now checked. No persistent plugin installation. The two-CLI regression
+also passed. These are request and bookkeeping checks only.

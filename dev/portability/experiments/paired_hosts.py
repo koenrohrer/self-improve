@@ -1,5 +1,6 @@
 """One disposable native installation. See mac_shared.md. Never register in a real profile."""
-from contextlib import contextmanager
+import argparse
+from contextlib import contextmanager, ExitStack
 from http.server import ThreadingHTTPServer
 import json
 import os
@@ -12,6 +13,7 @@ import tempfile
 import threading
 
 from paired_checks import controls
+from claude_native import Messages, native, release_control
 from copilot_history import ANSWER, Local, PROMPTS
 from shared_history import CONTRACT, LifecycleSink, NEW, OLD, PINS, PRIVATE, install_codex, pinned, require, session
 
@@ -90,7 +92,7 @@ def verify(data, expected, host):
                     host + " missing, stale or duplicate context")
 
 
-def trial(lab, source, codex, copilot, editor=None):
+def trial(lab, source, codex, copilot, editor, claude):
     home, a, b = lab / "shared", lab / "a", lab / "b"
     hooks = home / "plugin/hooks"
     for folder in (hooks, lab / ".codex", lab / "copilot/.copilot/hooks", lab / "codex/seen",
@@ -125,8 +127,11 @@ def trial(lab, source, codex, copilot, editor=None):
                               capture_output=True, text=True, check=True, timeout=10).stdout
 
     def edit(marker, *flags, topic="ledger"):
+        nonlocal current
         status = helper("note", topic, "--session", "seed", *flags, line=f"Use {marker}.\n" if marker else "")
         require(status.startswith("Saved:" if marker else "Removed:"), "helper operation")
+        if topic == "ledger":
+            current = marker
         note = home / ".claude/rules" / (topic + ".md")
         if not marker:
             require(not note.exists(), "note remained")
@@ -187,6 +192,8 @@ def trial(lab, source, codex, copilot, editor=None):
 
     def pair(label, expected, peer=None, cwd=a, removed=False):
         before = snapshot()
+        if claude:
+            claude(cwd, current)
         check("codex", expected, cwd, removed)
         check("copilot", expected if peer is None else peer, cwd, removed)
         if editor:
@@ -194,6 +201,7 @@ def trial(lab, source, codex, copilot, editor=None):
         require(snapshot() == before, "reader changed store")
         print(label, "Codex", len(expected.encode()), "Copilot", len((expected if peer is None else peer).encode()))
 
+    current = ""
     edit(PRIVATE, topic="about-me")
     original = edit(OLD)
     if editor:
@@ -233,13 +241,20 @@ def trial(lab, source, codex, copilot, editor=None):
 
 
 if __name__ == "__main__":
-    source = Path(sys.argv[1]).resolve()
-    with provider(LifecycleSink) as codex, provider(Local) as copilot:
-        if sys.argv[2:] == ["--vscode"]:
-            with tempfile.TemporaryDirectory(prefix="si-paired.", dir="/private/tmp") as folder:
-                lab = Path(folder)
-                with editor_host(lab) as editor:
-                    trial(lab, source, codex, copilot, editor)
-        else:
-            with tempfile.TemporaryDirectory() as folder:
-                trial(Path(folder).resolve(), source, codex, copilot)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("plugin", type=Path)
+    parser.add_argument("--vscode", action="store_true")
+    parser.add_argument("--claude", type=Path, help="isolated Mac Claude Code executable")
+    args = parser.parse_args()
+    with ExitStack() as stack:
+        folder = stack.enter_context(tempfile.TemporaryDirectory(
+            prefix="si-paired.", dir="/private/tmp" if args.vscode or args.claude else None))
+        lab = Path(folder).resolve()
+        editor = stack.enter_context(editor_host(lab)) if args.vscode else None
+        claude = None
+        if args.claude:
+            server = stack.enter_context(provider(Messages))
+            release_control(lab / "release", args.claude.resolve(), server)
+            claude = native(lab, args.claude.resolve(), server)
+        with provider(LifecycleSink) as codex, provider(Local) as copilot:
+            trial(lab, args.plugin.resolve(), codex, copilot, editor, claude)

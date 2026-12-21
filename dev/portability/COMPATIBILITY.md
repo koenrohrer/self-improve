@@ -8,7 +8,9 @@ uses local scripted providers. No new adapter is approved for everyday use.
 | Host and capability | Status | Evidence and limit |
 | --- | --- | --- |
 | Claude Code existing store, explicit edits | VERIFIED SYNTHETIC | [Staged 0.2.111 helper](experiments/paired_hosts.py), no Claude session |
-| Claude Code native session with the paired adapters | NOT TESTED | No live session or change to plugin |
+| Claude Code 2.1.354 user rules | VERIFIED NATIVE | L6 [nine shared reads](experiments/claude_native.py), global even for about-me and sibling |
+| Claude Code 2.1.354 with staged 0.2.111 | VERIFIED NATIVE | L6 [plugin control](experiments/claude_native.py), startup rule and bookkeeping with --plugin-dir |
+| Uniform privacy across Claude and other hosts | BLOCKED | Native Claude user rules bypass adapter permissions |
 | Codex CLI 0.179.0 fresh, fork, resume and clear | VERIFIED NATIVE | L6 [lifecycle](probe_lifecycle.py), [history](experiments/shared_history.py) on Mac |
 | Codex CLI 0.179.0 terminal warnings and context limit | VERIFIED NATIVE | [Four terminal cases](experiments/terminal_notice.py), [budget](experiments/topic_transport.py) 8192 bytes inline by default, file spill at lower host limit |
 | Codex CLI 0.139.0 automatic delivery | BLOCKED | L6 fork gave startup and both revisions |
@@ -24,6 +26,9 @@ uses local scripted providers. No new adapter is approved for everyday use.
 | Session pause and duplicate suppression in paired reader | VERIFIED SYNTHETIC | [Command controls](experiments/paired_checks.py), no claim on host enforcement |
 | Automatic new-host writes and undo | BLOCKED | D5, Q20, [pending pause cycle](experiments/pending_cycle.md) |
 | New-host behavioral effectiveness | NOT TESTED | L7 gated on authorization and containment |
+
+[Disposable Mac preview](mac_preview.py) runs from the clone root with
+`python3 -IBu dev/portability/mac_preview.py`. See [requirements](experiments/mac_shared.md).
 
 [Results and failures](CODEX.md) give the counts. Opt-out, edits and
 removal concern fresh sessions only. Existing threads can retain text.

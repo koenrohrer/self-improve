@@ -14,7 +14,8 @@ No release, merge nomination or new-host writes. D5 and Q20 remain in force.
    user hooks. The fixed shell identity control passed on both CLIs.
 3. Codex 0.139.0 mislabels forks. Keep blocked. Recheck every build against
    0.179.0 CLI startup, fork, resume, clear and shared_history controls.
-4. Keep the paired CLI prototype disposable. Resolve trust in note origins,
+4. Keep the four-host preview disposable. Claude native user rules
+   are global, including about-me. Preserve that existing behavior. Resolve trust in note origins,
    concurrent writer snapshots, crash recovery, omission visibility and
    install ownership before real opt-in. No automatic migration.
 5. Fable's 78bd57c passed page decoding, then exposed a closed pipe in

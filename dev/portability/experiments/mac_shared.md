@@ -25,7 +25,28 @@ or unexpected request blocks that claim. Keep D5, Q20 and P2 gates.
    lock and uninstall. Report failures separately. No production loader
    for unqualified sources. Measure wall time and bytes separately.
 
-## Reproduce the paired installation
+## One-command Mac preview
+
+From this branch in a full clone containing 7d32003, run
+`python3 -IBu dev/portability/mac_preview.py`. Requires Apple Silicon
+macOS with sandbox-exec, Git, Python 3.9+, Node and npm. Tested with
+macOS 26.6.2 and Node 25.5.0. Downloads pinned CLI packages and ws
+from npm with install scripts disabled. Opens a disposable editor
+when VS Code is at its standard /Applications path. Otherwise reports
+the omission and runs CLI checks only. Unknown versions or failed
+assertions stop the test. Temporary profiles and packages are removed
+on normal completion. No real install or credential needed.
+
+[Claude user rules](https://code.claude.com/docs/en/memory) are global.
+A lab-only directory link points native discovery at the same rules
+that the paired readers use. A separate sandboxed profile compares
+without, with and without the staged 0.2.111 plugin. Both use a local
+[Messages stream](https://platform.claude.com/docs/en/build-with-claude/streaming),
+a dummy key, no tools and no session persistence. The Mac sandbox denies
+by default, with explicit file paths and only the fixture port allowed.
+If unavailable, do not run Claude without it.
+
+## Reproduce the paired CLI installation separately
 
 Use a disposable checkout, directory and profiles, never a real user install.
 From the repository root on macOS (Python 3.9+, Git, Node, npm):
@@ -143,3 +164,13 @@ no stale or duplicate markers, and no note changes. Distinguish native
 rules discovery from plugin activation. Measure private and sibling
 scope separately because existing user rules can apply globally.
 No custom reader added to Claude and no live inference.
+
+## Copilot warning channel
+
+Compare a successful startup alone with the same frame plus a second
+[exit 2 command](https://docs.github.com/en/copilot/reference/hooks-reference).
+Use a receipt and synthetic stderr sentinel. Check for actual execution,
+one exact context frame and no sentinel in any provider request. Measure
+the sentinel separately in CLI output, editor protocol notifications
+and finished chat. Absence leaves visibility unresolved. Protocol
+visibility alone cannot establish rendering in the workbench.
