@@ -147,7 +147,8 @@ has run its course. These five come first, in this order, each as experiments wi
 4. **Real Claude Code sessions.** Everything so far is stand-in sessions. A runner that plays a round's
    turns through `claude -p` in a scratch home, ready for the user's Windows VM or a pipeline with a key
    the user controls; until then it is built and checked in dry mode only.
-5. **Codex and Copilot, read only,** as the portability review agrees; Codex owns host evidence.
+5. **Codex and Copilot, read only.** Built in 0.2.114 from their documents (experiments 189 and 190). Next: a counted trial with a model there, once the
+   owner has usage again; then saving from there, which needs the pause and the secret guard to hold on those hosts first.
 
 ## Next: evidence, and sharing that does not spread mistakes
 
@@ -438,6 +439,8 @@ step behind its own experiment with the plan committed first:
      Experiment 186: the hooks on the tools a Mac ships (bash 3.2, BSD sed): 928 of 928 and 216 of 216 script checks on a Mac, where 0.2.111 broke the notes page, the look back and the guard on long notes. **0.2.112.** Run on Linux after the release: 934 of 935, 216 of 216, and 787 of 787 in a browser.
      Experiment 187: a note lock that does not rest on `mkdir`, which on Ubuntu 26.04 lets two sessions in at once: trials with a lost note 65 of 160 on 0.2.112, 0 of 160 with it. Not released: a speed check missed its limit on a shared machine.
      Experiment 188: that repair, second attempt: 55 of 160 against 0 of 160, every check on four systems. **0.2.113.**
+     Experiment 189 (priority 5): the saved notes in new Codex and Copilot sessions, read only: every check on four systems. Not released: a review found that a note could leave without the secret check.
+     Experiment 190: that, second attempt: every check on four systems, nine of nine faults noticed. **0.2.114.** Not run: Codex, Copilot, a model there.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

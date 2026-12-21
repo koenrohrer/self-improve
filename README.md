@@ -123,6 +123,8 @@ Since 0.2.108 the look back also finds what Claude worked out: a command that fa
 
 Since 0.2.109 that look back also comes by itself. Once a week the plugin already ended a reply with a digest and three things you said and did not save, but only in a week in which something was saved; now a week with nothing saved gets the short look back alone, including the commands Claude worked out, and a week with nothing to find gets nothing. Two days later the first attempt at each such task was right 20 of 24 times with it and 8 of 24 without (experiment 173, the declared second attempt after experiment 172 found the same, 21 against 4, but failed its own check on quiet weeks). Since 0.2.111, in auto mode the short look back saves what it finds instead of waiting for an answer, and says how to undo it ("undo 2"): with a user who only said "thanks", the first attempt two days later was right 31 of 36 times, against 9 of 36 when it listed and waited (experiment 182). In ask mode it still lists and waits.
 
+Since 0.2.114 new Codex and Copilot sessions can start with your notes too, read only and only after you ask: say "use my notes in Codex". It is built from their documents and checked by script, not yet run in those apps ([limits](docs/limits.md)).
+
 ## What it was put through
 
 <p align="center">
@@ -132,7 +134,7 @@ Since 0.2.109 that look back also comes by itself. Once a week the plugin alread
   </picture>
 </p>
 
-The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and eighty-eight controlled experiments, more than 13,900 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
+The plugin was run through eight scripted weeks of work, 32 shorter rounds, six tasks of a public benchmark and a hundred and ninety controlled experiments, more than 13,900 turns, on Claude Sonnet 5.5 and Claude Haiku 5.5, with two rounds and sixteen experiments on Claude Opus 5.5 and one experiment, of 36 turns, on Claude Fable 5.2. The work ranged from platform operations and code review to technical writing, customer support and cost reports. [`evals/`](evals/README.md) reports every result, starting with where it fails.
 
 About two experiments in three changed nothing. That is the method doing its work: a change goes into the plugin only when a plan written and committed beforehand says the result calls for it. The steps are in [`dev/RELEASING.md`](dev/RELEASING.md), and a script checks every release in the git history against them.
 

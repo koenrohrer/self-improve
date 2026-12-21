@@ -1,0 +1,105 @@
+{
+ "note": "GitHub run 50903090351 and the user's Mac; v = 0.2.113 with E190-variant.patch",
+ "systems": {
+  "Ubuntu 26.04": {
+   "test_si": {
+    "passed": [
+     977,
+     977
+    ]
+   },
+   "test_secret_guard": {
+    "passed": [
+     216,
+     216
+    ]
+   },
+   "probe": {
+    "faults_noticed": 9,
+    "unbroken": "41/41",
+    "median_ms": 20
+   },
+   "main_test_si": {
+    "passed": [
+     936,
+     936
+    ]
+   }
+  },
+  "Ubuntu 24.04": {
+   "probe": {
+    "faults_noticed": 9,
+    "unbroken": "41/41",
+    "median_ms": 21
+   },
+   "main_test_si": {
+    "passed": [
+     936,
+     936
+    ]
+   },
+   "test_secret_guard": {
+    "passed": [
+     216,
+     216
+    ]
+   },
+   "test_si": {
+    "passed": [
+     977,
+     977
+    ]
+   }
+  },
+  "macOS 15": {
+   "probe": {
+    "faults_noticed": 9,
+    "unbroken": "41/41",
+    "median_ms": 36
+   },
+   "test_secret_guard": {
+    "passed": [
+     216,
+     216
+    ]
+   },
+   "test_si": {
+    "passed": [
+     970,
+     970
+    ]
+   },
+   "main_test_si": {
+    "passed": [
+     929,
+     929
+    ]
+   }
+  },
+  "the user's Mac": {
+   "test_si": {
+    "passed": [
+     970,
+     970
+    ]
+   },
+   "main_test_si": {
+    "passed": [
+     929,
+     929
+    ]
+   },
+   "test_secret_guard": {
+    "passed": [
+     216,
+     216
+    ]
+   },
+   "probe": {
+    "faults_noticed": 9,
+    "unbroken": "41/41",
+    "median_ms": 37
+   }
+  }
+ }
+}

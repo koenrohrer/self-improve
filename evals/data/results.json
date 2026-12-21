@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.113",
+ "plugin_version": "0.2.114",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -12435,6 +12435,42 @@
     14400
    ],
    "decision": "released as 0.2.113"
+  },
+  "E189": {
+   "question": "can the saved notes be given to new Codex and Copilot sessions, read only",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.113",
+   "faults_noticed": [
+    7,
+    7
+   ],
+   "decision": "not released; a fault found in review; second attempt declared"
+  },
+  "E190": {
+   "question": "the same, with a secret check that cannot be skipped",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.113",
+   "checks": [
+    977,
+    977
+   ],
+   "checks_bash_3_2": [
+    970,
+    970
+   ],
+   "faults_noticed": [
+    9,
+    9
+   ],
+   "median_ms": [
+    20,
+    21,
+    36,
+    37
+   ],
+   "decision": "released as 0.2.114"
   }
  }
 }
