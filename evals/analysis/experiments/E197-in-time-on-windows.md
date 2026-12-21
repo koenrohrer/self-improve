@@ -37,3 +37,15 @@ change cut the whole input and could lose the folder's name, and with it "never 
 
 A statement in the middle of a paste of more than 40,000 characters no longer gets the reminder, nor does a wish to pause saving that stands there; Claude itself still reads the whole request. GitHub's machine is a server, not a laptop with a virus
 scanner. No session was run, and none on Windows. Windows without Git Bash is item 2 of the list.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50925501910) and on the user's Mac, after the plan was pushed (`data/e197_in_time_on_windows.json`). **Not released: conditions 1 and 5 do not hold.**
+
+- Condition 1: on Windows a request with 480 KB was answered in at most 2.3 seconds (17.0 to 20.5 with r) and the guard in at most 7.1 (14.1 to 18.1 with r). But on one Ubuntu machine (seed 1973) the text of 100 KB
+  was not refused: the machine had checked all of it before the seven seconds were over and rightly found no secret. The condition asked for a refusal every time, which was the wrong thing to ask.
+- Conditions 2, 3 and 4 hold in all 12 runs: every answer the same as before, 8 of 8 and 8 of 8 long notes, no stray blank (7 of 7 lines with r on Windows).
+- Condition 5: 936 of 941 on Windows. Three of the misses cannot apply there. Two show a fourth fault: called without a folder, the script takes Git Bash's own name for it (`/c/Users/...`), while the hooks are given `C:/Users/...`, so the notes page is
+  built again for nothing after the next turn and names the repo's file in a form Windows does not know.
+
+Experiment 198 is the declared second attempt.

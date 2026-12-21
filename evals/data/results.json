@@ -12666,6 +12666,29 @@
    ],
    "other_lines_named": 0,
    "decision": "released as 0.2.118"
+  },
+  "E197": {
+   "question": "do the hooks answer in time on Windows, and are Windows line ends stripped",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.118",
+   "windows_request_seconds": {
+    "r": [
+     17.0,
+     20.5,
+     20.5
+    ],
+    "v_max": 2.3
+   },
+   "windows_guard_seconds": {
+    "r": [
+     14.1,
+     16.5,
+     18.1
+    ],
+    "v_max": 7.1
+   },
+   "decision": "not released: a fourth fault on Windows; second attempt"
   }
  }
 }
