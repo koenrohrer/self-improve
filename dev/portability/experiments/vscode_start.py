@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import sys
 
-from paired_start import identity, read, unique_fields
+from paired_start import emit, identity, read, unique_fields
 
 
 def callback(name):
@@ -37,4 +37,4 @@ if __name__ == "__main__":
         reply = callback(sys.argv[1])
     except (OSError, KeyError, ValueError, RecursionError):
         reply = {}
-    print(json.dumps(reply))
+    emit(reply, True)

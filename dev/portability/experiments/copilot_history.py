@@ -58,6 +58,7 @@ class Local(BaseHTTPRequestHandler):
         if self.path != "/v1/chat/completions":
             return self.send_error(400)
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.last_body = body
         self.server.calls.append(body["messages"])
         stream = body.get("stream", False)
         base = dict(id="chatcmpl-fixture", created=1700000000, model="fixture")

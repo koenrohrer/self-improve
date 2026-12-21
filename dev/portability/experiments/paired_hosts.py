@@ -12,9 +12,10 @@ import sys
 import tempfile
 import threading
 
-from paired_checks import controls
 from claude_native import Messages, native, release_control
 from copilot_history import ANSWER, Local, PROMPTS
+from paired_checks import controls
+from paired_start import WARNING
 from shared_history import CONTRACT, LifecycleSink, NEW, OLD, PINS, PRIVATE, install_codex, pinned, require, session
 
 HOSTS = ("codex", "copilot")
@@ -50,10 +51,10 @@ def editor_host(lab):
 
         ids = set()
 
-        def check(cwd, install, worktree, expected, *, duplicate=False, repeat=False):
+        def check(cwd, install, worktree, expected, *, duplicate=False, repeat=False, warn=False):
             log = lab / "vscode-copilot/events"
             log.write_text("")
-            job = dict(folder=cwd.name, install=install, worktree=worktree, duplicate=duplicate, repeat=repeat)
+            job = dict(folder=cwd.name, install=install, worktree=worktree, duplicate=duplicate, repeat=repeat, warn=warn)
             print(json.dumps(job), file=proc.stdin, flush=True)
             for _ in range(1 + repeat):
                 verify(json.loads(receive()), expected, "VS Code")
@@ -86,6 +87,7 @@ def editor_host(lab):
 
 def verify(data, expected, host):
     raw = json.dumps(data)
+    require(WARNING not in raw and "damaged.md" not in raw, host + " warning leaked")
     for text in (CONTRACT, OLD, NEW, PRIVATE, expected):
         if text:
             require(raw.count(json.dumps(text)[1:-1]) == expected.count(text),
@@ -150,7 +152,7 @@ def trial(lab, source, codex, copilot, editor, claude):
 
     ids = set()
 
-    def check(host, expected, cwd, removed):
+    def check(host, expected, cwd, removed, warn=False):
         log = lab / host / "events"
         log.write_text("")
         if host == "codex":
@@ -177,7 +179,11 @@ def trial(lab, source, codex, copilot, editor, claude):
             require(result.returncode == 0 and ANSWER.encode() in result.stdout, "Copilot command")
             require(copilot.paths == ["/v1/chat/completions"], "request count")
             messages, = copilot.calls
-            body = messages
+            body = copilot.last_body
+            visible = [stream.count(WARNING.encode()) for stream in (result.stdout, result.stderr)]
+            require(visible == [0, int(warn)], "CLI warning")
+            if warn:
+                print("Copilot warnings stdout/stderr", *visible)
         rows = [json.loads(line) for line in log.read_text().splitlines()]
         if removed:
             require(not rows, "hook remained")
@@ -189,6 +195,16 @@ def trial(lab, source, codex, copilot, editor, claude):
                     else source_name == "new" and sid.startswith("copilot-"), "source")
         for data in (messages, body):
             verify(data, expected, host)
+
+    def omission(expected):
+        damaged = home / ".claude/rules/damaged.md"
+        damaged.write_bytes(b"<!-- managed by self-improve -->\n\xff")
+        before = snapshot()
+        check("copilot", expected, a, False, warn=True)
+        if editor:
+            editor(a, True, False, expected, warn=True)
+        require(before == snapshot(), "warning changed store")
+        damaged.unlink()
 
     def pair(label, expected, peer=None, cwd=a, removed=False):
         before = snapshot()
@@ -215,6 +231,7 @@ def trial(lab, source, codex, copilot, editor, claude):
         (home / "vscode-copilot.md").write_bytes((home / "copilot.md").read_bytes())
         editor(a, True, True, "")
     pair("both", original)
+    omission(original)
     if editor:
         before = snapshot()
         editor(a, True, False, original, repeat=True)
@@ -234,6 +251,7 @@ def trial(lab, source, codex, copilot, editor, claude):
     require(edit(OLD, "--replace", NEW) == original, "reversal")
     pair("restored", original)
     pair("removed", edit("", "--remove", OLD))
+    omission("")
     edit(NEW)
     registration.unlink()
     (lab / ".codex/hooks.json").unlink()

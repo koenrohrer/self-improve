@@ -10,6 +10,17 @@ from active_topics import startup
 from P2b_copilot import prompt_input, unique_fields
 
 
+WARNING = "Self-improve could not load some notes."
+
+
+def emit(out, copilot):
+    warning = copilot and out.pop("systemMessage", None)
+    print(json.dumps(out))
+    if warning:
+        print(WARNING, file=sys.stderr)
+        sys.exit(2)
+
+
 def identity(host, event, cwd):
     if not isinstance(event, dict) or event.get("cwd") != str(cwd):
         raise ValueError("workspace")
@@ -61,7 +72,9 @@ def read(lab, host, sid, cwd, *, adapter=None):
             time.sleep(0.01)
     try:
         event = "SessionStart" if host == "codex" else "sessionStart"
-        out, _ = startup(host, event, settings, home, cwd, {})
+        out, notice = startup(host, event, settings, home, cwd, {})
+        if host == "copilot" and notice and notice != "No personal lines loaded.":
+            out["systemMessage"] = WARNING
         if not allowed() or not out:
             return {}
         receipt = lab / adapter / "seen" / sha256(sid.encode()).hexdigest()
@@ -101,4 +114,4 @@ if __name__ == "__main__":
         result = hook(sys.argv[1])
     except (OSError, ValueError, RecursionError):
         result = {}
-    print(json.dumps(result))
+    emit(result, sys.argv[1:] == ["copilot"])

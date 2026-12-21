@@ -7,6 +7,7 @@ const {setTimeout: delay} = require('node:timers/promises');
 const {pathToFileURL} = require('node:url');
 const {createInterface} = require('node:readline');
 
+const warning = 'Self-improve could not load some notes.';
 const prompt = 'FixtureMaple00.';
 const answer = 'SyntheticReplyBirch';
 
@@ -19,6 +20,7 @@ function scripted(calls) {
         if (req.method !== 'POST' || req.url !== '/v1/chat/completions') return res.writeHead(400).end();
         const body = JSON.parse(raw);
         if (body.model !== 'fixture' || body.stream !== true) return res.writeHead(400).end();
+        if (raw.includes(warning) || raw.includes('damaged.md')) return res.writeHead(400).end();
         calls[calls.length - 1] = body.messages;
         const base = {id: 'chatcmpl-fixture', created: 1700000000, model: 'fixture', object: 'chat.completion.chunk'};
         const delta = {role: 'assistant', content: answer};
@@ -72,7 +74,7 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
         assert(await selected());
         console.log('ready');
         for await (const line of lines) {
-            const {folder, install, worktree, duplicate, repeat} = JSON.parse(line);
+            const {folder, install, worktree, duplicate, repeat, warn} = JSON.parse(line);
             assert(['a', 'b'].includes(folder));
             if (install && !fs.existsSync(hook)) {
                 const file = (__dirname + '/vscode_start.py').replaceAll("'", "'\\''");
@@ -88,6 +90,11 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
                 const {sessionStart} = JSON.parse(fs.readFileSync(hook)).hooks;
                 write(second, JSON.stringify({version: 1, hooks: {sessionStart}}));
             }
+            let notifications = 0;
+            function count(raw) {
+                if (raw.includes(warning) && JSON.parse(raw.toString()).method) notifications++;
+            }
+            ws.on('message', count);
             const channel = 'ahp-session:/' + crypto.randomUUID();
             const config = {isolation: worktree ? 'worktree' : 'folder'};
             const workingDirectories = [pathToFileURL(lab + '/' + folder).href];
@@ -117,9 +124,17 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
                         const raw = JSON.stringify(messages);
                         for (const text of [prompt, 'FixtureMaple01.', answer]) assert.equal(raw.split(text).length, 2);
                     }
+                    const inTurn = JSON.stringify(turn).includes(warning);
+                    if (warn) {
+                        assert(notifications > 0 && inTurn);
+                        console.error('VS Code warning notifications', notifications, 'in turn', inTurn);
+                    } else {
+                        assert(!notifications && !inTurn);
+                    }
                     console.log(JSON.stringify(messages));
                 }
             } finally {
+                ws.off('message', count);
                 if (duplicate) fs.unlinkSync(second);
                 assert(!(await request('disposeSession', {channel})).error);
             }

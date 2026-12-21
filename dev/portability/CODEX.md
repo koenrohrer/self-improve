@@ -2875,3 +2875,22 @@ the plugin argument failed the title check. Denying directory metadata
 in the Mac sandbox lost bookkeeping despite a correct title. Both are
 now checked. No persistent plugin installation. The two-CLI regression
 also passed. These are request and bookkeeping checks only.
+
+### Copilot partial and total omission warnings
+
+e42962c plan. With a second startup command printing a marker to stderr
+and exiting 2, CLI 1.0.129 printed it once, VS Code 1.151.1 emitted one
+notification and retained it in the completed turn. One 528-byte frame
+survived in each request. In a single-command CLI comparison, exit 0
+kept the frame but hid stderr. Exit 2 kept the frame and showed stderr.
+
+[Paired reader](experiments/paired_start.py) now emits a generic warning
+on Copilot omissions without naming topics. The real command with a
+malformed extra managed file kept one valid 528-byte frame. After the
+last eligible preference was removed, the same damage yielded zero
+bytes and a warning. Each case had one CLI stderr occurrence, zero
+stdout, one AHP notification and a warning in the completed editor
+turn. No warning or damaged filename in requests. No warnings on clean
+or private-only controls. 50 primary requests passed overall including
+12 Claude, 9 Codex, 11 Copilot CLI and 18 editor. This does not prove
+visual rendering or that an absent hook would warn.
