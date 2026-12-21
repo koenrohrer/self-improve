@@ -208,7 +208,7 @@ def scenario(name):
 ON_WIRE = """(() => { const at = (w) => { const p = w.querySelector('.run:not(.halo)'), n = p.getTotalLength(), o = []; for (let u = .02; u < .98; u += .01) { const q = p.getPointAtLength(n * u); o.push([q.x, q.y]); } return o; };
   const w = document.querySelector('%s'), b = w.ownerSVGElement.getBoundingClientRect(), off = w.classList.contains('off');
   const lit = off ? Array.from(w.ownerSVGElement.querySelectorAll('.wire[style]:not(.off)')).flatMap(at) : [];
-  const q = at(w).find(q => q[0] > 8 && q[0] < b.width - 8 && lit.every(l => Math.abs(l[0] - q[0]) > 14 || Math.abs(l[1] - q[1]) > 24)); return [b.left + q[0], b.top + q[1]]; })()"""
+  const q = at(w).find(q => q[0] > 8 && q[0] < b.width - 8 && lit.every(l => Math.abs(l[0] - q[0]) > 6 || Math.abs(l[1] - q[1]) > 13)); return [b.left + q[0], b.top + q[1]]; })()"""
 
 
 def click_wire(pg, sel):
@@ -905,7 +905,7 @@ def _():
     ok("source-chips: a button works from the keyboard", pg.evaluate(vis) == 11, pg.evaluate(vis))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(50)
     ok("source-chips: Escape clears both", pg.evaluate(vis) == 20 and pg.get_attribute(".chip[data-src=all]", "aria-pressed") == "true" and pg.input_value("#q") == "", pg.evaluate(vis))
-    pg.click(".chip[data-src=you]"); pg.wait_for_timeout(50)
+    pg.fill("#q", "trace-id"); pg.wait_for_timeout(300)
     click_wire(pg, ".wire.off"); pg.wait_for_timeout(500)
     ok("source-chips: clicking a dimmed wire, away from any lit one, clears the filter and opens that note", pg.evaluate(vis) == 20 and pg.evaluate("!!document.querySelector('.row[open]')"), pg.evaluate(vis))
     pg.context.close(); p.close()

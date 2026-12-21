@@ -64,6 +64,7 @@
   .field-key { font: 22px/1 var(--pix); color: var(--mute); }
   .field { flex: 1; min-width: 0; font: 400 22px/1.2 var(--pix); color: var(--text); background: none; border: 0; border-radius: 0; padding: 18px 0; outline: none; -webkit-appearance: none; appearance: none; }
   .field::placeholder { color: var(--mute); opacity: 1; }
+  .field::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-left: 10px; cursor: pointer; background: linear-gradient(45deg, transparent 45%, var(--ink) 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, var(--ink) 45% 55%, transparent 55%); }
   .field-wrap:focus-within { box-shadow: 0 2px 0 var(--ink); }
   .tally { font-size: 13px; color: var(--mute); white-space: nowrap; }
   .chips { display: flex; gap: 4px; }
@@ -134,7 +135,7 @@
   .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; gap: 0 20px; align-items: baseline; padding: 10px 0 10px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
   .row-sum:focus-visible { outline-offset: -1px; }
-  .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: 0; background: var(--paper); }
+  .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: -1px; background: var(--paper); }
   .tap { position: absolute; left: 0; top: 0; width: 130px; height: 30px; overflow: visible; }
   .row-fact { max-width: 64ch; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; text-wrap: pretty; }
   .row-fact code, .log code { background: var(--raise); padding: 1px 5px; border-radius: 2px; }
@@ -145,6 +146,7 @@
   @keyframes settle { from { opacity: 0; transform: translateY(-4px); } }
   .proof { color: var(--mute); overflow-wrap: anywhere; font-size: 13px; }
   .proof-cmd { display: block; margin-top: 8px; padding: 12px 16px; background: var(--raise); color: var(--text); border-left: 3px double var(--claude); font-weight: 500; }
+  .proof + .proof { margin-top: 14px; }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .row-hit .row-fact { background: var(--mark); color: var(--marked); }
 
@@ -189,6 +191,7 @@
     .head { grid-template-columns: minmax(0, 1fr); padding-top: 12px; padding-bottom: 24px; gap: 20px; }
     .title { font-size: 44px; line-height: 1; }
     .bar-snap, .wide { display: none; }
+    .lede { font-size: 14px; } .lede b { font-size: 17px; }
     .tools { flex-wrap: wrap; gap: 0; }
     .field { padding: 13px 0; }
     .field-wrap { flex: 1 0 60%; }
@@ -610,8 +613,8 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
     set.forEach(function (g, k) {
       var lab = el('div', 'ring'), n = g.facts.length; lab.style.left = X(k) + 'px'; lab.style.width = Math.max(40, gap - 10) + 'px';
       if (g.bare) lab.appendChild(el('span', 'map-name', g.name));
-      else { var a = el('a', 'map-name', g.name + (g.where === 'other' ? ' (repo)' : '')); a.href = '#w' + (from + k); a.title = g.tag || g.name; if (!phone) a.tabIndex = -1; lab.appendChild(a); }
-      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n))); foot.appendChild(lab);
+      else { var a = el('a', 'map-name', g.name); a.href = '#w' + (from + k); a.title = g.tag || g.name; if (!phone) a.tabIndex = -1; lab.appendChild(a); }
+      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n) + (g.where === 'other' ? ', repo' : ''))); foot.appendChild(lab);
     });
     rope.appendChild(box);
     var D = { all: all, svg: svg, hot: hot, box: box, w: w, H: H, cur: null }; decks.push(D);
@@ -910,7 +913,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && document.activeElement === q && q.value.trim()) {
-      var hit = files.querySelector('.row:not(.hidden)'); if (hit) { jump(hit.id); hit.firstChild.focus({ preventScroll: true }); }
+      var hit = files.querySelector('.row:not(.hidden)'); if (hit) { e.preventDefault(); jump(hit.id); hit.firstChild.focus({ preventScroll: true }); }
     } else if (e.key === '/' && document.activeElement !== q && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); }
     else if (e.key === 'Escape' && (q.value || source !== 'all')) { q.value = ''; source = 'all'; paintChips(); apply(); }
   });
