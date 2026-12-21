@@ -6,7 +6,7 @@ BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Prog
 PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
 if os.name == "nt":
     _wt = Path.write_text; Path.write_text = lambda self, s, encoding="utf-8", errors=None, newline="\n": _wt(self, s, encoding=encoding, errors=errors, newline=newline)
-    Path.__str__ = Path.as_posix          # C:/Users/..., as Git Bash gives it to the scripts
+    _ps = Path.__str__; Path.__str__ = lambda self: _ps(self).replace("\\", "/")          # C:/Users/..., as Git Bash gives it to the scripts
 
 PLUGIN = Path(__file__).resolve().parent.parent / "plugin"   # what an install copies; the rest of the repo is not shipped
 SI = PLUGIN / "hooks" / "si.sh"
