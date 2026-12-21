@@ -1,0 +1,29 @@
+# Experiment 194: a secret in brackets and long texts, fourth attempt
+
+Written and committed, with the variant patch and the probe, before the counted run. A declared fourth attempt, after experiments 191 to 193, whose results are in this folder. No counts are
+carried over: everything runs again, with seeds that have not been run.
+
+## Arms and change
+
+Arm r is 0.2.115. Arm v is the same with `E194-variant.patch`. What is new against `E193-variant.patch` is one condition: the rules that judge one line at a time are only asked about a line that
+holds a ":", a "=" or a "(". Each of them needs one of the three, so no verdict can change.
+
+## Seen before the plan
+
+On the user's Mac 200 KB of the probe's kind took 0.9 seconds instead of 3.9. Five pieces of 200 KB from the repo's own documents took 0.3 to 2.2 seconds, and up to 6.2 in arm r. The guard's own checks: 242 of 242.
+
+## Counting
+
+`E194-probe.py` with SEED 1941, 1942 and 1943, on the systems and files of experiment 191, and the script checks. New in the probe: twelve pieces of 200 KB from the repo's own
+documents, four at a time, because the generated long texts hold no ":" and so flatter the new condition.
+
+## What follows, fixed beforehand
+
+**Released as 0.2.116** if all of these hold on every system and seed: conditions 1 to 5 of experiment 191, conditions 6 and 7 of experiment 193, and
+8. none of the twelve pieces is refused for lack of time or takes over 10 seconds.
+
+Otherwise it is not released, and the gap stays named in the changelog and the limits.
+
+## What this cannot show
+
+As in experiment 193. It is the fourth try at much the same conditions, so chance had more than one go; the new seeds and the wide margin in time are what speaks against that.

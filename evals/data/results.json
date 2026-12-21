@@ -12505,6 +12505,33 @@
     ]
    },
    "decision": "not released; condition 6 failed; third attempt declared"
+  },
+  "E193": {
+   "question": "the same, with a refusal when time runs out",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.115",
+   "long_texts_stopped_of_24": {
+    "r": [
+     5,
+     11
+    ],
+    "v": [
+     23,
+     24
+    ]
+   },
+   "clean_long_texts_refused_of_24": {
+    "r": [
+     0,
+     0
+    ],
+    "v": [
+     0,
+     8
+    ]
+   },
+   "decision": "not released; condition 6 failed; fourth attempt declared"
   }
  }
 }

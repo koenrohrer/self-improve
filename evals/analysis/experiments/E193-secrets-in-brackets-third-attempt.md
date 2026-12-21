@@ -33,3 +33,23 @@ Otherwise it is not released, and the gap stays named in the changelog and the l
 ## What this cannot show
 
 As in experiments 191 and 192. Also: on a machine many times slower than these a large clean file is refused, where until now it was written unchecked.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50912740974) and on the user's Mac, after the plan was pushed (`data/e193_secrets_in_brackets.json`). Three seeds each.
+
+| | Ubuntu 26.04 | Ubuntu 24.04 | macOS 15 | the user's Mac |
+|---|---|---|---|---|
+| secrets in long texts stopped, of 24, arm r | 6 to 11 | 8 | 5 to 6 | 6 to 7 |
+| the same, arm v | 24 | 24 | 23 to 24 | 24 |
+| long texts without a secret that arm v refuses, of 24 | **0, 7 and 1** | **4, 0 and 0** | **4, 7 and 8** | 0 |
+| long texts over 10 seconds in arm v | 0 | 0 | 0, 0 and 1 | 0 |
+
+Long secrets in brackets: 75 of 75 everywhere. Passwords of 9 to 15 characters in `<...>`: at worst 15 of 19. No placeholder newly refused. Script checks: 979 and 972 of all, 242 of 242.
+
+**Not released: condition 6 does not hold.** Where four guards ran at once on a slow machine, clean long texts reached the seven seconds and were refused. The refusal does what it should; the guard is
+too slow for it. Conditions 1 to 5 and 7 hold everywhere.
+
+**Read afterwards:** three of the 3.9 seconds for 200 KB go to the rules that judge one line at a time, and each of those needs a ":", a "=" or a "(" on the line, which most lines do not have.
+
+Departures: none.
