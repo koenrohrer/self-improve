@@ -3,6 +3,7 @@
 
   python3 dev/release.py check             every check at the same time, and a scan of what is about to be pushed
   python3 dev/release.py bump              the third version number goes up by one, in the manifest, the skills and results.json
+  python3 dev/release.py push "..."        for everything that is not a release: check, commit, push to main; stops at the first miss
   python3 dev/release.py ship "0.2.N: ..." check, commit, audit that commit, push, prove the remote and an installed copy have it
 
 `ship` stops at the first thing that is not right, and nothing is pushed until the audit of the commit itself has passed.
@@ -14,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = "plugin/.claude-plugin/plugin.json"
 TRAILER = "Co-Authored-By:"
+MADE_UP = "sk-test-" "FAKEFAKEFAKE1234FAKE"        # the doctor's test value: public, and in every patch that touches its lines
 SHAPES = re.compile(r"ghp_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{20}|glpat-[\w-]{20}|sk-[A-Za-z0-9_-]{20}|sk_live_\w{16}|AKIA[0-9A-Z]{16}|xox[abp]-[\w-]{10}|AIza[\w-]{30}|-----BEGIN [A-Z ]*PRIVATE KEY|/(?:Users|home)/(?!kr\b|runner\b|you\b|me\b|user\b)[a-z]\w+/")
 
 def sh(*a, env=None): return subprocess.run(a, capture_output=True, text=True, cwd=ROOT, env={**os.environ, **(env or {})})
@@ -25,7 +27,7 @@ def scan():
     """Added lines since origin/main, the not yet committed ones too: token shapes, home folders, the committer's own address."""
     added = [l[1:] for l in git("diff", "origin/main").split("\n") if l.startswith("+")]
     added += [l for f in git("ls-files", "-o", "--exclude-standard").split("\n") if f for l in (ROOT / f).read_text(errors="replace").split("\n")]
-    me = git("config", "user.email"); bad = [l for l in added if SHAPES.search(l) or (me and me in l and TRAILER not in l)]
+    me = git("config", "user.email"); bad = [l for l in added if SHAPES.search(l.replace(MADE_UP, "")) or (me and me in l and TRAILER not in l)]
     return not bad, f"{len(added)} added lines, {len(bad)} to look at" + "".join("\n     " + re.sub(r"[A-Za-z0-9+/_-]{12,}", "...", l.strip())[:120] for l in bad[:5])
 
 def page():
@@ -50,6 +52,21 @@ def bump():
         (ROOT / f).write_text(t.replace(a, a.replace(old, new)), encoding="utf-8")
     print(f"{old} -> {new}")
 
+def restore_charts():        # matplotlib on a Mac draws the same charts with other numbers in the file
+    if sys.platform == "darwin": sh("git", "restore", *[f"evals/charts/{n}-{m}.svg" for n in ("criteria-by-week", "scenario-rounds", "two-models", "worked-out-facts") for m in ("dark", "light")])
+
+def push(message, trailer):
+    if git("branch", "--show-current") != "main": stop("not on main")
+    if sh("git", "fetch", "-q", "origin").returncode or git("log", "--oneline", "HEAD..origin/main"): stop("origin/main is ahead or out of reach")
+    if version() != json.loads(git("show", "origin/main:" + MANIFEST))["version"] or git("diff", "--name-only", "origin/main", "--", "plugin"): stop("plugin/ or the version changed: that is a release, use ship")
+    if not check(): stop("a check failed; nothing was committed or pushed")
+    restore_charts(); sh("git", "add", "-A")
+    r = sh("git", "commit", "-q", "-m", message + ("" if TRAILER in message else f"\n\n{TRAILER} {trailer}"))
+    if r.returncode: stop("commit: " + (r.stderr or r.stdout)[-300:])
+    r = sh("git", "push", "-q", "origin", "main")
+    if r.returncode: stop("push: " + r.stderr[-400:])
+    print(f"pushed {git('rev-parse', '--short', 'HEAD')} to main")
+
 def ship(message, trailer):
     t0 = time.time(); v = version(); subject = message.split("\n")[0]
     if git("branch", "--show-current") != "main": stop("not on main")
@@ -64,7 +81,7 @@ def ship(message, trailer):
             had = ex.submit(lambda: [plug("marketplace", "add", "koenrohrer/self-improve"), plug("install", "self-improve@koenrohrer")])
             if not check(): stop("a check failed; nothing was committed")
             if any(r.returncode for r in had.result()): stop("the scratch profile could not install the version before: " + had.result()[-1].stderr[-200:])
-        sh("git", "restore", *[f"evals/charts/{n}-{m}.svg" for n in ("criteria-by-week", "scenario-rounds", "two-models", "worked-out-facts") for m in ("dark", "light")]) if sys.platform == "darwin" else None
+        restore_charts()
         if not git("log", "-1", "--format=%s").startswith(v + ": "):
             r = sh("git", "commit", "-q", "-a", "-m", message + ("" if TRAILER in message else f"\n\n{TRAILER} {trailer}"))
             if r.returncode: stop("commit: " + r.stderr[-300:])
@@ -82,5 +99,5 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["check"]: sys.exit(0 if check() else 1)
     if a == ["bump"]: sys.exit(bump())
-    if len(a) in (2, 3) and a[0] == "ship": sys.exit(ship(a[1], a[2] if len(a) == 3 else "Claude Opus 5.6 <noreply@anthropic.com>"))
+    if len(a) in (2, 3) and a[0] in ("ship", "push"): sys.exit((ship if a[0] == "ship" else push)(a[1], a[2] if len(a) == 3 else "Claude Opus 5.6 <noreply@anthropic.com>"))
     sys.exit(__doc__)
