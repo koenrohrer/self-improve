@@ -76,6 +76,7 @@
   .wi { display: inline-block; width: 22px; height: 8px; flex: none; overflow: visible; vertical-align: 1px; }
   .wire path, .halo { fill: none; stroke-linecap: butt; }
   .w-you { stroke: var(--you); } .w-claude { stroke: var(--claude); } .w-none { stroke: var(--bare); }
+  .pin { stroke-width: 2; } .p-you { fill: var(--you); } .p-claude { fill: var(--paper); stroke: var(--claude); } .p-none { fill: var(--bare); }
   .w-twist { stroke: var(--paper); } .rope .w-twist, .rope .halo { stroke: var(--deep); }
   .halo { stroke: var(--paper); }
 
@@ -83,11 +84,14 @@
   .rope { position: relative; background: var(--deep); color: var(--text); padding: 6px 0 14px; }
   .deck { position: relative; }
   .deck svg { display: block; width: 100%; overflow: visible; }
-  .far, .near, .shine { fill: none; }
-  .far { stroke: var(--core2); } .near { stroke: var(--core); } .shine { stroke: var(--core3); stroke-linecap: round; } .lit { stroke: var(--core1); }
+  .far, .near, .shine, .hoop { fill: none; }
+  .far { stroke: var(--core2); } .near { stroke: var(--core); } .shine { stroke: var(--core3); stroke-linecap: round; } .s-core1 { stop-color: var(--core1); } .s-corem { stop-color: var(--core); } .s-core2 { stop-color: var(--core2); }
   .wire { cursor: pointer; }
+  .wire { transition: opacity .2s; }
   .wire.off { opacity: .13; }
   .hot path { pointer-events: none; }
+  .bead { fill: none; stroke: var(--core3); stroke-dasharray: .035 1; stroke-dashoffset: 1.035; animation: signal 1.6s linear infinite; }
+  @keyframes signal { from { stroke-dashoffset: .035; } to { stroke-dashoffset: -1; } }
   .ring { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; }
   .map-name { display: block; font: 400 11px/1.3 var(--pix); color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0 2px; }
   .map-name:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -124,23 +128,18 @@
 
   /* The loom: the file's wires come down through the ring and leave the bundle one by one, each to its own note.
      The bundle is one background; every row covers what has already left. */
-  .loom { position: relative; background: var(--bundle, none) 0 0 / var(--g) 100% no-repeat; }
+  .loom { position: relative; }
   .row { position: relative; }
   .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 72px 76px; gap: 0 20px; align-items: baseline; padding: 10px 0 10px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
   .row-sum:focus-visible { outline-offset: -1px; }
-  .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: 0; background: linear-gradient(var(--paper), var(--paper)) calc(var(--s) * 1) 0 / 100% 100% no-repeat, linear-gradient(var(--paper), var(--paper)) 0 9px / 100% 100% no-repeat; }
-  .tap { position: absolute; left: calc(var(--x) - var(--t) / 2); width: calc(var(--g) - var(--x) + 26px); top: 0; height: 22px; border: 0 solid var(--c); border-left-width: var(--t); border-bottom-width: var(--t); border-bottom-left-radius: 12px; }
-  .tap::after { content: ""; position: absolute; right: -4px; bottom: calc(var(--t) / -2 - 3.5px); width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-  .k-claude > summary > .tap { border-style: double; border-left-width: 3px; border-bottom-width: 3px; }
-  .k-claude > summary > .tap::after { background: var(--paper); border: 2px solid var(--c); bottom: -5px; }
-  .k-none > summary > .tap { border-style: dashed; }
+  .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: 0; background: var(--paper); }
+  .tap { position: absolute; left: 0; top: 0; width: 130px; height: 30px; overflow: visible; }
   .row-fact { font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; text-wrap: pretty; }
   .row-fact code, .log code { background: var(--raise); padding: 1px 5px; border-radius: 2px; }
   .row-sum:hover .row-fact { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   .row[open] > .row-sum .row-fact { font-weight: 500; }
   .row-more { position: relative; padding: 4px 0 24px calc(var(--g) + 40px); }
-  .row-more > .cut { background: var(--paper); }
   .proof { color: var(--mute); overflow-wrap: anywhere; font-size: 13px; }
   .proof-cmd { display: block; margin-top: 8px; padding: 12px 16px; background: var(--raise); color: var(--text); border-left: 3px double var(--claude); font-weight: 500; }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -198,7 +197,6 @@
     .file-head, .row-sum, .row-more { padding-left: calc(var(--g) + 22px); }
     .file-name { font-size: 22px; line-height: 1.2; }
     .collar { height: 54px; }
-    .tap { width: calc(var(--g) - var(--x) + 12px); }
     .row-sum { grid-template-columns: max-content minmax(0, 1fr); gap: 0 8px; }
     .row-fact, .sk-body { grid-column: 1 / -1; font-size: 15px; }
     .row-src, .row-date { text-align: left; }
@@ -215,7 +213,8 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .weave .wire, .weave .run, .weave .w-twist { animation: none; }
-    .toast { transition: none; }
+    .toast, .wire { transition: none; }
+    .bead { display: none; }
   }
 </style>
 </head>
@@ -530,18 +529,19 @@
     while (rope.firstChild) rope.removeChild(rope.firstChild);
     decks = []; wires = {};
     var list = groups.length ? groups : [{ name: 'no notes file yet', facts: [], bare: true }];
-    var phone = W < 700, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / (phone ? 112 : list.length > 16 ? 112 : 140)));
+    var phone = W < 700, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / (phone ? 92 : list.length > 16 ? 112 : 140)));
     var rows = Math.ceil(list.length / per), at = 0;
-    var A = rows === 1 ? (phone ? 46 : 64) : rows === 2 ? (phone ? 36 : 50) : rows < 5 ? 34 : 24;    /* half the opening of a ring */
+    var A = rows === 1 ? (phone ? 44 : 58) : rows === 2 ? (phone ? 30 : 40) : rows < 5 ? 26 : 20;    /* half the opening of a ring */
     for (var r = 0; r < rows; r++) {
       var n = Math.floor(list.length / rows) + (r < list.length % rows ? 1 : 0);
       deck(list.slice(at, at + n), at, W, A, r, first); at += n;
     }
     if (first) setTimeout(function () { rope.classList.remove('weave'); }, 3200);
   }
+  function facts(set) { return set.reduce(function (n, g) { return n + g.facts.length; }, 0); }
   function deck(set, from, W, A, r, first) {
     var m = set.length, phone = W < 700, gap = W / m, all = [], j;
-var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), w = Math.max(.8, Math.min(3, s * .64));
+var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), ls = Math.min(s * .82, A * 2.3 / Math.max(1, facts(set))), w = Math.max(.7, Math.min(2.8, s * .66, ls * 1.05));
         set.forEach(function (g, k) { g.facts.forEach(function (f, i) { all.push({ f: f, k: k, i: i, id: 'r' + (from + k) + '-' + i, y: [] }); }); });
     /* every file's wires change sides at a pace of their own, so the rope sweeps instead of repeating */
     function side(k, j) { return (Math.floor((j + k * 1.7) / (1 + k % 3)) + k) % 2 === 0; }
@@ -551,23 +551,27 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
       var up = [], down = [], inn = [];
       all.forEach(function (t) { if (t.k === j) inn.push(t); else (side(t.k, j) ? up : down).push(t); });
       var spill = inn.splice(cap);          /* over the cap: these do not fit through the ring */
-      var ls = Math.min(s * .82, A * 1.1 / Math.max(1, all.length / 2));
       inn.forEach(function (t, i) { t.y[j] = (i - (inn.length - 1) / 2) * s; });
       spill.forEach(function (t, i) { t.y[j] = -(A + rim * 2 + 3 + i * Math.max(s, 2)); });
       var over = spill.length * Math.max(s, 2);
-      up.forEach(function (t, i) { t.y[j] = -(A + rim * 2 + 8 + over + (up.length - 1 - i) * ls); });
-      down.forEach(function (t, i) { t.y[j] = A + rim * 2 + 8 + i * ls; });
+      up.forEach(function (t, i) { t.y[j] = -(A + rim * 1.5 + 6 + over + (up.length - 1 - i) * ls); });
+      down.forEach(function (t, i) { t.y[j] = A + rim * 1.5 + 6 + i * ls; });
       most = Math.max(most, up.length * ls + over, down.length * ls);
     }
-    var mid = A + rim * 2 + 8 + most + 16, H = mid * 2;
+    var mid = A + rim * 1.5 + 6 + most + 9, H = mid * 2;
     var box = el('div', 'deck'), svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
       'aria-label': set.map(function (g) { return g.bare ? 'No notes file yet: 0 of ' + cap : g.name + ': ' + g.facts.length + ' of ' + cap; }).join('; ') });
+    var defs = sv('defs', {}, svg);
+    [['n', 'core1', 'corem'], ['f', 'corem', 'core2']].forEach(function (c) {
+      var lg = sv('linearGradient', { id: c[0] + from }, defs);
+      sv('stop', { offset: 0, 'class': 's-' + c[1] }, lg); sv('stop', { offset: 1, 'class': 's-' + c[2] }, lg);
+    });
     function X(k) { return gap * (k + .5); }
     function half(cls, k, sweep, off, sw) {
-      return sv('path', { 'class': cls, 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + (X(k) + off) + ' ' + (mid + A + rim / 2) }, svg);
+      return sv('path', { 'class': cls, stroke: 'url(#' + (sweep ? 'f' : 'n') + from + ')', 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + (X(k) + off) + ' ' + (mid + A + rim / 2) }, svg);
     }
-    for (j = 0; j < m; j++) { half('far', j, 1, 0, rim); sv('path', { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
-    var bundle = Math.min(s, A * 1.5 / Math.max(1, all.length)), airy = all.length <= 400;
+    for (j = 0; j < m; j++) { half('hoop', j, 1, 0, rim); sv('path', { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
+    var bundle = Math.min(s, A * 1.5 / Math.max(1, all.length)), airy = ls > w + .5;
     all.forEach(function (t, i) {
       var y0 = mid + (i - (all.length - 1) / 2) * bundle, d = 'M-10 ' + y0.toFixed(1), x = -10, y = y0;
       t.pts = [[x, y]];
@@ -582,13 +586,12 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
     });
     if (first) rope.classList.add('weave');
     for (j = 0; j < m; j++) {
-      half('near', j, 0, 0, rim);
-      half('near lit', j, 0, -rim * .16, rim * .42);
+      half('hoop', j, 0, 0, rim);
       sv('path', { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
     }
     var hot = sv('g', { 'class': 'hot' }, svg);
     box.appendChild(svg);
-    var foot = el('div'); foot.style.cssText = 'position:relative;height:' + (phone ? 44 : 48) + 'px'; box.appendChild(foot);
+    var foot = el('div'); foot.style.cssText = 'position:relative;height:' + 42 + 'px'; box.appendChild(foot);
     set.forEach(function (g, k) {
       var lab = el('div', 'ring'), n = g.facts.length; lab.style.left = X(k) + 'px'; lab.style.width = Math.max(40, gap - 10) + 'px';
       if (g.bare) lab.appendChild(el('span', 'map-name', g.name));
@@ -623,7 +626,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
     if (D.cur === t) return; D.cur = t;
     while (D.hot.firstChild) D.hot.removeChild(D.hot.firstChild);
     tip.classList.toggle('hidden', !t); if (!t) return;
-    sv('path', { 'class': 'halo', d: t.d, 'stroke-width': D.w + 9 }, D.hot); wire(t.d, t.f.kind, D.w + 2, D.hot);
+    sv('path', { 'class': 'halo', d: t.d, 'stroke-width': D.w + 9 }, D.hot); wire(t.d, t.f.kind, D.w + 2, D.hot); sv('path', { 'class': 'bead', d: t.d, 'stroke-width': D.w + 2, pathLength: 1 }, D.hot);
     tip.textContent = ''; tip.appendChild(document.createTextNode(short(t.f.text, 220)));
     tip.appendChild(el('small', null, (groups[+t.id.slice(1).split('-')[0]].name) + ', ' + WHO[t.f.kind].toLowerCase()));
     D.box.appendChild(tip); tip.style.top = D.svg.clientHeight + 'px';
@@ -667,23 +670,31 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   }
   function G() { return window.innerWidth <= 860 ? 30 : 90; }
   var looms = [];
-  /* The bundle is one gradient, a stripe per wire; the wires of hidden notes are left out of it. */
+  /* The bundle is one background, a stripe per wire and a row of dashes on a pair; the wires of hidden notes are left out. */
   function strand(L) {
-    var g = G(), n = L.g.facts.length, s = Math.min(g > 60 ? 9 : 5, (g - 14) / Math.max(1, n)), t = Math.max(1, Math.min(2, s * .6)), x0 = (g - (n - 1) * s) / 2;
+    var g = G(), n = L.g.facts.length, s = Math.min(g > 60 ? 9 : 5, (g - 14) / Math.max(1, n)), t = Math.max(1, Math.min(g > 60 ? 2.2 : 1.6, s * .6)), x0 = (g - (n - 1) * s) / 2;
     function x(i) { return x0 + (n - 1 - i) * s; }
     if (L.w !== g) {
       L.w = g;
       if (L.col) L.head.removeChild(L.col);
       L.col = collar(L.g, x, t); L.head.appendChild(L.col);
-      L.rows.forEach(function (d, i) { d.style.setProperty('--x', x(i).toFixed(2) + 'px'); d.style.setProperty('--s', s.toFixed(2) + 'px'); d.style.setProperty('--t', t.toFixed(2) + 'px'); });
+      L.rows.forEach(function (d, i) {
+        d.style.setProperty('--x', x(i).toFixed(2) + 'px'); d.style.setProperty('--s', s.toFixed(2) + 'px');
+        var sum = d.firstChild, old = sum.querySelector('.tap'), end = g + (g > 60 ? 27 : 13), k = L.g.facts[i].kind; if (old) sum.removeChild(old);
+        var p = sv('svg', { 'class': 'tap', 'aria-hidden': 'true', focusable: 'false' }); sum.insertBefore(p, sum.children[1]);
+        wire('M' + x(i).toFixed(2) + ' 0V11Q' + x(i).toFixed(2) + ' 22 ' + (x(i) + 11).toFixed(2) + ' 22H' + end, k, t, p);
+        sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 22, r: 3.2 }, p);
+      });
     }
-    var stops = [];
+    var stops = [], twist = [];
     for (var i = n - 1; i >= 0; i--) {
       if (L.rows[i].classList.contains('hidden')) continue;
-      var a = (x(i) - t / 2).toFixed(2) + 'px', b = (x(i) + t / 2).toFixed(2) + 'px';
-      stops.push('transparent ' + a, 'var(--' + VAR[L.g.facts[i].kind] + ') ' + a + ' ' + b, 'transparent ' + b);
+      var k = L.g.facts[i].kind, w = t * (k === 'claude' ? 1.35 : 1), a = (x(i) - w / 2).toFixed(2) + 'px', b = (x(i) + w / 2).toFixed(2) + 'px';
+      stops.push('transparent ' + a, 'var(--' + VAR[k] + ') ' + a + ' ' + b, 'transparent ' + b);
+      if (k === 'claude' && n <= 60) twist.push('repeating-linear-gradient(var(--paper) 0 ' + t * 3 + 'px,transparent 0 ' + t * 4.6 + 'px) ' + (x(i) - t / 4).toFixed(2) + 'px 0/' + (t / 2).toFixed(2) + 'px 100% no-repeat');
     }
-    L.loom.style.setProperty('--bundle', stops.length ? 'linear-gradient(90deg,' + stops.join(',') + ')' : 'none');
+    if (stops.length) twist.push('linear-gradient(90deg,' + stops.join(',') + ') 0 0/' + g + 'px 100% no-repeat');
+    L.loom.style.background = twist.join(',') || 'none';
     Array.prototype.forEach.call(L.col.querySelectorAll('.wire'), function (w, k) { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
   }
   var VAR = { you: 'you', claude: 'claude', none: 'bare' };
@@ -706,7 +717,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
       d.setAttribute('data-text', (f.raw + ' ' + g.name + ' ' + g.tag).toLowerCase());
       d.setAttribute('data-kind', f.kind);
       var s = el('summary', 'row-sum');
-      s.appendChild(el('i', 'cut')); s.appendChild(el('i', 'tap'));
+      s.appendChild(el('i', 'cut'));
       var fact = rich(el('span', 'row-fact'), f.text); fact.setAttribute('data-fact', f.text); s.appendChild(fact);
       s.appendChild(el('span', 'sub row-src', WHO[f.kind]));
       s.appendChild(el('span', 'sub row-date', month(f.month)));
@@ -780,6 +791,15 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
   weave(fresh);
   window.addEventListener('resize', function () { weave(false); looms.forEach(strand); apply(); });
+
+  /* The index marks the file you are reading. */
+  var ticking = false;
+  function place() {
+    ticking = false; var cur = null;
+    links.forEach(function (l) { var b = document.getElementById(l.id).getBoundingClientRect(); if (b.height && b.top < innerHeight * .4) cur = l; });
+    links.forEach(function (l) { l.a.classList.toggle('here', l === cur); });
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
 
   function jump(id) {
     var d = document.getElementById(id); if (!d) return;
