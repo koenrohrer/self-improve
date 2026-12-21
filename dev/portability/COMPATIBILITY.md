@@ -25,6 +25,7 @@ uses local scripted providers. No new adapter is approved for everyday use.
 | Copilot CLI plugin and user duplicates | VERIFIED NATIVE | L6 [plugin](experiments/copilot_plugin.py) two copies, unsafe together |
 | CLI shell identity | VERIFIED NATIVE | [Codex](experiments/tool_events.py) and [Copilot](experiments/copilot_shell.py), fixed printf only |
 | Session pause and duplicate suppression in paired reader | VERIFIED SYNTHETIC | [Command controls](experiments/paired_checks.py), no claim on host enforcement |
+| Reader crash before receipt | PARTIALLY VERIFIED | [Crash control](experiments/paired_checks.py), stale lock recovered by staged helper, no post-receipt guarantee |
 | Automatic new-host writes and undo | BLOCKED | D5, Q20, [pending pause cycle](experiments/pending_cycle.md) |
 | New-host behavioral effectiveness | NOT TESTED | L7 gated on authorization and containment |
 

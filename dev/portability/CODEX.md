@@ -2894,3 +2894,27 @@ turn. No warning or damaged filename in requests. No warnings on clean
 or private-only controls. 50 primary requests passed overall including
 12 Claude, 9 Codex, 11 Copilot CLI and 18 editor. This does not prove
 visual rendering or that an absent hook would warn.
+
+### Reader pause boundaries and abandoned locks
+
+Three reproduced false deliveries. The helper truncates at 80 characters.
+A valid raw ID plus the vscode-copilot- prefix could reach 81 and miss
+the actual pause. Both a bogus resume date and a resume followed by a
+pause also allowed delivery. The [reader](experiments/paired_start.py)
+now checks the full length, exact resume line and calendar date. It
+rejects links and special files using the bounded topic file reader.
+[Controls](experiments/paired_checks.py) cover the 80 and 81 boundary,
+peer, resume, malformed markers, hardlink and FIFO. Synthetic events
+with the real staged helper, no claim about untrusted tool calls.
+
+Replacing note.lock mid-read previously returned a frame and removed
+the replacement. The reader checks device and inode before claiming a
+receipt and again before release. The replacement control now withholds
+the frame, leaves the other lock and allows retry. A child exiting 77
+after acquisition left a lock. Reads abstained while fresh and after
+aging the lock three minutes. The pinned helper's next pause recovered
+it and the original ID could retry. The reader cannot recover a dead
+writer alone. Ownership checks are separate from removal and a crash
+after a receipt can still lose delivery. D5 remains closed.
+
+Full one-command preview passed all 50 requests with these controls.

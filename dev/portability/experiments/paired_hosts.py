@@ -14,7 +14,7 @@ import threading
 
 from claude_native import Messages, native, release_control
 from copilot_history import ANSWER, Local, PROMPTS
-from paired_checks import controls
+from paired_checks import controls, pause_checks
 from paired_start import WARNING
 from shared_history import CONTRACT, LifecycleSink, NEW, OLD, PINS, PRIVATE, install_codex, pinned, require, session
 
@@ -241,6 +241,7 @@ def trial(lab, source, codex, copilot, editor, claude):
         policy.unlink()
         editor(a, True, False, "")
         policy.write_bytes((home / "copilot.md").read_bytes())
+        pause_checks(lab, helper)
     controls(lab, helper, SCRIPT, env, original)
     pair("sibling", "", cwd=b)
     changed = edit(NEW, "--replace", OLD)

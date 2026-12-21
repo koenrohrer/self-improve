@@ -1,12 +1,45 @@
 """Negative controls with synthetic events for the paired driver. No host started here."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import subprocess
 import sys
 import time
+from unittest.mock import patch
 
 from active_topics import CONTRACT
 from P2b_transport import require
+from paired_start import read, startup
+
+
+def pause_checks(lab, helper):
+    paused = lab / "shared/.claude/self-improve/paused"
+    prefix = "vscode-copilot-"
+    limit = prefix + "x" * (80 - len(prefix))
+
+    def delivered(sid):
+        try:
+            return bool(read(lab, "copilot", sid, lab / "a", adapter="vscode-copilot"))
+        except (OSError, ValueError):
+            return False
+
+    require(helper("pause", limit).startswith("Saving paused"), "editor pause")
+    require(not delivered(limit + "x") and not delivered(limit), "truncated session alias")
+    require(delivered(prefix + "other"), "paused unrelated ID")
+    require(helper("resume", limit).startswith("Saving resumed") and delivered(limit), "editor resume")
+    marker = paused / (prefix + "invalid")
+    for data in (b"resumed yesterday\n", b"resumed 2026-02-30\n", b"resumed 2026-12-21\npaused 2026-12-21\n"):
+        marker.write_bytes(data)
+        require(not delivered(marker.name), "ambiguous resume")
+    marker.unlink()
+    os.link(paused / limit, marker)
+    require(not delivered(marker.name), "linked resume")
+    marker.unlink()
+    os.mkfifo(marker)
+    require(not delivered(marker.name), "special resume")
+    marker.unlink()
+    require(delivered(marker.name), "invalid controls consumed receipt")
+    print("editor ID length, pause, peer, resume and malformed marker controls passed")
 
 
 def controls(lab, helper, script, env, original):
@@ -33,9 +66,36 @@ def controls(lab, helper, script, env, original):
     require(call("deny") == {}, "ambiguous consent")
     policy.write_bytes(on)
     lock = state / "note.lock"
-    lock.mkdir()
-    require(call("deny") == {} and lock.is_dir(), "held lock")
+    def replace_lock(*args):
+        result = startup(*args)
+        lock.rename(state / "previous.lock")
+        lock.mkdir()
+        return result
+
+    with patch("paired_start.startup", replace_lock):
+        require(not read(lab, "codex", "codex-replaced", work) and lock.is_dir(), "lost lock")
     lock.rmdir()
+    (state / "previous.lock").rmdir()
+    require(call("replaced") == expected, "lost lock consumed receipt")
+
+    # Stop a separate reader after acquisition, before it can clean up.
+    crash = """
+import os, paired_start
+from pathlib import Path
+lab = Path(os.environ["SI_PAIR"])
+paired_start.startup = lambda *args: os._exit(77)
+paired_start.read(lab, "codex", "codex-crash", lab / "a")
+"""
+    result = subprocess.run([sys.executable, "-Bc", crash], env=env, cwd=script.parent, timeout=10)
+    require(result.returncode == 77 and lock.is_dir(), "no abandoned lock")
+    require(call("crash") == {} and lock.is_dir(), "held lock")
+    old = time.time() - 180
+    os.utime(lock, (old, old))
+    require(call("crash") == {} and lock.is_dir(), "reader stole old lock")
+    require(helper("pause", "codex-recovery").startswith("Saving paused") and not lock.exists(),
+            "helper recovery")
+    require(call("crash") == expected, "failed retry after recovery")
+    print("replaced lock and crashed reader recovery passed")
     require(helper("pause", "codex-deny").startswith("Saving paused"), "pause")
     require(call("deny") == {} and call("peer") == expected, "paused or peer")
     require(helper("resume", "codex-deny").startswith("Saving resumed"), "resume")

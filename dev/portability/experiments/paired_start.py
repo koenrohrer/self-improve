@@ -1,4 +1,5 @@
 """Read-only subprocess for paired_hosts.py disposable installations only."""
+from datetime import date
 from hashlib import sha256
 import json
 import os
@@ -6,7 +7,7 @@ from pathlib import Path
 import sys
 import time
 
-from active_topics import startup
+from active_topics import read as read_file, startup
 from P2b_copilot import prompt_input, unique_fields
 
 
@@ -48,15 +49,23 @@ def read(lab, host, sid, cwd, *, adapter=None):
     paused = state / "paused" / sid
     policy = f"deliver_{host}: yes\nactive_topics_{host}: yes\n".encode()
 
+    # si.sh truncates the complete session ID, including the editor prefix.
+    if cwd != lab / "a" or len(sid) > 80:
+        return {}
+
     def allowed():
-        if cwd != lab / "a" or settings.is_symlink() or settings.read_bytes() != policy:
+        if any(path.is_symlink() for path in (home, state.parent, state, paused.parent)):
             return False
-        if paused.is_symlink():
+        if read_file(None, settings, False)[1] != policy:
             return False
         try:
-            return paused.read_bytes().startswith(b"resumed ")
+            marker = read_file(None, paused, False)[1]
         except FileNotFoundError:
             return True
+        if not marker.startswith(b"resumed "):
+            return False
+        day = date.fromisoformat(marker[8:18].decode("ascii"))
+        return marker == f"resumed {day}\n".encode()
 
     if not allowed():
         return {}
@@ -70,18 +79,27 @@ def read(lab, host, sid, cwd, *, adapter=None):
             if time.monotonic() >= deadline:
                 return {}
             time.sleep(0.01)
+    acquired = lock.lstat()
+
+    def owned():
+        try:
+            return os.path.samestat(acquired, lock.lstat())
+        except FileNotFoundError:
+            return False
+
     try:
         event = "SessionStart" if host == "codex" else "sessionStart"
         out, notice = startup(host, event, settings, home, cwd, {})
         if host == "copilot" and notice and notice != "No personal lines loaded.":
             out["systemMessage"] = WARNING
-        if not allowed() or not out:
+        if not out or not allowed() or not owned():
             return {}
         receipt = lab / adapter / "seen" / sha256(sid.encode()).hexdigest()
         receipt.touch(mode=0o600, exist_ok=False)
         return out
     finally:
-        lock.rmdir()
+        if owned():
+            lock.rmdir()
 
 
 def hook(host):
