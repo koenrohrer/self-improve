@@ -57,6 +57,11 @@ FAKE = {
     "gitlab token": "GitLab token gl" "pat-AbCd1234EfGh5678IjKl",
     "storage account key": "AccountKey=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A=",
     "basic auth header": "Authorization: Basic c3ZjX3VwbDpTM2NyZXRGYWtlOTk=",
+    # since 0.2.117: "for" and "about" do not turn a login into something else (experiment 195)
+    "login for a portal": "Login for the admin portal password: " + V32,
+    "account for a database": "Account for the staging database password is " + V32,
+    "info about a passphrase": "Info about the VPN passphrase: " + V32,
+    "access for a token": "Access for the build server token: " + V32,
     # since 0.2.103: a secret said in a sentence, with words between its name and its value (experiments 145 to 148)
     "token named, five words between": "The Vault token for the staging gateway is " + V32,
     "API key, six words between": "The API key we set for the staging gateway is " + V32,
@@ -163,6 +168,10 @@ SAFE = {
     "sort key": "The sort key (composite) = customerId_orderDate_v2_2027",
     "passphrase prompt": "The passphrase prompt is shown by gpg-agent-2.4.5-pinentry",
     # since 0.2.104: an identifier as an assistant notes it down, close to the name of a secret (experiments 150 and 151)
+    # since 0.2.117: what stands before "for" names the value (experiment 195)
+    "a vault path for a password": "Vault path for the wiki admin password: secret/data/wiki/prod-9f3a77c1e2b4",
+    "a commit about a token": "Commit of the change to the deploy bot token: 4e7a6af1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7",
+    "a key id, abbreviated": "Key id (kid) of the JWT signing key in use: 9b2e7d41-f5a8-4c03-8e6d-1a3c5f9b7e02",
     "an id that credentials hang on": "Azure tenant id for the platform team's credentials: 8d41b0e2-2c7f-4a93-b6d5-0e9f3a12c4b8",
     "a ticket about credentials": "Ticket tracking the rotation of the n8n webhook credentials: PLAT-2417",
     "a key's fingerprint": "The release signing key has fingerprint SHA256:q7Xk2mR9vLp4TnW8aZc3HsF6yJd1BeU5oGi0NtKrVxM",
@@ -378,6 +387,19 @@ def main():
     extra += 1
     if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or dt > 10:
         fails += 1; print(f"FAIL a text that takes too long is refused in time: {dt:.1f}s {r.stdout[:120]}")
+
+    # --scan: what is already saved, by file and line, never the value (since 0.2.118, experiment 196)
+    with tempfile.TemporaryDirectory() as d:
+        h = Path(d) / "home"; repo = Path(d) / "repo"; repo.mkdir()
+        for rel, text in {"rules/a.md": "# T\n- fine\n- Login for the wiki password: " + V32 + "\r\n", "skills/a b/run.sh": "x\n" * 95 + "export DB_PASSWORD=<" + V32 + ">", "self-improve/log.md": "- nothing here\n", "projects/x/notes.md": "token: " + V32 + "\n"}.items():
+            f = h / ".claude" / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(text.encode())
+        look = lambda *a, home=h: subprocess.run(["/bin/bash", str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
+        o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
+    for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
+                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
+                       "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
+        extra += 1
+        if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)
 
     # the parser must take the same strings from the input as a JSON parser does
     import random

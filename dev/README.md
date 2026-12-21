@@ -12,6 +12,7 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
     python3 check.py --changed     # while working: only the sections of test_si.py that your change can reach, in seconds
     python3 check.py               # all of test_si.py's sections side by side: the same checks in about a third of the time
     python3 release.py check       # every check of a release at the same time, and a scan for secrets and personal data
+    python3 release.py push "..."  # the same for a change that is no release: check, commit, push; stops at the first miss
     python3 release.py ship "..."  # check, commit, audit, push, and prove an installed copy gets it; stops at the first miss
 
 What those run, each also on its own:

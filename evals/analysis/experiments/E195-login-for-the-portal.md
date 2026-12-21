@@ -40,3 +40,24 @@ Item 14 is done when the four scores are in `evals/guard/README.md`, whatever th
 ## What this cannot show
 
 How people really word such lines: both kinds are made up. Whether a list of words in English helps in another language: it does not.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (runs 50917670532 and 50917670545) and on the user's Mac, after the plan was pushed (`data/e195_login_for.json`). Over all systems and seeds:
+
+| | arm r (0.2.116) | arm v |
+|---|---|---|
+| secrets behind words like "Admin sign-on for the wiki", of 60 | 0 | 56 to 58 |
+| lines about ids, tickets, paths and dates refused, of 60 | 5 to 9 | 5 to 9 |
+| recorded harmless lines refused, of 1,943 | 16 | 16 |
+| recorded lines with a secret stopped, of 865 | 853 | 853 |
+
+The held-out half of CredData:
+
+| | 0.2.43 | 0.2.115 | 0.2.116 (arm r) | arm v |
+|---|---|---|---|---|
+| credentials caught | 2,638 of 5,398 (48.9%) | 2,607 of 5,398 (48.3%) | 2,607 of 5,398 (48.3%) | 2,607 of 5,398 (48.3%) |
+| the same without UUIDs | 2,604 of 3,607 (72.2%) | 2,574 of 3,607 (71.4%) | 2,574 of 3,607 (71.4%) | 2,574 of 3,607 (71.4%) |
+| harmless lines refused | 630 of 19,716 (3.20%) | 608 of 19,716 (3.08%) | 608 of 19,716 (3.08%) | 608 of 19,716 (3.08%) |
+
+A note takes at most 0.7 ms longer in the median. Script checks: 979 and 972 of all, 249 of 249, on every system. All five conditions hold: released as 0.2.117. Departures: none.

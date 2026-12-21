@@ -169,17 +169,26 @@ DRAW = ("@keyframes run{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.run{st
 
 
 def hero(t, F):
-    y, c = "you", "claude"
-    b = [text(MONO, "a plugin for Claude Code", 56, 60, 23, t["mute"]), text(MONO, F["version"], 944, 60, 23, t["mute"], "end")]
-    b.append(text(WORDMARK, "self-improve", 54, 186, 888 / WORDMARK.width("self-improve", 1), t["ink"]))
-    b.append(text(MED, "Claude Code that keeps what you teach it.", 56, 256, 31, t["text"]))
-    b.append(text(MONO, "It saves what you tell it, keeps what it proves,", 56, 300, 25, t["mute"]))
-    b.append(text(MONO, "and turns what you repeat into a skill.", 56, 334, 25, t["mute"]))
-    b.append(case(376, 306, t))
-    b.append(rope([[y, y, c, y], [y, y, y], [y, c, y], [y, y], [c, y, y]], 529, t, 56, "h"))
-    for x, kind, label in ((56, y, "a note you stated"), (512, c, "a note Claude proved")):
-        b.append(sample(x, 730, t, kind)); b.append(text(MONO, label, x + 84, 738, 25, t["text"]))
-    return plate(778, t, "".join(b), "self-improve: Claude Code that keeps what you teach it", DRAW)
+    """The name, and the same week twice: without the plugin the rule ends with Monday's session, with it the wire goes on to Friday."""
+    b = [text(MONO, "a plugin for Claude Code", 56, 52, 21, t["mute"]), text(MONO, F["version"], 944, 52, 21, t["mute"], "end")]
+    b.append(text(WORDMARK, "self-improve", 54, 170, 888 / WORDMARK.width("self-improve", 1), t["ink"]))
+    b.append(text(MED, "Say it once. Claude Code still knows it next week.", 56, 238, 28, t["text"]))
+    top, h = 270, 348; b.append(case(top, h, t)); L, M = 244, 612
+    pale, dim = t["cclaude"], t["core1"]
+    b.append(text(MONO, "without it", L, top + 42, 22, dim)); b.append(text(MONO, "with it", M, top + 42, 22, dim))
+    rows = (("Monday", top + 92), ("Friday", top + 218)); ends = []
+    for (day, y), left, right in zip(rows, (("we never deploy on", "Fridays after 14:00"), ("deploys at 15:10")), (("we never deploy on", "Fridays after 14:00"), ("holds the deploy:", "your rule says no"))):
+        b.append(text(STRAND, day, 56, y + 6, 36, pale))
+        for x, lines in ((L, left if isinstance(left, tuple) else (left,)), (M, right)):
+            for k, l in enumerate(lines): b.append(text(MED, l, x, y + k * 32, 24, pale))
+    y1, y2 = top + 84, top + 210; cy = top + 163
+    b.append(f'<path d="M{L - 14} {y1}Q{L - 26} {y1} {L - 26} {y1 + 12}V{cy - 4}" fill="none" stroke="{t["cyou"]}" stroke-width="4.5"/><circle cx="{L - 26}" cy="{cy - 2}" r="5" fill="{t["cyou"]}"/>')
+    x = M - 34
+    lie = lambda k, s: f'<path d="M{x - 30} {cy}A30 10 0 0 {s} {x + 30} {cy}" fill="none" stroke="{t[k]}" stroke-width="8"/>'
+    b.append(lie("corem", 1)); b.append(wire(f"M{M - 14} {y1}H{x + 14}Q{x} {y1} {x} {y1 + 14}V{y2 - 14}Q{x} {y2} {x + 14} {y2}H{M - 14}", t, "you", 4.5, True, 0, .2)); b.append(lie("core1", 0))
+    b.append(f'<circle cx="{M - 14}" cy="{y2}" r="5" fill="{t["cyou"]}"/>')
+    b.append(text(MONO, "The note in between is one line in a file you can read.", L, top + 316, 21, dim))
+    return plate(top + h + 28, t, "".join(b), "self-improve: say it once, and Claude Code still knows it next week", DRAW)
 
 
 def session(t, F):

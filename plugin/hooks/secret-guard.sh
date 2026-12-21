@@ -254,7 +254,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
       [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
       # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
       if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi
-      if assigned_secret "$v" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" && ! modifier_of_other "${t%%"$m"*}"; then KIND="a password, token or secret value"; return; fi
+      if assigned_secret "$v" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" && ! modifier_of_other "${t%%"$m"*}" "$m"; then KIND="a password, token or secret value"; return; fi
       rest=${rest#*"${m:0:${#m}/2}"}
     done
   done
@@ -271,7 +271,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
     # a public or wrapped key is not a secret; an id, a name or a path is not a key
     [[ $kpre =~ public|pub|peer|encrypted|wrapped|cache|sort|primary|foreign|partition|host|known || $ksuf =~ (id|ids|name|names|url|uri|type|types|method|mode|path|file|len|length|size|hash|pub|public)$ ]] && kskip=0
     shopt -u nocasematch
-    if [ "$kskip" = 1 ] && random_looking "$v" 24 && ! made_up "$v" && ! few_chars "$v" && ! { [[ $v =~ ^[0-9a-fA-F]+$ ]] && test_vector "$v"; } && ! { [ -z "$kpre" ] && modifier_of_other "${t%%"$m"*}"; }; then KIND="a generated key"; return; fi
+    if [ "$kskip" = 1 ] && random_looking "$v" 24 && ! made_up "$v" && ! few_chars "$v" && ! { [[ $v =~ ^[0-9a-fA-F]+$ ]] && test_vector "$v"; } && ! { [ -z "$kpre" ] && modifier_of_other "${t%%"$m"*}" "$m"; }; then KIND="a generated key"; return; fi
     rest=${rest#*"${m:0:${#m}/2}"}
   done
 }
@@ -280,12 +280,13 @@ lower_head() { # bash 3.2 replaces with an eye on capitals even under nocasematc
   local c u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz
   for ((c = 0; c < 26; c++)); do head=${head//${u:c:1}/${l:c:1}}; done
 }
-modifier_of_other() { # modifier_of_other <text before the name of a secret>: true when that name only says what something else is for
+modifier_of_other() { # modifier_of_other <text before the name of a secret> <from the name on>: true when that name only says what something else is for
   # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
   # the line is about an id or a ticket, and the word "credentials" hangs on it by "for" or "of". Looked at from the
   # last comma, colon, bracket or line break on; a name of a secret before the "for" keeps the line a secret's
   # ("Passphrase for the SSH key: x").
-  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two
+  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two whole
+  local OTHER='id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
   seg=${seg##*". "}; line=${line##*". "}
   shopt -s nocasematch
   # A line that opens with an id is about that id, wherever the name of a secret comes later:
@@ -304,13 +305,15 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret>: tr
   if [[ $seg =~ [[:space:]](uses|use|using|has|have|holds|needs|takes|requires|with|via)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]] && [[ ! $seg =~ [[:space:]](that|which|who)[[:space:]]+(uses|use|has|have|holds|needs|takes|requires)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]]; then
     :
   elif [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding|holding|containing|storing)[[:space:]] ]]; then
-    head=${BASH_REMATCH[1]}; lower_head
+    head=${BASH_REMATCH[1]}; whole=$head; lower_head
     head=${head//key vault/}; head=${head//keyvault/}; head=${head//password manager/}; head=${head//secret manager/}; head=${head//secrets manager/}
     head=${head//key id/}; head=${head//token id/}
     case $head in
       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;                       # the line is about a secret after all
       so|and|but|also|then|now|or|as|note|fyi|btw|ok|okay|well|yes|please|just|hi|hey|*[!A-Za-z]so|*[!A-Za-z]and|*[!A-Za-z]but|*[!A-Za-z]also|*[!A-Za-z]then|*[!A-Za-z]now) ;;  # "so for the n8n node the token is x": no head before the "for"
-      *) rc=0 ;;
+      # "Login for the admin portal password: x" is about the password. The words before "for" have to name what else the value could
+      # be, unless the name is "credentials": those hang on something else more often than not ("Okta app for the console credentials: ...").
+      *) if [[ $2 =~ ^[^A-Za-z]*([A-Za-z]+[_-])*credential || $whole =~ (^|[^A-Za-z])($OTHER)s?([^A-Za-z]|$) ]]; then rc=0; fi ;;
     esac
   fi
   shopt -u nocasematch
@@ -411,7 +414,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
     if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "password manager", "password policy": not the password
     shopt -s nocasematch; [[ $m =~ [[:space:]](ids?|uuid|guid)[[:blank:]]*([:=]|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*$ ]]; hit=$?; shopt -u nocasematch
     if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi                                                # "... password current version id: ...": an id
-    if random_looking "$v" 6 && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}"; then KIND="a password"; return; fi
+    if random_looking "$v" 6 && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}" "$m"; then KIND="a password"; return; fi
     rest=${rest#*"$m"}
   done
 
@@ -475,7 +478,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"${m:0:5}"}; continue; fi
       v=$m; [[ $m =~ $last ]] && v=${BASH_REMATCH[3]}
-      if random_looking "$v" && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}"; then KIND="a key, token or password value"; return; fi
+      if random_looking "$v" && ! placeholder "$v" && ! modifier_of_other "${t%%"$m"*}" "$m"; then KIND="a key, token or password value"; return; fi
       rest=${rest#*"$m"}
     done
   done
@@ -685,6 +688,47 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
   echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
 }
 
+scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
+  # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
+  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
+  local -a list L
+  list=("$@")
+  if [ $# = 0 ]; then
+    while IFS= read -r f; do list+=("$f"); done < <(find "$home/.claude/rules" "$home/.claude/self-improve" "$home/.claude/skills" -type f \( -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.py' -o -name '*.ps1' -o -name '*.js' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '*.env' \) 2> /dev/null | LC_ALL=C sort)
+    list+=(CLAUDE.local.md)
+  fi
+  for f in "${list[@]}"; do
+    [ -f "$f" ] && [ -r "$f" ] || continue
+    files=$((files + 1)); at=0; more=1; show=$f
+    case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
+    while [ "$more" = 1 ]; do
+      L=()
+      while [ "${#L[@]}" -lt 40 ]; do
+        IFS= read -r line || { more=0; [ -n "$line" ] || break; }
+        L+=("${line%$'\r'}"); [ "$more" = 1 ] || break
+      done
+      [ "${#L[@]}" -gt 0 ] || break
+      SECONDS=0; printf -v line '%s\n' "${L[@]}"; find_in_parts "$line"          # forty lines at once; one by one only where there is something
+      if [ -n "$KIND" ]; then
+        local all=$KIND before=$hits
+        for i in "${!L[@]}"; do
+          [ -n "${L[i]}" ] || continue
+          SECONDS=0; find_in_parts "${L[i]}"
+          [ -z "$KIND" ] || { hits=$((hits + 1)); echo "$show:$((at + i + 1)): $KIND"; }
+        done
+        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$((at + 1)) to $((at + ${#L[@]})): $all"; }
+      fi
+      at=$((at + ${#L[@]}))
+    done < "$f"
+  done
+  if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
+  else echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
+}
+
+if [ "${1:-}" = "--scan" ]; then
+  shift; scan "$@"
+  exit 0
+fi
 if [ "${1:-}" = "--speed" ]; then
   speed_test
   exit 0

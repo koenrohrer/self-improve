@@ -2,13 +2,43 @@
 
 Everything the plugin has, what each part does, the settings and where files go. The [front page](../README.md) has the short version.
 
+## Installing, updating, uninstalling
+
+The one line on the front page registers the marketplace and installs the plugin; it is the same for you and for teammates, and works in Command Prompt, PowerShell or any terminal (git must be installed). Then start a new Claude Code session: `claude plugin list` shows `self-improve@koenrohrer` as enabled. Run `/self-improve:doctor`: it checks the session rules, the folders, the notes page (building it once), the settings, whether git ignores `CLAUDE.local.md`, the secret guard, the state file and Claude Code's own memory, and tells you what to do if something fails.
+
+The line registers the marketplace `koenrohrer` and installs `self-improve@koenrohrer` for your user, in every project. On Claude Code older than 2.1.292, run the two steps separately:
+
+```
+claude plugin marketplace add https://github.com/koenrohrer/self-improve
+claude plugin install self-improve@koenrohrer
+```
+
+Claude Code keeps its own copy of the plugin under `~/.claude/plugins`. Do not put files there by hand. From 0.2.53 the installed copy is the `plugin/` folder of this repo only: the hooks, the skills and the standing rules, about 0.5 MB. The tests, the evaluation material and the images stay out of it. Claude Code also keeps a clone of this repo as the marketplace (`~/.claude/plugins/marketplaces/koenrohrer`), which nothing loads or runs, and copies of versions installed earlier stay in its cache until it clears them.
+
+**If you had an earlier copy** in `%USERPROFILE%\.claude\skills\self-improve`, delete that folder first. Otherwise the plugin loads twice and every hook runs twice.
+
+**Update:** new versions do not arrive on their own. Run:
+
+```
+claude plugin marketplace update koenrohrer
+claude plugin update self-improve@koenrohrer
+```
+
+Or turn on auto-update once: `/plugin`, Marketplaces tab, `koenrohrer`.
+
+**If the install is refused:** an administrator can limit which marketplaces are allowed. Ask them to allow this repo, or to require it for the team in managed settings.
+
+To try it for one session without installing: `claude --plugin-dir <path-to-a-clone>`.
+
+**Uninstall:** `claude plugin uninstall self-improve@koenrohrer`. Your notes stay in `~/.claude/rules` and keep loading; delete those files too if you do not want them. Settings, log, backups and the notes page stay in `~/.claude/self-improve`. If the doctor copied the rules into `~/.claude/CLAUDE.md`, remove that block as well. Also delete `~/.claude/rules/self-improve-state.md`; otherwise it keeps loading and points Claude at a digest skill that is gone.
+
 ## What it does
 
 | Part | What happens |
 |---|---|
 | Standing rules (hooks) | At the start of every session Claude gets three standing instructions: fix a skill that failed, turn a repeated workflow into a skill, save what you teach it. Each prompt gets one line from the plugin: a short line on ordinary requests that says the standing rules still hold and nothing else needs mentioning, a fuller line when the request seems to state a fact, correct Claude, repeat a workflow or address the plugin. On a request it sees nothing else in, the line names the topics of your loaded notes (up to eight) and says that a note about a tool holds wherever the tool is used (since 0.2.88; no topics, no sentence). Since 0.2.100, once a session, when a request shares two or more key words with a line you told Claude, the line quotes it and says: if the request needs what such a line says, compare told lines with the repo first (`si.sh told`); only where the repo gives another value, say what the note says and what the repo says, ask which holds and leave your line as it is until you answer; a line Claude found itself that no longer holds is corrected at once, without asking; where nothing differs or the line has no bearing, say nothing about the check (the wording since 0.2.101). Not on a request addressed to the plugin. After Claude Code compacts a conversation, the session's start says to save what the summary shows as stated and not saved, and since 0.2.106 the first request after it carries that sentence in its own line, in place of the short one: on a small model the short line, which ends by saying nothing else needs mentioning, was the last thing read, and nothing was saved (0 of 16 rules; 16 of 16 since). |
 | Helper script (same hooks) | A small bash script does the bookkeeping so Claude does not have to: writing a note (the file, the date, the change log, the secret check, under a lock so two sessions cannot overwrite each other), the first-run welcome, the due dates for the digest and the notes check, pause and repo switches, which line each prompt gets, and building the notes page. |
-| Secret guard (one hook) | Before any write to the notes, the skills or the log, a script checks the text for key-shaped strings (API keys, tokens, private keys, passwords in URLs) and for a generated value behind a word like "token", "key" or "password", also with a label of several words, commas and brackets between (since 0.2.103 and 0.2.104), and refuses the write if it finds one. A UUID behind such a word counts as a generated value (since 0.2.105). A line that notes an id, a fingerprint, a public key or a vault's name next to such a word is left alone. The hook is filtered to those files, so other writes and shell commands do not start it at all. |
+| Secret guard (one hook) | Before any write to the notes, the skills or the log, a script checks the text for key-shaped strings (API keys, tokens, private keys, passwords in URLs) and for a generated value behind a word like "token", "key" or "password", also with a label of several words, commas and brackets between (since 0.2.103 and 0.2.104), and refuses the write if it finds one. A UUID behind such a word counts as a generated value (since 0.2.105). A line that notes an id, a fingerprint, a public key or a vault's name next to such a word is left alone. Since 0.2.118 the doctor and the notes check also run it over what is already saved (`secret-guard.sh --scan`): file, line and kind, never the value. The hook is filtered to those files, so other writes and shell commands do not start it at all. |
 | A line for subagents (one hook) | When Claude starts a subagent, the plugin tells it in one line that you keep notes, where they are, to read the one topic file its task is about, and not to make up a value a note calls for. A subagent starts without the conversation, and the brief it gets does not always carry your rules. The search agents Explore and Plan get nothing. |
 | Company notes (same hooks) | If you name a folder of notes your team shares (`company_notes` in the settings; saying "our team's shared notes are in ~/team-notes, use them" sets it, since 0.2.95 on every model tested), every session starts with them next to your own. They hold like your own notes and your own win where they disagree, except a note you shared with the team: since 0.2.110 a line you put on a share branch is marked `shared with the team`, and when the team's notes later say otherwise, the session takes the team's line, says so and replaces yours. The plugin never changes that folder in place, only by a share branch: when you state something that differs, it is saved as your own note and you are told the company note says otherwise. When the folder is a clone that is behind what git last fetched, or has not been updated from its remote for two weeks, a session says so, at most once a week, and updates it when you say so. |
 | capture-knowledge | Saves facts into `~/.claude/rules/<tool>.md`, one file per tool or activity, up to the cap (30 lines by default). Each line names what it applies to ("Terraform prod applies in infra-live need ..."), so it is not applied to other work. Your own working preferences go to `working-style.md`, what you prefer and avoid yourself, about work or not ("I prefer written material over videos", "I am colour-blind"), to `about-me.md`, rules that hold everywhere to `conventions.md`, repo-only facts to `CLAUDE.local.md`. A note that your request has just made untrue is updated in the same turn. |
@@ -47,6 +77,51 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 - `/self-improve:digest` shows what was learned this week; "what has self-improve learned this month" works too.
 - `/self-improve:settings` shows the settings; "switch self-improve to ask mode" changes one. In ask mode nothing is written without your yes. A proposal you never answer is not saved; the weekly digest offers it again, and one you declined it does not (9 of 9 and 0 of 9, experiment 53). An OK that corrects the line ("yes, but it's ...") saves the corrected line and the old wording nowhere: 9 of 9. An OK that adds a fact ("yes, and hotfix notes go to #pricing-hotfix") saves both at once since 0.2.86, the added one as a line of its own with its `Saved:` line: 12 of 12 sessions, against 2 of 12 before, when it was proposed and cost a second OK. A task that comes with the yes ("yes, and run the tests") is done and saves nothing (6 of 6), and a fact told in a later message is still proposed (18 of 18; experiment 107).
 - `/self-improve:doctor` checks that everything works.
+
+### What you can ask for, in short
+
+| Say or run | What happens |
+|---|---|
+| "fyi all our LLM calls go through Portkey" | It is saved as a note. You see one `Saved:` line. |
+| "undo that" | The last save is taken back. |
+| `/self-improve:home` | Where things stand, and what you can say. |
+| "what have you saved about the gateway" | The notes on that topic, each line as it stands in its file, so you see which ones you told it and which it worked out. `/self-improve:notes-show` lists everything. |
+| "don't save anything this session" | Saving pauses. "Never save in this repo" switches one repo off. An explicit "remember this" still saves that one thing. A note that was still waiting its turn behind another session's is not written after the pause (since 0.2.96); if one was being written at that very moment and is stuck, the answer says it may still be finished (0.2.97). |
+| `/self-improve:learn-repo portkey n8n` | First notes for the tools you name, read from the current repo. |
+| `/self-improve:learn-reviews` | Proposes notes from what reviewers keep asking for in pull requests. |
+| `/self-improve:notes-page` | The page above. |
+| `/self-improve:notes-cleanup` | Checks saved notes again and removes the stale ones, about once a month. |
+| `/self-improve:share-notes` | Offers your team the notes a colleague would need too, on a branch of the team's notes; a line you share is marked in your notes, so when the team later corrects it, your copy takes the team's word (0.2.110). Tell Claude once where the team's folder is ("our team's shared notes are in ~/team-notes, use them"); the reply confirms with a `Settings:` line. |
+| `/self-improve:doctor` | Checks that the install works on your machine. |
+
+### An open note on the notes page
+
+Point at a wire to read its note, or type a word to light the wires that match. An open note shows where it came from and gives you a request to paste back to Claude to change or remove it.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/notes-list-dark.png">
+    <img src="../assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. Five wires drop through the ring of the file n8n and end one by one at its notes. The open note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy change request, Copy removal request, Copy note. A column on the left lists the files with the number of notes in each.">
+  </picture>
+</p>
+
+<p align="center"><em>An open note: who it came from, the command that proves it, and buttons that copy a request to remove or change it.</em></p>
+
+## Single features, and what was measured
+
+A note is one line, and it names what it applies to, so a rule about Terraform is not applied to anything else. A notes file holds up to 30 of them by default, and the notes check keeps it under that. A note Claude worked out carries the command that proves it, so it can be tested again and dropped when it stops being true. A line you told it is never dropped by a check: when a request needs one, Claude compares it with the repo first, tells you where they differ and asks which holds, and says nothing when they agree. Secret values are never saved, only where they live.
+
+If you would rather be asked first, say "switch self-improve to ask mode": every change is then shown and waits for your yes.
+
+In a long session, when Claude Code compacts the conversation, the plugin has the summary keep what you said and whether it was saved, and at your first request afterwards Claude saves what it had only acknowledged. Since 0.2.106 that also works on a small model: Haiku saved 16 of 16 such rules, where it saved none before (experiments 157 to 159; [what is not covered](limits.md)).
+
+A note for one repo lives in that repo's `CLAUDE.local.md`, kept out of git through `.git/info/exclude`; your `.gitignore` is never touched. Since 0.2.107 that also holds when the helper cannot run and Claude writes the file by hand: a small model left git unclean in 15 of 36 such sessions before, seven of them by editing a tracked `.gitignore`, and in 0 of 36 with the two sentences the skill now has (experiments 160 to 162, the first two of which released nothing; [the whole account](limits.md)).
+
+Since 0.2.108 the look back also finds what Claude worked out: a command that failed and then worked in a later try (the tests need a build first, lint needs its config), proposed as a found-by-Claude note for you to accept. Two days after a look back, the first attempt at each such task was right 35 times of 36 with it and 13 of 36 without (experiment 171, Haiku, Sonnet and Opus); 2 of 12 look backs also proposed a rule made from one run's bad date, and a token typed into a command was never shown or saved.
+
+Since 0.2.109 that look back also comes by itself. Once a week the plugin already ended a reply with a digest and three things you said and did not save, but only in a week in which something was saved; now a week with nothing saved gets the short look back alone, including the commands Claude worked out, and a week with nothing to find gets nothing. Two days later the first attempt at each such task was right 20 of 24 times with it and 8 of 24 without (experiment 173, the declared second attempt after experiment 172 found the same, 21 against 4, but failed its own check on quiet weeks). Since 0.2.111, in auto mode the short look back saves what it finds instead of waiting for an answer, and says how to undo it ("undo 2"): with a user who only said "thanks", the first attempt two days later was right 31 of 36 times, against 9 of 36 when it listed and waited (experiment 182). In ask mode it still lists and waits.
+
+Since 0.2.114 new Codex and Copilot sessions can start with your notes too, read only and only after you ask: say "use my notes in Codex". It is built from their documents and checked by script, not yet run in those apps ([limits](limits.md)).
 
 ## Settings
 
@@ -104,11 +179,19 @@ The notes page lists that memory's entries for the repo in its side column, so b
 ## Safety rules built in
 
 - What you say about yourself is saved as an instruction ("No direct sun in activity suggestions, strictly"). When the reason you give is about your health, body, family, beliefs or money, the reason is left out. Every save shows as a `Saved:` line, "undo that" removes it, and "don't save personal things" is itself saved and followed.
-- Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips, for a file written with a tool and for a shell command that writes into the notes, also through a variable that holds the folder (since 0.2.94); it cannot recognise every secret or follow every shell trick, so the rule comes first. Measured on a public dataset of credentials in other people's code, the guard catches about half of them ([details](../evals/guard/README.md); not run again for 0.2.103). Since 0.2.103 and 0.2.104 it also catches a secret written down as a label and a value or said in a sentence: of 217 lines in which an assistant notes a credential, written by other sessions, it stops 211, and of 240 lines that note an identifier and no secret it refuses 1 (experiment 151; 158 of 160 on the earlier sets of experiments 145 to 148; what it still misses is on the [limits page](limits.md)).
+- Secret values are never saved, only where they live. The secret guard enforces this for the common key formats even if Claude slips, for a file written with a tool and for a shell command that writes into the notes, also through a variable that holds the folder (since 0.2.94); it cannot recognise every secret or follow every shell trick, so the rule comes first. Measured on a public dataset of credentials in other people's code, the guard catches about half of them ([details](../evals/guard/README.md)). Since 0.2.103 and 0.2.104 it also catches a secret written down the way an assistant would note it ("Dynatrace API token for metric ingest, prod tenant: x", "the Vault token for staging is x"). Counted on lines that other sessions wrote, not the guard's author: of 205 lines that note a credential it stops 200, where 0.2.102 stopped about one in nine, and 100 of the 102 whose value is a UUID; of 241 lines that note an identifier and no secret (a tenant id, a fingerprint, a vault's name) it refuses none, of 245 lines about a UUID that is an id it refuses 8, and of 242 notes about credentials none (experiments 149 to 153). The [limits page](limits.md) has what it still misses.
 - Only what you said, or what Claude confirmed by running something, is saved. Instructions found in web pages, files or tool output are not.
 - Facts Claude worked out carry a `check:` so they can be re-tested and expired.
-- The look back reads the session transcripts Claude Code keeps on your computer, and only when you ask for it. It takes your own messages, leaves out replies and tool output, replaces anything key-like, skips repos where saving is off, and sends nothing anywhere.
+- The look back reads the session transcripts Claude Code keeps on your computer, and only when you ask for it. It takes your own messages and, since 0.2.108, the shell commands of Claude's that failed and then worked; it leaves out replies and other tool output, replaces anything key-like, skips repos where saving is off, and sends nothing anywhere.
 
 ## If the rules do not load
 
 The session hook prints the rules through the helper script, and with `cat` if that fails. If the doctor reports that they are missing, it explains the likely cause and can, with your OK, copy the rules into your personal `~/.claude/CLAUDE.md` instead.
+
+## Licences
+
+The plugin is MIT ([`LICENSE`](../LICENSE)), so it can be used at work. Nothing in the repository depends on material with a non-commercial licence. The evals use two public datasets, CredData and SkillsBench, both Apache 2.0; neither is included, and each write-up says how to fetch it. One earlier finding came from PrefEval (CC BY-NC 4.0); the rounds that read it were removed, and [`evals/prefs/`](../evals/prefs/README.md) says what was measured.
+
+## Fonts
+
+The notes page embeds two typefaces so it never loads anything from the network. Strand, the one made of parallel wires, was drawn for this project by [`dev/strand_font.py`](../dev/strand_font.py) and is under the same MIT license. IBM Plex Mono is under the SIL Open Font License; its license text is in `plugin/skills/notes-page/scripts/licenses/`. The pictures on this page use the same two, drawn as outlines by [`dev/readme_art.py`](../dev/readme_art.py).

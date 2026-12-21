@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 194 (0.2.47 to 0.2.116)
+## Experiments 1 to 196 (0.2.47 to 0.2.118)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -857,6 +857,8 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E192 | the second attempt of E191, with long texts judged in parts; three new seeds, 24 long texts each, six slow shapes, script checks on four systems; no sessions | in brackets 75 of 75 stopped; in long texts 18 to 19 of 24 against 3 to 7; one shape over 10 seconds | not released: 23 of 24 were asked for |
 | E193 | the third attempt of E191, with a refusal when time runs out; three new seeds on four systems; no sessions | in long texts 23 to 24 of 24 against 5 to 11; up to 8 of 24 clean long texts refused on slow machines | not released: no clean text may be refused |
 | E194 | the fourth attempt of E191: E193, and rules asked only about lines they can match; three new seeds on four systems; no sessions | long secrets in brackets 0 against at least 74 of 75; in long texts 6 to 9 against 24 of 24; nothing clean refused | **released as 0.2.116** |
+| E195 | "Login for the admin portal password: x": the words before "for" have to name what the value is; three new seeds on four systems, and the held-out half of CredData; no sessions | 56 to 58 of 60 stopped against 0; nothing harmless newly refused; CredData 2,607 of 5,398 (48.3%) caught | **released as 0.2.117** |
+| E196 | secrets already saved, found again by the guard's rules: 40 planted among some hundred to 3,400 other lines, three new seeds on four systems; no sessions | 40 of 40 named by file and line, no other line, no value printed | **released as 0.2.118** |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

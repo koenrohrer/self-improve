@@ -1,5 +1,33 @@
 # Changelog
 
+## Since 0.2.118 (no new version: nothing a session loads has changed)
+
+- **A front page you can read in a minute.** Under 900 words, from 3,160. Before and after, the install line and one number fit on the first screen (807 pixels high as GitHub shows it on a 1,280-pixel window). The details moved word for word into `docs/reference.md` and `docs/limits.md`, and a check keeps the page short.
+
+## 0.2.118
+Secrets that an older version let into your notes can be found again.
+
+- **What it does.** The doctor and the monthly notes check now also look through what is already saved: the notes, the log, the backups, your skills and this repo's `CLAUDE.local.md`. They name file, line and kind, never the value, and change nothing without your OK. To look right now, say "check self-improve". On its own: `bash <plugin folder>/hooks/secret-guard.sh --scan`.
+- **Why.** Until 0.2.115 a secret in brackets could be saved, and until 0.2.116 one behind words like "Login for ...". A new guard does not take an old line out of a file.
+- **If it names a line:** change the secret where it is used as well. A place in a skill you got from someone else may be a made-up example.
+- **The evidence.** Experiment 196, on Ubuntu 26.04 and 24.04, macOS 15 and the owner's Mac, three seeds each: 40 of 40 planted secrets named with the right file and line, none of 560 to 1,550 other lines, no value printed, no file changed. 100 files with 3,000 lines take 4 to 8 seconds.
+- **Not covered.** What the guard does not know it cannot find here either. No session was run, so whether Claude follows the two new sentences is not measured. Claude Code's own memory folder is not read. Windows.
+- Script checks: 972 with bash 3.2; 979 with a newer bash. 7 new ones of the secret guard (now 256).
+
+## Between 0.2.117 and 0.2.118
+
+- **First run on Windows.** The script checks ran on a GitHub Windows machine for the first time, with Git Bash: 239 of 242 of the secret guard's and 882 of 937 of the helper script's passed. Most misses are the checks' own habits (paths, line endings). One is a fault: a text with thousands of passwords is refused there only after 16 seconds, and the hook is stopped after ten, so such a text still gets through on Windows.
+
+## 0.2.117
+The secret guard stops "Login for the admin portal password: <value>".
+
+- **The gap.** The guard took any words before "for", "of" or "about" for the name of the value, as in "Ticket for the rotated token: OPS-1234", and so let "Admin sign-on for the wiki password: ..." be saved. The words before it now have to name something a value can be: an id, a ticket, a commit, a path and some fifty more. Lines about "credentials" are judged as before.
+- **The evidence.** Experiment 195, on Ubuntu 26.04 and 24.04, macOS 15 and the owner's Mac, three seeds each: 56 to 58 of 60 such lines stopped, 0 before. Of 60 lines about ids, tickets and paths and of 1,943 recorded harmless lines not one more was refused.
+- **The public credential set, scored again.** On the half of CredData that is kept aside from tuning, the guard catches 2,607 of 5,398 (48.3%) of the credentials in other people's code, and refuses 608 of 19,716 (3.08%) of the harmless lines. 0.2.43, the last version scored, gets 2,638 of 5,398 (48.9%) and 630 of 19,716 (3.20%) on the same lines: it stopped 31 more secrets and 22 more harmless lines (`evals/guard/README.md` has the kinds). So about half of the secrets in code still pass: the rule never to save one is the first line of defence.
+- **Still open.** A short password in `{...}`, a password without a digit, one under eight characters in `<...>`; and "Vault path for the wiki password: <a real password>", where the words say it is a path. The list of words is English.
+- **Not covered.** Windows. How people really word such lines: the test lines are made up.
+- Script checks: 972 with bash 3.2; 979 with a newer bash. 7 new ones of the secret guard (now 249).
+
 ## 0.2.116
 The secret guard now stops a real secret in brackets, and one that stands anywhere in a long file.
 

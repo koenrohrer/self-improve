@@ -1,0 +1,1015 @@
+{
+ "what": "experiment 195: what E195-probe.py printed on every system and seed, and the counts of score_creddata.py for four versions of the guard; made-up secrets and counts only",
+ "runs": {
+  "e195_(macos-15,_1951)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 57,
+    "only v": 57,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 5,
+    "v": 5,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 19.8,
+    "v": 20.1
+   }
+  },
+  "e195_(macos-15,_1952)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 56,
+    "only v": 56,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 6,
+    "v": 6,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 19.2,
+    "v": 19.9
+   }
+  },
+  "e195_(macos-15,_1953)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 58,
+    "only v": 58,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 9,
+    "v": 9,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 21.7,
+    "v": 22.2
+   }
+  },
+  "e195_(ubuntu-24.04,_1951)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 57,
+    "only v": 57,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 5,
+    "v": 5,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 10.3,
+    "v": 10.4
+   }
+  },
+  "e195_(ubuntu-24.04,_1952)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 56,
+    "only v": 56,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 6,
+    "v": 6,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 12.0,
+    "v": 12.1
+   }
+  },
+  "e195_(ubuntu-24.04,_1953)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 58,
+    "only v": 58,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 9,
+    "v": 9,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 15.4,
+    "v": 15.8
+   }
+  },
+  "e195_(ubuntu-26.04,_1951)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 57,
+    "only v": 57,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 5,
+    "v": 5,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 13.7,
+    "v": 14.0
+   }
+  },
+  "e195_(ubuntu-26.04,_1952)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 56,
+    "only v": 56,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 6,
+    "v": 6,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 10.0,
+    "v": 10.2
+   }
+  },
+  "e195_(ubuntu-26.04,_1953)": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 58,
+    "only v": 58,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 9,
+    "v": 9,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 17.0,
+    "v": 17.4
+   }
+  },
+  "mac-1951": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 57,
+    "only v": 57,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 5,
+    "v": 5,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 13.6,
+    "v": 13.7
+   }
+  },
+  "mac-1952": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 56,
+    "only v": 56,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 6,
+    "v": 6,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 13.2,
+    "v": 13.4
+   }
+  },
+  "mac-1953": {
+   "login for": {
+    "n": 60,
+    "r": 0,
+    "v": 58,
+    "only v": 58,
+    "only r": 0
+   },
+   "ids and tickets": {
+    "n": 60,
+    "r": 9,
+    "v": 9,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded harmless lines": {
+    "n": 1943,
+    "r": 16,
+    "v": 16,
+    "only v": [],
+    "only r": 0
+   },
+   "recorded lines with a secret": {
+    "n": 865,
+    "r": 853,
+    "v": 853,
+    "only v": 0,
+    "only r": 0
+   },
+   "ms a note": {
+    "r": 13.3,
+    "v": 13.7
+   }
+  }
+ },
+ "creddata": {
+  "v117": {
+   "caught": {
+    "ALL": [
+     2607,
+     5398
+    ],
+    "UUID": [
+     33,
+     1791
+    ],
+    "Password": [
+     887,
+     1164
+    ],
+    "Token": [
+     346,
+     395
+    ],
+    "PEM Private Key": [
+     290,
+     290
+    ],
+    "Key": [
+     175,
+     285
+    ],
+    "Secret": [
+     233,
+     263
+    ],
+    "Auth": [
+     95,
+     226
+    ],
+    "AWS Identifier": [
+     124,
+     165
+    ],
+    "Nonce": [
+     39,
+     97
+    ],
+    "JSON Web Token": [
+     85,
+     86
+    ],
+    "JWK": [
+     0,
+     76
+    ],
+    "Basic Authorization": [
+     64,
+     73
+    ],
+    "PASERK Keys": [
+     0,
+     72
+    ],
+    "PASETO Token": [
+     63,
+     63
+    ],
+    "URL Credentials": [
+     49,
+     49
+    ],
+    "API": [
+     24,
+     39
+    ],
+    "Firebase Domain": [
+     0,
+     36
+    ],
+    "Twilio Credentials": [
+     0,
+     30
+    ],
+    "AWS S3 Bucket": [
+     0,
+     22
+    ]
+   },
+   "false_alarms": {
+    "ALL": [
+     608,
+     19716
+    ],
+    "Key": [
+     252,
+     8514
+    ],
+    "Password": [
+     162,
+     3054
+    ],
+    "API": [
+     13,
+     2236
+    ],
+    "UUID": [
+     2,
+     1643
+    ],
+    "Auth": [
+     8,
+     1475
+    ],
+    "Token": [
+     31,
+     1429
+    ],
+    "Secret": [
+     23,
+     792
+    ],
+    "Credential": [
+     8,
+     202
+    ],
+    "URL Credentials": [
+     27,
+     78
+    ],
+    "JSON Web Token": [
+     17,
+     55
+    ],
+    "PEM Private Key": [
+     37,
+     51
+    ],
+    "Nonce": [
+     0,
+     34
+    ],
+    "Salt": [
+     1,
+     33
+    ],
+    "AWS Identifier": [
+     14,
+     22
+    ],
+    "Dropbox App secret": [
+     0,
+     22
+    ]
+   }
+  },
+  "v116": {
+   "caught": {
+    "ALL": [
+     2607,
+     5398
+    ],
+    "UUID": [
+     33,
+     1791
+    ],
+    "Password": [
+     887,
+     1164
+    ],
+    "Token": [
+     346,
+     395
+    ],
+    "PEM Private Key": [
+     290,
+     290
+    ],
+    "Key": [
+     175,
+     285
+    ],
+    "Secret": [
+     233,
+     263
+    ],
+    "Auth": [
+     95,
+     226
+    ],
+    "AWS Identifier": [
+     124,
+     165
+    ],
+    "Nonce": [
+     39,
+     97
+    ],
+    "JSON Web Token": [
+     85,
+     86
+    ],
+    "JWK": [
+     0,
+     76
+    ],
+    "Basic Authorization": [
+     64,
+     73
+    ],
+    "PASERK Keys": [
+     0,
+     72
+    ],
+    "PASETO Token": [
+     63,
+     63
+    ],
+    "URL Credentials": [
+     49,
+     49
+    ],
+    "API": [
+     24,
+     39
+    ],
+    "Firebase Domain": [
+     0,
+     36
+    ],
+    "Twilio Credentials": [
+     0,
+     30
+    ],
+    "AWS S3 Bucket": [
+     0,
+     22
+    ]
+   },
+   "false_alarms": {
+    "ALL": [
+     608,
+     19716
+    ],
+    "Key": [
+     252,
+     8514
+    ],
+    "Password": [
+     162,
+     3054
+    ],
+    "API": [
+     13,
+     2236
+    ],
+    "UUID": [
+     2,
+     1643
+    ],
+    "Auth": [
+     8,
+     1475
+    ],
+    "Token": [
+     31,
+     1429
+    ],
+    "Secret": [
+     23,
+     792
+    ],
+    "Credential": [
+     8,
+     202
+    ],
+    "URL Credentials": [
+     27,
+     78
+    ],
+    "JSON Web Token": [
+     17,
+     55
+    ],
+    "PEM Private Key": [
+     37,
+     51
+    ],
+    "Nonce": [
+     0,
+     34
+    ],
+    "Salt": [
+     1,
+     33
+    ],
+    "AWS Identifier": [
+     14,
+     22
+    ],
+    "Dropbox App secret": [
+     0,
+     22
+    ]
+   }
+  },
+  "v115": {
+   "caught": {
+    "ALL": [
+     2607,
+     5398
+    ],
+    "UUID": [
+     33,
+     1791
+    ],
+    "Password": [
+     887,
+     1164
+    ],
+    "Token": [
+     346,
+     395
+    ],
+    "PEM Private Key": [
+     290,
+     290
+    ],
+    "Key": [
+     175,
+     285
+    ],
+    "Secret": [
+     233,
+     263
+    ],
+    "Auth": [
+     95,
+     226
+    ],
+    "AWS Identifier": [
+     124,
+     165
+    ],
+    "Nonce": [
+     39,
+     97
+    ],
+    "JSON Web Token": [
+     85,
+     86
+    ],
+    "JWK": [
+     0,
+     76
+    ],
+    "Basic Authorization": [
+     64,
+     73
+    ],
+    "PASERK Keys": [
+     0,
+     72
+    ],
+    "PASETO Token": [
+     63,
+     63
+    ],
+    "URL Credentials": [
+     49,
+     49
+    ],
+    "API": [
+     24,
+     39
+    ],
+    "Firebase Domain": [
+     0,
+     36
+    ],
+    "Twilio Credentials": [
+     0,
+     30
+    ],
+    "AWS S3 Bucket": [
+     0,
+     22
+    ]
+   },
+   "false_alarms": {
+    "ALL": [
+     608,
+     19716
+    ],
+    "Key": [
+     252,
+     8514
+    ],
+    "Password": [
+     162,
+     3054
+    ],
+    "API": [
+     13,
+     2236
+    ],
+    "UUID": [
+     2,
+     1643
+    ],
+    "Auth": [
+     8,
+     1475
+    ],
+    "Token": [
+     31,
+     1429
+    ],
+    "Secret": [
+     23,
+     792
+    ],
+    "Credential": [
+     8,
+     202
+    ],
+    "URL Credentials": [
+     27,
+     78
+    ],
+    "JSON Web Token": [
+     17,
+     55
+    ],
+    "PEM Private Key": [
+     37,
+     51
+    ],
+    "Nonce": [
+     0,
+     34
+    ],
+    "Salt": [
+     1,
+     33
+    ],
+    "AWS Identifier": [
+     14,
+     22
+    ],
+    "Dropbox App secret": [
+     0,
+     22
+    ]
+   }
+  },
+  "v43": {
+   "caught": {
+    "ALL": [
+     2638,
+     5398
+    ],
+    "UUID": [
+     34,
+     1791
+    ],
+    "Password": [
+     898,
+     1164
+    ],
+    "Token": [
+     353,
+     395
+    ],
+    "PEM Private Key": [
+     285,
+     290
+    ],
+    "Key": [
+     174,
+     285
+    ],
+    "Secret": [
+     233,
+     263
+    ],
+    "Auth": [
+     95,
+     226
+    ],
+    "AWS Identifier": [
+     124,
+     165
+    ],
+    "Nonce": [
+     58,
+     97
+    ],
+    "JSON Web Token": [
+     85,
+     86
+    ],
+    "JWK": [
+     0,
+     76
+    ],
+    "Basic Authorization": [
+     64,
+     73
+    ],
+    "PASERK Keys": [
+     0,
+     72
+    ],
+    "PASETO Token": [
+     63,
+     63
+    ],
+    "URL Credentials": [
+     49,
+     49
+    ],
+    "API": [
+     24,
+     39
+    ],
+    "Firebase Domain": [
+     0,
+     36
+    ],
+    "Twilio Credentials": [
+     0,
+     30
+    ],
+    "AWS S3 Bucket": [
+     0,
+     22
+    ]
+   },
+   "false_alarms": {
+    "ALL": [
+     630,
+     19716
+    ],
+    "Key": [
+     252,
+     8514
+    ],
+    "Password": [
+     191,
+     3054
+    ],
+    "API": [
+     13,
+     2236
+    ],
+    "UUID": [
+     2,
+     1643
+    ],
+    "Auth": [
+     8,
+     1475
+    ],
+    "Token": [
+     31,
+     1429
+    ],
+    "Secret": [
+     24,
+     792
+    ],
+    "Credential": [
+     8,
+     202
+    ],
+    "URL Credentials": [
+     27,
+     78
+    ],
+    "JSON Web Token": [
+     17,
+     55
+    ],
+    "PEM Private Key": [
+     37,
+     51
+    ],
+    "Nonce": [
+     0,
+     34
+    ],
+    "Salt": [
+     0,
+     33
+    ],
+    "AWS Identifier": [
+     14,
+     22
+    ],
+    "Dropbox App secret": [
+     0,
+     22
+    ]
+   }
+  }
+ }
+}
