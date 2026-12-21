@@ -37,3 +37,14 @@ real Claude Code sessions.
 2026-12-20 (UTC): the first launch stopped after one session of 24, when the account reached its weekly usage
 limit (resets 2026-12-23); another session was cut off mid-turn. Nothing from that launch is counted: the 24 worlds
 are built again from nothing and all 24 sessions run after the reset, by this plan unchanged.
+
+2026-12-21, written before the second launch's first session. The question, material, counting and rule stay as above. What differs
+in the run, for both arms alike:
+
+- It starts before 2026-12-23: the account shows 0% of its weekly limit used, and the owner said to run now.
+- It runs on a Mac (macOS 26, bash 3.2.57, Python 3.9.6). The hooks and the repo's scripts run under that bash. Checked before the
+  launch on a copy of the repo: the cue comes on the three requests that name a command, not on turn 1, and never in arm r.
+- The stand-ins are subagents of a session that has the owner's own global `CLAUDE.md` (general coding guidelines) and
+  other plugins installed, and may see them.
+- Haiku, Sonnet and Opus are the newest of each that the runner offers, which may be newer than the names the hooks are given.
+- The counting script is `E185-measure.py`, committed with this note.
