@@ -5,7 +5,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 F=os.path.join(HERE,'node_modules','@fontsource','')
 def b64(p): return base64.b64encode(open(F+p,'rb').read()).decode()
 t=open(os.path.join(HERE,'notes-page.src.html')).read()
-t=t.replace('__F_DEP__',b64('departure-mono/files/departure-mono-latin-400-normal.woff2'))
+for k,n in (('__F_STRAND__','strand'),('__F_TITLE__','strand-title')): t=t.replace(k,base64.b64encode(open(os.path.join(HERE,'fonts',n+'.woff2'),'rb').read()).decode())      # drawn by strand_font.py
 t=t.replace('__F_P400__',b64('ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2'))
 t=t.replace('__F_P500__',b64('ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2'))
 from math import cos, sin, radians
@@ -24,29 +24,34 @@ def lum(hx):
     return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]
 def cr(a,b):
     la,lb=sorted((lum(a),lum(b)),reverse=True); return round((la+0.05)/(lb+0.05),2)
-#            L     C     hue
-LIGHT=dict(paper=(.962,.013,85), raise_=(.985,.008,85), text=(.27,.12,268), ink=(.47,.21,266), mute=(.50,.075,266), amber=(.79,.16,78))
-DARK =dict(paper=(.17,.05,268),  raise_=(.21,.055,268), text=(.93,.02,85),  ink=(.74,.13,264), mute=(.72,.055,266), amber=(.80,.16,78))
+#            L     C     hue. Light is glass-fibre laminate, dark is the bottle green of a circuit board.
+LIGHT=dict(paper=(.925,.018,160), raise_=(.965,.012,160), text=(.23,.035,170), ink=(.36,.07,166), mute=(.455,.035,168),
+    you=(.585,.215,32), claude=(.25,.045,170), bare=(.60,.11,62), line=(.80,.028,162), mark=(.36,.07,166), marked=(.965,.012,160), onyou=(.99,.01,60),
+    core=(.33,.022,170), core1=(.42,.025,170), core2=(.22,.02,170), core3=(.80,.03,165))
+DARK =dict(paper=(.205,.038,168),  raise_=(.26,.044,168), text=(.95,.018,150),  ink=(.90,.055,150), mute=(.76,.04,160),
+    you=(.69,.20,36), claude=(.93,.05,110), bare=(.70,.11,66), line=(.37,.045,166), mark=(.90,.055,150), marked=(.235,.045,168), onyou=(.18,.04,30),
+    core=(.56,.035,168), core1=(.76,.04,164), core2=(.40,.035,168), core3=(.93,.03,160), deep=(.262,.056,168),
+    dyou=(.385,.055,163), dclaude=(.45,.05,158), dbare=(.37,.05,140))      # d...: the same wires where they pass a ring that is not theirs
 def block(P):
     H={k:hexof(*v) for k,v in P.items()}
     css=' '.join('--%s: %s;'%(k.rstrip('_'),v) for k,v in H.items())
     return css,H
-# Every text colour on every ground it is set on. Amber is never text: it is a block or the cursor.
-def report(H, paper2, well):
-    G={'paper':H['paper'],'paper at the far corner':paper2,'panel':H['raise_'],'opened row':well}
-    rep={'%s on %s'%(n,g):cr(H[c],G[g]) for n,c in (('text','text'),('label','mute'),('blue','ink')) for g in G}
-    rep['paper on blue (hovered row, pressed button, message)']=cr(H['paper'],H['ink'])
+# Every text colour on every ground it is set on.
+def report(H):
+    G={'paper':'paper','panel':'raise_'}
+    rep={'%s on %s'%(n,g):cr(H[c],H[k]) for n,c in (('text','text'),('label','mute'),('ink','ink')) for g,k in G.items()}
+    if 'deep' in H: rep.update({'text on the case':cr(H['text'],H['deep']),'label on the case':cr(H['mute'],H['deep'])})
+    rep.update({'pressed button, message':cr(H['paper'],H['ink']),'found word':cr(H['marked'],H['mark']),'old snapshot':cr(H['onyou'],H['you'])})
     return rep
-EXTRA=dict(
- light="--paper2: %s; --well: %s; --hi: #ffffff; --lo: rgba(15,28,96,.30); --cast: #2348ce; --ext: #0f1c60; --glow: rgba(242,171,25,.16); --lamp: rgba(242,171,25,.55); --bevel-hi: rgba(255,255,255,.38); --bevel-lo: rgba(0,0,0,.4); --grain-a: .06; --c1: %s; --c2: %s; --c3: %s; --a1: %s; --a2: %s; --a3: %s;" % (hexof(.93,.016,262), hexof(.945,.012,262), hexof(.52,.20,265), hexof(.39,.17,266), hexof(.26,.12,268), hexof(.89,.12,88), hexof(.79,.16,78), hexof(.62,.15,58)),
- dark="--paper2: %s; --well: %s; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: %s; --c2: %s; --c3: %s; --a1: %s; --a2: %s; --a3: %s;" % (hexof(.12,.045,272), hexof(.135,.045,268), hexof(.95,.015,85), hexof(.80,.035,255), hexof(.60,.08,263), hexof(.91,.12,88), hexof(.80,.16,78), hexof(.60,.15,56)))
-GROUND=dict(light=(hexof(.93,.016,262), hexof(.945,.012,262)), dark=(hexof(.12,.045,272), hexof(.135,.045,268)))
 for name,P,ph in (('light',LIGHT,'/*__LIGHT__*/'),('dark',DARK,'/*__DARK__*/')):
-    css,H=block(P); css+=' '+EXTRA[name]; t=t.replace(ph,css); print(name,H)
-    assert '--paper2: %s; --well: %s;'%GROUND[name] in EXTRA[name]
-    rp=report(H,*GROUND[name]); low=min(rp.values()); print('  contrast',rp); print('  lowest text contrast',low)
+    css,H=block(P); t=t.replace(ph,css); print(name,H)
+    rp=report(H); low=min(rp.values()); print('  contrast',rp); print('  lowest text contrast',low)
     assert low>=4.5, (name, rp)
+    wires={k:cr(H[k],H['paper']) for k in ('you','claude','bare','core')}; print('  wires on paper',wires); assert min(wires.values())>=3, wires
 assert '__LIGHT__' not in t and '__DARK__' not in t
+import re
+t=re.sub(r'(?m)^[ \t]*/\*(?!!).*?\*/[ \t]*\n|[ \t]+/\*(?!!)[^\n]*?\*/(?=\n)','',t,flags=re.S)      # nor does it carry the source's comments
+t=re.sub(r'\n[ \t]+','\n',t)      # the source is indented, the page every user gets is not
 assert t.count('__DATA__')==1 and t.isascii()
 import sys
 # python3 build.py --to DIR writes the template into a copy of the plugin (an experiment's variant) and leaves the repo's alone

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.115
+The notes page has a new design, and search on it is quicker to use.
+
+- **The picture.** Each notes file is a ring and each note a wire through it: red for what you said, a twisted pair for what Claude found, bare copper for a note without a source. A note over the limit of 30 misses its ring. Point at a wire to read the note; click it to open the note in the list. On a phone the rings are one row to swipe.
+- **Finding a note.** The search field is at the top and stays there. Matches stand close together under their file, the counts follow the search, and Enter opens the first match.
+- **Changing a note.** An open note says in one line what to do, and "Copy change request" now comes first, before "Copy removal request" and "Copy note".
+- **The letters** of the title and the file names are drawn for this page by `dev/strand_font.py`; the pixel typeface it used before is gone. The page is still one file that loads nothing from anywhere, and what the plugin saves, and how, did not change.
+- **The README** shows the new page. "What it changes" replaces "Where it stands": six results with the plugin next to the same test without it, and the weak spots below them.
+- **What it rests on.** The owner asked for this design and approved it. **No experiment was run on it**, so nothing here says that people find a note faster. `dev/test_page.py` in Chrome on a Mac: 801 of 802 checks.
+- **The one failing check.** A zero-width space inside a note reaches the page as a plain space. The helper script does that on this Mac before the page gets the text; the design has no part in it, and it is not fixed here.
+- **Checks changed openly.** The copy checks follow the new order of the buttons. The labels inside the row of rings that a phone swipes no longer count as a page that scrolls sideways; the width of the page itself is still checked. The stand-in for the program that opens the page is also named `open`, as on a Mac.
+- **What got weaker.** Free places in a file are no longer drawn, only counted (`04/30`). With hundreds of notes one wire is harder to point at than a block was; the search and the list reach every note.
+- **Not covered.** Safari, Firefox, Windows, Linux and a real phone.
+- **Known in this version and in 0.2.114.** The secret guard, when the plugin itself asks it about a saved note, does not recognise a token that stands directly in angle brackets. Where notes are shared with Codex or Copilot (off unless you asked for it), such a note could be sent. Not fixed here.
+- Script checks: 970 with bash 3.2 (unchanged; not run with a newer bash for this version).
+
 ## 0.2.114
 Your saved notes can now be read by new Codex and Copilot sessions too. Off until you ask for it.
 

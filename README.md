@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Claude Code that keeps what you teach it: it saves what you tell it, keeps what it proves, and turns what you repeat into a skill. A tray holds one cube for each note: one colour for a note you stated, amber for one Claude proved, an outline for a free slot.">
+    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Claude Code that keeps what you teach it: it saves what you tell it, keeps what it proves, and turns what you repeat into a skill. Below it a bundle of wires runs through five rings: a ring is a notes file and a wire is a note, red for one you stated, a twisted pair for one Claude proved.">
   </picture>
 </p>
 
@@ -77,21 +77,21 @@ If you would rather be asked first, say "switch self-improve to ask mode": every
 
 ## See what it knows
 
-Ask for the notes page. It is one HTML file on your computer with a cube for every note; open a note and it shows where the note came from and gives you a request to paste back to Claude to change or remove it.
+Ask for the notes page. It is one HTML file on your computer. Every file is a ring and every note a wire that runs through the ring of its file: red for what you said, a twisted pair for what Claude found and proved. Point at a wire to read its note, or type a word to light the wires that match. Open a note and it shows where it came from and gives you a request to paste back to Claude to change or remove it.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-page-dark.png">
-    <img src="assets/notes-page-light.png" width="860" alt="The notes page of the plugin. Title: What Claude has learned. 31 notes in 8 files and 4 skills. Eight trays, one per file (azure-pipelines, dynatrace, n8n, portkey, terraform, working-style, this repo, n8n-automation), each holding one cube per note: blue for a note the user stated, amber for one Claude proved.">
+    <img src="assets/notes-page-light.png" width="860" alt="The notes page of the plugin. Title: What Claude has learned. 31 notes in 8 files and 4 skills. Below a search field, eight rings in a row, one per file (azure-pipelines, dynatrace, n8n, portkey, terraform, working-style, this repo, n8n-automation), with 31 wires woven through them. Each wire is bright where it runs through the ring of its own file and dark where it passes the others: red for a note the user stated, a twisted pair for one Claude proved. Under each ring is its count, such as 04/30.">
   </picture>
 </p>
 
-<p align="center"><em>The notes page shows everything Claude has learned, one cube per note. The notes in this picture are invented.</em></p>
+<p align="center"><em>The notes page shows everything Claude has learned, one wire per note. The notes in this picture are invented.</em></p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-list-dark.png">
-    <img src="assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. The note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy removal request, Copy change request, Copy note. A side column shows the mode, the dates of the next notes check and digest, a request seen once, and recent changes.">
+    <img src="assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. Five wires drop through the ring of the file n8n and end one by one at its notes. The open note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy change request, Copy removal request, Copy note. A column on the left lists the files with the number of notes in each.">
   </picture>
 </p>
 
@@ -130,7 +130,7 @@ Since 0.2.114 new Codex and Copilot sessions can start with your notes too, read
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/evidence-dark.svg">
-    <img src="assets/readme/evidence-light.svg" width="880" alt="Every experiment run so far, each planned and committed before it ran, drawn as a field of blocks in the order they were run. The tall amber blocks are the experiments that changed the plugin, about one in three; the low ones changed nothing. Below it are the numbers of sessions, scripted turns and script checks.">
+    <img src="assets/readme/evidence-light.svg" width="880" alt="Every experiment run so far, each planned and committed before it ran, drawn as rows of small rings in the order they were run. The wire runs through the rings of the experiments that changed the plugin, about one in three, and around the ones that changed nothing. Below it are the numbers of sessions, scripted turns and script checks.">
   </picture>
 </p>
 
@@ -141,11 +141,15 @@ About two experiments in three changed nothing. That is the method doing its wor
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/board-dark.svg">
-    <img src="assets/readme/board-light.svg" width="880" alt="Where it stands. Holds: a fact you state is saved, 60 of 60 on Sonnet and on Haiku; three facts in one message are all kept, 18 of 18 on a small model, 11 of 18 before 0.2.85; saving switched off stays off, 18 of 18 on three models; a one-off is not kept as a rule, in none of 62 sessions; a subagent follows your rules, 6 of 6, against 0 of 6 without the plugin's line; ask mode waits for your yes, 36 of 36. Uneven: a repeated request becomes a skill, which met its bar in 3 of 8 weeks and 19 of 19 in the latest. What learning one repo saved is used in the next repo for 121 of 144 conventions, 29 of 40 on Haiku, up from 57 percent before 0.2.88. Does not hold: a note that is not loaded, when the request does not name the tool, 0 of 6 on a small model with sixty topics, 15 of 17 on Sonnet. Not run: Windows, a real Claude Code session.">
+    <img src="assets/readme/board-light.svg" width="880" alt="What it changes: the same tasks, with a feature and without it. A fix it found is right on the first attempt two days later: 35 of 36 with, 13 of 36 without. Rules said in a long session are saved after Claude Code compacts it, on a small model: 16 of 16 against 0 of 16. A subagent that starts without your rules follows them: 6 of 6 against 0 of 6. An outdated rule is caught before it is used, lines right: 80 of 80 against 54 of 80. A pinned topic is applied though the request does not name it: 16 of 16 against 4 of 16. Repo notes written by hand stay out of git, on a small model: 36 of 36 against 21 of 36. Below that: a fact you state is saved, 60 of 60; one-offs kept as a rule, 0 of 62; ask mode waits for your yes, 36 of 36.">
   </picture>
 </p>
 
-Every limit that is known is written down, with its counts: [what was tested, and the known limits](docs/limits.md).
+<p align="center"><em>Each pair is one experiment: the plugin with the feature against the same plugin without it (experiments 171, 159, 48, 134, 143 and 162, in the order shown).</em></p>
+
+What it learned in one repo carries over to the next: 121 of 144 conventions were used there, up from 57 percent before 0.2.88. A request you repeat became a skill with your corrections in it 19 times of 19 in the latest scripted week; over all eight weeks, three met the bar set for it.
+
+Where it is still weak: with many topics, a note that is not loaded is easily missed when the request names neither the tool nor the subject, most of all on a small model. Naming the tool helps, and pinning a topic fixes it. All of this was measured in scripted sessions; it has not yet been run on Windows or in a real Claude Code session. [What was tested, and the known limits](docs/limits.md) has every count.
 
 On Windows the helper has been checked by simulation on Linux, not yet on a Windows machine: where the files live, Windows line ends, and since 0.2.93 a settings file saved with a byte-order mark in front. Those checks are listed with the limits too.
 
@@ -171,4 +175,4 @@ The plugin is MIT (`LICENSE`), so it can be used at work. Nothing in the reposit
 
 ## Fonts
 
-The notes page embeds Departure Mono and IBM Plex Mono so it never loads anything from the network. Both are under the SIL Open Font License; the license texts are in `plugin/skills/notes-page/scripts/licenses/`. The pictures on this page use the same two typefaces, drawn as outlines by [`dev/readme_art.py`](dev/readme_art.py).
+The notes page embeds two typefaces so it never loads anything from the network. Strand, the one made of parallel wires, was drawn for this project by [`dev/strand_font.py`](dev/strand_font.py) and is under the same MIT license. IBM Plex Mono is under the SIL Open Font License; its license text is in `plugin/skills/notes-page/scripts/licenses/`. The pictures on this page use the same two, drawn as outlines by [`dev/readme_art.py`](dev/readme_art.py).
