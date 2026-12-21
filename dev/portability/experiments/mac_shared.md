@@ -131,3 +131,15 @@ IDs between fresh sessions, same prompt ID on repeat. Keep the editor
 permission independent and verify its revocation while CLI permission is
 still on. No prompt injection. A mutation allowing a duplicate receipt
 should fail if the host invokes both commands.
+
+## Claude native scope
+
+Check whether an isolated Mac process can reach only a scripted loopback
+Messages endpoint with synthetic credentials and no access to personal
+profiles or Keychain. Stop without a turn if isolation is unavailable.
+Use fresh sessions, no tools and synthetic preferences from the pinned
+helper. Require exact original, changed, restored and absent markers,
+no stale or duplicate markers, and no note changes. Distinguish native
+rules discovery from plugin activation. Measure private and sibling
+scope separately because existing user rules can apply globally.
+No custom reader added to Claude and no live inference.

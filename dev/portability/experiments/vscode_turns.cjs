@@ -72,7 +72,7 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
         assert(await selected());
         console.log('ready');
         for await (const line of lines) {
-            const {folder, install, worktree} = JSON.parse(line);
+            const {folder, install, worktree, duplicate, repeat} = JSON.parse(line);
             assert(['a', 'b'].includes(folder));
             if (install && !fs.existsSync(hook)) {
                 const file = (__dirname + '/vscode_start.py').replaceAll("'", "'\\''");
@@ -83,6 +83,11 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
                 }}));
             }
             if (!install && fs.existsSync(hook)) fs.unlinkSync(hook);
+            const second = home + '/.copilot/hooks/duplicate.json';
+            if (duplicate) {
+                const {sessionStart} = JSON.parse(fs.readFileSync(hook)).hooks;
+                write(second, JSON.stringify({version: 1, hooks: {sessionStart}}));
+            }
             const channel = 'ahp-session:/' + crypto.randomUUID();
             const config = {isolation: worktree ? 'worktree' : 'folder'};
             const workingDirectories = [pathToFileURL(lab + '/' + folder).href];
@@ -93,21 +98,29 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
                 const chat = session.defaultChat;
                 assert(session.config.values.isolation === config.isolation && chat.startsWith('ahp-chat:'));
                 await state(chat);
-                const model = await selected();
-                assert(model);
-                const turnId = crypto.randomUUID();
-                dispatch(chat, {type: 'chat/turnStarted', turnId, startedAt: new Date().toISOString(),
-                    message: {origin: {kind: 'user'}, model, text: prompt}});
-                let turn;
-                for (let i = 0; i < 80 && !turn; i++) {
-                    await delay(250);
-                    turn = (await state(chat)).turns?.[0];
+                for (let index = 0; index < (repeat ? 2 : 1); index++) {
+                    const model = await selected();
+                    assert(model);
+                    const turnId = crypto.randomUUID();
+                    dispatch(chat, {type: 'chat/turnStarted', turnId, startedAt: new Date().toISOString(),
+                        message: {origin: {kind: 'user'}, model, text: index ? 'FixtureMaple01.' : prompt}});
+                    let turn;
+                    for (let i = 0; i < 80 && !turn; i++) {
+                        await delay(250);
+                        turn = (await state(chat)).turns?.[index];
+                    }
+                    assert(turn?.state === 'complete' && JSON.stringify(turn.responseParts).includes(answer));
+                    assert(calls.length === 1 && JSON.stringify(calls[0]).includes(prompt));
+                    // Only synthetic inputs go over this private pipe. No request headers.
+                    const messages = calls.pop();
+                    if (index) {
+                        const raw = JSON.stringify(messages);
+                        for (const text of [prompt, 'FixtureMaple01.', answer]) assert.equal(raw.split(text).length, 2);
+                    }
+                    console.log(JSON.stringify(messages));
                 }
-                assert(turn?.state === 'complete' && JSON.stringify(turn.responseParts).includes(answer));
-                assert(calls.length === 1 && JSON.stringify(calls[0]).includes(prompt));
-                // Only synthetic inputs go over this private pipe. No request headers.
-                console.log(JSON.stringify(calls.pop()));
             } finally {
+                if (duplicate) fs.unlinkSync(second);
                 assert(!(await request('disposeSession', {channel})).error);
             }
         }

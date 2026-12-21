@@ -48,23 +48,30 @@ def editor_host(lab):
 
         ids = set()
 
-        def check(cwd, install, worktree, expected):
+        def check(cwd, install, worktree, expected, *, duplicate=False, repeat=False):
             log = lab / "vscode-copilot/events"
             log.write_text("")
-            print(json.dumps(dict(folder=cwd.name, install=install, worktree=worktree)), file=proc.stdin, flush=True)
-            messages = json.loads(receive())
+            job = dict(folder=cwd.name, install=install, worktree=worktree, duplicate=duplicate, repeat=repeat)
+            print(json.dumps(job), file=proc.stdin, flush=True)
+            for _ in range(1 + repeat):
+                verify(json.loads(receive()), expected, "VS Code")
             rows = [json.loads(s) for s in log.read_text().splitlines()]
             if install:
-                start, prompt = rows
-                _, sid, folder, size = start
-                require(sid and sid not in ids and start[0] == "start" and size == len(expected.encode())
-                        and prompt == ["prompt", sid, folder, 0], "editor hook receipts")
+                starts = [row for row in rows if row[0] == "start"]
+                prompts = [row for row in rows if row[0] == "prompt"]
+                print("editor callbacks", len(starts), "startup", len(prompts), "prompt")
+                require(len(starts) == 1 + duplicate and len(prompts) == 1 + repeat
+                        and len(rows) == len(starts) + len(prompts), "editor callback counts")
+                _, sid, folder, _ = starts[0]
+                require(sid and sid not in ids and all(row[1:3] == [sid, folder] for row in rows)
+                        and all(row[3] == 0 for row in prompts)
+                        and sorted(row[3] for row in starts) == [0] * (len(starts) - 1) + [len(expected.encode())],
+                        "editor hook receipts")
                 ids.add(sid)
                 require(Path(folder).parent == lab / "a.worktrees" if worktree else Path(folder) == cwd,
                         "editor cwd")
             else:
                 require(not rows, "editor removal")
-            verify(messages, expected, "VS Code")
             print("VS Code", len(expected.encode()), "bytes", "worktree" if worktree else cwd.name)
 
         try:
@@ -200,6 +207,15 @@ def trial(lab, source, codex, copilot, editor=None):
         (home / "vscode-copilot.md").write_bytes((home / "copilot.md").read_bytes())
         editor(a, True, True, "")
     pair("both", original)
+    if editor:
+        before = snapshot()
+        editor(a, True, False, original, repeat=True)
+        editor(a, True, False, original, duplicate=True)
+        require(before == snapshot(), "editor changed store")
+        policy = home / "vscode-copilot.md"
+        policy.unlink()
+        editor(a, True, False, "")
+        policy.write_bytes((home / "copilot.md").read_bytes())
     controls(lab, helper, SCRIPT, env, original)
     pair("sibling", "", cwd=b)
     changed = edit(NEW, "--replace", OLD)

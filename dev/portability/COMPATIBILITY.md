@@ -16,7 +16,7 @@ uses local scripted providers. No new adapter is approved for everyday use.
 | VS Code 1.151.1 shared inventory | PARTIALLY VERIFIED | L2 [six-stage probe](experiments/vscode_harnesses.js), second root intermittently missing until restart |
 | OpenAI.chatgpt 26.1215.61830 in VS Code | PARTIALLY VERIFIED | Empty window activation and session declaration. Bundled CLI tested separately. No editor hook receipt |
 | Built-in Codex in VS Code | BLOCKED | [AHP](experiments/vscode_providers.cjs) required authentication at creation |
-| Built-in Copilot in VS Code 1.151.1 | VERIFIED NATIVE | L6 [fresh user hook](experiments/vscode_turns.cjs), 12 requests including edits, worktree and removal |
+| Built-in Copilot in VS Code 1.151.1 | VERIFIED NATIVE | L6 [fresh user hook](experiments/vscode_turns.cjs), 16 requests including repeat, duplicate startup, edits, worktree and removal |
 | Copilot repository hooks in VS Code | PARTIALLY VERIFIED | L2 [AHP](experiments/vscode_providers.cjs) both disabled in the restricted workspace |
 | Copilot CLI plugin and user duplicates | VERIFIED NATIVE | L6 [plugin](experiments/copilot_plugin.py) two copies, unsafe together |
 | CLI shell identity | VERIFIED NATIVE | [Codex](experiments/tool_events.py) and [Copilot](experiments/copilot_shell.py), fixed printf only |

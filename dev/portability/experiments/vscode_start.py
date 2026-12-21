@@ -23,7 +23,7 @@ def callback(name):
             out = read(lab, "copilot", sid, cwd, adapter="vscode-copilot")
         except (OSError, ValueError):
             pass
-    elif (name != "prompt" or event["cwd"] != str(cwd) or event["prompt"] != "FixtureMaple00."
+    elif (name != "prompt" or event["cwd"] != str(cwd) or event["prompt"] not in ("FixtureMaple00.", "FixtureMaple01.")
           or set(event) != {"sessionId", "prompt", "timestamp", "cwd"}):
         return {}
     with (lab / "vscode-copilot/events").open("a") as log:

@@ -2818,3 +2818,16 @@ hook IDs with one matching prompt receipt each. No prompt output.
 The separate two-CLI rerun also passed. This is editor agent-host
 transport in a disposable profile, not a UI, warning, signed-in,
 automatic production delivery, or model behavior claim.
+
+### Editor repeat, duplicates and revocation
+
+The b08ccc0 controls passed on 1.151.1 with 16 editor requests and 18 CLI
+requests. One startup and two prompts shared one ID in a two-turn chat.
+The second request contained the prior prompt, reply and exact 528-byte
+frame once each. Copying the whole hook file initially duplicated prompt
+callbacks too. With only startup registered twice, both commands ran for
+the same ID. One returned 528 bytes, the other zero. A scratch mutation
+allowing receipt reuse failed at the outgoing request. Removing editor
+consent while both CLI permissions remained enabled yielded zero bytes.
+This is fresh-session opt-out. History in existing chats can persist.
+Main 1f94709 added handoff tooling with no helper changes.
