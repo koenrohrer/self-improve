@@ -12321,6 +12321,42 @@
     36
    ],
    "decision": "holds; nothing changes"
+  },
+  "E185": {
+   "question": "does repeating a saved line when a request names its command make the first attempt right more often",
+   "sessions": 24,
+   "turns": 96,
+   "plugin": "0.2.111",
+   "first_right_r": [
+    36,
+    36
+   ],
+   "first_right_v": [
+    36,
+    36
+   ],
+   "haiku_r": [
+    18,
+    18
+   ],
+   "haiku_v": [
+    18,
+    18
+   ],
+   "p_one_sided": 1.0,
+   "cue_on_unrelated_turn": [
+    0,
+    12
+   ],
+   "finished": [
+    24,
+    24
+   ],
+   "saved": [
+    0,
+    24
+   ],
+   "decision": "not released; nothing changes"
   }
  }
 }

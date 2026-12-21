@@ -1,23 +1,22 @@
 # Handoff: continuing the self-improve loop
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.111, after experiment 184.
+`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.111, after experiment 185.
 
 ## Where things stand
 
 - **Released:** 0.2.111 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
   releases: 0.2.110, a note the user shared with the team gives way when the team corrects it (experiment 180);
   0.2.111, in auto mode the weekly look back saves what it finds and offers "undo 2" (experiment 182).
-- **Planned and not yet run:** experiment 185, a command cue (`evals/analysis/experiments/E185-a-command-cue.md`,
-  frozen variant on branch `exp/e185-command-cue`). Its first launch was stopped by the account's weekly usage limit
-  after 1 of 24 sessions; nothing was counted. Rebuild all 24 worlds from nothing and run all 24 by the plan as
-  written. Only one planned-and-unrecorded experiment may exist at a time (`dev/test_docs.py` enforces it), so this
-  comes first.
-- **Waiting on a Mac:** the bash 3.2 fix (the notes page's JSON escaping) is on `fix/old-bash-json-5`, on 0.2.111,
-  928 checks. It needs `dev/test_si.py` and `dev/test_secret_guard.py` run under the Mac's own `/bin/bash` (3.2).
-  The user declined compiling or installing a bash; running the Mac's own `/bin/bash` is the test. If both pass,
-  release it as the next 0.2.x by `dev/RELEASING.md`, naming where it ran. Never force push; earlier fix branches
-  stay as they are.
+- **Last experiment:** 185, a command cue: not released, first attempts right 36 of 36 in both arms. No experiment is
+  planned and waiting.
+- **The Mac:** the bash 3.2 fix for the notes page is on `fix/old-bash-json-5` and is **not released**: run on a Mac on
+  2026-12-21, `dev/test_si.py` passed 878 of 928, none of the failures in the notes page's own checks, and
+  `dev/test_secret_guard.py` had not finished after 20 minutes. Left to repair: macOS `sed` allows at most 255 in a `{n}`, so
+  `si.sh sessions` (the look back) finds nothing; the secret guard's time grows with the cube of the text under bash 3.2;
+  `/var` against `/private/var` when saving is switched off in a repo reached through a link. The user declined compiling or
+  installing anything on the Mac.
+- **Still says 184:** the README's evidence picture. `dev/readme_art.py` needs the typefaces from `npm install` in `dev/`.
 - **Waiting on a key or a VM:** live runs of `evals/harness/real.py` (real `claude -p` sessions). Dry and probe modes
   work without a credential; live needs `SELF_IMPROVE_REAL=1` and a key the user controls.
 
@@ -67,9 +66,8 @@ For a new session (person or model) that picks up the work. Read this, then `dev
 - Governance: the Claude agent and the Codex agent together decide what is merged to `main`. Experimental work stays
   on branches and is merged only when it is worth it.
 
-## Next, after experiment 185
+## Next
 
 From the roadmap's priority list: the evidence track (whether saved notes help in later sessions, on real-like
-weeks); a live run of `real.py` once a key or VM exists; the portability review when Codex pushes. Still open from
-recent results: Haiku follows saved command lines less often than Sonnet and Opus (experiments 182, 184), which is
-what experiment 185 tests.
+weeks); a live run of `real.py` once a key or VM exists; the portability review when Codex pushes.
+Haiku's slip on saved command lines (experiments 182, 184) did not come back in experiment 185. The Mac faults above come first.

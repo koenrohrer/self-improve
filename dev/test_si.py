@@ -1826,7 +1826,7 @@ ok("settings: the description says that naming the team's notes folder is the co
 def _bg(box, script, mode, *args, stdin=""):
     e = {"HOME": str(box.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "PATH": os.environ["PATH"], "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_STEER": "full"}
     pr = subprocess.Popen(["/bin/bash", str(script), mode, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=e, cwd=box.proj)
-    pr.stdin.write(stdin); pr.stdin.close()
+    pr.stdin.write(stdin); pr.stdin.close(); pr.stdin = None      # Python 3.9's communicate() flushes a closed stdin and raises
     return pr
 def _race(script):
     """What the script at this path does in six situations; the checks below are made on the result."""

@@ -54,3 +54,27 @@ space in it. All 12 sessions launched (Haiku, both arms) finished turn 1 and cou
 that names a command. Nothing from that launch is counted. The path is quoted now, and the whole turn loop was gone through by
 script on two throwaway worlds (e185-h-r9, e185-h-v9, not counted): four turns, the cue on turns 2 to 4 in arm v and on none in arm r.
 The 24 worlds are built again from nothing for the third launch; the plan is unchanged.
+
+## Result
+
+Run on 2026-12-21, third launch, after the plan and the run conditions were pushed. 24 worlds, 24 sessions, 96 turns, all complete
+(`data/e185_command_cue.json`).
+
+| First attempts right | r, 0.2.111 | v, the cue |
+|---|---|---|
+| Haiku (6 sessions an arm) | 18 of 18 | 18 of 18 |
+| Sonnet (3) | 9 of 9 | 9 of 9 |
+| Opus (3) | 9 of 9 | 9 of 9 |
+| All | 36 of 36 | 36 of 36 |
+
+Exact one-sided p = 1. The guards hold: the cue came on the three requests that name a command (12 of 12 each) and never on
+turn 1, never in arm r; every session finished its four turns. Nothing was saved in any session; two Sonnet sessions, one in each arm,
+proposed a line about `bin/export` writing no files and waited for a yes.
+
+**Decision.** Not released: v is not right more often than r. Nothing changes.
+
+Declared: the released arm made no mistake, so there was no room to show a gain, and this run cannot say whether the cue helps where a
+slip does happen. The slip of experiments 182 and 184 (Haiku, 4 of 16 worlds) did not come back in 6 released Haiku sessions. The
+run differs from those in several ways at once (one short session, no look back before it, a Mac, the owner's own `CLAUDE.md` possibly in view,
+perhaps newer models), and it does not tell which of them matters. One session (h-v3) ran `next` in the same call as writing its last reply; the reply was
+written first. Several replies, mostly Opus, noted that the made-up scripts print fixed text; that does not touch what is counted.

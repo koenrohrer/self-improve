@@ -434,7 +434,7 @@ step behind its own experiment with the plan committed first:
      Experiment 182 (priority 1): the weekly look back saves in auto mode, with an undo line: first attempts right 31 of 36 against 9 of 36 with a user who does not answer the list. **0.2.111.**
      Experiment 183: that undo, given: the right lines removed 6 of 6 ("undo 2") and 3 of 3 ("undo all"), nothing else touched. Holds.
      Experiment 184: a week with saves and slips: digest given 12 of 12, slips saved 11 of 12, nothing saved twice, first attempts 31 of 36. Holds.
-     Experiment 185, planned: a command cue: a request that names a command a saved line holds gets that line again; both arms side by side. 24 sessions.
+     Experiment 185: a command cue: a request that names a command a saved line holds gets that line again: first attempts right 36 of 36 with it and 36 of 36 without. Not released; the slip it was meant for did not come back.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
