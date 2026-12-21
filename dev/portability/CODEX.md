@@ -2758,3 +2758,17 @@ With a scratch tool_events.py resolving codex on the isolated npm PATH
 instead of its hard-coded system path, 0.179.0 also produced the assembled
 sentinel and matching CODEX_THREAD_ID twice. No untrusted callback,
 all five trusted callbacks with matching IDs. No inference or writes.
+
+### Copilot shell identity on 1.0.129
+
+[Probe](experiments/copilot_shell.py), plan db33723. Run python3 -B
+copilot_shell.py with the paired CLI PATH. Three successful commands with
+two local requests each. No login environment. Allowed only the fixture
+printf rule. With startup alone and with observing pre/post commands,
+the assembled sentinel plus COPILOT_AGENT_SESSION_ID matched the startup
+receipt. Top-level deny produced its refusal and no execution sentinel
+or post event. All callbacks in an arm shared the ID. New fields on
+preToolUse are toolCallId and toolName strings and toolArgs object.
+postToolUse adds toolResult object. No helper or file edits attempted.
+This establishes correlation and a single denial, not consent, enforcement
+on other tools, protection after a pause or qualification for D5.

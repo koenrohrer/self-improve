@@ -83,3 +83,18 @@ and top-level deny. Require no execution sentinel on deny, an explicit
 refusal, and hook IDs equal to startup. Capture field types only. Missing
 proof of execution counts as inconclusive, never a successful block on
 its own. No helper or note writes. Keep D5 closed.
+
+## VS Code agent-host discovery
+
+Use the [AHP root](https://github.com/microsoft/agent-host-protocol/blob/main/docs/specification/root-channel.md)
+of an isolated editor, independent of extension activation. Only use a
+socket in that editor's disposable user-data tree or scratch directory.
+No credentials from elsewhere. No turns, auth, trust override or model.
+Check provider registration, session config, session creation, enabled
+flags and removal. Record denied sessions, do not substitute another
+provider. In initial diagnostics copilotcli exposed customizations before
+the first send and codex required sign-in. Compare empty, installed,
+switched, returned and removed. No workspace crossover. Two identical
+commands in distinct files must be counted independently. A user hook
+must be distinguished from a disabled repository hook. No command
+invocation expected in deferred sessions. Keep the workbench probe separate.
