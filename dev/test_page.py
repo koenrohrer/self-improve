@@ -161,7 +161,7 @@ SNAP = """() => {
   return {
     sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
     rows: q('.row:not(.row-sk)').length, skills: q('.row-sk').length, wins: q('.file').length, trays: q('.ring').length,
-    cubes: q('.deck > svg > .wire[style]').length, scripts: q('script:not([data-stamp])').length,
+    cubes: q('.deck .all > .wire').length, scripts: q('script:not([data-stamp])').length,
     odd: q('img, iframe, object, embed, form, link, base, meta[http-equiv], video, audio, a[href^="http"], a[href^="javascript"]').length,
     pwned: typeof window.pwned, lede: (document.getElementById('lede') || {}).textContent || '',
     facts: q('.row:not(.row-sk) .row-fact').map(e => e.getAttribute('data-fact') || e.textContent), wide: wide,
@@ -207,7 +207,7 @@ def scenario(name):
 
 ON_WIRE = """(() => { const at = (w) => { const p = w.querySelector('.run:not(.halo)'), n = p.getTotalLength(), o = []; for (let u = .02; u < .98; u += .01) { const q = p.getPointAtLength(n * u); o.push([q.x, q.y]); } return o; };
   const w = document.querySelector('%s'), b = w.ownerSVGElement.getBoundingClientRect(), off = w.classList.contains('off');
-  const lit = off ? Array.from(w.ownerSVGElement.querySelectorAll('.wire[style]:not(.off)')).flatMap(at) : [];
+  const lit = off ? Array.from(w.ownerSVGElement.querySelectorAll('.all > .wire:not(.off)')).flatMap(at) : [];
   const q = at(w).find(q => q[0] > 8 && q[0] < b.width - 8 && lit.every(l => Math.abs(l[0] - q[0]) > 6 || Math.abs(l[1] - q[1]) > 13)); return [b.left + q[0], b.top + q[1]]; })()"""
 
 
@@ -820,7 +820,7 @@ def _():
 @scenario("jumps")
 def _():
     p = typical(); path = p.build(); pg = B.open(path)
-    click_wire(pg, ".deck > svg > .wire[style]"); pg.wait_for_timeout(700)
+    click_wire(pg, ".deck .all > .wire"); pg.wait_for_timeout(700)
     st = pg.evaluate("(() => { const d = document.querySelector('.row[open]'); if (!d) return null; const r = d.getBoundingClientRect(); return [d.id, r.top >= 0 && r.bottom <= innerHeight + 200]; })()")
     ok("jumps: a click on a wire opens a note and brings it into view", st and st[1], st)
     pg.evaluate("window.scrollTo(0, 0)"); pg.click(".ring:nth-child(3) .map-name"); pg.wait_for_timeout(700)
@@ -1072,11 +1072,11 @@ def _():
     ok("look: with reduced motion no wire is animated", names == ["none"], names)
     pg.context.close()
     pg = B.open(path); pg.wait_for_timeout(1500)
-    rest = pg.evaluate("""(() => { const c = Array.from(document.querySelectorAll('.deck > svg > .wire[style]'));
+    rest = pg.evaluate("""(() => { const c = Array.from(document.querySelectorAll('.deck .all > .wire'));
       return [c.length, c.filter(e => getComputedStyle(e).opacity !== '1' || getComputedStyle(e).transform !== 'none').length,
               c.filter(e => e.getAnimations({ subtree: true }).some(a => a.playState === 'running')).length]; })()""")
     ok("look: 1.5 s after load every wire is at rest and opaque", rest[0] == 18 and rest[1] == 0 and rest[2] == 0, rest)
-    click_wire(pg, ".deck > svg > .wire[style]"); pg.wait_for_timeout(400)
+    click_wire(pg, ".deck .all > .wire"); pg.wait_for_timeout(400)
     ok("look: a click on a wire still opens a note", pg.evaluate("document.querySelectorAll('.row[open]').length") == 1, "")
     # N6: long sentences are not set in pixel capitals (a row is open; now a message shows too)
     pg.click(".row[open] .acts .key"); pg.wait_for_timeout(100)
@@ -1101,7 +1101,7 @@ def _():
         pg = B.open(epath, w, h)
         t = pg.inner_text("body")
         ok(f"look empty @{w}: names the three ways a note gets here", all(k in t for k in ("You tell it", "It works it out", "You ask twice")), [k for k in ("You tell it", "It works it out", "You ask twice") if k not in t])
-        n = pg.evaluate("[document.querySelectorAll('.ring').length, document.querySelectorAll('.deck svg').length, document.querySelectorAll('.deck > svg > .wire[style]').length]")
+        n = pg.evaluate("[document.querySelectorAll('.ring').length, document.querySelectorAll('.deck svg').length, document.querySelectorAll('.deck .all > .wire').length]")
         ok(f"look empty @{w}: one empty ring and no note's wire", n == [1, 1, 0], n)
         btn = pg.evaluate("Array.from(document.querySelectorAll('button')).filter(b => /learn this repo/i.test(b.textContent)).length")
         if btn == 1:

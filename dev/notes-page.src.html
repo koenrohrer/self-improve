@@ -87,17 +87,24 @@
   .far, .near, .shine, .hoop { fill: none; }
   .far { stroke: var(--core2); } .near { stroke: var(--core); } .shine { stroke: var(--core3); stroke-linecap: round; } .s-core1 { stop-color: var(--core1); } .s-corem { stop-color: var(--core); } .s-core2 { stop-color: var(--core2); }
   .wire { cursor: pointer; }
-  .wire { transition: opacity .2s; }
-  .wire.off { opacity: .13; }
+  .wire, .all { transition: opacity .2s; }
+  .g-you { stop-color: var(--you); } .g-claude { stop-color: var(--claude); } .g-none { stop-color: var(--bare); }
+  .d-you { stop-color: var(--dyou); } .d-claude { stop-color: var(--dclaude); } .d-none { stop-color: var(--dbare); }
+  .sift .wire-you .own { stroke: var(--you); } .sift .wire-claude .own { stroke: var(--claude); } .sift .wire-none .own { stroke: var(--bare); }
+  .pointed .all { opacity: .3; }
+  .wire.off { opacity: .16; }
   .hot path { pointer-events: none; }
   .bead { fill: none; stroke: var(--core3); stroke-dasharray: .035 1; stroke-dashoffset: 1.035; animation: signal 1.6s linear infinite; }
   @keyframes signal { from { stroke-dashoffset: .035; } to { stroke-dashoffset: -1; } }
-  .ring { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; }
+  .names { position: relative; height: 44px; }
+  .ring { position: absolute; text-align: center; line-height: 1.3; }
+  .tight { display: flex; gap: 7px; align-items: baseline; }
+  .ring.tight .map-name { padding: 0; min-width: 0; }
   .map-name { display: block; font: 500 13px/1.3 var(--mono); letter-spacing: -.01em; color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0 2px; }
   .map-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ring .sub { display: block; font-size: 12px; }
-  .over { color: var(--text); font-weight: 500; }
-  .tip { position: absolute; z-index: 4; pointer-events: none; width: max-content; max-width: min(400px, calc(100vw - 32px)); background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 3px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+  .over { color: var(--text); font-weight: 500; white-space: nowrap; }
+  .tip { position: absolute; z-index: 4; pointer-events: none; width: max-content; max-width: min(400px, calc(100vw - 32px)); box-shadow: 0 0 0 1px var(--deep), 0 8px 28px rgba(0, 0, 0, .35); background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 3px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
   .tip small { display: block; font-size: 11px; opacity: .8; }
   @keyframes thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   .weave .wire { animation: arrive .01s linear backwards; animation-delay: calc(var(--i) * 1ms); }
@@ -116,8 +123,8 @@
 
   .files { min-width: 0; }
   .none { color: var(--mute); padding: 12px 0; }
-  .file { --g: 90px; margin: 0 0 64px; }
-  .file-head { position: relative; padding: 0 0 18px calc(var(--g) + 40px); min-height: 62px; }
+  .file { --g: 90px; margin: 0 0 48px; }
+  .file-head { position: relative; padding: 0 0 12px calc(var(--g) + 40px); min-height: 62px; }
   .file-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; }
   .file-name { font: 400 33px/1.1 var(--pix); letter-spacing: -.03em; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
   .file-tag { font-size: 13px; color: var(--mute); }
@@ -132,7 +139,7 @@
   .loom { position: relative; }
   .run-down { position: absolute; left: 0; top: 0; width: var(--g); height: 100%; }
   .row { position: relative; }
-  .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; gap: 0 20px; align-items: baseline; padding: 10px 0 10px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
+  .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 62px 72px 14px; gap: 0 20px; align-items: baseline; padding: 8px 0 8px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
   .row-sum:focus-visible { outline-offset: -1px; }
   .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: -1px; background: var(--paper); }
@@ -152,12 +159,15 @@
 
   /* Skills are coils: a routine that was run more than once. */
   .coil { width: 44px; height: 30px; overflow: visible; }
-  .row-sk > .row-sum { grid-template-columns: minmax(0, 1fr) 168px; padding-top: 14px; padding-bottom: 14px; }
+  .row-sk > .row-sum { grid-template-columns: minmax(0, 1fr) 154px 14px; padding-top: 14px; padding-bottom: 14px; }
   .row-sk .coil { position: absolute; left: calc(var(--g) - 34px); top: 14px; }
   .sk-name { display: block; font-size: 16px; line-height: 1.55; font-weight: 500; overflow-wrap: anywhere; }
   .sk-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.6; color: var(--mute); overflow-wrap: anywhere; }
   .row[open] .sk-desc { display: block; }
   .row-src, .row-date { text-align: right; }
+  .row-sum::after { content: "+"; font: 400 22px/1 var(--pix); color: var(--mute); align-self: start; margin-top: 1px; grid-column: -2; grid-row: 1; }
+  .row[open] > .row-sum::after { content: "-"; }
+  .row-sum:hover::after { color: var(--text); }
 
   /* With no notes yet: the three ways a note gets here. */
   .way { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 40px; padding: 20px 0; }
@@ -195,7 +205,7 @@
     .tools { flex-wrap: wrap; gap: 0; }
     .field { padding: 13px 0; }
     .field-wrap { flex: 1 0 60%; }
-    .chips { flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; margin-left: -8px; }
+    .chips { flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
     .chips::-webkit-scrollbar { display: none; }
     .chip { flex: none; padding: 0 8px; gap: 6px; font-size: 12px; }
     .chip .wi { width: 14px; }
@@ -206,12 +216,13 @@
     .file-head, .row-sum, .row-more { padding-left: calc(var(--g) + 22px); }
     .file-name { font-size: 22px; line-height: 1.2; }
     .collar { height: 54px; }
-    .row-sum { grid-template-columns: max-content minmax(0, 1fr); gap: 0 8px; }
-    .row-fact, .sk-body { grid-column: 1 / -1; font-size: 15px; }
+    .row-sum { grid-template-columns: max-content minmax(0, 1fr) 14px; gap: 0 8px; }
+    .row-fact, .sk-body { grid-column: 1 / 3; grid-row: 1; font-size: 15px; }
     .row-src, .row-date { text-align: left; }
     .row-date::before { content: "\00b7\00a0"; }
     .row-date:empty { display: none; }
-    .row-sk > .row-sum { grid-template-columns: minmax(0, 1fr); }
+    .row-sk > .row-sum { grid-template-columns: minmax(0, 1fr) 0 14px; }
+    .row-sk .row-src { grid-column: 1; }
     .row-sk .coil { left: 0; width: 36px; }
     .way { grid-template-columns: 30px minmax(0, 1fr); gap: 4px 16px; }
     .way-g .wi { width: 30px; }
@@ -504,7 +515,7 @@
     say('No notes yet and ' + skillCount + '.', 'Open a skill to see where it is saved and what the plugin did to it.');
   } else {
     say(plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') + '.',
-      'Every wire is a note and runs through the ring of its file. There is room for ' + cap + ' per file.');
+      'Each wire is a note, lit where it runs through the ring of its file. Open one to see its source, change it or remove it.');
   }
   if (hasSkills) document.getElementById('nomatch').textContent = 'No notes or skills match that filter.';
 
@@ -543,9 +554,9 @@
     decks = []; wires = {};
     var list = groups.length ? groups : [{ name: 'no notes file yet', facts: [], bare: true }];
     /* on a wide screen the index beside the list has the same links for the keyboard */
-    var phone = W <= 860, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / (phone ? 92 : list.length > 16 ? 112 : 140)));
+    var phone = W <= 860, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / 90));
     var rows = Math.ceil(list.length / per), at = 0;
-    var A = rows === 1 ? (phone ? (list.length < 3 ? 60 : 44) : list.length < 4 ? 78 : 58) : rows === 2 ? (phone ? 30 : 40) : rows < 5 ? 26 : 20;    /* half the opening of a ring */
+    var A = rows === 1 ? (phone ? (list.length < 3 ? 60 : 44) : list.length < 4 ? 78 : 58) : rows === 2 ? (phone ? 30 : 34) : rows < 5 ? 24 : 20;    /* half the opening of a ring */
     for (var r = 0; r < rows; r++) {
       var n = Math.floor(list.length / rows) + (r < list.length % rows ? 1 : 0);
       deck(list.slice(at, at + n), at, W, A, r, first); at += n;
@@ -555,8 +566,8 @@
   function facts(set) { return set.reduce(function (n, g) { return n + g.facts.length; }, 0); }
   function deck(set, from, W, A, r, first) {
     var m = set.length, phone = W <= 860, gap = W / m, all = [], j;
-var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), ls = Math.min(s * .82, A * 2.3 / Math.max(1, facts(set))), w = Math.max(.7, Math.min(2.8, s * .66, ls * 1.05));
-        set.forEach(function (g, k) { g.facts.forEach(function (f, i) { all.push({ f: f, k: k, i: i, id: 'r' + (from + k) + '-' + i, y: [] }); }); });
+    var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), ls = Math.min(s * .66, A * 2.1 / Math.max(1, facts(set))), w = Math.max(.7, Math.min(2.8, s * .66, ls * 1.1));
+    set.forEach(function (g, k) { g.facts.forEach(function (f, i) { all.push({ f: f, k: k, i: i, id: 'r' + (from + k) + '-' + i, y: [] }); }); });
     /* every file's wires change sides at a pace of their own, so the rope sweeps instead of repeating */
     function side(k, j) { return (Math.floor((j + k * 1.7) / (1 + k % 3)) + k) % 2 === 0; }
     /* lanes: at every ring, which wires go through and where the others pass */
@@ -582,9 +593,19 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
     });
     function X(k) { return gap * (k + .5); }
     function half(cls, k, sweep, off, sw) {
-      return sv('path', { 'class': cls, stroke: 'url(#' + (sweep ? 'f' : 'n') + from + ')', 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + (X(k) + off) + ' ' + (mid + A + rim / 2) }, svg);
+      return sv('path', { 'class': cls, stroke: 'url(#' + (sweep ? 'f' : 'n') + from + ')', 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'H' + X(k) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + X(k) + ' ' + (mid + A + rim / 2) + 'H' + (X(k) + off) }, svg);
     }
     for (j = 0; j < m; j++) { half('hoop', j, 1, 0, rim); sv('path', { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
+    /* a wire is bright where it runs through its own ring and an ember where it passes the others */
+    function glow(k, kind) {
+      var id = 'g' + (from + k) + kind;
+      if (!glows[id]) {
+        glows[id] = 1; var lg = sv('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse', x1: X(k) - reach, x2: X(k) + reach }, defs);
+        [[0, 'd'], [.3, 'g'], [.7, 'g'], [1, 'd']].forEach(function (c) { sv('stop', { offset: c[0], 'class': c[1] + '-' + kind }, lg); });
+      }
+      return id;
+    }
+    var glows = {}, reach = Math.min(gap * .95, 260), every = sv('g', { 'class': 'all' }, svg);
     var bundle = Math.min(s, A * 1.5 / Math.max(1, all.length)), airy = ls > w + .5;
     all.forEach(function (t, i) {
       var y0 = mid + (i - (all.length - 1) / 2) * bundle, d = 'M-10 ' + y0.toFixed(1), x = -10, y = y0;
@@ -595,7 +616,8 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
         t.pts.push([a, ny]);
         if (j < m) { x = nx + flat; d += 'H' + x.toFixed(1); t.pts.push([x, ny]); y = ny; }
       }
-      t.d = d; t.node = wire(d, t.f.kind, w, svg, airy && 1.5); wires[t.id] = t.node;
+      t.d = d; t.node = wire(d, t.f.kind, w, every, airy && 1.5);
+      var own = t.node.querySelector('.run:not(.halo)'); own.setAttribute('class', 'run own'); own.setAttribute('stroke', 'url(#' + glow(t.k, t.f.kind) + ')'); wires[t.id] = t.node;
       t.node.style.setProperty('--i', Math.round(Math.min(540, r * 90 + i * Math.min(16, 400 / all.length))));
     });
     var hot = sv('g', { 'class': 'hot' }, svg);
@@ -605,18 +627,20 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
     }
     if (first) rope.classList.add('weave');
     for (j = 0; j < m; j++) {
-      half('hoop', j, 0, 0, rim);
+      half('hoop', j, 0, 1, rim);
       sv('path', { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
     }
     box.appendChild(svg);
-    var foot = el('div'); foot.style.cssText = 'position:relative;height:' + 42 + 'px'; box.appendChild(foot);
+    var foot = el('div', 'names'), tight = gap < 150; box.appendChild(foot);
+    rope.appendChild(box);
     set.forEach(function (g, k) {
-      var lab = el('div', 'ring'), n = g.facts.length; lab.style.left = X(k) + 'px'; lab.style.width = Math.max(40, gap - 10) + 'px';
+      var lab = el('div', 'ring' + (tight ? ' tight' : '')), n = g.facts.length;
       if (g.bare) lab.appendChild(el('span', 'map-name', g.name));
       else { var a = el('a', 'map-name', g.name); a.href = '#w' + (from + k); a.title = g.tag || g.name; if (!phone) a.tabIndex = -1; lab.appendChild(a); }
-      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n) + (g.where === 'other' ? ', repo' : ''))); foot.appendChild(lab);
+      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n) + (g.where === 'other' && !tight ? ', repo' : ''))); foot.appendChild(lab);
+      if (tight) { lab.style.maxWidth = gap * 2 - 14 + 'px'; lab.style.top = k % 2 * 24 + 'px'; } else lab.style.maxWidth = gap - 10 + 'px';
+      lab.style.left = Math.max(8, Math.min(X(k) - lab.offsetWidth / 2, W - lab.offsetWidth - 8)) + 'px';
     });
-    rope.appendChild(box);
     var D = { all: all, svg: svg, hot: hot, box: box, w: w, H: H, cur: null }; decks.push(D);
     function near(e) {
       var b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, best = null, lit = null, bd = 1e9, ld = 9;
@@ -634,7 +658,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
       if (e.pointerType === 'touch') return;
       var t = near(e); point(D, t);
       svg.style.cursor = t ? 'pointer' : '';
-      if (t) { var b = box.getBoundingClientRect(), x = e.clientX - b.left; tip.style.left = Math.max(16, Math.min(x - 40, W - tip.offsetWidth - 16)) + 'px'; }
+      if (t) { var b = box.getBoundingClientRect(), x = e.clientX - b.left; tip.style.left = Math.max(16, Math.min(x - 40, W - tip.offsetWidth - 16)) + 'px'; tip.style.top = e.clientY - b.top + (e.clientY + 40 + tip.offsetHeight < innerHeight ? 26 : -tip.offsetHeight - 18) + 'px'; }
     });
     svg.addEventListener('pointerleave', function () { point(D, null); });
     svg.addEventListener('click', function (e) { var t = near(e); if (t) { point(D, null); jump(t.id); } });
@@ -643,11 +667,11 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   function point(D, t) {
     if (D.cur === t) return; D.cur = t;
     while (D.hot.firstChild) D.hot.removeChild(D.hot.firstChild);
-    tip.classList.toggle('hidden', !t); if (!t) return;
+    tip.classList.toggle('hidden', !t); D.svg.classList.toggle('pointed', !!t); if (!t) return;
     wire(t.d, t.f.kind, D.w + 2, D.hot, 7); sv('path', { 'class': 'bead', d: t.d, 'stroke-width': D.w + 2, pathLength: 1 }, D.hot);
     tip.textContent = ''; tip.appendChild(document.createTextNode(short(t.f.text, 220)));
     tip.appendChild(el('small', null, (groups[+t.id.slice(1).split('-')[0]].name) + ', ' + WHO[t.f.kind].toLowerCase()));
-    D.box.appendChild(tip); tip.style.top = D.svg.clientHeight + 46 + 'px';
+    D.box.appendChild(tip);
   }
   var WHO = { you: 'You', claude: 'Claude', none: 'No source' };
   function fill(n) { return pad(n) + '/' + pad(cap) + (n > cap ? ' over' : (n === cap ? ' full' : '')); }
@@ -706,8 +730,8 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
         d.style.setProperty('--x', x(i).toFixed(2) + 'px'); d.style.setProperty('--s', s.toFixed(2) + 'px');
         var sum = d.firstChild, old = sum.querySelector('.tap'), end = g + (g > 60 ? 27 : 13), k = L.g.facts[i].kind; if (old) sum.removeChild(old);
         var p = sv('svg', { 'class': 'tap', 'aria-hidden': 'true', focusable: 'false' }); sum.insertBefore(p, sum.children[1]);
-        wire('M' + x(i).toFixed(2) + ' 0V11Q' + x(i).toFixed(2) + ' 22 ' + (x(i) + 11).toFixed(2) + ' 22H' + end, k, t, p);
-        sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 22, r: 3.2 }, p);
+        wire('M' + x(i).toFixed(2) + ' 0V9Q' + x(i).toFixed(2) + ' 20 ' + (x(i) + 11).toFixed(2) + ' 20H' + end, k, t, p);
+        sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 20, r: 3.2 }, p);
       });
     }
     [L.col, L.run].forEach(function (s) {
@@ -834,6 +858,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   if (cd) statRow('Notes check', cd.time <= today0.getTime() ? 'due: say "clean up my notes"' : cd.text, cd.time <= today0.getTime() ? 'due' : null);
   if (data.digest === 'off') statRow('Digest', 'off');
   else if (dd) statRow('Digest', dd.time <= today0.getTime() ? 'due with your next request' : dd.text);
+  if (stat.children.length) statRow('Room', cap + ' per file');
   if (stat.children.length) document.getElementById('statblock').classList.remove('hidden');
 
   var once = document.getElementById('once'), seen = 0;
@@ -879,12 +904,12 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   function paintChips() { chipEls.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-src') === source ? 'true' : 'false'); }); }
   var tally = document.getElementById('tally');
   function apply() {
-    var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false, found = 0;
+    var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false, found = 0, notes = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) {
       var hit = (!term || d.getAttribute('data-text').indexOf(term) !== -1) && (source === 'all' || d.getAttribute('data-kind') === source);
       d.classList.toggle('hidden', !hit);
       if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
-      if (hit) { any = true; found++; }
+      if (hit) { any = true; found++; if (wires[d.id]) notes++; }
     });
     links.forEach(function (l) {
       var sec = document.getElementById(l.id), k = sec.querySelectorAll('.row:not(.hidden)').length;
@@ -893,7 +918,7 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
     });
     looms.forEach(strand);
     document.getElementById('nomatch').classList.toggle('hidden', any || !active);
-    tally.textContent = active ? found + ' found' : ''; if (term && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
+    tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); if (term && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
     mark(term);
   }
   if (total) {
@@ -908,8 +933,9 @@ var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16
   }
   q.addEventListener('input', function () {
     apply();
-    var top = files.getBoundingClientRect().top;      /* bring the first match on screen, with the rope still in sight if it fits */
-    if (q.value.trim() && (top < 60 || top > innerHeight * .6)) window.scrollBy(0, top - Math.min(innerHeight * .5, rope.clientHeight + 100));
+    if (!q.value.trim()) return;                      /* bring the matches on screen, with the whole rope above them if it fits */
+    var bar = document.querySelector('.tools').offsetHeight, fits = rope.offsetHeight + bar < innerHeight * .62, at = files.getBoundingClientRect().top;
+    if (at > innerHeight * .7 || at < bar) window.scrollBy(0, fits ? rope.getBoundingClientRect().top - bar : at - bar - 24);
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && document.activeElement === q && q.value.trim()) {
