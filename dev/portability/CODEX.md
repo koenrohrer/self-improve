@@ -2541,3 +2541,41 @@ Next on the Mac: prove fresh-session identity and single delivery in each
 VS Code harness, then repeat the edit and removal sequence at the outgoing
 request boundary. No actual editor, model, new writer or install here.
 Keep 0.139.0 fork and 1.0.129 startup gates, D5, Q20 and D9. No nomination.
+
+### Shared history, F67 and Q31 follow-up (2026-12-21)
+
+- [Native shared history](experiments/shared_history.py) 2500fc8,
+  plan 5717b34. Two passing Linux Codex 0.172.0-alpha.2 runs.
+  Initially rejected the persistent thread's string transcript_path
+  because the ephemeral probe had null. Check type only, never read it.
+  Ten successful scripted turns contributed 528 frame bytes once at
+  startup. Each outgoing request still held one copy (5280 total).
+  Fork and resume retained only the original without another delivery.
+  Fresh threads carried the replacement, zero after revoking Codex,
+  the restored original after reversing the edit and zero after removal.
+  16 requests per run. The peer Copilot comparison was synthetic.
+  This is transport with a loopback script, not model recall or native
+  undo. The 0.139.0 fork gate stays closed.
+- [F67](experiments/checkout_sections.py) 5392ba9 and
+  [comparison](experiments/test_checkout_sections.py) 1d420e8, plan
+  58efc04. Both formats passed 14 cases each. Six recoveries per
+  format, including a managed marker and closed fences. The original
+  also admitted rows below details markup and a list opening a comment.
+  Accept F67. Propose only known note headings and explicit structural
+  boundaries. Do not ignore all headings, since Archive and Examples
+  could reactivate retired text. No general Markdown support, no
+  integration or consensus claimed. Host, root and digest checks stay.
+- [Q31](experiments/copilot_history.py) df9edc1, plan ba01d17.
+  HTTP and counter self-tests passed. A disposable simulated client
+  exercised 30 commands, including both hook subprocesses and resume
+  accounting. No native Copilot result here. Do not use prompt fallback.
+  Shared command suite, pinned reader and 11 branch tests passed,
+  including reproduction of historical pending saves.
+
+Next on the Mac, from dev/portability/experiments, run
+`python3 -B copilot_history.py --self-test` then
+`python3 -B copilot_history.py /absolute/disposable/node_modules/.bin/copilot`
+with the isolated 1.0.129 install described above. Report incompatible
+protocols or missing history without relaxing the assertions. Check the
+two actual VS Code harnesses independently. Keep D5, Q20, P2a/P2b and
+the existing merge restriction. No nomination.
