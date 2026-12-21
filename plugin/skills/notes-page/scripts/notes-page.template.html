@@ -84,7 +84,7 @@ code { font: inherit; font-weight: 500; }
 .sift .wire-you .own { stroke: var(--you); } .sift .wire-claude .own { stroke: var(--claude); } .sift .wire-none .own { stroke: var(--bare); }
 .pointed .all { opacity: .3; }
 .wire.off { opacity: .16; }
-.hoop, .shine, .ring { transition: opacity .2s; } .dim { opacity: .3; } .hoop.dim { opacity: 1; stroke: var(--core2); } .shine.dim { opacity: 0; }
+.hoop, .shine, .ring { transition: opacity .2s; } .dim, .pointed + .names .ring:not(.its) { opacity: .45; } .hoop.dim, .pointed .hoop:not(.its) { opacity: 1; stroke: var(--core2); } .shine.dim, .pointed .shine:not(.its) { opacity: 0; }
 .hot path { pointer-events: none; }
 .bead { fill: none; stroke: var(--core3); stroke-dasharray: .035 1; stroke-dashoffset: 1.035; animation: signal 1.6s linear infinite; }
 @keyframes signal { from { stroke-dashoffset: .035; } to { stroke-dashoffset: -1; } }
@@ -133,6 +133,7 @@ code { font: inherit; font-weight: 500; }
 .row-sum::-webkit-details-marker { display: none; }
 .row-sum:focus-visible { outline-offset: -1px; }
 .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: -1px; background: var(--paper); }
+.row:last-child .cut { margin-left: -2px; }
 .tap { position: absolute; left: 0; top: 0; width: 130px; height: 30px; overflow: visible; }
 .row-fact { max-width: 64ch; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; text-wrap: pretty; }
 .row-fact code, .log code { background: var(--raise); padding: 1px 5px; border-radius: 2px; }
@@ -509,9 +510,9 @@ var g = wire('M0 4H' + (len || 22), kind, 3, s); if (g.children[1]) g.children[1
 }
 function coil(mark) {
 var s = sv('svg', { 'class': 'coil', viewBox: '0 0 44 30', 'aria-hidden': 'true', focusable: 'false' });
-[0, 1, 2].forEach(function (i) {
+(mark === 'created' ? [0, 1.6] : [0, 1, 2]).forEach(function (i) {
 var r = 13 - i * 4, k = mark === 'created' || (mark === 'fixed' && i === 2) ? 'claude' : 'you';
-wire('M' + (22 - r) + ' 15a' + r + ' ' + r + ' 0 1 1 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 1 ' + -2 * r + ' 0', k, 1.8, s);
+wire('M' + (22 - r) + ' 15a' + r + ' ' + r + ' 0 1 1 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 1 ' + -2 * r + ' 0', k, mark === 'created' ? 2.6 : 1.8, s);
 });
 return s;
 }
@@ -534,7 +535,7 @@ if (first) setTimeout(function () { rope.classList.remove('weave'); }, 1600);
 function facts(set) { return set.reduce(function (n, g) { return n + g.facts.length; }, 0); }
 function deck(set, from, W, A, r, first) {
 var m = set.length, phone = W <= 860, gap = W / m, all = [], j;
-var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), ls = Math.min(s * .66, A * 2.1 / Math.max(1, facts(set))), w = Math.max(.7, Math.min(2.8, s * .66, ls * 1.1));
+var rim = Math.max(6, A * .24), rx = Math.max(10, A * .42), s = Math.min(A * .16, 9, A * 1.72 / cap), ls = Math.min(s * .6, A * .95 / Math.max(1, facts(set))), w = Math.max(.7, Math.min(2.8, s * .62));
 set.forEach(function (g, k) { g.facts.forEach(function (f, i) { all.push({ f: f, k: k, i: i, id: 'r' + (from + k) + '-' + i, y: [] }); }); });
 function side(k, j) { return (Math.floor((j + k * 1.7) / (1 + k % 3)) + k) % 2 === 0; }
 var most = 0;
@@ -607,7 +608,7 @@ lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n) + (g.where
 if (tight) { lab.style.maxWidth = gap * 2 - 14 + 'px'; lab.style.top = k % 2 * 24 + 'px'; } else lab.style.maxWidth = gap - 10 + 'px';
 lab.style.left = Math.max(8, Math.min(X(k) - lab.offsetWidth / 2, W - lab.offsetWidth - 8)) + 'px';
 });
-var D = { all: all, svg: svg, hot: hot, box: box, w: w, H: H, cur: null }; decks.push(D);
+var D = { all: all, svg: svg, hot: hot, box: box, w: w, H: H, from: from, m: m, cur: null }; decks.push(D);
 function near(e) {
 var b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, best = null, lit = null, bd = 1e9, ld = 9;
 all.forEach(function (t) {
@@ -635,7 +636,9 @@ var tip = el('div', 'tip hidden');
 function point(D, t) {
 if (D.cur === t) return; D.cur = t;
 while (D.hot.firstChild) D.hot.removeChild(D.hot.firstChild);
-tip.classList.toggle('hidden', !t); D.svg.classList.toggle('pointed', !!t); if (!t) return;
+tip.classList.toggle('hidden', !t); D.svg.classList.toggle('pointed', !!t);
+for (var k = D.from; k < D.from + D.m; k++) rings[k].forEach(function (x) { x.classList.toggle('its', !!t && k === D.from + t.k); });
+if (!t) return;
 wire(t.d, t.f.kind, D.w + 2, D.hot, 7); sv('path', { 'class': 'bead', d: t.d, 'stroke-width': D.w + 2, pathLength: 1 }, D.hot);
 tip.textContent = ''; tip.appendChild(document.createTextNode(short(t.f.text, 220)));
 tip.appendChild(el('small', null, (groups[+t.id.slice(1).split('-')[0]].name) + ', ' + WHO[t.f.kind].toLowerCase()));
