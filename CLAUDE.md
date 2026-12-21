@@ -4,7 +4,7 @@ Owned by Claude. The owner of the repo leads: goals, priorities and limits come 
 improves it, adds to it and prunes it, without being asked for each step.
 
 **Start here:** `dev/HANDOFF.md` (where things stand, and the rules that are never bent), then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`.
+`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`.
 
 ## Claude may do alone
 

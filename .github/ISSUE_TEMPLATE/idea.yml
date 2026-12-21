@@ -1,0 +1,13 @@
+name: An idea
+description: Something the plugin could do better.
+body:
+  - type: textarea
+    id: now
+    attributes:
+      label: What do you do today, and what is annoying about it?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would be better, and how would you notice?

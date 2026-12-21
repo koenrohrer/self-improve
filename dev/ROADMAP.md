@@ -1,5 +1,7 @@
 # Roadmap: five changes to the design
 
+**The work list since 2026-12-21 is `dev/IMPROVEMENTS.md`: thirty improvements, each with what "done" means.** This file keeps the history and the experiments behind it.
+
 Where the plugin goes after 0.2.36, and how each step is judged. The steps come from reading
 Anthropic's 2026 engineering posts on agent memory and on prompts for current models against
 this plugin's own eval results (see `evals/README.md`). One release per step. A step ships only

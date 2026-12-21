@@ -1,0 +1,82 @@
+# The thirty improvements: what each one means, and when it is done
+
+Agreed with the owner on 2026-12-21. This is the work list; `dev/ROADMAP.md` keeps the history and the experiments behind it.
+
+## What "improved" and "done" mean here
+
+**Improved** means a number moved the right way against the version before it, measured the same way in both, and nothing it could break got worse. A new ability starts from zero, so for
+those the number is the share of cases that work.
+
+**Done** means all six hold:
+
+1. The line under "Done when" below is met, and the evidence is in the repo: an experiment, a check, or a page anyone can open.
+2. The plan and the threshold were on `main` before the run that decided it.
+3. Every script check passes on Ubuntu, macOS and, from item 2 on, Windows. The new behaviour has a check that fails without it.
+4. An ordinary prompt costs no more time than before (the median, within 5 ms), and no more text in the session unless the item says why.
+5. The reference, the limits and the changelog say what it does and what it does not do.
+6. It is in a released version, or, where nothing ships to users, on `main`.
+
+An item that misses its line is **not done**: it is changed and tried again with a new plan, or dropped with the reason written here. "Partly" is a state, never a result.
+
+States: **open**, **working** (being built or tested), **waiting** (needs something from the owner, named in the last column), **done** (with the version), **dropped** (with the reason).
+
+## Trust and safety
+
+| # | Improvement | Today | Done when | State |
+|---|---|---|---|---|
+| 11 | The secret guard stops secrets in brackets and deep in long files | 0 of 75 in plain brackets, 5 to 11 of 24 in long files | at least 90% and 23 of 24, no clean text refused, on four systems (experiment 194) | working |
+| 12 | A look through saved notes for secrets that an older guard let in | none | 40 planted secrets in notes, skills and the log: at least 38 found; none of 200 clean notes named; it shows the file and line, never the value; nothing is changed without a yes | open |
+| 13 | A write the guard cannot check in time is refused | it goes through | every text over the time limit is refused with a reason, on every system; no clean text up to 200 KB reaches the limit | working |
+| 14 | A fresh score on the public credential set | last scored before 0.2.112 | the set of `evals/guard` scored on GitHub's machines for the released guard; recall not lower than the last score and false alarms not higher, or the difference explained line by line | open |
+| 15 | A full history, and one step back for any note | "undo that" for the latest save; the log keeps old text | any of the last 100 changes can be listed and taken back by a script; 100 of 100 random sequences of saves, edits and undos end byte for byte where they should | open |
+| 31 | "Login for the admin portal password: ..." is stopped (found on the way) | saved | at least 90% of 60 such lines stopped, and no more lines about ids and tickets refused than today | open |
+
+## What it can do
+
+| # | Improvement | Today | Done when | State |
+|---|---|---|---|---|
+| 1 | Notes work both ways in VS Code Copilot and Codex | new sessions start with the notes, read only, from the documentation, untested in the real apps | a fact told there is saved through the same guard and log, and a new session in each app starts with it; every script path checked here, and once by hand in the real app | open; the last step is waiting: a machine with Copilot, and Codex once its limit is back |
+| 2 | Windows without Git Bash | needs Git Bash | install, save, load, guard and undo pass on a GitHub Windows machine with Git Bash taken off the path | open |
+| 3 | A track record per note | a date and a source | each note shows how often it was loaded for a matching request, corrected and re-checked; counts equal a replayed script of 200 events; no extra text in the session | open |
+| 4 | Notes that went stale or are contradicted get retired | the notes check, when asked | of 20 planted stale or contradicted notes at least 18 are offered for removal, of 40 good ones at most 1; nothing goes without a yes | open |
+| 5 | Team notes that correct themselves | a branch ready for a pull request; corrections are taken over when read | a correction merged by one person reaches a second person's next session without a command, in 20 of 20 scripted cases; their own lines never change silently | open |
+| 6 | Never replace what the user said without asking | 2 of 108 sessions in ask mode did | 0 of 108 replace it, and at least as many offer the change as today; a script stops it, not a sentence | open; needs sessions on the owner's Mac |
+| 7 | The right note is found by meaning | matching words | of 100 requests that share no word with the note they need, at least 70 bring it up, and wrong notes do not rise; no download, no service | open |
+| 8 | Bring in what is already there | nothing | `CLAUDE.md`, Copilot instructions and Cursor rules are read, shown as a list and saved after a yes; 0 lines lost or doubled on 20 sample repos; secrets are left out | open |
+| 9 | Notes on more than one computer | nothing | two folders through a private git repo or a synced folder: 100 random series of edits end the same on both sides, no line lost, a conflict is shown and never guessed | open |
+| 10 | Skills are tried before they are kept | saved on the second request | every new skill has its steps run once in a throwaway copy first; of 20 planted broken skills at least 18 are caught | open; needs sessions on the owner's Mac |
+
+## How it is built
+
+| # | Improvement | Today | Done when | State |
+|---|---|---|---|---|
+| 16 | The 2,560-line script is split | one file of 2,560 lines | no file over 600 lines, each with one job; all checks give the same results; no slower | open |
+| 17 | One core, thin adapters | Claude Code, Codex and Copilot code in one place | saving, loading and the guard know no app's name; an adapter is under 150 lines; a made-up fourth app is added in a check without touching the core | open |
+| 18 | Faster hooks on long notes | 200 KB: 3.9 s on a Mac | under 1.5 s for 200 KB, under 15 ms for a note (median, Mac) | working |
+| 19 | The fast test run covers Windows | Ubuntu and macOS only | all 62 sections run on GitHub's Windows machine on every push, none skipped without a written reason | open |
+
+## Proof
+
+| # | Improvement | Today | Done when | State |
+|---|---|---|---|---|
+| 20 | Real Claude Code sessions | stand-ins | the core script (tell, new session, follow, correct, undo) in at least 30 real sessions, plan first | waiting: whether real sessions may run, and on which account |
+| 21 | Real people, real weeks | nobody but the owner | five people, two weeks, counted from their own logs, with their consent; what they dropped is written down | waiting: the people |
+| 22 | Real Copilot and Codex | documentation only | item 1's script by hand in each app, with the versions noted | waiting: access to both |
+| 23 | Against Claude Code's own memory | never compared | the same script with the plugin, with the built-in memory and with both; at least 30 sessions each; published whatever it shows | open; needs sessions on the owner's Mac |
+
+## How people find and use it
+
+| # | Improvement | Today | Done when | State |
+|---|---|---|---|---|
+| 24 | A README that shows it in ten seconds | long, with the numbers far down | before and after, the install line and one number on the first screen (900 px); under 900 words; nothing lost that is not in the reference | open |
+| 25 | A demo recording | drawings | under 30 seconds, from a real run of the scripts, made by a script in the repo so it can be made again | open |
+| 26 | A site for the experiments | Markdown files | one page with every experiment, searchable, built from the data by the same command; every number equal to the repo's | open; going live is waiting: GitHub Pages is a setting of the owner's repo |
+| 27 | Something useful in two minutes | a welcome line | from install to a first saved, useful note in at most 3 steps, checked by a script | open |
+| 28 | Edit on the notes page | view and copy | change, remove and undo on the page reach the files through the guard and the log; works offline; no server left running | open |
+| 29 | A way in for contributors | none | a contributor guide, issue forms and a pull request form; a fresh clone runs every check with one command | **done**: `CONTRIBUTING.md`, the forms in `.github`, `dev/release.py check` in a fresh clone |
+| 30 | A repo that is easy to browse | 398 files in the experiments folder | finished experiments in folders by hundred with an index; every link works; no record changed | open |
+
+## Order
+
+11, 13 and 18 together, then 31, 12, 14 and 15 (safety). Then 19, 16, 17 and 2 (the base the rest stands on). Then 1, 8 and 9; 3, 4, 5, 6, 7 and 10; 20 to 23 as soon as they can run.
+Items 24, 26, 29 and 30 change nothing a session loads, so they are done in between, while experiments run. 25, 27 and 28 come after the split.

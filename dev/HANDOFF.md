@@ -1,7 +1,7 @@
 # Handoff: continuing the self-improve loop
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.115, after experiment 190.
+`dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`. Last updated 2026-12-21 at 0.2.115, after experiment 190.
 
 ## Where things stand
 
