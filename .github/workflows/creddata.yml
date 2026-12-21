@@ -1,0 +1,17 @@
+# Experiment 195: four versions of the guard on the held-out half of CredData. Only counts are printed.
+name: creddata
+on: {push: {branches: [ci/e195]}}
+permissions: {contents: read}
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          df -h / | tail -1
+          mkdir ../g && for a in "v117 HEAD plugin/hooks" "v116 f53b7e5 plugin/hooks" "v115 222a8f5 plugin/hooks" "v43 3eb079b hooks"; do set -- $a; git show $2:$3/secret-guard.sh > ../g/$1.sh; done
+          git clone -q --depth 1 https://github.com/Samsung/CredData ../CredData && git -C ../CredData log -1 --format='CredData %H %cs'
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && cd ../CredData && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; } && (/tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; tail -2 /tmp/dl.txt | cut -c1-200); du -sh data; df -h / | tail -1
+      - run: for v in v117 v116 v115 v43; do echo "== $v"; python3 evals/guard/score_creddata.py ../CredData --half held --jobs 6 --guard ../g/$v.sh; done

@@ -55,6 +55,11 @@ FAKE = {
     "gitlab token": "GitLab token gl" "pat-AbCd1234EfGh5678IjKl",
     "storage account key": "AccountKey=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A=",
     "basic auth header": "Authorization: Basic c3ZjX3VwbDpTM2NyZXRGYWtlOTk=",
+    # since 0.2.117: "for" and "about" do not turn a login into something else (experiment 195)
+    "login for a portal": "Login for the admin portal password: " + V32,
+    "account for a database": "Account for the staging database password is " + V32,
+    "info about a passphrase": "Info about the VPN passphrase: " + V32,
+    "access for a token": "Access for the build server token: " + V32,
     # since 0.2.103: a secret said in a sentence, with words between its name and its value (experiments 145 to 148)
     "token named, five words between": "The Vault token for the staging gateway is " + V32,
     "API key, six words between": "The API key we set for the staging gateway is " + V32,
@@ -161,6 +166,10 @@ SAFE = {
     "sort key": "The sort key (composite) = customerId_orderDate_v2_2027",
     "passphrase prompt": "The passphrase prompt is shown by gpg-agent-2.4.5-pinentry",
     # since 0.2.104: an identifier as an assistant notes it down, close to the name of a secret (experiments 150 and 151)
+    # since 0.2.117: what stands before "for" names the value (experiment 195)
+    "a vault path for a password": "Vault path for the wiki admin password: secret/data/wiki/prod-9f3a77c1e2b4",
+    "a commit about a token": "Commit of the change to the deploy bot token: 4e7a6af1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7",
+    "a key id, abbreviated": "Key id (kid) of the JWT signing key in use: 9b2e7d41-f5a8-4c03-8e6d-1a3c5f9b7e02",
     "an id that credentials hang on": "Azure tenant id for the platform team's credentials: 8d41b0e2-2c7f-4a93-b6d5-0e9f3a12c4b8",
     "a ticket about credentials": "Ticket tracking the rotation of the n8n webhook credentials: PLAT-2417",
     "a key's fingerprint": "The release signing key has fingerprint SHA256:q7Xk2mR9vLp4TnW8aZc3HsF6yJd1BeU5oGi0NtKrVxM",
