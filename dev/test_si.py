@@ -744,6 +744,9 @@ for name, text in {"end": 'C:\\new\t"x"\\ ' * 9000 + "by the way we always squas
     ok(f"large paste of 100 KB: a statement at the {name} is still read", o2.startswith(MAYBE + "state a fact"), o2[:120])
 w = Box(); w.notes(); f = w.c / "rules/portkey.md"; f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n")); w.run("page")
 ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", all(l == l.rstrip() for l in page_data(w)[0]["files"][0]["lines"]))
+with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...
+    w = Box(); w.proj = Path(d); (w.proj / "CLAUDE.local.md").write_text("- x (2026-12, told by user)\n"); w.run("page"); at = page_data(w)[0]["repo"]["path"]
+    ok("page: the current folder has a name the system knows (0.2.119)", Path(at).exists() and (not NT or at[1:3] == ":/"), at)
 sp = Box(); sp.proj = sp.root / "my client repo"; (sp.proj / ".git").mkdir(parents=True); sp.run("repo-off", str(sp.proj)); long_ = [sp.run("prompt", stdin=json.dumps({"session_id": "s1", "cwd": str(sp.proj), "prompt": p}, separators=(",", ":")))[1] for p in ("fyi we always squash-merge", "A" * 90000, "A" * 90000 + " fyi we always squash-merge")]
 ok("large paste: in a repo where saving is off, its folder's name with blanks in it, a paste without any blank changes nothing", all("saving is switched off for this repo" in x for x in long_), str([x[:200] for x in long_]))
 ok("large paste: the end of a long prompt is still read", out.startswith(MAYBE + "state a fact"), out[:120])

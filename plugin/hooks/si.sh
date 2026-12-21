@@ -21,10 +21,11 @@ CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "si.sh: this script has Windows line endings and is not running" >&2; exit 3; } # keep this comment: it absorbs the stray CR
 
 # Claude Code keeps ~/.claude under %USERPROFILE% on Windows; Git Bash's HOME can point elsewhere (a network share).
-HERE="$PWD"               # the current folder the way Claude Code writes it: Git Bash says /c/Users, the hooks are given C:/Users
+HERE="$PWD"               # the current folder the way Claude Code writes it: Git Bash says /c/Users or /tmp, the hooks are given C:/Users
 case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
   msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}"
-    [[ $PWD =~ ^/([a-z])(/.*)?$ ]] && HERE="${BASH_REMATCH[1]^^}:${BASH_REMATCH[2]:-/}" ;;
+    if [[ $PWD =~ ^/([a-z])(/.*)?$ ]]; then HERE="${BASH_REMATCH[1]^^}:${BASH_REMATCH[2]:-/}"
+    elif [[ $PWD == /* ]]; then HERE="$(pwd -W 2>/dev/null)" || HERE="$PWD"; fi ;;   # /tmp, /usr: only Git Bash knows where they are (12 ms)
   *) H="${HOME:-${USERPROFILE:-}}" ;;
 esac
 H="${H//\\//}"
