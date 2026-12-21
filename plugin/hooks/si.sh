@@ -1508,12 +1508,10 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
   return 0
 }
 note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like
-  jstr "$1"; json_secret
-}
-json_secret() {  # the same for J, a JSON string that is ready
   KIND=""
   local g="$ROOT/hooks/secret-guard.sh" out
   [ -f "$g" ] || return 1
+  jstr "$1"
   out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" 2>/dev/null)" || return 1
   [[ $out == *'"deny"'* ]] || return 1
   KIND="a secret"
@@ -2422,13 +2420,18 @@ mode_agents() {  # agents on|off codex|copilot, agents status
   fi
   return 0
 }
+agent_guard() {  # agent_guard JSON_STRING -> OUT = what the secret guard says; false when it did not run to its end. The user's switch for local saves does not count here
+  OUT="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$1" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" 2>/dev/null)"
+}
+agent_clean() { agent_guard "$1" && [ -z "$OUT" ]; }      # only "ran, and found nothing" counts as clean
 mode_agent_start() {  # agent-start codex|copilot: the hook. Anything unexpected: no notes, no error
   read_input
   agent_set "${1:-}" || return 0
   load_settings; setting "$AG_KEY" off; [ "$V" = on ] || return 0
   jfield source
   case "$AG_KEY:$V" in codex_notes:startup|codex_notes:clear|copilot_notes:new|copilot_notes:startup) ;; *) return 0 ;; esac
-  [ -f "$ROOT/hooks/secret-guard.sh" ] || return 0      # notes leave for another company: never unchecked
+  # Notes leave for another company: never unchecked. A guard that does not refuse this made-up token is not working, and then nothing is sent.
+  agent_guard '"The token is gh''p_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"' && [[ $OUT == *'"deny"'* ]] || return 0
   local f name line files=() told=() found=() all="" out="" size=0 left=0 LC_ALL=C
   for f in "$RULES/working-style.md" "$RULES/conventions.md" "$RULES"/*.md; do
     name="${f##*/}"; name="${name%.md}"
@@ -2446,11 +2449,11 @@ mode_agent_start() {  # agent-start codex|copilot: the hook. Anything unexpected
   for line in "${told[@]}" "${found[@]}"; do      # line by line: macOS's bash 3.2 takes a minute to escape all of them as one text
     jstr "$line"; J="${J#\"}"; lines+=("${J%\"}"); all+="${all:+\\n}${J%\"}"
   done
-  J="\"$all\""; json_secret && check=1
+  agent_clean "\"$all\"" || check=1
   jstr "$AG_TEXT"; out="${J%\"}"; size=${#out}
   for line in "${lines[@]}"; do
     if [ $(( size + ${#line} + 2 )) -gt "$AG_MAX" ]; then left=$((left + 1)); continue; fi
-    if [ "$check" = 1 ]; then J="\"$line\""; json_secret && continue; fi
+    if [ "$check" = 1 ]; then agent_clean "\"$line\"" || continue; fi
     out+="\\n$line"; size=$(( size + ${#line} + 2 ))
   done
   [ "$left" -gt 0 ] && out+="\\n($left more did not fit here; they are in the files in ~/.claude/rules.)"

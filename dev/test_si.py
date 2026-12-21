@@ -2312,6 +2312,15 @@ for app, new, no in (("codex", ("startup", "clear"), ("resume", "fork", "compact
     b.run("agents", "on", app); rc, out, err = b.run("agents", "off", app)
     f = b.home / (".codex/hooks.json" if app == "codex" else ".copilot/hooks/self-improve.json")
     ok(f"agents, {app}: off takes the hook away and sends nothing", rc == 0 and not f.exists() and f"{app}_notes: off" in b.read("self-improve/settings.md") and b.run("agent-start", app, stdin='{"source":"startup"}')[1] == "", out + err)
+b = agent_box(); b.run("agents", "on", "codex"); fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
+b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n")
+b.write("self-improve/settings.md", b.read("self-improve/settings.md") + "secret_guard: off\n"); out = start(b, "codex", "startup")[1]
+ok("agents: a line with a secret stays here also when the guard is off for local saves", fake not in out and "[portkey]" in out, "the line was sent" if fake in out else out)
+for how, text in (("fails", "exit 1\n"), ("ends without checking", "exit 0\n"), ("is broken", "if then\n"), ("refuses everything", """echo '{"permissionDecision":"deny"}'\n"""), ("is missing", None)):
+    q = b.root / ("p " + how); shutil.copytree(PLUGIN, q); g = q / "hooks/secret-guard.sh"
+    g.write_text(text) if text else g.unlink()
+    b.run("session-start", stdin="{}", plugin=q, script=q / "hooks/si.sh"); rc, out, err = start(b, "codex", "startup")
+    ok(f"agents: when the secret guard {how}, no note is sent", str(q).split("/")[-1].split()[-1] in b.read("self-improve/agent-notes.sh") and rc == 0 and "- [" not in out, out + err)
 b = agent_box(); theirs = '{"hooks":{"Stop":[]}}\n'; (b.home / ".codex/hooks.json").write_text(theirs)
 rc, out, err = b.run("agents", "on", "codex")
 ok("agents: a hooks file of the user's is left alone", rc == 1 and out.startswith("Not changed:") and (b.home / ".codex/hooks.json").read_text() == theirs and "codex_notes" not in b.read("self-improve/settings.md"), out + err)

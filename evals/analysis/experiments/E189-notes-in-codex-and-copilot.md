@@ -45,3 +45,21 @@ If one fails, nothing is released.
 
 That Codex or Copilot runs the hook on the user's machine, or that a model there follows the notes: no Codex, Copilot or model runs here. Whether a Claude
 Code session picks the settings skill for such a request: no session runs. Windows, where the command declines. The docs say so.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (12 jobs, run 50902462715) and on the user's Mac, after the plan was pushed.
+
+| | Ubuntu 26.04 | Ubuntu 24.04 | macOS 15 | the user's Mac |
+|---|---|---|---|---|
+| `dev/test_si.py` | 971 of 971 | 971 of 971 | 964 of 964 | 964 of 964 |
+| `dev/test_secret_guard.py` | 216 of 216 | 216 of 216 | 216 of 216 | 216 of 216 |
+| main's `dev/test_si.py`, unchanged | 936 of 936 | 936 of 936 | 929 of 929 | 929 of 929 |
+| faults noticed by the probe | 7 of 7 | 7 of 7 | 7 of 7 | 7 of 7 |
+
+The hook's median time with 30 notes was 16 to 32 ms. All four conditions hold.
+
+**Not released all the same, against the plan's rule and on the safe side.** While the run was going, an automated review of the pushed commit found a fault
+that the checks did not look for: with `secret_guard: off`, a switch meant for local saves, or with a guard that does not run to its end, a note
+with a secret in it would have been sent to the other company. The code's own comment said "never unchecked". Experiment 190 is the
+corrected version, with checks for both.
