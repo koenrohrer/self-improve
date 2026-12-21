@@ -21,8 +21,10 @@ CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "si.sh: this script has Windows line endings and is not running" >&2; exit 3; } # keep this comment: it absorbs the stray CR
 
 # Claude Code keeps ~/.claude under %USERPROFILE% on Windows; Git Bash's HOME can point elsewhere (a network share).
+HERE="$PWD"               # the current folder the way Claude Code writes it: Git Bash says /c/Users, the hooks are given C:/Users
 case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
-  msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}" ;;
+  msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}"
+    [[ $PWD =~ ^/([a-z])(/.*)?$ ]] && HERE="${BASH_REMATCH[1]^^}:${BASH_REMATCH[2]:-/}" ;;
   *) H="${HOME:-${USERPROFILE:-}}" ;;
 esac
 H="${H//\\//}"
@@ -1077,7 +1079,7 @@ mode_session_start() {
 
 # ---------- status (home skill) ----------
 mode_status() {
-  local sid="" dir="${2:-$PWD}" version="" saving="on" mode cap line f facts=0 files=0 skills=0 n cold=0
+  local sid="" dir="${2:-$HERE}" version="" saving="on" mode cap line f facts=0 files=0 skills=0 n cold=0
   clean_id "${1:-}"; sid="$ID"
   today; load_settings; load_state
   read_lines "$ROOT/.claude-plugin/plugin.json"
@@ -1433,7 +1435,7 @@ mode_page_refresh() {
 mode_page() {  # mode_page [--open] [DIR]
   local open=0 dir
   if [ "${1:-}" = "--open" ]; then open=1; shift; fi
-  dir="${1:-$PWD}"; dir="${dir//\\//}"
+  dir="${1:-$HERE}"; dir="${dir//\\//}"
   if ! build_page "$dir"; then echo "Notes page could not be built: $PAGE_ERR"; return 0; fi
   echo "Notes page: $PAGE"
   [ "$open" = 1 ] || return 0
@@ -1538,7 +1540,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
   NT_NAME="$name.md"
 }
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$PWD"
+  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -2108,12 +2110,12 @@ own_memory() {  # own_memory DIR [TRANSCRIPT]: sets AM (on|off), AM_DIR (the fol
 }
 AM_LINE='self-improve: if Claude Code'"'"'s own memory (auto memory) is on, one fact has one home. What you save through this plugin (a rule, definition, preference or correction) is not also written to that memory, and its entries are not copied into notes. The state of the work in a repo is that memory'"'"'s job. A secret value goes in neither.'
 mode_own_memory() {  # own-memory [DIR]: four lines for the skills that compare the two stores
-  local dir="${1:-$PWD}"
+  local dir="${1:-$HERE}"
   own_memory "$dir" ""
   printf 'state: %s\nfolder: %s\nentries: %s\nwatched by the secret guard: %s\n' "$AM" "$AM_DIR" "$AM_N" "$AM_WATCHED"
 }
 repo_root() {  # sets R to the repo root of DIR (or DIR itself outside git), forward slashes
-  local dir="${1:-$PWD}" top
+  local dir="${1:-$HERE}" top
   top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)"
   R="${top:-$dir}"
   R="${R//\\//}"
@@ -2209,7 +2211,7 @@ told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most wo
   return 0
 }
 mode_told() {  # told [DIR]
-  local dir="${1:-$PWD}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat
+  local dir="${1:-$HERE}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat
   local T_TEXT=() T_FILE=() T_KW=() max=60 left=0
   repo_root "$dir"; top="$R"
   for f in "$RULES"/*.md "$COLD"/*.md "$top/CLAUDE.local.md"; do
@@ -2492,7 +2494,7 @@ self_test() {
 mode_repo_notes() { # repo-notes [DIR]: may CLAUDE.local.md be written in this repo? Makes git ignore it. One line of output.
   # A fixed check with a fixed answer. Left to Claude, two git commands run together were misread
   # once ("git ls-files; git check-ignore" printed the name, and the file was taken for tracked).
-  local dir="${1:-$PWD}" top excl last
+  local dir="${1:-$HERE}" top excl last
   if ! command -v git > /dev/null 2>&1 || ! top=$(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) || [ -z "$top" ]; then
     note_repo "$dir"
     echo "CLAUDE.local.md: OK to write. This folder is not a git repository, so there is nothing to ignore; write the file in $dir."

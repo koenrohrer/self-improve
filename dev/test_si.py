@@ -270,7 +270,7 @@ pb.run("session-start", stdin="{}", env={"USERPROFILE": str(up), **NOT_NT})
 ok("elsewhere: files go under HOME even when USERPROFILE is set", pb.c.exists() and not (up / ".claude").exists())
 pb = Box()
 p2 = subprocess.run([BASH, str(SI), "prompt"], input='{"prompt":"hello"}', capture_output=True, text=True, env={"PATH": os.environ["PATH"], "SELF_IMPROVE_TODAY": TODAY}, cwd=pb.proj)
-ok("no home folder known: fallback line, exit 0", p2.returncode == 0 and p2.stdout.startswith(NORMAL), p2.stdout + p2.stderr)
+ok("no home folder known: fallback line, exit 0", p2.returncode == 0 and (NT or p2.stdout.startswith(NORMAL)), p2.stdout + p2.stderr)      # Git's bash.exe sets HOME itself
 # welcome across sessions
 pb = Box(); pb.hook("session-start", session_id="A"); rc, out, err = pb.hook("session-start", session_id="B")
 rc, out, err = pb.hook("prompt", session_id="B", prompt="add a verbose flag")
@@ -527,9 +527,9 @@ ok("page: empty profile gives an empty page", rc == 0 and d2["files"] == [] and 
 b2 = Box(); broken = b2.root / "plugin"; shutil.copytree(PLUGIN, broken, ignore=shutil.ignore_patterns(".git")); (broken / "skills/notes-page/scripts/notes-page.template.html").unlink()
 rc, out, err = b2.run("page", plugin=broken, script=broken / "hooks/si.sh")
 ok("page: a missing template is reported in one line, exit 0", rc == 0 and out.startswith("Notes page could not be built:") and not (b2.c / "self-improve/notes.html").exists(), out)
-fake = b.root / "bin"; fake.mkdir(); (fake / "xdg-open").write_text('#!/bin/sh\necho "$1" > "%s"\n' % (b.root / "opened")); (fake / "xdg-open").chmod(0o755); shutil.copy(fake / "xdg-open", fake / "open")      # a Mac's opener is called open
-rc, out, err = b.run("page", "--open", path=f"{fake}:{os.environ['PATH']}")
-ok("page --open: the opener gets the page path", (b.root / "opened").exists() and (b.root / "opened").read_text().strip() == f"{b.c}/self-improve/notes.html", out)
+fake = b.root / "bin"; fake.mkdir(); (fake / "xdg-open").write_text('#!/bin/sh\necho "$1" > "%s"\n' % (b.root / "opened")); (fake / "xdg-open").chmod(0o755); shutil.copy(fake / "xdg-open", fake / "open"); shutil.copy(fake / "xdg-open", fake / "explorer.exe")      # a Mac's opener is called open, and Windows has its explorer
+rc, out, err = b.run("page", "--open", path=f"{fake}{os.pathsep}{os.environ['PATH']}")
+ok("page --open: the opener gets the page path", (b.root / "opened").exists() and (b.root / "opened").read_text().strip().replace("\\", "/") == f"{b.c}/self-improve/notes.html", out + ((b.root / "opened").read_text() if (b.root / "opened").exists() else ""))
 
 page = b.c / "self-improve/notes.html"
 _tpl = PLUGIN / "skills/notes-page/scripts/notes-page.template.html"
@@ -2305,60 +2305,63 @@ def said(app, out):
         return d["hookSpecificOutput"]["additionalContext"]
     assert set(d) == {"additionalContext"}
     return d["additionalContext"]
-b = agent_box(); before = b.read("self-improve/settings.md")
-rc, out, err = b.run("agent-start", "codex", stdin=json.dumps(dict(CX, source="startup")))
-ok("agents: nothing leaves before it is switched on", (rc, out, err) == (0, "", ""), out + err)
-rc, out, err = b.run("agents", "status"); ok("agents: both off by default", out == "Codex: off.\nCopilot: off.\n", out + err)
-WANT = ['- [conventions] Use "tabs" in C:\\dir, never <b> or $HOME (2026-12, told by user)', "- [portkey] Größe — always µs (2026-11, told by user)", "- [conventions] The build takes 4 minutes (2026-12, found by Claude, check: `make`)"]
-for app, new, no in (("codex", ("startup", "clear"), ("resume", "fork", "compact")), ("copilot", ("new", "startup"), ("resume",))):
-    b = agent_box(); rc, out, err = b.run("agents", "on", app)
-    ok(f"agents, {app}: on says what goes where", rc == 0 and "read only" in out and "company behind the model" in out and ("/hooks" in out) == (app == "codex"), out + err)
-    ok(f"agents, {app}: the other settings stay", b.read("self-improve/settings.md") == before.replace(before.split("company_notes: ")[1], f"{b.root / 'team'}\n") + f"{app}_notes: on\n", b.read("self-improve/settings.md"))
-    for s in new:
-        rc, out, err = start(b, app, s); text = said(app, out) if out else ""
-        ok(f"agents, {app}: a {s} session gets the notes as written, told before found", rc == 0 and text.split("\n")[1:] == WANT, out + err)
-    ok(f"agents, {app}: about me, team, repo, moved-out and own files stay here", text and "WITHHELD" not in out, out)
-    ok(f"agents, {app}: no second delivery on {', '.join(no)}", all(start(b, app, s) == (0, "", "") for s in no))
-    other = "copilot" if app == "codex" else "codex"
-    ok(f"agents, {app}: the other app gets nothing", b.run("agent-start", other, stdin='{"source":"startup"}')[1] == "")
-    rc, out, err = start(b, app, new[0], CLAUDE_PLUGIN_ROOT="/another/plugin"); ok(f"agents, {app}: another plugin's folder in the environment does not matter", "[portkey]" in out, out + err)
-    b.write("rules/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n- Now ms (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
-    ok(f"agents, {app}: a correction is there in the next session", "Now ms" in out and "always" not in out, out)
-    fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
-    b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
-    ok(f"agents, {app}: a line with a secret in it stays here, the rest goes", fake not in out and "Now ms" in out, "the line was sent" if fake in out else out)
-    fake2 = "Qw7hT9zLp02XmVb81KsdRt" + "A4cE6gJ8nR"; b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The staging password is <{fake2}> (2026-12, told by user)\n- The token goes in <DEPLOY_TOKEN_2> (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
-    ok(f"agents, {app}: a secret in brackets stays here too, a placeholder goes", fake2 not in out and "DEPLOY_TOKEN_2" in out, "the line was sent" if fake2 in out else out)
-    moved = b.root / "moved plugin"; shutil.copytree(PLUGIN, moved); b.run("session-start", stdin="{}", plugin=moved, script=moved / "hooks/si.sh")
-    ok(f"agents, {app}: after an update the next Claude Code session points it at the new folder", "moved" in b.read("self-improve/agent-notes.sh") and "Now ms" in start(b, app, new[0])[1], b.read("self-improve/agent-notes.sh"))
-    shutil.rmtree(moved); ok(f"agents, {app}: plugin removed, no notes and no error", start(b, app, new[0]) == (0, "", ""))
-    b.run("agents", "on", app); rc, out, err = b.run("agents", "off", app)
-    f = b.home / (".codex/hooks.json" if app == "codex" else ".copilot/hooks/self-improve.json")
-    ok(f"agents, {app}: off takes the hook away and sends nothing", rc == 0 and not f.exists() and f"{app}_notes: off" in b.read("self-improve/settings.md") and b.run("agent-start", app, stdin='{"source":"startup"}')[1] == "", out + err)
-b = agent_box(); b.run("agents", "on", "codex"); fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
-b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n")
-b.write("self-improve/settings.md", b.read("self-improve/settings.md") + "secret_guard: off\n"); out = start(b, "codex", "startup")[1]
-ok("agents: a line with a secret stays here also when the guard is off for local saves", fake not in out and "[portkey]" in out, "the line was sent" if fake in out else out)
-for how, text in (("fails", "exit 1\n"), ("ends without checking", "exit 0\n"), ("is broken", "if then\n"), ("refuses everything", """echo '{"permissionDecision":"deny"}'\n"""), ("is missing", None)):
-    q = b.root / ("p " + how); shutil.copytree(PLUGIN, q); g = q / "hooks/secret-guard.sh"
-    g.write_text(text) if text else g.unlink()
-    b.run("session-start", stdin="{}", plugin=q, script=q / "hooks/si.sh"); rc, out, err = start(b, "codex", "startup")
-    ok(f"agents: when the secret guard {how}, no note is sent", str(q).split("/")[-1].split()[-1] in b.read("self-improve/agent-notes.sh") and rc == 0 and "- [" not in out, out + err)
-b = agent_box(); theirs = '{"hooks":{"Stop":[]}}\n'; (b.home / ".codex/hooks.json").write_text(theirs)
-rc, out, err = b.run("agents", "on", "codex")
-ok("agents: a hooks file of the user's is left alone", rc == 1 and out.startswith("Not changed:") and (b.home / ".codex/hooks.json").read_text() == theirs and "codex_notes" not in b.read("self-improve/settings.md"), out + err)
-b = agent_box(); (b.home / ".codex/config.toml").write_text('[features]\nhooks = false\n[[hooks.Stop]]\n'); out = b.run("agents", "on", "codex")[1]
-ok("agents: says that Codex has hooks switched off, and that it has others", "switched off" in out and "two places" in out, out)
-b = Box(); ok("agents: an app that is not there is not set up", b.run("agents", "on", "codex")[1].startswith("Not changed: Codex was not found") and not (b.home / ".codex").exists())
-b = agent_box(); ok("agents: not on Windows", b.run("agents", "on", "codex", env={"SELF_IMPROVE_OS": "msys", "USERPROFILE": str(b.home)})[1].startswith("Not changed: this does not work on Windows"))
-b = agent_box(); b.write("rules/big.md", "<!-- managed by self-improve -->\n# Big\n" + "".join(f"- rule {i} {'ä' * 150} (2026-12, told by user)\n" for i in range(60))); b.run("agents", "on", "codex")
-t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000; text = said("codex", out)
-got = [l for l in text.split("\n") if l.startswith("- ")]
-ok("agents: too many notes: whole lines up to 8,000 bytes, and how many are missing", len(text.encode()) < 8200 and all(l.endswith(("told by user)", "`make`)")) for l in got) and f"({63 - len(got)} more did not fit" in text, text[-200:])
-ok("agents: the hook answers well inside its 10 seconds", agent_ms < 2000, f"{agent_ms:.0f} ms")
-b.write("rules/key.md", "<!-- managed by self-improve -->\n# Key\n- The token is " + "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8 (2026-12, told by user)\n")
-t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000
-ok("agents: also when every line has to be checked alone, with the secret left out", agent_ms < 8000 and "rule 1 " in out and "a1B2c3" not in out, f"{agent_ms:.0f} ms")
+if NT:      # the switch for Codex and Copilot says itself that it does not work on Windows yet
+    b = agent_box(); rc, out, err = b.run("agents", "on", "codex"); ok("agents on Windows: refused in one line, and nothing written", rc == 1 and "does not work on Windows yet" in out and not (b.home / ".codex/hooks.json").exists(), out + err)
+else:
+    b = agent_box(); before = b.read("self-improve/settings.md")
+    rc, out, err = b.run("agent-start", "codex", stdin=json.dumps(dict(CX, source="startup")))
+    ok("agents: nothing leaves before it is switched on", (rc, out, err) == (0, "", ""), out + err)
+    rc, out, err = b.run("agents", "status"); ok("agents: both off by default", out == "Codex: off.\nCopilot: off.\n", out + err)
+    WANT = ['- [conventions] Use "tabs" in C:\\dir, never <b> or $HOME (2026-12, told by user)', "- [portkey] Größe — always µs (2026-11, told by user)", "- [conventions] The build takes 4 minutes (2026-12, found by Claude, check: `make`)"]
+    for app, new, no in (("codex", ("startup", "clear"), ("resume", "fork", "compact")), ("copilot", ("new", "startup"), ("resume",))):
+        b = agent_box(); rc, out, err = b.run("agents", "on", app)
+        ok(f"agents, {app}: on says what goes where", rc == 0 and "read only" in out and "company behind the model" in out and ("/hooks" in out) == (app == "codex"), out + err)
+        ok(f"agents, {app}: the other settings stay", b.read("self-improve/settings.md") == before.replace(before.split("company_notes: ")[1], f"{b.root / 'team'}\n") + f"{app}_notes: on\n", b.read("self-improve/settings.md"))
+        for s in new:
+            rc, out, err = start(b, app, s); text = said(app, out) if out else ""
+            ok(f"agents, {app}: a {s} session gets the notes as written, told before found", rc == 0 and text.split("\n")[1:] == WANT, out + err)
+        ok(f"agents, {app}: about me, team, repo, moved-out and own files stay here", text and "WITHHELD" not in out, out)
+        ok(f"agents, {app}: no second delivery on {', '.join(no)}", all(start(b, app, s) == (0, "", "") for s in no))
+        other = "copilot" if app == "codex" else "codex"
+        ok(f"agents, {app}: the other app gets nothing", b.run("agent-start", other, stdin='{"source":"startup"}')[1] == "")
+        rc, out, err = start(b, app, new[0], CLAUDE_PLUGIN_ROOT="/another/plugin"); ok(f"agents, {app}: another plugin's folder in the environment does not matter", "[portkey]" in out, out + err)
+        b.write("rules/portkey.md", "<!-- managed by self-improve -->\n# Portkey\n- Now ms (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
+        ok(f"agents, {app}: a correction is there in the next session", "Now ms" in out and "always" not in out, out)
+        fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
+        b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
+        ok(f"agents, {app}: a line with a secret in it stays here, the rest goes", fake not in out and "Now ms" in out, "the line was sent" if fake in out else out)
+        fake2 = "Qw7hT9zLp02XmVb81KsdRt" + "A4cE6gJ8nR"; b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The staging password is <{fake2}> (2026-12, told by user)\n- The token goes in <DEPLOY_TOKEN_2> (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
+        ok(f"agents, {app}: a secret in brackets stays here too, a placeholder goes", fake2 not in out and "DEPLOY_TOKEN_2" in out, "the line was sent" if fake2 in out else out)
+        moved = b.root / "moved plugin"; shutil.copytree(PLUGIN, moved); b.run("session-start", stdin="{}", plugin=moved, script=moved / "hooks/si.sh")
+        ok(f"agents, {app}: after an update the next Claude Code session points it at the new folder", "moved" in b.read("self-improve/agent-notes.sh") and "Now ms" in start(b, app, new[0])[1], b.read("self-improve/agent-notes.sh"))
+        shutil.rmtree(moved); ok(f"agents, {app}: plugin removed, no notes and no error", start(b, app, new[0]) == (0, "", ""))
+        b.run("agents", "on", app); rc, out, err = b.run("agents", "off", app)
+        f = b.home / (".codex/hooks.json" if app == "codex" else ".copilot/hooks/self-improve.json")
+        ok(f"agents, {app}: off takes the hook away and sends nothing", rc == 0 and not f.exists() and f"{app}_notes: off" in b.read("self-improve/settings.md") and b.run("agent-start", app, stdin='{"source":"startup"}')[1] == "", out + err)
+    b = agent_box(); b.run("agents", "on", "codex"); fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
+    b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n")
+    b.write("self-improve/settings.md", b.read("self-improve/settings.md") + "secret_guard: off\n"); out = start(b, "codex", "startup")[1]
+    ok("agents: a line with a secret stays here also when the guard is off for local saves", fake not in out and "[portkey]" in out, "the line was sent" if fake in out else out)
+    for how, text in (("fails", "exit 1\n"), ("ends without checking", "exit 0\n"), ("is broken", "if then\n"), ("refuses everything", """echo '{"permissionDecision":"deny"}'\n"""), ("is missing", None)):
+        q = b.root / ("p " + how); shutil.copytree(PLUGIN, q); g = q / "hooks/secret-guard.sh"
+        g.write_text(text) if text else g.unlink()
+        b.run("session-start", stdin="{}", plugin=q, script=q / "hooks/si.sh"); rc, out, err = start(b, "codex", "startup")
+        ok(f"agents: when the secret guard {how}, no note is sent", str(q).split("/")[-1].split()[-1] in b.read("self-improve/agent-notes.sh") and rc == 0 and "- [" not in out, out + err)
+    b = agent_box(); theirs = '{"hooks":{"Stop":[]}}\n'; (b.home / ".codex/hooks.json").write_text(theirs)
+    rc, out, err = b.run("agents", "on", "codex")
+    ok("agents: a hooks file of the user's is left alone", rc == 1 and out.startswith("Not changed:") and (b.home / ".codex/hooks.json").read_text() == theirs and "codex_notes" not in b.read("self-improve/settings.md"), out + err)
+    b = agent_box(); (b.home / ".codex/config.toml").write_text('[features]\nhooks = false\n[[hooks.Stop]]\n'); out = b.run("agents", "on", "codex")[1]
+    ok("agents: says that Codex has hooks switched off, and that it has others", "switched off" in out and "two places" in out, out)
+    b = Box(); ok("agents: an app that is not there is not set up", b.run("agents", "on", "codex")[1].startswith("Not changed: Codex was not found") and not (b.home / ".codex").exists())
+    b = agent_box(); ok("agents: not on Windows", b.run("agents", "on", "codex", env={"SELF_IMPROVE_OS": "msys", "USERPROFILE": str(b.home)})[1].startswith("Not changed: this does not work on Windows"))
+    b = agent_box(); b.write("rules/big.md", "<!-- managed by self-improve -->\n# Big\n" + "".join(f"- rule {i} {'ä' * 150} (2026-12, told by user)\n" for i in range(60))); b.run("agents", "on", "codex")
+    t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000; text = said("codex", out)
+    got = [l for l in text.split("\n") if l.startswith("- ")]
+    ok("agents: too many notes: whole lines up to 8,000 bytes, and how many are missing", len(text.encode()) < 8200 and all(l.endswith(("told by user)", "`make`)")) for l in got) and f"({63 - len(got)} more did not fit" in text, text[-200:])
+    ok("agents: the hook answers well inside its 10 seconds", agent_ms < 2000, f"{agent_ms:.0f} ms")
+    b.write("rules/key.md", "<!-- managed by self-improve -->\n# Key\n- The token is " + "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8 (2026-12, told by user)\n")
+    t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000
+    ok("agents: also when every line has to be checked alone, with the secret left out", agent_ms < 8000 and "rule 1 " in out and "a1B2c3" not in out, f"{agent_ms:.0f} ms")
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:

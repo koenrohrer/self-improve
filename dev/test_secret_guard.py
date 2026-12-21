@@ -393,7 +393,7 @@ def main():
         h = Path(d) / "home"; repo = Path(d) / "repo"; repo.mkdir()
         for rel, text in {"rules/a.md": "# T\n- fine\n- Login for the wiki password: " + V32 + "\r\n", "skills/a b/run.sh": "x\n" * 95 + "export DB_PASSWORD=<" + V32 + ">", "self-improve/log.md": "- nothing here\n", "projects/x/notes.md": "token: " + V32 + "\n"}.items():
             f = h / ".claude" / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(text.encode())
-        look = lambda *a, home=h: subprocess.run(["/bin/bash", str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
+        look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
                        "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
