@@ -11,3 +11,11 @@ jobs:
       - uses: actions/checkout@v5
       - run: python dev/${{ matrix.part }}
         shell: pwsh
+  slow:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python dev/slow_tmp.py plugin
+        shell: pwsh
