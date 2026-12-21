@@ -1365,6 +1365,8 @@ released as 0.2.116. The gap its probe left out, a secret behind "login for the 
 Experiment 195 (`experiments/E195-login-for-the-portal.md`) closed the gap that experiment 192 had found: 56 to 58 of 60 lines like "Admin sign-on for the wiki password: x" stopped, 0 before, and nothing harmless newly refused.
 The guard was scored again on CredData's held-out half: 2,607 of 5,398 (48.3%) caught.
 
+Experiment 196 (`experiments/E196-secrets-already-saved.md`) turned the guard on what is already saved: 40 of 40 planted secrets named by file and line, no other line named, no value printed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

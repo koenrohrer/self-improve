@@ -688,6 +688,47 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
   echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
 }
 
+scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
+  # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
+  local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
+  local -a list L
+  list=("$@")
+  if [ $# = 0 ]; then
+    while IFS= read -r f; do list+=("$f"); done < <(find "$home/.claude/rules" "$home/.claude/self-improve" "$home/.claude/skills" -type f \( -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.py' -o -name '*.ps1' -o -name '*.js' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '*.env' \) 2> /dev/null | LC_ALL=C sort)
+    list+=(CLAUDE.local.md)
+  fi
+  for f in "${list[@]}"; do
+    [ -f "$f" ] && [ -r "$f" ] || continue
+    files=$((files + 1)); at=0; more=1; show=$f
+    case $f in "$home"/*) show="~/${f#"$home"/}" ;; esac
+    while [ "$more" = 1 ]; do
+      L=()
+      while [ "${#L[@]}" -lt 40 ]; do
+        IFS= read -r line || { more=0; [ -n "$line" ] || break; }
+        L+=("${line%$'\r'}"); [ "$more" = 1 ] || break
+      done
+      [ "${#L[@]}" -gt 0 ] || break
+      SECONDS=0; printf -v line '%s\n' "${L[@]}"; find_in_parts "$line"          # forty lines at once; one by one only where there is something
+      if [ -n "$KIND" ]; then
+        local all=$KIND before=$hits
+        for i in "${!L[@]}"; do
+          [ -n "${L[i]}" ] || continue
+          SECONDS=0; find_in_parts "${L[i]}"
+          [ -z "$KIND" ] || { hits=$((hits + 1)); echo "$show:$((at + i + 1)): $KIND"; }
+        done
+        [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$((at + 1)) to $((at + ${#L[@]})): $all"; }
+      fi
+      at=$((at + ${#L[@]}))
+    done < "$f"
+  done
+  if [ "$hits" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in $files files"
+  else echo "secret guard scan: $hits places that look like a secret, in $files files. The values are not shown."; fi
+}
+
+if [ "${1:-}" = "--scan" ]; then
+  shift; scan "$@"
+  exit 0
+fi
 if [ "${1:-}" = "--speed" ]; then
   speed_test
   exit 0

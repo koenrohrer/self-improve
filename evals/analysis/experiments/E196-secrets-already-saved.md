@@ -34,3 +34,10 @@ One run of the probe on the user's Mac with a throwaway seed: 40 of 40 found, no
 
 The scan knows what the guard knows: a secret the guard misses today is missed here too. The harmless lines are ones the guard lets through when they are written, so condition 2 tests the scan and not the rules.
 Whether a session follows the two new sentences in the doctor and the notes check: no session was run.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50920353895) and on the user's Mac, after the plan was pushed (`data/e196_saved_secrets.json`). Over all systems and seeds: 40 of 40 planted secrets named with the
+right file and line; none of 560 to 1,550 other lines; no value printed and no file changed; the profile of 3,000 lines in 4.5 to 7.9 seconds. Script checks: 979 and 972 of all, 256 of 256, on every system.
+
+All five conditions hold: released as 0.2.118. Departure: in the first push to GitHub the new checks stopped with an error of their own (a name used twice in the test file); corrected before any result was read there.

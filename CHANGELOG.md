@@ -1,6 +1,16 @@
 # Changelog
 
-## Since 0.2.117 (no new version: nothing a session loads has changed)
+## 0.2.118
+Secrets that an older version let into your notes can be found again.
+
+- **What it does.** The doctor and the monthly notes check now also look through what is already saved: the notes, the log, the backups, your skills and this repo's `CLAUDE.local.md`. They name file, line and kind, never the value, and change nothing without your OK. To look right now, say "check self-improve". On its own: `bash <plugin folder>/hooks/secret-guard.sh --scan`.
+- **Why.** Until 0.2.115 a secret in brackets could be saved, and until 0.2.116 one behind words like "Login for ...". A new guard does not take an old line out of a file.
+- **If it names a line:** change the secret where it is used as well. A place in a skill you got from someone else may be a made-up example.
+- **The evidence.** Experiment 196, on Ubuntu 26.04 and 24.04, macOS 15 and the owner's Mac, three seeds each: 40 of 40 planted secrets named with the right file and line, none of 560 to 1,550 other lines, no value printed, no file changed. 100 files with 3,000 lines take 4 to 8 seconds.
+- **Not covered.** What the guard does not know it cannot find here either. No session was run, so whether Claude follows the two new sentences is not measured. Claude Code's own memory folder is not read. Windows.
+- Script checks: 972 with bash 3.2; 979 with a newer bash. 7 new ones of the secret guard (now 256).
+
+## Between 0.2.117 and 0.2.118
 
 - **First run on Windows.** The script checks ran on a GitHub Windows machine for the first time, with Git Bash: 239 of 242 of the secret guard's and 882 of 937 of the helper script's passed. Most misses are the checks' own habits (paths, line endings). One is a fault: a text with thousands of passwords is refused there only after 16 seconds, and the hook is stopped after ten, so such a text still gets through on Windows.
 
