@@ -17,5 +17,7 @@ jobs:
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
+      - run: python dev/cr_tmp.py
+        shell: pwsh
       - run: python dev/slow_tmp.py plugin
         shell: pwsh

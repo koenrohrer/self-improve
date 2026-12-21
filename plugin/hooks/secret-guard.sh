@@ -251,6 +251,7 @@ line_secret() { # the newer rules, on one line of text; sets KIND
       shopt -s nocasematch; [[ $rest =~ $re ]]; local ah=$?; shopt -u nocasematch
       [ "$ah" = 0 ] || break
       m=${BASH_REMATCH[0]}; v=${BASH_REMATCH[10]}
+      [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return; }            # Git Bash needs seconds for one part full of names
       [[ $re == *'()='* ]] && v=${BASH_REMATCH[9]}
       # the fourth form, NAME=value followed by a blank, is how a shell sets a variable: the name must be in capitals
       if [[ $re == *'([[:space:]]|$)' && $re == *'()='* ]] && [[ ! "${BASH_REMATCH[1]}${BASH_REMATCH[2]}" =~ ^[A-Z0-9_]+$ ]]; then rest=${rest#*"${m:0:${#m}/2}"}; continue; fi

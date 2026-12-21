@@ -402,6 +402,12 @@ mode_subagent() {
 # ---------- UserPromptSubmit ----------
 mode_prompt() {
   read_input
+  # A long paste: only its start and its end are read, up to a space, so that no escape is cut in two. Git Bash takes
+  # ten seconds for 500 KB, and the hook is stopped after five.
+  if [ "${#INPUT}" -gt 40000 ]; then
+    local head="${INPUT:0:16000}" tail="${INPUT:$((${#INPUT} - 16000))}"
+    INPUT="${head% *}\\n${tail#* }"
+  fi
   local sid cwd prompt extra="" once_clause=""
   jfield session_id; clean_id "$V"; sid="$ID"
   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
