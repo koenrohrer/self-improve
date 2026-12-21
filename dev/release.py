@@ -56,6 +56,7 @@ def ship(message, trailer):
     if not subject.startswith(v + ": "): stop(f"the message must start with '{v}: '")
     if sh("git", "fetch", "-q", "origin").returncode or git("log", "--oneline", "HEAD..origin/main"): stop("origin/main is ahead or out of reach")
     if json.loads(git("show", "origin/main:" + MANIFEST))["version"] == v: stop(f"{v} is already released; run bump")
+    if git("log", "-1", "--format=%H", "origin/main") not in git("log", "--first-parent", "--format=%H").split(): stop("main's own line of history does not go through origin/main: merge the branch into main, not main into the branch")
     if git("ls-files", "-o", "--exclude-standard"): stop("files that git does not know: add or remove them first")
     with tempfile.TemporaryDirectory(prefix="release-") as d:
         env = {"CLAUDE_CONFIG_DIR": d}; plug = lambda *a: sh("claude", "plugin", *a, env=env)
@@ -68,7 +69,7 @@ def ship(message, trailer):
             r = sh("git", "commit", "-q", "-a", "-m", message + ("" if TRAILER in message else f"\n\n{TRAILER} {trailer}"))
             if r.returncode: stop("commit: " + r.stderr[-300:])
         a = sh(sys.executable, "dev/release_audit.py")
-        if a.returncode: stop("the audit of the commit; it is not pushed. Correct it, git commit --amend, ship again\n" + "\n".join(l for l in a.stdout.split("\n") if v in l))
+        if a.returncode or f"newest release: {v} ok" not in a.stdout: stop("the audit of the commit; it is not pushed. Correct it, git commit --amend, ship again\n" + "\n".join(l for l in a.stdout.split("\n") if v in l))
         r = sh("git", "push", "-q", "origin", "main")
         if r.returncode: stop("push: " + r.stderr[-400:])
         sh("git", "fetch", "-q", "origin")
