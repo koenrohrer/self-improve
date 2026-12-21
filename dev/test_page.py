@@ -717,7 +717,7 @@ def _():
         ok("build-edge: a folder that cannot be written is reported in words", "Notes page could not be built" in out, out + err)
     # opening it
     fake = p.tmp / "bin"; fake.mkdir()
-    for tool, body in (("xdg-open", 'echo "$1" > "%s"' % (p.tmp / "opened")), ("explorer.exe", 'echo "$1" > "%s"' % (p.tmp / "explored")), ("cygpath", "printf '%s\\n' 'C:\\Users\\me\\page.html'")):
+    for tool, body in (("open", 'echo "$1" > "%s"' % (p.tmp / "opened")), ("xdg-open", 'echo "$1" > "%s"' % (p.tmp / "opened")), ("explorer.exe", 'echo "$1" > "%s"' % (p.tmp / "explored")), ("cygpath", "printf '%s\\n' 'C:\\Users\\me\\page.html'")):
         (fake / tool).write_text("#!/bin/sh\n" + body + "\n"); (fake / tool).chmod(0o755)
     rc, out, err = p.run("page", "--open", str(p.repo), PATH=f"{fake}:{os.environ['PATH']}")
     ok("build-edge: --open hands the page to the system's opener", (p.tmp / "opened").exists() and (p.tmp / "opened").read_text().strip() == str(path), out + err)
