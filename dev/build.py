@@ -48,6 +48,8 @@ for name,P,ph in (('light',LIGHT,'/*__LIGHT__*/'),('dark',DARK,'/*__DARK__*/')):
     assert low>=4.5, (name, rp)
     wires={k:cr(H[k],H['paper']) for k in ('you','claude','bare','core')}; print('  wires on paper',wires); assert min(wires.values())>=3, wires
 assert '__LIGHT__' not in t and '__DARK__' not in t
+import re
+t=re.sub(r'\n[ \t]+','\n',t)      # the source is indented, the page every user gets is not
 assert t.count('__DATA__')==1 and t.isascii()
 import sys
 # python3 build.py --to DIR writes the template into a copy of the plugin (an experiment's variant) and leaves the repo's alone

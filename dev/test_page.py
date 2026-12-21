@@ -156,12 +156,12 @@ document.execCommand = function (c) { var ta = document.querySelector('textarea'
 SNAP = """() => {
   const q = (s) => Array.from(document.querySelectorAll(s));
   const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-  const wide = q('.files *, .rail *, .head *, .bar *').filter(vis).filter(e => !e.closest('svg') && e.getBoundingClientRect().right > window.innerWidth + 1)
+  const wide = q('.files *, .rail *, .head *, .bar *, .tools *, .rope *, .foot *').filter(vis).filter(e => !e.closest('svg') && e.getBoundingClientRect().right > window.innerWidth + 1)
     .slice(0, 3).map(e => e.className + ': ' + (e.textContent || '').slice(0, 40));
   return {
     sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
-    rows: q('.row:not(.row-sk)').length, skills: q('.row-sk').length, wins: q('.win').length, trays: q('.tray').length,
-    cubes: q('.cube').length, scripts: q('script:not([data-stamp])').length,
+    rows: q('.row:not(.row-sk)').length, skills: q('.row-sk').length, wins: q('.file').length, trays: q('.ring').length,
+    cubes: q('.deck > svg > .wire[style]').length, scripts: q('script:not([data-stamp])').length,
     odd: q('img, iframe, object, embed, form, link, base, meta[http-equiv], video, audio, a[href^="http"], a[href^="javascript"]').length,
     pwned: typeof window.pwned, lede: (document.getElementById('lede') || {}).textContent || '',
     facts: q('.row:not(.row-sk) .row-fact').map(e => e.getAttribute('data-fact') || e.textContent), wide: wide,
@@ -205,6 +205,18 @@ def scenario(name):
     return deco
 
 
+ON_WIRE = """(() => { const at = (w) => { const p = w.querySelector('.run:not(.halo)'), n = p.getTotalLength(), o = []; for (let u = .02; u < .98; u += .01) { const q = p.getPointAtLength(n * u); o.push([q.x, q.y]); } return o; };
+  const w = document.querySelector('%s'), b = w.ownerSVGElement.getBoundingClientRect(), off = w.classList.contains('off');
+  const lit = off ? Array.from(w.ownerSVGElement.querySelectorAll('.wire[style]:not(.off)')).flatMap(at) : [];
+  const q = at(w).find(q => q[0] > 8 && q[0] < b.width - 8 && lit.every(l => Math.abs(l[0] - q[0]) > 14 || Math.abs(l[1] - q[1]) > 24)); return [b.left + q[0], b.top + q[1]]; })()"""
+
+
+def click_wire(pg, sel):
+    """Clicks a wire of the rope where it runs."""
+    x, y = pg.evaluate(ON_WIRE % sel)
+    pg.mouse.click(x, y)
+
+
 def generic(name, path, notes=None, skills=None, shot=False, widths=((1280, 900), (390, 844))):
     """The checks every page has to pass, at both widths. Returns the desktop snapshot."""
     first = None
@@ -218,7 +230,7 @@ def generic(name, path, notes=None, skills=None, shot=False, widths=((1280, 900)
         ok(f"{tag}: data stayed text", s["scripts"] == 2 and s["odd"] == 0 and s["pwned"] == "undefined", f"scripts {s['scripts']}, odd elements {s['odd']}, pwned {s['pwned']}")
         if notes is not None:
             ok(f"{tag}: {notes} notes listed", s["rows"] == notes, f"rows {s['rows']}")
-            ok(f"{tag}: one block per note", s["cubes"] == notes, f"cubes {s['cubes']}")
+            ok(f"{tag}: one wire per note", s["cubes"] == notes, f"cubes {s['cubes']}")
         if skills is not None:
             ok(f"{tag}: {skills} skills listed", s["skills"] == skills, f"skill rows {s['skills']}")
         if SHOTS and (shot or VERBOSE):
@@ -342,8 +354,8 @@ def _():
         s = generic(f"cap-{cap}", path, notes=n, shot=cap in (100, 1000))
         ok(f"cap-{cap}: the cap is shown", f"/{cap}" in s["text"].replace(" ", "") or f"{cap} per file" in s["text"].lower(), "")
         pg = B.open(path)
-        box = pg.evaluate("(() => { const r = document.querySelector('.tray svg').getBoundingClientRect(); return [r.width, r.height]; })()")
-        ok(f"cap-{cap}: the tray keeps a sane shape", 60 <= box[1] <= 520 and box[0] <= 1200, box)
+        box = pg.evaluate("(() => { const r = document.querySelector('.deck svg').getBoundingClientRect(); return [r.width, r.height]; })()")
+        ok(f"cap-{cap}: the rope keeps a sane shape", 60 <= box[1] <= 520 and box[0] <= 1280, box)
         pg.context.close(); p.close()
     for bad in ("abc", "0", "3", "-5", "99999", "30 # per file", ""):
         p = Profile(); p.settings(cap=bad); p.notes("gateway", [you("One rule")])
@@ -755,8 +767,8 @@ def _():
     pg.fill("#q", "gateway"); pg.wait_for_timeout(50)
     n = pg.evaluate(vis)
     ok("filter: narrows to the matching notes", 0 < n < 20 and n == pg.evaluate("Array.from(document.querySelectorAll('.row')).filter(d => d.getAttribute('data-text').includes('gateway')).length"), n)
-    ok("filter: windows without a match are hidden", pg.evaluate("Array.from(document.querySelectorAll('.win')).filter(w => w.offsetParent !== null).length") < 5, "")
-    ok("filter: blocks of hidden notes are dimmed", pg.evaluate("document.querySelectorAll('.cube.cell-off').length") > 0, "")
+    ok("filter: files without a match are hidden", pg.evaluate("Array.from(document.querySelectorAll('.file')).filter(w => w.offsetParent !== null).length") < 5, "")
+    ok("filter: wires of hidden notes are dimmed", pg.evaluate("document.querySelectorAll('.wire.off').length") > 0, "")
     pg.fill("#q", "GATEWAY"); pg.wait_for_timeout(50); ok("filter: ignores case", pg.evaluate(vis) == n, pg.evaluate(vis))
     pg.fill("#q", "make_gateway_client"); pg.wait_for_timeout(50); ok("filter: finds text inside a proof command", pg.evaluate(vis) == 1, pg.evaluate(vis))
     pg.fill("#q", "release-package"); pg.wait_for_timeout(50); ok("filter: finds skills", pg.evaluate(vis) == 1, pg.evaluate(vis))
@@ -765,10 +777,12 @@ def _():
     pg.fill("#q", "  "); pg.wait_for_timeout(50); ok("filter: blanks only means no filter", pg.evaluate(vis) == 20, pg.evaluate(vis))
     pg.fill("#q", ".*[("); pg.wait_for_timeout(50); ok("filter: regex characters are plain text", not pg.errors, pg.errors)
     pg.fill("#q", ""); pg.wait_for_timeout(50)
-    ok("filter: clearing restores everything", pg.evaluate(vis) == 20 and pg.evaluate("document.querySelectorAll('.cube.cell-off').length") == 0 and not pg.is_visible("#nomatch"), "")
+    ok("filter: clearing restores everything", pg.evaluate(vis) == 20 and pg.evaluate("document.querySelectorAll('.wire.off').length") == 0 and not pg.is_visible("#nomatch"), "")
     pg.keyboard.press("Tab"); pg.evaluate("document.activeElement.blur()"); pg.keyboard.press("/")
     ok("filter: the slash key jumps to the filter", pg.evaluate("document.activeElement.id") == "q" and pg.input_value("#q") == "", pg.input_value("#q"))
     pg.keyboard.type("a/b"); ok("filter: a slash typed inside the filter is kept", pg.input_value("#q") == "a/b", pg.input_value("#q"))
+    pg.fill("#q", "gateway"); pg.focus("#q"); pg.keyboard.press("Enter"); pg.wait_for_timeout(50)
+    ok("filter: Enter opens the first match and moves there", pg.evaluate("(() => { const d = document.querySelector('.row[open]'); return !!d && d === document.querySelector('.row:not(.hidden)') && document.activeElement === d.firstChild; })()"), pg.evaluate("document.activeElement.className"))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(50)
     ok("filter: Escape clears it", pg.input_value("#q") == "" and pg.evaluate(vis) == 20, pg.input_value("#q"))
     pg.context.close(); p.close()
@@ -795,7 +809,7 @@ def _():
     ok("copy: 'copy note' gives the rule without its source", pg.evaluate("window.__copied")[-1] == "All LLM calls go through the Portkey gateway; never call providers directly", pg.evaluate("window.__copied"))
     pg.click("#w2 .link"); pg.wait_for_timeout(50)
     ok("copy: 'copy path' gives the file path", pg.evaluate("window.__copied")[-1] == f"{p.c}/rules/portkey.md", pg.evaluate("window.__copied"))
-    repo_row = pg.evaluate("Array.from(document.querySelectorAll('.win')).findIndex(w => /this repo/i.test(w.querySelector('.win-name').textContent))")
+    repo_row = pg.evaluate("Array.from(document.querySelectorAll('.file')).findIndex(w => /this repo/i.test(w.querySelector('.file-name').textContent))")
     pg.click(f"#r{repo_row}-0 > summary"); pg.click(f"#r{repo_row}-0 .acts button:first-child"); pg.wait_for_timeout(50)
     ok("copy: a repo note's request names that repo's CLAUDE.local.md", pg.evaluate("window.__copied")[-1].startswith(f"Remove this note from {p.repo}/CLAUDE.local.md: \"Never change the fixtures"), pg.evaluate("window.__copied")[-1])
     pg.click("#sk0 > summary"); pg.click("#sk0 .acts button"); pg.wait_for_timeout(50)
@@ -806,10 +820,10 @@ def _():
 @scenario("jumps")
 def _():
     p = typical(); path = p.build(); pg = B.open(path)
-    pg.click(".tray:nth-child(2) .cube:nth-of-type(3)", force=True); pg.wait_for_timeout(700)
+    click_wire(pg, ".deck > svg > .wire[style]"); pg.wait_for_timeout(700)
     st = pg.evaluate("(() => { const d = document.querySelector('.row[open]'); if (!d) return null; const r = d.getBoundingClientRect(); return [d.id, r.top >= 0 && r.bottom <= innerHeight + 200]; })()")
-    ok("jumps: a block opens its note and brings it into view", st and st[1], st)
-    pg.evaluate("window.scrollTo(0, 0)"); pg.click(".tray:nth-child(3) .map-name"); pg.wait_for_timeout(700)
+    ok("jumps: a click on a wire opens a note and brings it into view", st and st[1], st)
+    pg.evaluate("window.scrollTo(0, 0)"); pg.click(".ring:nth-child(3) .map-name"); pg.wait_for_timeout(700)
     ok("jumps: a file name scrolls to its window", pg.evaluate("document.querySelector('#w2').getBoundingClientRect().top") < 300, pg.evaluate("document.querySelector('#w2').getBoundingClientRect().top"))
     pg.context.close()
     pg = B.open(path); pg.goto(path.as_uri() + "#r2-4"); pg.reload(); pg.wait_for_timeout(700)
@@ -857,12 +871,16 @@ def _():
         la, lb = sorted((lum(a), lum(b)), reverse=True); return (la + 0.05) / (lb + 0.05)
     for scheme in ("light", "dark"):
         pg = B.open(path, scheme=scheme)
-        v = pg.evaluate("(() => { const s = getComputedStyle(document.documentElement); const o = {}; ['paper','raise','text','ink','mute','well'].forEach(k => o[k] = s.getPropertyValue('--' + k).trim()); return o; })()")
-        for fg, bgk, least in (("text", "paper", 7), ("text", "raise", 7), ("mute", "paper", 4.5), ("mute", "raise", 4.5), ("ink", "paper", 4.5), ("paper", "ink", 4.5), ("mute", "well", 4.5), ("text", "well", 7)):
+        v = pg.evaluate("""(() => { const o = {}, s = getComputedStyle(document.documentElement), c = getComputedStyle(document.querySelector('.case'));
+          ['paper', 'raise', 'text', 'ink', 'mute', 'you', 'claude', 'bare'].forEach(k => o[k] = s.getPropertyValue('--' + k).trim());
+          ['deep', 'text', 'mute', 'you', 'claude', 'bare', 'core'].forEach(k => o['case ' + k] = c.getPropertyValue('--' + k).trim()); return o; })()""")
+        for fg, bgk, least in (("text", "paper", 7), ("text", "raise", 7), ("mute", "paper", 4.5), ("mute", "raise", 4.5), ("ink", "paper", 4.5), ("paper", "ink", 4.5), ("case text", "case deep", 7), ("case mute", "case deep", 4.5),
+                               ("you", "paper", 3), ("claude", "paper", 3), ("bare", "paper", 3), ("case you", "case deep", 3), ("case claude", "case deep", 3), ("case bare", "case deep", 3), ("case core", "case deep", 3)):
             r = ratio(v[fg], v[bgk]); ok(f"theme ({scheme}): {fg} on {bgk} has contrast {least}:1 or better", r >= least, f"{r:.2f} ({v[fg]} on {v[bgk]})")
         pg.context.close()
     pg = B.open(path, reduced=True)
-    ok("theme: reduced motion stops the blinking cursor", pg.evaluate("getComputedStyle(document.querySelector('.cursor')).animationName") == "none", pg.evaluate("getComputedStyle(document.querySelector('.cursor')).animationName"))
+    names = pg.evaluate("Array.from(new Set(Array.from(document.querySelectorAll('.deck .wire, .deck .run')).map(c => getComputedStyle(c).animationName)))")
+    ok("theme: reduced motion stops the wires being drawn in", names == ["none"], names)
     pg.context.close()
     pg = B.open(path, js=False)
     ok("theme: without scripts the page says what to do", "JavaScript" in pg.inner_text("body") or "script" in pg.inner_text("body").lower(), pg.inner_text("body")[:200])
@@ -888,8 +906,8 @@ def _():
     pg.keyboard.press("Escape"); pg.wait_for_timeout(50)
     ok("source-chips: Escape clears both", pg.evaluate(vis) == 20 and pg.get_attribute(".chip[data-src=all]", "aria-pressed") == "true" and pg.input_value("#q") == "", pg.evaluate(vis))
     pg.click(".chip[data-src=you]"); pg.wait_for_timeout(50)
-    pg.click(".cube.cell-off", force=True); pg.wait_for_timeout(500)
-    ok("source-chips: clicking a dimmed block clears the filter and opens that note", pg.evaluate(vis) == 20 and pg.evaluate("!!document.querySelector('.row[open]')"), pg.evaluate(vis))
+    click_wire(pg, ".wire.off"); pg.wait_for_timeout(500)
+    ok("source-chips: clicking a dimmed wire, away from any lit one, clears the filter and opens that note", pg.evaluate(vis) == 20 and pg.evaluate("!!document.querySelector('.row[open]')"), pg.evaluate(vis))
     pg.context.close(); p.close()
     q = Profile(); q.settings(); q.notes("gateway", [you("Only yours"), you("And another")]); pg = B.open(q.build())
     ok("source-chips: hidden when every note has the same source", not pg.is_visible("#chips"), ""); pg.context.close(); q.close()
@@ -927,12 +945,12 @@ def _():
     f = p.c / "self-improve/repos.list"; f.write_text(f.read_text() + str(p.repo) + "\n")       # the current repo is in the list too
     path = p.build(); s = generic("other-repos", path, notes=21, skills=2, shot=True)
     names = [w for w in re.findall(r"^(billing-jobs|gateway-eu|deleted-repo|no-facts|this repo)$", s["text"], re.M | re.I)]
-    ok("other-repos: each other repo with notes has its own window", s["wins"] == 7 and "billing-jobs" in s["text"] and "gateway-eu" in s["text"], s["wins"])
+    ok("other-repos: each other repo with notes has its own section", s["wins"] == 7 and "billing-jobs" in s["text"] and "gateway-eu" in s["text"], s["wins"])
     ok("other-repos: a repo that is gone or has no notes is left out", "This repo is gone" not in s["text"] and "no-facts" not in s["text"], "")
     ok("other-repos: the user's own lines in those files are not listed", "ask finance" not in s["text"] and "my own bullet" not in s["text"], "")
     ok("other-repos: the current repo is not listed twice", s["text"].count("Never change the fixtures") == 1, s["text"].count("Never change the fixtures"))
     pg = B.open(path)
-    idx = pg.evaluate("Array.from(document.querySelectorAll('.win')).findIndex(w => w.querySelector('.win-name').textContent === 'billing-jobs')")
+    idx = pg.evaluate("Array.from(document.querySelectorAll('.file')).findIndex(w => w.querySelector('.file-name').textContent === 'billing-jobs')")
     pg.click(f"#r{idx}-0 > summary"); pg.click(f"#r{idx}-0 .acts button:first-child"); pg.wait_for_timeout(50)
     ok("other-repos: a removal request names that repo's file", pg.evaluate("window.__copied")[-1] == f'Remove this note from {p.tmp}/work/billing-jobs/CLAUDE.local.md: "Job modules never read the clock (2026-11, told by user)"', pg.evaluate("window.__copied")[-1])
     pg.context.close()
@@ -948,7 +966,7 @@ def _():
     for i in range(30):
         p.other_repo(f"svc-{i:02d}", [you(f"Rule of service {i}")])
     path = p.build(); pg = B.open(path)
-    ok("other-repos: at most 20 other repos are shown", pg.evaluate("Array.from(document.querySelectorAll('.win-tag')).filter(e => /another repo/i.test(e.textContent)).length") == 20, pg.evaluate("Array.from(document.querySelectorAll('.win-tag')).filter(e => /another repo/i.test(e.textContent)).length"))
+    ok("other-repos: at most 20 other repos are shown", pg.evaluate("Array.from(document.querySelectorAll('.file-tag')).filter(e => /another repo/i.test(e.textContent)).length") == 20, pg.evaluate("Array.from(document.querySelectorAll('.file-tag')).filter(e => /another repo/i.test(e.textContent)).length"))
     pg.context.close(); p.close()
 
 
@@ -1050,16 +1068,16 @@ def _():
     pg.context.close()
     # N4: blocks drop in once, and never under reduced motion
     pg = B.open(path, reduced=True)
-    names = pg.evaluate("Array.from(new Set(Array.from(document.querySelectorAll('.cube')).map(c => getComputedStyle(c).animationName)))")
-    ok("look: with reduced motion no block is animated", names == ["none"], names)
+    names = pg.evaluate("Array.from(new Set(Array.from(document.querySelectorAll('.deck .wire, .deck .run')).map(c => getComputedStyle(c).animationName)))")
+    ok("look: with reduced motion no wire is animated", names == ["none"], names)
     pg.context.close()
     pg = B.open(path); pg.wait_for_timeout(1500)
-    rest = pg.evaluate("""(() => { const c = Array.from(document.querySelectorAll('.cube'));
+    rest = pg.evaluate("""(() => { const c = Array.from(document.querySelectorAll('.deck > svg > .wire[style]'));
       return [c.length, c.filter(e => getComputedStyle(e).opacity !== '1' || getComputedStyle(e).transform !== 'none').length,
-              c.filter(e => e.getAnimations().some(a => a.playState === 'running')).length]; })()""")
-    ok("look: 1.5 s after load every block is at rest and opaque", rest[0] == 18 and rest[1] == 0 and rest[2] == 0, rest)
-    pg.click(".tray:nth-child(2) .cube:nth-of-type(3)", force=True); pg.wait_for_timeout(400)
-    ok("look: a click on a block still opens its note", pg.evaluate("document.querySelectorAll('.row[open]').length") == 1, "")
+              c.filter(e => e.getAnimations({ subtree: true }).some(a => a.playState === 'running')).length]; })()""")
+    ok("look: 1.5 s after load every wire is at rest and opaque", rest[0] == 18 and rest[1] == 0 and rest[2] == 0, rest)
+    click_wire(pg, ".deck > svg > .wire[style]"); pg.wait_for_timeout(400)
+    ok("look: a click on a wire still opens a note", pg.evaluate("document.querySelectorAll('.row[open]').length") == 1, "")
     # N6: long sentences are not set in pixel capitals (a row is open; now a message shows too)
     pg.click(".row[open] .acts .key"); pg.wait_for_timeout(100)
     longpix = pg.evaluate("""(() => Array.from(document.querySelectorAll('body *')).filter(e => {
@@ -1083,8 +1101,8 @@ def _():
         pg = B.open(epath, w, h)
         t = pg.inner_text("body")
         ok(f"look empty @{w}: names the three ways a note gets here", all(k in t for k in ("You tell it", "It works it out", "You ask twice")), [k for k in ("You tell it", "It works it out", "You ask twice") if k not in t])
-        n = pg.evaluate("[document.querySelectorAll('.tray').length, document.querySelectorAll('.tray svg').length, document.querySelectorAll('.cube').length]")
-        ok(f"look empty @{w}: one empty tray and no block", n == [1, 1, 0], n)
+        n = pg.evaluate("[document.querySelectorAll('.ring').length, document.querySelectorAll('.deck svg').length, document.querySelectorAll('.deck > svg > .wire[style]').length]")
+        ok(f"look empty @{w}: one empty ring and no note's wire", n == [1, 1, 0], n)
         btn = pg.evaluate("Array.from(document.querySelectorAll('button')).filter(b => /learn this repo/i.test(b.textContent)).length")
         if btn == 1:
             pg.evaluate("Array.from(document.querySelectorAll('button')).filter(b => /learn this repo/i.test(b.textContent))[0].click()"); pg.wait_for_timeout(100)
