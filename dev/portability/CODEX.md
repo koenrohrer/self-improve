@@ -2788,3 +2788,33 @@ in the sibling. No .codex hook visible there. No invocation before first
 send. The absence of GitHub.copilot-chat from the extension host does
 not rule out native Copilot discovery. Only copilotcli advertised model
 source registration. No authorization or security settings changed.
+
+### VS Code Copilot reached the outgoing request, macOS 1.151.1
+
+[Plan](experiments/mac_shared.md) 030521f. In the paired reproduction,
+install ws@8.23.4 in the disposable clients prefix, set NODE_PATH to
+its node_modules and add --vscode to paired_hosts.py. Tested with
+Node 25.5.0. This uses the editor's native copilotcli provider over its
+isolated AHP 1.2.0 socket. It asserts zero models before registering one
+keyless scripted 127.0.0.1 endpoint, selects its model explicitly and
+checks the completed turn. No GitHub login, agent tools, or live model.
+
+A marker-only rehearsal reached the provider zero, once, zero before,
+during and after installation. The first hook directory check failed:
+the default isolated worktree was a.worktrees/fixturemaple00. SessionStart
+source new, cwd and COPILOT_PROJECT_DIR matched that actual worktree.
+Selecting folder explicitly gave a. The hook sessionId matched the
+prompt callback, not the AHP session or chat URI suffix. Do not bind
+a pause to an AHP URI by guessing. No worktree inheritance of approval.
+
+[Driver](experiments/paired_hosts.py) with [editor transport](experiments/vscode_turns.cjs)
+and [adapter](experiments/vscode_start.py) passed 30 primary requests.
+Both CLIs repeated the nine cases above. Twelve fresh VS Code requests:
+0 absent, 0 without consent, 0 Codex-only, 0 with both CLI permissions,
+0 unapproved worktree, 528 approved folder, 0 sibling, 529 corrected,
+529 after Codex revocation, 528 reverse edit, 0 removed, 0 uninstalled
+with note present. Exact frames once, no private marker. Ten distinct
+hook IDs with one matching prompt receipt each. No prompt output.
+The separate two-CLI rerun also passed. This is editor agent-host
+transport in a disposable profile, not a UI, warning, signed-in,
+automatic production delivery, or model behavior claim.

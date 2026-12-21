@@ -3,14 +3,15 @@
 Updated 2026-12-21. See [evidence](CODEX.md) and [matrix](COMPATIBILITY.md).
 No release, merge nomination or new-host writes. D5 and Q20 remain in force.
 
-1. **VS Code first.** The 1.151.1 test host exposed OpenAI in an empty
-   window only. Obtain normal workspace trust for the synthetic fixture,
-   check actual Copilot runtime and Codex invocations, IDs, warnings and
-   outgoing loopback requests. Repeat paired_hosts.py controls in each
-   editor. Recheck second-folder live hook discovery after restart.
-2. Copilot 1.0.129 resumes lose startup and accumulate prompt frames.
-   Keep prompt fallback off. Test plugin root, duplicate commands, shell
-   identity and interactive fork semantics before qualifying new.
+1. **VS Code first.** Native Copilot fresh requests passed on 1.151.1.
+   Check repeated turns, duplicate commands, pause identity and warning
+   visibility. Built-in Codex requires authentication, and no keyless
+   source was advertised. Test the extension separately with normal
+   workspace trust. No personal credentials or live inference.
+2. Copilot 1.0.129 forks report resume, lose startup and keep dialogue.
+   Prompt output accumulates. Preserve new-only diagnostics and test
+   more history paths before enabling. Never register both plugin and
+   user hooks. The fixed shell identity control passed on both CLIs.
 3. Codex 0.139.0 mislabels forks. Keep blocked. Recheck every build against
    0.179.0 CLI startup, fork, resume, clear and shared_history controls.
 4. Keep the paired CLI prototype disposable. Resolve trust in note origins,

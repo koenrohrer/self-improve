@@ -1,0 +1,119 @@
+// Called from vscode_providers.cjs by paired_hosts.py --vscode only.
+const http = require('node:http');
+const fs = require('node:fs');
+const {once} = require('node:events');
+const assert = require('node:assert/strict');
+const {setTimeout: delay} = require('node:timers/promises');
+const {pathToFileURL} = require('node:url');
+const {createInterface} = require('node:readline');
+
+const prompt = 'FixtureMaple00.';
+const answer = 'SyntheticReplyBirch';
+
+function scripted(calls) {
+    return http.createServer(async (req, res) => {
+        let raw = '';
+        req.setEncoding('utf8');
+        for await (const chunk of req) raw += chunk;
+        calls.push(null);
+        if (req.method !== 'POST' || req.url !== '/v1/chat/completions') return res.writeHead(400).end();
+        const body = JSON.parse(raw);
+        if (body.model !== 'fixture' || body.stream !== true) return res.writeHead(400).end();
+        calls[calls.length - 1] = body.messages;
+        const base = {id: 'chatcmpl-fixture', created: 1700000000, model: 'fixture', object: 'chat.completion.chunk'};
+        const delta = {role: 'assistant', content: answer};
+        res.writeHead(200, {'content-type': 'text/event-stream'});
+        for (const choice of [{index: 0, delta, finish_reason: null}, {index: 0, delta: {}, finish_reason: 'stop'}]) {
+            res.write('data: ' + JSON.stringify({...base, choices: [choice]}) + '\n\n');
+        }
+        res.end('data: [DONE]\n\n');
+    });
+}
+
+module.exports = async function turns({ws, request, agents, root, home, write}) {
+    const lab = process.cwd();
+    assert(/^\/private\/tmp\/si-paired\.[a-zA-Z0-9_-]+$/.test(lab) && fs.existsSync(lab + '/offline-fixture'));
+    const provider = 'copilotcli';
+    const format = 'code.visualstudio.com/byok-endpoints@1';
+    const source = 'fixture-' + crypto.randomUUID();
+    const agent = agents.find(a => a.provider === provider);
+    assert(agent.capabilities.modelSourceRegistration.formats.some(f => f.format === format));
+    assert(!agent.models.length);
+    const calls = [];
+    const server = scripted(calls);
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    let seq = 0;
+    function dispatch(channel, action) {
+        ws.send(JSON.stringify({jsonrpc: '2.0', method: 'dispatchAction', params: {channel, clientSeq: ++seq, action}}));
+    }
+    async function state(channel) {
+        return (await request('subscribe', {channel})).result.snapshot.state;
+    }
+    async function selected() {
+        const catalog = await state(root);
+        const models = catalog.agents.find(a => a.provider === provider).models;
+        if (!models.length) return;
+        assert(models.length === 1 && models[0].modelSourceId === source);
+        const live = catalog.modelSources.find(s => s.id === source);
+        assert(live.state.kind === 'ready' && live.registration.definition.models[0].endpoint.baseUrl === baseUrl);
+        return {id: models[0].id};
+    }
+    const baseUrl = 'http://127.0.0.1:' + server.address().port + '/v1';
+    const hook = home + '/.copilot/hooks/si.json';
+    const lines = createInterface({input: process.stdin});
+    try {
+        const endpoint = {type: 'openai', wireApi: 'completions', baseUrl};
+        const definition = {requiresCredential: false, models: [{id: 'fixture', name: 'Offline Fixture', endpoint,
+            toolCalling: true, maxInputTokens: 64000, maxOutputTokens: 2048}]};
+        dispatch(root, {type: 'root/modelSourceRegisterRequested', provider, modelSourceId: source,
+            displayName: 'Fixture', registration: {format, definition}});
+        for (let i = 0; i < 30 && !await selected(); i++) await delay(200);
+        assert(await selected());
+        console.log('ready');
+        for await (const line of lines) {
+            const {folder, install, worktree} = JSON.parse(line);
+            assert(['a', 'b'].includes(folder));
+            if (install && !fs.existsSync(hook)) {
+                const file = (__dirname + '/vscode_start.py').replaceAll("'", "'\\''");
+                const bash = "SI_PAIR=" + lab + " /usr/bin/python3 -B '" + file + "' ";
+                write(hook, JSON.stringify({version: 1, hooks: {
+                    sessionStart: [{type: 'command', bash: bash + 'start'}],
+                    userPromptSubmitted: [{type: 'command', bash: bash + 'prompt'}]
+                }}));
+            }
+            if (!install && fs.existsSync(hook)) fs.unlinkSync(hook);
+            const channel = 'ahp-session:/' + crypto.randomUUID();
+            const config = {isolation: worktree ? 'worktree' : 'folder'};
+            const workingDirectories = [pathToFileURL(lab + '/' + folder).href];
+            const created = await request('createSession', {channel, provider, config, workingDirectories});
+            assert(!created.error);
+            try {
+                const session = await state(channel);
+                const chat = session.defaultChat;
+                assert(session.config.values.isolation === config.isolation && chat.startsWith('ahp-chat:'));
+                await state(chat);
+                const model = await selected();
+                assert(model);
+                const turnId = crypto.randomUUID();
+                dispatch(chat, {type: 'chat/turnStarted', turnId, startedAt: new Date().toISOString(),
+                    message: {origin: {kind: 'user'}, model, text: prompt}});
+                let turn;
+                for (let i = 0; i < 80 && !turn; i++) {
+                    await delay(250);
+                    turn = (await state(chat)).turns?.[0];
+                }
+                assert(turn?.state === 'complete' && JSON.stringify(turn.responseParts).includes(answer));
+                assert(calls.length === 1 && JSON.stringify(calls[0]).includes(prompt));
+                // Only synthetic inputs go over this private pipe. No request headers.
+                console.log(JSON.stringify(calls.pop()));
+            } finally {
+                assert(!(await request('disposeSession', {channel})).error);
+            }
+        }
+    } finally {
+        lines.close();
+        server.close();
+        server.closeAllConnections();
+    }
+};

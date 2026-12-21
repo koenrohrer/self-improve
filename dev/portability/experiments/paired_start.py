@@ -28,9 +28,10 @@ def identity(host, event, cwd):
     return prompt_input(host, dict(event, prompt=""))["session_id"]
 
 
-def read(lab, host, sid, cwd):
+def read(lab, host, sid, cwd, *, adapter=None):
     home = lab / "shared"
-    settings = home / (host + ".md")
+    adapter = adapter or host
+    settings = home / (adapter + ".md")
     state = home / ".claude/self-improve"
     lock = state / "note.lock"
     paused = state / "paused" / sid
@@ -63,7 +64,7 @@ def read(lab, host, sid, cwd):
         out, _ = startup(host, event, settings, home, cwd, {})
         if not allowed() or not out:
             return {}
-        receipt = lab / host / "seen" / sha256(sid.encode()).hexdigest()
+        receipt = lab / adapter / "seen" / sha256(sid.encode()).hexdigest()
         receipt.touch(mode=0o600, exist_ok=False)
         return out
     finally:

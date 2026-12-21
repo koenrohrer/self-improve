@@ -1,4 +1,4 @@
-// mac_shared.md. Query the isolated editor only. Never send a turn.
+// mac_shared.md. Inventory only by default. --turns is for the local paired driver.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {execFileSync, spawn} = require('node:child_process');
@@ -64,7 +64,7 @@ async function probe(ws) {
     const init = await request('initialize', {channel: root, protocolVersions: ['1.2.0'],
         clientId: crypto.randomUUID(), initialSubscriptions: [root]});
     const agents = init.result.snapshots[0].state.agents;
-    console.log('AHP', init.result.protocolVersion, agents.map(a => ({
+    console.error('AHP', init.result.protocolVersion, agents.map(a => ({
         provider: a.provider, models: a.models.length,
         canRegisterModelSource: !!a.capabilities?.modelSourceRegistration
     })));
@@ -74,6 +74,9 @@ async function probe(ws) {
         const reply = await request('resolveSessionConfig', {channel: root, provider,
             workingDirectory: pathToFileURL(a).href});
         assert(reply.result?.schema);
+    }
+    if (process.argv[2] === '--turns') {
+        return require('./vscode_turns.cjs')({ws, request, agents, root, home, write});
     }
     const files = new Map([
         [home + '/.copilot/hooks/si.json', ['hook', true]],
@@ -135,7 +138,7 @@ async function main() {
     write(home + '/.codex/config.toml', 'cli_auth_credentials_store = "file"\n[analytics]\nenabled = false\n');
     for (const dir of ['a', 'b']) execFileSync('git', ['init', '-q', dir], opts);
     const args = ['--user-data-dir', data, '--extensions-dir', lab + '/extensions'];
-    console.log(execFileSync(cli, [...args, '--version'], opts).toString().split('\n')[0]);
+    console.error(execFileSync(cli, [...args, '--version'], opts).toString().split('\n')[0]);
     const proc = spawn(code + '/MacOS/Code', [...args, '--new-window', '--disable-extension',
         'vscode.github-authentication', '--use-inmemory-secretstorage', '--disable-telemetry', '--disable-updates',
         '--skip-welcome', '--skip-release-notes', lab + '/a'], {cwd: lab, env, stdio: 'ignore'});

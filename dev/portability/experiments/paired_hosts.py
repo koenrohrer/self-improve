@@ -4,6 +4,7 @@ from http.server import ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import select
 import shlex
 import subprocess
 import sys
@@ -31,7 +32,58 @@ def provider(handler):
             worker.join()
 
 
-def trial(lab, source, codex, copilot):
+@contextmanager
+def editor_host(lab):
+    (lab / "vscode-copilot/seen").mkdir(parents=True)
+    (lab / "offline-fixture").touch()
+    env = dict(PATH=os.environ["PATH"], NODE_PATH=os.environ["NODE_PATH"], HOME=str(lab),
+               USERPROFILE=str(lab), TMPDIR=str(lab), GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
+    with subprocess.Popen(["node", SCRIPT.with_name("vscode_providers.cjs"), "--turns"],
+                          cwd=lab, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+        def receive():
+            require(select.select([proc.stdout], [], [], 45)[0], "editor timeout")
+            line = proc.stdout.readline()
+            require(line, "editor closed")
+            return line
+
+        ids = set()
+
+        def check(cwd, install, worktree, expected):
+            log = lab / "vscode-copilot/events"
+            log.write_text("")
+            print(json.dumps(dict(folder=cwd.name, install=install, worktree=worktree)), file=proc.stdin, flush=True)
+            messages = json.loads(receive())
+            rows = [json.loads(s) for s in log.read_text().splitlines()]
+            if install:
+                start, prompt = rows
+                _, sid, folder, size = start
+                require(sid and sid not in ids and start[0] == "start" and size == len(expected.encode())
+                        and prompt == ["prompt", sid, folder, 0], "editor hook receipts")
+                ids.add(sid)
+                require(Path(folder).parent == lab / "a.worktrees" if worktree else Path(folder) == cwd,
+                        "editor cwd")
+            else:
+                require(not rows, "editor removal")
+            verify(messages, expected, "VS Code")
+            print("VS Code", len(expected.encode()), "bytes", "worktree" if worktree else cwd.name)
+
+        try:
+            require(receive().strip() == "ready", "editor model unavailable")
+            yield check
+        finally:
+            proc.stdin.close()
+            require(proc.wait(timeout=25) == 0, "editor failure")
+
+
+def verify(data, expected, host):
+    raw = json.dumps(data)
+    for text in (CONTRACT, OLD, NEW, PRIVATE, expected):
+        if text:
+            require(raw.count(json.dumps(text)[1:-1]) == expected.count(text),
+                    host + " missing, stale or duplicate context")
+
+
+def trial(lab, source, codex, copilot, editor=None):
     home, a, b = lab / "shared", lab / "a", lab / "b"
     hooks = home / "plugin/hooks"
     for folder in (hooks, lab / ".codex", lab / "copilot/.copilot/hooks", lab / "codex/seen",
@@ -124,25 +176,29 @@ def trial(lab, source, codex, copilot):
             require((source_name == "startup" and sid == "codex-" + tid) if host == "codex"
                     else source_name == "new" and sid.startswith("copilot-"), "source")
         for data in (messages, body):
-            raw = json.dumps(data)
-            for text in (CONTRACT, OLD, NEW, PRIVATE, expected):
-                if text:
-                    require(raw.count(json.dumps(text)[1:-1]) == expected.count(text),
-                            host + " missing, stale or duplicate context")
+            verify(data, expected, host)
 
     def pair(label, expected, peer=None, cwd=a, removed=False):
         before = snapshot()
         check("codex", expected, cwd, removed)
         check("copilot", expected if peer is None else peer, cwd, removed)
+        if editor:
+            editor(cwd, not removed, False, expected if peer is None else peer)
         require(snapshot() == before, "reader changed store")
         print(label, "Codex", len(expected.encode()), "Copilot", len((expected if peer is None else peer).encode()))
 
     edit(PRIVATE, topic="about-me")
     original = edit(OLD)
+    if editor:
+        editor(a, False, False, "")
     pair("no consent", "")
     consent("codex", True)
     pair("Codex only", original, "")
     consent("copilot", True)
+    if editor:
+        editor(a, True, False, "")  # CLI permission alone cannot authorize the editor.
+        (home / "vscode-copilot.md").write_bytes((home / "copilot.md").read_bytes())
+        editor(a, True, True, "")
     pair("both", original)
     controls(lab, helper, SCRIPT, env, original)
     pair("sibling", "", cwd=b)
@@ -161,5 +217,13 @@ def trial(lab, source, codex, copilot):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as folder, provider(LifecycleSink) as codex, provider(Local) as copilot:
-        trial(Path(folder).resolve(), Path(sys.argv[1]).resolve(), codex, copilot)
+    source = Path(sys.argv[1]).resolve()
+    with provider(LifecycleSink) as codex, provider(Local) as copilot:
+        if sys.argv[2:] == ["--vscode"]:
+            with tempfile.TemporaryDirectory(prefix="si-paired.", dir="/private/tmp") as folder:
+                lab = Path(folder)
+                with editor_host(lab) as editor:
+                    trial(lab, source, codex, copilot, editor)
+        else:
+            with tempfile.TemporaryDirectory() as folder:
+                trial(Path(folder).resolve(), source, codex, copilot)

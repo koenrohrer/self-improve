@@ -120,3 +120,14 @@ synthetic marker once per enabled primary and zero on controls. Count
 auxiliary requests separately. If successful, repeat the paired helper
 edit sequence and repository controls through the same interface.
 No interactive UI or model claim from protocol transport.
+
+## Editor repeat and duplicate controls
+
+After a successful paired run, repeat an approved request in the same chat
+and register a second copy of the user command in a fresh session. Require
+one exact frame per outgoing request, unchanged prior conversation and one
+initial startup frame per session. Report both callback counts. Distinct
+IDs between fresh sessions, same prompt ID on repeat. Keep the editor
+permission independent and verify its revocation while CLI permission is
+still on. No prompt injection. A mutation allowing a duplicate receipt
+should fail if the host invokes both commands.
