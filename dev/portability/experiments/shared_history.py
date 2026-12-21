@@ -34,20 +34,14 @@ def hook():
     print(json.dumps(out))
 
 
-def trial(lab, server, source):
-    work, cfg, home = lab / "a", lab / ".codex", lab / "shared"
-    hooks = home / "plugin/hooks"
-    for folder in (work, cfg, hooks, lab / "codex/seen", lab / "copilot/seen"):
-        folder.mkdir(parents=True)
-    for name, digest in PINS.items():
-        (hooks / name).write_bytes(pinned(source / "hooks" / name, digest))
-    (lab / "offline-fixture").touch()
+def install_codex(lab, work, server, command, versions):
+    cfg = lab / ".codex"
     env = dict(PATH=os.environ["PATH"], HOME=str(lab / "codex"), USERPROFILE=str(lab / "codex"),
                CODEX_HOME=str(cfg), TMPDIR=str(lab), NO_PROXY="127.0.0.1",
                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
     version = subprocess.check_output(["codex", "--version"], env=env, cwd=work,
                                       text=True, stderr=subprocess.DEVNULL).strip()
-    require(version in ("codex-cli 0.172.0-alpha.2", "codex-cli 0.179.0"), "unverified build")
+    require(version in versions, "unverified build")
     conf = cfg / "config.toml"
     conf.write_text(f"""
 project_doc_max_bytes = 0
@@ -62,13 +56,25 @@ stream_max_retries = 0
 [analytics]
 enabled = false
 """)
-    command = shlex.join([sys.executable, "-B", str(Path(__file__).resolve()), "--hook"])
     group = dict(matcher="^startup$", hooks=[dict(type="command", command=command)])
     (cfg / "hooks.json").write_text(json.dumps({"hooks": {"SessionStart": [group]}}))
     info = session(env, work, command, "untrusted", inspect_only=True)
     with conf.open("a") as out:
         out.write(f'\n[hooks.state.{json.dumps(info["key"])}]\n')
         out.write(f'trusted_hash = {json.dumps(info["currentHash"])}\n')
+    return env
+
+
+def trial(lab, server, source):
+    work, cfg, home = lab / "a", lab / ".codex", lab / "shared"
+    hooks = home / "plugin/hooks"
+    for folder in (work, cfg, hooks, lab / "codex/seen", lab / "copilot/seen"):
+        folder.mkdir(parents=True)
+    for name, digest in PINS.items():
+        (hooks / name).write_bytes(pinned(source / "hooks" / name, digest))
+    (lab / "offline-fixture").touch()
+    command = shlex.join([sys.executable, "-B", str(Path(__file__).resolve()), "--hook"])
+    env = install_codex(lab, work, server, command, ("codex-cli 0.172.0-alpha.2", "codex-cli 0.179.0"))
 
     def edit(marker, *flags, topic="ledger"):
         child = dict(PATH="/usr/bin:/bin", HOME=str(home), USERPROFILE=str(home),

@@ -1,28 +1,22 @@
 # Portability backlog
 
-Updated 2026-12-21. D5 keeps new-host writes disabled; Q20 write variants and
-P2a/P2b model work stay gated. No merge nomination. See CODEX.md for evidence.
+Updated 2026-12-21. See [evidence](CODEX.md) and [matrix](COMPATIBILITY.md).
+No release, merge nomination or new-host writes. D5 and Q20 remain in force.
 
-1. **VS Code and automatic same-machine sharing first (Koen, Dec 21).**
-   One helper-owned store, one selector, separate consent for each editor
-   adapter. Use shared_start.md as the command baseline. On the Mac, check
-   actual isolated Codex and Copilot harness startup events, session IDs,
-   receipt scope, duplicate registration and warning display. Require one
-   fresh frame, correction and removal across both, no profile mirrors or
-   prompt reinjection. Do not install the synthetic driver. Resolve the
-   lifecycle blockers below before enabling. Keep automatic writes gated.
-2. Codex 0.139.0 fork reports startup and mixes note revisions. Find a
-   reliable distinction before enabling delivery. Recheck clear in a compatible
-   terminal. Check shell identity on the Copilot route.
-3. VS Code 1.125.1 shared workbench inventory passed. Separate the actual
-   Codex and Copilot harnesses, workspace trust, invocation and warning display.
-   Shared inventory alone cannot answer whether editor Codex sees .github.
-4. Copilot CLI 1.0.129 delivered both markers. Keep prompt fallback disabled.
-   Test successful scripted histories, plugin root and duplicate commands,
-   then decide when new is safe. Preserve opt-in and reject resume.
-5. Track the Bash 3 notes-page JSON failure reproduced on 7eedeb0.
-   Evidence in CODEX.md for Fable. Keep released files unchanged.
-6. P2a and P2b require a separately authorized eligible model and contained tool path;
-   no live model experiments in this execution. Correction baseline likewise gated.
-7. Packaging/install/upgrade/removal and performance follow verified host contracts.
-   Do not expand existing consent or change released files to claim parity.
+1. **VS Code first.** The 1.151.1 test host exposed OpenAI in an empty
+   window only. Obtain normal workspace trust for the synthetic fixture,
+   check actual Copilot runtime and Codex invocations, IDs, warnings and
+   outgoing loopback requests. Repeat paired_hosts.py controls in each
+   editor. Recheck second-folder live hook discovery after restart.
+2. Copilot 1.0.129 resumes lose startup and accumulate prompt frames.
+   Keep prompt fallback off. Test plugin root, duplicate commands, shell
+   identity and interactive fork semantics before qualifying new.
+3. Codex 0.139.0 mislabels forks. Keep blocked. Recheck every build against
+   0.179.0 CLI startup, fork, resume, clear and shared_history controls.
+4. Keep the paired CLI prototype disposable. Resolve trust in note origins,
+   concurrent writer snapshots, crash recovery, omission visibility and
+   install ownership before real opt-in. No automatic migration.
+5. Fable's 78bd57c passed page decoding, then exposed a closed pipe in
+   test_si.py and 31 Mac failures in a scratch harness. See CODEX.md.
+6. D5 pause and secret enforcement, Q20 corrections and P2a/P2b require
+   independent safety evidence and separate authorization for model work.

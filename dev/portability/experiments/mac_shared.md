@@ -24,3 +24,37 @@ or unexpected request blocks that claim. Keep D5, Q20 and P2 gates.
    Check missing consent, malformed policy, simultaneous receipts, pause,
    lock and uninstall. Report failures separately. No production loader
    for unqualified sources. Measure wall time and bytes separately.
+
+## Reproduce the paired installation
+
+Use a disposable checkout, directory and profiles, never a real user install.
+From the repository root on macOS (Python 3.9+, Git, Node, npm):
+
+```sh
+lab=$(mktemp -d)
+mkdir -p "$lab/tmp" "$lab/home"
+export HOME="$lab/home" USERPROFILE="$lab/home" TMPDIR="$lab/tmp/"
+export CODEX_HOME="$HOME/.codex" COPILOT_HOME="$HOME/.copilot"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+git archive 7d32003 plugin | tar -x -C "$lab"
+npm install --prefix "$lab/clients" --ignore-scripts --no-audit --no-fund @openai/codex@0.179.0 @github/copilot@1.0.129
+PATH="$lab/clients/node_modules/.bin:$PATH" python3 -B dev/portability/experiments/paired_hosts.py "$lab/plugin"
+```
+
+The final command stages two pinned helper files, sets up disposable
+hooks and loopback providers, checks both versions, runs controls and
+removes both registrations. It discards the inner test profiles. The
+outer directory holds the two clients and helper for another run.
+The new Copilot command is a diagnostic with a single-use file created
+by the driver. A host event by itself is insufficient. Do not reuse this
+registration in personal profiles. No private or checkout data enabled.
+
+## Further native controls
+
+Check official Copilot CLI --plugin-dir loading with a disposable manifest,
+plugin hooks/hooks.json, an identical command in user hooks, and both
+removed. Use the same offline version and scripted local completions.
+Count invocations, resolved root variables, sources, matching IDs, and
+exact frame multiplicity independently. Never depend on deduplication
+without evidence. Missing output or duplicate context fails that route.
+No released hook execution. No live models.

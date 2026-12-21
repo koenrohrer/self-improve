@@ -2679,3 +2679,47 @@ development hosts. No sign-in, no chat submission. The original check passed.
   switching, all eight after extension uninstall and zero after file
   removal. sessionTypes was absent. No evidence of harness-specific
   execution, warning visibility, session binding or editor transport.
+
+### One staged store, two native CLIs
+
+[Reproduction](experiments/mac_shared.md), [driver](experiments/paired_hosts.py).
+Two complete runs on macOS with main 7d32003 helper scripts, isolated npm
+Codex 0.179.0 and Copilot 1.0.129. Nine fresh requests per CLI per run.
+No tools or models. The diagnostic only permits lab/a. D1 unchanged.
+Both readers left the shared file bytes intact at every pair.
+
+| Fresh requests | Codex frame bytes | Copilot frame bytes |
+| --- | ---: | ---: |
+| Before consent | 0 | 0 |
+| Codex only | 528 | 0 |
+| Both | 528 | 528 |
+| Sibling Git root | 0 | 0 |
+| Corrected | 529 | 529 |
+| Copilot only | 0 | 529 |
+| Reversed with helper | 528 | 528 |
+| Deleted | 0 | 0 |
+| Hooks removed, note present | 0 | 0 |
+
+Copilot stripped COPILOT_OFFLINE from the hook environment on the first
+attempt. The parent checks CLI offline status and issues one fresh-command
+permit per scripted invocation. This is **not** evidence that new alone is
+safe or that an ordinary install can tell forks apart. Codex request IDs
+matched the hook. Copilot correlation is by isolated command and receipt.
+All note operations were explicit helper calls, including reverse replace.
+
+First immediate mkdir lost an independent session. A bounded half-second
+wait for the helper's note.lock then passed twice. Six synthetic concurrent
+commands, one result for three copies of one ID and one each for three
+independent IDs. Held lock, malformed input, sibling, pause, peer and resume
+controls passed. No stale lock theft. Crash after exclusive receipt can
+lose delivery. No mid-thread revocation, trust in arbitrary markers or
+pending-save cancellation claimed. Use only synthetic stores.
+
+Command timings in ms including Python startup, two single samples each:
+ordinary 302/300, 1500 extra rows 370/353, invalid UTF-8 310/289,
+dangling link 308/290. Large frame 8166 bytes with loss warning, others
+528 bytes, both errors named. No token or model inference. Previous
+shared_history, shared_start, 14 eligible rows, 56 commands, 24 previews,
+28 checkout cases and 24 pause cases passed. Eight pending operations
+still survived a target pause cycle. A normal disposable editor opened
+restricted. UI inspection timed out twice. No trust override, no chat.
