@@ -31,7 +31,7 @@ LIGHT=dict(paper=(.925,.018,160), raise_=(.965,.012,160), text=(.23,.035,170), i
 DARK =dict(paper=(.205,.038,168),  raise_=(.26,.044,168), text=(.95,.018,150),  ink=(.90,.055,150), mute=(.76,.04,160),
     you=(.69,.20,36), claude=(.93,.05,110), bare=(.70,.11,66), line=(.37,.045,166), mark=(.90,.055,150), marked=(.235,.045,168), onyou=(.18,.04,30),
     core=(.56,.035,168), core1=(.76,.04,164), core2=(.40,.035,168), core3=(.93,.03,160), deep=(.262,.056,168),
-    dyou=(.435,.095,42), dclaude=(.50,.045,150), dbare=(.44,.05,75))      # d...: the same wires where they pass a ring that is not theirs
+    dyou=(.355,.07,42), dclaude=(.41,.035,150), dbare=(.36,.04,75))      # d...: the same wires where they pass a ring that is not theirs
 def block(P):
     H={k:hexof(*v) for k,v in P.items()}
     css=' '.join('--%s: %s;'%(k.rstrip('_'),v) for k,v in H.items())

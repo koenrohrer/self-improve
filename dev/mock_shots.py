@@ -136,7 +136,7 @@ def main():
     def save(pg, name):
         raw = out / f"{name}.raw.png"
         pg.screenshot(path=str(raw))
-        Image.open(raw).convert("RGB").quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(out / f"{name}.png", optimize=True)
+        Image.open(raw).convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(out / f"{name}.png", optimize=True)
         raw.unlink()
 
     with sync_playwright() as pw:

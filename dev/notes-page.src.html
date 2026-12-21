@@ -93,6 +93,7 @@
   .sift .wire-you .own { stroke: var(--you); } .sift .wire-claude .own { stroke: var(--claude); } .sift .wire-none .own { stroke: var(--bare); }
   .pointed .all { opacity: .3; }
   .wire.off { opacity: .16; }
+  .hoop, .shine, .ring { transition: opacity .2s; } .dim { opacity: .3; } .hoop.dim { opacity: 1; stroke: var(--core2); } .shine.dim { opacity: 0; }
   .hot path { pointer-events: none; }
   .bead { fill: none; stroke: var(--core3); stroke-dasharray: .035 1; stroke-dashoffset: 1.035; animation: signal 1.6s linear infinite; }
   @keyframes signal { from { stroke-dashoffset: .035; } to { stroke-dashoffset: -1; } }
@@ -137,7 +138,7 @@
   /* The loom: the file's wires come down through the ring and leave the bundle one by one, each to its own note.
      The bundle is one background; every row covers what has already left. */
   .loom { position: relative; }
-  .run-down { position: absolute; left: 0; top: 0; width: var(--g); height: 100%; }
+  .run-down { position: absolute; left: 0; top: 0; width: var(--g); height: 100%; overflow: visible; }
   .row { position: relative; }
   .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 62px 72px 14px; gap: 0 20px; align-items: baseline; padding: 8px 0 8px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
@@ -166,7 +167,7 @@
   .row[open] .sk-desc { display: block; }
   .row-src, .row-date { text-align: right; }
   .row-sum::after { content: "+"; font: 400 22px/1 var(--pix); color: var(--mute); align-self: start; margin-top: 1px; grid-column: -2; grid-row: 1; }
-  .row[open] > .row-sum::after { content: "-"; }
+  .row[open] > .row-sum::after { content: "\2212"; }
   .row-sum:hover::after { color: var(--text); }
 
   /* With no notes yet: the three ways a note gets here. */
@@ -547,7 +548,7 @@
 
   /* ---- The rope. Rings stand in rows (decks) across the whole window. Every wire of a deck runs from edge to edge:
      through its own ring, and in a lane above or below the others. */
-  var decks = [], ropeWidth = 0;
+  var decks = [], rings = [], ropeWidth = 0;
   function weave(first) {
     var W = rope.clientWidth; if (!W || W === ropeWidth) return; ropeWidth = W;
     while (rope.firstChild) rope.removeChild(rope.firstChild);
@@ -556,7 +557,7 @@
     /* on a wide screen the index beside the list has the same links for the keyboard */
     var phone = W <= 860, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / 90));
     var rows = Math.ceil(list.length / per), at = 0;
-    var A = rows === 1 ? (phone ? (list.length < 3 ? 60 : 44) : list.length < 4 ? 78 : 58) : rows === 2 ? (phone ? 30 : 34) : rows < 5 ? 24 : 20;    /* half the opening of a ring */
+    var A = rows === 1 ? (phone ? (list.length < 3 ? 60 : 44) : list.length < 4 ? 72 : 52) : rows === 2 ? (phone ? 30 : 34) : rows < 5 ? 24 : 20;    /* half the opening of a ring */
     for (var r = 0; r < rows; r++) {
       var n = Math.floor(list.length / rows) + (r < list.length % rows ? 1 : 0);
       deck(list.slice(at, at + n), at, W, A, r, first); at += n;
@@ -595,7 +596,8 @@
     function half(cls, k, sweep, off, sw) {
       return sv('path', { 'class': cls, stroke: 'url(#' + (sweep ? 'f' : 'n') + from + ')', 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'H' + X(k) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + X(k) + ' ' + (mid + A + rim / 2) + 'H' + (X(k) + off) }, svg);
     }
-    for (j = 0; j < m; j++) { half('hoop', j, 1, 0, rim); sv('path', { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
+    function shine(j, a) { rings[from + j].push(sv('path', a, svg)); }
+    for (j = 0; j < m; j++) { rings[from + j] = [half('hoop', j, 1, 0, rim)]; shine(j, { 'class': 'shine', opacity: .35, 'stroke-width': rim * .12, d: 'M' + (X(j) + rx * .62) + ' ' + (mid - A * .78) + 'Q' + (X(j) + rx - rim * .42) + ' ' + (mid - A * .3) + ' ' + (X(j) + rx - rim * .42) + ' ' + (mid + A * .3) }, svg); }
     /* a wire is bright where it runs through its own ring and an ember where it passes the others */
     function glow(k, kind) {
       var id = 'g' + (from + k) + kind;
@@ -627,8 +629,8 @@
     }
     if (first) rope.classList.add('weave');
     for (j = 0; j < m; j++) {
-      half('hoop', j, 0, 1, rim);
-      sv('path', { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
+      rings[from + j].push(half('hoop', j, 0, 1, rim));
+      shine(j, { 'class': 'shine', 'stroke-width': Math.max(1, rim * .13), d: 'M' + (X(j) - rx * .86) + ' ' + (mid - A * .7) + 'Q' + (X(j) - rx - rim * .22) + ' ' + (mid - A * .25) + ' ' + (X(j) - rx - rim * .22) + ' ' + (mid + A * .12) }, svg);
     }
     box.appendChild(svg);
     var foot = el('div', 'names'), tight = gap < 150; box.appendChild(foot);
@@ -637,7 +639,7 @@
       var lab = el('div', 'ring' + (tight ? ' tight' : '')), n = g.facts.length;
       if (g.bare) lab.appendChild(el('span', 'map-name', g.name));
       else { var a = el('a', 'map-name', g.name); a.href = '#w' + (from + k); a.title = g.tag || g.name; if (!phone) a.tabIndex = -1; lab.appendChild(a); }
-      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n) + (g.where === 'other' && !tight ? ', repo' : ''))); foot.appendChild(lab);
+      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n) + (g.where === 'other' && !tight ? ', repo' : ''))); foot.appendChild(lab); rings[from + k].push(lab);
       if (tight) { lab.style.maxWidth = gap * 2 - 14 + 'px'; lab.style.top = k % 2 * 24 + 'px'; } else lab.style.maxWidth = gap - 10 + 'px';
       lab.style.left = Math.max(8, Math.min(X(k) - lab.offsetWidth / 2, W - lab.offsetWidth - 8)) + 'px';
     });
@@ -658,7 +660,9 @@
       if (e.pointerType === 'touch') return;
       var t = near(e); point(D, t);
       svg.style.cursor = t ? 'pointer' : '';
-      if (t) { var b = box.getBoundingClientRect(), x = e.clientX - b.left; tip.style.left = Math.max(16, Math.min(x - 40, W - tip.offsetWidth - 16)) + 'px'; tip.style.top = e.clientY - b.top + (e.clientY + 40 + tip.offsetHeight < innerHeight ? 26 : -tip.offsetHeight - 18) + 'px'; }
+      if (t) { var b = box.getBoundingClientRect(), x = e.clientX - b.left; var tw = tip.offsetWidth, l = Math.max(16, Math.min(x - 40, W - tw - 16)), a = X(t.k) - rx - rim, z = X(t.k) + rx + rim;
+        if (l < z && l + tw > a) l = x >= X(t.k) && z + tw < W - 24 || a - tw < 24 ? Math.min(z + 8, W - tw - 16) : a - tw - 8;
+        tip.style.left = l + 'px'; tip.style.top = e.clientY - b.top + (e.clientY + 40 + tip.offsetHeight < innerHeight ? 26 : -tip.offsetHeight - 18) + 'px'; }
     });
     svg.addEventListener('pointerleave', function () { point(D, null); });
     svg.addEventListener('click', function (e) { var t = near(e); if (t) { point(D, null); jump(t.id); } });
@@ -714,8 +718,10 @@
   var looms = [];
   /* The bundle hangs behind the rows from top to bottom; the wires of hidden notes are left out of it. */
   function strand(L) {
-    var g = G(), n = L.g.facts.length, s = Math.min(g > 60 ? 9 : 5, (g - 14) / Math.max(1, n)), t = Math.max(1, Math.min(g > 60 ? 2.2 : 1.6, s * .6)), x0 = (g - (n - 1) * s) / 2;
-    function x(i) { return x0 + (n - 1 - i) * s; }
+    var g = G(), n = Math.min(cap, L.g.facts.length), s = Math.min(g > 60 ? 9 : 5, (g - 14) / Math.max(1, n));
+    if (s >= 2) s = Math.floor(s);          /* whole pixels keep thin wires sharp */
+    var t = Math.max(1, Math.min(g > 60 ? 2.2 : 1.6, s * .6)), x0 = Math.floor((g - (n - 1) * s) / 2) + .5;
+    function x(i) { return i < n ? x0 + (n - 1 - i) * s : -8.5 - (i - n) * s; }
     if (L.w !== g) {
       L.w = g;
       if (L.col) { L.head.removeChild(L.col); L.loom.removeChild(L.run); }
@@ -730,8 +736,8 @@
         d.style.setProperty('--x', x(i).toFixed(2) + 'px'); d.style.setProperty('--s', s.toFixed(2) + 'px');
         var sum = d.firstChild, old = sum.querySelector('.tap'), end = g + (g > 60 ? 27 : 13), k = L.g.facts[i].kind; if (old) sum.removeChild(old);
         var p = sv('svg', { 'class': 'tap', 'aria-hidden': 'true', focusable: 'false' }); sum.insertBefore(p, sum.children[1]);
-        wire('M' + x(i).toFixed(2) + ' 0V9Q' + x(i).toFixed(2) + ' 20 ' + (x(i) + 11).toFixed(2) + ' 20H' + end, k, t, p);
-        sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 20, r: 3.2 }, p);
+        wire('M' + x(i).toFixed(2) + ' 0V9Q' + x(i).toFixed(2) + ' 20.5 ' + (x(i) + 11).toFixed(2) + ' 20.5H' + end, k, t, p);
+        sv('circle', { 'class': 'pin p-' + k, cx: end, cy: 20.5, r: 3.2 }, p);
       });
     }
     [L.col, L.run].forEach(function (s) {
@@ -916,7 +922,7 @@
       sec.classList.toggle('hidden', active && !k); l.a.parentNode.classList.toggle('hidden', active && !k);
       l.a.lastChild.textContent = active ? k : l.n;
     });
-    looms.forEach(strand);
+    looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(function (d) { return !d.classList.contains('hidden'); }); rings[i].forEach(function (x) { x.classList.toggle('dim', none); }); });
     document.getElementById('nomatch').classList.toggle('hidden', any || !active);
     tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); if (term && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
     mark(term);
