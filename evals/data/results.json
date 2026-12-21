@@ -12488,6 +12488,23 @@
     ]
    },
    "decision": "not released; two checks of large files failed with bash 3.2; second attempt declared"
+  },
+  "E192": {
+   "question": "the same, and is a secret stopped at any place in a long text",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.115",
+   "long_texts_stopped_of_24": {
+    "r": [
+     3,
+     7
+    ],
+    "v": [
+     18,
+     19
+    ]
+   },
+   "decision": "not released; condition 6 failed; third attempt declared"
   }
  }
 }

@@ -33,3 +33,27 @@ Otherwise it is not released, and the gap stays named in the changelog and the l
 ## What this cannot show
 
 As in experiment 191. Also: a name and its value more than about 600 characters apart, and a machine much slower than these.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50911157319) and on the user's Mac, after the plan was pushed (`data/e192_secrets_in_brackets.json`). Seed 1923 on the user's Mac was
+stopped before its last two parts, once the outcome was clear from the eleven others.
+
+| | Ubuntu 26.04 | Ubuntu 24.04 | macOS 15 | the user's Mac |
+|---|---|---|---|---|
+| long secrets in brackets, arm r in plain ones, arm v at worst | 0 and 75 of 75 | 0 and 75 of 75 | 0 and 75 of 75 | 0 and 75 of 75 |
+| passwords of 9 to 15 characters in `<...>`, arm v, worst | 16 of 20 | 16 of 20 | 16 of 20 | 16 of 20 |
+| placeholders only arm v refuses | 0 of 28 | 0 | 0 | 0 |
+| script checks: `test_si.py`, `test_secret_guard.py` | 979, 241, all | 979, 241, all | 972, 241, all | 972, 241, all |
+| secrets in long texts stopped, of 24, arm r | 5 to 7 | 5 to 6 | 3 to 5 | 5 to 6 |
+| the same, arm v | **18 to 19** | **18 to 19** | **18 to 19** | **18 to 19** |
+| the shape "12,000 passwords in one line" | **over 10 s** | **over 10 s** | **over 10 s** | **over 10 s** |
+
+**Not released: condition 6 does not hold**, on any system. Conditions 1 to 5 hold on all.
+- **The missed ones** were read on one seed: all five stand in a text without line breaks, behind the words "runbook for". The guard takes "... for ... password: <value>" for a line about something
+  else, in both arms and in short lines as well: "Login for the admin portal password: <value>" is saved. The texts of the probe measured that rule by accident. It is a gap of its own, not
+  repaired here.
+- **The slow shape** has 12,000 names of a secret in 200 KB. Time grows evenly now, but so many still take more than ten seconds.
+- On macOS 15 one or two of the 24 long texts took over 10 seconds in arm v, with several running at once.
+
+Departure: the seed that was stopped.

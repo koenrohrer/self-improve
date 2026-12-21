@@ -1353,6 +1353,9 @@ faults noticed. Released as 0.2.114. What no check here can show is whether Code
 Experiment 191 (`experiments/E191-secrets-in-brackets.md`) asked whether a secret in brackets is stopped when the guard judges it without them. It is, and placeholders stay allowed, but the
 change was too slow for large files with macOS's bash, and a guard that takes longer than its hook may stops nothing. The older speed checks caught it; they also led to the same weakness in the released guard.
 
+Experiment 192 (`experiments/E192-secrets-in-brackets-second-attempt.md`) judged long texts in parts. The brackets were solved and the large files of the older checks too, but its own long texts were not:
+their words ("runbook for ...") hit a rule that takes such a line for one about something else, a gap that short lines have as well, and one shape stayed over the hook's limit.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
