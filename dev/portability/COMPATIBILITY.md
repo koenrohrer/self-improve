@@ -23,6 +23,7 @@ uses local scripted providers. No new adapter is approved for everyday use.
 | Copilot CLI and VS Code omission warnings | PARTIALLY VERIFIED | [Partial and total loss](experiments/paired_hosts.py) reached CLI stderr and the AHP turn, workbench rendering untested |
 | Copilot repository hooks in VS Code | PARTIALLY VERIFIED | L2 [AHP](experiments/vscode_providers.cjs) both disabled in the restricted workspace |
 | Copilot CLI plugin and user duplicates | VERIFIED NATIVE | L6 [plugin](experiments/copilot_plugin.py) two copies, unsafe together |
+| VS Code Copilot shell identity and denial | VERIFIED NATIVE | [Fixed printf](experiments/vscode_shell.cjs) with one-use confirmation, no arbitrary tools |
 | CLI shell identity | VERIFIED NATIVE | [Codex](experiments/tool_events.py) and [Copilot](experiments/copilot_shell.py), fixed printf only |
 | Session pause and duplicate suppression in paired reader | VERIFIED SYNTHETIC | [Command controls](experiments/paired_checks.py), no claim on host enforcement |
 | Reader crash before receipt | PARTIALLY VERIFIED | [Crash control](experiments/paired_checks.py), stale lock recovered by staged helper, no post-receipt guarantee |

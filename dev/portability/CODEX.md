@@ -2918,3 +2918,18 @@ writer alone. Ownership checks are separate from removal and a crash
 after a receipt can still lose delivery. D5 remains closed.
 
 Full one-command preview passed all 50 requests with these controls.
+
+### VS Code Copilot shell identity, AHP 1.2.0
+
+The CLI control also worked through the native Mac editor provider.
+[Reproduce](experiments/mac_shared.md) with --shell separately from the
+reader preview. The initial no-confirmation control stopped pending in
+both execution arms. The active turn key is id. With Allow Once for the
+exact scripted printf, baseline and observed tool results each contained
+the assembled marker and COPILOT_AGENT_SESSION_ID matching sessionStart.
+Observed preToolUse and postToolUse matched too. The deny arm had only
+startup and preToolUse, a specific refusal and no assembled marker.
+Three completed turns, six provider requests on 1.151.1. Replacing deny
+with ask failed the control. The ordinary 38-request two-CLI plus editor
+regression passed. D5 remains closed. An ID in this shell does not bind
+other tools or prevent direct edits, lost hooks or stale writes.

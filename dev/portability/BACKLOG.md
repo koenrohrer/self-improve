@@ -4,8 +4,8 @@ Updated 2026-12-21. See [evidence](CODEX.md) and [matrix](COMPATIBILITY.md).
 No release, merge nomination or new-host writes. D5 and Q20 remain in force.
 
 1. **VS Code first.** Native Copilot fresh requests passed on 1.151.1.
-   Repeat, duplicate and AHP warning controls passed. Check shell
-   pause identity and actual warning rendering. Built-in Codex requires authentication, and no keyless
+   Repeat, duplicate and AHP warning controls passed. Shell identity
+   matched for printf only. Check actual warning rendering. Built-in Codex requires authentication, and no keyless
    source was advertised. Test the extension separately with normal
    workspace trust. No personal credentials or live inference.
 2. Copilot 1.0.129 forks report resume, lose startup and keep dialogue.

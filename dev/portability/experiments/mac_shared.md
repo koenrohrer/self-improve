@@ -174,3 +174,14 @@ one exact context frame and no sentinel in any provider request. Measure
 the sentinel separately in CLI output, editor protocol notifications
 and finished chat. Absence leaves visibility unresolved. Protocol
 visibility alone cannot establish rendering in the workbench.
+
+## VS Code Copilot shell scope
+
+Run `NODE_PATH="$lab/node_modules" node vscode_providers.cjs --shell`
+from experiments with the same isolated ws install. This separate mode
+uses the three Copilot CLI shell controls and the same fixed printf. The
+[AHP test client](https://github.com/microsoft/agent-host-protocol/blob/main/docs/specification/chat-channel.md)
+checks the active turn, tool and exact arguments before choosing the
+offered Allow Once in the two execution controls. No permission changes
+persist. A confirmation request in the denial arm fails the test. No
+notes, helper commands, login shell, external provider or live model.

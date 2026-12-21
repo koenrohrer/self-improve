@@ -1,4 +1,4 @@
-// Called from vscode_providers.cjs by paired_hosts.py --vscode only.
+// Called from vscode_providers.cjs for paired_hosts.py --vscode and the fixed --shell test.
 const http = require('node:http');
 const fs = require('node:fs');
 const {once} = require('node:events');
@@ -11,7 +11,7 @@ const warning = 'Self-improve could not load some notes.';
 const prompt = 'FixtureMaple00.';
 const answer = 'SyntheticReplyBirch';
 
-function scripted(calls) {
+function scripted(calls, shell) {
     return http.createServer(async (req, res) => {
         let raw = '';
         req.setEncoding('utf8');
@@ -23,18 +23,20 @@ function scripted(calls) {
         if (raw.includes(warning) || raw.includes('damaged.md')) return res.writeHead(400).end();
         calls[calls.length - 1] = body.messages;
         const base = {id: 'chatcmpl-fixture', created: 1700000000, model: 'fixture', object: 'chat.completion.chunk'};
-        const delta = {role: 'assistant', content: answer};
+        const first = shell && calls.length === 1;
+        const delta = first ? shell.delta(body) : {role: 'assistant', content: answer};
         res.writeHead(200, {'content-type': 'text/event-stream'});
-        for (const choice of [{index: 0, delta, finish_reason: null}, {index: 0, delta: {}, finish_reason: 'stop'}]) {
+        for (const choice of [{index: 0, delta, finish_reason: null}, {index: 0, delta: {}, finish_reason: first ? 'tool_calls' : 'stop'}]) {
             res.write('data: ' + JSON.stringify({...base, choices: [choice]}) + '\n\n');
         }
         res.end('data: [DONE]\n\n');
     });
 }
 
-module.exports = async function turns({ws, request, agents, root, home, write}) {
-    const lab = process.cwd();
-    assert(/^\/private\/tmp\/si-paired\.[a-zA-Z0-9_-]+$/.test(lab) && fs.existsSync(lab + '/offline-fixture'));
+module.exports = async function turns({ws, request, agents, root, home, write, shellLab}) {
+    const lab = shellLab || process.cwd();
+    const shell = shellLab && require('./vscode_shell.cjs');
+    if (!shell) assert(/^\/private\/tmp\/si-paired\.[a-zA-Z0-9_-]+$/.test(lab) && fs.existsSync(lab + '/offline-fixture'));
     const provider = 'copilotcli';
     const format = 'code.visualstudio.com/byok-endpoints@1';
     const source = 'fixture-' + crypto.randomUUID();
@@ -42,7 +44,7 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
     assert(agent.capabilities.modelSourceRegistration.formats.some(f => f.format === format));
     assert(!agent.models.length);
     const calls = [];
-    const server = scripted(calls);
+    const server = scripted(calls, shell);
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     let seq = 0;
@@ -63,7 +65,7 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
     }
     const baseUrl = 'http://127.0.0.1:' + server.address().port + '/v1';
     const hook = home + '/.copilot/hooks/si.json';
-    const lines = createInterface({input: process.stdin});
+    const lines = shell ? ['deny', 'observe', 'baseline'] : createInterface({input: process.stdin});
     try {
         const endpoint = {type: 'openai', wireApi: 'completions', baseUrl};
         const definition = {requiresCredential: false, models: [{id: 'fixture', name: 'Offline Fixture', endpoint,
@@ -74,7 +76,7 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
         assert(await selected());
         console.log('ready');
         for await (const line of lines) {
-            const {folder, install, worktree, duplicate, repeat, warn} = JSON.parse(line);
+            const {folder, install, worktree, duplicate, repeat, warn} = shell ? {folder: 'a'} : JSON.parse(line);
             assert(['a', 'b'].includes(folder));
             if (install && !fs.existsSync(hook)) {
                 const file = (__dirname + '/vscode_start.py').replaceAll("'", "'\\''");
@@ -85,6 +87,7 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
                 }}));
             }
             if (!install && fs.existsSync(hook)) fs.unlinkSync(hook);
+            const probe = shell?.setup(line, home, hook, write);
             const second = home + '/.copilot/hooks/duplicate.json';
             if (duplicate) {
                 const {sessionStart} = JSON.parse(fs.readFileSync(hook)).hooks;
@@ -114,9 +117,15 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
                     let turn;
                     for (let i = 0; i < 80 && !turn; i++) {
                         await delay(250);
-                        turn = (await state(chat)).turns?.[index];
+                        const current = await state(chat);
+                        turn = current.turns?.[index];
+                        probe?.confirm(current.activeTurn, turnId, action => dispatch(chat, action));
                     }
                     assert(turn?.state === 'complete' && JSON.stringify(turn.responseParts).includes(answer));
+                    if (probe) {
+                        probe.verify(calls);
+                        continue;
+                    }
                     assert(calls.length === 1 && JSON.stringify(calls[0]).includes(prompt));
                     // Only synthetic inputs go over this private pipe. No request headers.
                     const messages = calls.pop();
@@ -135,12 +144,13 @@ module.exports = async function turns({ws, request, agents, root, home, write}) 
                 }
             } finally {
                 ws.off('message', count);
+                if (probe) fs.unlinkSync(hook);
                 if (duplicate) fs.unlinkSync(second);
                 assert(!(await request('disposeSession', {channel})).error);
             }
         }
     } finally {
-        lines.close();
+        if (!shell) lines.close();
         server.close();
         server.closeAllConnections();
     }

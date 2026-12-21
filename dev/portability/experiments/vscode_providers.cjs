@@ -1,4 +1,4 @@
-// mac_shared.md. Inventory only by default. --turns is for the local paired driver.
+// mac_shared.md. Inventory by default, --turns for paired_hosts.py, --shell for fixed printf.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {execFileSync, spawn} = require('node:child_process');
@@ -75,6 +75,9 @@ async function probe(ws) {
             workingDirectory: pathToFileURL(a).href});
         assert(reply.result?.schema);
     }
+    if (process.argv[2] === '--shell') {
+        return require('./vscode_turns.cjs')({ws, request, agents, root, home, write, shellLab: lab});
+    }
     if (process.argv[2] === '--turns') {
         return require('./vscode_turns.cjs')({ws, request, agents, root, home, write});
     }
@@ -139,6 +142,7 @@ async function main() {
     for (const dir of ['a', 'b']) execFileSync('git', ['init', '-q', dir], opts);
     const args = ['--user-data-dir', data, '--extensions-dir', lab + '/extensions'];
     console.error(execFileSync(cli, [...args, '--version'], opts).toString().split('\n')[0]);
+    if (process.argv[2] === '--shell') Object.assign(env, {COPILOT_DISABLE_LOGIN_SHELL_ENV: 'true', SHELL: '/bin/bash'});
     const proc = spawn(code + '/MacOS/Code', [...args, '--new-window', '--disable-extension',
         'vscode.github-authentication', '--use-inmemory-secretstorage', '--disable-telemetry', '--disable-updates',
         '--skip-welcome', '--skip-release-notes', lab + '/a'], {cwd: lab, env, stdio: 'ignore'});
