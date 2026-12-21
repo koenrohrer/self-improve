@@ -32,3 +32,27 @@ path is corrected (`E194-probe.py`) and the six Ubuntu jobs run again in full, w
 ## What this cannot show
 
 As in experiment 193. It is the fourth try at much the same conditions, so chance had more than one go; the new seeds and the wide margin in time are what speaks against that.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50914207895, Ubuntu again in run 50914965522) and on the user's Mac, after the plan was pushed (`data/e194_secrets_in_brackets.json`). Over all systems and seeds:
+
+| | arm r (0.2.115) | arm v |
+|---|---|---|
+| long secrets in plain brackets | 0 | at least 74 of 75 |
+| passwords of 9 to 15 characters in `<...>` | 0 | at least 17 of 20 |
+| placeholders refused that the other arm allows, of 28 | 0 | 0 |
+| secrets in long texts stopped, of 24 | 6 to 9 | 24 |
+| long texts with a secret over 10 seconds, of 24 | 3 to 8 | 0 |
+| long texts without a secret refused, of 24 | 0 | 0 |
+| an ordinary note, ms | 8 to 19 | 9 to 19 |
+
+- Files: 213 to 1,343 lines; the only line that arm v alone refuses is the made-up password in this experiment's own new checks.
+- The six slow shapes: five allowed, the one full of passwords refused after 6.7 to 7.4 seconds.
+- Script checks: `test_si.py` 979 of 979 on both Ubuntus, 972 of 972 on both Macs; `test_secret_guard.py` 242 of 242 on all four.
+
+- The repo's own documents, twelve pieces of 200 KB: none refused for lack of time; the slowest took 6.1 seconds.
+
+All eight conditions hold, on Ubuntu in both readings (the first, without the last part, is in the data file under "first reading"): released as 0.2.116. Departures: the correction
+above; and in the second run, which repeated the script checks as well, one of the 972 failed on GitHub's Mac: the time limit for the prompt hook (98 ms, 80 allowed), on a machine where every call took three times as long as usual.
+Both versions in turns on three such Macs took the same (medians 16 to 24 ms), and 972 of 972 passed on each. The limit now also counts how long the machine takes to start an empty bash.

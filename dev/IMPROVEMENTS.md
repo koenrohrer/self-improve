@@ -1,6 +1,6 @@
-# The thirty improvements: what each one means, and when it is done
+# The work list: thirty improvements: what each one means, and when it is done
 
-Agreed with the owner on 2026-12-21. This is the work list; `dev/ROADMAP.md` keeps the history and the experiments behind it.
+Asked for by the owner on 2026-12-21; the wording of each line is Claude's. This is the work list; `dev/ROADMAP.md` keeps the history and the experiments behind it.
 
 ## What "improved" and "done" mean here
 
@@ -24,12 +24,12 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 
 | # | Improvement | Today | Done when | State |
 |---|---|---|---|---|
-| 11 | The secret guard stops secrets in brackets and deep in long files | 0 of 75 in plain brackets, 5 to 11 of 24 in long files | at least 90% and 23 of 24, no clean text refused, on four systems (experiment 194) | working |
+| 11 | The secret guard stops secrets in brackets and deep in long files | 0 of 75 in plain brackets, 5 to 11 of 24 in long files | at least 90% and 23 of 24, no clean text refused, on four systems | **done** in 0.2.116 (experiment 194): 74 of 75, 24 of 24 |
 | 12 | A look through saved notes for secrets that an older guard let in | none | 40 planted secrets in notes, skills and the log: at least 38 found; none of 200 clean notes named; it shows the file and line, never the value; nothing is changed without a yes | open |
-| 13 | A write the guard cannot check in time is refused | it goes through | every text over the time limit is refused with a reason, on every system; no clean text up to 200 KB reaches the limit | working |
+| 13 | A write the guard cannot check in time is refused | it goes through | every text over the time limit is refused with a reason, on every system; no clean text up to 200 KB reaches the limit | **done** in 0.2.116 (experiment 194) |
 | 14 | A fresh score on the public credential set | last scored before 0.2.112 | the set of `evals/guard` scored on GitHub's machines for the released guard; recall not lower than the last score and false alarms not higher, or the difference explained line by line | open |
 | 15 | A full history, and one step back for any note | "undo that" for the latest save; the log keeps old text | any of the last 100 changes can be listed and taken back by a script; 100 of 100 random sequences of saves, edits and undos end byte for byte where they should | open |
-| 31 | "Login for the admin portal password: ..." is stopped (found on the way) | saved | at least 90% of 60 such lines stopped, and no more lines about ids and tickets refused than today | open |
+| 31 | "Login for the admin portal password: ..." is stopped (found on the way) | 14 of 16 wordings saved | at least 90% of 60 such lines stopped, and no more lines about ids and tickets refused than today | working |
 
 ## What it can do
 
@@ -52,7 +52,7 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 |---|---|---|---|---|
 | 16 | The 2,560-line script is split | one file of 2,560 lines | no file over 600 lines, each with one job; all checks give the same results; no slower | open |
 | 17 | One core, thin adapters | Claude Code, Codex and Copilot code in one place | saving, loading and the guard know no app's name; an adapter is under 150 lines; a made-up fourth app is added in a check without touching the core | open |
-| 18 | Faster hooks on long notes | 200 KB: 3.9 s on a Mac | under 1.5 s for 200 KB, under 15 ms for a note (median, Mac) | working |
+| 18 | Faster hooks on long notes | 200 KB: 3.4 s on a Mac | under 1.5 s for 200 KB, under 15 ms for a note (median, Mac) | **done** in 0.2.116: 0.9 s and 11 ms |
 | 19 | The fast test run covers Windows | Ubuntu and macOS only | all 62 sections run on GitHub's Windows machine on every push, none skipped without a written reason | open |
 
 ## Proof
@@ -79,4 +79,4 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 ## Order
 
 11, 13 and 18 together, then 31, 12, 14 and 15 (safety). Then 19, 16, 17 and 2 (the base the rest stands on). Then 1, 8 and 9; 3, 4, 5, 6, 7 and 10; 20 to 23 as soon as they can run.
-Items 24, 26, 29 and 30 change nothing a session loads, so they are done in between, while experiments run. 25, 27 and 28 come after the split.
+Items 24, 26, 29 and 30 change nothing a session loads, so they are done in between, while experiments run. Number 31 was found on the way. 25, 27 and 28 come after the split.

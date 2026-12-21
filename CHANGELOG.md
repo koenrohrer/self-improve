@@ -1,6 +1,21 @@
 # Changelog
 
-## Since 0.2.115 (no new version: nothing a session loads has changed)
+## 0.2.116
+The secret guard now stops a real secret in brackets, and one that stands anywhere in a long file.
+
+- **A secret in brackets.** Until now the guard took anything in `<...>` or `{...}` for a placeholder, so `password: <a real password>` was saved, in Claude Code itself and not only on the way to Codex or Copilot, as the entry of 0.2.115 had it. A value that looks generated is now judged without its brackets; `<your-token>`, `{{ vault_password }}` and the like stay allowed.
+- **Long files.** With a Mac's bash the guard could need more than 20 seconds for 200 KB. A hook is stopped after ten, and then the write went through unchecked. Long texts are now judged in parts.
+- **No answer in time is a no.** A text that cannot be checked in seven seconds is refused, with the reason and the advice to write it in smaller pieces.
+- **The evidence.** Experiment 194, the declared fourth attempt after 191 to 193, on Ubuntu 26.04 and 24.04, macOS 15 and the owner's Mac, three seeds each. Long made-up secrets in brackets: 0 stopped before in plain brackets, now at least 74 of 75 in every kind. Passwords of 9 to 15 characters in `<...>`: at least 17 of 20. A secret somewhere in a file of 30 to 200 KB: 24 of 24, before 6 to 9. No placeholder of 28 and no long text without a secret refused. An ordinary note takes 9 to 19 ms, as before; 100 KB full of brackets 0.8 to 2.3 seconds.
+- **Faster.** 200 KB of ordinary text took 3.4 seconds on a Mac and takes 0.9: rules that look at one line at a time are only asked about a line they can match.
+- **The first three attempts** were held back: 191 was too slow for large files on a Mac, 192 missed secrets in its long files, 193 refused clean long files on slow, busy machines.
+- **Still open.** A secret behind words that make the line look like one about something else: "Login for the admin portal password: <value>" is saved, in this version and in earlier ones. In a small try 14 of 16 wordings of that kind got through; it is the next thing to be repaired. Also a short password in `{...}`, one without a digit, and one under eight characters in `<...>`.
+- **What got stricter.** On a machine several times slower than those tested a large clean file can be refused, where it was written unchecked before. A text with thousands of passwords in it is refused for lack of time on every machine.
+- **Not covered.** Windows; the public credential set of `evals/guard`, which would have to be downloaded again.
+- **For whoever works on this.** `dev/check.py` runs every check of `dev/test_si.py` side by side, or only those a change can reach; `dev/release.py` runs the checks and does the release, and pushes nothing before the audit has passed; GitHub runs everything on every push to `main`. The Codex agent's portability work is merged under `dev/portability`. Eleven unused variables and a leftover file are gone.
+- Script checks: 972 with bash 3.2; 979 with a newer bash. 2 new ones, and 26 of the secret guard (now 242).
+
+## Between 0.2.115 and 0.2.116
 
 - **The work list and a way in for contributors.** `dev/IMPROVEMENTS.md` holds thirty improvements with what "done" means for each; `CONTRIBUTING.md` and the forms for issues and pull requests are new.
 - **Experiment 193: the third attempt, with a refusal when the time runs out.** It stopped 23 or 24 of 24 secrets in long files (0.2.115: 5 to 11) and every long secret in brackets. Not released: on slow, busy machines it also refused up to 8 of 24 long files without a secret, because it had not finished in seven seconds. The guard has to get faster first.

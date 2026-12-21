@@ -1359,6 +1359,9 @@ their words ("runbook for ...") hit a rule that takes such a line for one about 
 Experiment 193 (`experiments/E193-secrets-in-brackets-third-attempt.md`) refused what it could not check in seven seconds. It stopped the secrets, and on slow, busy machines refused clean long texts as well:
 not released. Three quarters of the time went to rules that most lines cannot match.
 
+Experiment 194 (`experiments/E194-secrets-in-brackets-fourth-attempt.md`) asked the rules for single lines only about lines they can match, which saved most of the time. All eight conditions held on four systems:
+released as 0.2.116. The gap its probe left out, a secret behind "login for the ... password", is the next question.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

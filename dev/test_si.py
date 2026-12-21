@@ -2071,8 +2071,10 @@ b = PB()
 for i in range(5): b.note(f"rules/t{i}.md", *[U(f"Thing {i}-{j} about widget{j} uses gadget{i} on Friday") for j in range(24)])
 b.prompt("what does this function do in the parser module?", sid="warm"); t0 = time.time()
 for i in range(10): b.prompt("what does this function do in the parser module?", sid=f"x{i}")
-dt = (time.time() - t0) / 10
-cok("cue: with 120 told lines a request that touches none takes under 80 ms (the words are read from the cache)", dt < 0.08, dt)
+dt = (time.time() - t0) / 10; t0 = time.time()
+for i in range(10): subprocess.run(["/bin/bash", "-c", ":"])
+empty = (time.time() - t0) / 10      # how fast this machine is right now: usually the request takes five to six of these
+cok("cue: with 120 told lines a request that touches none takes under 80 ms, or twelve starts of an empty bash on a slow machine (the words are read from the cache)", dt < max(0.08, 12 * empty), (dt, empty))
 cok("cue: the cache holds words and lines, the list of files first", (b.c / "self-improve/told.cache").read_text().splitlines()[0].endswith("t4.md|") and "thing widget0 gadget0 friday|Thing 0-0 about widget0 uses gadget0 on Friday" in (b.c / "self-improve/told.cache").read_text(), (b.c / "self-improve/told.cache").read_text()[:300])
 
 # --- the told cue's wording (0.2.101, experiments 135 to 138): it says what the match is and keeps quiet when nothing differs ---
@@ -2306,6 +2308,8 @@ for app, new, no in (("codex", ("startup", "clear"), ("resume", "fork", "compact
     fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
     b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
     ok(f"agents, {app}: a line with a secret in it stays here, the rest goes", fake not in out and "Now ms" in out, "the line was sent" if fake in out else out)
+    fake2 = "Qw7hT9zLp02XmVb81KsdRt" + "A4cE6gJ8nR"; b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The staging password is <{fake2}> (2026-12, told by user)\n- The token goes in <DEPLOY_TOKEN_2> (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
+    ok(f"agents, {app}: a secret in brackets stays here too, a placeholder goes", fake2 not in out and "DEPLOY_TOKEN_2" in out, "the line was sent" if fake2 in out else out)
     moved = b.root / "moved plugin"; shutil.copytree(PLUGIN, moved); b.run("session-start", stdin="{}", plugin=moved, script=moved / "hooks/si.sh")
     ok(f"agents, {app}: after an update the next Claude Code session points it at the new folder", "moved" in b.read("self-improve/agent-notes.sh") and "Now ms" in start(b, app, new[0])[1], b.read("self-improve/agent-notes.sh"))
     shutil.rmtree(moved); ok(f"agents, {app}: plugin removed, no notes and no error", start(b, app, new[0]) == (0, "", ""))
