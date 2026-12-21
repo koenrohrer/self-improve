@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.115 (no new version: nothing a session loads has changed)
+
+- **Experiment 191: a secret written in brackets, first attempt.** The guard takes anything in `<...>` or `{...}` for a placeholder, so `password: <a real password>` is saved, also in Claude Code itself: 0 of 75 made-up long secrets were stopped once they stood in brackets. The change stopped all but one or two of them and refused no placeholder more, but with macOS's bash it needed more than 30 seconds for a 200 KB file. Not released. The same run showed that the released guard, too, is too slow there for some long files.
+
 ## 0.2.115
 The notes page has a new design, and search on it is quicker to use.
 

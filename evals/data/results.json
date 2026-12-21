@@ -12471,6 +12471,23 @@
     37
    ],
    "decision": "released as 0.2.114"
+  },
+  "E191": {
+   "question": "is a secret in brackets stopped, with placeholders still allowed",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.115",
+   "long_secrets_in_brackets_stopped_worst": {
+    "r": [
+     0,
+     73
+    ],
+    "v": [
+     72,
+     73
+    ]
+   },
+   "decision": "not released; two checks of large files failed with bash 3.2; second attempt declared"
   }
  }
 }

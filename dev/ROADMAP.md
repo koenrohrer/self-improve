@@ -441,6 +441,7 @@ step behind its own experiment with the plan committed first:
      Experiment 188: that repair, second attempt: 55 of 160 against 0 of 160, every check on four systems. **0.2.113.**
      Experiment 189 (priority 5): the saved notes in new Codex and Copilot sessions, read only: every check on four systems. Not released: a review found that a note could leave without the secret check.
      Experiment 190: that, second attempt: every check on four systems, nine of nine faults noticed. **0.2.114.** Not run: Codex, Copilot, a model there.
+     Experiment 191: a secret written in brackets, which the guard took for a placeholder: stopped, but too slow for large files with a Mac's bash. Not released.
      Next: an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

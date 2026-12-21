@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 190 (0.2.47 to 0.2.115)
+## Experiments 1 to 191 (0.2.47 to 0.2.115)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -853,6 +853,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E188 | the second attempt of E187, the same frozen patch: a note lock made by bash itself against the folder lock of 0.2.112; the machines for the speed checks named beforehand; no sessions | trials with a lost note on Ubuntu 26.04 55 of 160 against 0 of 160 (p = 1e-19); none refused; every script check on Ubuntu 26.04 and 24.04, macOS 15 and 26 | released as 0.2.113 |
 | E189 | the saved notes handed to new Codex and Copilot sessions, read only and off by default; script checks on four systems and seven faults put in on purpose; no sessions, no Codex, no Copilot | every check passed, 7 of 7 faults noticed | not released: a review found that notes could go out unchecked with the secret guard off or not working |
 | E190 | the second attempt of E189: the secret check always runs before notes leave, and nothing leaves when the guard does not work; four systems, nine faults put in on purpose; no sessions, no Codex, no Copilot | 977 of 977 checks (970 with bash 3.2), 9 of 9 faults noticed, 20 to 37 ms a start | released as 0.2.114 |
+| E191 | a secret in brackets judged without them; made-up secrets with three seeds, 28 placeholders, lines in system files, script checks on four systems; no sessions | long secrets in brackets stopped: 0 against 72 of 73 at worst; no placeholder refused; two checks of large files failed on Macs | not released: over 30 seconds for 200 KB with bash 3.2 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

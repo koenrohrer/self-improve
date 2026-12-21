@@ -1350,6 +1350,9 @@ systems, and it was held back all the same: a review found a way for a note to l
 Experiment 190 (`experiments/E190-notes-in-codex-and-copilot-second-attempt.md`), the second attempt, closed that and passed every check on four systems, with nine of nine
 faults noticed. Released as 0.2.114. What no check here can show is whether Codex or Copilot runs the hook, or whether a model there follows the notes.
 
+Experiment 191 (`experiments/E191-secrets-in-brackets.md`) asked whether a secret in brackets is stopped when the guard judges it without them. It is, and placeholders stay allowed, but the
+change was too slow for large files with macOS's bash, and a guard that takes longer than its hook may stops nothing. The older speed checks caught it; they also led to the same weakness in the released guard.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

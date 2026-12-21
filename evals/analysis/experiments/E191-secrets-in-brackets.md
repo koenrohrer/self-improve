@@ -45,3 +45,26 @@ Otherwise it is not released, and the gap stays named in the changelog and the l
 
 How often people write a secret in brackets. A short password in braces, one without a digit, and `<hunter2>` (seven characters) still pass. Not run: Windows, and
 the public credential set of `evals/guard`, which would have to be downloaded.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50909558294) and on the user's Mac, after the plan was pushed (`data/e191_secrets_in_brackets.json`).
+
+| | Ubuntu 26.04 | Ubuntu 24.04 | macOS 15 | the user's Mac |
+|---|---|---|---|---|
+| long secrets in plain brackets, arm r | 0 | 0 | 0 | 0 |
+| arm v, the worst seed and bracket | 72 of 73 | 72 of 73 | 72 of 73 | 72 of 73 |
+| passwords of 9 to 15 characters in `<...>`, arm v, worst | 17 of 20 | 17 of 20 | 18 of 20 | 18 of 20 |
+| placeholders refused, r and v | 0 and 0 of 28 | 0 and 0 | 0 and 0 | 0 and 0 |
+| lines in files only arm v refuses | 0 of 1,319 to 1,343 | 0 of 639 | 1 of 207 | 1 of 207 |
+| `dev/test_si.py` | 979 of 979 | 979 of 979 | 972 of 972 | 972 of 972 |
+| `dev/test_secret_guard.py` | 237 of 237 | 237 of 237 | **235 of 237** | **235 of 237** |
+
+The one line is a made-up secret in this experiment's own new checks. **Not released: condition 4 does not hold.** On both Macs two older checks failed: a 250 KB file took 9
+to 11 seconds and a 200 KB one more than 30. With bash 3.2 the new step searched long stretches between brackets again and again. A hook is stopped after 10 seconds, and then
+the write goes through, so a slow guard is an open one.
+
+Found on the way, in the released guard too: with bash 3.2, 200 KB of short lines with a secret at the end take more than 20 seconds. The older checks had only long texts whose
+secret has a known opening, which is found at once.
+
+Departures: none.
