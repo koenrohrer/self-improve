@@ -79,11 +79,13 @@ ok("README: every picture has a description for those who cannot see it", alts a
 
 # script-check counts quoted for the newest version are the real ones
 entry = cl.split(f"## {version}\n", 1)[1].split("\n## ", 1)[0] if f"## {version}\n" in cl else ""
-q = re.search(r"Script checks: (\d+)", entry)
+q = re.search(r"Script checks: (\d+)(?: with bash 3\.2; (\d+) with a newer bash)?", entry)
 if q:
     run = subprocess.run([sys.executable, str(ROOT / "dev/test_si.py")], capture_output=True, text=True)
     got = re.search(r"(\d+)/(\d+) passed", run.stdout)
-    ok("changelog: the script-check count of the newest entry is what the tests run", got and got.group(1) == got.group(2) == q.group(1), f"says {q.group(1)}, ran {got and got.group(0)}")
+    old = int(subprocess.run(["/bin/bash", "-c", "echo $BASH_VERSINFO"], capture_output=True, text=True).stdout) < 4
+    says = q.group(1) if old or not q.group(2) else q.group(2)      # a few checks run only under a newer bash
+    ok("changelog: the script-check count of the newest entry is what the tests run", got and got.group(1) == got.group(2) == says, f"says {says}, ran {got and got.group(0)}")
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:

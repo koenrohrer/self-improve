@@ -1,0 +1,288 @@
+diff --git a/hooks/secret-guard.sh b/hooks/secret-guard.sh
+index 9d27cc1..54d7abd 100755
+--- a/hooks/secret-guard.sh
++++ b/hooks/secret-guard.sh
+@@ -34,7 +34,8 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD
+   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
+   # time in proportion to the input. (A regular expression for a whole JSON string, or cutting the
+   # input again at each quote, takes time that grows with the square of its length.)
+-  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val
++  local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0 whole=""
++  (( BASH_VERSINFO[0] < 4 )) && oldb=1
+   TOOL=""; TARGET=""; CMD=""; TEXT=""
+   set -f; P=($INPUT); set +f
+   for p in "${P[@]}"; do
+@@ -43,7 +44,9 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD
+       # p is the text between two strings; str is the string before it, P[a..idx-1]
+       if [ "$idx" -gt 0 ]; then
+         if [ -n "$want" ]; then
+-          if [ "$simple" = 1 ]; then val=$str; else val="${P[*]:$a:$((idx - a))}"; fi
++          if [ "$simple" = 1 ]; then val=$str
++          elif [ "$oldb" = 1 ]; then val=$whole      # bash 3.2 puts a stray \177 where a joined piece is empty
++          else val="${P[*]:$a:$((idx - a))}"; fi
+           case $want in
+             tool_name) [ -n "$TOOL" ] || TOOL=$val ;;
+             file_path|notebook_path)
+@@ -62,15 +65,16 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD
+           esac
+         fi
+       fi
+-      mode=in; a=$((idx + 1)); simple=1
++      mode=in; a=$((idx + 1)); simple=1; whole=""
+       continue
+     fi
+     # inside a string
+     if [[ $p == *\\ ]]; then
+       t=$p; k=0
+       while [[ $t == *\\ ]]; do t=${t%\\}; k=$((k + 1)); done
+-      if (( k % 2 )); then simple=0; continue; fi          # an escaped quote: the string goes on
++      if (( k % 2 )); then simple=0; [ "$oldb" = 1 ] && whole+=$p\"; continue; fi          # an escaped quote: the string goes on
+     fi
++    [ "$oldb" = 1 ] && whole+=$p
+     str=$p; mode=out
+   done
+ }
+@@ -164,6 +168,7 @@ name_by_parts() { # true when a string of 16 characters or more reads as a name:
+   [[ $1 =~ (^|[^0-9A-Fa-f])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}([^0-9A-Fa-f]|$) ]] && return 1
+   local v=$1 p c x t total=0 plain=0 n=0 mixed=0 IFS='-_./:+=@~,;!#$%^&*()[]{}<>?|\\ '
+   local parts; set -f; parts=($v); set +f
++  IFS=$' \t\n'      # bash 3.2 takes every character in IFS literally inside [[ ]], also the * and [ of a pattern
+   for p in "${parts[@]}"; do
+     [ -n "$p" ] || continue
+     n=$((n + 1)); total=$((total + ${#p}))
+@@ -270,22 +275,27 @@ line_secret() { # the newer rules, on one line of text; sets KIND
+     rest=${rest#*"${m:0:${#m}/2}"}
+   done
+ }
++lower_head() { # bash 3.2 replaces with an eye on capitals even under nocasematch: there head is made lower case first
++  (( BASH_VERSINFO[0] >= 4 )) && return
++  local c u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz
++  for ((c = 0; c < 26; c++)); do head=${head//${u:c:1}/${l:c:1}}; done
++}
+ modifier_of_other() { # modifier_of_other <text before the name of a secret>: true when that name only says what something else is for
+   # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
+   # the line is about an id or a ticket, and the word "credentials" hangs on it by "for" or "of". Looked at from the
+   # last comma, colon, bracket or line break on; a name of a secret before the "for" keeps the line a secret's
+   # ("Passphrase for the SSH key: x").
+-  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head
++  local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two
+   seg=${seg##*". "}; line=${line##*". "}
+   shopt -s nocasematch
+   # A line that opens with an id is about that id, wherever the name of a secret comes later:
+   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
+   # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
+   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
+-    head=${BASH_REMATCH[1]}
++    head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
+     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
+     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
+-    case "$head ${BASH_REMATCH[2]}" in
++    case "$head $two" in
+       *key*|*secret*|*token*|*passw*|*passphrase*|*pwd*|*credential*) ;;
+       *) shopt -u nocasematch; return 0 ;;
+     esac
+@@ -294,7 +304,7 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret>: tr
+   if [[ $seg =~ [[:space:]](uses|use|using|has|have|holds|needs|takes|requires|with|via)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]] && [[ ! $seg =~ [[:space:]](that|which|who)[[:space:]]+(uses|use|has|have|holds|needs|takes|requires)[[:space:]]+([^[:space:]]+[[:space:]]+){0,4}$ ]]; then
+     :
+   elif [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding|holding|containing|storing)[[:space:]] ]]; then
+-    head=${BASH_REMATCH[1]}
++    head=${BASH_REMATCH[1]}; lower_head
+     head=${head//key vault/}; head=${head//keyvault/}; head=${head//password manager/}; head=${head//secret manager/}; head=${head//secrets manager/}
+     head=${head//key id/}; head=${head//token id/}
+     case $head in
+@@ -456,6 +466,45 @@ guard_off() { # true when the user switched the guard off in settings.md
+   return 1
+ }
+ 
++unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
++  # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
++  local t=$1 p a d first two IFS=$' \t\n'
++  case $t in *\\*)
++    set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
++    t=""; first=1                                              # in order: bash 3.2 finds a[i] by walking there from the start
++    for p in "${a[@]}"; do
++      if [ "$first" = 1 ]; then t=$p; first=0; continue; fi
++      case $p in
++        n*) t+=$'\n'${p#?} ;;
++        [rt]*) t+=" ${p#?}" ;;
++        \"*) t+=$p ;;
++        u201[34]*) t+=-${p#?????} ;;
++        u2192*) t+="->${p#?????}" ;;
++        u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]*) t+=U${p#?????} ;;
++        *) t+='\'$p ;;
++      esac
++    done
++    t=${t%.} ;;
++  esac
++  for d in $'\xe2\x80\x94' $'\xe2\x80\x93' $'\xe2\x86\x92'; do
++    case $t in *"$d"*) ;; *) continue ;; esac
++    a=-; [ "$d" = $'\xe2\x86\x92' ] && a="->"
++    p=$t; t=""
++    while [[ $p == *"$d"* ]]; do t+=${p%%"$d"*}$a; p=${p#*"$d"}; done
++    t+=$p
++  done
++  case $t in *'\\'*)
++    set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
++    t=""; first=1; two=0
++    for p in "${a[@]}"; do
++      if [ "$first" = 1 ]; then t=$p; first=0
++      elif [ "$two" = 1 ]; then t+=$p; two=0                   # the second of two backslashes: one was written already
++      else t+='\'$p; [ -z "$p" ] && two=1; fi
++    done
++    t=${t%.} ;;
++  esac
++  OUT=$t
++}
+ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands for
+   # Turns \n into a line end, \r and \t into spaces, and drops the other escapes. \u00f6 and the like are
+   # letters, not digits: without the U, "Lösenord" written that way looks random.
+@@ -464,6 +513,7 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
+   # a longer UTF-8 character is an ASCII byte, so the text that comes out is the same.
+   local t=$1 had=${LC_ALL+x} old=${LC_ALL-}
+   LC_ALL=C
++  if (( BASH_VERSINFO[0] < 4 )); then unescape_old "$t"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return; fi
+   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
+   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
+   case $t in *\\u20[12]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac
+diff --git a/hooks/si.sh b/hooks/si.sh
+index 3e19918..e5418a4 100644
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -78,10 +78,17 @@ jfield() {  # jfield NAME -> sets V to the raw JSON string value in $INPUT (stil
+ norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no trailing slash
+   N="${1//\\//}"
+   while [[ $N == *//* ]]; do N="${N//\/\///}"; done
+-  if (( BASH_VERSINFO[0] >= 4 )); then N="${N,,}"; else N="$(printf '%s' "$N" | tr '[:upper:]' '[:lower:]')"; fi
++  if (( BASH_VERSINFO[0] >= 4 )); then N="${N,,}"; elif [[ $N == *[[:upper:]]* ]]; then
++    local c u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz        # macOS's bash 3.2: no ${x,,}, and a hook starts no program for it
++    for (( c = 0; c < 26; c++ )); do N="${N//${u:c:1}/${l:c:1}}"; done
++  fi
+   [[ $N =~ ^([a-z]):(/.*)?$ ]] && N="/${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+   while [[ $N == */ && ${#N} -gt 1 ]]; do N="${N%/}"; done
+ }
++newer() {  # newer A B -> true when file A was written after file B
++  # bash before 4 compares whole seconds only: there a tie counts as newer, so that a change in the same second is not missed.
++  [ "$1" -nt "$2" ] || { (( BASH_VERSINFO[0] < 4 )) && [ -e "$1" ] && [ -e "$2" ] && ! [ "$1" -ot "$2" ]; }
++}
+ read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order mark in front dropped); empty when the file is missing
+   L=()
+   [ -f "$1" ] || return 0
+@@ -302,13 +309,23 @@ repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save
+   OFF_REPO=""
+   [ -n "$1" ] || return 1
+   local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' here
++  local listed off=()
+   norm "$1"; here="$N"
+   for line in "${SET[@]}"; do
+     if [[ $line =~ $re ]]; then
+-      norm "${BASH_REMATCH[1]}"
+-      if [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="${BASH_REMATCH[1]}"; return 0; fi
++      listed="${BASH_REMATCH[1]}"; off+=("$listed"); norm "$listed"
++      if [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="$listed"; return 0; fi
+     fi
+   done
++  # the same folder can be reached through a link (/tmp and /var on a Mac): compare where both really are
++  [ "${#off[@]}" -gt 0 ] && [ -d "$1" ] || return 1
++  norm "$(cd "$1" 2>/dev/null && pwd -P)"; here="$N"
++  [ -n "$here" ] || return 1
++  for listed in "${off[@]}"; do
++    [ -d "$listed" ] || continue
++    norm "$(cd "$listed" 2>/dev/null && pwd -P)"
++    if [ -n "$N" ] && [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="$listed"; return 0; fi
++  done
+   return 1
+ }
+ clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
+@@ -1141,14 +1158,20 @@ mode_status() {
+ # ---------- notes page ----------
+ # One self-contained HTML file: the page template with the raw lines of the notes, the log and
+ # the personal skills put in as JSON. All parsing happens in the page itself.
++jsub() {  # jsub CHAR TEXT: every CHAR in v becomes TEXT. No pattern replacement: bash 4.2 and older (macOS's
++  # /bin/bash 3.2) keep the double quotes written in a replacement and bash 5.2 may read "&" in one, so the
++  # text is split at each CHAR instead, which every bash since 3.1 does the same way.
++  local out="" rest="$v"
++  while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done
++  v="$out$rest"
++}
+ jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert inside a script element
+-  local v="$1" b='\\' q='\"' t='\t' lt='\'
+-  lt+='u003c'        # the JSON escape for an angle bracket, so the data cannot close the script element
+-  v="${v//\\/"$b"}"
+-  v="${v//\"/"$q"}"
+-  v="${v//$'\t'/"$t"}"
++  local v="$1"
++  [[ $v == *'\'* ]] && jsub '\' '\\'
++  [[ $v == *'"'* ]] && jsub '"' '\"'
++  [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
+   v="${v//[[:cntrl:]]/ }"
+-  v="${v//\</"$lt"}"
++  [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
+   J="\"$v\""
+ }
+ jlines() {  # jlines [MAX] -> sets JL to a JSON array of the lines in L
+@@ -1276,11 +1299,11 @@ page_stale() {  # page_stale DIR -> true when the page exists and something it s
+   local dir="${1%/}" f built=""
+   for f in "$RULES" "$D/skills" "$RULES"/*.md "$COLD" "$COLD"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list"; do
+     [[ $f == */SKILL.md ]] && [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue  # a plugin, not a personal skill
+-    [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0
++    [ -e "$f" ] && newer "$f" "$PAGE" && return 0
+   done
+   if [ -f "$SI/repos.list" ]; then                              # notes in the other repos the page lists
+     read_lines "$SI/repos.list"
+-    for f in "${L[@]}"; do [ -f "${f%/}/CLAUDE.local.md" ] && [ "${f%/}/CLAUDE.local.md" -nt "$PAGE" ] && return 0; done
++    for f in "${L[@]}"; do [ -f "${f%/}/CLAUDE.local.md" ] && newer "${f%/}/CLAUDE.local.md" "$PAGE" && return 0; done
+   fi
+   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then      # the page shows another folder's repo notes
+     [ -f "$SI/notes.dir" ] && IFS= read -r built < "$SI/notes.dir"
+@@ -1288,7 +1311,7 @@ page_stale() {  # page_stale DIR -> true when the page exists and something it s
+   fi
+   own_memory "$dir" ""                                         # Claude Code's own memory, listed on the page
+   if [ "$AM" = on ] && [ -d "$AM_DIR" ]; then
+-    for f in "$AM_DIR" "$AM_DIR"/*.md; do [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0; done
++    for f in "$AM_DIR" "$AM_DIR"/*.md; do [ -e "$f" ] && newer "$f" "$PAGE" && return 0; done
+   fi
+   return 1
+ }
+@@ -1636,7 +1659,7 @@ mode_note() {
+       about-me.md)      title="# About me: what I prefer and avoid, whatever the task or repo" ;;
+       conventions.md)   title="# Conventions" ;;
+       *) title="${name%.md}"; title="${title%-notes}"; title="${title//-/ }"
+-         if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; fi
++         if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; else title="$(printf '%s' "${title:0:1}" | tr '[:lower:]' '[:upper:]')${title:1}"; fi
+          title="# $title: how we use it" ;;
+     esac
+     cur=("<!-- $MARK -->" "$title")
+@@ -1893,7 +1916,14 @@ worked_pairs() {  # worked_pairs FILE -> appends to WP lines "date<TAB>repo<TAB>
+         done
+       fi
+     done
+-  done < <(grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | sed -E 's/^(.{20000}).{1,}$/\1/')
++  done < <(grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | cut_long 20000)
++}
++cut_long() {  # cut_long HEAD [TAIL]: shortens each long line on stdin to its first HEAD characters, a quote and its last TAIL ones
++  case "${OSTYPE:-}" in
++    darwin*|*bsd*)   # their sed takes no count above 255
++      awk -v h="$1" -v t="${2:-0}" '{ n = length($0); if (n <= h + t) print; else if (t > 0) print substr($0, 1, h) "\"" substr($0, n - t + 1); else print substr($0, 1, h) }' ;;
++    *) if [ -n "${2:-}" ]; then sed -E "s/^(.{$1}).{1,}(.{$2})\$/\\1\"\\2/"; else sed -E "s/^(.{$1}).{1,}\$/\\1/"; fi ;;
++  esac
+ }
+ mode_sessions() {
+   local days=7 max=24000 f files line date cutoff text repo sid last="" total=0 n=0 nsess=0 cutnote=0 out=() re tok dig let worked=0 WP=()
+@@ -1950,7 +1980,7 @@ mode_sessions() {
+       fi
+       total=$((total + ${#text} + 3))
+       out+=("- $text"); n=$((n + 1))
+-    done < <(grep -h '"type":"user"' -- "$f" 2>/dev/null | grep -v -e '"tool_use_id"' -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' | sed -E 's/^(.{4000}).{1,}(.{1500})$/\1"\2/')
++    done < <(grep -h '"type":"user"' -- "$f" 2>/dev/null | grep -v -e '"tool_use_id"' -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' | cut_long 4000 1500)
+   done <<< "$files"
+   [ "$n" -gt 0 ] || { echo "No sessions in the last $days days."; return 0; }
+   # over the size: the oldest messages go first
+@@ -2124,7 +2154,7 @@ told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most wo
+   if [ -f "$cache" ]; then
+     IFS= read -r first < "$cache" || true
+     [ "$first" = "$sig" ] || fresh=0
+-    if [ $fresh = 1 ]; then for f in "${files[@]}"; do [ "$f" -nt "$cache" ] && { fresh=0; break; }; done; fi
++    if [ $fresh = 1 ]; then for f in "${files[@]}"; do newer "$f" "$cache" && { fresh=0; break; }; done; fi
+   else fresh=0; fi
+   if [ $fresh = 0 ]; then
+     for f in "${files[@]}"; do

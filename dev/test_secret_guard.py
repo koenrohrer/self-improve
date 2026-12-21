@@ -200,7 +200,10 @@ def run(data, home=None, raw=None, indent=None, env_extra=None, script=None):
         env["HOME"] = str(home)
     env.update(env_extra or {})
     text = raw if raw is not None else json.dumps(data, indent=indent)
-    p = subprocess.run(["/bin/bash", str(script or GUARD)], input=text, capture_output=True, text=True, env=env)
+    try:
+        p = subprocess.run(["/bin/bash", str(script or GUARD)], input=text, capture_output=True, text=True, env=env, timeout=30)
+    except subprocess.TimeoutExpired:      # the hook's own limit is 10 s
+        return -1, "no answer in 30 s"
     EXITS.append(p.returncode)
     denied = False
     try:
@@ -346,6 +349,7 @@ def main():
            ("250 KB skill full of escaped quotes", 0, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}))),
            ("200 KB heredoc into a notes file", 0, payload("Bash", command="cat > ~/.claude/rules/big.md <<'EOF'\n" + '- a line with a "quoted" word and a path C:\\Users\\x (2026-12)\n' * 3000 + "EOF")),
            ("key at the end of a 250 KB skill", 2, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + FAKE["github token"])),
+           ("100 KB of plain note lines", 0, payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 2100)),
            ("400 KB file outside the notes", 0, payload("Write", file_path="/home/kr/proj/src/big.py", content="x = 1  # some line of code here\n" * 12000))]
     for name, want, data in big:
         t1 = time.time(); code, _ = run(data); dt = time.time() - t1

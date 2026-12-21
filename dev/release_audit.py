@@ -8,7 +8,8 @@ For every release (a commit whose subject starts with a version) it checks the s
   plan      step 5: each experiment the release names (in its subject or its changelog entry) had its plan committed earlier, in a commit of its own,
             and the plan did not yet hold a result
   patch     steps 4 and 10: each such experiment has a variant patch committed before the release
-  commit    step 16: the two trailer lines are there
+  commit    step 16: the trailer lines are there: Co-Authored-By, and up to 0.2.111 Claude-Session as well (those releases
+            came from cloud sessions, which are given that line; a session on the user's own computer is not)
 and, across the history, that nothing under plugin/ changed in a commit that is not a release.
 
 `--since VERSION` looks only at releases from that version on. The exit code is 1 when the newest release breaks a
@@ -85,7 +86,7 @@ for h, subject, v in releases:
             got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"))]
             if not got: bad["patch"] = f"no variant patch committed before the release for {['E%d' % k for k in exps]}"
         body = git("show", "-s", "--format=%B", h)
-        if "Co-Authored-By:" not in body or "Claude-Session:" not in body: bad["commit"] = "a trailer line is missing"
+        if "Co-Authored-By:" not in body or ("Claude-Session:" not in body and tuple(map(int, v.split("."))) <= (0, 2, 111)): bad["commit"] = "a trailer line is missing"
         applies = {"version": True, "docs": True, "plan": bool(exps), "patch": bool(exps), "commit": True}
         for c in checks:
             if applies[c]:

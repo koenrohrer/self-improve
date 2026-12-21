@@ -87,8 +87,8 @@ too.
       covered, in the changelog and the README. It is never implied.
 
 16. **One commit, on main, pushed.** The subject starts with the version. No force push, and a push
-    refused by a protection is fixed, never bypassed. *Today:* the commit also carries the two trailer
-    lines the session is given.
+    refused by a protection is fixed, never bypassed. *Today:* the commit also carries the trailer
+    lines the session is given (one in a session on the user's computer, two in a cloud session).
 
 ## After the push
 
