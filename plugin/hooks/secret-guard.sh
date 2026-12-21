@@ -317,6 +317,35 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret>: tr
   return $rc
 }
 
+generated() { # generated VALUE CLOSING-BRACKET: true when what stands in brackets is a value and not the name of one
+  placeholder "$1" && return 1
+  made_up "$1" && return 1
+  if [ "${#1}" -ge 16 ]; then random_looking "$1"; return; fi
+  # short, and only in <...>, because {name1} is how code writes a variable: letters and digits take turns, or it is not made of
+  # words and numbers (sha256sum, Base64Key, API_KEY_2)
+  [ "$2" = ">" ] && random_looking "$1" 8 || return 1
+  [[ $1 =~ [A-Za-z][0-9]+[A-Za-z]+[0-9]|[0-9][A-Za-z]+[0-9]+[A-Za-z] ]] && return 0
+  [[ ! $1 =~ ^([A-Z]{0,2}[a-z]{2,}|[A-Z]{2,}|[0-9]+|[-_.])+$ ]]
+}
+unwrap() { # unwrap TEXT: OUT = the text, and under it once more each generated value that stands in brackets, without them and with
+  # the words before it, for the rules to judge: "<your-token>" stands for a secret, "<Qw7h...>" is one. Cut at the brackets, not
+  # searched with an expression: that took ten seconds for 100 KB of markup.
+  local p v c="" first=1 a IFS='<{'
+  OUT=$1; set -f; a=($1.); set +f
+  for p in "${a[@]}"; do
+    v=${p%%[>\}]*}
+    if [ "$first" = 0 ] && [ "$v" != "$p" ]; then
+      case $v in
+        *[[:space:]\"\(\)]*) ;;
+        *[0-9]*) if generated "$v" "${p:${#v}:1}"; then
+          case $c in *\") v+=\" ;; *\') v+=\' ;; esac               # the quote before the bracket closes after it
+          OUT+=$'\n'$c$v
+        fi ;;
+      esac
+    fi
+    first=0; c+=$p; [ "${#c}" -le 200 ] || c=${c:${#c}-200}
+  done
+}
 find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or to nothing
   local t=$1 rest m v re
   KIND=""
@@ -339,6 +368,8 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   case $t in *hooks.slack.com/services/*) re='hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{20,}'; [[ $t =~ $re ]] && { KIND="a Slack webhook address"; return; } ;; esac
   case $t in *sig=*)                      re='[?&]sig=[A-Za-z0-9%+/=]{30,}';                                      [[ $t =~ $re ]] && { KIND="a signed address (SAS)"; return; } ;; esac
   case $t in *client-key-data:*)          re='client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}';                   [[ $t =~ $re ]] && { KIND="a private key"; return; } ;; esac
+
+  case $t in *[\<\{]*[0-9]*[\>\}]*) unwrap "$t"; t=$OUT ;; esac
 
   rest=$t; re='(^|[^A-Za-z0-9])(sk|pk|rk)-([A-Za-z0-9_-]{12,})'
   while [[ $rest =~ $re ]]; do
@@ -466,6 +497,7 @@ guard_off() { # true when the user switched the guard off in settings.md
   return 1
 }
 
+LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
 unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
   # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
   local t=$1 p a d first two IFS=$' \t\n'
@@ -480,6 +512,8 @@ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where 
         \"*) t+=$p ;;
         u201[34]*) t+=-${p#?????} ;;
         u2192*) t+="->${p#?????}" ;;
+        u003[cC]*) t+=${LT:-U}${p#?????} ;;
+        u003[eE]*) t+=${GT:-U}${p#?????} ;;
         u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]*) t+=U${p#?????} ;;
         *) t+='\'$p ;;
       esac
@@ -518,6 +552,7 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
   case $t in *\\u20[12]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac
   case $t in *$'\xe2\x80'*|*$'\xe2\x86'*) t=${t//$'\xe2\x80\x94'/-}; t=${t//$'\xe2\x80\x93'/-}; t=${t//$'\xe2\x86\x92'/->} ;; esac
+  case $LT$t in *\<*\\u003*) t=${t//\\u003[cC]/<}; t=${t//\\u003[eE]/>} ;; esac
   t=${t//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
   t=${t//\\\"/\"}
   t=${t//\\\\/\\}
@@ -542,8 +577,10 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
     esac
   fi
   [ -n "$text" ] || return 0
-  unescape "$text"; text=$OUT
-  find_secret "$text"
+  unescape "$text"; find_secret "$OUT"
+  if [ -z "$KIND" ]; then                                          # < and > written as escapes, as some programs do: a second look with the real ones
+    case $text in *\\u003[cCeE]*) LT="<"; GT=">"; unescape "$text"; LT=""; GT=""; find_secret "$OUT" ;; esac
+  fi
   [ -n "$KIND" ] || return 0
   REASON="self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $KIND. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
   return 2

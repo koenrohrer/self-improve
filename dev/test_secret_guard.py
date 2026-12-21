@@ -256,6 +256,14 @@ def main():
         ("Write a key to source code", 0, payload("Write", file_path="/home/kr/proj/tests/fixtures/keys.py", content=f"FAKE = '{key}'\n"), {}, None),
         ("Write a key to Claude settings", 0, payload("Write", file_path="/home/kr/.claude/settings.json", content=json.dumps({"env": {"X_KEY": key}})), {}, None),
         ("Read of a rules file", 0, payload("Read", file_path=RULES), {}, None),
+        # since 0.2.116: a secret in brackets is no placeholder (experiment 191)
+        *[(f"Write a secret in brackets: {n}", 2, payload("Write", file_path=RULES, content=s % V32), {}, V32) for n, s in (
+            ("angle", "password: <%s>"), ("angle, in a sentence", "The API key is <%s>"), ("a header", "Authorization: Bearer <%s>"), ("quotes and angle", 'token = "<%s>"'),
+            ("one quote and angle", "client_secret: '<%s>'"), ("brace", "password: {%s}"), ("two braces", "password: {{%s}}"), ("behind a placeholder", "user <name>, password <%s>"))],
+        ("Write a short password in angle brackets", 2, payload("Write", file_path=RULES, content="password: <o9bn6wzzT4>"), {}, "o9bn6wzzT4"),
+        *[(f"Write a placeholder in brackets: {s}", 0, payload("Write", file_path=RULES, content=s), {}, None) for s in (
+            "password: <password>", "token: <ghp_your_token_here>", "key: <sha256sum>", "API key: <API_KEY_2>", "secret: <oauth2-client-secret>", "password: {db1_password}",
+            "password: {{ vault_db2_password }}", "token: ${{ secrets.NPM_TOKEN_V2 }}", "password: <min-12-characters>", "key: <Base64Key>")],
         ("another tool entirely", 0, payload("Grep", pattern=key, path="/home/kr/.claude/rules"), {}, None),
         ("pretty-printed hook JSON", 2, payload("Write", file_path=RULES, content=note), {"indent": 2}, key),
         ("key right after a tab", 2, payload("Write", file_path=RULES, content=f"key:\t{FAKE['portkey-style key']}"), {}, FAKE["portkey-style key"]),
@@ -263,7 +271,8 @@ def main():
         ("long safe file", 0, payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 4000), {}, None),
         ("content with quotes and backslashes, safe", 0, payload("Write", file_path=RULES, content='- Run `grep -n "make_gateway_client" src\\llm\\part01.py` (2026-12, found by Claude, check: `dir src\\llm`)'), {}, None),
     ]
-    raw_cases = [("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
+    esc = lambda s: json.dumps(payload("Write", file_path=RULES, content=s)).replace("<", "\\u003c").replace(">", "\\u003e")
+    raw_cases = [("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
 
     fails = 0
     t0 = time.time()
