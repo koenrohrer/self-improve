@@ -169,4 +169,4 @@ The plugin is MIT (`LICENSE`), so it can be used at work. Nothing in the reposit
 
 ## Fonts
 
-The notes page embeds Departure Mono and IBM Plex Mono so it never loads anything from the network. Both are under the SIL Open Font License; the license texts are in `plugin/skills/notes-page/scripts/licenses/`. The pictures on this page use the same two typefaces, drawn as outlines by [`dev/readme_art.py`](dev/readme_art.py).
+The notes page embeds two typefaces so it never loads anything from the network. Strand, the one made of parallel wires, was drawn for this project by [`dev/strand_font.py`](dev/strand_font.py) and is under the same MIT license. IBM Plex Mono is under the SIL Open Font License; its license text is in `plugin/skills/notes-page/scripts/licenses/`. The pictures on this page use the same two, drawn as outlines by [`dev/readme_art.py`](dev/readme_art.py).

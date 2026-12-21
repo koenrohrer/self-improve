@@ -1078,15 +1078,15 @@ def _():
     ok("look: 1.5 s after load every wire is at rest and opaque", rest[0] == 18 and rest[1] == 0 and rest[2] == 0, rest)
     click_wire(pg, ".deck .all > .wire"); pg.wait_for_timeout(400)
     ok("look: a click on a wire still opens a note", pg.evaluate("document.querySelectorAll('.row[open]').length") == 1, "")
-    # N6: long sentences are not set in pixel capitals (a row is open; now a message shows too)
+    # N6: long sentences are not set in the strand face (a row is open; now a message shows too)
     pg.click(".row[open] .acts .key"); pg.wait_for_timeout(100)
     longpix = pg.evaluate("""(() => Array.from(document.querySelectorAll('body *')).filter(e => {
       const own = Array.from(e.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
       if (own.length <= 40) return false;
       const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && /^"?Departure Mono/.test(cs.fontFamily);
+      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && /^"?Strand/.test(cs.fontFamily);
     }).map(e => (e.className.baseVal || e.className || e.tagName) + ': ' + e.textContent.trim().slice(0, 50)))()""")
-    ok("look: no text over 40 characters is set in the pixel face", longpix == [], longpix[:3])
+    ok("look: no text over 40 characters is set in the strand face", longpix == [], longpix[:3])
     ok("look: the message that was just shown is among the text checked", "copied" in pg.inner_text("#toast").lower() and pg.evaluate("getComputedStyle(document.getElementById('toast')).opacity") != "0", pg.inner_text("#toast"))
     pg.context.close()
     # N5: the narrowest phones

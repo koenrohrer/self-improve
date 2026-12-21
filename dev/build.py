@@ -5,7 +5,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 F=os.path.join(HERE,'node_modules','@fontsource','')
 def b64(p): return base64.b64encode(open(F+p,'rb').read()).decode()
 t=open(os.path.join(HERE,'notes-page.src.html')).read()
-t=t.replace('__F_DEP__',b64('departure-mono/files/departure-mono-latin-400-normal.woff2'))
+for k,n in (('__F_STRAND__','strand'),('__F_TITLE__','strand-title')): t=t.replace(k,base64.b64encode(open(os.path.join(HERE,'fonts',n+'.woff2'),'rb').read()).decode())      # drawn by strand_font.py
 t=t.replace('__F_P400__',b64('ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2'))
 t=t.replace('__F_P500__',b64('ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2'))
 from math import cos, sin, radians

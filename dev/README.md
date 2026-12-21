@@ -20,6 +20,7 @@ The build embeds the two fonts, converts the palette from OKLCH to hex, prints t
 ## Pictures in the README
 
 - `python3 dev/mock_shots.py` builds the notes page from an invented profile and writes the screenshots in `assets/`. Nothing in that profile is real.
+- `python3 dev/strand_font.py` draws the display typeface, Strand, into `dev/fonts/`: letters laid out of parallel wires, like the page's rope. `build.py` embeds it, so run both after changing a letter. Needs numpy, fontTools and brotli.
 - `python3 dev/readme_art.py` draws the README's five pictures into `assets/readme/`, light and dark, in the notes page's look: its two typefaces as outlines, its palette, its rings and wires. The numbers in them (version, experiments, sessions, checks) are read from the repo, so it is run again whenever one changes; `--check` says whether the files are current, and `test_docs.py` runs that.
 
 `ROADMAP.md` is the plan after 0.2.36: five changes to the design, each with the test that decides whether it ships.

@@ -9,7 +9,7 @@ file, a wire is a note). Text is drawn as outlines, so a picture looks the same 
 from the repo: the version from the plugin's manifest, the experiments from evals/data/results.json, the count of
 script checks from the changelog. Nothing here is typed in twice.
 
-Needs fontTools and brotli, and `npm install` in dev/ for the two typefaces."""
+Needs fontTools and brotli, and `npm install` in dev/ for IBM Plex Mono; Strand is drawn by dev/strand_font.py."""
 import json, re, sys
 from pathlib import Path
 from fontTools.ttLib import TTFont
@@ -42,20 +42,20 @@ class Face:
         self.upm = self.f["head"].unitsPerEm
 
     def width(self, s, size, track=0):
-        return sum(self.gs[self.cmap.get(ord(c), self.cmap[ord("?")])].width for c in s) * size / self.upm + track * max(len(s) - 1, 0)
+        return sum(self.gs[(self.cmap.get(ord(c)) or self.cmap[ord("?")])].width for c in s) * size / self.upm + track * max(len(s) - 1, 0)
 
     def d(self, s, x, y, size, anchor="start", track=0):
         k = size / self.upm; total = self.width(s, size, track)
         x0 = x - total if anchor == "end" else x - total / 2 if anchor == "middle" else x
         out = []
         for c in s:
-            g = self.cmap.get(ord(c), self.cmap[ord("?")])
+            g = (self.cmap.get(ord(c)) or self.cmap[ord("?")])
             pen = SVGPathPen(self.gs, ntos=n); self.gs[g].draw(TransformPen(pen, (k, 0, 0, -k, x0, y)))
             out.append(pen.getCommands()); x0 += self.gs[g].width * k + track
         return "".join(out)
 
 
-PIX = Face("departure-mono/files/departure-mono-latin-400-normal.woff2")
+STRAND = Face(ROOT / "dev/fonts/strand.woff2"); WORDMARK = Face(ROOT / "dev/fonts/strand-wordmark.woff2")
 MONO = Face("ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
 MED = Face("ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
 
@@ -171,7 +171,7 @@ DRAW = ("@keyframes run{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.run{st
 def hero(t, F):
     y, c = "you", "claude"
     b = [text(MONO, "a plugin for Claude Code", 56, 60, 23, t["mute"]), text(MONO, F["version"], 944, 60, 23, t["mute"], "end")]
-    b.append(text(PIX, "self-improve", 50, 190, 121, t["ink"], track=-1.5))
+    b.append(text(WORDMARK, "self-improve", 54, 186, 888 / WORDMARK.width("self-improve", 1), t["ink"]))
     b.append(text(MED, "Claude Code that keeps what you teach it.", 56, 256, 31, t["text"]))
     b.append(text(MONO, "It saves what you tell it, keeps what it proves,", 56, 300, 25, t["mute"]))
     b.append(text(MONO, "and turns what you repeat into a skill.", 56, 334, 25, t["mute"]))
@@ -185,13 +185,13 @@ def hero(t, F):
 def session(t, F):
     b = []; tx = 196
 
-    def who(label, y): b.append(text(PIX, label, 56, y, 22, t["mute"]))
+    def who(label, y): b.append(text(MONO, label, 56, y, 24, t["mute"]))
 
     def say(lines, y, face=MONO, fill=None, size=28):
         for i, l in enumerate(lines): b.append(text(face, l, tx, y + i * 40, size, fill or t["text"]))
         return y + len(lines) * 40
 
-    b.append(text(PIX, "Monday", 56, 68, 44, t["ink"])); b.append(rule(94, t))
+    b.append(text(STRAND, "Monday", 56, 70, 52, t["ink"])); b.append(rule(94, t))
     y = 150; who("you", y)
     y = say(["fyi we never deploy to production", "on Fridays after 14:00"], y) + 22
     who("claude", y)
@@ -201,7 +201,7 @@ def session(t, F):
     b.append(text(MED, "Saved: no production deploys on Fridays after", tx, y + 30, 26, t["ink"]))
     b.append(text(MED, "14:00 -> ~/.claude/rules/azure-pipelines.md", tx, y + 68, 26, t["ink"]))
     top = y + 40; y += 200
-    b.append(text(PIX, "Friday, a new session", 196, y, 44, t["ink"])); b.append(rule(y + 26, t, 196)); hoop = y - 14; y += 84
+    b.append(text(STRAND, "Friday, a new session", 196, y, 52, t["ink"])); b.append(rule(y + 26, t, 196)); hoop = y - 14; y += 84
     who("you", y)
     y = say(["ship the pricing fix to production"], y) + 22
     who("claude", y); end = y - 9
@@ -217,7 +217,7 @@ def session(t, F):
 
 
 def ways(t, F):
-    b = [text(PIX, "Three ways in", 56, 68, 44, t["ink"]), rule(94, t)]
+    b = [text(STRAND, "Three ways in", 56, 70, 52, t["ink"]), rule(94, t)]
     rows = [("You tell it", ["A rule you state once becomes one line", "in a notes file. The next session has it."], "you"),
             ("It works it out", ["A command fails and Claude finds why.", "The cause is saved with a command", "that proves it."], "claude"),
             ("You ask twice", ["The same routine in two sessions becomes", "a skill, with your corrections in it."], "coil")]
@@ -228,14 +228,14 @@ def ways(t, F):
         else:
             far, near = ring(136, cy, 20, 46, 11, t, f"w{i}")
             b.append(far + wire(f"M2 {cy}H224", t, kind, 7) + near)
-        b.append(text(PIX, head, 270, y, 44, t["ink"]))
+        b.append(text(STRAND, head, 270, y, 52, t["ink"]))
         for k, l in enumerate(lines): b.append(text(MONO, l, 271, y + 46 + k * 36, 26, t["text"]))
         y += 76 + len(lines) * 36 + 44
     return plate(y - 30, t, "".join(b), "Three ways it learns: you tell it, it works something out, or you ask for the same thing twice")
 
 
 def evidence(t, F):
-    b = [text(PIX, f'{F["n"]} experiments', 52, 118, 88, t["ink"], track=-1)]
+    b = [text(STRAND, f'{F["n"]} experiments', 52, 118, 96, t["ink"])]
     b.append(text(MED, "Each one planned and committed before it ran.", 56, 172, 28, t["text"]))
     # core rope, read left to right: the wire goes through the ring of an experiment that changed the plugin and around the others
     cols = 20; rows = -(-F["n"] // cols); step = 888 / cols; rh = 50; y0 = 212
@@ -260,7 +260,7 @@ def evidence(t, F):
         b.append(f1 + wire(d, t, "you", 4) + n1); b.append(text(MONO, label, x + 84, y, 26, t["text"]))
     y += 38; b.append(rule(y, t)); y += 66
     for x, (num, label) in zip((56, 372, 688), ((F["sessions"], "sessions"), (F["turns"], "scripted turns"), (F["checks"], "script checks"))):
-        b.append(text(PIX, num, x, y, 44, t["ink"])); b.append(text(MONO, label, x + 2, y + 36, 23, t["mute"]))
+        b.append(text(STRAND, num, x, y, 54, t["ink"])); b.append(text(MONO, label, x + 2, y + 36, 23, t["mute"]))
     return plate(int(y + 70), t, "".join(b),
                  f'{F["n"]} experiments, each planned before it ran: {len(F["changed"])} changed the plugin, {F["n"] - len(F["changed"])} changed nothing')
 
@@ -282,14 +282,14 @@ BOARD = [
 
 
 def board(t, F):
-    b = [text(PIX, "Where it stands", 56, 68, 44, t["ink"]), rule(94, t)]
+    b = [text(STRAND, "Where it stands", 56, 70, 52, t["ink"]), rule(94, t)]
     y = 150
     for tag, rows in BOARD:
-        b.append(text(PIX, tag, 56, y, 26, t["ink"])); y += 58
+        b.append(text(STRAND, tag, 56, y, 36, t["ink"])); y += 58
         for label, note, a, of in rows:
             b.append(text(MED, label, 56, y, 27, t["text"]))
             b.append(text(MONO, note, 56, y + 32, 22, t["mute"]))
-            b.append(text(PIX, f"{a}/{of}", 944, y + 14, 34, t["ink"] if a else t["text"], "end"))
+            b.append(text(MED, f"{a}/{of}", 944, y + 12, 30, t["ink"] if a else t["text"], "end"))
             bx, bw = 672, 106          # ends before a seven-character count (121/144) begins
             if a:
                 if a < of: b.append(f'<rect x="{bx}" y="{y - 6}" width="{bw}" height="16" fill="none" stroke="{t["ink"]}" stroke-width="1.5"/>')
@@ -298,7 +298,7 @@ def board(t, F):
                 b.append(f'<rect x="{bx}" y="{y - 6}" width="{bw}" height="16" fill="none" stroke="{t["text"]}" stroke-width="1.5" stroke-dasharray="4 4"/>')
             y += 88
         y += 16
-    b.append(text(PIX, "Not run", 56, y, 26, t["mute"])); y += 34
+    b.append(text(STRAND, "Not run", 56, y, 36, t["mute"])); y += 34
     x = 56
     for chip in ("Windows", "a real Claude Code session"):
         w = MONO.width(chip, 25) + 36
