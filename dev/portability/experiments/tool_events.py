@@ -55,7 +55,7 @@ def trial(home, server):
     cfg.mkdir()
     work.mkdir()
     (home / "offline-fixture").touch()
-    env = dict(PATH="/usr/bin:/bin:/opt/homebrew/bin", HOME=str(home), USERPROFILE=str(home),
+    env = dict(PATH=os.environ["PATH"], HOME=str(home), USERPROFILE=str(home),
                SHELL="/bin/bash", CODEX_HOME=str(cfg), TMPDIR=str(home), NO_PROXY="127.0.0.1",
                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
     print(subprocess.check_output(["codex", "--version"], cwd=work, env=env, text=True,

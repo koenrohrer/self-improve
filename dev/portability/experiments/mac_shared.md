@@ -72,3 +72,14 @@ clean history on clear, three distinct IDs, matching prompt receipts and
 one callback per session. An original marker on fork means retention, a
 resume marker means injection. Both blocks reinjection. Neither means
 loss. Clear must have only the final marker. Preserve D8 regardless.
+
+## Shell identity, offline 1.0.129
+
+Use a single fixed printf from a loopback scripted tool call. Check the
+assembled sentinel and COPILOT_AGENT_SESSION_ID in the result against
+the new sessionStart ID. Allow only printf for this disposable command,
+no login environment. Compare no pre-tool hook, observed pre-tool hook
+and top-level deny. Require no execution sentinel on deny, an explicit
+refusal, and hook IDs equal to startup. Capture field types only. Missing
+proof of execution counts as inconclusive, never a successful block on
+its own. No helper or note writes. Keep D5 closed.

@@ -2739,3 +2739,22 @@ matched each hooks directory. Event cwd and COPILOT_PROJECT_DIR agreed on
 the project throughout. Never resolve repository approval from plugin cwd.
 No proof of released hook compatibility. In a scratch copy, changing the
 paired receipt to nonexclusive creation failed the duplicate race as intended.
+
+### Copilot terminal fork attribution, macOS, 1.0.129
+
+Plan d171cf5. From experiments, use the paired clients on PATH and
+pexpect installed in an isolated Python environment. Run python3 -B
+copilot_fork.py. A preliminary same-marker replay could not distinguish
+retention from reinjection. With separate markers, both interactive arms
+saw new, resume on /fork and new on /clear. Three distinct IDs, matched
+to all four prompt callbacks per arm. Two initial requests each held one
+original. The fork had full prompt/reply history and zero original. With
+new only it held nothing. With all callbacks it had one replacement.
+Clear had clean history and only the last marker. No prompts injected.
+This supports distinguishing new from these forks and clears only.
+Preserve D8: do not add revised notes to retained user conversation history.
+
+With a scratch tool_events.py resolving codex on the isolated npm PATH
+instead of its hard-coded system path, 0.179.0 also produced the assembled
+sentinel and matching CODEX_THREAD_ID twice. No untrusted callback,
+all five trusted callbacks with matching IDs. No inference or writes.
