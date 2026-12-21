@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.117 (no new version: nothing a session loads has changed)
+
+- **First run on Windows.** The script checks ran on a GitHub Windows machine for the first time, with Git Bash: 239 of 242 of the secret guard's and 882 of 937 of the helper script's passed. Most misses are the checks' own habits (paths, line endings). One is a fault: a text with thousands of passwords is refused there only after 16 seconds, and the hook is stopped after ten, so such a text still gets through on Windows.
+
 ## 0.2.117
 The secret guard stops "Login for the admin portal password: <value>".
 
