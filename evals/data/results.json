@@ -12689,6 +12689,33 @@
     "v_max": 7.1
    },
    "decision": "not released: a fourth fault on Windows; second attempt"
+  },
+  "E198": {
+   "question": "do the hooks answer in time on Windows, with four faults removed",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.118",
+   "checks_windows": [
+    941,
+    941
+   ],
+   "windows_request_seconds": {
+    "r": [
+     20.5,
+     20.6,
+     19.4
+    ],
+    "v_max": 2.4
+   },
+   "windows_guard_seconds": {
+    "r": [
+     16.4,
+     16.6,
+     17.3
+    ],
+    "v_max": 7.1
+   },
+   "decision": "not released: the folder's name is wrong for /tmp on Windows; third attempt"
   }
  }
 }

@@ -33,3 +33,14 @@ The counts of experiment 197, all of them.
 ## What this cannot show
 
 As in 197: a statement or a wish to pause saving in the middle of a paste of more than 40,000 characters gets no reminder; a server is not a laptop with a virus scanner; no session was run. Notes in Codex and Copilot stay switched off on Windows.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50927265162) and on the user's Mac, after the plan was pushed (`data/e198_in_time_on_windows.json`). **Not released: condition 4 does not hold on Windows.**
+
+- Conditions 1, 2 and 3 hold in all 12 runs: on Windows a request with 480 KB is answered in at most 2.4 seconds (19.4 to 20.6 with r), the guard within 7.1 (16.4 to 17.3 with r); every answer the same as before.
+- Condition 4: no stray blank anywhere, but in all three Windows runs the page named the current folder in a form Windows does not know. The probe works in the temp folder under its short name, and Git Bash calls that one `/tmp/...`; the fix only
+  knew `/c/...`. The script checks use the long name and saw nothing.
+- Condition 5: 984 checks on Ubuntu, 977 with bash 3.2 and 941 on Windows, all passed; the guard's 256 everywhere.
+
+A commit that called this a release was pushed to a test branch by mistake, because the script that prepared it did not stop at the verdict. It never reached `main` and the branch is gone. Experiment 199 is the declared third attempt.
