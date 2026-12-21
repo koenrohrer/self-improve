@@ -1,0 +1,46 @@
+--- si.sh
++++ si.sh
+@@ -1490,11 +1490,13 @@
+   NT_NAME="$name.md"
+ }
+ mode_note() {
++  local expected="" actual=""
+   local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$PWD"
+   shift 2>/dev/null || true
+   while [ "$#" -gt 0 ]; do
+     case "$1" in
+       --found)   check="${2:-}"; shift ;;
++      --expect-sha256) expected="${2:-}"; shift ;;
+       --replace) replace="${2:-}"; shift ;;
+       --remove)  remove="${2:-}"; shift ;;
+       --from)    from="${2:-}"; shift ;;
+@@ -1586,7 +1588,6 @@
+   # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
+   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
+   mkdir -p "$RULES" "$SI" 2>/dev/null
+-  [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
+   read_lines "$f"
+   local cur=("${L[@]}") i hits=() n out=() said=() k low lowpart
+   # --remove and --replace name a line by a part of it
+@@ -1597,13 +1598,16 @@
+       is_fact "${cur[$i]}" && [[ ${cur[$i]} == *"$low"* ]] && hits+=("$i")
+     done
+     shopt -u nocasematch
+-    if [ "${#hits[@]}" != 1 ]; then
+-      if [ "${#hits[@]}" = 0 ]; then echo "Not changed: no note in $shown contains \"$low\". Its notes:"; else echo "Not changed: ${#hits[@]} notes in $shown contain \"$low\". Give a part that only one of them has:"; fi
+-      for line in "${cur[@]}"; do is_fact "$line" && echo "  $line"; done
++    if [ "${#hits[@]}" = 1 ] && [[ $expected =~ ^[0-9a-f]{64}$ ]]; then
++      k="${hits[0]}"
++      actual="$(printf '%s' "${cur[$k]}" | sha256sum)" || actual=""
++    fi
++    if [ -z "$actual" ] || [ "${actual%% *}" != "$expected" ]; then
++      echo "Not changed: review the current note again."
+       note_unlock; return 0
+     fi
+-    k="${hits[0]}"
+-  fi
++  fi
++  [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
+   if [ -n "$remove" ]; then
+     W=(); n=0
+     for (( i = 0; i < ${#cur[@]}; i++ )); do

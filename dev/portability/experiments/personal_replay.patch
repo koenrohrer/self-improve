@@ -1,0 +1,16 @@
+--- si.sh
++++ si.sh
+@@ -1592,6 +1592,13 @@
+   local cur=("${L[@]}") i hits=() n out=() said=() k low lowpart
+   # --remove and --replace name a line by a part of it
+   if [ -n "$remove$replace" ]; then
++    # Synthetic caller holds the personal topic open from review.
++    if [ -z "$topic" ] || ! [[ ${REVIEW_FD:-} =~ ^[0-9]+$ ]] ||
++       ! [[ "$f" -ef "/proc/$$/fd/$REVIEW_FD" ]]; then
++      echo "Not changed: review the current file again."
++      note_unlock
++      return 0
++    fi
+     low="$remove$replace"
+     shopt -s nocasematch
+     for (( i = 0; i < ${#cur[@]}; i++ )); do

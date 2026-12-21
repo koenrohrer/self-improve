@@ -1,0 +1,112 @@
+--- a/P2b_transport.py
++++ b/P2b_transport.py
+@@ -111,12 +111,20 @@
+             home / ".claude/self-improve/log.md")
+ 
+ 
+-def load_frame(home):
++def load_frame(home, skipped):
+     note, repo, _ = paths(home)
+     try:
+         if any(p.is_symlink() or not p.is_file() or p.stat().st_size > 8192 for p in (note, repo)):
+             return ""
+-        return frame(note.read_bytes().decode(), repo.read_bytes().decode())
++        personal = note.read_bytes().decode()
++        context = frame(personal, repo.read_bytes().decode())
++        lines = personal.replace("\r\n", "\n").split("\n")
++        if lines[:2] == HEADER:
++            for number, line in enumerate(lines[2:], 3):
++                if line.startswith("- ") and line.endswith(", told by user)"):
++                    if not context or not TOLD.fullmatch(line):
++                        skipped.append(number)
++        return context
+     except (OSError, UnicodeError):
+         return ""
+ 
+@@ -128,9 +136,15 @@
+     event = json.load(sys.stdin)
+     require(event["hook_event_name"] == "SessionStart" and event["source"] == "startup"
+             and event["cwd"] == str(Path.cwd()), "wrong startup")
+-    out = session_output("codex", "SessionStart", home / "settings.md", lambda: load_frame(home))
++    skipped = []
++    out = session_output("codex", "SessionStart", home / "settings.md", lambda: load_frame(home, skipped))
++    if skipped:
++        lines = ", ".join(map(str, skipped[:5]))
++        tail = f" and {len(skipped) - 5} more" if len(skipped) > 5 else ""
++        noun = "line" if len(skipped) == 1 else "lines"
++        out["systemMessage"] = f"Skipped Conventions {noun} {lines}{tail} at startup."
+     with (home / "receipt").open("x") as receipt:
+-        json.dump([event["session_id"], bool(out)], receipt)
++        json.dump([event["session_id"], "hookSpecificOutput" in out], receipt)
+     print(json.dumps(out))
+ 
+ 
+@@ -175,9 +189,9 @@
+         out.write(f'\n[hooks.state.{json.dumps(hook["key"])}]\n')
+         out.write(f'trusted_hash = {json.dumps(hook["currentHash"])}\n')
+ 
+-    def save(word, *flags):
++    def save(word, *flags, literal=None):
+         result = subprocess.run(["bash", str(HELPER), "note", "conventions", "--session",
+-                                 "codex-rehearsal", *flags], input=sentence(word) + "\n",
++                                 "codex-rehearsal", *flags], input=(literal or sentence(word)) + "\n",
+                                 env=env, cwd=work, text=True, check=True, capture_output=True, timeout=6)
+         status = "Removed:" if "--remove" in flags else "Saved:"
+         require(status in result.stdout, "helper did not change note")
+@@ -192,7 +206,7 @@
+     settings.write_text("deliver_codex: yes\n")
+     seen = set()
+ 
+-    def check(label, expected=None, *, observed=True):
++    def check(label, expected=None, notice=None, *, observed=True):
+         receipt = home / "receipt"
+         receipt.unlink(missing_ok=True)
+         server.calls = []
+@@ -209,7 +223,12 @@
+         (path, headers, body), = server.calls
+         require(path == "/v1/responses" and headers["thread-id"] == headers["session-id"] == tid,
+                 "request mismatch")
++        warnings = [item["text"] for item in runs[0]["run"]["entries"]
++                    if item["kind"] == "warning"]
++        print(label, "warning count", len(warnings), flush=True)
++        require(warnings == ([notice] if notice else []), "wrong omission warning")
+         raw = json.dumps(body)
++        require("Skipped Conventions" not in raw, "notice in model request")
+         dev = json.dumps([m for m in body["input"] if m.get("role") == "developer"])
+         require(raw.count(LABEL[:30]) == int(bool(expected)), "wrong frame count")
+         for token in (OLD, NEW, FOUND, FORGED, EXTRA):
+@@ -232,14 +251,27 @@
+     settings.write_text("deliver_codex: no\n")
+     check("opted out")
+     settings.write_text("deliver_codex: yes\n")
+-    good = note.read_bytes()
+-    for label, data, expected, observed in mixed_cases(good, found):
+-        note.write_bytes(data)
+-        check(label, expected, observed=observed)
+-    note.write_bytes(good)
++    plain = note.read_bytes()
++    single = "Skipped Conventions line 4 at startup."
++    for label, text in (("qualification", sentence(EXTRA) + " Except in drafts."),
++                        ("paraphrase", f"Place {EXTRA} last on reports."),
++                        ("negation", f"Never end reports with {EXTRA}.")):
++        note.write_bytes(plain)
++        save(EXTRA, "--replace", sentence(NEW), "--asked", literal=text)
++        check(label, notice=single)
++    settings.write_text("deliver_codex: no\n")
++    check("disabled with omissions")
++    settings.write_text("deliver_codex: yes\n")
++    note.write_bytes(plain)
+     save(EXTRA, "--asked")
+-    check("ambiguous")
+-    save(EXTRA, "--remove", sentence(EXTRA), "--asked")
++    check("conflict", notice="Skipped Conventions lines 4, 5 at startup.")
++    note.write_bytes(plain)
++    for number in range(7):
++        save(EXTRA, "--asked", literal=f"Prefer {EXTRA} headings in section {number}.")
++        if number == 0:
++            check("partial", NEW, "Skipped Conventions line 5 at startup.")
++    check("bounded", NEW, "Skipped Conventions lines 5, 6, 7, 8, 9 and 2 more at startup.")
++    note.write_bytes(plain)
+     check("restored", NEW)
+ 
+ 

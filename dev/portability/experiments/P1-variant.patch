@@ -1,0 +1,14 @@
+--- a/plugin/hooks/si.sh
++++ b/plugin/hooks/si.sh
+@@ -1543,6 +1543,11 @@
+ 
+   note_lock || { echo "Not saved: another session is writing notes and did not finish. Try again."; return 1; }
+   trap note_unlock EXIT
++  # A second process can pause this session while note_lock waits.
++  if paused "$sid"; then
++    [ "$asked" = 1 ] || { echo "Not saved: saving is paused for this session. If the user asked in so many words for this one thing to be remembered, run the command again with --asked."; return 0; }
++    otherwise="Saving is otherwise paused."
++  fi
+   # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
+   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
+   mkdir -p "$RULES" "$SI" 2>/dev/null

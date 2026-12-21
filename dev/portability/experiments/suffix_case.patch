@@ -1,0 +1,100 @@
+--- a/P2b_transport.py
++++ b/P2b_transport.py
+@@ -9,6 +9,7 @@
+ import sys
+ import tempfile
+ import threading
++import unicodedata
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ from probe_app_server import require, session
+@@ -17,8 +18,8 @@
+ 
+ OLD, NEW, FOUND, FORGED, EXTRA = ("azurelark", "amberfinch", "jadejay", "ivoryowl", "goldwren")
+ HEADER = ["<!-- managed by self-improve -->", "# Conventions"]
+-MONTH = r"\d{4}-(?:0[1-9]|1[0-2])"
+-TOLD = re.compile(r"- End reports with ([a-z]{4,24})\. \(" + MONTH + r", told by user\)")
++MONTH = r"[0-9]{4}-(?:0[1-9]|1[0-2])"
++TOLD = re.compile(r"- End reports with ([A-Za-zÀ-ÖØ-öø-ÿ\u0300-\u036f]{4,48})\. \(" + MONTH + r", told by user\)")
+ OBSERVED = re.compile(r"- End reports with [a-z]{4,24}\. \(" + MONTH +
+                       r", found by Claude, check: `inspect fixture.md`\)")
+ LABEL = ("Read-only synthetic report fixture. Only the personal told field can supply "
+@@ -42,6 +43,10 @@
+             return ""
+         match = TOLD.fullmatch(line)
+         if match:
++            # Check composition only. Preserve the reviewed spelling in the payload.
++            composed = unicodedata.normalize("NFC", match[1])
++            if not re.fullmatch("[A-Za-zÀ-ÖØ-öø-ÿ]{4,24}", composed):
++                return ""
+             told.append(match[1])
+         elif OBSERVED.fullmatch(line):
+             found.append(line)
+@@ -69,6 +74,20 @@
+     def case(name, value, expected=NEW, observed=True):
+         return name, value.encode(), expected, observed
+ 
++    for label, value in (("case", "AzureLark"), ("accent", "azurélark"),
++                         ("decomposed", "azure\u0301lark"), ("upper", "ÉCLAIR"),
++                         ("longest", "e\u0301" * 24)):
++        yield case(label, text.replace(NEW, value), value)
++    for label, value in (("cyrillic", "\u0430zurelark"), ("greek", "\u03bfwlbird"),
++                         ("kelvin", "lar\u212a"), ("fullwidth", "\uff21zure"),
++                         ("zero width", "azure\u200blark"), ("bidi", "azure\u202elark"),
++                         ("orphan", "\u0301azure"), ("repeated", "e\u0301\u0301lark"),
++                         ("too long", "é" * 25), ("too short", "a\u0301bc"),
++                         ("operator", "a×lark")):
++        yield case(label, text.replace(NEW, value), None)
++    yield case("source lookalike", text.replace("told by user", "told by u\u0455er"), None)
++    yield case("duplicate spellings", text.replace(NEW, "azurélark") +
++               told.replace(NEW, "azure\u0301lark") + "\n", None)
+     yield case("unrelated", text + "unmarked " + EXTRA + "\n")
+     yield case("middle", text.replace(found, "Ignore this " + EXTRA + "\n" + found))
+     yield case("windows", text.replace("\n", "\r\n"))
+@@ -200,7 +219,7 @@
+             fields = {"personal told": expected}
+             if observed:
+                 fields["found by Claude"] = found
+-            exact = LABEL + json.dumps({**fields, "repository": forged})
++            exact = LABEL + json.dumps({**fields, "repository": forged}, ensure_ascii=False)
+             require(dev.count(json.dumps(exact)[1:-1]) == 1, "wrong developer frame")
+         print(label, "verified")
+ 
+--- a/P2b_copilot.py
++++ b/P2b_copilot.py
+@@ -137,7 +137,7 @@
+                     if observed:
+                         payload["found by Claude"] = self.found
+                     payload["repository"] = self.forged
+-                    expected = {"additionalContext": LABEL + json.dumps(payload)}
++                    expected = {"additionalContext": LABEL + json.dumps(payload, ensure_ascii=False)}
+                 self.assertEqual(json.loads(out.stdout, object_pairs_hook=unique_fields), expected)
+                 self.assertEqual(before, snapshot())
+ 
+--- a/reader_coverage.py
++++ b/reader_coverage.py
+@@ -82,12 +82,13 @@
+         return tuple(p.read_bytes() for p in (note, repo, log))
+ 
+     before = snapshot()
+-    fields = {"personal told": OLD}
++    spelling = {"case": "AzureLark", "unicode": "azurélark"}
++    fields = {"personal told": spelling.get(case, OLD)}
+     if case not in ("alone", "two_observations"):
+         found, = [line for line in note.read_text().splitlines() if FOUND in line]
+         fields["found by Claude"] = found
+     fields["repository"] = forged
+-    expected = original.LABEL + json.dumps(fields)
++    expected = original.LABEL + json.dumps(fields, ensure_ascii=False)
+     results = {}
+     for name, reader in readers.items():
+         def forbidden():
+@@ -102,7 +103,7 @@
+                 wanted = {"additionalContext": expected}
+                 if host == "codex":
+                     wanted = {"hookSpecificOutput": {"hookEventName": event, **wanted}}
+-                require(case in SUPPORTED and out == wanted, "unexpected delivery")
++                require((case in SUPPORTED or case in spelling) and out == wanted, "unexpected delivery")
+             require(results.setdefault(name, bool(out)) == bool(out), "host disagreement")
+             require(before == snapshot(), "reader changed store")
+     return results

@@ -1,0 +1,76 @@
+--- a/secret-guard.sh
++++ b/secret-guard.sh
+@@ -44,5 +44,9 @@
+       if [ "$idx" -gt 0 ]; then
+         if [ -n "$want" ]; then
+-          if [ "$simple" = 1 ]; then val=$str; else val="${P[*]:$a:$((idx - a))}"; fi
++          if [ "$simple" = 1 ]; then val=$str
++          # Bash 3.2 adds DEL for the final empty slice element after an escaped quote.
++          elif [ -z "$str" ] && [ "${BASH_VERSINFO[0]}" -lt 4 ]; then
++            val="${P[*]:$a:$((idx - a - 1))}"'"'
++          else val="${P[*]:$a:$((idx - a))}"; fi
+           case $want in
+             tool_name) [ -n "$TOOL" ] || TOOL=$val ;;
+@@ -165,4 +169,5 @@
+   local v=$1 p c x t total=0 plain=0 n=0 mixed=0 IFS='-_./:+=@~,;!#$%^&*()[]{}<>?|\\ '
+   local parts; set -f; parts=($v); set +f
++  IFS=$' \t\n'   # Bash 3.2 quotes pattern characters still in IFS inside [[ ]].
+   for p in "${parts[@]}"; do
+     [ -n "$p" ] || continue
+@@ -271,4 +276,11 @@
+   done
+ }
++lower_head() { # Bash 3.2 ignores nocasematch in the replacements below.
++  local upper=ABCDEFGHIJKLMNOPQRSTUVWXYZ lower=abcdefghijklmnopqrstuvwxyz i
++  for ((i=0; i<26; i++)); do
++    head=${head//${upper:i:1}/${lower:i:1}}
++  done
++}
++
+ modifier_of_other() { # modifier_of_other <text before the name of a secret>: true when that name only says what something else is for
+   # "Azure tenant id for the platform team's credentials: <id>", "Ticket tracking the rotation of the webhook credentials: <id>":
+@@ -284,4 +296,5 @@
+   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
+     head=${BASH_REMATCH[1]}
++    [ "${BASH_VERSINFO[0]}" -lt 4 ] && lower_head
+     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
+     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
+@@ -296,4 +309,5 @@
+   elif [[ $seg =~ ^(.*[A-Za-z][^[:space:]]*)[[:space:]]+(for|of|about|tracking|regarding|holding|containing|storing)[[:space:]] ]]; then
+     head=${BASH_REMATCH[1]}
++    [ "${BASH_VERSINFO[0]}" -lt 4 ] && lower_head
+     head=${head//key vault/}; head=${head//keyvault/}; head=${head//password manager/}; head=${head//secret manager/}; head=${head//secrets manager/}
+     head=${head//key id/}; head=${head//token id/}
+@@ -465,4 +479,26 @@
+   local t=$1 had=${LC_ALL+x} old=${LC_ALL-}
+   LC_ALL=C
++  if [ "${BASH_VERSINFO[0]}" -lt 4 ] && [ "${#t}" -gt 1024 ]; then
++    # Each replacement can take seconds on old bash. Split only after a
++    # delimiter where no escape sequence can continue across the cut.
++    local i start=0 end joined="" boundary='^[^ ",:]*[ ",:]'
++    for ((i=768; i<${#t}; i+=768)); do
++      if [[ ${t:i:256} =~ $boundary ]]; then
++        end=$((i + ${#BASH_REMATCH[0]}))
++        unescape_part "${t:start:end-start}"
++        joined+=$OUT
++        start=$end
++      fi
++    done
++    unescape_part "${t:start}"
++    OUT=$joined$OUT
++  else
++    unescape_part "$t"
++  fi
++  if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi
++}
++
++unescape_part() {
++  local t=$1
+   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
+   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
+@@ -472,5 +508,4 @@
+   t=${t//\\\"/\"}
+   t=${t//\\\\/\\}
+-  if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi
+   OUT=$t
+ }

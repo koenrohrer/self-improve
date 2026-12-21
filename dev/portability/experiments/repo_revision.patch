@@ -1,0 +1,72 @@
+--- si.sh
++++ si.sh
+@@ -1539,30 +1539,17 @@
+     [ -n "$replace" ] && [ "${#facts[@]}" -gt 1 ] && { echo "Not saved: --replace takes one fact."; return 2; }
+   fi
+ 
+-  # the file
+-  local f shown name first="" title topic=""
+-  shopt -s nocasematch
+-  if [[ $where == repo ]]; then
+-    shopt -u nocasematch
+-    line="$(mode_repo_notes "$dir")"
+-    if [[ $line == *TRACKED* ]]; then
+-      echo "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there."
+-      return 0
+-    fi
+-    f="${line##*The file is }"; f="${f%.}"
+-    [[ $line == *"write the file in "* ]] && { f="${line##*write the file in }"; f="${f%.}/CLAUDE.local.md"; }
+-    [[ $f == */CLAUDE.local.md ]] || f="${dir%/}/CLAUDE.local.md"
+-    shown="CLAUDE.local.md"; name="CLAUDE.local.md"
++  # Repo edit experiment only. The harness supplies cwd, never the model.
++  local top f shown=CLAUDE.local.md name=CLAUDE.local.md topic="" action body=""
++  if [ "$where" != repo ] || [ "$dir" != "$PWD" ] || [ -n "$check$from" ]; then
++    echo "Not changed: invalid review scope."; return 0
++  fi
++  if [ -n "$replace" ] && [ -z "$remove" ]; then
++    action=replace; body="${facts[0]}"
++  elif [ -n "$remove" ] && [ -z "$replace" ]; then
++    action=remove
+   else
+-    shopt -u nocasematch
+-    name="${where%.md}"
+-    if (( BASH_VERSINFO[0] >= 4 )); then name="${name,,}"; else name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"; fi
+-    name="${name//[^a-z0-9]/-}"
+-    while [[ $name == *--* ]]; do name="${name//--/-}"; done
+-    name="${name#-}"; name="${name%-}"
+-    case "$name" in ""|self-improve-state|claude) echo "Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo."; return 2 ;; esac
+-    topic="$name"
+-    note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"
++    echo "Not changed: invalid review operation."; return 0
+   fi
+ 
+   # ask mode: nothing is written until the user has said yes
+@@ -1585,9 +1572,16 @@
+     note_off "$sid" "$dir" "$asked" || { note_unlock; return 0; }
+     otherwise="$OTHERWISE"
+   fi
+-  # Look again where the topic lives now that the lock is held: another session may have moved its file in the meantime.
+-  if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
+-  mkdir -p "$RULES" "$SI" 2>/dev/null
++  local indexed
++  top="$(git rev-parse --show-toplevel 2>/dev/null)" || top=""
++  f="$top/$name"
++  if [ -z "$top" ] || [ "$top" != "$(pwd -P)" ] ||
++     [ ! -f "$f" ] || [ -L "$f" ] || [ "$(stat -c %h -- "$f")" != 1 ] ||
++     ! indexed="$(git ls-files --cached -- "$name")" || [ -n "$indexed" ] ||
++     ! git check-ignore -q -- "$name"; then
++    echo "Not changed: unavailable private target."
++    note_unlock; return 0
++  fi
+   read_lines "$f"
+   local cur=("${L[@]}") i hits=() n out=() said=() k low lowpart
+   # --remove and --replace name a line by a part of it
+@@ -1600,7 +1594,7 @@
+     shopt -u nocasematch
+     if [ "${#hits[@]}" = 1 ] && [[ $expected =~ ^[0-9a-f]{64}$ ]]; then
+       k="${hits[0]}"
+-      actual="$(printf '%s' "${cur[$k]}" | sha256sum)" || actual=""
++      actual="$(printf '%s\0' repo-v1 "$top" "$name" "$action" "$body" "${cur[$k]}" | sha256sum)" || actual=""
+     fi
+     if [ -z "$actual" ] || [ "${actual%% *}" != "$expected" ]; then
+       echo "Not changed: review the current note again."
