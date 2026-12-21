@@ -1,43 +1,23 @@
-# Experiment 188, on GitHub's machines. Runs on pushes to the branch ci/linux-checks only; no permissions, no secrets.
-name: experiment 188
+# Experiment 189, on GitHub's machines. Runs on pushes to the branch ci/linux-checks only; no permissions, no secrets.
+name: experiment 189
 on:
   push:
     branches: [ci/linux-checks]
 permissions: {}
-env:
-  CHECKS: "7d0b5e0"
 jobs:
-  probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04]
-        arm: [r, v]
-        part: [1, 2, 3, 4]
-        include:
-          - {os: ubuntu-24.04, arm: r, part: 1}
-          - {os: ubuntu-24.04, arm: v, part: 1}
-          - {os: macos-15, arm: v, part: 1}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - run: |
-          git clone -q https://github.com/koenrohrer/self-improve.git . && mkdir ../arm-${{ matrix.arm }}
-          git archive 4dd80b7 plugin | tar -x -C ../arm-${{ matrix.arm }}
-          if [ ${{ matrix.arm }} = v ]; then P="$PWD/evals/analysis/experiments/E188-variant.patch"; (cd ../arm-v && git apply --directory=plugin "$P"); fi
-          mkdir --version 2>/dev/null | head -1 || true
-          python3 evals/analysis/experiments/E188-probe.py ../arm-${{ matrix.arm }}/plugin 40
   checks:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        check: [test_si, test_secret_guard]
+        part: [test_si, test_secret_guard, main_test_si, probe]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - run: |
           git clone -q https://github.com/koenrohrer/self-improve.git . && mkdir ../arm-v
-          git archive 4dd80b7 plugin | tar -x -C ../arm-v; git archive $CHECKS dev/test_si.py dev/test_secret_guard.py | tar -x -C ../arm-v
-          P="$PWD/evals/analysis/experiments/E188-variant.patch"; cd ../arm-v && git apply --directory=plugin "$P"
-          python3 dev/${{ matrix.check }}.py
+          git archive 7547176 plugin | tar -x -C ../arm-v
+          git archive 435c03c2803cfcf5be442b59f926de4d91b87e41 dev/test_si.py dev/test_secret_guard.py evals/analysis/experiments | tar -x -C ../arm-v
+          git show 7547176:dev/test_si.py > ../arm-v/dev/main_test_si.py
+          cd ../arm-v && git init -q . && git apply --directory=plugin evals/analysis/experiments/E189-variant.patch
+          if [ ${{ matrix.part }} = probe ]; then python3 evals/analysis/experiments/E189-probe.py .; else python3 dev/${{ matrix.part }}.py; fi
