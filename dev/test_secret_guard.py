@@ -8,6 +8,7 @@ tables below 2 means "must be denied" and 0 means "must be allowed". All keys ar
 import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
+PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
 
 GUARD = Path(__file__).resolve().parent.parent / "plugin" / "hooks" / "secret-guard.sh"
 RULES = "/home/kr/.claude/rules/portkey.md"
@@ -334,7 +335,7 @@ def main():
         fails += 1
         print("FAIL the script exited non-zero", sorted(set(EXITS)))
 
-    st = subprocess.run(["bash", str(GUARD), "--self-test"], capture_output=True, text=True)
+    st = subprocess.run([PBASH, str(GUARD), "--self-test"], capture_output=True, text=True)
     if st.returncode != 0 or "ok" not in st.stdout:
         fails += 1
         print("FAIL --self-test:", st.stdout.strip(), st.stderr.strip())
@@ -408,7 +409,7 @@ def main():
             ti = {"file_path": path, "content": junk(12)} if rnd.random() < 0.5 else {"content": junk(12), "file_path": path}
             want_path, want_text = raw(path), raw(ti["content"])
         doc = json.dumps({"session_id": "s", "cwd": junk(2), "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": ti}, indent=rnd.choice([None, None, 2]), ensure_ascii=asc)
-        out = subprocess.run(["bash", str(GUARD), "--parse"], input=doc, capture_output=True, text=True).stdout
+        out = subprocess.run([PBASH, str(GUARD), "--parse"], input=doc, capture_output=True, text=True).stdout
         try:
             a = out.index("TOOL\n") + 5; b = out.index("\nTARGET\n", a); c = out.index("\nCMD\n", b + 8); d2 = out.rindex("\nTEXT\n")
             g_tool, g_path, g_cmd, g_text = out[a:b], out[b + 8:c], out[c + 5:d2], out[d2 + 6:-1]
@@ -424,7 +425,7 @@ def main():
     if bad:
         fails += 1; print(f"FAIL parser disagrees with a JSON parser on {bad} of 300 random inputs")
 
-    sp = subprocess.run(["bash", str(GUARD), "--speed"], capture_output=True, text=True)
+    sp = subprocess.run([PBASH, str(GUARD), "--speed"], capture_output=True, text=True)
     extra += 1
     import re as _re
     m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\none program start: \d+ ms\nreading 4000 characters one at a time: \d+ ms\n", sp.stdout)

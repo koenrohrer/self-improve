@@ -3,6 +3,7 @@
 import json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
+PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
 
 PLUGIN = Path(__file__).resolve().parent.parent / "plugin"   # what an install copies; the rest of the repo is not shipped
 SI = PLUGIN / "hooks" / "si.sh"
@@ -1082,8 +1083,8 @@ def run_cmd_in(shell, command, stdin, home, extra=None):
     env.update(extra or {})
     r = subprocess.run(shell + [command], input=stdin, capture_output=True, text=True, env=env)
     return r.returncode, r.stdout, r.stderr
-SHELLS = [("bash", ["bash", "-c"], {}), ("sh", ["sh", "-c"], {}),
-          ("Git Bash stand-in", ["bash", "-c"], {"SELF_IMPROVE_OS": "msys"}), ("Git Bash stand-in, posix mode", ["bash", "--posix", "-c"], {"SELF_IMPROVE_OS": "msys"})]
+SHELLS = [("bash", [PBASH, "-c"], {}), ("sh", ["sh", "-c"], {}),
+          ("Git Bash stand-in", [PBASH, "-c"], {"SELF_IMPROVE_OS": "msys"}), ("Git Bash stand-in, posix mode", [PBASH, "--posix", "-c"], {"SELF_IMPROVE_OS": "msys"})]
 if OLD_BASH: SHELLS.pop()      # Git Bash is bash 5; bash 3.2 cannot read "< <(" in posix mode, and nothing starts a Mac's hooks that way
 for label, shell, extra in SHELLS:
     with tempfile.TemporaryDirectory() as home:
@@ -1101,7 +1102,7 @@ for label, shell, extra in SHELLS:
         ok(f"hook command, {label}: the guard denies a secret", rc == 0 and '"permissionDecision":"deny"' in out, out + err)
         rc, out, err = run_cmd_in(shell, HOOKS["PreToolUse"][0]["hooks"][0]["command"], json.dumps({"tool_name": "Write", "tool_input": {"file_path": home + "/.claude/rules/x.md", "content": "- a plain fact"}}), home, ex)
         ok(f"hook command, {label}: the guard lets a plain note through, silently", rc == 0 and out == "" and err == "", out + err)
-rc, out, err = run_cmd_in(["bash", "-c"], hook_cmd("UserPromptSubmit").replace("/hooks/si.sh", "/hooks/missing.sh"), "{}", tempfile.gettempdir(), {})
+rc, out, err = run_cmd_in([PBASH, "-c"], hook_cmd("UserPromptSubmit").replace("/hooks/si.sh", "/hooks/missing.sh"), "{}", tempfile.gettempdir(), {})
 ok("hook command: a missing script still yields the fallback reminder", "apply your self-improvement rules" in out, out + err)
 conds = [h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"]]
 ok("hook config: the guard is filtered to the plugin's files for Edit, Write, Bash and PowerShell",
@@ -1802,14 +1803,14 @@ ok("capture-knowledge: the do-not-save list names the material of the task at ha
 with tempfile.TemporaryDirectory(prefix="si bom ") as _tb:
     _h = Path(_tb); (_h / ".claude/self-improve").mkdir(parents=True)
     _env = dict(os.environ, HOME=str(_h), USERPROFILE=str(_h))
-    _rules = lambda: subprocess.run(["bash", str(PLUGIN / "hooks/si.sh"), "rules"], input=json.dumps({"session_id": "bom1", "cwd": str(_h), "model": "claude-sonnet-5-5"}), capture_output=True, text=True, env=_env, cwd=_h).stdout
+    _rules = lambda: subprocess.run([PBASH, str(PLUGIN / "hooks/si.sh"), "rules"], input=json.dumps({"session_id": "bom1", "cwd": str(_h), "model": "claude-sonnet-5-5"}), capture_output=True, text=True, env=_env, cwd=_h).stdout
     (_h / ".claude/self-improve/settings.md").write_bytes(b"steer: full\n")
     _plain = _rules()
     (_h / ".claude/self-improve/settings.md").write_bytes(b"\xef\xbb\xbfsteer: full\r\nmode: auto\r\n")
     _bom = _rules()
     ok("settings: a byte-order mark in front does not cost the setting on the first line", _plain == _bom and len(_bom) > 4000, f"plain {len(_plain)} chars, with the mark {len(_bom)}")
     (_h / ".claude/self-improve/settings.md").write_bytes(b"\xef\xbb\xbfmode: ask\n")
-    _st = subprocess.run(["bash", str(PLUGIN / "hooks/si.sh"), "status"], capture_output=True, text=True, env=_env, cwd=_h).stdout
+    _st = subprocess.run([PBASH, str(PLUGIN / "hooks/si.sh"), "status"], capture_output=True, text=True, env=_env, cwd=_h).stdout
     ok("settings: mode on a first line behind a byte-order mark is read", "mode: ask" in _st.splitlines()[0], _st[:120])
 
 # ---------- a setting asked for in words that sound like a fact goes to the settings skill (0.2.95, experiment 125) ----------
