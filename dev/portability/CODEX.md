@@ -2508,3 +2508,36 @@ transcript_path null. All except startup had a string turn_id.
 
 No automatic writes, no general guard claim, no inference. Copilot shell
 identity remains open. Review tip 8cb997d at the last check.
+
+### 2026-12-21. VS Code first, one local store
+
+Koen prioritizes automatic sharing and VS Code. Keep D1's physical
+~/.claude/rules for compatibility. Self-improve owns selection and timing.
+Both editor adapters should read the same current rows on a verified fresh
+start after separate consent. No copying, no second database, no mid-thread
+refresh. A neutral folder would need a migration test for Claude and one
+writer before switching. Remote machines do not share this filesystem.
+
+[Plan](experiments/shared_start.md) fe60525, [command](experiments/shared_start.py)
+5d84666, [test](experiments/test_shared_start.py) 90df45e. Run python3 -B
+experiments/test_shared_start.py with the edd58cd plugin directory from
+dev/portability. The lab's shared home represents the existing helper
+store. Three synthetic command routes saw the same save, replacement,
+reverse replacement and removal. Same IDs across hosts stayed independent.
+Concurrent duplicates delivered once. Disabling exclusive creation failed
+the sibling check. Empty receipts contain no note text. Existing F66 tests,
+56 command cases, 24 previews and 11 branch tests passed.
+
+Cycle 23 / Q31: avoid prompt injection. The short fixture contributed
+526 UTF-8 context bytes once per fresh session and zero on ten synthetic
+prompt events per route. This measures hook contributions only. Actual
+Copilot history, resumed requests and token cost remain unknown. F67
+remains open. No checkout delivery in this comparison. Keep private topics
+separate. A visible lock check does not guarantee a consistent snapshot.
+A crash after receipt creation can lose delivery. Do not infer consensus
+on receipts or editor consent syntax.
+
+Next on the Mac: prove fresh-session identity and single delivery in each
+VS Code harness, then repeat the edit and removal sequence at the outgoing
+request boundary. No actual editor, model, new writer or install here.
+Keep 0.139.0 fork and 1.0.129 startup gates, D5, Q20 and D9. No nomination.
