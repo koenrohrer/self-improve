@@ -4,7 +4,7 @@
     python3 dev/strand_font.py
 
 A letter is a centre line of straight runs and circular arcs. The wires run along it at fixed distances, so where two
-strokes meet their wires merge, and where a stroke ends it is cut clean and shows them. Three cuts: strand (three
+strokes meet their wires merge, and where a stroke ends it is cut clean and shows them. Three cuts: strand (two
 wires, for file names), strand-title (five wires, only the letters of the page's title) and strand-wordmark (five
 wires, for the README's first picture; not in the page). The shapes are this
 project's own; nothing is taken from another typeface. Needs numpy, fontTools and brotli."""
@@ -16,7 +16,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 OUT = Path(__file__).resolve().parent / "fonts"
 H = 65                                  # half a stroke
-CUTS = {"strand": (3, 31.0, None), "strand-title": (5, 14.5, "What Claude has learned"), "strand-wordmark": (5, 14.5, "self-improve")}
+CUTS = {"strand": (2, 44.0, None), "strand-title": (5, 14.5, "What Claude has learned"), "strand-wordmark": (5, 14.5, "self-improve")}
 B, X, C, R = 65, 465, 665, 200          # centre lines: baseline, x-height, capital height; the round of an o
 M = 265                                 # the middle of an o
 XT, CT, DT = X + H, C + H, -250         # where strokes are cut: x-height, capitals and ascenders, descenders
@@ -142,7 +142,8 @@ def glyph(spec, wires, thick):
     pen = TTGlyphPen(None)
     if strokes:
         x, y, d = field(strokes, lo, hi, clips); step = (2 * H - thick) / (wires - 1)
-        for k in range(wires // 2 + 1):
+        for k in range((wires + 1) // 2):
+            k += (1 - wires % 2) / 2          # an even number of wires has none on the centre line
             a, b = k * step - thick / 2, k * step + thick / 2
             for ring in loops(x, y, np.clip(np.maximum(a - d if k else -1e3, d - b), -4, 4)): outline(ring, pen)
     return pen.glyph(), round(last + H)
