@@ -83,7 +83,7 @@ for n, t in {"no closing bracket": "a { b1 " * 28000, "no opening bracket": "a }
 print(json.dumps({"part": "slow shapes, seconds", **T0}))
 # 7. long texts as people write them, with colons, code and tables: 200 KB pieces of the repo's own documents, arm v alone. They hold made-up secrets,
 # so a refusal is fine; running out of time is not.
-base = Path(ROOTS[-1]); docs = "\n".join(p.read_text(encoding="utf-8") for p in sorted([*base.glob("docs/*.md"), *base.glob("dev/*.md"), base / "CHANGELOG.md", base / "README.md"]))
+base = Path(__file__).resolve().parents[3]; docs = "\n".join(p.read_text(encoding="utf-8") for p in sorted([*base.glob("docs/*.md"), *base.glob("dev/*.md"), base / "CHANGELOG.md", base / "README.md"]))
 def piece(a):
     t0 = time.time()
     try: o = subprocess.run(["/bin/bash", ARMS["v"]], input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/home/kr/.claude/rules/a.md", "content": docs[a:a + 200000]}}), capture_output=True, text=True, timeout=10).stdout

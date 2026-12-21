@@ -24,6 +24,11 @@ documents, four at a time, because the generated long texts hold no ":" and so f
 
 Otherwise it is not released, and the gap stays named in the changelog and the limits.
 
+## Correction while it ran
+
+On Ubuntu the probe's last part looked for the repo's documents under `/etc`, the last folder it is given there, and stopped with an error, after every other part had printed its counts. The
+path is corrected (`E194-probe.py`) and the six Ubuntu jobs run again in full, with the same seeds. Every condition has to hold in the first reading, as far as it got, and in the second.
+
 ## What this cannot show
 
 As in experiment 193. It is the fourth try at much the same conditions, so chance had more than one go; the new seeds and the wide margin in time are what speaks against that.
