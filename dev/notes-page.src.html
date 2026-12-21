@@ -70,9 +70,9 @@
   .field::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-left: 10px; cursor: pointer; background: linear-gradient(45deg, transparent 45%, var(--ink) 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, var(--ink) 45% 55%, transparent 55%); }
   .field-wrap:hover { border-color: var(--ink); } .field-wrap:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
   .tally { flex: 1; font-size: 13px; color: var(--mute); white-space: nowrap; }
-  .chips { display: flex; gap: 4px; }
-  .chip { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--mono); color: var(--text); background: none; border: 1px solid transparent; border-radius: 99px; padding: 0 12px; min-height: 32px; cursor: pointer; white-space: nowrap; }
-  .chip:hover { border-color: var(--line); }
+  .chips { display: flex; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--mono); color: var(--text); background: none; border: 1px solid var(--line); border-radius: 99px; padding: 0 12px; min-height: 32px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { border-color: var(--ink); }
   .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--raise); }
 
   /* A short piece of each wire: the page's only sign for where a note came from. */
@@ -104,7 +104,7 @@
   .tick { position: absolute; top: 0; width: 1px; background: var(--core2); }
   .ring { position: absolute; text-align: center; line-height: 1.3; }
   .tight { display: flex; gap: 7px; align-items: baseline; justify-content: center; }
-  .ring.tight .map-name { padding: 0; min-width: 0; font-size: 12px; }
+  .ring.tight .map-name { padding: 0 0 4px; min-width: 0; font-size: 12px; }
   .map-name { display: block; font: 500 13px/1.3 var(--mono); letter-spacing: -.01em; color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0 2px; }
   a.map-name { text-decoration: underline; text-decoration-color: var(--core2); text-underline-offset: 4px; }
   a.map-name:hover { text-decoration-color: currentColor; }
@@ -132,7 +132,8 @@
   .none { color: var(--mute); padding: 12px 0; }
   .file { --g: 90px; margin: 0 0 48px; }
   .file-head { position: relative; padding: 0 0 12px calc(var(--g) + 40px); min-height: 62px; }
-  .sifted .file { margin-bottom: 18px; } .sifted .file-head { min-height: 54px; padding-bottom: 4px; } .sifted .file-name { font-size: 28px; } .sifted .file-meta { display: none; }
+  .sifted .file { margin-bottom: 36px; } .sifted .file-head { min-height: 36px; padding-bottom: 0; } .sifted .file-name { font-size: 28px; } .sifted .file-meta { display: none; }
+  .sifted .collar { transform: scale(1, .7); transform-origin: 50% 100%; }
   .file-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; }
   .file-name { font: 400 42px/1.1 var(--strand); color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
   .file-tag { font-size: 13px; color: var(--mute); }
@@ -146,6 +147,7 @@
      The bundle is one background; every row covers what has already left. */
   .loom { position: relative; }
   .run-down { position: absolute; left: 0; top: 0; width: var(--g); height: 100%; overflow: visible; }
+  .crowd .run-down { -webkit-mask: linear-gradient(#000, rgba(0, 0, 0, .42) 90px); mask: linear-gradient(#000, rgba(0, 0, 0, .42) 90px); }
   .row { position: relative; }
   .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 62px 72px 14px; gap: 0 20px; align-items: baseline; padding: 8px 0 8px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
   .row-sum::-webkit-details-marker { display: none; }
@@ -198,6 +200,7 @@
   .log.plain li { grid-template-columns: minmax(0, 1fr); }
   .log li > span { overflow-wrap: anywhere; min-width: 0; }
   .help { font-size: 13px; color: var(--mute); margin-top: 8px; max-width: 64ch; text-wrap: pretty; }
+  .f-log .help { color: var(--text); }
   noscript p { margin: 16px var(--side); padding: 16px; border: 1px solid var(--ink); }
 
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px); z-index: 9; background: var(--ink); color: var(--paper); font: 500 13px/1.45 var(--mono); padding: 12px 18px; border-radius: 3px; border: 1px solid var(--paper); opacity: 0; pointer-events: none; transition: opacity .16s, transform .16s; max-width: calc(100vw - 32px); }
@@ -217,7 +220,7 @@
     .rope { overflow-x: auto; overscroll-behavior-x: contain; }
     .chip { flex: none; padding: 0 8px; gap: 6px; font-size: 12px; }
     .chip .wi { width: 14px; }
-    .chips { gap: 2px; }
+    .chips { gap: 6px; }
     .body { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
     .rail { display: none; }
     .file { --g: 30px; margin-bottom: 48px; }
@@ -239,7 +242,7 @@
     .foot-in { grid-template-columns: minmax(0, 1fr); }
     .foot-in > * { grid-column: auto; }
   }
-  @media (max-width: 360px) { .chip .wi { display: none; } }
+  @media (max-width: 360px) { .chip .wi { display: none; } .chips { gap: 4px; } .chip { padding: 0 7px; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .row[open] > .row-more > :not(.cut), .weave .wire, .weave .run, .weave .w-twist { animation: none; }
@@ -517,12 +520,13 @@
   var skillCount = !hasSkills ? '' : (skills.length ? plural(skills.length, 'skill') : 'no skills yet');
   function say(a, b) { lede.appendChild(el('b', null, a)); lede.appendChild(document.createTextNode(' ' + b)); }
   if (!groups.length && !skills.length) {
+    document.querySelector('.tools').classList.add('hidden');      /* nothing to find */
     say('Nothing saved yet.', 'Tell Claude how your company uses a tool, or ask it to learn this repo, and the notes appear here.');
   } else if (!groups.length) {
     say('No notes yet and ' + skillCount + '.', 'Open a skill to see where it is saved and what the plugin did to it.');
   } else {
     say(plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') + '.',
-      'Each wire is a note: bright in the ring of its own file, faded where it passes others.' + (groups.some(function (g) { return g.facts.length > cap; }) ? ' One that misses its ring is over the limit.' : '') + ' Open a note to change it or remove it.');
+      'Each wire is a note: bright in the ring of its own file' + (total > 45 ? '.' : ', faded where it passes others.') + (groups.some(function (g) { return g.facts.length > cap; }) ? ' One that misses its ring is over the limit.' : '') + ' Open a note to change it or remove it.');
   }
   if (hasSkills) document.getElementById('nomatch').textContent = 'No notes or skills match that filter.';
 
@@ -615,7 +619,7 @@
       }
       return id;
     }
-    var glows = {}, reach = Math.min(gap * (far === m ? .95 : .6), 260), R = far === m ? reach : gap * .9, every = sv('g', { 'class': 'all' }, svg);
+    var glows = {}, reach = Math.min(gap * (far === m ? .95 : .62), 260), R = far === m ? reach : gap * .9, every = sv('g', { 'class': 'all' }, svg);
     var bundle = Math.min(s, A * 1.5 / Math.max(1, all.length)), airy = ls > w + .5;
     all.forEach(function (t, i) {
       var y0 = mid + (i - (all.length - 1) / 2) * bundle, lo = Math.max(0, t.k - far), hi = Math.min(m, t.k + far), x = lo ? X(lo) : -10, y = lo ? mid + t.y[lo] : y0, d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1);
@@ -647,7 +651,7 @@
       var lab = el('div', 'ring' + (tight ? ' tight' : '')), n = g.facts.length;
       if (g.bare) lab.appendChild(el('span', 'map-name', g.name));
       else { var a = el('a', 'map-name', g.name); a.href = '#w' + (from + k); a.title = g.tag || g.name; if (!phone) a.tabIndex = -1; lab.appendChild(a); }
-      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : '') + (n > cap ? ' much' : ''), (!tight || n > cap ? fill(n) : n === cap ? 'full' : phone ? n : pad(n) + '/' + pad(cap)) + (g.where === 'other' && !tight ? ', repo' : ''))); foot.appendChild(lab); rings[from + k].push(lab);
+      lab.appendChild(el('span', 'sub' + (n > cap || n === cap && !tight ? ' over' : '') + (n > cap ? ' much' : ''), (!tight || n > cap ? fill(n) : n === cap ? 'full' : phone ? n : pad(n) + '/' + pad(cap)) + (g.where === 'other' && !tight ? ', repo' : ''))); foot.appendChild(lab); rings[from + k].push(lab);
       if (tight) {
         var low = (k + flip) % 2, last = !k || k === m - 1; lab.style.maxWidth = gap * (last ? (low ? 1.7 : 1.5) : 2) - 14 + 'px'; lab.style.top = low * 22 + 6 + 'px';
         var tick = el('i', 'tick'); tick.style.left = X(k) + 'px'; tick.style.height = low * 22 + 8 + 'px'; foot.appendChild(tick);
@@ -748,6 +752,7 @@
     if (s >= 2) s = Math.floor(s);          /* whole pixels keep thin wires sharp */
     var t = Math.max(1, Math.min(g > 60 ? 2.2 : 1.6, s * .6)), x0 = Math.floor((g - (n - 1) * s) / 2) + .5;
     function x(i) { return i < n ? x0 + (n - 1 - i) * s : -8.5 - (i - n) * s; }
+    L.loom.classList.toggle('crowd', L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length > 10);      /* many wires side by side step back behind the text */
     if (L.w !== g) {
       L.w = g;
       if (L.col) { L.head.removeChild(L.col); L.loom.removeChild(L.run); }
