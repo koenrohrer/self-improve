@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Steps 12 and 14 to 18 of RELEASING.md in one command. Everything before them (the plan, the run, the docs) stays by hand.
+
+  python3 dev/release.py check             every check at the same time, and a scan of what is about to be pushed
+  python3 dev/release.py bump              the third version number goes up by one, in the manifest, the skills and results.json
+  python3 dev/release.py ship "0.2.N: ..." check, commit, audit that commit, push, prove the remote and an installed copy have it
+
+`ship` stops at the first thing that is not right, and nothing is pushed until the audit of the commit itself has passed.
+Needs what test_docs.py needs (fonttools and brotli, for the README's pictures)."""
+import json, os, re, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = "plugin/.claude-plugin/plugin.json"
+TRAILER = "Co-Authored-By:"
+SHAPES = re.compile(r"ghp_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{20}|glpat-[\w-]{20}|sk-[A-Za-z0-9_-]{20}|sk_live_\w{16}|AKIA[0-9A-Z]{16}|xox[abp]-[\w-]{10}|AIza[\w-]{30}|-----BEGIN [A-Z ]*PRIVATE KEY|/(?:Users|home)/(?!kr\b|runner\b|you\b|me\b|user\b)[a-z]\w+/")
+
+def sh(*a, env=None): return subprocess.run(a, capture_output=True, text=True, cwd=ROOT, env={**os.environ, **(env or {})})
+def git(*a): return sh("git", *a).stdout.strip()
+def stop(why): sys.exit("STOPPED: " + why)
+def version(): return json.loads((ROOT / MANIFEST).read_text())["version"]
+
+def scan():
+    """Added lines since origin/main, the not yet committed ones too: token shapes, home folders, the committer's own address."""
+    added = [l[1:] for l in git("diff", "origin/main").split("\n") if l.startswith("+")]
+    added += [l for f in git("ls-files", "-o", "--exclude-standard").split("\n") if f for l in (ROOT / f).read_text(errors="replace").split("\n")]
+    me = git("config", "user.email"); bad = [l for l in added if SHAPES.search(l) or (me and me in l and TRAILER not in l)]
+    return not bad, f"{len(added)} added lines, {len(bad)} to look at" + "".join("\n     " + re.sub(r"[A-Za-z0-9+/_-]{12,}", "...", l.strip())[:120] for l in bad[:5])
+
+def page():
+    if not re.search(r"skills/notes-page/scripts/|notes-page\.src", git("diff", "--name-only", "origin/main")): return True, "the notes page did not change"
+    r = sh(sys.executable, "dev/test_page.py"); return r.returncode == 0 and "passed" in r.stdout, (r.stdout + r.stderr).strip()[-300:]
+
+def check():
+    py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))
+    cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
+    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+            "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
+    def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
+    with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
+    for name, (good, say, dt) in out.items(): print(f"{'ok  ' if good else 'FAIL'} {name} ({dt:.0f} s): {say}")
+    return all(x[0] for x in out.values())
+
+def bump():
+    old = version(); new = ".".join(old.split(".")[:2] + [str(int(old.split(".")[2]) + 1)])
+    for f, a in [(MANIFEST, f'"version": "{old}"'), ("evals/data/results.json", f'"plugin_version": "{old}"')] + [(str(p.relative_to(ROOT)), f'version: "{old}"') for p in sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))]:
+        t = (ROOT / f).read_text(encoding="utf-8")
+        if t.count(a) != 1: stop(f"{f} has {t.count(a)} times {a}")
+        (ROOT / f).write_text(t.replace(a, a.replace(old, new)), encoding="utf-8")
+    print(f"{old} -> {new}")
+
+def ship(message, trailer):
+    t0 = time.time(); v = version(); subject = message.split("\n")[0]
+    if git("branch", "--show-current") != "main": stop("not on main")
+    if not subject.startswith(v + ": "): stop(f"the message must start with '{v}: '")
+    if sh("git", "fetch", "-q", "origin").returncode or git("log", "--oneline", "HEAD..origin/main"): stop("origin/main is ahead or out of reach")
+    if json.loads(git("show", "origin/main:" + MANIFEST))["version"] == v: stop(f"{v} is already released; run bump")
+    if git("ls-files", "-o", "--exclude-standard"): stop("files that git does not know: add or remove them first")
+    with tempfile.TemporaryDirectory(prefix="release-") as d:
+        env = {"CLAUDE_CONFIG_DIR": d}; plug = lambda *a: sh("claude", "plugin", *a, env=env)
+        with ThreadPoolExecutor(1) as ex:             # the version before, installed the way a user has it, while the checks run
+            had = ex.submit(lambda: [plug("marketplace", "add", "koenrohrer/self-improve"), plug("install", "self-improve@koenrohrer")])
+            if not check(): stop("a check failed; nothing was committed")
+            if any(r.returncode for r in had.result()): stop("the scratch profile could not install the version before: " + had.result()[-1].stderr[-200:])
+        sh("git", "restore", *[f"evals/charts/{n}-{m}.svg" for n in ("criteria-by-week", "scenario-rounds", "two-models", "worked-out-facts") for m in ("dark", "light")]) if sys.platform == "darwin" else None
+        if not git("log", "-1", "--format=%s").startswith(v + ": "):
+            r = sh("git", "commit", "-q", "-a", "-m", message + ("" if TRAILER in message else f"\n\n{TRAILER} {trailer}"))
+            if r.returncode: stop("commit: " + r.stderr[-300:])
+        a = sh(sys.executable, "dev/release_audit.py")
+        if a.returncode: stop("the audit of the commit; it is not pushed. Correct it, git commit --amend, ship again\n" + "\n".join(l for l in a.stdout.split("\n") if v in l))
+        r = sh("git", "push", "-q", "origin", "main")
+        if r.returncode: stop("push: " + r.stderr[-400:])
+        sh("git", "fetch", "-q", "origin")
+        if git("rev-parse", "HEAD") != git("rev-parse", "origin/main") or git("status", "--short"): stop("local and remote differ, or the tree is not clean")
+        up = [plug("marketplace", "update", "koenrohrer"), plug("update", "self-improve@koenrohrer")]; copy = Path(d) / "plugins/cache/koenrohrer/self-improve" / v
+        if not copy.exists() or [l for l in sh("diff", "-r", "plugin", str(copy)).stdout.split("\n") if l and "in_use" not in l]: stop("pushed, but the installed copy is not what is in plugin/: " + up[-1].stdout[-200:] + up[-1].stderr[-200:])
+    print(f"released {v}: {git('rev-parse', '--short', 'HEAD')} on main, audit ok, an installed copy updated to it, {time.time() - t0:.0f} s")
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a == ["check"]: sys.exit(0 if check() else 1)
+    if a == ["bump"]: sys.exit(bump())
+    if len(a) in (2, 3) and a[0] == "ship": sys.exit(ship(a[1], a[2] if len(a) == 3 else "Claude Opus 5.6 <noreply@anthropic.com>"))
+    sys.exit(__doc__)

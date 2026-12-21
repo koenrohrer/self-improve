@@ -22,7 +22,7 @@ import tempfile
 from math import cos, radians, sin
 
 from matplotlib import font_manager
-from matplotlib.patches import PathPatch, Circle
+from matplotlib.patches import PathPatch
 from matplotlib.path import Path as MPath
 
 HERE = Path(__file__).resolve().parent
