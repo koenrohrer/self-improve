@@ -37,3 +37,19 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e193:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
+        seed: [1931, 1932, 1933]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir ../r && git archive 222a8f5 plugin | tar -x -C ../r
+          if [ $(uname) = Linux ]; then where="/usr/share/doc /usr/lib/python3 /etc"; else where=.; fi
+          SEED=${{ matrix.seed }} python3 evals/analysis/experiments/E193-probe.py ../r/plugin/hooks/secret-guard.sh plugin/hooks/secret-guard.sh $where
