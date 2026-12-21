@@ -1,7 +1,18 @@
 # Changelog
 
-## Since 0.2.111 (no new version: nothing a session loads has changed)
+## 0.2.112
+The plugin now works with the bash and the `sed` that a Mac ships.
 
+- **What was found.** macOS has bash 3.2 as `/bin/bash` and its own `sed`. Run there for the first time, 0.2.111 failed in ways nobody had seen on Linux. The notes page's data was broken, so the page did not load. The look back found no sessions. The secret guard took 9 seconds on a 50 KB note and over 30 on 100 KB, where a hook is given 10. It also refused harmless names, such as a package version or a vault's name. Saving switched off for a repo did not hold when the repo was reached through a link.
+- **The change.** The guard splits a text at its backslashes instead of replacing them one kind at a time, reads the same names as harmless as a newer bash does, and no longer adds a stray character to a text with quotes. The look back shortens long lines with `awk` on macOS. The notes page's data is built without the replacement that old bash gets wrong. A repo is compared by its real path too. A note written in the same second as the page now counts as newer.
+- **The evidence.** Experiment 186, plan, frozen patch and measuring script committed first, both arms side by side on a Mac (macOS 26, bash 3.2.57), two rounds with the same outcome. Bookkeeping checks: 928 of 928 with the change; on 0.2.111 the run stops at the broken page data. Guard checks: 216 of 216 against 192 of 216. The guard on a 100 KB note: 0.16 seconds against no answer in 30. The new replacement gave the same text as the old one on 5,000 of 5,000 random texts. The faults were known before the counted run, and the change was written against them.
+- **Not covered.** This version was **not run on Linux or with bash 4 or newer**. Most of the change applies to bash 3.2 or macOS only; the parts that run everywhere (the page's data, the comparison of real paths, one variable reset in the guard) were read there, not run. `dev/test_page.py` was not run (it needs Playwright); one page of made-up notes was opened in a browser instead. Also not run: Windows, a real Claude Code session, other macOS versions, and whether Claude Code lets a write through when the guard runs out of time.
+- Script checks: 928 with bash 3.2; 935 with a newer bash, by count, not run. Five new (three for a repo reached through a link, two for long lines) and ten for the page's data; the guard has one more large input and a limit of 30 seconds a call. Changed openly: temp folders by their real path, a stand-in for the Mac's `open`, a longer wait where file times are compared, and no posix mode under bash 3.2, which cannot read the script that way (five checks).
+
+## Between 0.2.111 and 0.2.112
+
+- **Experiment 186: the tools a Mac ships.** Released as 0.2.112 (above).
+- `dev/release_audit.py` asks for the `Claude-Session` line only up to 0.2.111: a session on the user's own computer is not given one.
 - **Experiment 185: a command cue.** Not released. A request that names a command a saved line holds got that line again from the prompt hook; first attempts were right 36 of 36 with it and 36 of 36 with the released 0.2.111 (Haiku 18 of 18 in both), so there was nothing to gain here. The slip it was meant for did not come back.
 - **Experiment 184: a week with saves and slips.** Measurement, holds. The 0.2.111 look back after the weekly digest saved the worked-out commands (11 of 12), did not save twice a rule saved in the meantime (12 of 12) and saved nothing else; first attempts two days later 31 of 36.
 - **Experiment 183: an undo after the look back saves.** Measurement, holds. "undo 2" removed exactly the second line listed in 6 of 6 sessions, "undo all" all three in 3 of 3, and nothing else was touched.

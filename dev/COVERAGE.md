@@ -53,6 +53,6 @@ commit as its result.
 
 ## Not runnable from here
 
-Windows (the PowerShell page script, `cksum` in Git Bash, the rules folder as a subagent sees it), macOS
-(bash 3.2), a real Claude Code session, a real `gh` run of learn-reviews, a second person on shared notes,
-a team remote that fails. They stay listed in the README as not run.
+Windows (the PowerShell page script, `cksum` in Git Bash, the rules folder as a subagent sees it),
+a real Claude Code session, a real `gh` run of learn-reviews, a second person on shared notes,
+a team remote that fails. They stay listed in the README as not run. macOS (bash 3.2) was run in experiment 186, by script checks only.

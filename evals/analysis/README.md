@@ -1333,6 +1333,10 @@ Experiment 185 (`experiments/E185-a-command-cue.md`) gave a saved line about a c
 were right at the first attempt 36 of 36 times, Haiku included, so the cue is not released. The slip that prompted it (Haiku, 4 of 16 worlds
 in experiments 182 and 184) did not come back in six released sessions; a run without the slip cannot show whether the cue helps.
 
+Experiment 186 (`experiments/E186-the-tools-a-mac-ships.md`) ran the hooks with the bash 3.2 and the `sed` of a Mac, where they had never been
+run. 0.2.111 broke the notes page's data, found no sessions to look back on, and gave no answer on a 100 KB note within 30 seconds; the repaired version passes
+all 928 and 216 checks and takes 0.16 seconds. A hundred and eighty-five experiments on Linux had shown none of it. Released as 0.2.112, itself not yet run on Linux.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

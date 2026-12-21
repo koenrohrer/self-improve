@@ -298,7 +298,7 @@ def board(t, F):
         y += 16
     b.append(text(PIX, "NOT RUN", 56, y, 26, t["mute"], track=1.5)); y += 34
     x = 56
-    for chip in ("Windows", "macOS", "a real Claude Code session"):
+    for chip in ("Windows", "a real Claude Code session"):
         w = MONO.width(chip, 25) + 36
         b.append(f'<rect x="{x}" y="{y}" width="{n(w)}" height="50" rx="4" fill="none" stroke="{t["mute"]}" stroke-width="1.5" stroke-dasharray="5 5"/>')
         b.append(text(MONO, chip, x + 18, y + 33, 25, t["text"])); x += w + 16

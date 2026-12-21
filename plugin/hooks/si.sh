@@ -78,9 +78,16 @@ jfield() {  # jfield NAME -> sets V to the raw JSON string value in $INPUT (stil
 norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no trailing slash
   N="${1//\\//}"
   while [[ $N == *//* ]]; do N="${N//\/\///}"; done
-  if (( BASH_VERSINFO[0] >= 4 )); then N="${N,,}"; else N="$(printf '%s' "$N" | tr '[:upper:]' '[:lower:]')"; fi
+  if (( BASH_VERSINFO[0] >= 4 )); then N="${N,,}"; elif [[ $N == *[[:upper:]]* ]]; then
+    local c u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz        # macOS's bash 3.2: no ${x,,}, and a hook starts no program for it
+    for (( c = 0; c < 26; c++ )); do N="${N//${u:c:1}/${l:c:1}}"; done
+  fi
   [[ $N =~ ^([a-z]):(/.*)?$ ]] && N="/${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
   while [[ $N == */ && ${#N} -gt 1 ]]; do N="${N%/}"; done
+}
+newer() {  # newer A B -> true when file A was written after file B
+  # bash before 4 compares whole seconds only: there a tie counts as newer, so that a change in the same second is not missed.
+  [ "$1" -nt "$2" ] || { (( BASH_VERSINFO[0] < 4 )) && [ -e "$1" ] && [ -e "$2" ] && ! [ "$1" -ot "$2" ]; }
 }
 read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order mark in front dropped); empty when the file is missing
   L=()
@@ -302,12 +309,22 @@ repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save
   OFF_REPO=""
   [ -n "$1" ] || return 1
   local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' here
+  local listed off=()
   norm "$1"; here="$N"
   for line in "${SET[@]}"; do
     if [[ $line =~ $re ]]; then
-      norm "${BASH_REMATCH[1]}"
-      if [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="${BASH_REMATCH[1]}"; return 0; fi
+      listed="${BASH_REMATCH[1]}"; off+=("$listed"); norm "$listed"
+      if [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="$listed"; return 0; fi
     fi
+  done
+  # the same folder can be reached through a link (/tmp and /var on a Mac): compare where both really are
+  [ "${#off[@]}" -gt 0 ] && [ -d "$1" ] || return 1
+  norm "$(cd "$1" 2>/dev/null && pwd -P)"; here="$N"
+  [ -n "$here" ] || return 1
+  for listed in "${off[@]}"; do
+    [ -d "$listed" ] || continue
+    norm "$(cd "$listed" 2>/dev/null && pwd -P)"
+    if [ -n "$N" ] && [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="$listed"; return 0; fi
   done
   return 1
 }
@@ -1141,14 +1158,20 @@ mode_status() {
 # ---------- notes page ----------
 # One self-contained HTML file: the page template with the raw lines of the notes, the log and
 # the personal skills put in as JSON. All parsing happens in the page itself.
+jsub() {  # jsub CHAR TEXT: every CHAR in v becomes TEXT. No pattern replacement: bash 4.2 and older (macOS's
+  # /bin/bash 3.2) keep the double quotes written in a replacement and bash 5.2 may read "&" in one, so the
+  # text is split at each CHAR instead, which every bash since 3.1 does the same way.
+  local out="" rest="$v"
+  while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done
+  v="$out$rest"
+}
 jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert inside a script element
-  local v="$1" b='\\' q='\"' t='\t' lt='\'
-  lt+='u003c'        # the JSON escape for an angle bracket, so the data cannot close the script element
-  v="${v//\\/"$b"}"
-  v="${v//\"/"$q"}"
-  v="${v//$'\t'/"$t"}"
+  local v="$1"
+  [[ $v == *'\'* ]] && jsub '\' '\\'
+  [[ $v == *'"'* ]] && jsub '"' '\"'
+  [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
   v="${v//[[:cntrl:]]/ }"
-  v="${v//\</"$lt"}"
+  [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
   J="\"$v\""
 }
 jlines() {  # jlines [MAX] -> sets JL to a JSON array of the lines in L
@@ -1276,11 +1299,11 @@ page_stale() {  # page_stale DIR -> true when the page exists and something it s
   local dir="${1%/}" f built=""
   for f in "$RULES" "$D/skills" "$RULES"/*.md "$COLD" "$COLD"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list"; do
     [[ $f == */SKILL.md ]] && [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue  # a plugin, not a personal skill
-    [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0
+    [ -e "$f" ] && newer "$f" "$PAGE" && return 0
   done
   if [ -f "$SI/repos.list" ]; then                              # notes in the other repos the page lists
     read_lines "$SI/repos.list"
-    for f in "${L[@]}"; do [ -f "${f%/}/CLAUDE.local.md" ] && [ "${f%/}/CLAUDE.local.md" -nt "$PAGE" ] && return 0; done
+    for f in "${L[@]}"; do [ -f "${f%/}/CLAUDE.local.md" ] && newer "${f%/}/CLAUDE.local.md" "$PAGE" && return 0; done
   fi
   if [ -n "$dir" ] && [ -f "$dir/CLAUDE.local.md" ]; then      # the page shows another folder's repo notes
     [ -f "$SI/notes.dir" ] && IFS= read -r built < "$SI/notes.dir"
@@ -1288,7 +1311,7 @@ page_stale() {  # page_stale DIR -> true when the page exists and something it s
   fi
   own_memory "$dir" ""                                         # Claude Code's own memory, listed on the page
   if [ "$AM" = on ] && [ -d "$AM_DIR" ]; then
-    for f in "$AM_DIR" "$AM_DIR"/*.md; do [ -e "$f" ] && [ "$f" -nt "$PAGE" ] && return 0; done
+    for f in "$AM_DIR" "$AM_DIR"/*.md; do [ -e "$f" ] && newer "$f" "$PAGE" && return 0; done
   fi
   return 1
 }
@@ -1636,7 +1659,7 @@ mode_note() {
       about-me.md)      title="# About me: what I prefer and avoid, whatever the task or repo" ;;
       conventions.md)   title="# Conventions" ;;
       *) title="${name%.md}"; title="${title%-notes}"; title="${title//-/ }"
-         if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; fi
+         if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; else title="$(printf '%s' "${title:0:1}" | tr '[:lower:]' '[:upper:]')${title:1}"; fi
          title="# $title: how we use it" ;;
     esac
     cur=("<!-- $MARK -->" "$title")
@@ -1893,7 +1916,14 @@ worked_pairs() {  # worked_pairs FILE -> appends to WP lines "date<TAB>repo<TAB>
         done
       fi
     done
-  done < <(grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | sed -E 's/^(.{20000}).{1,}$/\1/')
+  done < <(grep -h -e '"name":"Bash"' -e '"type":"tool_result"' -e '"timestamp"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | cut_long 20000)
+}
+cut_long() {  # cut_long HEAD [TAIL]: shortens each long line on stdin to its first HEAD characters, a quote and its last TAIL ones
+  case "${OSTYPE:-}" in
+    darwin*|*bsd*)   # their sed takes no count above 255
+      awk -v h="$1" -v t="${2:-0}" '{ n = length($0); if (n <= h + t) print; else if (t > 0) print substr($0, 1, h) "\"" substr($0, n - t + 1); else print substr($0, 1, h) }' ;;
+    *) if [ -n "${2:-}" ]; then sed -E "s/^(.{$1}).{1,}(.{$2})\$/\\1\"\\2/"; else sed -E "s/^(.{$1}).{1,}\$/\\1/"; fi ;;
+  esac
 }
 mode_sessions() {
   local days=7 max=24000 f files line date cutoff text repo sid last="" total=0 n=0 nsess=0 cutnote=0 out=() re tok dig let worked=0 WP=()
@@ -1950,7 +1980,7 @@ mode_sessions() {
       fi
       total=$((total + ${#text} + 3))
       out+=("- $text"); n=$((n + 1))
-    done < <(grep -h '"type":"user"' -- "$f" 2>/dev/null | grep -v -e '"tool_use_id"' -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' | sed -E 's/^(.{4000}).{1,}(.{1500})$/\1"\2/')
+    done < <(grep -h '"type":"user"' -- "$f" 2>/dev/null | grep -v -e '"tool_use_id"' -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' | cut_long 4000 1500)
   done <<< "$files"
   [ "$n" -gt 0 ] || { echo "No sessions in the last $days days."; return 0; }
   # over the size: the oldest messages go first
@@ -2124,7 +2154,7 @@ told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most wo
   if [ -f "$cache" ]; then
     IFS= read -r first < "$cache" || true
     [ "$first" = "$sig" ] || fresh=0
-    if [ $fresh = 1 ]; then for f in "${files[@]}"; do [ "$f" -nt "$cache" ] && { fresh=0; break; }; done; fi
+    if [ $fresh = 1 ]; then for f in "${files[@]}"; do newer "$f" "$cache" && { fresh=0; break; }; done; fi
   else fresh=0; fi
   if [ $fresh = 0 ]; then
     for f in "${files[@]}"; do

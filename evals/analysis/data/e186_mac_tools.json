@@ -1,0 +1,325 @@
+{
+ "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)",
+ "python": "3.9.6",
+ "checks": "500fdc7",
+ "rounds": [
+  {
+   "r_test_si": {
+    "exit": 1,
+    "passed": null,
+    "fails": [],
+    "seconds": 7,
+    "crash": "k/Versions/3.9/lib/python3.9/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\njson.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 220 (char 219)\n"
+   },
+   "r_test_secret_guard": {
+    "exit": 1,
+    "passed": [
+     192,
+     216
+    ],
+    "fails": [
+     "Write to a rules file, safe text: test key name: wanted 0, got 2",
+     "Write to a rules file, safe text: virtual key name: wanted 0, got 2",
+     "Write to a rules file, safe text: vault path with capitals: wanted 0, got 2",
+     "Write to a rules file, safe text: helm secret name: wanted 0, got 2",
+     "Write to a rules file, safe text: key file with a curve in its name: wanted 0, got 2",
+     "Write to a rules file, safe text: package version: wanted 0, got 2",
+     "Write to a rules file, safe text: node name: wanted 0, got 2",
+     "Write to a rules file, safe text: curve name in a file name: wanted 0, got 2",
+     "Write to a rules file, safe text: wheel file: wanted 0, got 2",
+     "Write to a rules file, safe text: camel-case column names: wanted 0, got 2",
+     "Write to a rules file, safe text: a secret's name, six words between: wanted 0, got 2",
+     "Write to a rules file, safe text: entity id in capital hex: wanted 0, got 2",
+     "Write to a rules file, safe text: key, a colon and a name: wanted 0, got 2",
+     "Write to a rules file, safe text: cache key: wanted 0, got 2",
+     "Write to a rules file, safe text: sort key: wanted 0, got 2",
+     "Write to a rules file, safe text: a vault's name behind credentials: wanted 0, got 2",
+     "Write to a rules file, safe text: a key id for a key: wanted 0, got 2",
+     "key on its own line in a long file: wanted 2, got -1",
+     "long safe file: wanted 0, got -1",
+     "large input, 250 KB skill full of escaped quotes: wanted 0, got -1 in ",
+     "large input, 200 KB heredoc into a notes file: wanted 0, got -1 in ",
+     "large input, key at the end of a 250 KB skill: wanted 2, got -1 in ",
+     "large input, 100 KB of plain note lines: wanted 0, got -1 in ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\"content\\\\\":\\'\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n    \"file_path\":",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\\\\:\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Edit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/.",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\n\\'\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.m",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \":\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"}\\\\n\\\\\"file_path\\\\\": \\\\\"/x\\\\\"content{x",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"MultiEdit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/.",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"a\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n    \"content\": \"content\\\\n\",\\n ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Edit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/.claud",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\n\\\\\"\\\\\\\\\\\\\\\\\\\\\"file_path\\\\\"",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"PowerShell\",\\n  \"tool_input\": {\\n    \"command\": \"\\\\\"\",\\n    ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\'\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"MultiEdit\",\\n  \"tool_input\": {\\n    \"file_path\": \"C:\\\\\\\\Us",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"a}}\\\\\"file_path\\\\\": \\\\\"/x\\\\\"\", \"d",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\u00e9xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.m",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"a\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/proj/\\\\\"file_path\\\\\": ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \":\\\\t\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\"\\\\\"\", \"description\": \"\\\\u0",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"NotebookEdit\",\\n  \"tool_input\": {\\n    \"notebook_path\": \"/ho",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"PowerShell\",\\n  \"tool_input\": {\\n    \"command\": \"\\u2028xxxxx",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\u2028content\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.lo",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.md\", \"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.claude\\\\\\\\rule",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\"\\\\n\\\\\\\\\\\\\"\\\\\"file_path\\\\\":",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\t\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.local.md\", \"e",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\"\\\\\"file_path\\\\\": \\\\\"/x",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"{,,\\\\\\\\n\\\\\\\\\\\\\\\\\\\\t\\\\\"file_path\\\\\": \\\\\"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\t\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\\\\\nxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\"content\\\\\":\\'content\\\\\"content",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\\\\\"\\\\\\\\\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\n\\\\\"file_path\\\\\": \\\\\"/",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\"file_path\\\\\": \\\\\"/x\\\\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"}`\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\u2028:\\u2028\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"\", \"descr",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"content\": \"\\\\n\\\\\"a\\\\\\\\\\\\\\\\axxxxxxxxxxxxxxxxxxxxxx",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\t\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.claude\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"NotebookEdit\", \"tool_input\": {\"notebook_path\": \"/home/kr/.claude/skills/a",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\\\\n\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Bash\",\\n  \"tool_input\": {\\n    \"command\": \"{\\\\\":\\\\\"}a\\\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"content\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.local.md\", \"ol",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/skills/a/SKILL.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.cl",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/skills/a/SKILL.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \" \\\\\"content\\\\\":\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.m",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\ \", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"axxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\u",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"MultiEdit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/p",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \": xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/proj/content:\\\\\"\", \"edi",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \" \\'\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"}\\\\\\\\\\\\\\\\\\\\\"\", \"description\": ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Edit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/proj/\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.local.md",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"}\\\\\\\\\\\\\"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/skills/",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"`\\\\\\\\\\\\\"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/proj/\\\\\\\\\\\\\"\\'\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\"\", \"description\": \"\\\\\\\\\\\\\"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\\\\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\\\\:`\\\\t\\\\\"\", \"description\":",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\\\\n,\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\\"file_path\\\\\": \\\\\"/x\\\\\"\", \"descriptio",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\n\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"NotebookEdit\", \"tool_input\": {\"notebook_path\": \"/home/kr/proj/\\\\\\\\\\\\\"\"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"a\\\\\"file_path\\\\\": \\\\\"/x\\\\\"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n ",
+     "parser disagrees with a JSON parser on 58 of 300 random inputs"
+    ],
+    "seconds": 184,
+    "crash": null
+   },
+   "v_test_si": {
+    "exit": 0,
+    "passed": [
+     928,
+     928
+    ],
+    "fails": [],
+    "seconds": 87,
+    "crash": null
+   },
+   "v_test_secret_guard": {
+    "exit": 0,
+    "passed": [
+     216,
+     216
+    ],
+    "fails": [],
+    "seconds": 10,
+    "crash": null
+   }
+  },
+  {
+   "r_test_si": {
+    "exit": 1,
+    "passed": null,
+    "fails": [],
+    "seconds": 7,
+    "crash": "k/Versions/3.9/lib/python3.9/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\njson.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 220 (char 219)\n"
+   },
+   "r_test_secret_guard": {
+    "exit": 1,
+    "passed": [
+     192,
+     216
+    ],
+    "fails": [
+     "Write to a rules file, safe text: test key name: wanted 0, got 2",
+     "Write to a rules file, safe text: virtual key name: wanted 0, got 2",
+     "Write to a rules file, safe text: vault path with capitals: wanted 0, got 2",
+     "Write to a rules file, safe text: helm secret name: wanted 0, got 2",
+     "Write to a rules file, safe text: key file with a curve in its name: wanted 0, got 2",
+     "Write to a rules file, safe text: package version: wanted 0, got 2",
+     "Write to a rules file, safe text: node name: wanted 0, got 2",
+     "Write to a rules file, safe text: curve name in a file name: wanted 0, got 2",
+     "Write to a rules file, safe text: wheel file: wanted 0, got 2",
+     "Write to a rules file, safe text: camel-case column names: wanted 0, got 2",
+     "Write to a rules file, safe text: a secret's name, six words between: wanted 0, got 2",
+     "Write to a rules file, safe text: entity id in capital hex: wanted 0, got 2",
+     "Write to a rules file, safe text: key, a colon and a name: wanted 0, got 2",
+     "Write to a rules file, safe text: cache key: wanted 0, got 2",
+     "Write to a rules file, safe text: sort key: wanted 0, got 2",
+     "Write to a rules file, safe text: a vault's name behind credentials: wanted 0, got 2",
+     "Write to a rules file, safe text: a key id for a key: wanted 0, got 2",
+     "key on its own line in a long file: wanted 2, got -1",
+     "long safe file: wanted 0, got -1",
+     "large input, 250 KB skill full of escaped quotes: wanted 0, got -1 in ",
+     "large input, 200 KB heredoc into a notes file: wanted 0, got -1 in ",
+     "large input, key at the end of a 250 KB skill: wanted 2, got -1 in ",
+     "large input, 100 KB of plain note lines: wanted 0, got -1 in ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\"content\\\\\":\\'\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n    \"file_path\":",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\\\\:\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Edit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/.",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\n\\'\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.m",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \":\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"}\\\\n\\\\\"file_path\\\\\": \\\\\"/x\\\\\"content{x",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"MultiEdit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/.",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"a\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n    \"content\": \"content\\\\n\",\\n ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Edit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/.claud",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\n\\\\\"\\\\\\\\\\\\\\\\\\\\\"file_path\\\\\"",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"PowerShell\",\\n  \"tool_input\": {\\n    \"command\": \"\\\\\"\",\\n    ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\'\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"MultiEdit\",\\n  \"tool_input\": {\\n    \"file_path\": \"C:\\\\\\\\Us",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"a}}\\\\\"file_path\\\\\": \\\\\"/x\\\\\"\", \"d",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\u00e9xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.m",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"a\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/proj/\\\\\"file_path\\\\\": ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \":\\\\t\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\"\\\\\"\", \"description\": \"\\\\u0",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"NotebookEdit\",\\n  \"tool_input\": {\\n    \"notebook_path\": \"/ho",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"PowerShell\",\\n  \"tool_input\": {\\n    \"command\": \"\\u2028xxxxx",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\u2028content\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.lo",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.md\", \"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.claude\\\\\\\\rule",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\"\\\\n\\\\\\\\\\\\\"\\\\\"file_path\\\\\":",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\t\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.local.md\", \"e",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\"\\\\\"file_path\\\\\": \\\\\"/x",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"{,,\\\\\\\\n\\\\\\\\\\\\\\\\\\\\t\\\\\"file_path\\\\\": \\\\\"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\t\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\\\\\nxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\"content\\\\\":\\'content\\\\\"content",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\\\\\"\\\\\\\\\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\n\\\\\"file_path\\\\\": \\\\\"/",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\"file_path\\\\\": \\\\\"/x\\\\\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"}`\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\u2028:\\u2028\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"\", \"descr",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"content\": \"\\\\n\\\\\"a\\\\\\\\\\\\\\\\axxxxxxxxxxxxxxxxxxxxxx",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\t\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.claude\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"NotebookEdit\", \"tool_input\": {\"notebook_path\": \"/home/kr/.claude/skills/a",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\\\\n\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Bash\",\\n  \"tool_input\": {\\n    \"command\": \"{\\\\\":\\\\\"}a\\\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"content\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.local.md\", \"ol",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/skills/a/SKILL.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.cl",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/skills/a/SKILL.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \" \\\\\"content\\\\\":\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"C:\\\\\\\\Users\\\\\\\\kr\\\\\\\\.",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.m",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\ \", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"axxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\u",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"MultiEdit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/p",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \": xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/proj/content:\\\\\"\", \"edi",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \" \\'\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"}\\\\\\\\\\\\\\\\\\\\\"\", \"description\": ",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Edit\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr/proj/\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\\\\\\\\\\\\\\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/CLAUDE.local.md",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"}\\\\\\\\\\\\\"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/skills/",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"`\\\\\\\\\\\\\"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/kr/proj/\\\\\\\\\\\\\"\\'\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\"\", \"description\": \"\\\\\\\\\\\\\"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\\\\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"PowerShell\", \"tool_input\": {\"command\": \"\\\\\\\\\\\\\\\\:`\\\\t\\\\\"\", \"description\":",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"\\\\\\\\n,\",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n    \"file_path\": \"/home/kr",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\\"file_path\\\\\": \\\\\"/x\\\\\"\", \"descriptio",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\\\\n\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"NotebookEdit\", \"tool_input\": {\"notebook_path\": \"/home/kr/proj/\\\\\\\\\\\\\"\"",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/home/kr/.claude/rules/portkey.md\", ",
+     "parser: '{\"session_id\": \"s\", \"cwd\": \"a\\\\\"file_path\\\\\": \\\\\"/x\\\\\"\", \"hook_event_name\": \"PreToolUse\", \"tool_name\": \"MultiEdit\", \"tool_input\": {\"file_path\": \"/home/",
+     "parser: '{\\n  \"session_id\": \"s\",\\n  \"cwd\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \",\\n  \"hook_event_name\": \"PreToolUse\",\\n  \"tool_name\": \"Write\",\\n  \"tool_input\": {\\n ",
+     "parser disagrees with a JSON parser on 58 of 300 random inputs"
+    ],
+    "seconds": 184,
+    "crash": null
+   },
+   "v_test_si": {
+    "exit": 0,
+    "passed": [
+     928,
+     928
+    ],
+    "fails": [],
+    "seconds": 90,
+    "crash": null
+   },
+   "v_test_secret_guard": {
+    "exit": 0,
+    "passed": [
+     216,
+     216
+    ],
+    "fails": [],
+    "seconds": 10,
+    "crash": null
+   }
+  }
+ ],
+ "same_text": [
+  [
+   0,
+   1000
+  ],
+  [
+   0,
+   1000
+  ],
+  [
+   0,
+   1000
+  ],
+  [
+   0,
+   1000
+  ],
+  [
+   0,
+   1000
+  ]
+ ],
+ "guard_seconds": {
+  "v_12KB": [
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03
+  ],
+  "v_25KB": [
+   0.05,
+   0.05,
+   0.05,
+   0.05,
+   0.05
+  ],
+  "v_50KB": [
+   0.08,
+   0.08,
+   0.08,
+   0.08,
+   0.08
+  ],
+  "v_100KB": [
+   0.16,
+   0.16,
+   0.16,
+   0.16,
+   0.16
+  ],
+  "v_250KB": [
+   0.42,
+   0.42,
+   0.42,
+   0.42,
+   0.42
+  ],
+  "r_12KB": [
+   0.18
+  ],
+  "r_25KB": [
+   1.25
+  ],
+  "r_50KB": [
+   9.1
+  ],
+  "r_100KB": [
+   null
+  ],
+  "r_250KB": [
+   null
+  ]
+ }
+}

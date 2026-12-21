@@ -1,22 +1,22 @@
 # Handoff: continuing the self-improve loop
 
 For a new session (person or model) that picks up the work. Read this, then `dev/PRINCIPLES.md`,
-`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.111, after experiment 185.
+`dev/RELEASING.md` and the priority list in `dev/ROADMAP.md`. Last updated 2026-12-21 at 0.2.112, after experiment 186.
 
 ## Where things stand
 
-- **Released:** 0.2.111 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
-  releases: 0.2.110, a note the user shared with the team gives way when the team corrects it (experiment 180);
-  0.2.111, in auto mode the weekly look back saves what it finds and offers "undo 2" (experiment 182).
-- **Last experiment:** 185, a command cue: not released, first attempts right 36 of 36 in both arms. No experiment is
-  planned and waiting.
-- **The Mac:** the bash 3.2 fix for the notes page is on `fix/old-bash-json-5` and is **not released**: run on a Mac on
-  2026-12-21, `dev/test_si.py` passed 878 of 928, none of the failures in the notes page's own checks, and
-  `dev/test_secret_guard.py` had not finished after 20 minutes. Left to repair: macOS `sed` allows at most 255 in a `{n}`, so
-  `si.sh sessions` (the look back) finds nothing; the secret guard's time grows with the cube of the text under bash 3.2;
-  `/var` against `/private/var` when saving is switched off in a repo reached through a link. The user declined compiling or
-  installing anything on the Mac.
-- **Still says 184:** the README's evidence picture. `dev/readme_art.py` needs the typefaces from `npm install` in `dev/`.
+- **Released:** 0.2.112 on `main`; users get it with `claude plugin update self-improve@koenrohrer`. The newest
+  releases: 0.2.111, in auto mode the weekly look back saves what it finds and offers "undo 2" (experiment 182);
+  0.2.112, the hooks work with the bash 3.2 and the `sed` that a Mac ships (experiment 186).
+- **Last experiment:** 186, script checks on a Mac: 928 of 928 and 216 of 216. No experiment is planned and waiting.
+- **Do first on Linux:** 0.2.112 was made and checked on a Mac only. Run `python3 dev/test_si.py` (935 by count),
+  `python3 dev/test_secret_guard.py` (216) and, with Playwright, `python3 dev/test_page.py` (on the Mac one page of made-up
+  notes was opened in a browser instead). A failure there is a new
+  experiment and a new version.
+- **On this Mac:** the user declined compiling or installing anything. `dev/readme_art.py` and `evals/build.py` need the two typefaces in
+  `dev/node_modules`; without `npm install`, take them out of the page template, where they are embedded as base64.
+- **In work elsewhere:** a redesign of the notes page, on `design/notes-page`. It is a change to the plugin and goes through
+  `dev/RELEASING.md` like any other.
 - **Waiting on a key or a VM:** live runs of `evals/harness/real.py` (real `claude -p` sessions). Dry and probe modes
   work without a credential; live needs `SELF_IMPROVE_REAL=1` and a key the user controls.
 
