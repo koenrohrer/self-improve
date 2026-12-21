@@ -74,6 +74,8 @@ readme = T("README.md")
 shown = re.findall(r'(?:src|srcset)="([^"]+)"', readme) + [l for l in re.findall(r"\]\(([^)#\s]+)", readme) if not l.startswith("http")]
 lost = [p for p in shown if not (ROOT / p).exists()]
 ok("README: every picture and every linked page is in the repo", shown and not lost, lost)
+first = readme.split("\n## ")[0]
+ok("README: under 900 words, with the install line and a count before the first heading", len(readme.split()) < 900 and "claude plugin install self-improve" in first and re.search(r"\d+ of \d+", first), len(readme.split()))
 alts = re.findall(r'<img [^>]*>', readme)
 ok("README: every picture has a description for those who cannot see it", alts and all(re.search(r'alt="[^"]{40,}"', a) for a in alts), [a[:60] for a in alts if not re.search(r'alt="[^"]{40,}"', a)])
 

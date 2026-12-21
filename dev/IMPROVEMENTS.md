@@ -68,7 +68,7 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 
 | # | Improvement | Today | Done when | State |
 |---|---|---|---|---|
-| 24 | A README that shows it in ten seconds | long, with the numbers far down | before and after, the install line and one number on the first screen (900 px); under 900 words; nothing lost that is not in the reference | open |
+| 24 | A README that shows it in ten seconds | long, with the numbers far down | before and after, the install line and one number on the first screen (900 px); under 900 words; nothing lost that is not in the reference | **done** 2026-12-21: 807 pixels, under 900 words from 3,160 |
 | 25 | A demo recording | drawings | under 30 seconds, from a real run of the scripts, made by a script in the repo so it can be made again | open |
 | 26 | A site for the experiments | Markdown files | one page with every experiment, searchable, built from the data by the same command; every number equal to the repo's | open; going live is waiting: GitHub Pages is a setting of the owner's repo |
 | 27 | Something useful in two minutes | a welcome line | from install to a first saved, useful note in at most 3 steps, checked by a script | open |

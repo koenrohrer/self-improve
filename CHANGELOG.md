@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.118 (no new version: nothing a session loads has changed)
+
+- **A front page you can read in a minute.** Under 900 words, from 3,160. Before and after, the install line and one number fit on the first screen (807 pixels high as GitHub shows it on a 1,280-pixel window). The details moved word for word into `docs/reference.md` and `docs/limits.md`, and a check keeps the page short.
+
 ## 0.2.118
 Secrets that an older version let into your notes can be found again.
 
