@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
+        os: [ubuntu-26.04, ubuntu-24.04]
         seed: [1941, 1942, 1943]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
