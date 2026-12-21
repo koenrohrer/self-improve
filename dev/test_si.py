@@ -729,7 +729,7 @@ ok("request memory: trimmed to 300 recent lines at session start", len(kept) == 
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 t0 = time.time()
 rc, out, err = pb.hook("prompt", prompt="here is the log, what went wrong?\n" + '2026-12-09 12:00:01 ERROR "something" failed in module x, path C:\\Users\\x\n' * 6000)
-ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < 3, f"{time.time() - t0:.1f}s {out[:80]}")
+ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 3), f"{time.time() - t0:.1f}s {out[:80]}")
 rc, out, err = pb.hook("prompt", prompt="x" * 5000 + " and by the way we always squash-merge")
 ok("large paste: the end of a long prompt is still read", out.startswith(MAYBE + "state a fact"), out[:120])
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
@@ -2249,6 +2249,12 @@ for ostype in ("darwin25", "linux-gnu") if not OLD_BASH else ("darwin25",):
     ok(f"long lines, {ostype}: cut to the first 4000 and the last 1500 characters, others untouched", r_.stdout == "a" * 5500 + "\n" + "b" * 4000 + '"' + "d" * 1500 + "\nshort\n", r_.stdout[-60:] + r_.stderr)
     r_ = subprocess.run(["/bin/bash", "-c", f"OSTYPE={ostype}\n" + _cut + "cut_long 5000"], input=_in, capture_output=True, text=True)
     ok(f"long lines, {ostype}: without a tail only the first characters stay", r_.stdout == "a" * 5000 + "\n" + "b" * 4000 + "c" * 90 + "d" * 910 + "\nshort\n", r_.stdout[-60:] + r_.stderr)
+
+# --- the lock does not rest on mkdir (experiment 187): Ubuntu 26.04's can succeed for two at once. Here one that always says yes
+lm = Box(); lbin = lm.root / "bin"; lbin.mkdir(); (lbin / "mkdir").write_text('#!/bin/sh\n/bin/mkdir "$@" 2>/dev/null\nexit 0\n'); (lbin / "mkdir").chmod(0o755)
+lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
+rc, out, err = lm.run("note", "portkey", stdin="The gateway listens on 8787", path=f"{lbin}:{os.environ['PATH']}")
+ok("lock: a note waits for another session's lock and gives up, whatever mkdir answers", out.startswith("Not saved: another session") and "8787" not in lm.read("rules/portkey.md") and (lm.c / "self-improve/note.lock").is_dir(), out + err)
 
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
