@@ -2609,3 +2609,25 @@ resume. Unfiltered mixed both. Do not infer freshness from a new ID.
 The newer --clear reached idle but timed out at done. No enablement.
 VS Code 1.151.1 passed vscode_inventory.py in restricted mode again.
 11 branch tests passed. Audit newest ok. Docs 20/21 as before.
+
+### 2026-12-21. Your Agent
+
+Koen wants the product framed around the user's agent across platforms.
+Keep self-improve as the plugin name. Use **Your Agent** for speaker
+labels and headings, **your agent** in prose. Retain accurate host names
+in setup, compatibility, host-specific commands and historical attribution.
+Do not rename stored notes, paths or the legacy found-by marker.
+
+[Product copy](branding/README.md) ace81fa and [preview](branding/preview.py)
+e740692. From dev/portability/branding run
+`python3 -B preview.py /path/to/0.2.111 > proposal.patch`.
+Verified against disposable copies of the three pinned main blobs.
+Manifest fields other than description were identical. Bash and JS syntax,
+legacy parser checks, forward and reverse application, repeat generation
+and rejection of altered input passed. No release files changed.
+
+Before adoption, inspect the longer title and circular seal on narrow
+screens, check filter width and accessible labels, refresh the artwork and
+alt text together, and verify first-run behavior under release rules.
+Show the true originating agent when other writers exist. No new host
+claim, merge nomination or change to VS Code and shared memory priorities.
