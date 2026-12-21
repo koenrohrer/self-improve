@@ -2656,3 +2656,26 @@ fixed the pexpect input with no assertion changes. probe_lifecycle.py
 and three clean auxiliary requests per run. Startup, corrected clear and
 revoked clear matched exactly. 0.139.0 still failed to reach idle.
 Use the exact tested versions only for offline work. No editor clear claim.
+
+### VS Code 1.151.1 isolated extension host, 2026-12-21
+
+From experiments, run python3 -B vscode_inventory.py with and without
+--harnesses. [Plan](experiments/mac_shared.md). The latter installs the
+official OpenAI extension with the isolated editor CLI and runs six
+development hosts. No sign-in, no chat submission. The original check passed.
+
+- OpenAI.chatgpt 26.1215.61830 activated in the empty trusted window,
+  declaring openai-codex. In restricted A, A+B, restarted A+B and B it
+  was absent from the extension host. CLI uninstall succeeded. Bundled
+  GitHub.copilot-chat 0.79.0 was absent from the test host even in the
+  empty window with GitHub authentication disabled. No conclusion about
+  the separate [Copilot runtime](https://code.visualstudio.com/docs/agent-customization/hooks).
+- Shared inventory returned both skills, duplicate commands in separate
+  .github files, no .codex/hooks.json. On initial addition in B, both
+  identical filenames were missing in the first run. A distinct filename
+  was missing too in the next two runs. The last run found all three.
+  Record a live discovery failure when missing is printed. The two full
+  sequences both found all eight files on restart, only B's four after
+  switching, all eight after extension uninstall and zero after file
+  removal. sessionTypes was absent. No evidence of harness-specific
+  execution, warning visibility, session binding or editor transport.
