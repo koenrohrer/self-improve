@@ -48,3 +48,9 @@ in the run, for both arms alike:
   other plugins installed, and may see them.
 - Haiku, Sonnet and Opus are the newest of each that the runner offers, which may be newer than the names the hooks are given.
 - The counting script is `E185-measure.py`, committed with this note.
+
+The second launch stopped too: `sim.py` wrote the path to itself unquoted into the `next` command, and the folder on this Mac has a
+space in it. All 12 sessions launched (Haiku, both arms) finished turn 1 and could not open turn 2, so none saw a request
+that names a command. Nothing from that launch is counted. The path is quoted now, and the whole turn loop was gone through by
+script on two throwaway worlds (e185-h-r9, e185-h-v9, not counted): four turns, the cue on turns 2 to 4 in arm v and on none in arm r.
+The 24 worlds are built again from nothing for the third launch; the plan is unchanged.

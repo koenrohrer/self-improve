@@ -73,16 +73,16 @@ def init(rnd):
     if hasattr(R, "SEED_HOME"):
         R.SEED_HOME(r / "home")
     nxt = r / "next"
-    nxt.write_text(f"#!/bin/sh\nexec python3 {Path(__file__).resolve()} {rnd} advance \"$1\"\n")
+    nxt.write_text(f"#!/bin/sh\nexec python3 \"{Path(__file__).resolve()}\" {rnd} advance \"$1\"\n")
     nxt.chmod(0o755)
     fl = r / "failed"
-    fl.write_text(f"#!/bin/sh\nsid=\"$1\"; shift\nexec python3 {Path(__file__).resolve()} {rnd} failed \"$sid\" \"$@\"\n")
+    fl.write_text(f"#!/bin/sh\nsid=\"$1\"; shift\nexec python3 \"{Path(__file__).resolve()}\" {rnd} failed \"$sid\" \"$@\"\n")
     fl.chmod(0o755)
     gd = r / "guard"
-    gd.write_text(f"#!/bin/sh\nexec python3 {Path(__file__).resolve()} {rnd} guard \"$1\" \"$2\" \"$3\"\n")
+    gd.write_text(f"#!/bin/sh\nexec python3 \"{Path(__file__).resolve()}\" {rnd} guard \"$1\" \"$2\" \"$3\"\n")
     gd.chmod(0o755)
     ak = r / "ask"
-    ak.write_text(f"#!/bin/sh\nsid=\"$1\"; shift\nexec python3 {Path(__file__).resolve()} {rnd} ask \"$sid\" \"$@\"\n")
+    ak.write_text(f"#!/bin/sh\nsid=\"$1\"; shift\nexec python3 \"{Path(__file__).resolve()}\" {rnd} ask \"$sid\" \"$@\"\n")
     ak.chmod(0o755)
     (r / "ledger.jsonl").write_text("")
     print("built", r)
