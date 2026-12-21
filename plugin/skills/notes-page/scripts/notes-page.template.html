@@ -14,330 +14,258 @@
   @font-face { font-family: "Plex Mono"; font-weight: 500; font-display: block;
     src: url(data:font/woff2;base64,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) format("woff2"); }
 
-  /* Palette, defined in OKLCH and converted at build time.
-     Hue: blue (about 266) carries structure and your notes; its complement, amber (about 78),
-     is reserved for Claude, so the strongest hue contrast on the page always means "Claude".
-     Proportion: roughly 60 percent paper, 30 percent blue, 10 percent amber.
-     Value: text is the darkest step, structure a lighter chromatic blue, labels a muted blue,
-     so the eye reads facts first, then frame, then metadata. Neutrals are tinted toward amber
-     so paper and accent belong to the same family. */
-  :root { --paper: #f6f2e9; --raise: #fdfaf4; --text: #0f1c60; --ink: #2348ce; --mute: #4f628e; --amber: #f2ab19; --paper2: #e2e8f3; --well: #e8edf5; --hi: #ffffff; --lo: rgba(15,28,96,.30); --cast: #2348ce; --ext: #0f1c60; --glow: rgba(242,171,25,.16); --lamp: rgba(242,171,25,.55); --bevel-hi: rgba(255,255,255,.38); --bevel-lo: rgba(0,0,0,.4); --grain-a: .06; --c1: #2e5bda; --c2: #1a379e; --c3: #0d195d; --a1: #fcd679; --a2: #f2ab19; --a3: #c76b00;
-    --m50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/%3E%3C/svg%3E");
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The idea: core rope, the memory that was woven by hand. A file is a ring, a note is a wire. The wire goes
+     through the ring of its own file and around every other one. The ring's opening is the cap, so a full file
+     looks full and a file over the cap has wires that do not fit.
+     Three wires: enamelled red is what you said, a twisted pair is what Claude found (the note and its proof),
+     bare copper is a line with no source. Red is used for nothing else but what needs you.
+     Palette in OKLCH, converted at build time (build.py). */
+  :root { --paper: #ddeae2; --raise: #edf6f1; --text: #09221a; --ink: #094834; --mute: #445d53; --you: #de2e0d; --claude: #04281e; --bare: #af7033; --line: #afc4b8; --mark: #094834; --marked: #edf6f1; --onyou: #fffaf5; --core: #2a3934; --core2: #111e19; --core3: #94aba0; --deep: #032e21; --deep2: #123e30; --ondeep: #e6f2e8; --ondeep2: #a5bfb0;
     --pix: "Departure Mono", "Cascadia Mono", Consolas, monospace;
-    --mono: "Plex Mono", "Cascadia Mono", Consolas, monospace; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #070d25; --raise: #0d1631; --text: #eee7d9; --ink: #81a9fd; --mute: #94a4c8; --amber: #f5af20; --paper2: #020417; --well: #03061a; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: #f3eee3; --c2: #afbfd5; --c3: #6780b1; --a1: #ffdd80; --a2: #f5af20; --a3: #c16300; } }
-  :root[data-theme="dark"] { --paper: #070d25; --raise: #0d1631; --text: #eee7d9; --ink: #81a9fd; --mute: #94a4c8; --amber: #f5af20; --paper2: #020417; --well: #03061a; --hi: rgba(160,190,255,.26); --lo: rgba(0,0,0,.62); --cast: #000000; --ext: #2348ce; --glow: rgba(129,169,253,.16); --lamp: rgba(245,175,32,.7); --bevel-hi: rgba(255,255,255,.55); --bevel-lo: rgba(0,0,0,.35); --grain-a: .09; --c1: #f3eee3; --c2: #afbfd5; --c3: #6780b1; --a1: #ffdd80; --a2: #f5af20; --a3: #c16300; }
+    --mono: "Plex Mono", "Cascadia Mono", Consolas, monospace;
+    --side: clamp(16px, 4vw, 56px); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #02251a; --raise: #0c3225; --text: #e6f2e8; --ink: #c5e9cb; --mute: #9cb9a8; --you: #fe6135; --claude: #e9ebc5; --bare: #cd904f; --line: #27473a; --mark: #c5e9cb; --marked: #02251a; --onyou: #200a07; --core: #617b70; --core2: #30493f; --core3: #afcdbb; --deep: #00170e; --deep2: #02251a; --ondeep: #e6f2e8; --ondeep2: #9cb9a8; } }
+  :root[data-theme="dark"] { --paper: #02251a; --raise: #0c3225; --text: #e6f2e8; --ink: #c5e9cb; --mute: #9cb9a8; --you: #fe6135; --claude: #e9ebc5; --bare: #cd904f; --line: #27473a; --mark: #c5e9cb; --marked: #02251a; --onyou: #200a07; --core: #617b70; --core2: #30493f; --core3: #afcdbb; --deep: #00170e; --deep2: #02251a; --ondeep: #e6f2e8; --ondeep2: #9cb9a8; }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; background: var(--paper); }
   body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--text); font: 400 14px/1.6 var(--mono); -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--ink); color: var(--paper); }
-  .frame { max-width: 1200px; margin: 0 auto; padding: 0 clamp(.75rem, 2.5vw, 2rem) 4rem; }
-  /* Two voices. Pixel capitals are the frame: section names, counts, keys to press. Words that are data
-     (who said it, when, a path, a status) are set as words, in the text face. */
-  .lab { font: 11px/1.4 var(--pix); text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
-  .sub { font: 400 12px/1.45 var(--mono); color: var(--mute); }
-
-  .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--ink); }
-  .bar-right { display: flex; align-items: center; gap: 1rem; }
-  .key { font: 11px/1 var(--pix); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: none;
-    border: 1px solid var(--ink); border-radius: 0; padding: .4rem .55rem; cursor: pointer; min-height: 28px; }
-  .key:hover { background: var(--ink); color: var(--paper); }
-  .key:focus-visible, .chip:focus-visible, .field:focus-visible, .row-sum:focus-visible, .map-name:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-  .head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-bottom: 1px solid var(--ink); }
-  .head-main { padding: 32px 32px 32px 0; }
-  .title { font: 400 55px/1.05 var(--pix); margin: 0; letter-spacing: -.01em; color: var(--ink); }
-  .cursor { display: inline-block; width: .5em; height: .82em; margin-left: .12em; background: var(--amber); vertical-align: -.06em; animation: blink 1.1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .lede { margin: 0; flex: 1 0 100%; color: var(--mute); overflow-wrap: anywhere; }
-  .lede b { font-weight: 500; color: var(--text); }
-  /* The sign for a note is a cube, here and in the trays: light for what you said, amber for what Claude
-     proved, hollow for a line with no source. A skill the plugin fixed is your cube with an amber top. */
-  .gl { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; overflow: visible; flex: none; }
-  .gl polygon { stroke-linejoin: round; }
-  .gl-o { fill: none; stroke: var(--mute); stroke-width: 1; stroke-dasharray: 1.6 1.4; }
-
-  .map { border-left: 1px solid var(--ink); padding: 16px 0 24px 24px; }
-  .map-head { display: flex; justify-content: space-between; margin: 0 0 .9rem; }
-  .map-name { font: 400 14px/1.2 var(--mono); color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .map-name:hover { text-decoration: underline; }
-  .cell-off { opacity: .18; }
-  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-size: 13px; line-height: 1.4; }
-  .legend span { white-space: nowrap; }
-  .legend .gl { margin-right: .5rem; }
-  .dith { border-bottom: 1px solid var(--ink); }
-  .dith i { display: block; height: 6px; background: var(--ink); -webkit-mask-size: 8px 8px; mask-size: 8px 8px; }
-  .d1 { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/%3E%3C/svg%3E"); }
-  .d2 { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 4h2v2H2zM6 4h2v2H6z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM2 4h2v2H2zM6 4h2v2H6z'/%3E%3C/svg%3E"); }
-  .d3 { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 4h2v2H4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0zM4 4h2v2H4z'/%3E%3C/svg%3E"); }
-  .d4 { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M0 0h2v2H0z'/%3E%3C/svg%3E"); }
-
-  .body { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 8.8fr); }
-  .rail { border-right: 1px solid var(--ink); padding: 24px 24px 32px 0; }
-  .rail-in { position: sticky; top: 1rem; }
-  .rail h2 { margin: 0 0 .6rem; font-weight: 400; }
-  .rail-block { margin: 0 0 32px; }
-  .field-wrap { display: flex; border: 1px solid var(--ink); }
-  .field { flex: 1; min-width: 0; font: 400 14px/1.4 var(--mono); color: var(--text); background: none; border: 0; border-radius: 0; padding: .55rem .65rem; }
-  .field::placeholder { color: var(--mute); opacity: 1; }
-  .field-key { border-left: 1px solid var(--ink); padding: .55rem .7rem; display: flex; align-items: center; }
-  .log { list-style: none; margin: 0; padding: 0; }
-  .log li { display: grid; grid-template-columns: 3.6rem 1fr; gap: .6rem; padding: .45rem 0; border-top: 1px dotted var(--ink); font-size: 13px; line-height: 1.5; }
-  .log li:first-child { border-top: 0; padding-top: 0; }
-  .log.plain li { grid-template-columns: 1fr; }
-  .log time { padding-top: .1em; }
-  .log li > span { overflow-wrap: anywhere; min-width: 0; }
-  .help { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: var(--mute); }
-  .seal { display: block; width: 104px; height: 104px; margin-top: .4rem; color: var(--ink); }
-  .seal text { font: 11px var(--pix); letter-spacing: .12em; fill: currentColor; }
-  .seal .c { fill: var(--amber); }
-  .seal-ring { transform-origin: 60px 60px; transition: transform 1.2s cubic-bezier(.3, .7, .2, 1); }
-  .seal:hover .seal-ring { transform: rotate(90deg); }
-
-  .files { padding: 24px 0 0 24px; min-width: 0; }
-  .win { border: 1px solid var(--ink); margin: 0 0 24px; background: var(--raise); }
-  .win-bar { display: grid; grid-template-columns: minmax(0, auto) minmax(16px, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--ink); }
-  .win-name { font: 400 22px/1.1 var(--pix); margin: 0; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
-  .win-tag { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; min-width: 0; }
-  .win-tag .sub { overflow: hidden; text-overflow: ellipsis; max-width: 16em; }
-  .win-grip { height: 11px; background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 3px); }
-  .win-meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 6px 12px; border-bottom: 1px solid var(--ink); }
-  .win-path { overflow-wrap: anywhere; min-width: 0; }
-  .link { font: 11px/1.4 var(--pix); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: none; border: 0; padding: .35rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-  .link:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
-  .link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-  .row { border-top: 1px dotted var(--ink); }
-  .row:first-of-type { border-top: 0; }
-  .row-sum { display: grid; grid-template-columns: 1.6rem 14px minmax(0, 1fr) 4.6rem 4.8rem; gap: 12px; align-items: start; padding: 12px; cursor: pointer; list-style: none; }
-  .row-sum::-webkit-details-marker { display: none; }
-  .row-sum:hover, .row[open] > .row-sum, .row-hit > .row-sum { background: var(--ink); color: var(--paper); }
-  .row-sum:hover .lab, .row[open] > .row-sum .lab, .row-hit > .row-sum .lab,
-  .row-sum:hover .sub, .row[open] > .row-sum .sub, .row-hit > .row-sum .sub { color: inherit; }
-  /* On the blue bar a cube gets an outline in the bar's text colour, so a blue cube does not sink into it. */
-  .row-sum:hover .gl polygon, .row[open] > .row-sum .gl polygon, .row-hit > .row-sum .gl polygon, .chip[aria-pressed="true"] .gl polygon { stroke: currentColor; stroke-width: .8; }
-  .row-fact { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; min-width: 0; }
-  .row-fact code, .log code { font: inherit; font-weight: 500; border-bottom: 1px dotted currentColor; }
-  .row-g { margin-top: .3rem; }
-  .row-sum .lab { padding-top: .32rem; }
-  .row-sum .sub { padding-top: .22rem; }
-  .row-more { padding: 12px 12px 16px calc(1.6rem + 14px + 36px); border-top: 1px solid var(--ink); }
-  .proof { margin: 0 0 12px; overflow-wrap: anywhere; color: var(--mute); }
-  .proof-cmd { font-weight: 500; color: var(--text); }
-  .acts { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .none { padding: 16px 12px; margin: 0; color: var(--mute); }
-
-  /* Skills: one more window. Blue is a skill you wrote; amber marks what the plugin created or fixed. */
-  .row-sk > .row-sum { grid-template-columns: 1.6rem 14px minmax(0, 1fr) calc(9.4rem + 12px); }
-  .sk-body { min-width: 0; }
-  .sk-name { display: block; font-size: 15px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
-  .sk-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
-  .row[open] .sk-desc { display: block; }
-  .sk-meta { flex-wrap: wrap; row-gap: 2px; }
-  .sk-tally { display: flex; gap: 16px; white-space: nowrap; }
-  .sk-tally .gl { margin-right: .45rem; }
+  ::highlight(found) { background: var(--mark); color: var(--marked); }
+  h1, h2, h3, p, dl, dd, ul { margin: 0; }
+  a { color: inherit; }
+  code { font: inherit; font-weight: 500; }
   .hidden { display: none !important; }
+  .pad { padding-left: var(--side); padding-right: var(--side); }
+  .sub { font-size: 12px; line-height: 1.5; color: var(--mute); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-  /* Filter by source, the plugin's status, workflows seen once. */
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { font: 500 12px/1 var(--mono); color: var(--ink); background: var(--raise);
-    border: 1px solid var(--ink); border-radius: 0; padding: .4rem .55rem; min-height: 28px; cursor: pointer; }
-  .chip .gl { margin-right: .4rem; }
-  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .stat { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: .35rem .6rem; margin: 0; font-size: 13px; line-height: 1.5; }
-  .stat dt { padding-top: .1em; }
-  .stat dd { margin: 0; overflow-wrap: anywhere; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .bar-right { display: flex; align-items: center; gap: 20px; }
+  .key { font: 11px/1 var(--pix); color: var(--ink); background: none; border: 1px solid var(--ink); border-radius: 99px; padding: 0 14px; min-height: 30px; cursor: pointer; }
+  .key:hover { background: var(--ink); color: var(--paper); }
+  .key:active { transform: translateY(1px); }
+  .stale { background: var(--you); color: var(--onyou); padding-top: 10px; padding-bottom: 10px; font-weight: 500; overflow-wrap: anywhere; }
+
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 32px 64px; align-items: end; padding-top: 28px; padding-bottom: 36px; }
+  .title { font: 400 88px/.95 var(--pix); letter-spacing: -.045em; color: var(--ink); }
+  .title span { display: block; }
+  .lede { color: var(--mute); overflow-wrap: anywhere; text-wrap: pretty; }
+  .lede b { display: block; font-weight: 500; font-size: 17px; line-height: 1.45; color: var(--text); margin-bottom: 4px; }
+  .stat { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 20px; margin-top: 16px; font-size: 12px; line-height: 1.6; }
+  .stat dt { color: var(--mute); }
+  .stat dd { overflow-wrap: anywhere; }
   .stat .due { font-weight: 500; }
-  .stale { margin: 0; padding: .6rem .8rem; border-bottom: 1px solid var(--ink); border-left: 6px solid var(--amber); font-size: 13px; overflow-wrap: anywhere; }
-  .more { margin: 2px 0 0; }
-  noscript p { margin: 1rem 0; padding: .8rem; border: 1px solid var(--ink); }
+  .stat .due::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--you); margin-right: 8px; }
 
-  .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--ink); color: var(--paper);
-    font: 500 13px/1.45 var(--mono); padding: .6rem .9rem; border: 1px solid var(--paper); opacity: 0; pointer-events: none; transition: opacity .12s steps(2); max-width: calc(100vw - 2rem); }
-  .toast-on { opacity: 1; }
+  /* The filter stays in reach the whole way down. */
+  .tools { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 12px 24px; background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .field-wrap { flex: 1; display: flex; align-items: center; min-width: 0; gap: 14px; }
+  .field-key { font: 22px/1 var(--pix); color: var(--mute); }
+  .field { flex: 1; min-width: 0; font: 400 22px/1.2 var(--pix); color: var(--text); background: none; border: 0; border-radius: 0; padding: 18px 0; outline: none; -webkit-appearance: none; appearance: none; }
+  .field::placeholder { color: var(--mute); opacity: 1; }
+  .field-wrap:focus-within { box-shadow: 0 2px 0 var(--ink); }
+  .tally { font-size: 12px; color: var(--mute); white-space: nowrap; }
+  .chips { display: flex; gap: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); color: var(--text); background: none; border: 1px solid transparent; border-radius: 99px; padding: 0 12px; min-height: 32px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { border-color: var(--line); }
+  .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--raise); }
 
-  /* Depth. One light, from the top left: warm where it lands, cool in the shade.
-     Raised things (windows, keys, filled slots) catch a highlight on the top-left edge and
-     cast a dithered shadow down-right. Sunken things (the slot tray, the filter box, an
-     opened row) reverse it. Amber is the only thing that emits light. */
-  /* The ground is painted for the whole page, not fixed to the window: a capture of the full page keeps it. */
-  body { background: radial-gradient(1100px 620px at 8% -8%, var(--glow), transparent 62%),
-      linear-gradient(155deg, var(--paper) 0%, var(--paper) 45%, var(--paper2) 100%); }
-  body::before { content: ""; position: fixed; inset: 0; background: var(--grain); opacity: var(--grain-a); pointer-events: none; z-index: 0; }
-  .frame { position: relative; z-index: 1; }
-  /* The title is cut, not lit: a stepped side in the darker blue and no soft shadow. One step per pixel of the face. */
-  .title { text-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext), 4px 4px 0 var(--ext), 5px 5px 0 var(--ext); }
-  .cursor { box-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext), 0 0 22px var(--lamp); }
-  .win { position: relative; top: 0; left: 0; box-shadow: inset 1px 1px 0 var(--hi); transition: top .14s ease-out, left .14s ease-out; }
-  .win::after { content: ""; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: var(--cast);
-    -webkit-mask: var(--m50) 0 0 / 8px 8px; mask: var(--m50) 0 0 / 8px 8px; transition: inset .14s ease-out; }
-  /* The lift moves with top and left, not transform: a transform would pull the shadow in front of the window. */
-  .win:hover, .win:focus-within { top: -2px; left: -2px; }
-  .win:hover::after, .win:focus-within::after { inset: 12px -12px -12px 12px; }
-  .win-bar { background: linear-gradient(var(--raise), var(--paper)); }
-  .key { background: var(--raise); box-shadow: inset 1px 1px 0 var(--hi), inset -1px -1px 0 var(--lo), 2px 2px 0 var(--lo); transition: transform .06s; }
-  .key:active { transform: translate(2px, 2px); box-shadow: inset 1px 1px 0 var(--lo); }
-  .row-more { background: var(--well); box-shadow: inset 0 3px 0 var(--lo); }
-  .field-wrap { background: var(--well); box-shadow: inset 1px 1px 0 var(--lo), inset -1px -1px 0 var(--hi); }
-  .toast { box-shadow: 4px 4px 0 var(--lo); }
+  /* A short piece of each wire: the page's only sign for where a note came from. */
+  .wi { display: inline-block; width: 22px; height: 8px; flex: none; overflow: visible; vertical-align: 1px; }
+  .wire path { fill: none; stroke-linecap: butt; }
+  .w-you { stroke: var(--you); } .w-claude { stroke: var(--claude); } .w-none { stroke: var(--bare); }
+  .w-twist { stroke: var(--paper); }
 
-  .head { display: block; }
-  .head-main { display: flex; flex-wrap: wrap; gap: 18px 48px; padding: 36px 0 26px; }
-  .title { flex: 1 0 100%; }
-  .map { border-left: 0; border-top: 1px solid var(--ink); padding: 16px 0 20px; }
-  .trays { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px 44px; }
-  .tray { max-width: 430px; min-width: 0; }
-  .tray-head { display: flex; justify-content: space-between; align-items: baseline; }
-  .tray svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .dz { fill: var(--cast); }
-  .slab-t { fill: var(--raise); stroke: var(--ink); stroke-width: .6; stroke-linejoin: round; }
-  .slab-l { fill: var(--paper2); stroke: var(--ink); stroke-width: .6; stroke-linejoin: round; }
-  .slab-r { fill: var(--mute); stroke: var(--ink); stroke-width: .6; stroke-linejoin: round; }
-  .sock { fill: var(--well); stroke: var(--lo); stroke-width: .5; }
-  .cube { cursor: pointer; transition: transform .1s ease-out; outline: none; }
-  .cube:hover, .cube:focus-visible { transform: translateY(-3px); }
-  .cube:focus-visible .f-t { stroke: var(--text); stroke-width: 1; }
-  .cube-you .f-t, .gl-you .f-t { fill: var(--c1); } .cube-you .f-l, .gl-you .f-l, .gl-fix .f-l { fill: var(--c2); } .cube-you .f-r, .gl-you .f-r, .gl-fix .f-r { fill: var(--c3); }
-  .cube-claude, .legend .gl-claude, .way .gl-claude { filter: drop-shadow(0 0 3px var(--lamp)); }
-  .cube-claude .f-t, .gl-claude .f-t, .gl-fix .f-t { fill: var(--a1); } .cube-claude .f-l, .gl-claude .f-l { fill: var(--a2); } .cube-claude .f-r, .gl-claude .f-r { fill: var(--a3); }
-  .cube-none .f-t, .gl-none .f-t { fill: var(--raise); stroke: var(--mute); stroke-width: .6; } .cube-none .f-l, .gl-none .f-l { fill: var(--paper2); stroke: var(--mute); stroke-width: .6; } .cube-none .f-r, .gl-none .f-r { fill: var(--mute); }
-  /* Blocks drop into their trays once, when the page is first opened. */
-  @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
-  .trays-in .cube { animation: drop .3s cubic-bezier(.2, .8, .3, 1) backwards; animation-delay: calc(var(--i, 0) * 26ms); }
-  .tray-none { max-width: 270px; }
-  .tray-none .map-name { color: var(--mute); }
+  /* The rope. */
+  .rope { position: relative; }
+  .deck { position: relative; }
+  .deck svg { display: block; width: 100%; overflow: visible; }
+  .far { fill: none; stroke: var(--core2); }
+  .near { fill: none; stroke: var(--core); }
+  .shine { fill: none; stroke: var(--core3); stroke-linecap: round; }
+  .wire { cursor: pointer; }
+  .wire.off { opacity: .13; }
+  .hot path { pointer-events: none; }
+  .hot .halo { stroke: var(--paper); fill: none; }
+  .ring { position: absolute; transform: translateX(-50%); text-align: center; line-height: 1.3; }
+  .map-name { display: block; font: 400 11px/1.3 var(--pix); color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 0 2px; }
+  .map-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ring .sub { display: block; font-size: 11px; }
+  .over { color: var(--text); font-weight: 500; }
+  .tip { position: absolute; z-index: 4; pointer-events: none; width: max-content; max-width: min(400px, calc(100vw - 32px)); background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 3px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+  .tip small { display: block; font-size: 11px; opacity: .8; }
+  @keyframes thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .weave .wire { animation: arrive .01s linear backwards; animation-delay: calc(var(--i) * 1ms); }
+  @keyframes arrive { from { visibility: hidden; } }
+  .weave .run { stroke-dasharray: 1; animation: thread 1.1s cubic-bezier(.45, .05, .25, 1) backwards; animation-delay: calc(var(--i) * 1ms); }
+  .weave .w-twist { animation: arrive .2s linear backwards; animation-delay: calc(var(--i) * 1ms + 1.05s); }
+
+  .body { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 0 56px; padding-top: 40px; max-width: 1360px; margin: 0 auto; }
+  .rail { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: thin; }
+  .index { list-style: none; padding: 0; }
+  .index a { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; text-decoration: none; font-size: 13px; color: var(--mute); }
+  .index a span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .index a:hover, .index a.here { color: var(--text); }
+  .index a.here { font-weight: 500; }
+
+  .files { min-width: 0; }
+  .none { color: var(--mute); padding: 12px 0; }
+  .file { --g: 90px; margin: 0 0 64px; }
+  .file-head { position: relative; padding: 0 0 18px calc(var(--g) + 40px); min-height: 62px; }
+  .file-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; }
+  .file-name { font: 400 33px/1.1 var(--pix); letter-spacing: -.03em; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+  .file-tag { font-size: 12px; color: var(--mute); }
+  .file-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-top: 2px; }
+  .file-path { overflow-wrap: anywhere; min-width: 0; }
+  .link { font: 400 12px/1.5 var(--mono); color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .link:hover { text-decoration-thickness: 2px; }
+  .collar { position: absolute; left: 0; bottom: 0; width: var(--g); height: 62px; overflow: visible; }
+
+  /* The loom: the file's wires come down through the ring and leave the bundle one by one, each to its own note.
+     The bundle is one background; every row covers what has already left. */
+  .loom { position: relative; background: var(--bundle, none) 0 0 / var(--g) 100% no-repeat; }
+  .row { position: relative; }
+  .row-sum { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 72px 76px; gap: 0 20px; align-items: baseline; padding: 10px 0 10px calc(var(--g) + 40px); cursor: pointer; list-style: none; }
+  .row-sum::-webkit-details-marker { display: none; }
+  .row-sum:focus-visible { outline-offset: -1px; }
+  .cut { position: absolute; left: calc(var(--x) - var(--s) / 2); width: calc(var(--g) - var(--x) + var(--s)); top: 0; bottom: 0; background: linear-gradient(var(--paper), var(--paper)) calc(var(--s) * 1) 0 / 100% 100% no-repeat, linear-gradient(var(--paper), var(--paper)) 0 9px / 100% 100% no-repeat; }
+  .tap { position: absolute; left: calc(var(--x) - var(--t) / 2); width: calc(var(--g) - var(--x) + 26px); top: 0; height: 22px; border: 0 solid var(--c); border-left-width: var(--t); border-bottom-width: var(--t); border-bottom-left-radius: 12px; }
+  .tap::after { content: ""; position: absolute; right: -4px; bottom: calc(var(--t) / -2 - 3.5px); width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .k-claude > summary > .tap { border-style: double; border-left-width: 3px; border-bottom-width: 3px; }
+  .k-claude > summary > .tap::after { background: var(--paper); border: 2px solid var(--c); bottom: -5px; }
+  .k-none > summary > .tap { border-style: dashed; }
+  .row-fact { font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; min-width: 0; text-wrap: pretty; }
+  .row-fact code, .log code { background: var(--raise); padding: 1px 5px; border-radius: 2px; }
+  .row-sum:hover .row-fact { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .row[open] > .row-sum .row-fact { font-weight: 500; }
+  .row-more { position: relative; padding: 4px 0 24px calc(var(--g) + 40px); }
+  .row-more > .cut { background: var(--paper); }
+  .proof { color: var(--mute); overflow-wrap: anywhere; font-size: 13px; }
+  .proof-cmd { display: block; margin-top: 8px; padding: 12px 16px; background: var(--raise); color: var(--text); border-left: 3px double var(--claude); font-weight: 500; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .row-hit .row-fact { background: var(--mark); color: var(--marked); }
+
+  /* Skills are coils: a routine that was run more than once. */
+  .coil { width: 44px; height: 30px; overflow: visible; }
+  .row-sk > .row-sum { grid-template-columns: minmax(0, 1fr) 168px; padding-top: 14px; padding-bottom: 14px; }
+  .row-sk .coil { position: absolute; left: calc(var(--g) - 34px); top: 14px; }
+  .sk-name { display: block; font-size: 16px; line-height: 1.55; font-weight: 500; overflow-wrap: anywhere; }
+  .sk-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.6; color: var(--mute); overflow-wrap: anywhere; }
+  .row[open] .sk-desc { display: block; }
+  .row-src, .row-date { text-align: right; }
 
   /* With no notes yet: the three ways a note gets here. */
-  .way { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 16px; padding: 16px 12px; border-top: 1px dotted var(--ink); }
-  .way:first-of-type { border-top: 0; }
-  .way-g { grid-row: span 2; padding-top: 2px; white-space: nowrap; }
-  .way .gl { width: 22px; height: 22px; }
-  .way-h { font: 400 22px/1.1 var(--pix); color: var(--ink); margin: 0; }
-  .way p { margin: 0; text-wrap: pretty; }
-  .way-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 12px 16px; border-top: 1px solid var(--ink); background: var(--well); box-shadow: inset 0 3px 0 var(--lo); }
-  .way-act p { margin: 0; color: var(--mute); font-size: 13px; }
+  .way { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 40px; padding: 20px 0; }
+  .way-g { grid-row: span 2; padding-top: 12px; }
+  .way-g .wi { width: 90px; }
+  .way-h { font: 400 22px/1.3 var(--pix); color: var(--ink); }
+  .way p { max-width: 60ch; }
+  .way-act { padding: 24px 0 0 130px; }
+  .way-act p { color: var(--mute); margin-bottom: 12px; }
+  .big { font-size: 22px; min-height: 60px; padding: 0 28px; background: var(--ink); color: var(--paper); }
+  .big:hover { background: var(--text); }
 
+  .foot { background: var(--deep); color: var(--ondeep); --mute: var(--ondeep2); --text: var(--ondeep); --ink: var(--ondeep); --raise: var(--deep2); padding-top: 56px; padding-bottom: 72px; margin-top: 32px; }
+  .foot-in { max-width: 1248px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 32px; }
+  .foot h2 { font: 400 22px/1.2 var(--pix); margin-bottom: 16px; }
+  .f-log { grid-column: span 7; } .f-side { grid-column: span 5; display: grid; gap: 40px; align-content: start; }
+  .log { list-style: none; padding: 0; }
+  .log li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 12px; padding: 7px 0; }
+  .log.plain li { grid-template-columns: minmax(0, 1fr); }
+  .log li > span { overflow-wrap: anywhere; min-width: 0; }
+  .help { font-size: 13px; color: var(--mute); margin-top: 8px; max-width: 64ch; text-wrap: pretty; }
+  noscript p { margin: 16px var(--side); padding: 16px; border: 1px solid var(--ink); }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px); z-index: 9; background: var(--ink); color: var(--paper); font: 500 13px/1.45 var(--mono); padding: 12px 18px; border-radius: 3px; border: 1px solid var(--paper); opacity: 0; pointer-events: none; transition: opacity .16s, transform .16s; max-width: calc(100vw - 32px); }
+  .toast-on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1100px) { .title { font-size: 66px; } }
   @media (max-width: 860px) {
-    .head, .body { grid-template-columns: minmax(0, 1fr); }
-    .head-main { padding: 24px 0 20px; }
-    .title { font-size: 33px; text-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext); }
-    .map { padding: 16px 0 8px; }
-    .rail, .rail-in { display: contents; }
-    .rb-filter { order: 0; position: sticky; top: 0; z-index: 5; margin: 0; padding: 10px 0; background: var(--paper); border-bottom: 1px solid var(--ink); }
-    .rb-filter h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .chips { flex-wrap: nowrap; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { flex: none; padding: .4rem .4rem; }
-    .chip .gl { margin-right: .3rem; }
-    html { scroll-padding-top: 6.5rem; }
-    .files { padding: 1.2rem 0 0; order: 1; }
-    .rail-block:not(.rb-filter) { order: 2; margin: 0; padding: 1.2rem 0; border-top: 1px solid var(--ink); }
-    .trays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
-    .tray:only-child { grid-column: 1 / -1; }
-    .win-bar { grid-template-columns: minmax(0, 1fr) auto; }
-    .win-grip { display: none; }
-    .seal { display: none; }
-    .row-sum { grid-template-columns: 1.6rem 14px minmax(0, 1fr); row-gap: .1rem; }
-    .row-src { grid-column: 3; }
-    .row-date { grid-column: 3; display: none; }
-    .row-sum .sub { padding-top: 0; }
-    .row-sk > .row-sum { grid-template-columns: 1.6rem 14px minmax(0, 1fr); }
-    .way { grid-template-columns: 30px minmax(0, 1fr); gap: 4px 12px; }
-    .way .gl { width: 14px; height: 14px; }
-    .way-g { white-space: normal; line-height: 1; }
-    .row-more { padding-left: 12px; }
+    html { scroll-padding-top: 124px; }
+    .head { grid-template-columns: minmax(0, 1fr); padding-top: 12px; padding-bottom: 24px; gap: 20px; }
+    .title { font-size: 44px; line-height: 1; }
     .bar-snap { display: none; }
-  }
-  @media (max-width: 360px) { .chip .gl { display: none; } }
-  @media (min-width: 861px) and (max-width: 1179px) {
-    .title { font-size: 44px; text-shadow: 1px 1px 0 var(--ext), 2px 2px 0 var(--ext), 3px 3px 0 var(--ext), 4px 4px 0 var(--ext); }
+    .tools { flex-wrap: wrap; gap: 0; }
+    .field { padding: 13px 0; }
+    .field-wrap { flex: 1 0 60%; }
+    .chips { flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; margin-left: -12px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; padding: 0 10px; }
+    .body { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
+    .rail { display: none; }
+    .file { --g: 30px; margin-bottom: 48px; }
+    .file-head, .row-sum, .row-more { padding-left: calc(var(--g) + 22px); }
+    .file-name { font-size: 22px; line-height: 1.2; }
+    .collar { height: 54px; }
+    .tap { width: calc(var(--g) - var(--x) + 12px); }
+    .row-sum { grid-template-columns: max-content minmax(0, 1fr); gap: 0 8px; }
+    .row-fact, .sk-body { grid-column: 1 / -1; font-size: 15px; }
+    .row-src, .row-date { text-align: left; }
+    .row-date::before { content: "\00b7\00a0"; }
+    .row-date:empty { display: none; }
+    .row-sk > .row-sum { grid-template-columns: minmax(0, 1fr); }
+    .row-sk .coil { left: 0; width: 36px; }
+    .way { grid-template-columns: 30px minmax(0, 1fr); gap: 4px 16px; }
+    .way-g .wi { width: 30px; }
+    .way-act { padding-left: 46px; }
+    .big { font-size: 11px; min-height: 48px; padding: 0 20px; }
+    .foot-in > * { grid-column: 1 / -1; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .cursor, .trays-in .cube { animation: none; }
-    .seal-ring, .toast, .win, .win::after, .key, .cube { transition: none; }
-    .win:hover, .win:focus-within { top: 0; left: 0; }
+    .weave .wire, .weave .run, .weave .w-twist { animation: none; }
+    .toast { transition: none; }
   }
 </style>
 </head>
 <body>
-<div class="frame">
-  <header class="bar">
-    <span class="lab">Memory index</span>
-    <span class="bar-right">
-      <span class="lab bar-snap" id="snap"></span>
-      <button class="key" id="theme" type="button">Dark</button>
-    </span>
-  </header>
-  <p class="stale hidden" id="stale"></p>
-  <noscript><p>This page needs JavaScript to list your notes. The notes themselves are plain text files in the .claude/rules folder of your home folder, and you can read them there.</p></noscript>
+<header class="bar pad">
+  <span class="sub">Memory index</span>
+  <span class="bar-right"><span class="sub bar-snap" id="snap"></span><button class="key" id="theme" type="button">Dark</button></span>
+</header>
+<p class="stale pad hidden" id="stale"></p>
+<noscript><p>This page needs JavaScript to list your notes. The notes themselves are plain text files in the .claude/rules folder of your home folder, and you can read them there.</p></noscript>
 
-  <section class="head">
-    <div class="head-main">
-      <h1 class="title">What Claude has learned<span class="cursor" aria-hidden="true"></span></h1>
-      <p class="lede" id="lede"></p>
-    </div>
-    <div class="map" id="map">
-      <div class="map-head"><span class="lab">Slots used</span><span class="lab" id="capnote"></span></div>
-    </div>
-  </section>
-
-  <div class="dith" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i></div>
-
-  <div class="body">
-    <aside class="rail"><div class="rail-in">
-      <div class="rail-block rb-filter">
-        <h2 class="lab"><label for="q">Filter</label></h2>
-        <div class="field-wrap">
-          <input class="field" type="search" id="q" placeholder="type to narrow" autocomplete="off" spellcheck="false">
-          <span class="field-key lab" aria-hidden="true">/</span>
-        </div>
-        <div class="chips hidden" id="chips" role="group" aria-label="Show notes from"></div>
-      </div>
-      <div class="rail-block hidden" id="statblock">
-        <h2 class="lab">Status</h2>
-        <dl class="stat" id="stat"></dl>
-      </div>
-      <div class="rail-block hidden" id="onceblock">
-        <h2 class="lab">Seen once</h2>
-        <ul class="log" id="once"></ul>
-        <p class="help more">Ask for one of these again and Claude saves the steps as a skill.</p>
-      </div>
-      <div class="rail-block hidden" id="ownblock">
-        <h2 class="lab">Claude Code's own memory</h2>
-        <ul class="log plain" id="own"></ul>
-        <p class="help more">Kept by Claude Code for this repo, apart from these notes. Type /memory in a session to see or change it.</p>
-      </div>
-      <div class="rail-block">
-        <h2 class="lab">Recent changes</h2>
-        <ul class="log" id="log"></ul>
-      </div>
-      <div class="rail-block">
-        <h2 class="lab">Changing a note</h2>
-        <p class="help">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
-        <p class="help">Each file is plain text, so you can also edit it by hand.</p>
-        <p class="help">This page keeps itself current: it is rebuilt after a turn that changed something, and an open tab reloads within a few seconds.</p>
-        <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Kept by Claude, checked by you">
-          <defs><path id="ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
-          <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor"/>
-          <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor"/>
-          <g class="seal-ring"><text><textPath href="#ring" startOffset="0">KEPT BY CLAUDE + CHECKED BY YOU +</textPath></text></g>
-          <g fill="currentColor">
-            <rect x="45" y="45" width="8" height="8"/><rect x="56" y="45" width="8" height="8"/><rect x="67" y="45" width="8" height="8" class="c"/>
-            <rect x="45" y="56" width="8" height="8"/><rect x="56" y="56" width="8" height="8" class="c"/><rect x="67" y="56" width="8" height="8"/>
-            <rect x="45" y="67" width="8" height="8" class="c"/><rect x="56" y="67" width="8" height="8"/><rect x="67" y="67" width="8" height="8"/>
-          </g>
-        </svg>
-      </div>
-    </div></aside>
-
-    <main class="files" id="files">
-      <p class="none hidden" id="nomatch">No notes match that filter.</p>
-    </main>
+<section class="head pad">
+  <h1 class="title"><span>What Claude </span><span>has learned</span></h1>
+  <div>
+    <p class="lede" id="lede"></p>
+    <div class="hidden" id="statblock"><h2 class="hidden">Status</h2><dl class="stat" id="stat"></dl></div>
   </div>
+</section>
+
+<div class="tools pad">
+  <div class="field-wrap">
+    <span class="field-key" aria-hidden="true">/</span>
+    <input class="field" type="search" id="q" placeholder="find a note" aria-label="Filter" autocomplete="off" spellcheck="false">
+    <span class="tally" id="tally" role="status"></span>
+  </div>
+  <div class="chips hidden" id="chips" role="group" aria-label="Show notes from"></div>
 </div>
+
+<div class="rope" id="rope"></div>
+
+<div class="body pad">
+  <nav class="rail" id="rail" aria-label="Files"><ul class="index" id="index"></ul></nav>
+  <main class="files" id="files">
+    <p class="none hidden" id="nomatch">No notes match that filter.</p>
+  </main>
+</div>
+
+<footer class="foot pad"><div class="foot-in">
+  <section class="f-log"><h2>Recent changes</h2><ul class="log" id="log"></ul></section>
+  <div class="f-side">
+    <section class="hidden" id="onceblock"><h2>Seen once</h2><ul class="log" id="once"></ul>
+      <p class="help">Ask for one of these again and Claude saves the steps as a skill.</p></section>
+    <section class="hidden" id="ownblock"><h2>Claude Code's own memory</h2><ul class="log plain" id="own"></ul>
+      <p class="help">Kept by Claude Code for this repo, apart from these notes. Type /memory in a session to see or change it.</p></section>
+    <section><h2>Changing a note</h2>
+      <p class="help">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
+      <p class="help">Each file is plain text, so you can also edit it by hand.</p>
+      <p class="help">This page keeps itself current: it is rebuilt after a turn that changed something, and an open tab reloads within a few seconds.</p></section>
+  </div>
+</div></footer>
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
@@ -552,14 +480,12 @@
       if (age >= 7 && age < 36500) {
         var st = document.getElementById('stale');
         st.textContent = 'This snapshot is ' + age + ' days old. If notes have changed since, ask Claude for "my notes page" to rebuild it.';
-        st.className = 'stale';
+        st.classList.remove('hidden');
       }
     }
   }
-  document.getElementById('capnote').textContent = cap + ' per file';
   var lede = document.getElementById('lede');
   var skillCount = !hasSkills ? '' : (skills.length ? plural(skills.length, 'skill') : 'no skills yet');
-  /* The count is said first and plainly; what to do with the page follows in the quieter voice. */
   function say(a, b) { lede.appendChild(el('b', null, a)); lede.appendChild(document.createTextNode(' ' + b)); }
   if (!groups.length && !skills.length) {
     say('Nothing saved yet.', 'Tell Claude how your company uses a tool, or ask it to learn this repo, and the notes appear here.');
@@ -567,127 +493,224 @@
     say('No notes yet and ' + skillCount + '.', 'Open a skill to see where it is saved and what the plugin did to it.');
   } else {
     say(plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') + '.',
-      'Open a row to see where a note came from, or to change or remove it.');
+      'Every wire is a note. It runs through the ring of its file, and a ring has room for ' + cap + ' per file.');
   }
   if (hasSkills) document.getElementById('nomatch').textContent = 'No notes or skills match that filter.';
 
-  var map = document.getElementById('map'), files = document.getElementById('files'), cells = {};
-  /* Blocks drop in when the page is opened, not when it reloads itself after a change. */
-  var fresh = true;
-  try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
-  var trays = el('div', fresh ? 'trays trays-in' : 'trays'); map.appendChild(trays);
+  var files = document.getElementById('files'), rope = document.getElementById('rope'), wires = {};
   var NS = 'http://www.w3.org/2000/svg';
-  function sv(tag, attrs) { var x = document.createElementNS(NS, tag); for (var k in attrs) x.setAttribute(k, attrs[k]); return x; }
-  /* The sign for a note, a small cube: you, claude, none (no source), fix (yours, amber top) or empty (a free slot). */
-  function glyph(kind, cls) {
-    var s = sv('svg', { 'class': 'gl gl-' + kind + (cls ? ' ' + cls : ''), viewBox: '0 0 14 14', 'aria-hidden': 'true', focusable: 'false' });
-    if (kind === 'empty') { s.appendChild(sv('polygon', { 'class': 'gl-o', points: '7,4 13,7 7,10 1,7' })); return s; }
-    s.appendChild(sv('polygon', { 'class': 'f-l', points: '1,4 7,7 7,13.5 1,10.5' }));
-    s.appendChild(sv('polygon', { 'class': 'f-r', points: '7,7 13,4 13,10.5 7,13.5' }));
-    s.appendChild(sv('polygon', { 'class': 'f-t', points: '7,.5 13,4 7,7 1,4' }));
+  function sv(tag, attrs, into) { var x = document.createElementNS(NS, tag); for (var k in attrs) x.setAttribute(k, attrs[k]); if (into) into.appendChild(x); return x; }
+  /* One wire: red enamel, a twisted pair, or bare copper. */
+  function wire(d, kind, w, into) {
+    var g = sv('g', { 'class': 'wire wire-' + kind }, into);
+    var a = { 'class': 'run w-' + kind, d: d, 'stroke-width': (kind === 'claude' ? w * 1.35 : w).toFixed(2), pathLength: 1 };
+    sv('path', a, g);
+    if (kind === 'claude') sv('path', { 'class': 'w-twist', d: d, 'stroke-width': (w * .5).toFixed(2), 'stroke-dasharray': (w * 3).toFixed(1) + ' ' + (w * 1.6).toFixed(1) }, g);
+    return g;
+  }
+  function sample(kind) {
+    var s = sv('svg', { 'class': 'wi', viewBox: '0 0 22 8', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+    wire('M0 4H22', kind, 3, s); return s;
+  }
+  /* A skill: a coil of wire. Yours is red, one the plugin made is a pair, one it fixed is red with a pair at its heart. */
+  function coil(mark) {
+    var s = sv('svg', { 'class': 'coil', viewBox: '0 0 44 30', 'aria-hidden': 'true', focusable: 'false' });
+    [0, 1, 2].forEach(function (i) {
+      var r = 13 - i * 4, k = mark === 'created' || (mark === 'fixed' && i === 2) ? 'claude' : 'you';
+      wire('M' + (22 - r) + ' 15a' + r + ' ' + r + ' 0 1 1 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 1 ' + -2 * r + ' 0', k, 1.8, s);
+    });
     return s;
   }
-  /* One tray per file: every slot is a socket, every note a block. Faces are shaded for a light from the top left.
-     A tray shows at most 60 slots and 240 blocks, so a very large cap or file keeps a readable shape; the list
-     below always has every note. The blocks are a shortcut for the mouse; the keyboard goes through the list. */
-  var SLOTS = 60, BLOCKS = 240;
-  function tray(g, gi) {
-    var n = Math.min(g.facts.length, BLOCKS), slots = Math.min(cap, SLOTS), cols = Math.min(20, Math.ceil(slots / 3));
-    var rows = Math.max(3, Math.ceil(slots / cols), Math.ceil(n / cols));
-    var tw = 24, th = 11, ch = 9, slab = 5, x0 = rows * tw / 2 + 2, y0 = ch + 6;
-    function P(c, r, dy) { return (x0 + (c - r) * tw / 2).toFixed(1) + ',' + (y0 + (c + r) * th / 2 + (dy || 0)).toFixed(1); }
-    function quad(p1, p2, p3, p4) { return [p1, p2, p3, p4].join(' '); }
-    var W = (rows + cols) * tw / 2 + 12, H = y0 + (rows + cols) * th / 2 + slab + 14;
-    var s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': g.name + ': ' + g.facts.length + ' of ' + cap + ' slots used' });
-    var defs = sv('defs', {}), pat = sv('pattern', { id: 'dz' + gi, width: 4, height: 4, patternUnits: 'userSpaceOnUse' });
-    pat.appendChild(sv('rect', { width: 2, height: 2, 'class': 'dz' })); pat.appendChild(sv('rect', { x: 2, y: 2, width: 2, height: 2, 'class': 'dz' }));
-    defs.appendChild(pat); s.appendChild(defs);
-    s.appendChild(sv('polygon', { points: quad(P(0, 0, slab + 9), P(cols, 0, slab + 9), P(cols, rows, slab + 9), P(0, rows, slab + 9)), fill: 'url(#dz' + gi + ')', transform: 'translate(7 0)' }));
-    s.appendChild(sv('polygon', { 'class': 'slab-l', points: quad(P(0, rows), P(cols, rows), P(cols, rows, slab), P(0, rows, slab)) }));
-    s.appendChild(sv('polygon', { 'class': 'slab-r', points: quad(P(cols, rows), P(cols, 0), P(cols, 0, slab), P(cols, rows, slab)) }));
-    s.appendChild(sv('polygon', { 'class': 'slab-t', points: quad(P(0, 0), P(cols, 0), P(cols, rows), P(0, rows)) }));
-    var k = .16;
-    for (var i = 0; i < rows * cols; i++) {
-      var c = i % cols, r = Math.floor(i / cols), f = i < n ? g.facts[i] : null;
-      var A = [c + k, r + k], B = [c + 1 - k, r + k], D = [c + 1 - k, r + 1 - k], E = [c + k, r + 1 - k];
-      if (!f) { if (i < cap) s.appendChild(sv('polygon', { 'class': 'sock', points: quad(P(A[0], A[1]), P(B[0], B[1]), P(D[0], D[1]), P(E[0], E[1])) })); continue; }
-      var grp = sv('g', { 'class': 'cube cube-' + f.kind, style: '--i:' + Math.min(i, 30) });
-      var ti = sv('title', {}); ti.textContent = pad(i + 1) + ' ' + short(f.text, 160); grp.appendChild(ti);
-      grp.appendChild(sv('polygon', { 'class': 'f-l', points: quad(P(E[0], E[1], -ch), P(D[0], D[1], -ch), P(D[0], D[1]), P(E[0], E[1])) }));
-      grp.appendChild(sv('polygon', { 'class': 'f-r', points: quad(P(D[0], D[1], -ch), P(B[0], B[1], -ch), P(B[0], B[1]), P(D[0], D[1])) }));
-      grp.appendChild(sv('polygon', { 'class': 'f-t', points: quad(P(A[0], A[1], -ch), P(B[0], B[1], -ch), P(D[0], D[1], -ch), P(E[0], E[1], -ch)) }));
-      (function (id, node) { node.addEventListener('click', function () { jump(id); }); })('r' + gi + '-' + i, grp);
-      cells['r' + gi + '-' + i] = grp; s.appendChild(grp);
+
+  /* ---- The rope. Rings stand in rows (decks) across the whole window. Every wire of a deck runs from edge to edge:
+     through its own ring, and in a lane above or below the others. */
+  var decks = [], ropeWidth = 0;
+  function weave(first) {
+    var W = rope.clientWidth; if (!W || W === ropeWidth) return; ropeWidth = W;
+    while (rope.firstChild) rope.removeChild(rope.firstChild);
+    decks = []; wires = {};
+    var list = groups.length ? groups : [{ name: 'no notes file yet', facts: [], bare: true }];
+    var phone = W < 700, side = phone ? 8 : Math.max(24, W * .03), per = Math.max(2, Math.floor((W - side * 2) / (phone ? 112 : list.length > 16 ? 112 : 140)));
+    var rows = Math.ceil(list.length / per), at = 0;
+    var A = rows === 1 ? (phone ? 46 : 78) : rows === 2 ? (phone ? 38 : 58) : rows < 5 ? 34 : 24;    /* half the opening of a ring */
+    for (var r = 0; r < rows; r++) {
+      var n = Math.floor(list.length / rows) + (r < list.length % rows ? 1 : 0);
+      deck(list.slice(at, at + n), at, W, A, r, first); at += n;
     }
-    return s;
+    if (first) setTimeout(function () { rope.classList.remove('weave'); }, 3200);
   }
+  function deck(set, from, W, A, r, first) {
+    var m = set.length, phone = W < 700, gap = W / m, all = [], j;
+    var rim = Math.max(5, A * .15), rx = Math.max(9, A * .36), s = Math.min(A * .16, 9, A * 1.72 / cap), w = Math.max(.8, Math.min(3.2, s * .62));
+    set.forEach(function (g, k) { g.facts.forEach(function (f, i) { all.push({ f: f, k: k, i: i, id: 'r' + (from + k) + '-' + i, y: [] }); }); });
+    /* lanes: at every ring, which wires go through and where the others pass */
+    var most = 0;
+    for (j = 0; j < m; j++) {
+      var up = [], down = [], inn = [];
+      all.forEach(function (t) { if (t.k === j) inn.push(t); else ((t.k * 3 + j + (t.k < j ? 1 : 0)) % 2 ? up : down).push(t); });
+      var spill = inn.splice(cap);          /* over the cap: these do not fit through the ring */
+      var ls = Math.min(s, A * 1.3 / Math.max(1, all.length / 2));
+      inn.forEach(function (t, i) { t.y[j] = (i - (inn.length - 1) / 2) * s; });
+      spill.forEach(function (t, i) { t.y[j] = -(A + rim * 2 + 3 + i * Math.max(s, 2)); });
+      var over = spill.length * Math.max(s, 2);
+      up.forEach(function (t, i) { t.y[j] = -(A + rim * 2 + 8 + over + (up.length - 1 - i) * ls); });
+      down.forEach(function (t, i) { t.y[j] = A + rim * 2 + 8 + i * ls; });
+      most = Math.max(most, up.length * ls + over, down.length * ls);
+    }
+    var mid = A + rim * 2 + 8 + most + 16, H = mid * 2;
+    var box = el('div', 'deck'), svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
+      'aria-label': set.map(function (g) { return g.bare ? 'No notes file yet: 0 of ' + cap : g.name + ': ' + g.facts.length + ' of ' + cap; }).join('; ') });
+    function X(k) { return gap * (k + .5); }
+    function half(cls, k, sweep, off, sw) {
+      return sv('path', { 'class': cls, 'stroke-width': sw, d: 'M' + (X(k) + off) + ' ' + (mid - A - rim / 2) + 'A' + rx + ' ' + (A + rim / 2) + ' 0 0 ' + sweep + ' ' + (X(k) + off) + ' ' + (mid + A + rim / 2) }, svg);
+    }
+    for (j = 0; j < m; j++) half('far', j, 1, 0, rim);
+    var bundle = Math.min(s, A * 1.5 / Math.max(1, all.length)), flat = rx + 4;
+    all.forEach(function (t, i) {
+      var y0 = mid + (i - (all.length - 1) / 2) * bundle, d = 'M-10 ' + y0.toFixed(1), x = -10, y = y0;
+      t.pts = [[x, y]];
+      for (j = 0; j <= m; j++) {
+        var nx = j < m ? X(j) : W + 10, ny = j < m ? mid + t.y[j] : y0, a = j < m ? nx - flat : nx, c = (x + a) / 2;
+        d += 'C' + c.toFixed(1) + ' ' + y.toFixed(1) + ' ' + c.toFixed(1) + ' ' + ny.toFixed(1) + ' ' + a.toFixed(1) + ' ' + ny.toFixed(1);
+        t.pts.push([a, ny]);
+        if (j < m) { x = nx + flat; d += 'H' + x.toFixed(1); t.pts.push([x, ny]); y = ny; }
+      }
+      t.d = d; t.node = wire(d, t.f.kind, w, svg); wires[t.id] = t.node;
+      t.node.style.setProperty('--i', Math.round(Math.min(1400, r * 160 + i * Math.min(28, 900 / all.length))));
+    });
+    if (first) rope.classList.add('weave');
+    for (j = 0; j < m; j++) {
+      half('near', j, 0, 0, rim);
+      sv('path', { 'class': 'shine', 'stroke-width': Math.max(1, rim * .16), d: 'M' + (X(j) - rx * .8) + ' ' + (mid - A * .62) + 'Q' + (X(j) - rx - rim * .1) + ' ' + (mid - A * .2) + ' ' + (X(j) - rx - rim * .1) + ' ' + (mid + A * .1) }, svg);
+    }
+    var hot = sv('g', { 'class': 'hot' }, svg);
+    box.appendChild(svg);
+    var foot = el('div'); foot.style.cssText = 'position:relative;height:' + (phone ? 44 : 48) + 'px'; box.appendChild(foot);
+    set.forEach(function (g, k) {
+      var lab = el('div', 'ring'), n = g.facts.length; lab.style.left = X(k) + 'px'; lab.style.width = Math.max(40, gap - 10) + 'px';
+      if (g.bare) lab.appendChild(el('span', 'map-name', g.name));
+      else { var a = el('a', 'map-name', g.name + (g.where === 'other' ? ' (repo)' : '')); a.href = '#w' + (from + k); a.title = g.tag || g.name; lab.appendChild(a); }
+      lab.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n))); foot.appendChild(lab);
+    });
+    rope.appendChild(box);
+    var D = { all: all, svg: svg, hot: hot, box: box, w: w, H: H, cur: null }; decks.push(D);
+    function near(e) {
+      var b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, best = null, lit = null, bd = 1e9, ld = 14;
+      all.forEach(function (t) {
+        for (var i = 1; i < t.pts.length; i++) if (px <= t.pts[i][0]) {
+          var p = t.pts[i - 1], q1 = t.pts[i], u = (px - p[0]) / (q1[0] - p[0] || 1), y = p[1] + (q1[1] - p[1]) * u * u * (3 - 2 * u), dd = Math.abs(y - py);
+          if (dd < bd) { bd = dd; best = t; }
+          if (dd < ld && !t.node.classList.contains('off')) { ld = dd; lit = t; }
+          break;
+        }
+      });
+      return lit || (bd < 14 ? best : null);
+    }
+    svg.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var t = near(e); point(D, t);
+      svg.style.cursor = t ? 'pointer' : '';
+      if (t) { var b = box.getBoundingClientRect(), x = e.clientX - b.left; tip.style.left = Math.max(16, Math.min(x - 40, W - tip.offsetWidth - 16)) + 'px'; }
+    });
+    svg.addEventListener('pointerleave', function () { point(D, null); });
+    svg.addEventListener('click', function (e) { var t = near(e); if (t) { point(D, null); jump(t.id); } });
+  }
+  var tip = el('div', 'tip hidden');
+  function point(D, t) {
+    if (D.cur === t) return; D.cur = t;
+    while (D.hot.firstChild) D.hot.removeChild(D.hot.firstChild);
+    tip.classList.toggle('hidden', !t); if (!t) return;
+    sv('path', { 'class': 'halo', d: t.d, 'stroke-width': D.w + 9 }, D.hot); wire(t.d, t.f.kind, D.w + 2, D.hot);
+    tip.textContent = ''; tip.appendChild(document.createTextNode(short(t.f.text, 220)));
+    tip.appendChild(el('small', null, (groups[+t.id.slice(1).split('-')[0]].name) + ', ' + WHO[t.f.kind].toLowerCase()));
+    D.box.appendChild(tip); tip.style.top = D.svg.clientHeight + 'px';
+  }
+  var WHO = { you: 'You', claude: 'Claude', none: 'No source' };
   function fill(n) { return pad(n) + '/' + pad(cap) + (n > cap ? ' over' : (n === cap ? ' full' : '')); }
 
-  if (!groups.length) {
-    var t0 = el('div', 'tray tray-none'), h0 = el('div', 'tray-head');
-    h0.appendChild(el('span', 'map-name', 'no notes file yet')); h0.appendChild(el('span', 'lab', '00/' + pad(cap)));
-    t0.appendChild(h0); t0.appendChild(tray({ name: 'No notes file yet', facts: [] }, 0)); trays.appendChild(t0);
-  }
   /* Nothing saved yet: the three ways a note gets here, and one thing to copy. Older data has no skills key,
      and then the page does not mention skills. */
   if (!total) {
-    var ww = el('section', 'win'); ww.id = 'wstart';
-    var wbar = el('div', 'win-bar');
-    wbar.appendChild(el('h2', 'win-name', 'start here')); wbar.appendChild(el('div', 'win-grip')); wbar.appendChild(el('span', 'lab win-tag', hasSkills ? '3 ways in' : '2 ways in'));
-    ww.appendChild(wbar);
-    [['you', 1, 'You tell it', 'A rule you state once becomes one line in a notes file. The next session has it.'],
-     ['claude', 1, 'It works it out', 'A command fails and Claude finds why. The cause is saved with a command that proves it.'],
-     ['you', 2, 'You ask twice', 'The same routine in two sessions becomes a skill, with your corrections in it.']].forEach(function (k, ki) {
-      if (ki === 2 && !hasSkills) return;
+    var ww = el('section', 'file'); ww.id = 'wstart';
+    [['you', 'You tell it', 'A rule you state once becomes one line in a notes file. The next session has it.'],
+     ['claude', 'It works it out', 'A command fails and Claude finds why. The cause is saved with a command that proves it.'],
+     ['coil', 'You ask twice', 'The same routine in two sessions becomes a skill, with your corrections in it.']].forEach(function (k) {
+      if (k[0] === 'coil' && !hasSkills) return;
       var w = el('div', 'way'), gsp = el('span', 'way-g');
-      for (var c = 0; c < k[1]; c++) gsp.appendChild(glyph(k[0]));
-      w.appendChild(gsp); w.appendChild(el('h3', 'way-h', k[2])); w.appendChild(el('p', null, k[3]));
+      gsp.appendChild(k[0] === 'coil' ? coil('') : sample(k[0]));
+      w.appendChild(gsp); w.appendChild(el('h2', 'way-h', k[1])); w.appendChild(el('p', null, k[2]));
       ww.appendChild(w);
     });
     var act = el('div', 'way-act');
     act.appendChild(el('p', null, 'Or start from what the repo already shows. In Claude Code, in that repo, say:'));
-    act.appendChild(button('key', 'Copy "learn this repo"', function () { copy('learn this repo', 'Copied. Paste it into Claude Code.'); }));
+    act.appendChild(button('key big', 'Copy "learn this repo"', function () { copy('learn this repo', 'Copied. Paste it into Claude Code.'); }));
     ww.appendChild(act);
     files.appendChild(ww);
   }
 
+  var index = document.getElementById('index'), links = [];
+  function indexed(id, name, n) {
+    var li = el('li'), a = el('a'); a.href = '#' + id; a.title = name;
+    a.appendChild(el('span', null, name)); a.appendChild(el('span', null, String(n))); li.appendChild(a); index.appendChild(li);
+    links.push({ a: a, id: id, n: n });
+  }
+  /* The ring at the head of a file's wires, seen from above: the same opening, lying down. */
+  function collar(g, x, t) {
+    var s = sv('svg', { 'class': 'collar', 'aria-hidden': 'true', focusable: 'false' }), small = G() < 60, w = G(), h = small ? 54 : 62, cy = 26, ry = small ? 6 : 12, rim = small ? 4 : 8;
+    sv('path', { 'class': 'far', 'stroke-width': rim, d: 'M0 ' + cy + 'A' + w / 2 + ' ' + ry + ' 0 0 1 ' + w + ' ' + cy }, s);
+    g.facts.forEach(function (f, i) { wire('M' + x(i).toFixed(1) + ' 0V' + h, f.kind, t, s); });
+    sv('path', { 'class': 'near', 'stroke-width': rim, d: 'M0 ' + cy + 'A' + w / 2 + ' ' + ry + ' 0 0 0 ' + w + ' ' + cy }, s);
+    return s;
+  }
+  function G() { return window.innerWidth <= 860 ? 30 : 90; }
+  var looms = [];
+  /* The bundle is one gradient, a stripe per wire; the wires of hidden notes are left out of it. */
+  function strand(L) {
+    var g = G(), n = L.g.facts.length, s = Math.min(g > 60 ? 9 : 5, (g - 14) / Math.max(1, n)), t = Math.max(1, Math.min(2, s * .6)), x0 = (g - (n - 1) * s) / 2;
+    function x(i) { return x0 + (n - 1 - i) * s; }
+    if (L.w !== g) {
+      L.w = g;
+      if (L.col) L.head.removeChild(L.col);
+      L.col = collar(L.g, x, t); L.head.appendChild(L.col);
+      L.rows.forEach(function (d, i) { d.style.setProperty('--x', x(i).toFixed(2) + 'px'); d.style.setProperty('--s', s.toFixed(2) + 'px'); d.style.setProperty('--t', t.toFixed(2) + 'px'); });
+    }
+    var stops = [];
+    for (var i = n - 1; i >= 0; i--) {
+      if (L.rows[i].classList.contains('hidden')) continue;
+      var a = (x(i) - t / 2).toFixed(2) + 'px', b = (x(i) + t / 2).toFixed(2) + 'px';
+      stops.push('transparent ' + a, 'var(--' + VAR[L.g.facts[i].kind] + ') ' + a + ' ' + b, 'transparent ' + b);
+    }
+    L.loom.style.setProperty('--bundle', stops.length ? 'linear-gradient(90deg,' + stops.join(',') + ')' : 'none');
+    Array.prototype.forEach.call(L.col.querySelectorAll('.wire'), function (w, k) { w.classList.toggle('hidden', L.rows[k].classList.contains('hidden')); });
+  }
+  var VAR = { you: 'you', claude: 'claude', none: 'bare' };
+
   groups.forEach(function (g, gi) {
-    var n = g.facts.length;
-
-    var item = el('div', 'tray');
-    var th = el('div', 'tray-head');
-    var a = el('a', 'map-name', g.name + (g.where === 'other' ? ' (repo)' : '')); a.href = '#w' + gi; if (g.tag) a.title = g.tag; th.appendChild(a);
-    th.appendChild(el('span', 'lab', pad(n) + '/' + pad(cap)));
-    item.appendChild(th); item.appendChild(tray(g, gi));
-    if (n > BLOCKS) item.appendChild(el('p', 'help more', 'First ' + BLOCKS + ' shown here; all ' + n + ' are in the list.'));
-    trays.appendChild(item);
-
-    var win = el('section', 'win'); win.id = 'w' + gi;
-    var bar = el('div', 'win-bar');
-    bar.appendChild(el('h2', 'win-name', g.name)); bar.appendChild(el('div', 'win-grip'));
-    var right = el('span', 'win-tag'); if (g.tag) right.appendChild(el('span', 'sub', g.tag));
-    right.appendChild(el('span', 'lab', fill(n))); bar.appendChild(right);
-    win.appendChild(bar);
-    var meta = el('div', 'win-meta');
-    meta.appendChild(el('span', 'sub win-path', g.path));
+    var n = g.facts.length, sec = el('section', 'file'); sec.id = 'w' + gi;
+    var head = el('div', 'file-head'), top = el('div', 'file-top');
+    top.appendChild(el('h2', 'file-name', g.name));
+    if (g.tag) top.appendChild(el('span', 'file-tag', g.tag));
+    head.appendChild(top);
+    var meta = el('div', 'file-meta');
+    meta.appendChild(el('span', 'sub' + (n >= cap ? ' over' : ''), fill(n)));
+    meta.appendChild(el('span', 'sub file-path', g.path));
     if (g.path) meta.appendChild(button('link', 'Copy path', function () { copy(g.path, 'File path copied'); }));
-    win.appendChild(meta);
-    if (!n) win.appendChild(el('p', 'none', 'No notes in this file.'));
-
+    head.appendChild(meta); sec.appendChild(head);
+    if (!n) sec.appendChild(el('p', 'none', 'No notes in this file.'));
+    var loom = el('div', 'loom'), L = { g: g, head: head, loom: loom, rows: [] };
     g.facts.forEach(function (f, fi) {
-      var d = el('details', 'row'); d.id = 'r' + gi + '-' + fi;
+      var d = el('details', 'row k-' + f.kind); d.id = 'r' + gi + '-' + fi; d.style.setProperty('--c', 'var(--' + VAR[f.kind] + ')');
       d.setAttribute('data-text', (f.raw + ' ' + g.name + ' ' + g.tag).toLowerCase());
       d.setAttribute('data-kind', f.kind);
       var s = el('summary', 'row-sum');
-      s.appendChild(el('span', 'lab', pad(fi + 1)));
-      s.appendChild(glyph(f.kind, 'row-g'));
+      s.appendChild(el('i', 'cut')); s.appendChild(el('i', 'tap'));
       var fact = rich(el('span', 'row-fact'), f.text); fact.setAttribute('data-fact', f.text); s.appendChild(fact);
-      s.appendChild(el('span', 'sub row-src', f.kind === 'you' ? 'You' : (f.kind === 'claude' ? 'Claude' : 'No source')));
+      s.appendChild(el('span', 'sub row-src', WHO[f.kind]));
       s.appendChild(el('span', 'sub row-date', month(f.month)));
       d.appendChild(s);
-      var more = el('div', 'row-more');
+      var more = el('div', 'row-more'); more.appendChild(el('i', 'cut'));
       var p = el('p', 'proof');
-      if (f.kind === 'claude' && f.check) { p.appendChild(document.createTextNode('Proved with  ')); p.appendChild(el('span', 'proof-cmd', '$ ' + f.check)); }
+      if (f.kind === 'claude' && f.check) { p.appendChild(document.createTextNode('Claude found this' + (f.month ? ' in ' + month(f.month) : '') + ' and proved it with')); p.appendChild(el('span', 'proof-cmd', '$ ' + f.check)); }
       else if (f.kind === 'claude') p.textContent = 'Claude found this, but no proof command was recorded.';
       else if (f.kind === 'you') p.textContent = 'You told Claude this' + (f.month ? ' in ' + month(f.month) : '') + '.';
       else p.textContent = 'No source recorded. Someone typed this line by hand.';
@@ -701,43 +724,28 @@
       }
       acts.appendChild(button('key', 'Copy note', function () { copy(f.text, 'Note copied'); }));
       more.appendChild(acts);
-      d.appendChild(more);
-      win.appendChild(d);
+      d.appendChild(more); loom.appendChild(d); L.rows.push(d);
     });
-    files.appendChild(win);
+    sec.appendChild(loom); files.appendChild(sec); looms.push(L); strand(L);
+    indexed('w' + gi, g.name, n);
   });
   if (hasSkills) {
     var made = 0, mended = 0;
     skills.forEach(function (s) { if (s.mark === 'created') made++; else if (s.mark === 'fixed') mended++; });
-    var sw = el('section', 'win'); sw.id = 'wskills';
-    var sbar = el('div', 'win-bar');
-    sbar.appendChild(el('h2', 'win-name', 'skills')); sbar.appendChild(el('div', 'win-grip')); sbar.appendChild(el('span', 'lab win-tag', pad(skills.length) + ' personal'));
-    sw.appendChild(sbar);
-    if (skills.length) {
-      var smeta = el('div', 'win-meta sk-meta');
-      var dir = (/^(.*[^\\\/])[\\\/]+[^\\\/]+[\\\/]+[^\\\/]+$/.exec(skills[0].path) || [])[1];
-      smeta.appendChild(el('span', 'sub win-path', dir || 'Your own skills'));
-      if (made || mended) {
-        var tally = el('span', 'sub sk-tally');
-        [[made, 'claude', 'created'], [mended, 'fix', 'fixed']].forEach(function (k) {
-          if (!k[0]) return;
-          var t = el('span'); t.appendChild(glyph(k[1])); t.appendChild(document.createTextNode(pad(k[0]) + ' ' + k[2])); tally.appendChild(t);
-        });
-        smeta.appendChild(tally);
-      }
-      sw.appendChild(smeta);
-    } else {
-      sw.appendChild(el('p', 'none', 'No personal skills yet. Ask for the same workflow twice and Claude saves it as a skill; it then appears here.'));
-    }
+    var sw = el('section', 'file'); sw.id = 'wskills';
+    var sh = el('div', 'file-head'), stop = el('div', 'file-top'); stop.appendChild(el('h2', 'file-name', 'skills')); sh.appendChild(stop);
+    var smeta = el('div', 'file-meta');
+    smeta.appendChild(el('span', 'sub', plural(skills.length, 'personal skill') + (made ? ', ' + made + ' created by the plugin' : '') + (mended ? ', ' + mended + ' fixed by it' : '')));
+    if (skills.length) smeta.appendChild(el('span', 'sub file-path', (/^(.*[^\\\/])[\\\/]+[^\\\/]+[\\\/]+[^\\\/]+$/.exec(skills[0].path) || [])[1] || 'Your own skills'));
+    sh.appendChild(smeta); sw.appendChild(sh);
+    if (!skills.length) sh.appendChild(el('p', 'none', 'No personal skills yet. Ask for the same workflow twice and Claude saves it as a skill; it then appears here.'));
     skills.forEach(function (s, si) {
       var label = s.mark === 'created' ? 'Created by plugin' : (s.mark === 'fixed' ? 'Fixed by plugin' : '');
       var d = el('details', 'row row-sk'); d.id = 'sk' + si;
       d.setAttribute('data-text', (s.name + ' ' + s.desc + ' ' + label + ' skill').toLowerCase());
       d.setAttribute('data-kind', 'skill');
-      var sum = el('summary', 'row-sum');
-      sum.appendChild(el('span', 'lab', pad(si + 1)));
-      sum.appendChild(glyph(s.mark === 'created' ? 'claude' : (s.mark === 'fixed' ? 'fix' : 'you'), 'row-g'));
-      var body = el('span', 'sk-body');
+      var sum = el('summary', 'row-sum'), body = el('span', 'sk-body');
+      sum.appendChild(coil(s.mark));
       body.appendChild(el('span', 'sk-name', s.name));
       body.appendChild(el('span', 'sk-desc', s.desc || 'No description found in its SKILL.md.'));
       sum.appendChild(body);
@@ -745,15 +753,13 @@
       d.appendChild(sum);
       var more = el('div', 'row-more');
       if (s.path) {
-        var where = el('p', 'proof');
-        where.appendChild(document.createTextNode('Saved at  ')); where.appendChild(el('span', 'proof-cmd', s.path));
-        more.appendChild(where);
+        var where = el('p', 'proof', 'Saved at');
+        where.appendChild(el('span', 'proof-cmd', s.path)); more.appendChild(where);
       }
       var why = el('p', 'proof');
       if (s.line) {
         var ld = logDate(s.line);
-        why.appendChild(document.createTextNode('Last change logged' + (ld.date ? ' ' + ld.date : '') + ':  '));
-        why.appendChild(el('span', 'proof-cmd', ld.text));
+        why.textContent = 'Last change logged' + (ld.date ? ' ' + ld.date : '') + ': ' + ld.text;
       } else why.textContent = 'The change log does not show the plugin creating or fixing this skill.';
       more.appendChild(why);
       if (s.path) {
@@ -761,19 +767,16 @@
         sacts.appendChild(button('key', 'Copy path', function () { copy(s.path, 'Skill path copied'); }));
         more.appendChild(sacts);
       }
-      d.appendChild(more);
-      sw.appendChild(d);
+      d.appendChild(more); sw.appendChild(d);
     });
     files.appendChild(sw);
+    indexed('wskills', 'skills', skills.length);
   }
-  if (groups.length) {
-    var legend = el('div', 'legend');
-    [['you', 'you said it', 1], ['claude', 'Claude proved it', 1], ['none', 'no source', by.none], ['empty', 'free slot', 1]].forEach(function (k) {
-      if (!k[2]) return;
-      var s = el('span'); s.appendChild(glyph(k[0])); s.appendChild(document.createTextNode(k[1])); legend.appendChild(s);
-    });
-    document.querySelector('.head-main').appendChild(legend);
-  }
+  /* The wires are drawn in when the page is opened, not when it reloads itself after a change. */
+  var fresh = true;
+  try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
+  weave(fresh);
+  window.addEventListener('resize', function () { weave(false); looms.forEach(strand); apply(); });
 
   function jump(id) {
     var d = document.getElementById(id); if (!d) return;
@@ -784,13 +787,13 @@
 
   /* Status: what the home screen says, for someone who only has the page open. */
   var stat = document.getElementById('stat'), today0 = new Date(); today0.setHours(0, 0, 0, 0);
-  function statRow(k, v, cls) { stat.appendChild(el('dt', 'sub', k)); stat.appendChild(el('dd', cls || null, v)); }
+  function statRow(k, v, cls) { stat.appendChild(el('dt', null, k)); stat.appendChild(el('dd', cls || null, v)); }
   if (data.mode) statRow('Mode', data.mode === 'ask' ? 'ask: Claude proposes, you confirm' : 'auto: Claude saves and tells you');
   var cd = day(data.cleanupDue), dd = day(data.digestDue);
   if (cd) statRow('Notes check', cd.time <= today0.getTime() ? 'due: say "clean up my notes"' : cd.text, cd.time <= today0.getTime() ? 'due' : null);
   if (data.digest === 'off') statRow('Digest', 'off');
   else if (dd) statRow('Digest', dd.time <= today0.getTime() ? 'due with your next request' : dd.text);
-  if (stat.children.length) document.getElementById('statblock').className = 'rail-block';
+  if (stat.children.length) document.getElementById('statblock').classList.remove('hidden');
 
   var once = document.getElementById('once'), seen = 0;
   data.once.forEach(function (l) {
@@ -800,11 +803,11 @@
     li.appendChild(t); li.appendChild(el('span', null, m[2] + (m[3] ? ' (' + m[3].trim() + ')' : '')));
     once.appendChild(li); seen++;
   });
-  if (seen) document.getElementById('onceblock').className = 'rail-block';
+  if (seen) document.getElementById('onceblock').classList.remove('hidden');
 
   var own = document.getElementById('own');
   data.own.slice(0, 13).forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l)); own.appendChild(li); });
-  if (own.children.length) document.getElementById('ownblock').className = 'rail-block';
+  if (own.children.length) document.getElementById('ownblock').classList.remove('hidden');
 
   var log = document.getElementById('log');
   var entries = data.log.filter(function (l) { return l.trim() && !/^\s*#/.test(l) && !NOCHANGE.test(l) && /[^\s\-*]/.test(l); })
@@ -820,25 +823,42 @@
 
   /* Filter: the text box and the source buttons work together. */
   var q = document.getElementById('q'), chips = document.getElementById('chips'), source = 'all', chipEls = [];
+  /* The words that matched are lit in place, without touching the text of a note. */
+  function mark(term) {
+    if (!window.Highlight || !CSS.highlights) return;
+    CSS.highlights.delete('found'); if (!term) return;
+    var hl = new Highlight(), n, i, w = document.createTreeWalker(files, NodeFilter.SHOW_TEXT);
+    while ((n = w.nextNode())) {
+      if (!n.parentNode.closest('.row-fact, .sk-body, .file-name')) continue;
+      var low = n.data.toLowerCase(); if (low.length !== n.data.length) continue;
+      for (i = low.indexOf(term); i !== -1; i = low.indexOf(term, i + term.length)) { var r = new Range(); r.setStart(n, i); r.setEnd(n, i + term.length); hl.add(r); }
+    }
+    CSS.highlights.set('found', hl);
+  }
   function paintChips() { chipEls.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-src') === source ? 'true' : 'false'); }); }
   function apply() {
-    var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false;
+    var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false, found = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) {
       var hit = (!term || d.getAttribute('data-text').indexOf(term) !== -1) && (source === 'all' || d.getAttribute('data-kind') === source);
       d.classList.toggle('hidden', !hit);
-      if (cells[d.id]) cells[d.id].classList.toggle('cell-off', !hit);
-      if (hit) any = true;
+      if (wires[d.id]) wires[d.id].classList.toggle('off', !hit);
+      if (hit) { any = true; found++; }
     });
-    Array.prototype.forEach.call(files.querySelectorAll('.win'), function (w) {
-      w.classList.toggle('hidden', active && !w.querySelector('.row:not(.hidden)'));
+    links.forEach(function (l) {
+      var sec = document.getElementById(l.id), k = sec.querySelectorAll('.row:not(.hidden)').length;
+      sec.classList.toggle('hidden', active && !k); l.a.parentNode.classList.toggle('hidden', active && !k);
+      l.a.lastChild.textContent = active ? k : l.n;
     });
+    looms.forEach(strand);
     document.getElementById('nomatch').classList.toggle('hidden', any || !active);
+    document.getElementById('tally').textContent = active ? found + ' found' : '';
+    mark(term);
   }
   if (total) {
     [['all', 'All', total, ''], ['you', 'You', by.you, 'you'], ['claude', 'Claude', by.claude, 'claude'], ['none', 'No source', by.none, 'none']].forEach(function (k) {
       if (!k[2] && k[0] !== 'all') return;
       var c = button('chip', '', function () { source = k[0]; paintChips(); apply(); });
-      if (k[3]) c.appendChild(glyph(k[3]));
+      if (k[3]) c.appendChild(sample(k[3]));
       c.appendChild(document.createTextNode(k[1] + ' ' + k[2]));
       c.setAttribute('data-src', k[0]); chips.appendChild(c); chipEls.push(c);
     });
