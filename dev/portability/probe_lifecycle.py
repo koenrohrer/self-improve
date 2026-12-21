@@ -213,8 +213,8 @@ def clear_chat(home, work, path, env, settings, receipt, server, change):
         raise RuntimeError("terminal did not reach " + state)
 
     def enter(text, state):
-        child.send(text)
-        time.sleep(0.25)  # Let the terminal finish paste detection before Enter.
+        child.send("\x1b[200~" + text + "\x1b[201~")
+        time.sleep(0.5)  # Finish bracketed paste before submitting.
         child.send("\r")
         wait(state)
 

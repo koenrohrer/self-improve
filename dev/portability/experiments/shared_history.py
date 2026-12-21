@@ -1,4 +1,4 @@
-"""Linux Codex 0.172.0-alpha.2 only. See shared_history.md."""
+"""Pinned Codex builds. See shared_history.md."""
 from http.server import ThreadingHTTPServer
 import json
 import os
@@ -47,7 +47,7 @@ def trial(lab, server, source):
                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
     version = subprocess.check_output(["codex", "--version"], env=env, cwd=work,
                                       text=True, stderr=subprocess.DEVNULL).strip()
-    require(version == "codex-cli 0.172.0-alpha.2", "unverified build")
+    require(version in ("codex-cli 0.172.0-alpha.2", "codex-cli 0.179.0"), "unverified build")
     conf = cfg / "config.toml"
     conf.write_text(f"""
 project_doc_max_bytes = 0

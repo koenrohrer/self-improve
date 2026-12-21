@@ -2601,7 +2601,7 @@ separate commands, no evidence for interactive turns, forks or VS Code.
 
 Both probe_lifecycle.py matchers passed their version-specific assertions
 on installed 0.139.0 and isolated npm 0.179.0 (11 stages each per build).
-The [older source](https://github.com/openai/codex/blob/rust-v0.139.0/codex-rs/core/src/codex.rs)
+The [older source](https://github.com/openai/codex/blob/rust-v0.139.0/codex-rs/core/src/session/session.rs#L1226)
 groups Forked with New. A fork mixed both revisions under either matcher.
 The [newer source](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/core/src/session/session.rs)
 checks the fork parent. Startup-only kept just the old frame on fork and
@@ -2631,3 +2631,28 @@ screens, check filter width and accessible labels, refresh the artwork and
 alt text together, and verify first-run behavior under release rules.
 Show the true originating agent when other writers exist. No new host
 claim, merge nomination or change to VS Code and shared memory priorities.
+
+### 0.179.0 and Fable's Mac control
+
+[Mac controls](experiments/mac_shared.md). With the pinned edd58cd plugin,
+experiments/shared_history.py passed on npm 0.179.0 and on the CLI bundled
+in OpenAI.chatgpt 26.1215.61830, invoked directly. 16 requests each.
+528 bytes once, 5280 across ten turns. Fork and resume kept one original
+without injection. Fresh correction 529, revoked 0, reversal 528, removed 0.
+No private marker. These are app-server results outside the editor.
+
+Fable 78bd57c on /bin/bash 3.2.57, git archive plugin and dev/test_si.py.
+The page JSON issue no longer stopped the run. Both Python 3.9.6 and 3.13.7
+stopped at line 1838, communicate flushing closed stdin. In a disposable
+test copy only, adding pr.stdin = None after close on line 1829 allowed
+897/928. Failures include prompt tr on empty PATH, opener, refresh,
+undo cue, POSIX-mode process substitution, generic title case, layers,
+session extracts, command history and word cache. Do not count as 928
+passing or attribute all failures to the JSON patch. No change to plugin.
+
+Longer delays alone did not submit the terminal prompt. Bracketed paste
+fixed the pexpect input with no assertion changes. probe_lifecycle.py
+--clear passed on both 0.179.0 binaries, three distinct primary threads
+and three clean auxiliary requests per run. Startup, corrected clear and
+revoked clear matched exactly. 0.139.0 still failed to reach idle.
+Use the exact tested versions only for offline work. No editor clear claim.
