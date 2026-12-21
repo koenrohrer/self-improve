@@ -212,7 +212,7 @@ prune_seen() {  # keep seen.log short: nothing older than 90 days, at most 300 l
 }
 prune_once() {  # drop done-once lines a personal skill covers by now, and lines older than 90 days
   [ "${#ONCE[@]}" -gt 0 ] || return 0
-  local line q stem f n l flat keep changed=0 cut=""
+  local line q stem f n flat keep changed=0 cut=""
   is_date "$T" && { add_days "$T" -90; cut="$OUT"; }
   shopt -s nocasematch
   W=()
@@ -1070,7 +1070,7 @@ mode_session_start() {
 
 # ---------- status (home skill) ----------
 mode_status() {
-  local sid="" dir="${2:-$PWD}" version="" saving="on" mode cap line f first facts=0 files=0 skills=0 n cold=0
+  local sid="" dir="${2:-$PWD}" version="" saving="on" mode cap line f facts=0 files=0 skills=0 n cold=0
   clean_id "${1:-}"; sid="$ID"
   today; load_settings; load_state
   read_lines "$ROOT/.claude-plugin/plugin.json"
@@ -1579,7 +1579,7 @@ mode_note() {
   fi
 
   # the file
-  local f shown name first="" title topic=""
+  local f shown name title topic=""
   shopt -s nocasematch
   if [[ $where == repo ]]; then
     shopt -u nocasematch
@@ -1629,7 +1629,7 @@ mode_note() {
   mkdir -p "$RULES" "$SI" 2>/dev/null
   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
   read_lines "$f"
-  local cur=("${L[@]}") i hits=() n out=() said=() k low lowpart
+  local cur=("${L[@]}") i hits=() n out=() said=() k low
   # --remove and --replace name a line by a part of it
   if [ -n "$remove$replace" ]; then
     low="$remove$replace"
@@ -2021,7 +2021,7 @@ mode_sessions() {
   [ "$worked" = 1 ] || return 0
   # what Claude worked out: a command that failed and a later one of the same program that worked
   while IFS= read -r f; do [ -f "$f" ] && worked_pairs "$f"; done <<< "$files"
-  local wout=() wn=0 wlast="" wd wr wf we ww parts
+  local wout=() wn=0 wlast="" wd wr wf we ww
   for line in "${WP[@]+"${WP[@]}"}"; do
     IFS=$'\t' read -r wd wr wf we ww <<< "$line"
     is_date "$wd" || continue
@@ -2202,7 +2202,7 @@ told_touch() {  # told_touch PROMPT DIR -> TT: the told line that shares most wo
   return 0
 }
 mode_told() {  # told [DIR]
-  local dir="${1:-$PWD}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat src
+  local dir="${1:-$PWD}" top f first line text i j k n tmp="$SI/told.tmp.$$" all="" pat
   local T_TEXT=() T_FILE=() T_KW=() max=60 left=0
   repo_root "$dir"; top="$R"
   for f in "$RULES"/*.md "$COLD"/*.md "$top/CLAUDE.local.md"; do
@@ -2237,7 +2237,7 @@ mode_told() {  # told [DIR]
     fi
   fi
   local capped=0; n=0; while IFS= read -r line; do n=$((n + 1)); done < "$tmp"; [ $n -ge 4000 ] && capped=1
-  local shown=() joined="" out=() pathscore fscore best bi cand cfile ctext cn sc files_seen nfile perfile total
+  local shown=() joined="" out=() best bi cand cfile ctext cn sc files_seen total
   shopt -s nocasematch
   for (( i = 0; i < ${#T_TEXT[@]}; i++ )); do
     out+=("$((i + 1)). \"${T_TEXT[$i]}\" (${T_FILE[$i]})")

@@ -2306,6 +2306,8 @@ for app, new, no in (("codex", ("startup", "clear"), ("resume", "fork", "compact
     fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
     b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
     ok(f"agents, {app}: a line with a secret in it stays here, the rest goes", fake not in out and "Now ms" in out, "the line was sent" if fake in out else out)
+    fake2 = "Qw7hT9zLp02XmVb81KsdRt" + "A4cE6gJ8nR"; b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The staging password is <{fake2}> (2026-12, told by user)\n- The token goes in <DEPLOY_TOKEN_2> (2026-12, told by user)\n"); out = start(b, app, new[0])[1]
+    ok(f"agents, {app}: a secret in brackets stays here too, a placeholder goes", fake2 not in out and "DEPLOY_TOKEN_2" in out, "the line was sent" if fake2 in out else out)
     moved = b.root / "moved plugin"; shutil.copytree(PLUGIN, moved); b.run("session-start", stdin="{}", plugin=moved, script=moved / "hooks/si.sh")
     ok(f"agents, {app}: after an update the next Claude Code session points it at the new folder", "moved" in b.read("self-improve/agent-notes.sh") and "Now ms" in start(b, app, new[0])[1], b.read("self-improve/agent-notes.sh"))
     shutil.rmtree(moved); ok(f"agents, {app}: plugin removed, no notes and no error", start(b, app, new[0]) == (0, "", ""))

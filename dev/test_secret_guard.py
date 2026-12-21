@@ -256,6 +256,14 @@ def main():
         ("Write a key to source code", 0, payload("Write", file_path="/home/kr/proj/tests/fixtures/keys.py", content=f"FAKE = '{key}'\n"), {}, None),
         ("Write a key to Claude settings", 0, payload("Write", file_path="/home/kr/.claude/settings.json", content=json.dumps({"env": {"X_KEY": key}})), {}, None),
         ("Read of a rules file", 0, payload("Read", file_path=RULES), {}, None),
+        # since 0.2.116: a secret in brackets is no placeholder (experiment 191)
+        *[(f"Write a secret in brackets: {n}", 2, payload("Write", file_path=RULES, content=s % V32), {}, V32) for n, s in (
+            ("angle", "password: <%s>"), ("angle, in a sentence", "The API key is <%s>"), ("a header", "Authorization: Bearer <%s>"), ("quotes and angle", 'token = "<%s>"'),
+            ("one quote and angle", "client_secret: '<%s>'"), ("brace", "password: {%s}"), ("two braces", "password: {{%s}}"), ("behind a placeholder", "user <name>, password <%s>"))],
+        ("Write a short password in angle brackets", 2, payload("Write", file_path=RULES, content="password: <o9bn6wzzT4>"), {}, "o9bn6wzzT4"),
+        *[(f"Write a placeholder in brackets: {s}", 0, payload("Write", file_path=RULES, content=s), {}, None) for s in (
+            "password: <password>", "token: <ghp_your_token_here>", "key: <sha256sum>", "API key: <API_KEY_2>", "secret: <oauth2-client-secret>", "password: {db1_password}",
+            "password: {{ vault_db2_password }}", "token: ${{ secrets.NPM_TOKEN_V2 }}", "password: <min-12-characters>", "key: <Base64Key>")],
         ("another tool entirely", 0, payload("Grep", pattern=key, path="/home/kr/.claude/rules"), {}, None),
         ("pretty-printed hook JSON", 2, payload("Write", file_path=RULES, content=note), {"indent": 2}, key),
         ("key right after a tab", 2, payload("Write", file_path=RULES, content=f"key:\t{FAKE['portkey-style key']}"), {}, FAKE["portkey-style key"]),
@@ -263,7 +271,8 @@ def main():
         ("long safe file", 0, payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 4000), {}, None),
         ("content with quotes and backslashes, safe", 0, payload("Write", file_path=RULES, content='- Run `grep -n "make_gateway_client" src\\llm\\part01.py` (2026-12, found by Claude, check: `dir src\\llm`)'), {}, None),
     ]
-    raw_cases = [("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
+    esc = lambda s: json.dumps(payload("Write", file_path=RULES, content=s)).replace("<", "\\u003c").replace(">", "\\u003e")
+    raw_cases = [("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
 
     fails = 0
     t0 = time.time()
@@ -350,6 +359,11 @@ def main():
            ("200 KB heredoc into a notes file", 0, payload("Bash", command="cat > ~/.claude/rules/big.md <<'EOF'\n" + '- a line with a "quoted" word and a path C:\\Users\\x (2026-12)\n' * 3000 + "EOF")),
            ("key at the end of a 250 KB skill", 2, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + FAKE["github token"])),
            ("100 KB of plain note lines", 0, payload("Write", file_path=RULES, content="- fact line number one (2026-12, told by user)\n" * 2100)),
+           # since 0.2.116 (experiment 192): the time grows with the length also when the secret has no known opening, or brackets do not close
+           ("a password at the end of 200 KB of short lines", 2, payload("Write", file_path=RULES, content="- fact line\n" * 17000 + f"password: {V32}\n")),
+           ("a password in brackets in the middle of 150 KB", 2, payload("Write", file_path=RULES, content="- fact line\n" * 6000 + f"password: <{V32}>\n" + "- fact line\n" * 6000)),
+           ("a password in the middle of one line of 100 KB", 2, payload("Write", file_path=RULES, content="fact word " * 5000 + f"password: {V32} " + "fact word " * 5000)),
+           ("200 KB of opening brackets", 0, payload("Write", file_path=RULES, content="a { b1 " * 28000)),
            ("400 KB file outside the notes", 0, payload("Write", file_path="/home/kr/proj/src/big.py", content="x = 1  # some line of code here\n" * 12000))]
     for name, want, data in big:
         t1 = time.time(); code, _ = run(data); dt = time.time() - t1
