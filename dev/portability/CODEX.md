@@ -2723,3 +2723,19 @@ shared_history, shared_start, 14 eligible rows, 56 commands, 24 previews,
 28 checkout cases and 24 pause cases passed. Eight pending operations
 still survived a target pause cycle. A normal disposable editor opened
 restricted. UI inspection timed out twice. No trust override, no chat.
+
+### Native plugin path and duplicate startup on Copilot CLI 1.0.129
+
+[Control](experiments/copilot_plugin.py), plan b06378f. Run with the paired
+clients on PATH. Legacy plugin.json plus hooks/hooks.json with --plugin-dir,
+then the same command in user hooks. Absent 0, plugin 1, both 2, user 1,
+removed 0 exact markers in successful requests. Both invocations share
+the ID. No host deduplication. Diagnostic failure pinned as a regression.
+
+Initial receipt checks assumed process cwd was the project. Plugin commands
+ran at the plugin root, with CLAUDE_PLUGIN_ROOT, COPILOT_PLUGIN_ROOT and
+PLUGIN_ROOT matching. User commands ran at the project. COPILOT_HOOK_DIR
+matched each hooks directory. Event cwd and COPILOT_PROJECT_DIR agreed on
+the project throughout. Never resolve repository approval from plugin cwd.
+No proof of released hook compatibility. In a scratch copy, changing the
+paired receipt to nonexclusive creation failed the duplicate race as intended.

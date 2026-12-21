@@ -58,3 +58,17 @@ Count invocations, resolved root variables, sources, matching IDs, and
 exact frame multiplicity independently. Never depend on deduplication
 without evidence. Missing output or duplicate context fails that route.
 No released hook execution. No live models.
+
+## Interactive fork attribution after the plugin control
+
+An exploratory 1.0.129 terminal replay returned the same marker from
+every startup callback. Two original turns, /fork and /clear showed one
+copy per request, with sources new, resume, new. That cannot distinguish
+inheritance from a new injection. Compare a different marker per callback
+against no output on resume. Use the CLI's single-session trust choice
+only in a newly created empty Git repo. No tool permissions. Require
+exactly four primary requests, intact parent prompts and replies on fork,
+clean history on clear, three distinct IDs, matching prompt receipts and
+one callback per session. An original marker on fork means retention, a
+resume marker means injection. Both blocks reinjection. Neither means
+loss. Clear must have only the final marker. Preserve D8 regardless.
