@@ -1362,6 +1362,9 @@ not released. Three quarters of the time went to rules that most lines cannot ma
 Experiment 194 (`experiments/E194-secrets-in-brackets-fourth-attempt.md`) asked the rules for single lines only about lines they can match, which saved most of the time. All eight conditions held on four systems:
 released as 0.2.116. The gap its probe left out, a secret behind "login for the ... password", is the next question.
 
+Experiment 195 (`experiments/E195-login-for-the-portal.md`) closed the gap that experiment 192 had found: 56 to 58 of 60 lines like "Admin sign-on for the wiki password: x" stopped, 0 before, and nothing harmless newly refused.
+The guard was scored again on CredData's held-out half: 2,607 of 5,398 (48.3%) caught.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

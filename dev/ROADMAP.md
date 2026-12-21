@@ -447,7 +447,8 @@ step behind its own experiment with the plan committed first:
      Experiment 192: the second attempt: brackets solved, secrets in long texts 18 to 19 of 24 against 3 to 7, 23 were asked for. Not released. Found: "Login for the admin portal password: <value>" passes the guard.
      Experiment 193: the third attempt: secrets stopped, but up to 8 of 24 clean long texts refused on slow machines. Not released.
      Experiment 194: the fourth attempt: brackets, long texts, a refusal when the time runs out, and three quarters of the time saved. **0.2.116.**
-     Next: "Login for the admin portal password: <value>", which the guard lets pass; then an experiment on
+     Experiment 195: that gap, and CredData again: 56 to 58 of 60 stopped against 0. **0.2.117.**
+     Next: the scan of saved notes (item 12 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
      instead of running it. Done from that list: a folder with more than fits;

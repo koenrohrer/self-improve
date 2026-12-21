@@ -30,6 +30,16 @@ the held-out half was scored again. The second scoring is what is reported.
 | Held-out half, caught, leaving out UUIDs | 1,696 of 3,607 (47.0%) | 2,604 of 3,607 (72.2%) |
 | Real notes, skills, logs and replies from our test rounds: refused | 0 of 6,059 lines | 0 of 6,059 lines |
 
+**Scored again on 2026-12-21** (experiment 195), on the same 25,114 lines; 0.2.43 was run again and gives the numbers above:
+
+| Held-out half | 0.2.43 | 0.2.115 | 0.2.116 | 0.2.117 |
+|---|---|---|---|---|
+| caught | 2,638 of 5,398 (48.9%) | 2,607 of 5,398 (48.3%) | 2,607 of 5,398 (48.3%) | 2,607 of 5,398 (48.3%) |
+| caught, leaving out UUIDs | 2,604 of 3,607 (72.2%) | 2,574 of 3,607 (71.4%) | 2,574 of 3,607 (71.4%) | 2,574 of 3,607 (71.4%) |
+| false alarms | 630 of 19,716 (3.20%) | 608 of 19,716 (3.08%) | 608 of 19,716 (3.08%) | 608 of 19,716 (3.08%) |
+
+0.2.43 catches 31 more and refuses 22 more harmless lines. The kinds that differ, credentials: UUID 34 then, 33 now, of 1791; Password 898 then, 887 now, of 1164; Token 353 then, 346 now, of 395; PEM Private Key 285 then, 290 now, of 290; Key 174 then, 175 now, of 285; Nonce 58 then, 39 now, of 97. Harmless lines: Password 191 then, 162 now, of 3054; Secret 24 then, 23 now, of 792; Salt 0 then, 1 now, of 33. The changes from 0.2.103 to 0.2.105, which leave ids, fingerprints and stored hashes alone, came in between; which of them each line goes back to was not looked up.
+
 How to read this:
 
 - **The held-out number is the honest one.** The tuning half improved by 50 points and the held-out half by 17. Part of

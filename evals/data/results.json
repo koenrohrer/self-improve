@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.116",
+ "plugin_version": "0.2.117",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -12571,6 +12571,77 @@
     ]
    },
    "decision": "released as 0.2.116"
+  },
+  "E195": {
+   "question": "is a secret stopped behind words like \"login for the portal\", and what does the guard catch on CredData",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.116",
+   "checks": [
+    979,
+    979
+   ],
+   "checks_bash_3_2": [
+    972,
+    972
+   ],
+   "guard_checks": [
+    249,
+    249
+   ],
+   "login_for_stopped_of_60": {
+    "r": [
+     0,
+     0
+    ],
+    "v": [
+     56,
+     58
+    ]
+   },
+   "creddata_held": {
+    "v117": {
+     "caught": [
+      2607,
+      5398
+     ],
+     "false_alarms": [
+      608,
+      19716
+     ]
+    },
+    "v116": {
+     "caught": [
+      2607,
+      5398
+     ],
+     "false_alarms": [
+      608,
+      19716
+     ]
+    },
+    "v115": {
+     "caught": [
+      2607,
+      5398
+     ],
+     "false_alarms": [
+      608,
+      19716
+     ]
+    },
+    "v43": {
+     "caught": [
+      2638,
+      5398
+     ],
+     "false_alarms": [
+      630,
+      19716
+     ]
+    }
+   },
+   "decision": "released as 0.2.117"
   }
  }
 }

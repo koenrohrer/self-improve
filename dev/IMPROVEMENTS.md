@@ -27,9 +27,9 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 | 11 | The secret guard stops secrets in brackets and deep in long files | 0 of 75 in plain brackets, 5 to 11 of 24 in long files | at least 90% and 23 of 24, no clean text refused, on four systems | **done** in 0.2.116 (experiment 194): 74 of 75, 24 of 24 |
 | 12 | A look through saved notes for secrets that an older guard let in | none | 40 planted secrets in notes, skills and the log: at least 38 found; none of 200 clean notes named; it shows the file and line, never the value; nothing is changed without a yes | open |
 | 13 | A write the guard cannot check in time is refused | it goes through | every text over the time limit is refused with a reason, on every system; no clean text up to 200 KB reaches the limit | **done** in 0.2.116 (experiment 194) |
-| 14 | A fresh score on the public credential set | last scored before 0.2.112 | the set of `evals/guard` scored on GitHub's machines for the released guard; recall not lower than the last score and false alarms not higher, or the difference explained line by line | open |
+| 14 | A fresh score on the public credential set | last scored before 0.2.112 | the set of `evals/guard` scored on GitHub's machines for the released guard; recall not lower than the last score and false alarms not higher, or the difference explained line by line | working: scored for 0.2.117 (experiment 195): 2,607 of 5,398 caught, 0.2.43 2,638; false alarms 608 against 630; the 31 lines are not explained yet |
 | 15 | A full history, and one step back for any note | "undo that" for the latest save; the log keeps old text | any of the last 100 changes can be listed and taken back by a script; 100 of 100 random sequences of saves, edits and undos end byte for byte where they should | open |
-| 31 | "Login for the admin portal password: ..." is stopped (found on the way) | 14 of 16 wordings saved | at least 90% of 60 such lines stopped, and no more lines about ids and tickets refused than today | working |
+| 31 | "Login for the admin portal password: ..." is stopped (found on the way) | 14 of 16 wordings saved | at least 90% of 60 such lines stopped, and no more lines about ids and tickets refused than today | **done** in 0.2.117 (experiment 195): 56 to 58 of 60 |
 
 ## What it can do
 

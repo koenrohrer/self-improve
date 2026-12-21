@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.117
+The secret guard stops "Login for the admin portal password: <value>".
+
+- **The gap.** The guard took any words before "for", "of" or "about" for the name of the value, as in "Ticket for the rotated token: OPS-1234", and so let "Admin sign-on for the wiki password: ..." be saved. The words before it now have to name something a value can be: an id, a ticket, a commit, a path and some fifty more. Lines about "credentials" are judged as before.
+- **The evidence.** Experiment 195, on Ubuntu 26.04 and 24.04, macOS 15 and the owner's Mac, three seeds each: 56 to 58 of 60 such lines stopped, 0 before. Of 60 lines about ids, tickets and paths and of 1,943 recorded harmless lines not one more was refused.
+- **The public credential set, scored again.** On the half of CredData that is kept aside from tuning, the guard catches 2,607 of 5,398 (48.3%) of the credentials in other people's code, and refuses 608 of 19,716 (3.08%) of the harmless lines. 0.2.43, the last version scored, gets 2,638 of 5,398 (48.9%) and 630 of 19,716 (3.20%) on the same lines: it stopped 31 more secrets and 22 more harmless lines (`evals/guard/README.md` has the kinds). So about half of the secrets in code still pass: the rule never to save one is the first line of defence.
+- **Still open.** A short password in `{...}`, a password without a digit, one under eight characters in `<...>`; and "Vault path for the wiki password: <a real password>", where the words say it is a path. The list of words is English.
+- **Not covered.** Windows. How people really word such lines: the test lines are made up.
+- Script checks: 972 with bash 3.2; 979 with a newer bash. 7 new ones of the secret guard (now 249).
+
 ## 0.2.116
 The secret guard now stops a real secret in brackets, and one that stands anywhere in a long file.
 
