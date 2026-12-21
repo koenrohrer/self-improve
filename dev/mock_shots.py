@@ -143,14 +143,14 @@ def main():
         b = pw.chromium.launch(channel="chrome", args=["--no-sandbox"])
         for scheme in ("light", "dark"):
             ctx = b.new_context(viewport={"width": 1280, "height": 800}, color_scheme=scheme, device_scale_factor=1.5)
-            pg = ctx.new_page(); pg.goto(shown.as_uri()); pg.wait_for_timeout(600)
+            pg = ctx.new_page(); pg.goto(shown.as_uri()); pg.wait_for_timeout(2500)      # the wires have been drawn in
             save(pg, f"notes-page-{scheme}")
             # the list, with one note open: where it came from, how to check it, and the buttons that copy a request
             row = pg.locator("summary.row-sum", has_text="Webhooks return 401 without the X-Team header")
             row.click()
             pg.wait_for_timeout(300)
-            pg.evaluate("(() => { const r = [...document.querySelectorAll('section.win')].find(w => w.textContent.includes('Webhooks return 401')); window.scrollTo(0, r.getBoundingClientRect().top + window.scrollY - 150); })()")
-            pg.wait_for_timeout(300)
+            pg.evaluate("(() => { const r = [...document.querySelectorAll('section.file')].find(w => w.textContent.includes('Webhooks return 401')); window.scrollTo(0, r.getBoundingClientRect().top + window.scrollY - 90); })()")
+            pg.mouse.move(2, 400); pg.wait_for_timeout(400)
             save(pg, f"notes-list-{scheme}")
             ctx.close()
         b.close()

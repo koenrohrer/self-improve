@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Claude Code that keeps what you teach it: it saves what you tell it, keeps what it proves, and turns what you repeat into a skill. A tray holds one cube for each note: one colour for a note you stated, amber for one Claude proved, an outline for a free slot.">
+    <img src="assets/readme/hero-light.svg" width="880" alt="self-improve, a plugin for Claude Code. Claude Code that keeps what you teach it: it saves what you tell it, keeps what it proves, and turns what you repeat into a skill. Below it a bundle of wires runs through five rings: a ring is a notes file and a wire is a note, red for one you stated, a twisted pair for one Claude proved.">
   </picture>
 </p>
 
@@ -77,21 +77,21 @@ If you would rather be asked first, say "switch self-improve to ask mode": every
 
 ## See what it knows
 
-Ask for the notes page. It is one HTML file on your computer with a cube for every note; open a note and it shows where the note came from and gives you a request to paste back to Claude to change or remove it.
+Ask for the notes page. It is one HTML file on your computer. Every file is a ring and every note a wire that runs through the ring of its file: red for what you said, a twisted pair for what Claude found and proved. Point at a wire to read its note, or type a word to light the wires that match. Open a note and it shows where it came from and gives you a request to paste back to Claude to change or remove it.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-page-dark.png">
-    <img src="assets/notes-page-light.png" width="860" alt="The notes page of the plugin. Title: What Claude has learned. 31 notes in 8 files and 4 skills. Eight trays, one per file (azure-pipelines, dynatrace, n8n, portkey, terraform, working-style, this repo, n8n-automation), each holding one cube per note: blue for a note the user stated, amber for one Claude proved.">
+    <img src="assets/notes-page-light.png" width="860" alt="The notes page of the plugin. Title: What Claude has learned. 31 notes in 8 files and 4 skills. Below a search line, eight rings in a row, one per file (azure-pipelines, dynatrace, n8n, portkey, terraform, working-style, this repo, n8n-automation), with 31 wires woven through them. Each wire is bright where it runs through the ring of its own file and dark where it passes the others: red for a note the user stated, a twisted pair for one Claude proved. Under each ring is its count, such as 04/30.">
   </picture>
 </p>
 
-<p align="center"><em>The notes page shows everything Claude has learned, one cube per note. The notes in this picture are invented.</em></p>
+<p align="center"><em>The notes page shows everything Claude has learned, one wire per note. The notes in this picture are invented.</em></p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/notes-list-dark.png">
-    <img src="assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. The note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy removal request, Copy change request, Copy note. A side column shows the mode, the dates of the next notes check and digest, a request seen once, and recent changes.">
+    <img src="assets/notes-list-light.png" width="860" alt="The list part of the notes page with one note open. Five wires drop through the ring of the file n8n and end one by one at its notes. The open note says: Webhooks return 401 without the X-Team header, found by Claude in November 2026, proved with a grep command. Below it are three buttons: Copy removal request, Copy change request, Copy note. A column on the left lists the files with the number of notes in each.">
   </picture>
 </p>
 
@@ -128,7 +128,7 @@ Since 0.2.109 that look back also comes by itself. Once a week the plugin alread
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/evidence-dark.svg">
-    <img src="assets/readme/evidence-light.svg" width="880" alt="Every experiment run so far, each planned and committed before it ran, drawn as a field of blocks in the order they were run. The tall amber blocks are the experiments that changed the plugin, about one in three; the low ones changed nothing. Below it are the numbers of sessions, scripted turns and script checks.">
+    <img src="assets/readme/evidence-light.svg" width="880" alt="Every experiment run so far, each planned and committed before it ran, drawn as rows of small rings in the order they were run. The wire runs through the rings of the experiments that changed the plugin, about one in three, and around the ones that changed nothing. Below it are the numbers of sessions, scripted turns and script checks.">
   </picture>
 </p>
 

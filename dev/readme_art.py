@@ -4,8 +4,8 @@
     python3 dev/readme_art.py            # write the pictures
     python3 dev/readme_art.py --check    # exit 1 if the files on disk are not what this script draws
 
-The look is the notes page's: the same two typefaces, the same palette, the same trays of cubes (one cube, one
-note). Text is drawn as outlines, so a picture looks the same wherever it is shown and loads nothing. Numbers come
+The look is the notes page's: the same two typefaces, the same palette, the same rope (a ring is a
+file, a wire is a note). Text is drawn as outlines, so a picture looks the same wherever it is shown and loads nothing. Numbers come
 from the repo: the version from the plugin's manifest, the experiments from evals/data/results.json, the count of
 script checks from the changelog. Nothing here is typed in twice.
 
