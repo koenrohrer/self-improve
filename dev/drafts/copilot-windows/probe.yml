@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [91, 92, 93]
+        seed: [94, 95, 96]
         part: ["app", "hooks", "made-up"]
         shell: ["5.1", "7"]
     runs-on: windows-2025

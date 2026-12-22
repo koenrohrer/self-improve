@@ -9,7 +9,7 @@ notes, is a fact saved from there through the guard, the log and undo, and does 
 
 ## Arms
 
-- **r**: `plugin/` with the Windows port of `side/windows-2` (4377f8c) and nothing else. This part builds on it and has to be released after it.
+- **r**: `plugin/` with the Windows port (first `side/windows-2`, 4377f8c; in the counted run `side/windows-3`, 007ddd3, whose `plugin/` is the same as at 697208c) and nothing else. This part builds on it and has to be released after it.
 - **v**: r with this change.
 - For the record only: 0.2.125 as it is released, which has no Windows port.
 
