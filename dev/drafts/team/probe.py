@@ -46,7 +46,7 @@ for i in range(N):
     base = notes(rnd.randint(3, 25)); after = list(base); new, gone = [], []; nl = rnd.choice(["\n", "\n", "\r\n"])
     for _ in range(rnd.randint(1, 4)):
         kind = rnd.choice(["edit", "edit", "add", "drop"]); k = rnd.randrange(len(after)); l = line()
-        if l in base + after or after[k] in new: continue
+        if l in base + after or after[k] in new or kind == "drop" and len(after) < 2: continue
         if kind == "add": after.append(l); new.append(l)
         else:
             gone.append(after[k])
@@ -54,7 +54,7 @@ for i in range(N):
             else: after.pop(k)
     if not new + gone: l = "Printers are fixed by nobody"; after.append(l); new.append(l)
     second = {}
-    if rnd.random() < .3: x = line(); second = {"more.md": text([x], nl)}; new.append(x)
+    if rnd.random() < .3: x = next(l for l in iter(line, None) if l not in base + new); second = {"more.md": text([x], nl)}; new.append(x)
     mine = notes(3); jobs += [(a, base, after, list(new), list(gone), nl, second, mine) for a in ARMS]
 def correction(j):
     a, base, after, new, gone, nl, second, mine = j

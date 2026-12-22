@@ -17,6 +17,8 @@ shown as the team's? And does nothing change for who has not switched it on?
 and the 21 calls with the setting off gave the same words. A start with the setting on took 8 to 11 ms longer on Ubuntu, 16 to 27 on macOS and 33 to 35 on the user's Mac, 58 to 138 on Windows. A run takes 35 to 60 seconds, on Windows two to three minutes. So the limits of parts 1 to 4 and 6 are known to be within reach. The limit for the first request was 10 ms at first and
 became 20 when GitHub's Mac, slow that hour, gave 9.6; no counted run had been made.
 
+Before the counted run two flaws in how part 1 builds its list were repaired: about 1 seed in 180 stopped the probe (all three lines of a short file taken out) or put a line that was taken out into the second file, where it holds. Counted over 20,000 seeds without the plugin: 110 before, none now; no seed used so far was one of them.
+
 Two rules became stricter after the first trials: a clone with any changed file, or on any branch but the remote's main one, now stays as it is (before, git moved it when nothing was in the way), and every line of a team file carries a mark, with control characters taken out.
 
 **Part 5 has not been run on its texts.** Its code was tried with the earlier texts (seed 915, the user's Mac). Its 20 pairs and 40 other notes were written by an agent that was not told how notes are compared; an earlier set, written by the author of the change, gave 19 of 20 and 0 of 40, and the comparison was not changed after it. This plan's author has not looked at the new set's result.

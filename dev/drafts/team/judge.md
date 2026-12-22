@@ -14,7 +14,7 @@ One JSON line per part, the name in `part`. `win` = Windows. All must hold in al
 | 6 | `setting off` | `calls` = `same_words` = 21; `remote_contacted` = false; `ms.prompt`: `v` - `r` <= 5 (win 10); `ms.session-start`: `v` - `r` <= 10 (win 30) |
 | 7 | the check runs | every job but `docs` passes |
 
-Run it without `SKIP` and without `N`. Seeds 900 to 902 and 911 to 915 are used.
+Run it without `SKIP` and without `N`. Seeds 900 to 902 and 911 to 917 are used.
 
 ## Which patches
 
