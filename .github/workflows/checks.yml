@@ -50,3 +50,15 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  engines:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit, chromium]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: {PAGE_BROWSER: "${{ matrix.engine }}"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/playwright install --with-deps ${{ matrix.engine }} > /dev/null
+      - run: /tmp/v/bin/python dev/test_page_edit.py
