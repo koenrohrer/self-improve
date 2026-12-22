@@ -475,7 +475,7 @@ case "${1:-}" in
   told)                            load told note ;;
   note)                            load note own history layers switches ;;
   history)                         load history note ;;
-  undo)                            load history note layers ;;
+  undo)                            load history note own layers ;;
   sessions)                        load sessions note ;;
   agents|agent-start)              load agents ;;
   agent-save)                      load agents note own history layers switches ;;
@@ -501,7 +501,7 @@ case "${1:-}" in
   told)          mode_told "${2:-}" ;;
   note)          shift; mode_note "$@" ;;
   history)       mode_history "${2:-}" ;;
-  undo)          mode_undo "${2:-}" ;;
+  undo)          shift; mode_undo "$@" ;;
   sessions)      shift; mode_sessions "$@" ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;

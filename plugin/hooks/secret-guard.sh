@@ -508,10 +508,14 @@ guard_off() { # true when the user switched the guard off in settings.md
 }
 
 ask_mode() { # true when the user wants to be asked before a note is written
-  local line r=1
-  [ -f "${HOME:-${USERPROFILE:-}}/.claude/self-improve/settings.md" ] || return 1
-  while IFS= read -r line || [ -n "$line" ]; do [[ $line =~ ^[^A-Za-z]*mode:[[:space:]]*(.*[^[:space:]]) ]] && { [ "${BASH_REMATCH[1]}" = ask ]; r=$?; }; done < "${HOME:-${USERPROFILE:-}}/.claude/self-improve/settings.md"
-  return $r
+  local home line m
+  for home in "${HOME:-}" "${USERPROFILE:-}"; do
+    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
+    m=""
+    while IFS= read -r line || [ -n "$line" ]; do [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
+    [ "$m" = ask ] && return 0
+  done
+  return 1
 }
 
 LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape

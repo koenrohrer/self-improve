@@ -181,7 +181,7 @@ mode_note() {
       note_unlock; return 0
     fi
     k="${hits[0]}"
-    if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}"; then
+    if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
       fact_text "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
       note_unlock; return 0
     fi
