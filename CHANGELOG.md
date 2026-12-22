@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.125 (no new version: nothing a session loads has changed)
+
+- **Experiment 210, not released: a small file per app on one core.** On a Mac the new version accepted `Codex` with a capital and then did nothing with it; the released version refuses it. The second attempt is experiment 211. The script checks now run with a language set, as in a terminal.
+
 ## 0.2.125
 The plugin's helper script is now in parts, and every hook is a little faster. Nothing else changes for you.
 

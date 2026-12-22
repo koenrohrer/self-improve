@@ -38,3 +38,11 @@ eleven commands. SEED 2101, 2102 and 2103 on GitHub's Windows Server 2025 (where
 ## What this cannot show
 
 Codex and Copilot were not run.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50962170549) and on the user's Mac, after the plan was pushed (`data/e210_an_adapter_per_app.json`). **Not released: condition 1 does not hold.** On GitHub's macOS 710, 716 and 711 of 720 commands gave the same answer, and the files were the same after 664, 700 and 667.
+In the other nine runs everything was the same after all 720, and condition 2 holds in all 12.
+
+Looked into afterwards: the fault is in v. `agents on Codex`, with a capital, was refused by r and accepted by v, which then wrote the setting `Codex_notes`, that nothing reads. The name was tested with the pattern `[!a-z]`; bash 3.2 counts capitals into `a-z` in the language of an ordinary terminal, and the disk
+of a Mac finds `codex.sh` under `Codex.sh`. On the user's Mac no language was set in the counted run, so it did not show there. The released version has the names written out and does not have the fault. Experiment 211 is the second attempt, with the exact names, and with a language set in the probe and in the script checks.

@@ -462,6 +462,7 @@ step behind its own experiment with the plan committed first:
      Experiment 207: a password next to a user id. Not released: 24 more harmless lines refused on public code, 20 allowed.
      Experiment 208: the helper script in parts. Not released: the measuring script gave the two versions different file dates; 209 is the second attempt.
      Experiment 209: the helper script in parts. **0.2.125.**
+     Experiment 210: a small file per app on one core. Not released: `Codex` with a capital was accepted on a Mac; 211 is the second attempt.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
