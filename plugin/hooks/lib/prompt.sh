@@ -43,6 +43,7 @@ mode_prompt() {
   fi
   today
   load_settings
+  [ -n "$sid" ] && [ -f "$SI/sessions/$sid.team-new" ] && ! paused "$sid" && bash "$SRC" team-news "$sid"      # the team's notes changed while this session was open (lib/team.sh)
 
   shopt -s nocasematch
   # A request copied from the notes page. It is the user's own instruction about one saved line, so it
