@@ -37,6 +37,8 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 | 36 | A secret cannot enter by another spelling of the folder | `.Claude/Rules` is the same folder on a Mac and on Windows, and the guard did not know it | every made-up secret refused in any capitals, for files and for shell commands, in the real app too; nothing harmless refused more | open |
 | 37 | A long value in which letters and digits take turns | a slip in the guard's test for names: it never counts a change between a letter and a digit | the slip repaired, and on CredData no more false alarms than 20 per half | open |
 | 40 | A long paste on Windows is read slowly | a 500 KB paste takes the hook 1.2 to 2.2 s on eight Windows machines, 0.25 s on a Mac; the hook has 5 s; found by experiment 212 | under 1 s on the same machines, every answer the same | open |
+| 42 | A shell command cannot write a secret past the guard | Claude Code compares a hook's `if` with the command without its `> file`, so `echo ... > note` and `cat > note` never reached the guard, in every version so far; found by experiment 215 | in the real app on three systems none of four ways to write a file from the shell gets a made-up secret into the notes | open |
+| 43 | `sed` and `python` with a key inside | the guard does not take a key for one when `/'` or `')` follows it right away: `sed -i 's/a/token: .../' note` | 95 of 100 made-up commands of this kind refused, no harmless one more | open |
 
 ## What it can do
 

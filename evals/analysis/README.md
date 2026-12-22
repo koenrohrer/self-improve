@@ -1403,6 +1403,8 @@ Experiment 213 (`experiments/E213-an-adapter-per-app-fourth.md`): what is partic
 
 Experiment 214 (`experiments/E214-saved-from-other-apps.md`): a new Codex or Copilot session can be told one command that saves into the same notes; all 504 scripted saves left the same files as in Claude Code. The apps and a model there were not run.
 
+Experiment 215 (`experiments/E215-any-capitals.md`): not released. In the real app `echo ... > file` and `cat > file` never reached the secret guard, in the released version either, because Claude Code compares a hook's filter with the command without its `> file`. Script tests that call the guard directly could not show that.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

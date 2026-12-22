@@ -33,3 +33,9 @@ file has six entries more. On the released version 10 of 13 writes of a secret i
 ## What this cannot show
 
 How often a session writes such a path is not known; it was never seen in a real one. A shell command that spells the folder in yet another way (`.cLaude`) is not handed to the guard, and PowerShell's tool was not run in the app. On Linux, where `.Claude` is another folder, a secret written there is now refused too.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51089254115) and on the user's Mac, after the plan was pushed (`data/e215_any_capitals.json`). **Not released: condition 4 does not hold.** Conditions 1 to 3 hold in all 12 runs: v refused all 60 secrets in other capitals (r none), and no line was planted.
+
+In the real app, on each of the three systems, 5 of 14 secrets were on the disk with v: 1 of 3 in the usual spelling, as with r, and 4 of 11 in others (r 11). All five were written by the shell command `echo ... > file`. Looked into afterwards, on Ubuntu and Windows with Claude Code 2.1.354 and 2.1.355: the app takes `> file` off a shell command before it compares it with the `if` of a hook. So a filter for `.claude` never matched `echo ... > note` or `cat > note`, and **the released guard did not see these commands in the usual spelling either**; `tee` and PowerShell it saw. Without the filter `echo >`, `echo >>` and `cat >` are refused. The trial before the plan had not shown this. Experiment 216 is the second attempt.
