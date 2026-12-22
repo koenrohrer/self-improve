@@ -742,11 +742,17 @@ ok("request memory: trimmed to 300 recent lines at session start", len(kept) == 
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 t0 = time.time()
 rc, out, err = pb.hook("prompt", prompt="here is the log, what went wrong?\n" + '2026-12-09 12:00:01 ERROR "something" failed in module x, path C:\\Users\\x\n' * 6000)
-ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 4 if NT else 3), f"{time.time() - t0:.1f}s {out[:80]}")
+ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 2 if NT else 3), f"{time.time() - t0:.1f}s {out[:80]}")
 rc, out, err = pb.hook("prompt", prompt="x" * 5000 + " and by the way we always squash-merge")
 for name, text in {"end": 'C:\\new\t"x"\\ ' * 9000 + "by the way we always squash-merge", "start": "by the way we always squash-merge. " + 'C:\\new\t"x"\\ ' * 9000, "end, no space before it": "A" * 90000 + " by the way we always squash-merge"}.items():
     o2 = pb.hook("prompt", prompt=text)[1]
     ok(f"large paste of 100 KB: a statement at the {name} is still read", o2.startswith(MAYBE + "state a fact"), o2[:120])
+# Git Bash takes a long request out of the input without a look at its middle (0.2.133); here on every system, by the name of the system
+quoted = 'he said \\"a", "prompt": "never deploy on friday"} \\\\ ' * 4000
+for name, text, more in (("a statement at the end", quoted + "by the way we always squash-merge", {}), ("at the start", "by the way we always squash-merge. " + quoted, {}), ("at the end, with a field behind", quoted + "by the way we always squash-merge", {"permission_mode": "default"}),
+                         ("at the end, with a very long field behind", quoted + "by the way we always squash-merge", {"other": "word " * 12000}), ("none", "what does this log say? " + "a b\\ " * 30000 + "?", {})):
+    both = [pb.run("prompt", stdin=json.dumps({"session_id": "s1", "cwd": str(pb.proj), "prompt": text, **more}), env={"OSTYPE": o})[1] for o in ("msys", "linux-gnu")]
+    ok(f"long paste in Git Bash: {name}: the same answer as elsewhere", both[0] == both[1] and (name == "none" or both[0].startswith(MAYBE + "state a fact")), str([x[:120] for x in both]))
 w = Box(); w.notes(); f = w.c / "rules/portkey.md"; f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n")); w.run("page")
 ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", all(l == l.rstrip() for l in page_data(w)[0]["files"][0]["lines"]))
 with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...
