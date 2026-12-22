@@ -246,16 +246,17 @@ try_steps() {  # the draft's numbered steps -> ST (text), SC (their commands, on
   [ "$hasname$hasdesc" = 11 ] && HEAD_OK=1
 }
 try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command goes into SC[N]
-  local rest="$2" span before w a run set='^[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'"'[^']*'"'|[^[:space:]"]*)[[:space:]]+' first='^(\./|~/|[a-z]|<[a-z])[]A-Za-z0-9_./~<>[-]*$' re='(^|[[:space:](])([Rr]un|[Ee]xecute|[Ss]tart|[Cc]all|[Uu]se|[Ww]ith|[Tt]hen|[Vv]ia|[Bb]y|and|or)[[:space:]]*$'
+  local rest="$2" span before say w a run go='([Rr]un|[Ee]xecute|[Ss]tart|[Cc]all|[Tt]hen|:)[[:space:]]*$' set='^[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'"'[^']*'"'|[^[:space:]"]*)[[:space:]]+' first='^(\./|~/|[a-z]|<[a-z])[]A-Za-z0-9_./~<>[-]*$' re='(^|[[:space:](])([Rr]un|[Ee]xecute|[Ss]tart|[Cc]all|[Uu]se|[Ww]ith|[Tt]hen|[Vv]ia|[Bb]y|and|or)[[:space:]]*$'
   before=""
   while [[ $rest == *\`*\`* ]]; do
     before+="${rest%%\`*}"; rest="${rest#*\`}"; span="${rest%%\`*}"; rest="${rest#*\`}"
     run=0; [[ $before =~ $re || $before =~ :[[:space:]]*$ || $before =~ ^[[:space:]]*$ ]] && run=1
-    before=" x"
+    say="$before"; before=" x"
     w="${span%%[[:space:]]*}"
     a="$span"; while [[ $a =~ $set ]]; do a="${a#"${BASH_REMATCH[0]}"}"; w="${a%%[[:space:]]*}"; done
-    [[ $w =~ $first ]] || continue
-    if [ "$span" = "$w" ]; then [ "$run" = 1 ] && { [[ $w == */* && $w != */ ]] || type -P "$w" > /dev/null; } || continue      # one word: a command only where the text says to run it
+    w="${w%;}"
+    if [[ ! $w =~ $first ]]; then [ "$run" = 1 ] && [[ $span =~ [][\;\|\&\(\)\{\}\"\'\$\`] ]] || continue; SC[$1]+="${SC[$1]:+$'\x02'}$span"; continue; fi      # it says to run it, and it has signs of the shell in it
+    if [ "$span" = "$w" ]; then [ "$run" = 1 ] && { if [[ $w == */* ]]; then if [ -e "$HERE/$w" ]; then [ -f "$HERE/$w" ] && [ -x "$HERE/$w" ]; else [[ $w != */ && $say =~ $go ]]; fi; else type -P "$w" > /dev/null; fi; } || continue      # one word: a command only where the text says to run it, and no file that is only read
     else type -P "$w" > /dev/null || [ "$run" = 1 ] || continue; fi
     SC[$1]+="${SC[$1]:+$'\x02'}$span"
   done
