@@ -1,9 +1,9 @@
 diff --git a/hooks/lib/try.sh b/hooks/lib/try.sh
 new file mode 100644
-index 00000000..1a577c66
+index 00000000..8d6cf830
 --- /dev/null
 +++ b/hooks/lib/try.sh
-@@ -0,0 +1,411 @@
+@@ -0,0 +1,421 @@
 +# self-improve helper, one part: a new skill's steps are run once in a throwaway copy before it is kept. si.sh loads it and says for which commands.
 +
 +# ---------- try-skill ----------
@@ -61,17 +61,27 @@ index 00000000..1a577c66
 +  done < <(grep -h '"type":"tool_use"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | tail -n 400 | LC_ALL=C cut -c1-12000)
 +  return 0
 +}
-+try_first() {  # try_first TEXT: would the next word behind TEXT be a program, or the script that one runs?
-+  local z="$1" re=\"[^\"]*\"\|\'[^\']*\' front='^[[:space:]]*(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|env|exec|command|nohup|time|nice|xargs|eval|timeout|do|then|else|if|while|until|!|-[^[:space:]]*|[0-9]+[smhd]?)[[:space:]]+)*[^[:space:]=]*$'
-+  [[ $z =~ $TRY_RUNS[^[:space:]=]*$ || $z =~ (^|[[:space:]])(-[a-z]*c|eval)[[:space:]]+[\"\'][^\"\']*$ ]] && return 0
++try_arg() {  # try_arg TEXT: is what stands next, behind TEXT, surely an argument of a program, and not the program, a script it runs or a setting? In doubt it is not
++  local z="$1" re=\"[^\"]*\"\|\'[^\']*\' s w runs='^(bash|sh|zsh|dash|python[0-9.]*|node|ruby|perl|php|deno|bun|just|npm|pnpm|yarn|npx|make)$'
++  local wraps='^(env|exec|command|builtin|nohup|time|nice|ionice|xargs|eval|timeout|setsid|stdbuf|chroot|find|parallel|watch|flock|script|strace|arch|caffeinate|trap|source|\.|for|case|select|function|coproc|if|while|until)$'
++  [[ $z != *\`* && $z != *'$('* && $z != *'<('* && $z != *'>('* ]] || return 1
 +  while [[ $z =~ $re ]]; do z="${z%%"${BASH_REMATCH[0]}"*}Q${z#*"${BASH_REMATCH[0]}"}"; done
-+  [[ $z != *[\"\']* && ${z##*[;&|($'\n']} =~ $front ]]      # inside of quotes it is only text
++  z="${z%%[\"\']*}"                                       # an open quote: where it begins is what counts
++  z="${z//$'\n'/;}"; s="${z##*[;&|(]}"
++  while [[ $s =~ ^[[:space:]]*(do|then|else|!|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+ ]]; do s="${s#"${BASH_REMATCH[0]}"}"; done
++  [[ $s =~ ^[[:space:]]*(\[|[A-Za-z0-9_./-]+)[[:space:]]+(.*)$ ]] || return 1
++  w="${BASH_REMATCH[1]##*/}"; s="${BASH_REMATCH[2]}"
++  [[ ! $w =~ $wraps && ! "$w $s" =~ ^git\ +-c ]] || return 1
++  [[ $w =~ $runs ]] || return 0
++  [ "$w" = make ] && [[ $s =~ (^|[[:space:]])[A-Z_]*(VERSION|TAG|NAME|TARGET|ENV)=$ ]] && return 0
++  while [[ $s =~ ^(run|exec|-[^[:space:]]+)[[:space:]]+ ]]; do [[ ${BASH_REMATCH[1]} =~ ^-[a-zA-Z]*[ceEp]$ ]] && return 1; s="${s#"${BASH_REMATCH[0]}"}"; done
++  [[ $s =~ ^[^[:space:]]+[[:space:]] ]]                    # the script or target is there already
 +}
 +try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the values of its inputs? An input never stands for the program
 +  local s="$1" c="$2" pre="" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name
 +  while [[ $s =~ $re ]]; do
 +    name="${BASH_REMATCH[0]}"; lit="${s%%"$name"*}"; s="${s#*"$name"}"
-+    pre+="$lit"; try_first "$pre" && return 1; pre+=x
++    pre+="$lit"; try_arg "$pre" || return 1; pre+=x
 +    [[ $c == "$lit"* ]] || return 1
 +    c="${c#"$lit"}"; [[ $c =~ $val ]] || return 1
 +    # the value goes on to where the next fixed text begins
@@ -283,7 +293,7 @@ index 00000000..1a577c66
 +    w="${span%%[[:space:]]*}"
 +    a="$span"; while [[ $a =~ $set ]]; do a="${a#"${BASH_REMATCH[0]}"}"; w="${a%%[[:space:]]*}"; done
 +    w="${w%;}"
-+    if [[ ! $w =~ $first ]]; then [ "$run" = 1 ] && [[ $span =~ [][\;\|\&\(\)\{\}\"\'\$\`] ]] || continue; SC[$1]+="${SC[$1]:+$'\x02'}$span"; continue; fi      # it says to run it, and it has signs of the shell in it
++    if [[ ! $w =~ $first ]]; then [ "$run" = 1 ] && [[ $span =~ [][\>\;\|\&\(\)\{\}\"\'\$\`] ]] || continue; SC[$1]+="${SC[$1]:+$'\x02'}$span"; continue; fi      # it says to run it, and it has signs of the shell in it
 +    if [ "$span" = "$w" ]; then [ "$run" = 1 ] && { if [[ $w == */* ]]; then if [ -e "$HERE/$w" ]; then [ -f "$HERE/$w" ] && [ -x "$HERE/$w" ]; else [[ $w != */ && $say =~ $go ]]; fi; else type -P "$w" > /dev/null; fi; } || continue      # one word: a command only where the text says to run it, and no file that is only read
 +    else type -P "$w" > /dev/null || [ "$run" = 1 ] || continue; fi
 +    SC[$1]+="${SC[$1]:+$'\x02'}$span"
