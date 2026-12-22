@@ -6,8 +6,8 @@ description: >
   "turn off the weekly digest", "turn the secret guard off", "show self-improve
   settings", "reset self-improve settings", or runs /self-improve:settings, and when the user says
   where their team keeps the notes it shares and wants them used or loaded (that is the company_notes
-  setting, not a note), or asks to "keep the team notes up to date", to use their notes in Codex or Copilot, to save to them from there, or to stop that. It shows or
-  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, steer, loaded_notes, pin, company_notes, company_update, codex_notes, copilot_notes, weekly
+  setting, not a note), or asks to "keep the team notes up to date", to use their notes in Codex or Copilot, to save to them from there, to use them on another computer, or to stop that. It shows or
+  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, steer, loaded_notes, pin, company_notes, company_update, codex_notes, copilot_notes, sync_folder, weekly
   digest), which live in the user's personal folder. To pause saving for a session or switch
   it off for one repo, use the pause skill.
 metadata:
@@ -32,6 +32,7 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 | `company_notes` | a folder path | none | A folder of notes the user's team shares, for example a clone of a team repo. Its `.md` files, except a README and the like, are shown at the start of every session, up to 3,000 characters, the rest by name. The plugin never writes there, and the user's own notes win where they disagree. Whatever is in that folder is followed like the user's own notes: before setting it, say so in one line. To stop, remove the line. |
 | `company_update` | `on`, `off` | `off` | Keeps the `company_notes` folder up to date by itself when it is the top folder of a git clone: every session start fetches it in the background and moves it forward to what the team has merged. A session is not held up; what changed is told with the next request. It never asks for a password and leaves a folder alone that has changed files or is on another branch than the remote's main one. |
 | `codex_notes`, `copilot_notes` | `on`, `save`, `off` | `off` | New Codex or Copilot sessions start with the user's notes: `on` read only, `save` so that what the user says there is saved into the same notes. Changed with the command under "Notes in Codex or Copilot", never by editing the line. |
+| `sync_folder` | a folder path, `off` | `off` | The notes are kept in step with the user's other computers through this folder. Changed with the command under "Notes on more than one computer", never by editing the line. |
 | `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. A digest on request works either way. |
 | `no_save` | a repo path, one line per repo | none | Repos where nothing is saved. The pause skill adds and removes these lines; show them, do not edit them here. |
 
@@ -72,6 +73,25 @@ Only when the user asks for it; do not suggest it. When they ask to use their no
 | to know how it stands | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" agents status` |
 
 Tell the user everything the command prints, the step that is theirs included. If it prints `Not changed:`, pass that on and change no file of the other app yourself.
+
+## Notes on more than one computer
+
+Only when the user asks for it. It needs a folder that each of their computers has: a clone of a private git repo of their own that is meant for this, or a folder that a service such as iCloud Drive or OneDrive keeps in step. The user names it; do not pick or create one. Run the one that fits, from any folder:
+
+| The user wants | Command |
+|---|---|
+| to switch it on (on each computer, with that computer's path to the folder) | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sync on "<folder>"` |
+| to stop it on this computer | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sync off` |
+| to know how it stands | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sync status` |
+| to sync now | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sync now` |
+| both forms of a conflict to stay | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" sync keep "<part of one of its lines>"` |
+
+Tell the user everything the command prints. On Windows it needs Git for Windows; without it say so, and set nothing by hand. Once it is on, it runs by itself in the background after a note was saved and when a session starts; what comes in then is loaded from the session after that.
+
+- **Shared:** the saved notes of every topic. **Stays on each computer:** settings, log, history, skills, notes for one repo only, other text in a topic file, and a line that looks like a secret.
+- **A conflict** is a note that was changed on two computers, or changed on one and removed on another. Both forms are kept. Show them and ask which one holds; never choose. For the answer, remove the other line with `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --remove "<part of that line>"`, or run `sync keep` when both are to stay.
+- `Every note on this computer is gone`: ask the user what they want, then run `sync now --take-back` (bring them back here) or `sync now --remove-all` (remove them on the other computers too).
+- If it prints `Not changed:` or `Not synced:`, pass that on. Add `--private` only when it asks for that and the user has said that the repo is private. Do not make a repo private, push or merge in that folder yourself.
 
 ## Notes
 

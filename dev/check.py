@@ -155,7 +155,7 @@ def make_map(p):
     m["runs"] = runs; MEMORY.write_text(json.dumps(m, indent=1)); shutil.rmtree(top, ignore_errors=True)
     print(f"noted the functions of {len(runs)} sections"); return 0
 
-def main(words, times=False, save=None, changed=False):
+def main(words, times=False, save=None, changed=False, si=False):
     p = Parts(); t0 = time.time(); m = memory()
     todo = [k for k in p.own if not words or any(w.lower() in (p.title[k] + "\n" + p.text(k)).lower() for w in words)]
     if changed:
@@ -174,7 +174,8 @@ def main(words, times=False, save=None, changed=False):
     for x in again: print("run again alone, because it has a time limit:", x[:100])
     print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
     if save: Path(save).write_text(json.dumps(res))
-    other = not words and max([subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode for f in ("test_import.py", "test_team.py", "test_track.py", "test_try.py")])      # parts with a test file of their own
+    if words or si: return bool(bad) or not todo
+    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_try.py")))      # parts with a test file of their own
     return bool(bad) or not todo or bool(other)
 
 if __name__ == "__main__":
@@ -182,4 +183,4 @@ if __name__ == "__main__":
     if a[:1] == ["--section"]: worker(int(a[1])); sys.exit(0)
     if a[:1] == ["--map"]: sys.exit(make_map(Parts()))
     save = a.pop(a.index("--save") + 1) if "--save" in a else None
-    sys.exit(main([x for x in a if not x.startswith("--")], "--times" in a, save, "--changed" in a))
+    sys.exit(main([x for x in a if not x.startswith("--")], "--times" in a, save, "--changed" in a, "--si" in a))

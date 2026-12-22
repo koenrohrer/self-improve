@@ -17,6 +17,7 @@
 #   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
 #   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
 #   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
+#   si.sh sync on <folder>|off|status|now|keep   the same notes on more than one computer, through a folder the user names (settings skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
@@ -486,6 +487,12 @@ if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
 fi
 # The parts a command needs. If one is missing, the hook's own fallback speaks, as it does when this script is missing.
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
+sync_kick() {  # sync_kick [start]: notes in step with the user's other computers, when that is switched on: in the background, nobody waits for it. After a save only when something changed
+  load_settings; setting sync_folder off; [ "$V" != off ] || return 0
+  if [ "${1:-}" = start ]; then [[ $INPUT != *'"agent_id"'* ]] && load sync && sync_say
+  else newer "$RULES" "$SI/sync/state.txt" || newer "$COLD" "$SI/sync/state.txt" || return 0; fi
+  ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
+}
 case "${1:-}" in
   prompt)                          load rules prompt track ;;
   session-start)                   load session-start team layers note page memory agents track ;;
@@ -508,6 +515,7 @@ case "${1:-}" in
   track|checked)                   load track note ;;
   history)                         load history note ;;
   undo)                            load history note layers track own ;;
+  sync)                            load sync sync-git note history layers agents track team ;;
   sessions)                        load sessions note ;;
   import)                          load import note history layers switches track own ;;
   agents|agent-start)              load agents ;;
@@ -519,7 +527,7 @@ case "${1:-}" in
   prompt)        read_input
                  [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers switches own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
-  session-start) mode_session_start; exit 0 ;;
+  session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
   subagent)      mode_subagent; exit 0 ;;
   page-refresh)  mode_page_refresh; exit 0 ;;
@@ -538,18 +546,19 @@ case "${1:-}" in
   told)          mode_told "${2:-}" ;;
   team-update)   mode_team_update ;;
   team-news)     mode_team_news "${2:-}"; exit 0 ;;
-  note)          shift; mode_note "$@" ;;
+  note)          shift; mode_note "$@" && sync_kick ;;
   track)         mode_track "${2:-}" "${3:-}" ;;
   checked)       mode_checked "${2:-}" ;;
   history)       mode_history "${2:-}" ;;
-  undo)          shift; mode_undo "$@" ;;
+  undo)          shift; mode_undo "$@" && sync_kick ;;
+  sync)          shift; mode_sync "$@" ;;
   sessions)      shift; mode_sessions "$@" ;;
-  import)        shift; mode_import "$@" ;;
+  import)        shift; mode_import "$@" && sync_kick ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
-  agent-save)    shift; mode_agent_save "$@"; exit $? ;;
+  agent-save)    shift; mode_agent_save "$@" && sync_kick; exit $? ;;
   own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|page-edit|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|history|undo|sync|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
