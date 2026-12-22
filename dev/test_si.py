@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for hooks/si.sh, the plugin's bookkeeping script. Run: python3 dev/test_si.py"""
-import json, os, shutil, subprocess, sys, tempfile, time
+import json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
 PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
@@ -1134,6 +1134,25 @@ for label, shell, extra in SHELLS:
         ok(f"hook command, {label}: the guard denies a secret", rc == 0 and '"permissionDecision":"deny"' in out, out + err)
         rc, out, err = run_cmd_in(shell, HOOKS["PreToolUse"][0]["hooks"][0]["command"], json.dumps({"tool_name": "Write", "tool_input": {"file_path": home + "/.claude/rules/x.md", "content": "- a plain fact"}}), home, ex)
         ok(f"hook command, {label}: the guard lets a plain note through, silently", rc == 0 and out == "" and err == "", out + err)
+# the script is in parts: si.sh has what is shared, hooks/lib/ one part per job, and si.sh lists the parts each command needs
+LIB = SI.parent / "lib"; src = {f.stem: f.read_text(encoding="utf-8") for f in [SI, *sorted(LIB.glob("*.sh"))]}
+ok("parts: none is longer than 600 lines", all(s.count("\n") <= 600 for s in src.values()), str({k: s.count("\n") for k, s in src.items()}))
+bare = {k: re.sub(r"\S*\[\[:\w+:\]\]\S*", "", re.sub(r"(^|\s)#.*", "", s, flags=re.M)) for k, s in src.items()}      # without comments and patterns
+body = {m[1]: (k, m[0]) for k, s in bare.items() for m in re.finditer(r"^([a-z_0-9]+)\(\) \{(?:[^\n]*\}[ ]*$|.*?^\})", s, re.M | re.S)}; const = {m[1]: k for k, s in bare.items() for m in re.finditer(r"^([A-Z][A-Z_0-9]*)=", s, re.M)}
+ok("parts: every function is in one of them only", len(body) == sum(len(re.findall(r"^[a-z_0-9]+\(\) \{", s, re.M)) for s in bare.values()))
+def uses(t): return {f for f in body if re.search(r"(^|[;&|({!]|\bthen|\bdo|\belse|\bif|\bwhile|\buntil)[ \t]*" + f + r"(?=[\s;)&|]|$)", t, re.M)}
+listed = {c: set(m[2].split()) for m in re.finditer(r"^  (\S+)\)\s+load (.*?) ;;", src["si"], re.M) for c in m[1].split("|")}; starts = {m[1]: m[2] for m in re.finditer(r"^  (\S+)\)\s+(?:shift; )?(mode_\w+|self_test|speed_test)\b", src["si"], re.M)}
+for c, f in starts.items():
+    seen_, todo = set(), [f]
+    while todo:
+        x = todo.pop()
+        if x not in seen_: seen_.add(x); todo += uses(body[x][1])
+    need = {body[x][0] for x in seen_} | {k for n, k in const.items() if any(re.search(r"\$\{?[#!]?" + n + r"\b", body[x][1]) for x in seen_)}
+    ok(f"parts: '{c}' loads every part it can reach", need - {"si"} <= listed.get(c, set()), f"missing {sorted(need - {'si'} - listed.get(c, set()))}")
+gone = Box(); half = gone.root / "half"; shutil.copytree(PLUGIN, half); (half / "hooks/lib/prompt.sh").unlink()
+for name, sh, extra in SHELLS:
+    rc, out, err = run_cmd_in(sh, hook_cmd("UserPromptSubmit"), json.dumps({"session_id": "s", "cwd": str(gone.proj), "prompt": "hello"}), gone.home, {**extra, "CLAUDE_PLUGIN_ROOT": str(half)})
+    ok(f"parts: with one missing the hook's own fallback speaks ({name})", rc == 0 and "before ending this turn" in out, out + err)
 rc, out, err = run_cmd_in([PBASH, "-c"], hook_cmd("UserPromptSubmit").replace("/hooks/si.sh", "/hooks/missing.sh"), "{}", tempfile.gettempdir(), {})
 ok("hook command: a missing script still yields the fallback reminder", "apply your self-improvement rules" in out, out + err)
 conds = [h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"]]
@@ -2314,7 +2333,7 @@ ok("linked repo: saving switched off in a repo stays off when the session reache
 ok("linked repo: also in a subfolder of it", "off in this repo" in out, out + err)
 rc, out, err = lk.hook("prompt", prompt="fyi alerts go to #platform-alerts", cwd=str(lk.proj))
 ok("linked repo: another repo is not switched off by it", "off in this repo" not in out and "capture-knowledge" in out, out + err)
-_src = SI.read_text(encoding="utf-8"); _cut = _src[_src.index("cut_long() {"):_src.index("\n}\n", _src.index("cut_long() {")) + 3]
+_src = (SI.parent / "lib/sessions.sh").read_text(encoding="utf-8"); _cut = _src[_src.index("cut_long() {"):_src.index("\n}\n", _src.index("cut_long() {")) + 3]
 _in = "a" * 5500 + "\n" + "b" * 4000 + "c" * 90 + "d" * 1500 + "\nshort\n"
 for ostype in ("darwin25", "linux-gnu") if not OLD_BASH else ("darwin25",):
     r_ = subprocess.run([BASH, "-c", f"OSTYPE={ostype}\n" + _cut + "cut_long 4000 1500"], input=_in, capture_output=True, text=True)
