@@ -66,7 +66,7 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 | 20 | Real Claude Code sessions | stand-ins | the core script (tell, new session, follow, correct, undo) in at least 30 real sessions, plan first | waiting: whether real sessions may run, and on which account |
 | 21 | Real people, real weeks | nobody but the owner | five people, two weeks, counted from their own logs, with their consent; what they dropped is written down | waiting: the people |
 | 22 | Real Copilot and Codex | documentation only | item 1's script by hand in each app, with the versions noted | waiting: access to both |
-| 23 | Against Claude Code's own memory | never compared | the same script with the plugin, with the built-in memory and with both; at least 30 sessions each; published whatever it shows | open; needs sessions on the owner's Mac |
+| 23 | Against Claude Code's own memory | never compared | the same script with the plugin, with the built-in memory and with both; at least 30 sessions each; published whatever it shows | working: plan on main (`dev/drafts/memory-compare/plan.md`), first half running |
 
 ## How people find and use it
 
