@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.123",
+ "plugin_version": "0.2.124",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -12893,6 +12893,44 @@
     "pages": "200"
    },
    "decision": "released as 0.2.123"
+  },
+  "E206": {
+   "question": "is all of the input read when it holds letters of more than one byte",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.123",
+   "checks": [
+    1004,
+    1006
+   ],
+   "checks_bash_3_2": [
+    997,
+    999
+   ],
+   "checks_windows": [
+    959,
+    961
+   ],
+   "checks_guard": [
+    256,
+    283
+   ],
+   "secrets_let_through_on_macs": {
+    "before": "67 to 82",
+    "of": "69 to 82",
+    "after": "0"
+   },
+   "rules_noticed_on_macs": {
+    "before": "0",
+    "after": "40",
+    "of": 40
+   },
+   "company_notes_cut_on_macs": {
+    "before": "9 to 10",
+    "after": 0,
+    "of": 24
+   },
+   "decision": "released as 0.2.124"
   }
  }
 }

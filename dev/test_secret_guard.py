@@ -388,6 +388,17 @@ def main():
     if '"deny"' not in r.stdout or "too long to be checked" not in r.stdout or dt > 10:
         fails += 1; print(f"FAIL a text that takes too long is refused in time: {dt:.1f}s {r.stdout[:120]}")
 
+    # Claude Code sends letters as they are, not as \\u00fc, and a terminal sets a language: all of the input has to be read then too (experiment 206)
+    utf = {"LANG": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8", "LC_ALL": ""}
+    for name, ch in (("an umlaut", "\u00fc"), ("a dash", "\u2013"), ("an emoji", "\U0001f389")):
+        for tool, key in (("Write", "content"), ("Edit", "new_string"), ("Bash", "command")):
+            for size in (40, 60, 400):
+                body = f"- Gr{ch}n rule\n" + "- a plain fact line\n" * size; there = {} if tool == "Bash" else {"file_path": RULES}
+                texts = [body, body + "- " + FAKE["github token"] + "\n"]
+                if tool == "Bash": texts = [f"cat >> ~/.claude/rules/a.md <<'EOF'\n{x}EOF" for x in texts]
+                extra += 1; codes = [subprocess.run([BASH, str(GUARD)], input=json.dumps(payload(tool, **there, **{key: x}), ensure_ascii=False).encode("utf-8"), capture_output=True, env={**os.environ, **utf}, timeout=30).stdout for x in texts]
+                if b'"deny"' in codes[0] or b'"deny"' not in codes[1]: fails += 1; print(f"FAIL {name} near the start of {tool}, {size} lines: the clean text and the one with a key at its end:", [b'"deny"' in c for c in codes])
+
     # --scan: what is already saved, by file and line, never the value (since 0.2.118, experiment 196)
     with tempfile.TemporaryDirectory() as d:
         h = Path(d) / "home"; repo = Path(d) / "repo"; repo.mkdir()

@@ -1385,6 +1385,8 @@ Experiment 204 (`experiments/E204-a-page-that-opens.md`): on Macs with the notes
 
 Experiment 205 (`experiments/E205-a-page-that-opens-second-attempt.md`): on a Mac with the notes on in Codex or Copilot, 47 to 67 of 200 notes pages could not be read; now all can.
 
+Experiment 206 (`experiments/E206-the-whole-input.md`): on a Mac the secret guard and the helper dropped everything after the first kilobyte when one letter in it was not ASCII; now all of it is read.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

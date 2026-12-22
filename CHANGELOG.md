@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.124
+**Security fix for Macs: update, and look through your notes once.** On a Mac the secret guard could miss a password or key in a longer note.
+
+- **What was wrong.** If a text of more than about 1,000 bytes had a letter such as `ü`, `–` or an emoji near its start, the guard looked at the first kilobyte only and let the rest through unchecked. The Mac's old bash counts bytes in one place and letters in another. This was so since 0.2.14, in terminals with a language such as `en_US.UTF-8`, which is the usual setting. Windows and Linux were not affected in the test.
+- **Now** the guard reads everything, whatever letters are in it.
+- **What you can do.** Run `/self-improve:doctor` once on a Mac. It also looks through the notes, skills and backups that are already saved, on your computer only, and names file and line of what looks like a secret, never the value.
+- **Also repaired, same cause:** on a Mac, a long request with such a letter lost its end, so a rule there was not noticed; and a company note of more than 3,000 bytes was cut without a word.
+- **The evidence.** Experiment 206 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. Of the 69 to 82 long writes with a made-up secret and such a letter per seed, 67 to 82 got through on the Macs, on the other systems 0; now 0. Of 40 rules at the end of a long request 0 were noticed on the Macs, now 40. Of 24 company notes 9 to 10 were cut there, now none. No harmless write is refused because of it.
+- **Why no check saw it.** All of them sent such letters in another spelling than Claude Code does. 27 new checks for the guard and 2 for the helper send them as they are.
+- Script checks: 999 with bash 3.2; 1006 with a newer bash. The guard's: 283.
+
 ## 0.2.123
 On a Mac, the notes page opens again when your notes are switched on in Codex or Copilot.
 

@@ -42,3 +42,11 @@ r is expected to fail on the two Macs only; that is reported and decides nothing
 ## What this cannot show
 
 How often it happened to somebody. A write that was let through is in the notes: `secret-guard.sh --scan` finds what is there, and the changelog says so.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50950493881) and on the user's Mac, after the plan was pushed (`data/e206_whole_input.json`). On the Macs r let 67 to 82 of 69 to 82 long writes with a secret and such a letter through per seed, on the other systems 0; v let 0 of all 120 writes with a secret
+through. v answered the same in both languages for all 240 writes, all 84 texts around the first read arrived whole, and no company note was cut (r on the Macs: 9 to 10 of 24). Rules at the end of a long request noticed on the Macs: r 0, v 40 of 40. The slowest of the five timed calls took 1.9 ms more.
+Script checks: 1006 on Ubuntu, 999 with bash 3.2, 961 on Windows; the guard's 283 everywhere.
+
+All four conditions hold: released as 0.2.124.
