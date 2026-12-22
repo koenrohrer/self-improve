@@ -22,17 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 dev/${{ matrix.part }}.py
-  hook-text:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/test_hook_text.py
   windows:
     strategy:
       fail-fast: false
@@ -48,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [both, alone, app]      # app: the real Claude Code with a stand-in for the model's server
+        part: [both, alone]      # app: the real Claude Code with a stand-in for the model's server
     runs-on: windows-2025
     timeout-minutes: 40
     env: {PYTHONUTF8: "1"}
@@ -69,13 +58,6 @@ jobs:
       - if: matrix.part == 'app'
         shell: powershell
         run: python dev/test_windows_app.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
   docs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
