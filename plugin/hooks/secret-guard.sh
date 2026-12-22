@@ -25,6 +25,10 @@ SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CL
 # A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
 # only when the command also names .claude: the variable may be holding that folder.
 VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)'
+# The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
+# folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
+INFOLDER='\.claude([/\]+projects[/\]+[^]/\[:space:]"'"'"';&|)[]+)?[/\]*(\[nrt"]|[^A-Za-z0-9_./\-]|$)'
+SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|projects[/\]+[^/\[:space:]]+[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
 VAL='[A-Za-z0-9/+_.=-]{16,}'
@@ -32,17 +36,20 @@ VAL='[A-Za-z0-9/+_.=-]{16,}'
 in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
   local r=1; shopt -s nocasematch
   [[ $1 =~ $SCOPE ]] && r=0
-  [ $r = 0 ] || case $2 in Bash|PowerShell|any) [[ $1 == *.claude* && $1 =~ $VARSCOPE ]] && r=0 ;; esac
+  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* ]]; then
+    if [[ $1 =~ $VARSCOPE ]]; then r=0
+    elif [[ $1 =~ $INFOLDER ]]; then [[ ${1#*"${BASH_REMATCH[0]}"} =~ $SHORTPATH ]] && r=0; fi
+  fi ;; esac
   shopt -u nocasematch; return $r
 }
-parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD and TEXT (new content), JSON-escaped.
+parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD, CWD and TEXT (new content), JSON-escaped.
   # The input is cut at every double quote, in memory, and the pieces are walked once: a piece that
   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
   # time in proportion to the input. (A regular expression for a whole JSON string, or cutting the
   # input again at each quote, takes time that grows with the square of its length.)
   local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0 whole=""
   (( BASH_VERSINFO[0] < 4 )) && oldb=1
-  TOOL=""; TARGET=""; CMD=""; TEXT=""
+  TOOL=""; TARGET=""; CMD=""; CWD=""; TEXT=""
   set -f; P=($INPUT); set +f
   for p in "${P[@]}"; do
     idx=$((idx + 1))
@@ -59,13 +66,14 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD 
               [ -n "$TARGET" ] || TARGET=$val
               # a file tool writing somewhere else: nothing to check, and no need to walk the content
               if [ -n "$TOOL" ] && [ "$TOOL" != Bash ] && [ "$TOOL" != PowerShell ] && ! in_scope "$TARGET" file; then return 0; fi ;;
+            cwd) [ -n "$CWD" ] || CWD=$val ;;
             command) CMD+="${CMD:+$'\n'}$val" ;;
             *) TEXT+="${TEXT:+$'\n'}$val" ;;
           esac
           want=""
         elif [ "$simple" = 1 ]; then
           case $str in
-            tool_name|file_path|notebook_path|command|content|new_string|new_source)
+            tool_name|file_path|notebook_path|cwd|command|content|new_string|new_source)
               o=${p//[$' \t\r\n']/}
               [ "$o" = ":" ] && want=$str ;;
           esac
@@ -181,7 +189,7 @@ name_by_parts() { # true when a string of 16 characters or more reads as a name:
     [[ $p == *[0-9]* && $p == *[A-Za-z]* ]] && mixed=$((mixed + 1))
     if [[ $p =~ ^(([a-z]+([A-Z][a-z]+)*|[A-Z]+|([A-Z][a-z]+)+)[0-9]*|[0-9]+([a-z]{1,3}|[A-Z]{1,3})?|[0-9A-F]+|[A-Za-z][0-9][0-9]?[A-Za-z])$ ]]; then plain=$((plain + ${#p})); continue; fi
     [ "${#p}" -ge 12 ] || continue
-    [[ $p =~ ^[0-9a-f]+$ ]] && continue      # the hash of a commit, an image or a layer in a name
+    if [[ $p =~ ^[0-9a-f]+$ ]]; then [ "${#p}" -ge 16 ] && return 1; continue; fi      # up to 15: the short hash of a commit, an image or a layer in a name
     c=${p//[0-9]/0}; c=${c//[a-z]/l}; c=${c//[A-Z]/U}      # 0, no letter: the next step would take it for one
     x=${c//l0/}; t=$(( (${#c} - ${#x}) / 2 ))
     x=${c//0l/}; t=$(( t + (${#c} - ${#x}) / 2 ))
@@ -543,9 +551,33 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
     at=$next
   done
 }
+plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for a long dash and "->" for an arrow (separators in front of a value), a plain
+  # blank for every other kind, and without the signs that nobody sees: a copied "token: <one of them>x" hid its value. Cut at the first byte of
+  # those signs and walked once, so that a long text takes no longer than its length.
+  local b p a first IFS=$' \t\n'
+  OUT=$1
+  for b in $'\xe2' $'\xc2' $'\xef\xbb\xbf' $'\xe3\x80\x80'; do
+    case $OUT in *"$b"*) b=${b:0:1} ;; *) continue ;; esac
+    set -f; IFS=$b; a=($OUT.); IFS=$' \t\n'; set +f
+    OUT=""; first=1
+    for p in "${a[@]}"; do
+      if [ "$first" = 1 ]; then OUT=$p; first=0; continue; fi
+      case $b$p in
+        $'\xe2\x80\x93'*|$'\xe2\x80\x94'*) OUT+=-${p#??} ;;
+        $'\xe2\x86\x92'*) OUT+="->${p#??}" ;;
+        $'\xc2\xa0'*) OUT+=" ${p#?}" ;;
+        $'\xe2\x80'[$'\x80'-$'\x8a'$'\xa8'$'\xa9'$'\xaf']*|$'\xe3\x80\x80'*) OUT+=" ${p#??}" ;;
+        $'\xc2\xad'*) OUT+=${p#?} ;;
+        $'\xe2\x80'[$'\x8b'-$'\x8f'$'\xaa'-$'\xae']*|$'\xe2\x81'[$'\xa0'-$'\xa4']*|$'\xef\xbb\xbf'*) OUT+=${p#??} ;;
+        *) OUT+=$b$p ;;
+      esac
+    done
+    OUT=${OUT%.}
+  done
+}
 unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
   # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
-  local t=$1 p a d first two IFS=$' \t\n'
+  local t=$1 p a first two IFS=$' \t\n'
   case $t in *\\*)
     set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
     t=""; first=1                                              # in order: bash 3.2 finds a[i] by walking there from the start
@@ -556,6 +588,7 @@ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where 
         [rt]*) t+=" ${p#?}" ;;
         \"*) t+=$p ;;
         u201[34]*) t+=-${p#?????} ;;
+        u200[b-fB-F]*|u[fF][eE][fF][fF]*) t+=${p#?????} ;;
         u2192*) t+="->${p#?????}" ;;
         u003[cC]*) t+=${LT:-U}${p#?????} ;;
         u003[eE]*) t+=${GT:-U}${p#?????} ;;
@@ -565,13 +598,6 @@ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where 
     done
     t=${t%.} ;;
   esac
-  for d in $'\xe2\x80\x94' $'\xe2\x80\x93' $'\xe2\x86\x92'; do
-    case $t in *"$d"*) ;; *) continue ;; esac
-    a=-; [ "$d" = $'\xe2\x86\x92' ] && a="->"
-    p=$t; t=""
-    while [[ $p == *"$d"* ]]; do t+=${p%%"$d"*}$a; p=${p#*"$d"}; done
-    t+=$p
-  done
   case $t in *'\\'*)
     set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
     t=""; first=1; two=0
@@ -590,13 +616,12 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   # This runs in the C locale, where bash replaces byte by byte. In a UTF-8 locale the same replacements took
   # some forty times as long on a large file (eight seconds for 250 KB). The patterns are ASCII, and no byte of
   # a longer UTF-8 character is an ASCII byte, so the text that comes out is the same.
-  local t=$1 had=${LC_ALL+x} old=${LC_ALL-}
-  LC_ALL=C
+  local t had=${LC_ALL+x} old=${LC_ALL-}
+  LC_ALL=C; plain_signs "$1"; t=$OUT
   if (( BASH_VERSINFO[0] < 4 )); then unescape_old "$t"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return; fi
   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
-  case $t in *\\u20[12]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac
-  case $t in *$'\xe2\x80'*|*$'\xe2\x86'*) t=${t//$'\xe2\x80\x94'/-}; t=${t//$'\xe2\x80\x93'/-}; t=${t//$'\xe2\x86\x92'/->} ;; esac
+  case $t in *\\u20[012]*|*\\u21*|*\\u[fF][eE]*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->}; t=${t//\\u200[b-fB-F]/}; t=${t//\\u[fF][eE][fF][fF]/} ;; esac
   case $LT$t in *\<*\\u003*) t=${t//\\u003[cC]/<}; t=${t//\\u003[eE]/>} ;; esac
   t=${t//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
   t=${t//\\\"/\"}
@@ -612,7 +637,7 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
   guard_off && return 0
   parse
   case $TOOL in
-    Bash|PowerShell) target=$CMD; text=$CMD ;;
+    Bash|PowerShell) target=$CWD$'\n'$CMD; text=$CMD ;;
     *) target=$TARGET; text=$TEXT ;;
   esac
   in_scope "$target" "$TOOL" || return 0
@@ -704,6 +729,7 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
   echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
 }
 
+as_saved() { local LC_ALL=C; plain_signs "$1"; }                     # a line as the check of a save reads it
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
   local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
@@ -724,12 +750,12 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
         line="${line%$'\r'}"; L+=("$line"); [ "$more" = 1 ] || break
       done
       [ "${#L[@]}" -gt 0 ] || break
-      SECONDS=0; printf -v line '%s\n' "${L[@]}"; find_in_parts "$line"          # forty lines at once; one by one only where there is something
+      SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
       if [ -n "$KIND" ]; then
         local all=$KIND before=$hits
         for i in "${!L[@]}"; do
           [ -n "${L[i]}" ] || continue
-          SECONDS=0; find_in_parts "${L[i]}"
+          SECONDS=0; as_saved "${L[i]}"; find_in_parts "$OUT"
           [ -z "$KIND" ] || { hits=$((hits + 1)); echo "$show:$((at + i + 1)): $KIND"; }
         done
         [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$((at + 1)) to $((at + ${#L[@]})): $all"; }
