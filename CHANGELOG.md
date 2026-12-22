@@ -1,7 +1,13 @@
 # Changelog
 
-## Since 0.2.124 (no new version: nothing a session loads has changed)
+## 0.2.125
+The plugin's helper script is now in parts, and every hook is a little faster. Nothing else changes for you.
 
+- **What changed.** The script that keeps your notes was one file of over 2,700 lines, read in full at every request. Now it has a shared file and 15 parts of one job each, none longer than 585 lines, and a hook reads only what it needs. The lines were moved, not rewritten.
+- **The evidence.** Experiment 209, the second attempt after 208, on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. All 720 random commands per seed gave the same answer and left the same files as before. A command takes 3.9 to 6.2 ms less on average, on Windows 3.6 to 7.6.
+- **New checks.** A script check follows every call of every command and fails if a part is missing from its list.
+- **Not covered.** Nobody's own changes to the script: a changed copy has to be redone.
+- Script checks: 1028 with bash 3.2; 1036 with a newer bash.
 - **Experiment 208, not released: the helper script in parts.** On one of four systems the notes page differed in 110 of 2,160 comparisons. The measuring script had given the two versions different file dates. The second attempt is experiment 209.
 - **Experiment 207, not released: a password next to a user id.** `User ID=app, password=...` still passes the secret guard. The repair stopped all 132 made-up lines of this kind, but on public code it refused 24 more harmless lines, and the plan allowed 20. A narrower one is being worked on. Until then, do not rely on the guard for a line that names an id and a password together.
 - **A demo.** [A real run of the scripts](docs/demo.md) in 28 seconds: a rule saved, the reminder in the next session, a key refused, an undo. No model is run in it.

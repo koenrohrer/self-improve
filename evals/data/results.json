@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.124",
+ "plugin_version": "0.2.125",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -13002,6 +13002,30 @@
     660
    ],
    "decision": "not released: the notes page differed on one system, caused by the probe; second attempt"
+  },
+  "E209": {
+   "question": "does the helper script in parts do exactly what the single file did, and no slower",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.124",
+   "checks": [
+    1036,
+    1036
+   ],
+   "checks_bash_3_2": [
+    1028,
+    1028
+   ],
+   "checks_windows": [
+    991,
+    991
+   ],
+   "commands_the_same": "720",
+   "ms_less_per_command": {
+    "unix": "3.9 to 6.2",
+    "windows": "3.6 to 7.6"
+   },
+   "decision": "released as 0.2.125"
   }
  }
 }

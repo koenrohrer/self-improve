@@ -36,3 +36,10 @@ turns. SEED 2091, 2092 and 2093 on GitHub's Windows Server 2025, Ubuntu 26.04 an
 ## What this cannot show
 
 Time was measured on idle machines with small homes. A command that no random step reached is covered by the script checks only.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50959505027) and on the user's Mac, after the plan was pushed (`data/e209_in_parts_again.json`). All 720 commands per seed gave the same exit status, output and files with r and v on every system. The nine timed commands took 3.9 to 6.2 ms less on average,
+on Windows 3.6 to 7.6; an ordinary request on the user's Mac 14.6 ms instead of 18.4. The longest file has 585 lines. Script checks: 1036 on Ubuntu, 1028 with bash 3.2, 991 on Windows; the guard's 283 everywhere.
+
+All three conditions hold: released as 0.2.125.
