@@ -17,6 +17,7 @@
 #   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
 #   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
 #   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
+#   si.sh related                the notes that are not loaded and have no other words beside them yet (notes-cleanup skill)
 #   si.sh sync on <folder>|off|status|now|keep   the same notes on more than one computer, through a folder the user names (settings skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
@@ -48,6 +49,7 @@ LOG="$SI/log.md"
 PAGE="$SI/notes.html"
 COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
 INDEX="$RULES/self-improve-index.md"
+RELATED="$SI/related.txt"  # other words for a note, one line per note (lib/related.sh)
 HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
 INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
 SRC="${BASH_SOURCE[0]}"
@@ -494,15 +496,15 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
   ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
 }
 case "${1:-}" in
-  prompt)                          load rules prompt track ;;
-  session-start)                   load session-start team layers note page memory agents track ;;
+  prompt)                          load rules prompt related track ;;
+  session-start)                   load session-start team layers related note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
-  page-refresh)                    load turn page note memory layers track ;;
+  page-refresh)                    load turn page note memory layers related track ;;
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
   page)                            load page note memory ;;
-  page-edit)                       load page-edit page memory note history layers switches track own ;;
+  page-edit)                       load page-edit page memory note history layers related switches track own ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
   try-skill)                       load try note switches ;;
@@ -511,21 +513,22 @@ case "${1:-}" in
   told)                            load told note ;;
   team-update)                     load team ;;
   team-news)                       load team note ;;
-  note)                            load note history layers switches track own ;;
+  note)                            load note history layers related switches track own ;;
+  related)                         load related note ;;
   track|checked)                   load track note ;;
   history)                         load history note ;;
-  undo)                            load history note layers track own ;;
-  sync)                            load sync sync-git note history layers agents track team ;;
+  undo)                            load history note layers related track own ;;
+  sync)                            load sync sync-git note history layers related agents track team ;;
   sessions)                        load sessions note ;;
-  import)                          load import note history layers switches track own ;;
+  import)                          load import note history layers related switches track own ;;
   agents|agent-start)              load agents ;;
-  agent-save)                      load agents note history layers switches track own ;;
+  agent-save)                      load agents note history layers related switches track own ;;
   own-edit)                        load own note ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers switches own && mode_page_paste && exit 0
+                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
@@ -549,6 +552,7 @@ case "${1:-}" in
   note)          shift; mode_note "$@" && sync_kick ;;
   track)         mode_track "${2:-}" "${3:-}" ;;
   checked)       mode_checked "${2:-}" ;;
+  related)       mode_related ;;
   history)       mode_history "${2:-}" ;;
   undo)          shift; mode_undo "$@" && sync_kick ;;
   sync)          shift; mode_sync "$@" ;;
@@ -560,5 +564,5 @@ case "${1:-}" in
   own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|history|undo|sync|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|related|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac

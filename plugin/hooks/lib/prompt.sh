@@ -389,20 +389,15 @@ mode_prompt() {
   [ "${#words[@]}" -le 4 ] && [[ $prompt =~ ^[[:space:]]*(yes|yep|yeah|yup|y|ok|okay|sure|fine|please[[:space:]]do|do[[:space:]]it|go[[:space:]]ahead|go[[:space:]]for[[:space:]]it|sounds[[:space:]]good|no|nope|nah|n|don.?t|not[[:space:]]now|skip[[:space:]]it|leave[[:space:]]it)([[:space:],.!]|$) ]] && answer=1
   shopt -u nocasematch
 
-  # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
-  local kline kname kwords kn=0 flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
+  # Notes that are not loaded: when the request is about such a topic (lib/related.sh), say where its file is.
+  local kline kname kwords knames=() flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
-    flat_words; read_lines "$COLD/.keys"
-    shopt -s nocasematch
-    for kline in "${L[@]}"; do
-      kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
-      [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] && topic_hit || continue
-      kn=$((kn + 1)); [ "$kn" -gt 2 ] && break
+    flat_words; cold_fit
+    for kname in "${knames[@]}"; do
       came+=$'\t'"$kname"
       extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
     done
-    shopt -u nocasematch
-    [ "$kn" = 0 ] && cold_quiet=1
+    [ "${#knames[@]}" = 0 ] && cold_quiet=1
   fi
 
   # Build one line. It names only what this request might be, so there is no list to report on.

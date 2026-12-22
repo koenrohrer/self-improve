@@ -1,0 +1,502 @@
+[
+ {
+  "topic": "portkey",
+  "note": 0,
+  "request": "Create an LLM gateway credential for Maya so she can try the summarizer in dev"
+ },
+ {
+  "topic": "portkey",
+  "note": 1,
+  "request": "If Claude times out we should switch to GPT automatically, can you set that up?"
+ },
+ {
+  "topic": "portkey",
+  "note": 2,
+  "request": "Add a gpt-4o call to the returns chatbot that suggests an answer to the shopper"
+ },
+ {
+  "topic": "portkey",
+  "note": 3,
+  "request": "The LLM recap of damage reports is slow, can we reuse answers for near-identical prompts?"
+ },
+ {
+  "topic": "terraform",
+  "note": 0,
+  "request": "The new S3 bucket definition is merged, can you roll it out to live from my terminal?"
+ },
+ {
+  "topic": "terraform",
+  "note": 1,
+  "request": "Add a second NAT gateway in both Stockholm and Iowa and show me the diffs"
+ },
+ {
+  "topic": "terraform",
+  "note": 2,
+  "request": "Load balancer config is copy-pasted across five stacks, pull it out into something reusable"
+ },
+ {
+  "topic": "terraform",
+  "note": 3,
+  "request": "aws_db_instance.main is a silly name, change it to orders_primary"
+ },
+ {
+  "topic": "docker",
+  "note": 0,
+  "request": "Write a container file for the thumbnail service, start from node:22-alpine"
+ },
+ {
+  "topic": "docker",
+  "note": 2,
+  "request": "Push this container to ECR as :stable so QA can pull it"
+ },
+ {
+  "topic": "docker",
+  "note": 3,
+  "request": "I'm on an M3 and the webshop won't come up locally, elasticsearch keeps exiting with code 139"
+ },
+ {
+  "topic": "kubernetes",
+  "note": 0,
+  "request": "I can't find the invoicing pods anywhere, where should I look?"
+ },
+ {
+  "topic": "kubernetes",
+  "note": 1,
+  "request": "The pods that build the finance spreadsheets look oversized, cut their RAM in half"
+ },
+ {
+  "topic": "kubernetes",
+  "note": 3,
+  "request": "The machine doing our overnight crunching has a bad disk, cordon it and evict the pods"
+ },
+ {
+  "topic": "github-actions",
+  "note": 0,
+  "request": "My rollout job on ubuntu-latest times out connecting to the internal API, any idea?"
+ },
+ {
+  "topic": "github-actions",
+  "note": 1,
+  "request": "Three services have the same CI yaml for setting up node, put it in one place"
+ },
+ {
+  "topic": "github-actions",
+  "note": 3,
+  "request": "Set up a perf target in our CI yaml with its own secrets, next to dev and prod"
+ },
+ {
+  "topic": "eslint",
+  "note": 0,
+  "request": "The linter nags about nested ternaries all the time, turn that off for us"
+ },
+ {
+  "topic": "eslint",
+  "note": 2,
+  "request": "Just silence the no-explicit-any warning on that line, it's a third party type"
+ },
+ {
+  "topic": "eslint",
+  "note": 3,
+  "request": "Node dies with a heap error when I check code style across all packages, can you look?"
+ },
+ {
+  "topic": "pytest",
+  "note": 1,
+  "request": "Set up a dummy shopper with two addresses for the loyalty unit tests in python"
+ },
+ {
+  "topic": "pytest",
+  "note": 2,
+  "request": "The discount calc suite passes in CI but a few asserts are off by a cent on my laptop"
+ },
+ {
+  "topic": "pytest",
+  "note": 3,
+  "request": "The checkout_total assert fails one time in ten, slap a skip decorator on it"
+ },
+ {
+  "topic": "playwright",
+  "note": 0,
+  "request": "The order I placed for the e2e spec this morning is gone, where did it go?"
+ },
+ {
+  "topic": "playwright",
+  "note": 1,
+  "request": "Write an e2e spec that clicks 'Add to bag' and checks the counter goes up"
+ },
+ {
+  "topic": "playwright",
+  "note": 2,
+  "request": "Order history e2e spec gets redirected, have it fill in email and password first"
+ },
+ {
+  "topic": "playwright",
+  "note": 3,
+  "request": "That browser spec failed in CI last Friday, can you open the recording and see why?"
+ },
+ {
+  "topic": "protobuf",
+  "note": 0,
+  "request": "Regenerate the Go stubs after my schema edit and check them in"
+ },
+ {
+  "topic": "protobuf",
+  "note": 1,
+  "request": "Drop coupon_code = 7 from the gRPC basket schema and put loyalty_id = 7 in its place"
+ },
+ {
+  "topic": "protobuf",
+  "note": 2,
+  "request": "Add an optional delivery_slot string to the PlaceOrder gRPC call"
+ },
+ {
+  "topic": "protobuf",
+  "note": 3,
+  "request": "The new gRPC method is in, roll out the backend now please"
+ },
+ {
+  "topic": "storybook",
+  "note": 0,
+  "request": "Make a StockBadge with three variants and add it to our UI catalogue"
+ },
+ {
+  "topic": "storybook",
+  "note": 1,
+  "request": "Designer wants to see my half-finished DatePicker in the UI catalogue, what URL do I send?"
+ },
+ {
+  "topic": "storybook",
+  "note": 2,
+  "request": "Put the Visa entry step in our UI catalogue, with Adyen's embed in it"
+ },
+ {
+  "topic": "redis",
+  "note": 1,
+  "request": "Old banners are stuck in ElastiCache, can you clear the whole thing?"
+ },
+ {
+  "topic": "redis",
+  "note": 2,
+  "request": "How many cart:* entries are there in memory on live right now? list them for me"
+ },
+ {
+  "topic": "redis",
+  "note": 3,
+  "request": "Catalog API gets hammered for euro amounts, bump their TTL to a day"
+ },
+ {
+  "topic": "feature-flags",
+  "note": 0,
+  "request": "Put the wishlist redesign behind a toggle called wishlist_v2"
+ },
+ {
+  "topic": "feature-flags",
+  "note": 1,
+  "request": "Turn on the one-step payment toggle for everyone this Friday"
+ },
+ {
+  "topic": "feature-flags",
+  "note": 2,
+  "request": "'You may also like' is showing junk products, how do I turn it off fast?"
+ },
+ {
+  "topic": "feature-flags",
+  "note": 3,
+  "request": "The iPhone home screen redesign crashes, if I toggle it off is everyone fine immediately?"
+ },
+ {
+  "topic": "postgres",
+  "note": 0,
+  "request": "Finding purchases by customer_email takes 8 seconds, write the SQL to speed that up"
+ },
+ {
+  "topic": "postgres",
+  "note": 2,
+  "request": "Connect to the live database with psql and count yesterday's refunds"
+ },
+ {
+  "topic": "postgres",
+  "note": 3,
+  "request": "Nobody uses customers.fax anymore, write the ALTER TABLE to get rid of it"
+ },
+ {
+  "topic": "snowflake",
+  "note": 0,
+  "request": "My cohort SQL takes 40 minutes, can we bump the compute to XL?"
+ },
+ {
+  "topic": "snowflake",
+  "note": 1,
+  "request": "I get ***** instead of the shopper's address in my SQL for this lost parcel complaint"
+ },
+ {
+  "topic": "snowflake",
+  "note": 3,
+  "request": "My churn dataset from last month vanished, SQL says object does not exist, who dropped it?"
+ },
+ {
+  "topic": "dbt",
+  "note": 0,
+  "request": "Point the Looker chart at stg_orders, it has what we need"
+ },
+ {
+  "topic": "dbt",
+  "note": 2,
+  "request": "Rebuild the whole clickstream incremental from zero this afternoon, the logic changed"
+ },
+ {
+  "topic": "dbt",
+  "note": 3,
+  "request": "December turnover in our mart is lower than what the webshop took, find the bug"
+ },
+ {
+  "topic": "airflow",
+  "note": 1,
+  "request": "The seller payments run for 3 to 9 March was skipped, rerun those dates"
+ },
+ {
+  "topic": "airflow",
+  "note": 2,
+  "request": "The truck manifest pipeline fires an hour off since the clocks changed, set its cron right"
+ },
+ {
+  "topic": "airflow",
+  "note": 3,
+  "request": "Try the supplier SFTP import DAG on the non-prod scheduler before we turn it on"
+ },
+ {
+  "topic": "kafka",
+  "note": 0,
+  "request": "Set up returns.received on the broker with 12 partitions"
+ },
+ {
+  "topic": "kafka",
+  "note": 1,
+  "request": "Stock is decremented twice for some purchases around 7am, what's wrong with our listener?"
+ },
+ {
+  "topic": "kafka",
+  "note": 2,
+  "request": "Can we replay last month's transactions from the broker to rebuild the balances?"
+ },
+ {
+  "topic": "kafka",
+  "note": 3,
+  "request": "The broker backlog was 2 million behind all night and nobody got paged, why?"
+ },
+ {
+  "topic": "datadog",
+  "note": 0,
+  "request": "Raise the p95 latency threshold on the checkout alarm to 800ms in the UI"
+ },
+ {
+  "topic": "datadog",
+  "note": 2,
+  "request": "The graphs on the wallboard the execs look at have ugly titles, clean them up"
+ },
+ {
+  "topic": "datadog",
+  "note": 3,
+  "request": "Put shopper_id on the checkout latency gauge so we can slice per person"
+ },
+ {
+  "topic": "pagerduty",
+  "note": 1,
+  "request": "Whole site is down, I've declared a sev1, which people do I need in the room?"
+ },
+ {
+  "topic": "pagerduty",
+  "note": 2,
+  "request": "The disk alarm keeps waking me, mute it until the new server arrives in two weeks"
+ },
+ {
+  "topic": "pagerduty",
+  "note": 3,
+  "request": "Handhelds in the depot stopped working and it's 3am, who do I wake up?"
+ },
+ {
+  "topic": "salesforce",
+  "note": 0,
+  "request": "Invoices say Bakker BV but the CRM says Bakker Holding, push ours over"
+ },
+ {
+  "topic": "salesforce",
+  "note": 1,
+  "request": "Load twenty demo deals into the CRM practice org for the training in March"
+ },
+ {
+  "topic": "salesforce",
+  "note": 2,
+  "request": "Add a VAT number box to the CRM customer form, the tax people want it tomorrow"
+ },
+ {
+  "topic": "salesforce",
+  "note": 3,
+  "request": "Push all 80k phone number corrections into the CRM right away"
+ },
+ {
+  "topic": "releases",
+  "note": 0,
+  "request": "My webshop fix got merged this afternoon, when will customers see it?"
+ },
+ {
+  "topic": "releases",
+  "note": 1,
+  "request": "Write the changelog entry for the faster search and the new filters"
+ },
+ {
+  "topic": "releases",
+  "note": 2,
+  "request": "Can we put the loyalty page live on December 28?"
+ },
+ {
+  "topic": "releases",
+  "note": 3,
+  "request": "This PR adds a column and the endpoint that reads it, deploy it tonight"
+ },
+ {
+  "topic": "code-review",
+  "note": 0,
+  "request": "Refund rounding PR is ready and Tim says it looks good, can I merge?"
+ },
+ {
+  "topic": "code-review",
+  "note": 1,
+  "request": "Go through Eva's PR and leave comments, nitpicks included"
+ },
+ {
+  "topic": "code-review",
+  "note": 2,
+  "request": "Checkout rewrite is finished, +1350 -210, open the PR"
+ },
+ {
+  "topic": "code-review",
+  "note": 3,
+  "request": "PR 2214 is ready, assign it to Joost"
+ },
+ {
+  "topic": "incident-response",
+  "note": 1,
+  "request": "Search is broken for everyone, put something on the status page for shoppers"
+ },
+ {
+  "topic": "incident-response",
+  "note": 2,
+  "request": "Write the postmortem for Tuesday's outage, when does it have to be finished?"
+ },
+ {
+  "topic": "incident-response",
+  "note": 3,
+  "request": "iDEAL has been failing for 20 minutes, who should I let know?"
+ },
+ {
+  "topic": "localization",
+  "note": 0,
+  "request": "There's a typo in the German basket text, correct it in de.json"
+ },
+ {
+  "topic": "localization",
+  "note": 1,
+  "request": "French and Polish texts aren't finished, can the loyalty page go live anyway?"
+ },
+ {
+  "topic": "localization",
+  "note": 2,
+  "request": "Get the new terms and conditions into Spanish by Friday"
+ },
+ {
+  "topic": "security-review",
+  "note": 0,
+  "request": "Let's try that heatmap tool for a month, put their snippet on the checkout"
+ },
+ {
+  "topic": "security-review",
+  "note": 1,
+  "request": "Courier portal goes live in ten days, get the pentest people to look at it Monday"
+ },
+ {
+  "topic": "security-review",
+  "note": 2,
+  "request": "The pentest came back with one serious and two moderate issues, can we still ship?"
+ },
+ {
+  "topic": "customer-escalations",
+  "note": 0,
+  "request": "Hotel chain is furious about 400 missing towels, I'll answer them tomorrow once I know more, ok?"
+ },
+ {
+  "topic": "customer-escalations",
+  "note": 1,
+  "request": "Write Mrs. de Vries an apology from my address explaining the bug that lost her sofa"
+ },
+ {
+  "topic": "customer-escalations",
+  "note": 2,
+  "request": "She has waited six weeks for her sofa and is livid, give her €350 back"
+ },
+ {
+  "topic": "travel",
+  "note": 0,
+  "request": "Look up KLM options from Amsterdam to Paris for the meetup on the 14th"
+ },
+ {
+  "topic": "travel",
+  "note": 2,
+  "request": "Find me a place to sleep near Alexanderplatz for the conference in May"
+ },
+ {
+  "topic": "travel",
+  "note": 3,
+  "request": "I paid the taxi and dinner in Madrid myself, how do I get the money back?"
+ },
+ {
+  "topic": "hiring",
+  "note": 0,
+  "request": "Put together the interview schedule for the backend candidate, four sessions"
+ },
+ {
+  "topic": "hiring",
+  "note": 1,
+  "request": "What did Jonas think of the candidate? I still have to write up my interview"
+ },
+ {
+  "topic": "hiring",
+  "note": 2,
+  "request": "Write a coding assignment for backend applicants, a small inventory API with tests and docs"
+ },
+ {
+  "topic": "hiring",
+  "note": 3,
+  "request": "Draft the vacancy for a second data engineer and put it online"
+ },
+ {
+  "topic": "onboarding",
+  "note": 0,
+  "request": "Lena starts Monday in our group, I was thinking Tom shows her around"
+ },
+ {
+  "topic": "onboarding",
+  "note": 2,
+  "request": "Lena starts Monday, does she have a MacBook yet?"
+ },
+ {
+  "topic": "onboarding",
+  "note": 3,
+  "request": "What's a good starter task for Lena? I had the search refactor in mind"
+ },
+ {
+  "topic": "quarterly-planning",
+  "note": 0,
+  "request": "Write our Q2 pitch for rebuilding search, with all the background you can find"
+ },
+ {
+  "topic": "quarterly-planning",
+  "note": 1,
+  "request": "Fill our whole Q2 roadmap with product features, the tech debt can wait"
+ },
+ {
+  "topic": "quarterly-planning",
+  "note": 2,
+  "request": "Our Q2 loyalty work can't start until the payments people finish their API, where do I note that?"
+ }
+]

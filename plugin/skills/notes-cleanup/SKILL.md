@@ -33,6 +33,10 @@ Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `ca
 
 Then tidy each file: merge lines that say the same thing, and bring the file to the cap (30 lines of facts unless settings say otherwise) or fewer by dropping the least useful "found by Claude" lines first. If a file is still over the cap with only "told by user" lines left, do not drop them; list the file in the report.
 
+## Other words for older notes
+
+A topic that is not loaded is named to a session when a request holds the words kept beside its notes. Notes saved by an older version of the plugin, or changed by hand, have none. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" related`: it lists the notes that are not loaded and lack them, topic first, then the note. For each of the first 40, choose the two lists as the capture-knowledge skill describes under "Other words for the note" and run its command with `--ok`, that topic and the note exactly as listed. The note is not written again and nothing the user reads changes, so this needs no OK and no log line; the summary says in a few words how many got them and how many are left.
+
 ## Applying the changes
 
 - **Auto mode:** apply the changes. The user asked for this cleanup, so removing stale lines from notes files needs no further OK.

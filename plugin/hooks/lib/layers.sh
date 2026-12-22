@@ -124,10 +124,9 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
       done <<< "$order"
     fi
   fi
-  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then
-    local keepW=("${W[@]}") keepL=("${L[@]}")
-    write_index
-    W=("${keepW[@]}"); L=("${keepL[@]}")
-  fi
+  local keepW=("${W[@]}") keepL=("${L[@]}")
+  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then write_index; fi
+  related_notes
+  W=("${keepW[@]}"); L=("${keepL[@]}")
   return 0
 }
