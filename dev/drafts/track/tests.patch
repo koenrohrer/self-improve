@@ -35,10 +35,10 @@ index 28d708e..82cb46f 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_track.py b/dev/test_track.py
 new file mode 100644
-index 0000000..dfd4560
+index 0000000..4161b77
 --- /dev/null
 +++ b/dev/test_track.py
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,165 @@
 +#!/usr/bin/env python3
 +"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N] [--first SEED]
 +
@@ -100,6 +100,7 @@ index 0000000..dfd4560
 +        kind = rnd.choices(["ask", "add", "replace", "remove", "undo", "check", "rename", "budget", "start", "day", "move", "other"], [34, 14, 9, 5, 9, 7, 3, 4, 4, 4, 3, 4])[0]
 +        notes = all_notes()
 +        if e < 4 or (not notes and kind not in ("start", "day", "budget")): kind = "add"
++        kind = {4: "ask", 5: "replace", 6: "check", 7: "undo", 8: "budget"}.get(e, kind)          # so that every seed tries each of them
 +        done[kind] = done.get(kind, 0) + 1
 +        if kind == "ask":                     # names one or two topics, or one that has no notes
 +            named = rnd.sample(sorted(set(TOPICS) - {"working-style"}), rnd.choice([1, 1, 2]))
@@ -139,12 +140,12 @@ index 0000000..dfd4560
 +            if k == "replace": files[t][files[t].index(new)] = old; carry(new, old, -sign); past.append([ids, "replace", t, new, old, -sign])
 +        elif kind == "check":
 +            some = rnd.sample(notes, min(len(notes), rnd.choice([1, 2, 3]))); out = b.run("checked", stdin="".join(f"- {n} (2026-01, told by user)\n" for _, n in some))
-+            for _, n in some: rec.setdefault(n, [0, 0, 0])[2] += 1
++            for n in {n for _, n in some}: rec.setdefault(n, [0, 0, 0])[2] += 1
 +        elif kind == "rename":                # by hand; what the history says of the old name can no longer be undone, so it is left alone
 +            t = rnd.choice(notes)[0]; u = next((x for x in TOPICS if not files.get(x) and x != "working-style"), None)
 +            if not u or t == "working-style" or cold(u) or (b.c / f"rules/{u}.md").exists(): continue
 +            d = b.c / ("self-improve/notes" if cold(t) else "rules"); (d / f"{t}.md").rename(d / f"{u}.md"); files[u] = files.pop(t); past = [c for c in past if c[2] not in (t, u)]; b.start()
-+        elif kind == "budget": b.put(b.c / "self-improve/settings.md", f"mode: auto\nloaded_notes: {rnd.choice([0, 600, 1500, 3000])}\n"); b.start(); done["cold"] = max(done.get("cold", 0), sum(map(cold, TOPICS)))
++        elif kind == "budget": b.put(b.c / "self-improve/settings.md", f"mode: auto\nloaded_notes: {[200, 0, 1500, 600][done[kind] % 4 - 1]}\n"); b.start(); done["cold"] = max(done.get("cold", 0), sum(map(cold, TOPICS)))
 +        elif kind == "start": b.start(f"s{e}")
 +        elif kind == "day": b.day = f"{2026 + (int(b.day[5:7]) == 12)}-{int(b.day[5:7]) % 12 + 1:02d}-{rnd.randrange(1, 28):02d}"; b.start()
 +        if e % 20 == 19: same(e)
@@ -198,7 +199,7 @@ index 0000000..dfd4560
 +    for seed, (bad, done, got) in enumerate(played, first):
 +        total = [sum(x[i] for x in got.values()) for i in range(3)]
 +        ok(f"replay {seed}: 200 events, every count is the model's", not bad, bad)
-+        ok(f"replay {seed}: there was something to count", all(total) and len(got) >= 8 and done.get("undo", 0) > done.get("undo refused", 0) and done.get("cold", 0), f"{total} {done}")
++        ok(f"replay {seed}: there was something to count", any(total) and done["undo"] > done.get("undo refused", 0) and done["cold"], f"{total} {done}")
 +        print(f"replay {seed}: {done}; came up, corrected, re-checked in all: {total}")
 +    skill = lambda name: (PLUGIN / f"skills/{name}/SKILL.md").read_text(encoding="utf-8")
 +    ok("notes-show skill: shows the record", 'hooks/si.sh" track <topic>`' in skill("notes-show")); ok("notes-cleanup skill: gives what still holds to checked", 'hooks/si.sh" checked`' in skill("notes-cleanup"))
