@@ -1388,6 +1388,21 @@ ok("note: six sessions writing ten notes each to one file lose none", body.count
 (pw.c / "self-improve/note.lock").mkdir(); os.utime(pw.c / "self-improve/note.lock", (time.time() - 300, time.time() - 300))
 rc, out, err = note(pw, "gateway", "A lock left behind by a session that died is taken over")
 ok("note: a stale lock is taken over", out.startswith("Saved:") and not (pw.c / "self-improve/note.lock").exists(), out + err)
+# the first note for a repo makes a CLAUDE.local.md, and with one Claude Code no longer loads AGENTS.md by itself (0.2.135)
+def repo_box(files, home=()):
+    b = Box(); git(b.proj, "init", "-q")
+    for f, x in files.items(): (b.proj / f).parent.mkdir(parents=True, exist_ok=True); (b.proj / f).write_text(x)
+    for f, x in home: b.write(f, x)
+    return b
+SET = '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "%s"}}}}'
+for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGENTS.md\n\n- one ("), (".claude/AGENTS.md too", {"AGENTS.md": "- x\n", ".claude/AGENTS.md": "- y\n"}, (("CLAUDE.md", "- mine\n"),), "@AGENTS.md\n@.claude/AGENTS.md\n\n- one ("),
+                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                 ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
+    b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
+    ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
+    rc, out, err = note(b, "repo", "two"); ok(f"note repo: {name}: the second note adds nothing but itself", (b.proj / "CLAUDE.local.md").read_text() == x + x[x.index("- one"):].replace("- one", "- two") and "AGENTS.md" not in out, out)
+b = repo_box({"AGENTS.md": "- x\n"}); note(b, "repo", "one"); b.run("undo"); x = (b.proj / "CLAUDE.local.md").read_text(); ok("note repo: after an undo AGENTS.md is still loaded", x.strip() == "@AGENTS.md", x)
+b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
 # ---- two layers of notes (0.2.40)
 def fill(box, topic, n=8, text="must follow the platform standard for alerting zones and owners"):
     return note(box, topic, "".join(f"{topic}: item {i} of the {topic} checklist {text}\n" for i in range(n)))

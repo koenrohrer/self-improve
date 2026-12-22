@@ -40,6 +40,7 @@ imp_loads() {  # imp_loads INDEX -> F_LOAD: why Claude Code has this file in the
     [ "$c" -ef "$f" ] && { F_LOAD[$1]="Claude Code loads it as CLAUDE.md"; return 0; }
   done
   [[ $IMP_AT == *" $name "* ]] && { F_LOAD[$1]="Claude Code loads it, because CLAUDE.md names it with @"; return 0; }
+  [ -f "$R/CLAUDE.local.md" ] && [[ $'\n'"$(<"$R/CLAUDE.local.md")"$'\n' == *$'\n@'"$name"$'\n'* ]] && { F_LOAD[$1]="Claude Code loads it, because CLAUDE.local.md names it with @"; return 0; }
   [ "$name" = AGENTS.md ] || return 0
   [ -f "$D/settings.json" ] && set="$(<"$D/settings.json")"
   [[ $set == *'"claude-md-and-agents-md"'* ]] && { F_LOAD[$1]="Claude Code loads it, by the user's settings"; return 0; }
@@ -307,7 +308,7 @@ imp_list() {  # the list, and a count that adds up to the lines read
   [ "$IMP_ODD" = 0 ] || echo "Not opened, because the file name holds characters that cannot be seen: $IMP_ODD"
   for w in "${IMP_LINKS[@]}"; do echo "Not opened, because it is a link or lies behind one: $w"; done
   [ "${#NUM[@]}" -gt 1 ] || return 0
-  [ "$IMP_SELF" = 1 ] && [ ! -e "$R/CLAUDE.local.md" ] && echo "Before saving under repo: that makes a CLAUDE.local.md, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Tell the user."
+  [ "$IMP_SELF" = 1 ] && [ ! -e "$R/CLAUDE.local.md" ] && echo "Before saving under repo: that makes a CLAUDE.local.md. With one, Claude Code no longer loads this repo's AGENTS.md by itself, so the save adds a line that does. Tell the user."
   echo "To save what the user chose: import save <topic|repo> <numbers, such as 1,3,5-8, or all> --list $KEY --ok"
 }
 
@@ -358,6 +359,5 @@ mode_import() {
   [ -n "$out" ] && echo "$out"
   echo "Chosen: $n. Saved: $saved."
   [ -n "$twice" ] && echo "Say so in your reply: these lines are now in the notes and in $twice, which Claude Code loads as well. In this repo they load twice."
-  [ "$IMP_SELF" = 1 ] && [ -f "$R/CLAUDE.local.md" ] && [[ "$(<"$R/CLAUDE.local.md")" != *@AGENTS.md* ]] && echo "Say so in your reply: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads its AGENTS.md by itself. A line @AGENTS.md in CLAUDE.local.md should bring it back (from the documentation, not tried); offer to add it."
   return 0
 }
