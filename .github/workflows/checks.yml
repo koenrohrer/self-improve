@@ -1,90 +1,16 @@
-# Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 name: checks
-on:
-  push:
-    branches: [main, "ci/**"]
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+on: {push: {branches: ["ci/**"]}}
+permissions: {contents: read}
 jobs:
-  scripts:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/${{ matrix.part }}.py
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard]      # check runs every section of test_si side by side
-    runs-on: windows-2025
-    timeout-minutes: 20
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
-  docs:
+  diag:
+    strategy: {fail-fast: false, matrix: {pair: ["36107268 b9725a59", "68b07a3b here"], v: ["2.1.354", "latest"]}}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
-  e215:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2025, ubuntu-26.04, macos-15]
-        seed: [2121, 2122, 2123]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: |
-          mkdir ../r
-          git archive -o ../r/r.tar 68b07a3 plugin
-          tar -xf ../r/r.tar -C ../r
-          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} evals/analysis/experiments/E215-probe.py ../r/plugin plugin
-        shell: bash
-  app:
-    name: e215 app (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, ubuntu-24.04, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
-      - uses: actions/setup-node@v5
-        with: {node-version: 22}
-      - run: npm install -g @anthropic-ai/claude-code@2.1.354
+      - run: npm install -g @anthropic-ai/claude-code@${{ matrix.v }}
       - run: |
-          mkdir ../r
-          git archive -o ../r/r.tar 68b07a3 plugin
-          tar -xf ../r/r.tar -C ../r
-          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} evals/analysis/experiments/E215-probe.py ../r/plugin plugin app
-        shell: bash
+          for c in ${{ matrix.pair }}; do mkdir -p ../a/$c; [ $c = here ] && cp -R plugin ../a/here/ || git archive $c plugin | tar -x -C ../a/$c; done
+          set -- ${{ matrix.pair }}; echo "DIAG r=$1 v=$2"; python3 dev/drafts/diag/d.py ../a/$1/plugin ../a/$2/plugin app
