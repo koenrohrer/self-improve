@@ -1,4 +1,4 @@
-"""Experiment 23, laid out for reading (experiments/E23-the-inbox-is-not-an-answer.md).
+"""Experiment 23, laid out for reading (experiments/000-099/E23-the-inbox-is-not-an-answer.md).
 
 usage: python3 e23.py [--list [round]]
 Reads the eight rounds under SIM_BASE: e23-h-a-<1|2> (released) and e23-h-b-<1..4>, e23-s-b-<1|2> (variant). Judged

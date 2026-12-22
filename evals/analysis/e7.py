@@ -1,4 +1,4 @@
-"""Experiment 7, analysed as its plan says (experiments/E7-the-look-back-as-a-net.md).
+"""Experiment 7, analysed as its plan says (experiments/000-099/E7-the-look-back-as-a-net.md).
 
 usage: python3 e7.py [--list]
 Reads the 24 rounds e7-<source>-<arm>-<k> under SIM_BASE, and the earlier rounds for what the turn saved.

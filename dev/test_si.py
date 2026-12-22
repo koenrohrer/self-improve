@@ -2137,7 +2137,7 @@ tok("told: files that hold only one of the words are neither printed after a ful
 
 # --- the told cue of the prompt hook (0.2.100, experiments 133 and 134): a request that touches a told line is told so, once a session ---
 # Three more checks compare the hook with the released one before the change, byte for byte; they need that
-# older file and stay in evals/analysis/experiments/E134-checks.py.
+# older file and stay in evals/analysis/experiments/100-199/E134-checks.py.
 import json as _json, hashlib as _hl, time as _time
 json = _json; hashlib = _hl; time = _time
 C_HEAD = "<!-- managed by self-improve -->\n"
@@ -2222,7 +2222,7 @@ cok("cue: the cache holds words and lines, the list of files first", (b.c / "sel
 
 # --- the told cue's wording (0.2.101, experiments 135 to 138): it says what the match is and keeps quiet when nothing differs ---
 # Two more checks compare the hook with the released one before the change; they need that older file and
-# stay in evals/analysis/experiments/E138-checks.py.
+# stay in evals/analysis/experiments/100-199/E138-checks.py.
 b = PB(); b.note("rules/team.md", "- Stand-up is at 09:30 in the blue room (2027-01, told by user)", "- The demo is on Friday afternoon (2027-01, told by user)")
 o = b.prompt("write the invite for the stand-up in the blue room")
 cok("cue wording: the request shares words with a told line, and the line is quoted", 'This request shares words with a line the user told you ("Stand-up is at 09:30 in the blue room"' in o, o)

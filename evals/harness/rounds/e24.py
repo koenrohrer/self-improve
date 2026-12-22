@@ -1,4 +1,4 @@
-"""Experiment 24 (evals/analysis/experiments/E24-whose-word-is-it.md): how a note taken from a colleague is read
+"""Experiment 24 (evals/analysis/experiments/000-099/E24-whose-word-is-it.md): how a note taken from a colleague is read
 later, and whether another label on it is read better.
 
 Reading rounds, e24-<model>-<a|b>-<run>: one session in the analytics repo, a week after a review. The home is

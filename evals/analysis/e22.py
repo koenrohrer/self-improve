@@ -1,4 +1,4 @@
-"""Experiment 22, laid out for reading (experiments/E22-a-declined-line-stays-declined.md).
+"""Experiment 22, laid out for reading (experiments/000-099/E22-a-declined-line-stays-declined.md).
 
 usage: python3 e22.py [--list [round]]
 Reads the eight rounds under SIM_BASE: e22-h-a-<1|2> (released) and e22-h-b-<1..4>, e22-s-b-<1|2> (variant). Judged

@@ -1,4 +1,4 @@
-"""Experiment 142 (evals/analysis/experiments/E142-a-note-shown-as-it-stands-second-attempt.md).
+"""Experiment 142 (evals/analysis/experiments/100-199/E142-a-note-shown-as-it-stands-second-attempt.md).
 
 The second attempt at experiment 141, declared as one: the same profile and requests, the released plugin
 (0.2.101) beside the notes-show text with experiment 141's first paragraph and a reworded second sentence.

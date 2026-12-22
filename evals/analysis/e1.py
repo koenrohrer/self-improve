@@ -1,4 +1,4 @@
-"""Experiment 1, analysed as its plan says (experiments/E1-wide-test-on-sonnet.md).
+"""Experiment 1, analysed as its plan says (experiments/000-099/E1-wide-test-on-sonnet.md).
 
 usage: python3 e1.py [e1|e2] [--list]
 Reads the two arms under SIM_BASE (e1-ordinary and e1-wide, or e2-...). Experiment 2 is the same design on Claude Haiku 5.5. --list prints every message on which the arms differ and

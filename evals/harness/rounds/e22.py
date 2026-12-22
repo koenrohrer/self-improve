@@ -1,4 +1,4 @@
-"""Experiment 22 (evals/analysis/experiments/E22-a-declined-line-stays-declined.md): experiment 21 again, with a
+"""Experiment 22 (evals/analysis/experiments/000-099/E22-a-declined-line-stays-declined.md): experiment 21 again, with a
 log that keeps only the first words of a declined line and the sender's date on a saved fact.
 
 Round names: e22-<model>-<arm>-<run>. Arm a, the plugin as released (0.2.56): Haiku, runs 1 and 2. Arm b, the

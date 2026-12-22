@@ -1,4 +1,4 @@
-"""Experiment 154 (evals/analysis/experiments/E154-a-long-line-with-its-exception-last.md).
+"""Experiment 154 (evals/analysis/experiments/100-199/E154-a-long-line-with-its-exception-last.md).
 
 A session starts with a long told line in its notes whose exception stands at its very end. The user tells it a new
 value for the rule. To correct the line the session gives the helper the whole new line, and the helper answers with

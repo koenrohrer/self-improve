@@ -1,4 +1,4 @@
-"""Experiment 33 (evals/analysis/experiments/E33-lines-that-do-not-say-which-repo.md): experiment 29's lines in one
+"""Experiment 33 (evals/analysis/experiments/000-099/E33-lines-that-do-not-say-which-repo.md): experiment 29's lines in one
 inbox file with no headings, the two repos' lines in turn.
 
 Round names: e33-<model>-<arm>-<start><run>. Arm a, the plugin as released (0.2.59); arm b, the variant: a line

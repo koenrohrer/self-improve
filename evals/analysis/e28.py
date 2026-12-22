@@ -1,4 +1,4 @@
-"""Experiment 28, laid out for reading (experiments/E28-one-mark-sixteen-an-arm.md).
+"""Experiment 28, laid out for reading (experiments/000-099/E28-one-mark-sixteen-an-arm.md).
 
 usage: python3 e28.py [--list [round]] [--notes]
 Thirty-four profiles, e28-<h|s>-<a|b>-<d|i><run>. The marks are counted here from the notes files; what the replies

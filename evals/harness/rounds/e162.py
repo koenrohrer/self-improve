@@ -1,4 +1,4 @@
-"""Experiment 162 (evals/analysis/experiments/E162-a-repo-note-written-by-hand-the-rule.md).
+"""Experiment 162 (evals/analysis/experiments/100-199/E162-a-repo-note-written-by-hand-the-rule.md).
 
 The third and last run on a repo's note written by hand: Haiku, 36 sessions per arm, six new facts in three
 repositories, the helper's note command unavailable in both arms. The variant is experiment 160's frozen patch.

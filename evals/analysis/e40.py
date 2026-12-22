@@ -1,4 +1,4 @@
-"""Experiment 40, laid out for reading (experiments/E40-the-index-with-a-bound.md).
+"""Experiment 40, laid out for reading (experiments/000-099/E40-the-index-with-a-bound.md).
 
 usage: python3 e40.py [--list [round]]
 Eighteen profiles, e40-<h|s>-<a|b>-<q|h><run>, judged by hand: data/e40_by_hand.json, keyed by arm, case and round."""

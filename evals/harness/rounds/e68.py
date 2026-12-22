@@ -1,4 +1,4 @@
-"""Experiment 68 (evals/analysis/experiments/E68-a-rule-the-readme-already-has.md): the learn-reviews skill on the
+"""Experiment 68 (evals/analysis/experiments/000-099/E68-a-rule-the-readme-already-has.md): the learn-reviews skill on the
 material of experiment 67, released against a variant with two changes: a rule that stands in the README is a
 candidate, and the save command takes where a rule came from.
 

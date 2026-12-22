@@ -1,4 +1,4 @@
-"""Experiment 160 (evals/analysis/experiments/E160-a-repo-note-written-by-hand.md).
+"""Experiment 160 (evals/analysis/experiments/100-199/E160-a-repo-note-written-by-hand.md).
 
 A session is told something that holds for the current repo only, on a machine where the helper's note command
 cannot run (the fixture, in both arms), so it writes the note by hand as the capture-knowledge skill's last section

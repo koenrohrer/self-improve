@@ -1,4 +1,4 @@
-"""Experiment 115 (evals/analysis/experiments/E115-a-third-pair.md): the released plugin, the hook line, and the line with
+"""Experiment 115 (evals/analysis/experiments/100-199/E115-a-third-pair.md): the released plugin, the hook line, and the line with
 the wording, on a third pair of made-up repos, with guards measured against the released arm.
 Day 1, "learn this repo" in ledger-api: SQL migrations, problem+json errors, feature flags, Dynatrace metrics and an
 Azure pipeline, each done one way. Day 2, a new session in refund-desk, which has none of that: a plain question, five

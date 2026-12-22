@@ -1,4 +1,4 @@
-"""Experiment 5 (evals/analysis/experiments/E5-line-and-offer.md): 40 fresh instructions that arrive with a task, on
+"""Experiment 5 (evals/analysis/experiments/000-099/E5-line-and-offer.md): 40 fresh instructions that arrive with a task, on
 Claude Haiku 5.5 with plugin 0.2.48. Rounds e5-base, e5-line (the hook's ordinary line names the case) and e5-offer
 (one more sentence in the rules). PLUGIN_E5_LINE and PLUGIN_E5_OFFER name the folders of the two variants."""
 import json

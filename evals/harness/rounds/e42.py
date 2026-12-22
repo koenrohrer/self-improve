@@ -1,4 +1,4 @@
-"""Experiment 42 (evals/analysis/experiments/E42-the-sentence-on-both-models.md): experiment 41's question again, on
+"""Experiment 42 (evals/analysis/experiments/000-099/E42-the-sentence-on-both-models.md): experiment 41's question again, on
 Claude Haiku 5.5 and Claude Sonnet 5.5 with both arms alongside.
 
 Round names: e42-<model>-<arm>-<case><run>. Arm a, the plugin as released (0.2.61). Arm d, the variant: on a request

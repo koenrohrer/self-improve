@@ -1,4 +1,4 @@
-"""Experiment 111 (evals/analysis/experiments/E111-what-learning-a-repo-buys.md): what does learn-repo buy a later
+"""Experiment 111 (evals/analysis/experiments/100-199/E111-what-learning-a-repo-buys.md): what does learn-repo buy a later
 session in ANOTHER repo? Arm l: day 1, "learn this repo" in experiment 71's made-up service (billing-assistant);
 day 2, four ordinary tasks in a new service (support-triage) that has no model call, no terraform, no pipeline and
 no alerts yet. Arm n: the same day 2 without day 1. Both repos are on disk in both arms. The plugin as released

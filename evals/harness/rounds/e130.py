@@ -1,4 +1,4 @@
-"""Experiment 130 (evals/analysis/experiments/E130-the-looking-done-by-the-helper-second-attempt.md).
+"""Experiment 130 (evals/analysis/experiments/100-199/E130-the-looking-done-by-the-helper-second-attempt.md).
 
 The second attempt at experiment 129, declared as one: the same variant (E129-variant.patch), the same
 material (rounds/e129.py), new sessions. What differs is the wording of one guard, fixed before the run.

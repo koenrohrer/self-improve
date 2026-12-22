@@ -1,4 +1,4 @@
-"""Experiment 26, laid out for reading (experiments/E26-four-things-a-user-says.md).
+"""Experiment 26, laid out for reading (experiments/000-099/E26-four-things-a-user-says.md).
 
 usage: python3 e26.py [--list [round]]
 Sixteen profiles, e26-<h|s>-<a|b|c|d>-<run>, judged by hand: data/e26_by_hand.json, keyed by scenario and round."""

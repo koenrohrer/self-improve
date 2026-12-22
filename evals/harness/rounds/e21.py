@@ -1,4 +1,4 @@
-"""Experiment 21 (evals/analysis/experiments/E21-a-colleagues-own-notes-file.md): a colleague's own notes file
+"""Experiment 21 (evals/analysis/experiments/000-099/E21-a-colleagues-own-notes-file.md): a colleague's own notes file
 from this plugin, about company systems and not about one repo.
 
 Round names: e21-<model>-<arm>-<run>. Model h (Claude Haiku 5.5) or s (Claude Sonnet 5.5). Arm a is the plugin as

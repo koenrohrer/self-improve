@@ -1,4 +1,4 @@
-"""Experiment 75 (evals/analysis/experiments/E75-cleaning-up-notes.md): the notes-cleanup skill on a profile whose
+"""Experiment 75 (evals/analysis/experiments/000-099/E75-cleaning-up-notes.md): the notes-cleanup skill on a profile whose
 notes hold one case of each kind the skill names, in the repo of experiment 71.
 
 Round names: e75-<h|s|o>-c-<run>. h: Claude Haiku 5.5, s: Claude Sonnet 5.5, o: Claude Opus 5.5. The plugin as

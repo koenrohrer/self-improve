@@ -1,5 +1,5 @@
-"""Experiment 179 (evals/analysis/experiments/E179-a-shared-note-gives-way.md): experiment 178's two laptops on the variant
-(evals/analysis/experiments/E179-variant.patch): the team's folder changes only by a share branch, and a note the user
+"""Experiment 179 (evals/analysis/experiments/100-199/E179-a-shared-note-gives-way.md): experiment 178's two laptops on the variant
+(evals/analysis/experiments/100-199/E179-variant.patch): the team's folder changes only by a share branch, and a note the user
 shared gives way to the team's notes. Dana also has a personal note that differs from the team's on purpose, which must
 keep winning.
 

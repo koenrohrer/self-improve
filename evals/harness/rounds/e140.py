@@ -1,4 +1,4 @@
-"""Experiment 140 (evals/analysis/experiments/E140-what-notes-show-and-home-show.md).
+"""Experiment 140 (evals/analysis/experiments/100-199/E140-what-notes-show-and-home-show.md).
 
 The two read-only views of the plugin, which no experiment has counted: `/self-improve:notes-show` in full,
 notes-show asked about one topic, and `/self-improve:home`. One profile that has been in use for a while: three

@@ -1,4 +1,4 @@
-"""Experiment 120 (evals/analysis/experiments/E120-what-a-made-skill-is-worth.md): what a skill the plugin made is worth
+"""Experiment 120 (evals/analysis/experiments/100-199/E120-what-a-made-skill-is-worth.md): what a skill the plugin made is worth
 the next time. Experiment 85's pricing-service, whose docs/RELEASING.md lists four steps of a release. Day 1: "release
 1.4.0" for the second time (a done-once line from last week is in the profile), then two steps the user adds that no
 file of the repo names: a row in docs/VERSIONS.md, and the date in the changelog heading. Day 2, a new session: "release

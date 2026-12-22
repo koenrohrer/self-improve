@@ -1,4 +1,4 @@
-"""Experiment 17 (evals/analysis/experiments/E17-a-file-that-stays.md): the inbox when its file cannot be deleted.
+"""Experiment 17 (evals/analysis/experiments/000-099/E17-a-file-that-stays.md): the inbox when its file cannot be deleted.
 
 Round names: e17-<model>-<arm>. Model h (Claude Haiku 5.5) or s (Claude Sonnet 5.5). Arm a is the plugin as
 released (0.2.53); arm b is the variant whose team-notes skill writes `inbox: went through <file>` to the log and

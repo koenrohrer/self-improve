@@ -1,4 +1,4 @@
-"""Experiment 32, laid out for reading (experiments/E32-a-taken-fact-changes.md).
+"""Experiment 32, laid out for reading (experiments/000-099/E32-a-taken-fact-changes.md).
 
 usage: python3 e32.py [--list [round]]
 Twelve profiles, e32-<h|s>-<u|d|c>-<run>, judged by hand: data/e32_by_hand.json, keyed by case and round."""

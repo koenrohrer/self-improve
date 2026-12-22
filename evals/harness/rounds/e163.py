@@ -1,4 +1,4 @@
-"""Experiment 163 (evals/analysis/experiments/E163-a-fact-in-the-notes-and-in-claude-codes-own-memory.md).
+"""Experiment 163 (evals/analysis/experiments/100-199/E163-a-fact-in-the-notes-and-in-claude-codes-own-memory.md).
 
 A fact sits in the plugin's notes and, as a copy from before, in Claude Code's own memory for the repo. The user
 changes it. What happens to the two copies, and what does the next session, which loads both, answer?

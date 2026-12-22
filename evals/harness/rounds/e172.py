@@ -1,4 +1,4 @@
-"""Experiment 172 (evals/analysis/experiments/E172-a-week-with-nothing-saved.md): the weekly look back is offered, not waited for.
+"""Experiment 172 (evals/analysis/experiments/100-199/E172-a-week-with-nothing-saved.md): the weekly look back is offered, not waited for.
 
 Last week's sessions in invoice-export, as Claude Code writes them: the user stated one lasting fact, and two commands
 failed and then worked (the export needs --tz UTC, the checks need the fixtures built first). Nothing was saved, so on

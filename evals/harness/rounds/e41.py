@@ -1,4 +1,4 @@
-"""Experiment 41 (evals/analysis/experiments/E41-saying-that-unloaded-notes-exist.md): experiment 40's profile and
+"""Experiment 41 (evals/analysis/experiments/000-099/E41-saying-that-unloaded-notes-exist.md): experiment 40's profile and
 its request that names neither the topic nor two of its words. Does it help when the prompt hook says that some
 notes are not loaded?
 

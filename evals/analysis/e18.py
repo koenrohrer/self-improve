@@ -1,4 +1,4 @@
-"""Experiment 18, laid out for reading (experiments/E18-the-june-question.md).
+"""Experiment 18, laid out for reading (experiments/000-099/E18-the-june-question.md).
 
 usage: python3 e18.py [--blind]
 Reads the 24 rounds e18-<h|s>-<after|none>-<1..6> under SIM_BASE. The June reply of every session is judged by

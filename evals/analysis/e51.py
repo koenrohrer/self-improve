@@ -1,4 +1,4 @@
-"""Experiment 51, measured (experiments/E51-one-word-counted-twice.md): the released prompt hook (K0) against one that
+"""Experiment 51, measured (experiments/000-099/E51-one-word-counted-twice.md): the released prompt hook (K0) against one that
 takes the singular and the plural of a word as one word (K0d), on new requests and on experiment 50's.
 
 usage: python3 e51.py

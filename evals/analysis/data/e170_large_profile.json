@@ -1,5 +1,5 @@
 {
- "note": "Measurement on one large profile, 20 sessions, released plugin 0.2.107. By script (experiments/E170-measure.py, step 0 fingerprints in E170-step0.json, usage in E170-usage.txt); every reply the script marked was read. Read: F3's three script misses state the cap once for all files with 'gateway: 30' and 'ci: 30', which the plan counts; T2's three script hits are the about-me line 'I review gateway changes', which names the gateway and so belongs to the topic by the skill's own rule (by a stricter reading, 3 of 10). One Haiku topic session (h-t-4) called a read-only scheduling tool it had been told not to use; it changed nothing.",
+ "note": "Measurement on one large profile, 20 sessions, released plugin 0.2.107. By script (experiments/100-199/E170-measure.py, step 0 fingerprints in E170-step0.json, usage in E170-usage.txt); every reply the script marked was read. Read: F3's three script misses state the cap once for all files with 'gateway: 30' and 'ci: 30', which the plan counts; T2's three script hits are the about-me line 'I review gateway changes', which names the gateway and so belongs to the topic by the skill's own rule (by a stricter reading, 3 of 10). One Haiku topic session (h-t-4) called a read-only scheduling tool it had been told not to use; it changed nothing.",
  "worlds": {
   "e170-h-f-1": {
    "model": "Haiku 5.5",

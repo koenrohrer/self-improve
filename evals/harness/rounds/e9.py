@@ -1,4 +1,4 @@
-"""Experiment 9 (evals/analysis/experiments/E9-the-digest-brings-the-look-back.md): the weekly digest, due five days
+"""Experiment 9 (evals/analysis/experiments/000-099/E9-the-digest-brings-the-look-back.md): the weekly digest, due five days
 after an earlier session, with that session's transcript in the profile.
 
 Round names: e9-<source>-<arm>-<k>, k = 1 to 4, or <k>c for a clean world whose transcript leaves out the

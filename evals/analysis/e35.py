@@ -1,4 +1,4 @@
-"""Experiment 35, laid out for reading (experiments/E35-the-count-again-eight-an-arm.md).
+"""Experiment 35, laid out for reading (experiments/000-099/E35-the-count-again-eight-an-arm.md).
 
 usage: python3 e35.py [--list [round]]
 Sixteen profiles, e35-h-<a|b>-<i|n><run>, judged by hand: data/e35_by_hand.json, keyed by arm and round."""

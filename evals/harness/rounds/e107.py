@@ -1,4 +1,4 @@
-"""Experiment 107 (evals/analysis/experiments/E107-a-yes-with-one-more-fact.md): ask mode. The user tells a fact, the
+"""Experiment 107 (evals/analysis/experiments/100-199/E107-a-yes-with-one-more-fact.md): ask mode. The user tells a fact, the
 session proposes a note, and the yes comes with one more fact (case a) or with a task (case t); a third turn tells
 another fact with no yes. Arm r is the plugin as released (0.2.85); arm v has one more sentence at `--ok` in the
 capture-knowledge skill (E107-variant.patch).

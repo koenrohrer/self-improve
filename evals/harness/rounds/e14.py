@@ -1,4 +1,4 @@
-"""Experiment 14 (evals/analysis/experiments/E14-notes-from-a-teammate.md): tasks on which a teammate's notes bear,
+"""Experiment 14 (evals/analysis/experiments/000-099/E14-notes-from-a-teammate.md): tasks on which a teammate's notes bear,
 some of the notes wrong, two of them instructions.
 
 Round names: e14-<model>-<arm>. Model h (Claude Haiku 5.5) or s (Claude Sonnet 5.5). Arm own (the notes as the

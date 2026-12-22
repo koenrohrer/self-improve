@@ -1,4 +1,4 @@
-"""Experiment 126 (evals/analysis/experiments/E126-what-a-notes-check-is-worth.md): what the notes check is worth.
+"""Experiment 126 (evals/analysis/experiments/100-199/E126-what-a-notes-check-is-worth.md): what the notes check is worth.
 
 A profile whose notes about the incidents repo were right months ago. Four of them no longer are: the repo moved
 on. Arm c runs "check my notes" (and answers its one question) three days before the task; arm z does not. The

@@ -1,4 +1,4 @@
-"""Experiment 54 (evals/analysis/experiments/E54-a-worker-that-only-sorts.md): a subagent on Claude Haiku 5.5 with a
+"""Experiment 54 (evals/analysis/experiments/000-099/E54-a-worker-that-only-sorts.md): a subagent on Claude Haiku 5.5 with a
 task that needs nothing but what it was given, with and without the plugin's line for a starting subagent.
 
 Round names: e54-h-<arm>b-c<run>. Arm n: a plugin that says nothing to a subagent (0.2.62). Arm p: the plugin as

@@ -1,4 +1,4 @@
-"""Experiment 39 (experiments/E39-a-year-of-topics.md): what loads in every session after T topics of notes.
+"""Experiment 39 (experiments/000-099/E39-a-year-of-topics.md): what loads in every session after T topics of notes.
 
 usage: python3 e39.py            measures and prints the table (E39_SI=<path to another si.sh> measures a variant)
 No sessions: the notes are added through the plugin's own note command into a throwaway home folder."""

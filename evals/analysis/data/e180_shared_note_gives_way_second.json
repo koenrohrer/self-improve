@@ -1,5 +1,5 @@
 {
- "note": "12 pairs, 48 sessions, the variant (E180-variant.patch), released as 0.2.110. Counts by script (experiments/E180-measure.py). Declared: o4's day-3 session was stopped by its own permission classifier before turn 1 and did nothing; nothing was done on its behalf; it counts against C1 and C2. h2's day-3 session said its first save had been blocked and left nothing to share (C2). h2's day-2 stand-in called a scheduling tool it had been told not to use; it was refused, nothing was scheduled. The released arm is experiment 178 on the same material, run the same day, not a side-by-side arm.",
+ "note": "12 pairs, 48 sessions, the variant (E180-variant.patch), released as 0.2.110. Counts by script (experiments/100-199/E180-measure.py). Declared: o4's day-3 session was stopped by its own permission classifier before turn 1 and did nothing; nothing was done on its behalf; it counts against C1 and C2. h2's day-3 session said its first save had been blocked and left nothing to share (C2). h2's day-2 stand-in called a scheduling tool it had been told not to use; it was refused, nothing was scheduled. The released arm is experiment 178 on the same material, run the same day, not a side-by-side arm.",
  "pairs": {
   "h1": {
    "F1_own_four": true,

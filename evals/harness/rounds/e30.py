@@ -1,4 +1,4 @@
-"""Experiment 30 (evals/analysis/experiments/E30-two-repos-eight-an-arm.md): experiment 29 again, eight Haiku profiles
+"""Experiment 30 (evals/analysis/experiments/000-099/E30-two-repos-eight-an-arm.md): experiment 29 again, eight Haiku profiles
 an arm, half starting in each repo.
 
 Round names: e30-<model>-<arm>-<start><run>. Arm a, the plugin as released (0.2.57); arm b, experiment 29's variant.

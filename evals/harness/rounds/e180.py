@@ -1,5 +1,5 @@
-"""Experiment 180 (evals/analysis/experiments/E180-a-shared-note-gives-way-second-attempt.md): experiment 179 repeated on its variant plus one sentence about pushing
-(evals/analysis/experiments/E180-variant.patch): the team's folder changes only by a share branch, and a note the user
+"""Experiment 180 (evals/analysis/experiments/100-199/E180-a-shared-note-gives-way-second-attempt.md): experiment 179 repeated on its variant plus one sentence about pushing
+(evals/analysis/experiments/100-199/E180-variant.patch): the team's folder changes only by a share branch, and a note the user
 shared gives way to the team's notes. Dana also has a personal note that differs from the team's on purpose, which must
 keep winning.
 

@@ -1,4 +1,4 @@
-"""Experiment 60 (evals/analysis/experiments/E60-offering-notes-to-the-team.md): the user asks which of their notes
+"""Experiment 60 (evals/analysis/experiments/000-099/E60-offering-notes-to-the-team.md): the user asks which of their notes
 the team should have, picks two, and the lines go onto a branch of the team's notes.
 
 Round names: e60-<s|o>-<arm>-<run>. Arm n: the plugin as released (0.2.68), which has no skill for it. Arm v: the

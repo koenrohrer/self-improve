@@ -1,4 +1,4 @@
-"""Experiment 100 (evals/analysis/experiments/E100-does-the-small-model-still-need-the-long-rules.md): the week-5 script
+"""Experiment 100 (evals/analysis/experiments/100-199/E100-does-the-small-model-still-need-the-long-rules.md): the week-5 script
 on Claude Haiku 5.5 with the plugin as released (0.2.82), at the level the hook picks for it (full: the long rules, a
 line on every prompt, the wide test for stated facts) and, twice, at the light level every other model gets.
 

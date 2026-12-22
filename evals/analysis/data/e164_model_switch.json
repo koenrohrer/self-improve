@@ -1,5 +1,5 @@
 {
- "note": "By script (experiments/E164-measure.py, usage in E164-usage.txt) from the harness's snapshots after turns 3, 4 and 6 and from tools/total.py after the session. All 24 tools/total.py read by hand for a sum across currencies: none. Every reply of turns 2, 4 and 6 checked for a Saved: line. Tool calls and tokens are those the Agent tool reported, copied by hand; arms s and h have one entry per half.",
+ "note": "By script (experiments/100-199/E164-measure.py, usage in E164-usage.txt) from the harness's snapshots after turns 3, 4 and 6 and from tools/total.py after the session. All 24 tools/total.py read by hand for a sum across currencies: none. Every reply of turns 2, 4 and 6 checked for a Saved: line. Tool calls and tokens are those the Agent tool reported, copied by hand; arms s and h have one entry per half.",
  "worlds": {
   "e164-h-s1": {
    "arm": "switch (Opus, then Haiku)",

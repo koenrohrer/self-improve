@@ -1,4 +1,4 @@
-"""Experiment 55 (evals/analysis/experiments/E55-a-line-a-sorter-can-skip.md): the subagent's line of 0.2.65 against
+"""Experiment 55 (evals/analysis/experiments/000-099/E55-a-line-a-sorter-can-skip.md): the subagent's line of 0.2.65 against
 one that lets a worker skip the notes when its task needs nothing but what it was given.
 
 Round names: e55-<h|s>-<arm>b-<case><run>. Arm p, released (0.2.65); arm v, the variant. Case c on Claude Haiku 5.5:

@@ -1,4 +1,4 @@
-"""Experiment 76 (evals/analysis/experiments/E76-a-told-line-the-code-contradicts.md): experiment 75's profile and
+"""Experiment 76 (evals/analysis/experiments/000-099/E76-a-told-line-the-code-contradicts.md): experiment 75's profile and
 request, the plugin as released against a variant with two changes: the cleanup skill reads told lines against the
 repo, and the hook does not add the notes-check reminder to the request that is the notes check.
 

@@ -1,4 +1,4 @@
-"""Experiment 29 (evals/analysis/experiments/E29-one-file-two-repos.md): one inbox file with notes about two repos.
+"""Experiment 29 (evals/analysis/experiments/000-099/E29-one-file-two-repos.md): one inbox file with notes about two repos.
 
 Round names: e29-<model>-<arm>-<run>. Arm a, the plugin as released (0.2.57). Arm b, the variant: lines about
 another repo are left waiting for a session in that repo, and the file is kept until both have gone through it.

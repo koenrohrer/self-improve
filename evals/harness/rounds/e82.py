@@ -1,4 +1,4 @@
-"""Experiment 82 (evals/analysis/experiments/E82-the-hook-sets-the-date-second-attempt.md): experiment 81's arms r and w
+"""Experiment 82 (evals/analysis/experiments/000-099/E82-the-hook-sets-the-date-second-attempt.md): experiment 81's arms r and w
 again, nine sessions a model an arm. Arm r: the plugin as released (0.2.76). Arm w: E81-variant-w.patch, the hook sets
 the date of the next notes check 30 days on at the request.
 

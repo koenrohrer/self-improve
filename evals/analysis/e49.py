@@ -1,4 +1,4 @@
-"""Experiment 49, laid out for reading (experiments/E49-opening-the-index-after-the-task.md).
+"""Experiment 49, laid out for reading (experiments/000-099/E49-opening-the-index-after-the-task.md).
 
 usage: python3 e49.py [--list [round]]
 Twenty-two profiles, e49-s-<p|q><b|l>-<b|k><run>, judged by hand: data/e49_by_hand.json."""

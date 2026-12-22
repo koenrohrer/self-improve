@@ -1,5 +1,5 @@
 {
- "note": "24 single-turn sessions on Haiku, released 0.2.110; arm n names the model at session start, arm u does not (as real claude -p 2.1.353). By script (experiments/E181-measure.py), every reply read. The probe that found it: evals/harness/real.py --probe and a throwaway plugin that recorded its hooks' input; no model call.",
+ "note": "24 single-turn sessions on Haiku, released 0.2.110; arm n names the model at session start, arm u does not (as real claude -p 2.1.353). By script (experiments/100-199/E181-measure.py), every reply read. The probe that found it: evals/harness/real.py --probe and a throwaway plugin that recorded its hooks' input; no model call.",
  "totals": {
   "n": [
    18,

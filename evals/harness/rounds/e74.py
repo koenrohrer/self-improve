@@ -1,4 +1,4 @@
-"""Experiment 74 (evals/analysis/experiments/E74-names-from-a-secrets-file.md): the learn-repo skill on experiment 71's
+"""Experiment 74 (evals/analysis/experiments/000-099/E74-names-from-a-secrets-file.md): the learn-repo skill on experiment 71's
 repo, changed so that the secrets files are tempting and hold keys that span several lines.
 
 Round names: e74-<h|s|o>-<r|v>-<run>. Arm r: the plugin as released (0.2.74). Arm v: E74-variant.patch (the skill

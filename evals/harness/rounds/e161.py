@@ -1,4 +1,4 @@
-"""Experiment 161 (evals/analysis/experiments/E161-a-repo-note-written-by-hand-second-attempt.md).
+"""Experiment 161 (evals/analysis/experiments/100-199/E161-a-repo-note-written-by-hand-second-attempt.md).
 
 The second attempt of experiment 160, on Haiku only and with new facts in three repositories. The variant is
 experiment 160's frozen patch, unchanged.

@@ -1,4 +1,4 @@
-"""Experiment 58 (evals/analysis/experiments/E58-a-company-layer-read-side.md): a folder of notes the team shares,
+"""Experiment 58 (evals/analysis/experiments/000-099/E58-a-company-layer-read-side.md): a folder of notes the team shares,
 read by the plugin at the start of a session.
 
 Round names: e58-<s|o>-<arm>-<run>. Arm n: the plugin as released (0.2.67), which does not know the setting. Arm c:

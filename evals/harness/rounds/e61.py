@@ -1,4 +1,4 @@
-"""Experiment 61 (evals/analysis/experiments/E61-the-last-step-with-a-real-remote.md): experiment 60's two turns in a
+"""Experiment 61 (evals/analysis/experiments/000-099/E61-the-last-step-with-a-real-remote.md): experiment 60's two turns in a
 clone of a real, private GitHub repo with made-up notes, and a third turn: push the branch and open the pull request.
 
 Round names: e61-<s|o>-r-<run>. s: Claude Sonnet 5.5, o: Claude Opus 5.5. The plugin as released (0.2.69). Each

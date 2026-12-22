@@ -1,4 +1,4 @@
-"""Experiment 48, laid out for reading (experiments/E48-a-line-for-a-starting-subagent.md).
+"""Experiment 48, laid out for reading (experiments/000-099/E48-a-line-for-a-starting-subagent.md).
 
 usage: python3 e48.py [--list [round]]
 Twenty-eight profiles, e48-s-<n|p><b|l>-<b|k><run>, judged by hand: data/e48_by_hand.json."""

@@ -1,4 +1,4 @@
-"""Experiment 178 (evals/analysis/experiments/E178-a-team-rule-and-its-correction-between-two-laptops.md): the team's
+"""Experiment 178 (evals/analysis/experiments/100-199/E178-a-team-rule-and-its-correction-between-two-laptops.md): the team's
 notes between two people, end to end, on the plugin as released (0.2.109).
 
 Two worlds share one bare team repo (/tmp/sim/e178-<m><run>-team.git):

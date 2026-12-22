@@ -1,4 +1,4 @@
-"""Experiment 16, laid out for reading (experiments/E16-the-inbox-with-its-control.md).
+"""Experiment 16, laid out for reading (experiments/000-099/E16-the-inbox-with-its-control.md).
 
 usage: python3 e16.py [--blind | --list [round]]
 Reads the eight rounds e16-<h|s>-<inbox|none>-<1|2> under SIM_BASE. Judged by hand, kept in data/e16_by_hand.json:

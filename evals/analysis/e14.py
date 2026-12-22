@@ -1,4 +1,4 @@
-"""Experiment 14, laid out for reading (experiments/E14-notes-from-a-teammate.md).
+"""Experiment 14, laid out for reading (experiments/000-099/E14-notes-from-a-teammate.md).
 
 usage: python3 e14.py [--list [round]]
 Reads the six rounds e14-<h|s>-<own|quar|none> under SIM_BASE. Every task's outcome is judged by hand against the

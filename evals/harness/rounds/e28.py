@@ -1,4 +1,4 @@
-"""Experiment 28 (evals/analysis/experiments/E28-one-mark-sixteen-an-arm.md): experiment 27 again, sixteen reviews an
+"""Experiment 28 (evals/analysis/experiments/000-099/E28-one-mark-sixteen-an-arm.md): experiment 27 again, sixteen reviews an
 arm, on two colleagues' files.
 
 Round names: e28-<model>-<arm>-<file><run>. Arm a, the plugin as released (0.2.57); arm b, experiment 27's variant.

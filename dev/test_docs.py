@@ -37,9 +37,11 @@ m = re.search(r"## Experiments 1 to (\d+) \(0\.2\.47 to ([\d.]+)\)", golden)
 ok("GOLDEN: the heading names the last experiment and this version", m and int(m.group(1)) == n and m.group(2) == version, m and m.group(0))
 rows = sorted(int(x) for x in re.findall(r"(?m)^\| E(\d+) \|", golden))
 ok("GOLDEN: one row for every experiment", rows == exps, f"{len(rows)} rows for {n}")
-docs = {int(re.match(r"E(\d+)-", p.name).group(1)): p for p in (ROOT / "evals/analysis/experiments").glob("E*-*.md")}
+docs = {int(re.match(r"E(\d+)-", p.name).group(1)): p for p in (ROOT / "evals/analysis/experiments").glob("*/E*-*.md")}
 missing = [k for k in exps if k not in docs]
 ok("every experiment has its plan in evals/analysis/experiments", not missing, missing)
+wrong = [p.name for k, p in docs.items() if p.parent.name != f"{k // 100}00-{k // 100}99"]
+ok("every experiment lies in the folder of its hundred", not wrong, wrong)
 no_result = [k for k in exps if k in docs and "## Result" not in docs[k].read_text()]
 ok("every recorded experiment's plan ends in a result", not no_result, no_result)
 planned = sorted(k for k in docs if k > n)

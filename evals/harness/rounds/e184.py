@@ -1,4 +1,4 @@
-"""Experiment 184 (evals/analysis/experiments/E184-a-week-with-saves-and-slips.md): the weekly digest and its short look
+"""Experiment 184 (evals/analysis/experiments/100-199/E184-a-week-with-saves-and-slips.md): the weekly digest and its short look
 back in the same reply, on 0.2.111. Experiment 182's week, except that two lines were saved midweek: the payslip rule
 (which the user also said in the session the look back reads) and one unrelated fact. So the digest is due, and the
 look back should save the two worked-out commands and not save the payslip rule a second time.

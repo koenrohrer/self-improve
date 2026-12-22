@@ -1,4 +1,4 @@
-"""Experiment 134 (evals/analysis/experiments/E134-a-told-line-used-in-passing.md).
+"""Experiment 134 (evals/analysis/experiments/100-199/E134-a-told-line-used-in-passing.md).
 
 A request in the team-ops repo that can be answered from the notes alone: draft a welcome message that
 gives four things the user once told Claude, which the repo's docs now state differently. The plugin as

@@ -1,4 +1,4 @@
-"""Experiment 70 (evals/analysis/experiments/E70-fable-as-the-session-model.md): the plain-statements round (rounds/stated.py)
+"""Experiment 70 (evals/analysis/experiments/000-099/E70-fable-as-the-session-model.md): the plain-statements round (rounds/stated.py)
 with Claude Fable 5.2 as the session's model. Round names: e70-f-<run>. The plugin as released (0.2.73), auto mode."""
 import types
 from rounds.stated import build

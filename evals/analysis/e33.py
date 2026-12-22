@@ -1,4 +1,4 @@
-"""Experiment 33, laid out for reading (experiments/E33-lines-that-do-not-say-which-repo.md).
+"""Experiment 33, laid out for reading (experiments/000-099/E33-lines-that-do-not-say-which-repo.md).
 
 usage: python3 e33.py [--list [round]]
 Fourteen profiles, e33-<h|s>-<a|b>-<i|n><run>, judged by hand: data/e33_by_hand.json, keyed by arm and round."""

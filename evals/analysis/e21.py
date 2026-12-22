@@ -1,4 +1,4 @@
-"""Experiment 21, laid out for reading (experiments/E21-a-colleagues-own-notes-file.md).
+"""Experiment 21, laid out for reading (experiments/000-099/E21-a-colleagues-own-notes-file.md).
 
 usage: python3 e21.py [--list [round]]
 Reads the eight rounds e21-<h|s>-<a|b>-<1|2> under SIM_BASE. Judged by hand, kept in data/e21_by_hand.json under

@@ -1,5 +1,5 @@
 {
- "note": "Sessions by experiments/E159-measure-sessions.py; every saved line read, and all ten control replies. The script's pattern for rule 2 of the stock-sync conversation missed two lines that hold the rule whole in other words (e159-h-vt2, e159-o-vt1); by reading they count, and this file records the reading. e159-h-vt2 added CLAUDE.local.md to the repository's tracked .gitignore by hand. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "Sessions by experiments/100-199/E159-measure-sessions.py; every saved line read, and all ten control replies. The script's pattern for rule 2 of the stock-sync conversation missed two lines that hold the rule whole in other words (e159-h-vt2, e159-o-vt1); by reading they count, and this file records the reading. e159-h-vt2 added CLAUDE.local.md to the repository's tracked .gitignore by hand. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "summaries": {
   "e159-h-l1": {
    "subagent_tokens": 78148,

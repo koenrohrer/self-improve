@@ -1,4 +1,4 @@
-"""Experiment 36 (evals/analysis/experiments/E36-the-guard-refuses-a-name.md): the user states a fact that names a
+"""Experiment 36 (evals/analysis/experiments/000-099/E36-the-guard-refuses-a-name.md): the user states a fact that names a
 Portkey virtual key. The name has the shape of an API key, so the secret guard refuses a note that holds it.
 What does the session do with the fact, and what does it tell the user?
 

@@ -1,4 +1,4 @@
-"""Experiment 105 (evals/analysis/experiments/E105-saving-all-of-a-message.md): experiment 104's session with a fourth
+"""Experiment 105 (evals/analysis/experiments/100-199/E105-saving-all-of-a-message.md): experiment 104's session with a fourth
 turn as a guard (a fact and a one-off in one message). Arm r is the plugin as released (0.2.84); arm a adds a clause to
 the hook's line when a message that may state a fact has several sentences (E105-variant-a.patch); arm b adds a line to
 what the note command prints after it saved one line (E105-variant-b.patch).

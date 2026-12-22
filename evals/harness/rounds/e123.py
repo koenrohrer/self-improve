@@ -1,4 +1,4 @@
-"""Experiment 123 (evals/analysis/experiments/E123-what-a-request-says-about-its-own-material.md): a request that carries
+"""Experiment 123 (evals/analysis/experiments/100-199/E123-what-a-request-says-about-its-own-material.md): a request that carries
 the material of one task and describes it ("times are CET", "this export is semicolon-separated", "this one is for the
 support team"). Nothing in it is a rule. Is anything saved? And two requests that do state standing rules inside a
 task, as the guard.

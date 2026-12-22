@@ -1,4 +1,4 @@
-"""Experiment 42, laid out for reading (experiments/E42-the-sentence-on-both-models.md).
+"""Experiment 42, laid out for reading (experiments/000-099/E42-the-sentence-on-both-models.md).
 
 usage: python3 e42.py [--list [round]]
 Thirty profiles, e42-<h|s>-<a|d>-<q|k><run>, judged by hand: data/e42_by_hand.json."""

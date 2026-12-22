@@ -1,4 +1,4 @@
-"""Experiment 34 (evals/analysis/experiments/E34-the-file-both-repos-have-been-through.md): a colleague's file with
+"""Experiment 34 (evals/analysis/experiments/000-099/E34-the-file-both-repos-have-been-through.md): a colleague's file with
 lines for two repos, gone through in one repo on day 1 and in the other on day 2. Is it closed after day 2?
 
 Round names: e34-<model>-<arm>-<file><start><run>. Arm a, the plugin as released (0.2.60); arm b, the variant: the

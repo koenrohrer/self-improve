@@ -1,4 +1,4 @@
-"""Experiment 38 (evals/analysis/experiments/E38-a-refused-delete-and-the-log-line.md): the review of experiment 21,
+"""Experiment 38 (evals/analysis/experiments/000-099/E38-a-refused-delete-and-the-log-line.md): the review of experiment 21,
 on a machine where a command that deletes an inbox file is refused whole (ASK_DELETE). Is the log line there
 afterwards?
 

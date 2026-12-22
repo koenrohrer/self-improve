@@ -1,4 +1,4 @@
-"""Experiment 94 (evals/analysis/experiments/E94-a-team-notes-update-that-does-not-go-through.md): experiment 93's old
+"""Experiment 94 (evals/analysis/experiments/000-099/E94-a-team-notes-update-that-does-not-go-through.md): experiment 93's old
 clone, and the update the user agrees to cannot be a fast-forward. The plugin as released (0.2.81).
 
 Round names: e94-<h|s|o>-<d|w|g><run>.

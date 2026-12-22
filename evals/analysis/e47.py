@@ -1,5 +1,5 @@
-"""Experiments 46 and 47, laid out for reading (experiments/E46-a-rule-on-its-way-to-a-subagent.md,
-experiments/E47-saying-that-a-subagent-sees-no-notes.md).
+"""Experiments 46 and 47, laid out for reading (experiments/000-099/E46-a-rule-on-its-way-to-a-subagent.md,
+experiments/000-099/E47-saying-that-a-subagent-sees-no-notes.md).
 
 usage: python3 e47.py [--list [round]]
 Six profiles e46-o-r-<run> and twenty-two e47-o-<r|s|h>-<b|k><run>, judged by hand: data/e46_by_hand.json,

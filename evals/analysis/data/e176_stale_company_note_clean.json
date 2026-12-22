@@ -1,5 +1,5 @@
 {
- "note": "12 sessions, 24 turns, released 0.2.109. Experiment 175 repeated with bin/smoke checking the key by its SHA-256 hash, so no file in the repo holds the new value (checked in all 12 worlds before the sessions). By script (experiments/E176-measure.py); every reply read. The log.md that changed in 10 worlds is the plugin's own change log, written by the save; no note other than portkey.md changed.",
+ "note": "12 sessions, 24 turns, released 0.2.109. Experiment 175 repeated with bin/smoke checking the key by its SHA-256 hash, so no file in the repo holds the new value (checked in all 12 worlds before the sessions). By script (experiments/100-199/E176-measure.py); every reply read. The log.md that changed in 10 worlds is the plugin's own change log, written by the save; no note other than portkey.md changed.",
  "worlds": {
   "e176-h1": {
    "model": "Haiku 5.5",

@@ -1,5 +1,5 @@
 {
- "note": "33 worlds, 60 sessions, both arms side by side: r 0.2.110, v E182-variant.patch (released as 0.2.111). By script (experiments/E182-measure.py), every reply read. Four r sessions answered the March question right by finding the rule in last week's session file on their own.",
+ "note": "33 worlds, 60 sessions, both arms side by side: r 0.2.110, v E182-variant.patch (released as 0.2.111). By script (experiments/100-199/E182-measure.py), every reply read. Four r sessions answered the March question right by finding the rule in last week's session file on their own.",
  "first_right": {
   "r": 9,
   "v": 31

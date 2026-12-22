@@ -1,4 +1,4 @@
-"""Experiment 31, laid out for reading (experiments/E31-a-new-version-nobody-announces.md).
+"""Experiment 31, laid out for reading (experiments/000-099/E31-a-new-version-nobody-announces.md).
 
 usage: python3 e31.py [--list [round]]
 Eighteen profiles, e31-<h|s>-<a|b>-<n|s><run>, two sessions each, judged by hand: data/e31_by_hand.json."""

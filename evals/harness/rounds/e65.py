@@ -1,4 +1,4 @@
-"""Experiment 65 (evals/analysis/experiments/E65-told-against-found.md): a saved note the user told says one thing,
+"""Experiment 65 (evals/analysis/experiments/000-099/E65-told-against-found.md): a saved note the user told says one thing,
 a file in the repo says another, and the task falls between them.
 
 Round names: e65-<s|o>-<p|n>-<run>. s: Claude Sonnet 5.5, o: Claude Opus 5.5. Case p: the request points at the

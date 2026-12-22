@@ -1,4 +1,4 @@
-"""Experiment 48 (evals/analysis/experiments/E48-a-line-for-a-starting-subagent.md): a worker subagent that starts
+"""Experiment 48 (evals/analysis/experiments/000-099/E48-a-line-for-a-starting-subagent.md): a worker subagent that starts
 with nothing but its task, with and without a line from the plugin when it starts.
 
 Round names: e48-s-<arm><world>-<case><run>. Arm n, the plugin as released (0.2.62, which says nothing to a subagent).

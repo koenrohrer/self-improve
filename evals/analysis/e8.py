@@ -1,4 +1,4 @@
-"""Experiment 8, analysed as its plan says (experiments/E8-the-sentence-again.md).
+"""Experiment 8, analysed as its plan says (experiments/000-099/E8-the-sentence-again.md).
 
 usage: python3 e8.py [--list]
 Reads e8-without and e5-base under SIM_BASE, and e4-asis and e4-rule for the pairs of experiment 4."""

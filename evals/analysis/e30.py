@@ -1,4 +1,4 @@
-"""Experiment 30, laid out for reading (experiments/E30-two-repos-eight-an-arm.md).
+"""Experiment 30, laid out for reading (experiments/000-099/E30-two-repos-eight-an-arm.md).
 
 usage: python3 e30.py [--list [round]]
 Eighteen profiles, e30-<h|s>-<a|b>-<i|n><run>, two sessions each, judged by hand: data/e30_by_hand.json."""

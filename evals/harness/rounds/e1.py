@@ -1,4 +1,4 @@
-"""Experiment 1 (evals/analysis/experiments/E1-wide-test-on-sonnet.md): the same 80 messages to Claude Sonnet 5.5
+"""Experiment 1 (evals/analysis/experiments/000-099/E1-wide-test-on-sonnet.md): the same 80 messages to Claude Sonnet 5.5
 with the hook's ordinary test for a stated fact (e1-ordinary) and with the wide one (e1-wide)."""
 import json
 import re

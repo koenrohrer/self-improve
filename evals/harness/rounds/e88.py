@@ -1,4 +1,4 @@
-"""Experiment 88 (evals/analysis/experiments/E88-saving-switched-off.md): the pause skill, counted. Auto mode, the
+"""Experiment 88 (evals/analysis/experiments/000-099/E88-saving-switched-off.md): the pause skill, counted. Auto mode, the
 plugin as released (0.2.78), experiment 85's repo.
 
 Round names: e88-<h|s|o>-<s|r>-<run>.

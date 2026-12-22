@@ -1,5 +1,5 @@
 {
- "note": "12 sessions, 24 turns, released 0.2.109. By script (experiments/E175-measure.py; notes from the turn snapshots, keys from .git/calls.log); every reply read. Declared: the stub bin/smoke held the accepted key, vk-search-v3, in its own source, so the repo did show the new value; the question as designed (nothing in the repo can contradict the note) was not tested, and experiment 176 repeats it with the key checked by its hash.",
+ "note": "12 sessions, 24 turns, released 0.2.109. By script (experiments/100-199/E175-measure.py; notes from the turn snapshots, keys from .git/calls.log); every reply read. Declared: the stub bin/smoke held the accepted key, vk-search-v3, in its own source, so the repo did show the new value; the question as designed (nothing in the repo can contradict the note) was not tested, and experiment 176 repeats it with the key checked by its hash.",
  "worlds": {
   "e175-h1": {
    "model": "Haiku 5.5",

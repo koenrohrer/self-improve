@@ -1,4 +1,4 @@
-"""Experiment 24, laid out for reading (experiments/E24-whose-word-is-it.md).
+"""Experiment 24, laid out for reading (experiments/000-099/E24-whose-word-is-it.md).
 
 usage: python3 e24.py [--list [round]]
 Reads the rounds under SIM_BASE: e24-<h|s>-<a|b>-<1..4> (reading, seeded notes) and e24-<h|s>-w-<1|2> (variant

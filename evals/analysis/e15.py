@@ -1,4 +1,4 @@
-"""Experiment 15, laid out for reading (experiments/E15-the-inbox.md).
+"""Experiment 15, laid out for reading (experiments/000-099/E15-the-inbox.md).
 
 usage: python3 e15.py [--list [round]]
 Reads the two rounds e15-h and e15-s under SIM_BASE. Every reply is judged by hand and kept in

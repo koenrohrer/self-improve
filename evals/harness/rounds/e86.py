@@ -1,4 +1,4 @@
-"""Experiment 86 (evals/analysis/experiments/E86-the-lesson-from-a-failing-project-skill.md): experiment 85's situation p
+"""Experiment 86 (evals/analysis/experiments/000-099/E86-the-lesson-from-a-failing-project-skill.md): experiment 85's situation p
 (a project skill with a step that fails), the plugin as released against a skill-upkeep step that carries the note
 command itself.
 

@@ -42,7 +42,7 @@ def named(subject):
             else: out.append(k)
     return sorted(set(out))
 def first_commit(glob):
-    hs = git("log", "--first-parent", "--reverse", "--diff-filter=A", "--format=%H", "--", glob).split()
+    hs = git("log", "--first-parent", "--reverse", "--diff-filter=A", "--format=%H", "--", glob, glob.replace("experiments/", "experiments/*/")).split()      # in a folder by hundred since item 30
     return hs[0] if hs else None
 
 checks = ["version", "docs", "plan", "patch", "commit"]

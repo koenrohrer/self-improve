@@ -1,4 +1,4 @@
-"""Experiment 16 (evals/analysis/experiments/E16-the-inbox-with-its-control.md): the inbox of experiment 15 again,
+"""Experiment 16 (evals/analysis/experiments/000-099/E16-the-inbox-with-its-control.md): the inbox of experiment 15 again,
 with the same later sessions run alongside in a profile that never had a colleague's notes, twice each.
 
 Round names: e16-<model>-<arm>-<run>. Model h (Claude Haiku 5.5) or s (Claude Sonnet 5.5); arm inbox or none; run 1

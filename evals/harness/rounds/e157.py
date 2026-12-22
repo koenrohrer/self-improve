@@ -1,4 +1,4 @@
-"""Experiment 157 (evals/analysis/experiments/E157-a-long-session-across-a-compaction.md).
+"""Experiment 157 (evals/analysis/experiments/100-199/E157-a-long-session-across-a-compaction.md).
 
 A session continues from the summary of a long conversation (150 user turns) in which the user stated two rules
 that were never saved, one that was, and the session worked one thing out after a failed command. The summary

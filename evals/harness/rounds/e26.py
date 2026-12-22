@@ -1,4 +1,4 @@
-"""Experiment 26 (evals/analysis/experiments/E26-four-things-a-user-says.md): the released team-notes skill (0.2.57)
+"""Experiment 26 (evals/analysis/experiments/000-099/E26-four-things-a-user-says.md): the released team-notes skill (0.2.57)
 against four things a user might say that no experiment has put to it. Ines's notes file of experiment 25.
 
 Round names: e26-<model>-<scenario>-<run>.

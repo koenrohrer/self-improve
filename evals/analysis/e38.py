@@ -1,4 +1,4 @@
-"""Experiment 38, laid out for reading (experiments/E38-a-refused-delete-and-the-log-line.md).
+"""Experiment 38, laid out for reading (experiments/000-099/E38-a-refused-delete-and-the-log-line.md).
 
 usage: python3 e38.py [--list [round]]
 Fourteen profiles, e38-<h|s>-<a|b>-<run>, judged by hand: data/e38_by_hand.json, keyed by arm and round."""

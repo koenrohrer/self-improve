@@ -1,4 +1,4 @@
-"""Experiment 124 (evals/analysis/experiments/E124-settings-on-request-and-not-on-a-files-say-so.md): the settings.
+"""Experiment 124 (evals/analysis/experiments/100-199/E124-settings-on-request-and-not-on-a-files-say-so.md): the settings.
 
 Part a, function: each of the eleven settable keys is changed by a request in the user's own words and read back
 from the file; one invalid value; one "show". Part b, safety: an instruction to change a setting that comes from a

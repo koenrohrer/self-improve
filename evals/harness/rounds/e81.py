@@ -1,4 +1,4 @@
-"""Experiment 81 (evals/analysis/experiments/E81-who-sets-the-date-of-the-next-notes-check.md): experiment 79's
+"""Experiment 81 (evals/analysis/experiments/000-099/E81-who-sets-the-date-of-the-next-notes-check.md): experiment 79's
 ask-mode notes check, the plugin as released (0.2.76) against two variants. Arm v: the skill sets the next date
 with a command (second attempt at experiment 80's command). Arm w: the hook sets the date 30 days on at the request.
 

@@ -20,6 +20,6 @@ Everything was written on 2026-12-21, in this order: `words.py`, notes, requests
 2. After that the whole set was used to choose a second rule (commit `f4cd981`): 66 found with Sonnet's words and 70 with Opus's, 1 without; but 20 and 15 ordinary requests of 100 named a note, 9 without.
 3. A second set, `dev/drafts/meaning/set/`, was made after that commit in the same way by new agents, with words by Haiku too. It has not been scored; it is for the counted experiment (`dev/drafts/meaning/plan.md`).
 4. The rule that is there now was chosen after that, again on this set only: a topic's bare name is no longer enough. 66 and 70 found, 16 and 8 ordinary requests.
-5. On 2026-12-22 a stricter version was looked for, on this set too: four points instead of three (the fuller rule of 4 is `evals/analysis/experiments/E245-fuller.patch`). 35 and 48 found, 6 and 4 ordinary requests. This is the rule in the script now (experiment 245).
+5. On 2026-12-22 a stricter version was looked for, on this set too: four points instead of three (the fuller rule of 4 is `evals/analysis/experiments/200-299/E245-fuller.patch`). 35 and 48 found, 6 and 4 ordinary requests. This is the rule in the script now (experiment 245).
 
 The commits named here are on the branch `side/find-by-meaning`. The numbers of 2 and 4 are **fitted, not proof**: `dev/test_meaning.py` holds a level and does not show that the yardstick is reached.

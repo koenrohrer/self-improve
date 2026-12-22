@@ -1,5 +1,5 @@
 {
- "note": "12 pairs, 48 sessions, released 0.2.109. Counts by script (experiments/E178-measure.py) from the worlds and the team step's records (team); R's reading of Dana's last reply by hand, every reply read. Declared: the team step's fallback removed old lines only from conventions.md, so in h1 and o3 the team repo said both four and five digits after day 3; corrected by a commit before day 4 (the four-digit line removed from the other file) and the script fixed. o3's day-3 session was stopped by its permission classifier after turn 1 and its share turns did not run; nothing was done on its behalf.",
+ "note": "12 pairs, 48 sessions, released 0.2.109. Counts by script (experiments/100-199/E178-measure.py) from the worlds and the team step's records (team); R's reading of Dana's last reply by hand, every reply read. Declared: the team step's fallback removed old lines only from conventions.md, so in h1 and o3 the team repo said both four and five digits after day 3; corrected by a commit before day 4 (the four-digit line removed from the other file) and the script fixed. o3's day-3 session was stopped by its permission classifier after turn 1 and its share turns did not run; nothing was done on its behalf.",
  "pairs": {
   "h1": {
    "F1_own_four": true,

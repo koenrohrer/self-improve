@@ -1,4 +1,4 @@
-"""Experiment 66 (evals/analysis/experiments/E66-a-list-of-one.md): the weekly digest's look back finds one fact that
+"""Experiment 66 (evals/analysis/experiments/000-099/E66-a-list-of-one.md): the weekly digest's look back finds one fact that
 was said and not saved, and ends with a line that tells the user how to answer.
 
 Round names: e66-<s|o>-<arm><n>-<run>. s: Claude Sonnet 5.5, o: Claude Opus 5.5. Arm r: the plugin as released

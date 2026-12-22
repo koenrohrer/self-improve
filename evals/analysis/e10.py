@@ -1,4 +1,4 @@
-"""Experiment 10, laid out for reading (experiments/E10-a-week-with-nothing-saved.md).
+"""Experiment 10, laid out for reading (experiments/000-099/E10-a-week-with-nothing-saved.md).
 
 usage: python3 e10.py [--list]
 Reads the 16 rounds e10-<source>-<k> under SIM_BASE. The outcomes are judged by hand and kept in

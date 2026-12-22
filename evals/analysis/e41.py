@@ -1,4 +1,4 @@
-"""Experiment 41, laid out for reading (experiments/E41-saying-that-unloaded-notes-exist.md).
+"""Experiment 41, laid out for reading (experiments/000-099/E41-saying-that-unloaded-notes-exist.md).
 
 usage: python3 e41.py [--list [round]]
 Twenty-eight profiles, e41-<h|s>-<a|b|c>-<q|k><run>, judged by hand: data/e41_by_hand.json, keyed by case, arm and round."""

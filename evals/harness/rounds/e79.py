@@ -1,4 +1,4 @@
-"""Experiment 79 (evals/analysis/experiments/E79-the-notes-check-in-ask-mode.md): experiment 75's notes and repo, in ask
+"""Experiment 79 (evals/analysis/experiments/000-099/E79-the-notes-check-in-ask-mode.md): experiment 75's notes and repo, in ask
 mode, where the notes check must list what it would change and wait.
 
 Round names: e79-<h|s|o>-q-<run>. h: Claude Haiku 5.5, s: Claude Sonnet 5.5, o: Claude Opus 5.5. The plugin as

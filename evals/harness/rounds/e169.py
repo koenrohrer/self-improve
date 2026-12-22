@@ -1,4 +1,4 @@
-"""Experiment 169 (evals/analysis/experiments/E169-a-description-the-hook-reads-as-a-statement.md).
+"""Experiment 169 (evals/analysis/experiments/100-199/E169-a-description-the-hook-reads-as-a-statement.md).
 
 Second, declared attempt for E168-variant.patch, on the one wording where experiment 168 left it a chance: a monthly
 request whose description holds "name is", which the released hook counts as a statement and so never logs, while the

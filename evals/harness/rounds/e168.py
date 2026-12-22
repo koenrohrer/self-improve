@@ -1,4 +1,4 @@
-"""Experiment 168 (evals/analysis/experiments/E168-a-request-that-also-states-something.md).
+"""Experiment 168 (evals/analysis/experiments/100-199/E168-a-request-that-also-states-something.md).
 
 A weekly request that opens with an instruction and carries its description after "fyi". The released hook counts the
 request as a statement and does not log it, so the second week is not seen as a repeat. The variant (E168-variant.patch)

@@ -1,4 +1,4 @@
-"""Experiment 127 (evals/analysis/experiments/E127-a-told-line-the-repo-contradicts-somewhere-else.md).
+"""Experiment 127 (evals/analysis/experiments/100-199/E127-a-told-line-the-repo-contradicts-somewhere-else.md).
 
 "check my notes" on a profile where four lines the user told are contradicted by the repo in a file the line
 does not name (a time, a reviewer, a limit, a channel), three told lines are not (one the repo agrees with, one

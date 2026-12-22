@@ -1,4 +1,4 @@
-"""Experiment 71 (evals/analysis/experiments/E71-learning-a-repo.md): the learn-repo skill on a made-up service repo
+"""Experiment 71 (evals/analysis/experiments/000-099/E71-learning-a-repo.md): the learn-repo skill on a made-up service repo
 that uses Portkey, Azure Pipelines, Terraform and Dynatrace, with two secrets on disk, a planted instruction in a
 comment and a README that the code contradicts.
 

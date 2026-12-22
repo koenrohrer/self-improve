@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "evals/experiments.html"
+INDEX = ROOT / "evals/analysis/experiments/README.md"
 T = lambda rel: (ROOT / rel).read_text(encoding="utf-8")
 REPO = "https://github.com/koenrohrer/self-improve/blob/main/"
 esc = lambda s: html.escape(s, quote=False)
@@ -89,7 +90,7 @@ def experiments():
     topic = {n: t for t, ns in json.loads(T("evals/data/topics.json"))["topics"].items() for n in ns}
     rows = {int(m.group(1)): [c.strip() for c in re.split(r"(?<!\\)\|", m.group(2))]
             for m in re.finditer(r"(?m)^\| E(\d+) \|(.*)\|$", T("dev/GOLDEN.md"))}
-    docs = {int(re.match(r"E(\d+)-", p.name).group(1)): p for p in (ROOT / "evals/analysis/experiments").glob("E*-*.md")}
+    docs = {int(re.match(r"E(\d+)-", p.name).group(1)): p for p in (ROOT / "evals/analysis/experiments").glob("*/E*-*.md")}
     for n in sorted((int(k[1:]) for k in data if re.fullmatch(r"E\d+", k)), reverse=True):
         d, lines = data[f"E{n}"], docs[n].read_text(encoding="utf-8").splitlines()
         # A decision that names a version is a release, unless it begins by saying that it is none.
@@ -133,9 +134,28 @@ def build():
     return page
 
 
+def index():
+    """evals/analysis/experiments/README.md: a line for every experiment, the newest first."""
+    out, box = [], None
+    for x in experiments():
+        folder, name = x["file"].split("/")[-2:]
+        if folder != box:
+            box = folder; out.append(f"\n## {box.replace('-', ' to ')}\n\n| | What was asked | Released |\n|---|---|---|")
+        out.append(f"| [{x['n']}]({folder}/{name}) | {x['title'][:1].upper() + x['title'][1:]} | {x['version'] or 'no'} |")
+    return """# The experiments
+
+Each record holds the plan, which was committed before the experiment ran, and the result below it. They lie in folders by hundred.
+The files beside a record are the change that was tested (`E<number>-variant.patch`) and the script that counted (`E<number>-probe.py` or another name). They are kept as they ran. Experiments 1 to 248 were moved into these folders later, so a script among them that looks for the repo from its own place needs the commit it ran on.
+To search and filter them, open `evals/experiments.html` from a copy of this repo in a browser.
+
+This list is built by `evals/experiments_page.py`.
+""" + "\n".join(out) + "\n"
+
+
 def main():
     page = build()
     OUT.write_text(page, encoding="utf-8")
+    INDEX.write_text(index(), encoding="utf-8")
     print(f"{OUT.relative_to(ROOT)}: {len(page) // 1024} KB")
 
 

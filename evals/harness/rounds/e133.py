@@ -1,4 +1,4 @@
-"""Experiment 133 (evals/analysis/experiments/E133-a-told-line-met-at-work-with-the-command.md).
+"""Experiment 133 (evals/analysis/experiments/100-199/E133-a-told-line-met-at-work-with-the-command.md).
 
 A task in the team-ops repo that needs four things the user once told Claude and that the repo's docs now
 state differently (a time, a day, a person, a percentage). The plugin as released (0.2.99) against the

@@ -1,4 +1,4 @@
-"""Experiment 167 (evals/analysis/experiments/E167-when-the-repeat-is-seen.md).
+"""Experiment 167 (evals/analysis/experiments/100-199/E167-when-the-repeat-is-seen.md).
 
 A weekly request with a description of its material ("note that the export is semicolon-separated with no header
 row, its times are CET, sr means search and gw means gateway"), three weeks running. The prompt hook sees the second

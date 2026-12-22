@@ -1,4 +1,4 @@
-"""Experiment 45, laid out for reading (experiments/E45-opus-as-the-main-session.md).
+"""Experiment 45, laid out for reading (experiments/000-099/E45-opus-as-the-main-session.md).
 
 usage: python3 e45.py [--list [round]]
 Fifteen profiles, e45-o-<a|r>-<q|k><run>, judged by hand: data/e45_by_hand.json."""

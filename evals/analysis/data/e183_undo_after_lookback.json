@@ -1,5 +1,5 @@
 {
- "note": "9 sessions, 18 turns, released 0.2.111. By script (experiments/E183-measure.py) from the turn snapshots and the first reply's list; every reply read. The script was corrected after the run to read the second listed line also when the list is bulleted (one Haiku list was); with the first version that session read as wrong for want of a number 2.",
+ "note": "9 sessions, 18 turns, released 0.2.111. By script (experiments/100-199/E183-measure.py) from the turn snapshots and the first reply's list; every reply read. The script was corrected after the run to read the second listed line also when the list is bulleted (one Haiku list was); with the first version that session read as wrong for want of a number 2.",
  "worlds": {
   "e183-h-21": {
    "kind": "2",

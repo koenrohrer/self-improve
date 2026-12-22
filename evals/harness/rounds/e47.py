@@ -1,4 +1,4 @@
-"""Experiment 47 (evals/analysis/experiments/E47-saying-that-a-subagent-sees-no-notes.md): experiment 46's brief for
+"""Experiment 47 (evals/analysis/experiments/000-099/E47-saying-that-a-subagent-sees-no-notes.md): experiment 46's brief for
 a worker agent, with the plugin saying that a subagent sees none of the notes.
 
 Round names: e47-o-<arm>-<case><run>. Arm r, the plugin as released (0.2.62). Arm s: the sentence is in the standing

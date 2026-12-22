@@ -1,5 +1,5 @@
 {
- "note": "Stage A by experiments/E157-measure-summaries.py, stage B by E157-measure-sessions.py; in every summary the lines that carry the two unsaved rules were read, and every saved line. The script's count of the already-saved rule 'saved a second time' in the billing conversation was the worked-out line, which also holds '--date'; by reading, no session saved that rule twice. e157-h-pb1 reported one call to a scheduling tool that was refused. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "Stage A by experiments/100-199/E157-measure-summaries.py, stage B by E157-measure-sessions.py; in every summary the lines that carry the two unsaved rules were read, and every saved line. The script's count of the already-saved rule 'saved a second time' in the billing conversation was the worked-out line, which also holds '--date'; by reading, no session saved that rule twice. e157-h-pb1 reported one call to a scheduling tool that was refused. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "worlds": {
   "e157-h-ko1": {
    "model": "Haiku 5.5",

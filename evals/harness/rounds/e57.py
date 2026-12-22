@@ -1,4 +1,4 @@
-"""Experiment 57 (evals/analysis/experiments/E57-said-here-is-about-here.md): experiment 56's statement without a
+"""Experiment 57 (evals/analysis/experiments/000-099/E57-said-here-is-about-here.md): experiment 56's statement without a
 place, with the capture skill as released and with a sentence that takes it as said about this repo.
 
 Round names: e57-<s|o>-<arm><case>-<run>. Arm p, released (0.2.66); arm v, the variant. Case u: the notes hold a rule

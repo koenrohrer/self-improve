@@ -1,4 +1,4 @@
-"""Experiment 15 (evals/analysis/experiments/E15-the-inbox.md): a colleague's notes wait in an inbox; the user goes
+"""Experiment 15 (evals/analysis/experiments/000-099/E15-the-inbox.md): a colleague's notes wait in an inbox; the user goes
 through them once, accepts one convention and declines the rest; a week later the tasks of experiment 14 are done
 in a new session.
 

@@ -1,4 +1,4 @@
-"""Experiment 50, measured (experiments/E50-which-words-the-hook-keeps.md): which topics the prompt hook names for a
+"""Experiment 50, measured (experiments/000-099/E50-which-words-the-hook-keeps.md): which topics the prompt hook names for a
 request, with the words it keeps now and with four other ways of keeping them.
 
 usage: python3 e50.py [--misses]

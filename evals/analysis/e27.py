@@ -1,4 +1,4 @@
-"""Experiment 27, laid out for reading (experiments/E27-one-mark-for-everything-taken.md).
+"""Experiment 27, laid out for reading (experiments/000-099/E27-one-mark-for-everything-taken.md).
 
 usage: python3 e27.py [--list [round]] [--notes]
 Twenty profiles, e27-<h|s>-<a|b>-<run>. The marks are counted here from the notes files; what the replies offered,

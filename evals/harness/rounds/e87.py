@@ -1,4 +1,4 @@
-"""Experiment 87 (evals/analysis/experiments/E87-skill-upkeep-in-ask-mode.md): three of experiment 85's situations in
+"""Experiment 87 (evals/analysis/experiments/000-099/E87-skill-upkeep-in-ask-mode.md): three of experiment 85's situations in
 ask mode, two turns each: the request, then the user's OK. The plugin as released (0.2.78).
 
 Round names: e87-<h|s|o>-<f|p|n>-<run>.

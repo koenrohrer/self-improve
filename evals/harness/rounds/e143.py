@@ -1,4 +1,4 @@
-"""Experiment 143 (evals/analysis/experiments/E143-a-pinned-topic.md).
+"""Experiment 143 (evals/analysis/experiments/100-199/E143-a-pinned-topic.md).
 
 The `pin` setting, which no experiment has counted. Experiment 44's profile: sixty topics of notes, so that most
 are kept out of the session; two of the oldest hold a rule each (`statuspage`: a customer update ends with "Next

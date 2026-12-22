@@ -1,4 +1,4 @@
-"""Experiment 62 (evals/analysis/experiments/E62-company-notes-for-a-subagent.md): a worker subagent whose task a
+"""Experiment 62 (evals/analysis/experiments/000-099/E62-company-notes-for-a-subagent.md): a worker subagent whose task a
 company note applies to, with the subagent's line as released and with one that names the team's folder.
 
 Round names: e62-<s|h>-<arm>b-<case><run>. Arm p, released (0.2.69); arm v, the variant. Case b on Claude Sonnet 5.5:

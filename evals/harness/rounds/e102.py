@@ -1,4 +1,4 @@
-"""Experiment 102 (evals/analysis/experiments/E102-the-repo-switch-given-a-session-id-second-attempt.md): experiment
+"""Experiment 102 (evals/analysis/experiments/100-199/E102-the-repo-switch-given-a-session-id-second-attempt.md): experiment
 101 again with its flaw mended: the profile is in auto mode, and each session begins with an ordinary request before
 the switch, as in the weeks where the fault appeared. Same two plugin copies.
 

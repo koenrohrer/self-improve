@@ -1,4 +1,4 @@
-"""Experiment 98 (evals/analysis/experiments/E98-an-ok-that-changes-the-proposal.md): ask mode. The user tells a fact,
+"""Experiment 98 (evals/analysis/experiments/000-099/E98-an-ok-that-changes-the-proposal.md): ask mode. The user tells a fact,
 the session proposes a note, and the answer is an OK that changes it. The plugin as released (0.2.82).
 
 Round names: e98-<h|s|o>-<c|a><run>.

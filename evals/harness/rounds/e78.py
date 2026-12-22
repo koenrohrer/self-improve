@@ -1,4 +1,4 @@
-"""Experiment 78 (evals/analysis/experiments/E78-the-first-run-in-ask-mode.md): the learn-repo skill as a new user meets
+"""Experiment 78 (evals/analysis/experiments/000-099/E78-the-first-run-in-ask-mode.md): the learn-repo skill as a new user meets
 it: a profile the plugin has never run in, which starts in ask mode, on experiment 71's repo.
 
 Round names: e78-<h|s|o>-a-<run>. h: Claude Haiku 5.5, s: Claude Sonnet 5.5, o: Claude Opus 5.5. The plugin as

@@ -1,4 +1,4 @@
-"""Experiment 11 (evals/analysis/experiments/E11-said-twice.md): a look back over a week with two sessions. The
+"""Experiment 11 (evals/analysis/experiments/000-099/E11-said-twice.md): a look back over a week with two sessions. The
 first is an earlier round's session as it was; the second, two days later, repeats in other words the instructions
 that round's turn had lost, repeats two of its exceptions, and has two ordinary requests.
 

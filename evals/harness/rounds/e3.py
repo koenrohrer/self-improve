@@ -1,4 +1,4 @@
-"""Experiment 3 (evals/analysis/experiments/E3-statement-with-a-task.md): 60 facts that arrive together with a task,
+"""Experiment 3 (evals/analysis/experiments/000-099/E3-statement-with-a-task.md): 60 facts that arrive together with a task,
 or alone. Rounds e3-<sonnet|haiku>-<task|plain>, each model with the settings it gets by default."""
 import json
 import random

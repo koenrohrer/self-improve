@@ -1,4 +1,4 @@
-"""Experiment 64 (evals/analysis/experiments/E64-eight-names-or-sixty.md): a rule in an unloaded topic of the user's
+"""Experiment 64 (evals/analysis/experiments/000-099/E64-eight-names-or-sixty.md): a rule in an unloaded topic of the user's
 own, with eight unloaded topics or sixty, and with the index as released or as one line of file names.
 
 Round names: e64-s-<arm><n>-q<run>. Arm r: the plugin as released (0.2.71). Arm l: the variant whose index is one

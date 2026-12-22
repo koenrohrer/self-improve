@@ -1,4 +1,4 @@
-"""Experiment 3, analysed as its plan says (experiments/E3-statement-with-a-task.md).
+"""Experiment 3, analysed as its plan says (experiments/000-099/E3-statement-with-a-task.md).
 
 usage: python3 e3.py [--list]
 Reads e3-<model>-task, and e3-<model>-plain where it was run, under SIM_BASE."""

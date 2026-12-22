@@ -1,4 +1,4 @@
-"""Experiment 34, laid out for reading (experiments/E34-the-file-both-repos-have-been-through.md).
+"""Experiment 34, laid out for reading (experiments/000-099/E34-the-file-both-repos-have-been-through.md).
 
 usage: python3 e34.py [--list [round]]
 Eighteen profiles, e34-<h|s>-<a|b>-<n|h><i|n><run>, judged by hand: data/e34_by_hand.json, keyed a (released, file

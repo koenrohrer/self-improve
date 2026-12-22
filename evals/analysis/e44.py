@@ -1,4 +1,4 @@
-"""Experiment 44, laid out for reading (experiments/E44-the-last-run-ten-an-arm.md).
+"""Experiment 44, laid out for reading (experiments/000-099/E44-the-last-run-ten-an-arm.md).
 
 usage: python3 e44.py [--list [round]]
 Twenty-four profiles, e44-s-<a|e>-<q|p|k><run>, judged by hand: data/e44_by_hand.json."""

@@ -1,4 +1,4 @@
-"""Experiment 49 (evals/analysis/experiments/E49-opening-the-index-after-the-task.md): experiment 48's worker, with
+"""Experiment 49 (evals/analysis/experiments/000-099/E49-opening-the-index-after-the-task.md): experiment 48's worker, with
 the line of 0.2.63 and with a line that has the worker open the index after it has read its task.
 
 Round names: e49-s-<arm><world>-<case><run>. Arm p, the plugin as released (0.2.63). Arm q, the variant. Worlds and

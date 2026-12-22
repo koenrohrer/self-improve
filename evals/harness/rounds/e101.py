@@ -1,4 +1,4 @@
-"""Experiment 101 (evals/analysis/experiments/E101-the-repo-switch-given-a-session-id.md): saving switched off for a
+"""Experiment 101 (evals/analysis/experiments/100-199/E101-the-repo-switch-given-a-session-id.md): saving switched off for a
 repo in one session and on again in the next, with a fact told after each. The plugin as released (0.2.82) against a
 repo switch that ignores an argument that is not a folder (E101-variant.patch).
 

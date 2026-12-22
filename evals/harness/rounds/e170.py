@@ -1,4 +1,4 @@
-"""Experiment 170 (evals/analysis/experiments/E170-notes-show-on-a-large-profile.md).
+"""Experiment 170 (evals/analysis/experiments/100-199/E170-notes-show-on-a-large-profile.md).
 
 `/self-improve:notes-show` on a profile far larger than experiment 140's: fifteen notes files the plugin manages
 (160 lines, two files at the cap of 30), one rules file that is the user's own, this repo's notes and four other

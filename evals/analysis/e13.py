@@ -1,4 +1,4 @@
-"""Experiment 13, analysed as its plan says (experiments/E13-who-writes-the-list.md).
+"""Experiment 13, analysed as its plan says (experiments/000-099/E13-who-writes-the-list.md).
 
 usage: python3 e13.py [--list]
 Reads the 8 rounds e13-<source>-<k> under SIM_BASE and, for the comparison, the as-it-is rounds of experiment 12.

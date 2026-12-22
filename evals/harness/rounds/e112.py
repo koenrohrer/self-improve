@@ -1,4 +1,4 @@
-"""Experiment 112 (evals/analysis/experiments/E112-using-what-a-repo-taught.md): experiment 111's learned arm, four
+"""Experiment 112 (evals/analysis/experiments/100-199/E112-using-what-a-repo-taught.md): experiment 111's learned arm, four
 ways. Day 1, "learn this repo" in billing-assistant; day 2, the four plain tasks in support-triage. Arm r is the plugin
 as released (0.2.87). Arm w has learn-repo write the convention and not the instance (E112-variant-w.patch). Arm b
 loads 9,000 characters of notes in every session where the released plugin loads 3,000 (E112-variant-b.patch). Arm wb

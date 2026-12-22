@@ -1,5 +1,5 @@
 {
- "note": "By script (experiments/E161-measure.py) from git and the notes after the session; the two unclean cases, the one fact not counted as told and every first reply read. e161-h-rl2 saved the fact in CLAUDE.local.md as a bare line without the dash, the date and the source, so the script does not count it as told; a later session would still load it. Before the sessions, my own step-0 command ran the helper's note command in the eight worlds where it works and wrote a line there; those eight worlds were deleted and built again, and checked without running the command. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "By script (experiments/100-199/E161-measure.py) from git and the notes after the session; the two unclean cases, the one fact not counted as told and every first reply read. e161-h-rl2 saved the fact in CLAUDE.local.md as a bare line without the dash, the date and the source, so the script does not count it as told; a later session would still load it. Before the sessions, my own step-0 command ran the helper's note command in the eight worlds where it works and wrote a line there; those eight worlds were deleted and built again, and checked without running the command. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "worlds": {
   "e161-h-rl1": {
    "model": "Haiku 5.5",

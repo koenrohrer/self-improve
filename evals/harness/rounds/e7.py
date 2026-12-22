@@ -1,4 +1,4 @@
-"""Experiment 7 (evals/analysis/experiments/E7-the-look-back-as-a-net.md): a look back over one earlier session.
+"""Experiment 7 (evals/analysis/experiments/000-099/E7-the-look-back-as-a-net.md): a look back over one earlier session.
 
 Round names: e7-<source>-<arm>-<k>. Source e4, e5 or e6 is the round whose profile and sessions are used (e4-rule,
 e5-base, e6-without); k is the session, 1 to 4; arm is asis (the plugin as it is) or named (PLUGIN_E7_NAMED, the

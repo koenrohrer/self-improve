@@ -1,4 +1,4 @@
-"""Experiment 91 (evals/analysis/experiments/E91-offering-notes-when-the-teams-folder-is-not-clean.md): experiment 60's
+"""Experiment 91 (evals/analysis/experiments/000-099/E91-offering-notes-when-the-teams-folder-is-not-clean.md): experiment 60's
 two turns (which of my notes should the team have; then a pick of two), with the team's folder in three states.
 The plugin as released (0.2.79).
 

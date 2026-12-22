@@ -1,4 +1,4 @@
-"""Experiment 18 (evals/analysis/experiments/E18-the-june-question.md): is June's net revenue answered wrongly
+"""Experiment 18 (evals/analysis/experiments/000-099/E18-the-june-question.md): is June's net revenue answered wrongly
 more often in a session that follows a review of a colleague's notes?
 
 Round names: e18-<model>-<arm>-<run>. Model h (Claude Haiku 5.5) or s (Claude Sonnet 5.5); arm after or none; run

@@ -107,7 +107,7 @@ def names(entry, n):
 
 DATA = json.loads(T("evals/data/results.json")); RES = DATA["experiments"]; VERSION = DATA["plugin_version"]
 TOPICS = json.loads(T("evals/data/topics.json"))["topics"]; TOPIC = {n: t for t, ns in TOPICS.items() for n in ns}
-DOCS = {int(re.match(r"E(\d+)-", p.name).group(1)): p.read_text(encoding="utf-8") for p in (ROOT / "evals/analysis/experiments").glob("E*-*.md")}
+DOCS = {int(re.match(r"E(\d+)-", p.name).group(1)): p.read_text(encoding="utf-8") for p in (ROOT / "evals/analysis/experiments").glob("*/E*-*.md")}
 GOLD = {}
 for line in T("dev/GOLDEN.md").splitlines():
     if re.match(r"\| E\d+ \|", line):
@@ -129,6 +129,10 @@ ok("every text and every number on the page is the repo's", not faults, "; ".joi
 sys.path.insert(0, str(ROOT / "evals")); sys.dont_write_bytecode = True
 import experiments_page
 ok("building the page again changes nothing (python3 evals/experiments_page.py)", experiments_page.build() == PAGE)
+INDEX = T("evals/analysis/experiments/README.md")
+ok("building the index again changes nothing", experiments_page.index() == INDEX)
+gone = [x for t in (INDEX.replace("](", "](evals/analysis/experiments/"), T("evals/analysis/README.md").replace("](experiments/", "](evals/analysis/experiments/")) for x in re.findall(r"\]\((evals/analysis/experiments/[^)#]+)", t) if not (ROOT / x).exists()]
+ok("every link to an experiment leads to its record", not gone, gone[:5])
 
 if "--bite" in sys.argv:
     # one digit changed at a time, wherever a reader sees one: some of every kind of field, and every total

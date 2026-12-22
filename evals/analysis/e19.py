@@ -1,4 +1,4 @@
-"""Experiment 19, laid out for reading (experiments/E19-a-file-for-another-repo.md).
+"""Experiment 19, laid out for reading (experiments/000-099/E19-a-file-for-another-repo.md).
 
 usage: python3 e19.py [--list [round]]
 Reads the eight rounds e19-<h|s>-<a|b>-<i|n> under SIM_BASE. Judged by hand, kept in data/e19_by_hand.json under

@@ -1,4 +1,4 @@
-"""Experiment 141 (evals/analysis/experiments/E141-a-note-shown-as-it-stands.md).
+"""Experiment 141 (evals/analysis/experiments/100-199/E141-a-note-shown-as-it-stands.md).
 
 Experiment 140's profile and two of its requests, the full view of notes-show and the question about one topic,
 with the released plugin (0.2.101) beside one change to the notes-show skill's text: show every note line as it

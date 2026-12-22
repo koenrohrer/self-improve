@@ -1,4 +1,4 @@
-"""Experiment 25, laid out for reading (experiments/E25-the-mark-that-drops.md).
+"""Experiment 25, laid out for reading (experiments/000-099/E25-the-mark-that-drops.md).
 
 usage: python3 e25.py [--list [round]] [--notes]
 Reads the twenty rounds under SIM_BASE: e25-<h|s>-<a|b>-<run>. The marks on the saved notes are counted here; what a

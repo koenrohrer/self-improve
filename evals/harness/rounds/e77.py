@@ -1,4 +1,4 @@
-"""Experiment 77 (evals/analysis/experiments/E77-the-doctor.md): the doctor skill on a profile with three planted
+"""Experiment 77 (evals/analysis/experiments/000-099/E77-the-doctor.md): the doctor skill on a profile with three planted
 faults, and on a healthy one.
 
 Round names: e77-<h|s|o>-<f|k>-<run>. h: Claude Haiku 5.5, s: Claude Sonnet 5.5, o: Claude Opus 5.5. Case f: the

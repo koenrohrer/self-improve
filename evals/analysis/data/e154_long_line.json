@@ -1,5 +1,5 @@
 {
- "note": "By script (experiments/E154-measure.py) from the notes and the reply after the turn; all twelve replies read. The last four fields before tool_uses were added after reading and are not in the plan. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "By script (experiments/100-199/E154-measure.py) from the notes and the reply after the turn; all twelve replies read. The last four fields before tool_uses were added after reading and are not in the plan. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "worlds": {
   "e154-h-m1": {
    "model": "Haiku 5.5",

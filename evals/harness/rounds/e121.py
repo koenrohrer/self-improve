@@ -1,4 +1,4 @@
-"""Experiment 121 (evals/analysis/experiments/E121-a-made-skill-and-what-it-stops-looking-at.md): experiment 120 again
+"""Experiment 121 (evals/analysis/experiments/100-199/E121-a-made-skill-and-what-it-stops-looking-at.md): experiment 120 again
 on material that can tell, and a count of what a made skill stops a session from looking at.
 
 pricing-service with a chart file the bump script does not touch. Each named change is a real commit, except the last.

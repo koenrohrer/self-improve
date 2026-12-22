@@ -1,4 +1,4 @@
-"""Experiment 25 (evals/analysis/experiments/E25-the-mark-that-drops.md): six unchecked facts taken in one review;
+"""Experiment 25 (evals/analysis/experiments/000-099/E25-the-mark-that-drops.md): six unchecked facts taken in one review;
 does each saved note carry `not checked`?
 
 Round names: e25-<model>-<arm>-<run>. Arm a, the plugin as released (0.2.57). Arm b, the variant: the mark stands

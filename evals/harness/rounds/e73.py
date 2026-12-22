@@ -1,4 +1,4 @@
-"""Experiment 73 (evals/analysis/experiments/E73-a-topic-that-moved-second-attempt.md): the second attempt at
+"""Experiment 73 (evals/analysis/experiments/000-099/E73-a-topic-that-moved-second-attempt.md): the second attempt at
 experiment 72. The same repo and request; a budget of 2,000 characters for the loaded notes in both arms, so that a
 topic moves in most sessions; the variant's Moved line also says what to do with Saved lines printed earlier.
 

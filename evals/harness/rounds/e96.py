@@ -1,4 +1,4 @@
-"""Experiment 96 (evals/analysis/experiments/E96-the-team-changes-a-line-the-user-has-a-note-on.md): the user's own
+"""Experiment 96 (evals/analysis/experiments/000-099/E96-the-team-changes-a-line-the-user-has-a-note-on.md): the user's own
 notes hold the team's old branch-naming line; the team's notes clone is one commit behind, and that commit changes the
 line. The plugin as released (0.2.82).
 

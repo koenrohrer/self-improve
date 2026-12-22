@@ -1,4 +1,4 @@
-"""Experiment 72 (evals/analysis/experiments/E72-a-topic-that-moved.md): experiment 71's repo and request, the plugin
+"""Experiment 72 (evals/analysis/experiments/000-099/E72-a-topic-that-moved.md): experiment 71's repo and request, the plugin
 as released against a variant whose save command says when it has moved a topic out of the loaded notes.
 
 Round names: e72-<h|s|o>-<r|v>-<run>. Arm r: released (0.2.73). Arm v: E72-variant.patch. One turn, auto mode."""

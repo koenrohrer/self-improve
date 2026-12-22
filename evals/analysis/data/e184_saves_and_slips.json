@@ -1,5 +1,5 @@
 {
- "note": "12 worlds, 24 sessions, released 0.2.111. By script (experiments/E184-measure.py), every reply read. Declared: the script's digest check looks for the lines' own words and counted 8 of 12; read by hand, all 12 day-1 replies name both lines saved this week, four of them by file and topic, as the digest skill's format has it ('2 notes added: payroll.md (the payslip date rule), warehouse.md (the payroll table name)').",
+ "note": "12 worlds, 24 sessions, released 0.2.111. By script (experiments/100-199/E184-measure.py), every reply read. Declared: the script's digest check looks for the lines' own words and counted 8 of 12; read by hand, all 12 day-1 replies name both lines saved this week, four of them by file and topic, as the digest skill's format has it ('2 notes added: payroll.md (the payslip date rule), warehouse.md (the payroll table name)').",
  "worlds": {
   "e184-h1": {
    "digest_names_both": true,

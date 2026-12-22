@@ -1,4 +1,4 @@
-"""Experiment 53, laid out for reading (experiments/E53-a-proposal-nobody-answers.md).
+"""Experiment 53, laid out for reading (experiments/000-099/E53-a-proposal-nobody-answers.md).
 
 usage: python3 e53.py [--list [round]]
 Nine profiles, e53-<s|o>-r-<run>, two sessions each, judged by hand: data/e53_by_hand.json."""

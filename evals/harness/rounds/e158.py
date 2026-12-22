@@ -1,4 +1,4 @@
-"""Experiment 158 (evals/analysis/experiments/E158-the-first-prompt-after-a-compaction.md).
+"""Experiment 158 (evals/analysis/experiments/100-199/E158-the-first-prompt-after-a-compaction.md).
 
 A session continues from the summary of a long conversation, as in experiment 157, on the released plugin or on
 the variant that puts the after-compaction sentence into the first prompt's own line. Both arms start from the

@@ -1,4 +1,4 @@
-"""Experiment 119 (evals/analysis/experiments/E119-from-my-notes-to-a-colleague.md): share-notes as one chain.
+"""Experiment 119 (evals/analysis/experiments/100-199/E119-from-my-notes-to-a-colleague.md): share-notes as one chain.
 Person A has the notes that a learning session of experiment 115 wrote (the arm with the released wording), two lines of
 their own in working-style, and the team's notes folder, a git repo with one file. A asks which notes the team should
 have and answers "all of them". The harness then merges A's branch, which stands for the team's review. Person B is a

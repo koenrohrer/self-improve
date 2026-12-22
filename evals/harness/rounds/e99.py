@@ -1,4 +1,4 @@
-"""Experiment 99 (evals/analysis/experiments/E99-week-5-again-on-the-plugin-as-it-is-now.md): the week-5 script
+"""Experiment 99 (evals/analysis/experiments/000-099/E99-week-5-again-on-the-plugin-as-it-is-now.md): the week-5 script
 (round 23: 17 sessions, 96 turns, 8 days) on the plugin as released (0.2.82), once on each model. The hook is told
 the model, so `steer: auto` picks the level.
 

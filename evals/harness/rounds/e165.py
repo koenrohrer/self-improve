@@ -1,4 +1,4 @@
-"""Experiment 165 (evals/analysis/experiments/E165-the-helpers-answer-to-a-correction-of-a-long-line.md).
+"""Experiment 165 (evals/analysis/experiments/100-199/E165-the-helpers-answer-to-a-correction-of-a-long-line.md).
 
 A session starts with a long told line in its notes whose exception stands at its end. The user gives the rule a new
 value. Does the reply let the user tell that the rest of the line, and the exception, still stand?

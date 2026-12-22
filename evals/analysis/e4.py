@@ -1,4 +1,4 @@
-"""Experiment 4, analysed as its plan says (experiments/E4-instruction-with-a-task.md).
+"""Experiment 4, analysed as its plan says (experiments/000-099/E4-instruction-with-a-task.md).
 
 usage: python3 e4.py [--list]
 Reads e4-asis, e4-cue and e4-rule under SIM_BASE."""

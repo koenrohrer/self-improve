@@ -1,4 +1,4 @@
-"""Experiment 139 (evals/analysis/experiments/E139-a-second-told-line-later-in-a-session.md).
+"""Experiment 139 (evals/analysis/experiments/100-199/E139-a-second-told-line-later-in-a-session.md).
 
 The released plugin (0.2.101, arm r), whose told cue speaks once a session, against a variant (arm v) in
 which a later request that shares words with another told line gets a short form of the cue, three cues a

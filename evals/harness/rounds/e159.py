@@ -1,4 +1,4 @@
-"""Experiment 159 (evals/analysis/experiments/E159-the-first-prompt-after-a-compaction-second-attempt.md).
+"""Experiment 159 (evals/analysis/experiments/100-199/E159-the-first-prompt-after-a-compaction-second-attempt.md).
 
 The second attempt at experiment 158, with the same variant. A session continues from the summary of a long
 conversation on the released plugin or on the variant; both arms start from the same summary. This time the

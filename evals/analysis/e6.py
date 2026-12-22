@@ -1,4 +1,4 @@
-"""Experiment 6, analysed as its plan says (experiments/E6-the-sentence-on-sonnet.md).
+"""Experiment 6, analysed as its plan says (experiments/000-099/E6-the-sentence-on-sonnet.md).
 
 usage: python3 e6.py [--list]
 Reads e6-with and e6-without under SIM_BASE."""

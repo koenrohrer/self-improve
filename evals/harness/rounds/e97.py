@@ -1,4 +1,4 @@
-"""Experiment 97 (evals/analysis/experiments/E97-the-session-after-the-team-changed-a-line.md): experiment 96's two notes
+"""Experiment 97 (evals/analysis/experiments/000-099/E97-the-session-after-the-team-changed-a-line.md): experiment 96's two notes
 in a session that pulls nothing: the team's notes clone is already up to date with the new branch-naming line, the
 user's own note still has the old one. One turn, the branch. The plugin as released (0.2.82).
 

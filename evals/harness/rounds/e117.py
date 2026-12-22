@@ -1,4 +1,4 @@
-"""Experiment 117 (evals/analysis/experiments/E117-what-light-says.md): after 0.2.88 the settings skill still says that the
+"""Experiment 117 (evals/analysis/experiments/100-199/E117-what-light-says.md): after 0.2.88 the settings skill still says that the
 light level gives "no line on a prompt in which the hook saw nothing". One session in refund-desk, two turns: what the
 plugin says on an ordinary request on the light level, then setting it.
 

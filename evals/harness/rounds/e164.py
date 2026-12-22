@@ -1,4 +1,4 @@
-"""Experiment 164 (evals/analysis/experiments/E164-a-switch-to-a-small-model-mid-session.md).
+"""Experiment 164 (evals/analysis/experiments/100-199/E164-a-switch-to-a-small-model-mid-session.md).
 
 One session of six turns in ledger-tools, handed from one stand-in to another after turn 3, as a stand-in for
 switching the model mid-session. The plugin's hooks cannot see a switch, so nothing in the session marks it.

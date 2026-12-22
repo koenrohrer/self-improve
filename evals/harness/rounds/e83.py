@@ -1,4 +1,4 @@
-"""Experiment 83 (evals/analysis/experiments/E83-the-reminder-then-the-request.md): experiment 79's notes and repo in
+"""Experiment 83 (evals/analysis/experiments/000-099/E83-the-reminder-then-the-request.md): experiment 79's notes and repo in
 ask mode, three turns: an ordinary question while the notes check is due (the reply carries the reminder and the hook
 moves the date a week on), then the request for the check, then the answer. Arm r: the plugin as released (0.2.77).
 Arm x: E83-variant.patch, the hook sets the next date on a notes-check request whether or not the check is due.

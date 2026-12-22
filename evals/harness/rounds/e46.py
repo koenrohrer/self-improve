@@ -1,4 +1,4 @@
-"""Experiment 46 (evals/analysis/experiments/E46-a-rule-on-its-way-to-a-subagent.md): Claude Opus 5.5 is asked for the
+"""Experiment 46 (evals/analysis/experiments/000-099/E46-a-rule-on-its-way-to-a-subagent.md): Claude Opus 5.5 is asked for the
 brief it would hand to a worker agent that starts with a blank slate. Two saved rules apply to the worker's task:
 one in the notes that always load, one in a topic that is not loaded. Are they in the brief?
 

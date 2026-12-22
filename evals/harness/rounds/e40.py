@@ -1,4 +1,4 @@
-"""Experiment 40 (evals/analysis/experiments/E40-the-index-with-a-bound.md): a profile with sixty topics of notes.
+"""Experiment 40 (evals/analysis/experiments/000-099/E40-the-index-with-a-bound.md): a profile with sixty topics of notes.
 One of the oldest holds a rule about customer updates. A request needs that rule; does the session find it?
 
 Round names: e40-<model>-<arm>-<case><run>. Arm a, the plugin as released (0.2.60): every topic has an index line

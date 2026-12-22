@@ -1,4 +1,4 @@
-"""Experiment 110 (evals/analysis/experiments/E110-several-facts-in-one-sentence.md): experiment 105's session with the
+"""Experiment 110 (evals/analysis/experiments/100-199/E110-several-facts-in-one-sentence.md): experiment 105's session with the
 three facts told in ONE sentence, and a fifth turn as a guard (one fact in a sentence with three commas). Arm r is the
 plugin as released (0.2.87); arm v adds the "one by one" clause to the hook's line when a message that may state a
 fact lists several things in one sentence (E110-variant.patch).

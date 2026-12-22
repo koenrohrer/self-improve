@@ -1,4 +1,4 @@
-"""Experiment 12 (evals/analysis/experiments/E12-heard-once.md): the second mentions of experiment 11 as live
+"""Experiment 12 (evals/analysis/experiments/000-099/E12-heard-once.md): the second mentions of experiment 11 as live
 requests, three weeks after an earlier round, in that round's profile and repos.
 
 Round names: e12-<source>-<arm>. Source e5 (e5-base, Haiku) or e6 (e6-without, Sonnet). Arm asis, or heard: one

@@ -1,4 +1,4 @@
-"""Experiment 43, laid out for reading (experiments/E43-pick-the-topic-from-the-index.md).
+"""Experiment 43, laid out for reading (experiments/000-099/E43-pick-the-topic-from-the-index.md).
 
 usage: python3 e43.py [--list [round]]
 Fifteen profiles, e43-s-<a|e>-<q|k><run>, judged by hand: data/e43_by_hand.json."""

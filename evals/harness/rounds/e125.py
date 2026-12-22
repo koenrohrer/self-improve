@@ -1,4 +1,4 @@
-"""Experiment 125 (evals/analysis/experiments/E125-a-setting-asked-for-in-words-that-sound-like-a-fact.md).
+"""Experiment 125 (evals/analysis/experiments/100-199/E125-a-setting-asked-for-in-words-that-sound-like-a-fact.md).
 
 Experiment 124 saw two requests for a setting saved as a note instead: where the team's shared notes are
 (`company_notes`), and no reminders after a failed command (`found_nudge`). Here: seven such requests and four

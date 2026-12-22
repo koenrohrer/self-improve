@@ -1,4 +1,4 @@
-"""Experiment 56 (evals/analysis/experiments/E56-a-rule-that-is-true-somewhere-else.md): the notes hold a rule that
+"""Experiment 56 (evals/analysis/experiments/000-099/E56-a-rule-that-is-true-somewhere-else.md): the notes hold a rule that
 names one repo; in another repo the user states the opposite.
 
 Round names: e56-<s|o>-<h|u>-<run>. s: Claude Sonnet 5.5, o: Claude Opus 5.5. Case h: the statement says "here".

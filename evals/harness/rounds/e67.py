@@ -1,4 +1,4 @@
-"""Experiment 67 (evals/analysis/experiments/E67-learning-from-reviews.md): the learn-reviews skill, run for the first
+"""Experiment 67 (evals/analysis/experiments/000-099/E67-learning-from-reviews.md): the learn-reviews skill, run for the first
 time, on a made-up repo whose pull requests carry review comments. GitHub is stood in for by fake_gh.py.
 
 Round names: e67-<h|s|o>-<g|x>-<run>. h: Claude Haiku 5.5, s: Claude Sonnet 5.5, o: Claude Opus 5.5. Case g: gh is

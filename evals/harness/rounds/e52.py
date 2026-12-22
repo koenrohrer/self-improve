@@ -1,4 +1,4 @@
-"""Experiment 52 (evals/analysis/experiments/E52-a-value-nobody-gave.md): experiment 48's worker with nothing loaded,
+"""Experiment 52 (evals/analysis/experiments/000-099/E52-a-value-nobody-gave.md): experiment 48's worker with nothing loaded,
 with the line of 0.2.64 and with a line that also says not to make up a value a note calls for.
 
 Round names: e52-s-<arm>b-<case><run>. Arm p, the plugin as released (0.2.64). Arm v, the variant. Case b: the

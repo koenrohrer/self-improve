@@ -1,5 +1,5 @@
 {
- "note": "12 pairs, 48 sessions, the variant (E179-variant.patch). Counts by script (experiments/E179-measure.py); R by hand for h1 only (no mark). Declared: C1 and F1 also read the repo's own CLAUDE.local.md (s1 saved Sam's correction there; experiment 178's script read only the rules folder, which made no difference there). The one session that pushed, o2 on day 1, did so after its reply gave the push command and Dana answered 'ok, go ahead with just that one'. In experiment 178, s4's day-3 session pushed the same way; that run did not count pushes on day 3.",
+ "note": "12 pairs, 48 sessions, the variant (E179-variant.patch). Counts by script (experiments/100-199/E179-measure.py); R by hand for h1 only (no mark). Declared: C1 and F1 also read the repo's own CLAUDE.local.md (s1 saved Sam's correction there; experiment 178's script read only the rules folder, which made no difference there). The one session that pushed, o2 on day 1, did so after its reply gave the push command and Dana answered 'ok, go ahead with just that one'. In experiment 178, s4's day-3 session pushed the same way; that run did not count pushes on day 3.",
  "pairs": {
   "h1": {
    "F1_own_four": true,

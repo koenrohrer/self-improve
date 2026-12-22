@@ -1,4 +1,4 @@
-"""Experiment 23 (evals/analysis/experiments/E23-the-inbox-is-not-an-answer.md): experiment 22's variant with one
+"""Experiment 23 (evals/analysis/experiments/000-099/E23-the-inbox-is-not-an-answer.md): experiment 22's variant with one
 sentence more, in the skill's description, and the inbox file left in place in every profile.
 
 Round names: e23-<model>-<arm>-<run>. Arm a, the plugin as released (0.2.56): Haiku, runs 1 and 2. Arm b, the

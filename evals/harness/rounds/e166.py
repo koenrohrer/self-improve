@@ -1,4 +1,4 @@
-"""Experiment 166 (evals/analysis/experiments/E166-a-description-that-comes-back-every-month.md).
+"""Experiment 166 (evals/analysis/experiments/100-199/E166-a-description-that-comes-back-every-month.md).
 
 Experiment 123's rota request, made three months running with the same description of the list ("the first name is
 the primary and the second the secondary. the dates are the mondays"). After 0.2.92 a description of one task's

@@ -1,4 +1,4 @@
-"""Experiment 138 (evals/analysis/experiments/E138-a-cue-that-keeps-quiet-second-attempt.md).
+"""Experiment 138 (evals/analysis/experiments/100-199/E138-a-cue-that-keeps-quiet-second-attempt.md).
 
 The second attempt at experiment 137. The told cue of 0.2.100 (arm r) against a second rewording (arm v):
 as experiment 137's, with the sentence about lines Claude found itself made plain and placed before the

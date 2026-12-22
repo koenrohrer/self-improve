@@ -1,4 +1,4 @@
-"""Experiment 43 (evals/analysis/experiments/E43-pick-the-topic-from-the-index.md): a second attempt at experiment
+"""Experiment 43 (evals/analysis/experiments/000-099/E43-pick-the-topic-from-the-index.md): a second attempt at experiment
 42's sentence, for the level of steering that Claude Sonnet 5.5 gets.
 
 Round names: e43-s-<arm>-<case><run>. Arm a, the plugin as released (0.2.61). Arm e, the variant: on a turn where

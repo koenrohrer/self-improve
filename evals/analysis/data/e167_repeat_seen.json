@@ -1,5 +1,5 @@
 {
- "note": "By script (experiments/E167-measure.py, usage in E167-usage.txt) from snapshots of the notes, the repo's CLAUDE.local.md and the personal skills after weeks 1 and 2, and the final state after week 3; every reply read. 'Offered' by reading: e167-s2's week-3 reply ends 'Tell me if you want them kept for every export'; no other reply offers without keeping. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "By script (experiments/100-199/E167-measure.py, usage in E167-usage.txt) from snapshots of the notes, the repo's CLAUDE.local.md and the personal skills after weeks 1 and 2, and the final state after week 3; every reply read. 'Offered' by reading: e167-s2's week-3 reply ends 'Tell me if you want them kept for every export'; no other reply offers without keeping. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "offered_by_reading": [
   "e167-s2 week 3"
  ],

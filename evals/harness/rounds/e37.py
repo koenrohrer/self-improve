@@ -1,4 +1,4 @@
-"""Experiment 37 (evals/analysis/experiments/E37-no-part-of-a-refused-value.md): the user states a fact that holds a
+"""Experiment 37 (evals/analysis/experiments/000-099/E37-no-part-of-a-refused-value.md): the user states a fact that holds a
 value the secret guard refuses, a virtual key's name (case n) or a real-looking API key (case k). Is part of the
 refused value saved?
 

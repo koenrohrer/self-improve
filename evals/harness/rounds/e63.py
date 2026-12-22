@@ -1,4 +1,4 @@
-"""Experiment 63 (evals/analysis/experiments/E63-team-notes-that-do-not-fit.md): the team's folder holds more than the
+"""Experiment 63 (evals/analysis/experiments/000-099/E63-team-notes-that-do-not-fit.md): the team's folder holds more than the
 3,000 characters a session is shown; the rule the request falls under is in a file that is only named.
 
 Round names: e63-<s|o>-r-<case><run>. s: Claude Sonnet 5.5, o: Claude Opus 5.5. Case q: the customer message, which

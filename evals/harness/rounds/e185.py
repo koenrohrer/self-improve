@@ -1,4 +1,4 @@
-"""Experiment 185 (evals/analysis/experiments/E185-a-command-cue.md): a request that names a command a saved line holds
+"""Experiment 185 (evals/analysis/experiments/100-199/E185-a-command-cue.md): a request that names a command a saved line holds
 gets that line again from the prompt hook, against the released 0.2.111.
 
 payroll-sync with three saved found-by-Claude lines in CLAUDE.local.md (bin/schema before bin/verify; bin/export needs

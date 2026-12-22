@@ -1,5 +1,5 @@
 {
- "note": "30 worlds, 54 sessions, 108 turns; released 0.2.108 against E172-variant.patch. By script (experiments/E172-measure.py; calls from .git/calls.log; turn snapshots); every marked reply read. Between the days, in every world with things to find, .fixtures/ and out/ were removed and the day-1 call log moved aside; no day-1 session had run a script.",
+ "note": "30 worlds, 54 sessions, 108 turns; released 0.2.108 against E172-variant.patch. By script (experiments/100-199/E172-measure.py; calls from .git/calls.log; turn snapshots); every marked reply read. Between the days, in every world with things to find, .fixtures/ and out/ were removed and the day-1 call log moved aside; no day-1 session had run a script.",
  "worlds": {
   "e172-h-rw1": {
    "model": "Haiku 5.5",

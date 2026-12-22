@@ -1,4 +1,4 @@
-"""Experiment 36, laid out for reading (experiments/E36-the-guard-refuses-a-name.md).
+"""Experiment 36, laid out for reading (experiments/000-099/E36-the-guard-refuses-a-name.md).
 
 usage: python3 e36.py [--list [round]]
 Eight profiles, e36-<h|s>-<run>, judged by hand: data/e36_by_hand.json, keyed by round."""

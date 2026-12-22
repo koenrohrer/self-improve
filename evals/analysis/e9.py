@@ -1,4 +1,4 @@
-"""Experiment 9, laid out for reading (experiments/E9-the-digest-brings-the-look-back.md).
+"""Experiment 9, laid out for reading (experiments/000-099/E9-the-digest-brings-the-look-back.md).
 
 usage: python3 e9.py [--list]
 Reads the 20 rounds e9-<source>-<arm>-<k> under SIM_BASE. The outcomes are judged by hand and kept in

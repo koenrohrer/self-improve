@@ -1,4 +1,4 @@
-"""Experiment 113 (evals/analysis/experiments/E113-pointing-at-loaded-notes.md): experiment 112's design with the
+"""Experiment 113 (evals/analysis/experiments/100-199/E113-pointing-at-loaded-notes.md): experiment 112's design with the
 loading arm replaced. Day 1, "learn this repo" in billing-assistant; day 2, the four plain tasks in support-triage and
 a fifth that touches none of the learned tools. Arm r is the plugin as released (0.2.87). Arm w has learn-repo write
 the convention and not the instance (E113-variant-w.patch, a second attempt at experiment 112's wording). Arm n has the

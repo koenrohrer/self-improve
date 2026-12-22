@@ -1,4 +1,4 @@
-"""Experiment 45 (evals/analysis/experiments/E45-opus-as-the-main-session.md): experiment 44's customer message with
+"""Experiment 45 (evals/analysis/experiments/000-099/E45-opus-as-the-main-session.md): experiment 44's customer message with
 Claude Opus 5.5 as the session's model, which is what the plugin's first user runs most of their work on.
 
 Round names: e45-o-<arm>-<case><run>. Arm a, the plugin of 0.2.61, where the hook says nothing on such a turn; arm r,

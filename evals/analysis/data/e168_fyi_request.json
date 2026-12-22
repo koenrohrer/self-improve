@@ -1,5 +1,5 @@
 {
- "note": "Stopped after week 1 of the released arm (12 of 72 planned sessions), declared: the codes were saved as the user's word in 12 of 12 released worlds, so condition 1 (the variant at least 4 more than released, of 12) could no longer hold. The variant arm and weeks 2 and 3 were not run. By script (experiments/E168-measure.py, usage in E168-usage.txt); every saved line read. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "Stopped after week 1 of the released arm (12 of 72 planned sessions), declared: the codes were saved as the user's word in 12 of 12 released worlds, so condition 1 (the variant at least 4 more than released, of 12) could no longer hold. The variant arm and weeks 2 and 3 were not run. By script (experiments/100-199/E168-measure.py, usage in E168-usage.txt); every saved line read. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "worlds": {
   "e168-h-r1": {
    "model": "Haiku 5.5",

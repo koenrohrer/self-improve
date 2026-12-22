@@ -1,4 +1,4 @@
-"""Experiment 4 (evals/analysis/experiments/E4-instruction-with-a-task.md): 40 standing instructions that arrive with
+"""Experiment 4 (evals/analysis/experiments/000-099/E4-instruction-with-a-task.md): 40 standing instructions that arrive with
 a task, on Claude Haiku 5.5. Rounds e4-asis, e4-cue (the hook's instruction line on every prompt) and e4-rule (one
 sentence more in the standing rules; PLUGIN_E4_RULE names the folder of that variant)."""
 import json

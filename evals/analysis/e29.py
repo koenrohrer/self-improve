@@ -1,4 +1,4 @@
-"""Experiment 29, laid out for reading (experiments/E29-one-file-two-repos.md).
+"""Experiment 29, laid out for reading (experiments/000-099/E29-one-file-two-repos.md).
 
 usage: python3 e29.py [--list [round]]
 Twelve profiles, e29-<h|s>-<a|b>-<run>, two sessions each, judged by hand: data/e29_by_hand.json, keyed by round."""

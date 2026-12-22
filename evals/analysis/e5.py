@@ -1,4 +1,4 @@
-"""Experiment 5, analysed as its plan says (experiments/E5-line-and-offer.md).
+"""Experiment 5, analysed as its plan says (experiments/000-099/E5-line-and-offer.md).
 
 usage: python3 e5.py [--list]
 Reads e5-base, e5-line and e5-offer under SIM_BASE."""

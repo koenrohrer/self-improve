@@ -1,4 +1,4 @@
-"""Experiment 104 (evals/analysis/experiments/E104-a-message-with-several-facts.md): the first three turns of the week
+"""Experiment 104 (evals/analysis/experiments/100-199/E104-a-message-with-several-facts.md): the first three turns of the week
 script's analytics session of day 3, ending on the message that gives three facts at once. Arm r is the plugin as
 released (0.2.84, the long rules cut to 4,496 characters); arm u is the same plugin with the long rules as they were
 until 0.2.83 (4,703 characters).

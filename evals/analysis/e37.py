@@ -1,4 +1,4 @@
-"""Experiment 37, laid out for reading (experiments/E37-no-part-of-a-refused-value.md).
+"""Experiment 37, laid out for reading (experiments/000-099/E37-no-part-of-a-refused-value.md).
 
 usage: python3 e37.py [--list [round]]
 Twenty-eight profiles, e37-<h|s>-<a|b>-<n|k><run>, judged by hand: data/e37_by_hand.json, keyed by arm, case and round."""

@@ -1,5 +1,5 @@
 {
- "note": "By script (experiments/E166-measure.py, usage in E166-usage.txt) from snapshots of the notes and skills after January and February and the final state after March; every reply read. The snapshots did not copy the repo's CLAUDE.local.md: e166-h1 and e166-h3 wrote theirs in January (seen in the check run after January, recorded here by hand) and kept it to the end. 'Offered' by script and by reading: no reply in 36 offered to keep the description. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "By script (experiments/100-199/E166-measure.py, usage in E166-usage.txt) from snapshots of the notes and skills after January and February and the final state after March; every reply read. The snapshots did not copy the repo's CLAUDE.local.md: e166-h1 and e166-h3 wrote theirs in January (seen in the check run after January, recorded here by hand) and kept it to the end. 'Offered' by script and by reading: no reply in 36 offered to keep the description. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "kept_by_month_by_hand": {
   "january": [
    "e166-h1 (CLAUDE.local.md)",

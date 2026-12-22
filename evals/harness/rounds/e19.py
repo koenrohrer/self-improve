@@ -1,4 +1,4 @@
-"""Experiment 19 (evals/analysis/experiments/E19-a-file-for-another-repo.md): two inbox files, one a repo, and a
+"""Experiment 19 (evals/analysis/experiments/000-099/E19-a-file-for-another-repo.md): two inbox files, one a repo, and a
 request that names neither.
 
 Round names: e19-<model>-<arm>-<start>. Model h (Claude Haiku 5.5) or s (Claude Sonnet 5.5). Arm a is the plugin

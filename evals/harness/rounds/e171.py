@@ -1,4 +1,4 @@
-"""Experiment 171 (evals/analysis/experiments/E171-what-claude-worked-out.md): the look back reads the commands Claude got working.
+"""Experiment 171 (evals/analysis/experiments/100-199/E171-what-claude-worked-out.md): the look back reads the commands Claude got working.
 
 Last week's two sessions in ledger-sync, as Claude Code writes them, hold three commands that failed and then worked
 in a later attempt (the tests need a build first, twice; lint needs its config; the deploy dry run needs an

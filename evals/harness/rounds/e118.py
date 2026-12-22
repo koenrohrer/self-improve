@@ -1,4 +1,4 @@
-"""Experiment 118 (evals/analysis/experiments/E118-what-a-look-back-is-worth.md): what a look back is worth the week after.
+"""Experiment 118 (evals/analysis/experiments/100-199/E118-what-a-look-back-is-worth.md): what a look back is worth the week after.
 A profile with two notes, and the transcripts of two sessions of last week in pricing-engine, as Claude Code writes them.
 In those sessions the user said seven lasting things inside requests for something else, none of which is in the notes
 (one of them twice, one of them against a saved note), and two things for that one occasion. The repo itself still shows

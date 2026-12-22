@@ -1,4 +1,4 @@
-"""Experiment 181 (evals/analysis/experiments/E181-haiku-when-claude-code-does-not-name-the-model.md): real Claude Code
+"""Experiment 181 (evals/analysis/experiments/100-199/E181-haiku-when-claude-code-does-not-name-the-model.md): real Claude Code
 (2.1.353, `claude -p`) does not name the model at session start, so a Haiku session's first turn gets the short rules and
 the ordinary test for a stated fact; every stand-in Haiku session so far was named at start and got the long rules and
 the wide test. Is a rule told in the first turn saved as often without the name?

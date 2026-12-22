@@ -1,4 +1,4 @@
-"""Experiment 69 (evals/analysis/experiments/E69-pasted-review-comments.md): the learn-reviews skill when the user
+"""Experiment 69 (evals/analysis/experiments/000-099/E69-pasted-review-comments.md): the learn-reviews skill when the user
 pastes the review comments into the request, as the skill asks for when gh is not there.
 
 Round names: e69-<h|s|o>-p-<run>. h: Claude Haiku 5.5, s: Claude Sonnet 5.5, o: Claude Opus 5.5. The material of

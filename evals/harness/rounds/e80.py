@@ -1,4 +1,4 @@
-"""Experiment 80 (evals/analysis/experiments/E80-the-date-of-the-next-notes-check.md): experiment 79's ask-mode notes
+"""Experiment 80 (evals/analysis/experiments/000-099/E80-the-date-of-the-next-notes-check.md): experiment 79's ask-mode notes
 check, the plugin as released against a variant: the hook moves the date silently on the request that is the notes
 check, and the skill sets the next date with a command.
 

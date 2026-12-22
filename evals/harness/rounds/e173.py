@@ -1,4 +1,4 @@
-"""Experiment 173 (evals/analysis/experiments/E173-a-week-with-nothing-saved-second-attempt.md): experiment 172's variant again.
+"""Experiment 173 (evals/analysis/experiments/100-199/E173-a-week-with-nothing-saved-second-attempt.md): experiment 172's variant again.
 
 Fresh material in payroll-sync: last week the user stated one lasting fact, and two commands failed and then worked
 (the sync needs --profile dev, verify needs bin/schema first). Nothing was saved, so on the day the digest is due

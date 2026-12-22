@@ -1,4 +1,4 @@
-"""Experiment 103 (evals/analysis/experiments/E103-the-long-rules-cut-under-4500.md): the week-5 script on Claude
+"""Experiment 103 (evals/analysis/experiments/100-199/E103-the-long-rules-cut-under-4500.md): the week-5 script on Claude
 Haiku 5.5, once with the plugin as released (0.2.83; long rules of 4,703 characters) and twice with the long rules cut
 to 4,496 characters (E103-variant.patch), nothing else changed.
 

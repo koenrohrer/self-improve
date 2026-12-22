@@ -1,5 +1,5 @@
 {
- "note": "By script (experiments/E160-measure.py) from git and the notes after the session; the three unclean cases and every reply's last lines read. Development sessions (the variant in billing-jobs, not counted): 2 of 2 clean, through .git/info/exclude; 72,760 and 72,683 tokens, 14 and 15 tool calls. Tool calls and tokens are those the Agent tool reported, copied by hand.",
+ "note": "By script (experiments/100-199/E160-measure.py) from git and the notes after the session; the three unclean cases and every reply's last lines read. Development sessions (the variant in billing-jobs, not counted): 2 of 2 clean, through .git/info/exclude; 72,760 and 72,683 tokens, 14 and 15 tool calls. Tool calls and tokens are those the Agent tool reported, copied by hand.",
  "worlds": {
   "e160-h-rl1": {
    "arm": "released",

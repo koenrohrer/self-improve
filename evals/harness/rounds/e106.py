@@ -1,4 +1,4 @@
-"""Experiment 106 (evals/analysis/experiments/E106-a-rule-then-a-task.md): a rule followed by a task in two sentences,
+"""Experiment 106 (evals/analysis/experiments/100-199/E106-a-rule-then-a-task.md): a rule followed by a task in two sentences,
 then a correction of the rule followed by a task. Arm r is the plugin as released (0.2.85), whose hook adds the
 several-sentences clause to both messages; arm p is 0.2.84, without the clause.
 

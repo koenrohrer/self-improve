@@ -1,4 +1,4 @@
-"""Experiment 136 (evals/analysis/experiments/E136-a-cue-about-nothing.md).
+"""Experiment 136 (evals/analysis/experiments/100-199/E136-a-cue-about-nothing.md).
 
 What the told cue of 0.2.100 costs a session when it speaks by chance. Three requests that experiment 135
 found among the chance fires of recorded weeks, each in its own repo with the notes as they stood then, and

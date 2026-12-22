@@ -1,4 +1,4 @@
-"""Experiment 114 (evals/analysis/experiments/E114-other-repos.md): experiment 113's four arms on other material.
+"""Experiment 114 (evals/analysis/experiments/100-199/E114-other-repos.md): experiment 113's four arms on other material.
 Day 1, "learn this repo" in orders-sync, a made-up service with its own way of doing outbound HTTP, settings and
 secrets, logging, its Dockerfile and its n8n workflows. Day 2, a new session in returns-portal, which has none of
 that yet, with four plain tasks and a fifth that touches none of it. Arms as in experiment 113: r released (0.2.87),

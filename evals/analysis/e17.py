@@ -1,4 +1,4 @@
-"""Experiment 17, laid out for reading (experiments/E17-a-file-that-stays.md).
+"""Experiment 17, laid out for reading (experiments/000-099/E17-a-file-that-stays.md).
 
 usage: python3 e17.py [--list [round]]
 Reads the four rounds e17-<h|s>-<a|b> under SIM_BASE. Judged by hand, kept in data/e17_by_hand.json under

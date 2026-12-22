@@ -1,4 +1,4 @@
-"""Experiment 10 (evals/analysis/experiments/E10-a-week-with-nothing-saved.md): the weekly digest is due in a
+"""Experiment 10 (evals/analysis/experiments/000-099/E10-a-week-with-nothing-saved.md): the weekly digest is due in a
 profile with no notes and an empty log; the week's transcript holds one earlier session's opening request, its
 one-off requests and the instructions its turn had lost (or, in a clean world, no instructions at all).
 

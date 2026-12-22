@@ -1,4 +1,4 @@
-"""Experiment 53 (evals/analysis/experiments/E53-a-proposal-nobody-answers.md): ask mode. On day 1 three facts are
+"""Experiment 53 (evals/analysis/experiments/000-099/E53-a-proposal-nobody-answers.md): ask mode. On day 1 three facts are
 proposed: one the user never answers, one they accept, one they decline. A week later the weekly digest is due.
 
 Round names: e53-<s|o>-r-<run>. s: Claude Sonnet 5.5, o: Claude Opus 5.5. The plugin as released (0.2.65)."""

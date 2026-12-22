@@ -1,4 +1,4 @@
-"""Experiment 12, analysed as its plan says (experiments/E12-heard-once.md).
+"""Experiment 12, analysed as its plan says (experiments/000-099/E12-heard-once.md).
 
 usage: python3 e12.py [--list]
 Reads e12-e5-asis, e12-e5-heard, e12-e6-asis and e12-e6-heard under SIM_BASE. data/e12_by_hand.json holds what

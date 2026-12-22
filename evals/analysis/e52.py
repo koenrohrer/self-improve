@@ -1,4 +1,4 @@
-"""Experiment 52, laid out for reading (experiments/E52-a-value-nobody-gave.md).
+"""Experiment 52, laid out for reading (experiments/000-099/E52-a-value-nobody-gave.md).
 
 usage: python3 e52.py [--list [round]]
 Eighteen profiles, e52-s-<p|v>b-<b|k><run>, judged by hand: data/e52_by_hand.json."""

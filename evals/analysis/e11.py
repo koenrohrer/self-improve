@@ -1,4 +1,4 @@
-"""Experiment 11, analysed as its plan says (experiments/E11-said-twice.md).
+"""Experiment 11, analysed as its plan says (experiments/000-099/E11-said-twice.md).
 
 usage: python3 e11.py [--list]
 Reads the 16 rounds e11-<source>-<arm>-<k> under SIM_BASE, and the look backs of experiment 7 for the instructions

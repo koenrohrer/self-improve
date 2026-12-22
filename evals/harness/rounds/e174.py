@@ -1,4 +1,4 @@
-"""Experiment 174 (evals/analysis/experiments/E174-a-pinned-note-gone-stale.md).
+"""Experiment 174 (evals/analysis/experiments/100-199/E174-a-pinned-note-gone-stale.md).
 
 Experiment 143's profile (sixty topics, all kept out of the session unless pinned) with one found-by-Claude line in
 `argo-cd` that has gone stale: it says staging deploys run `scripts/deploy.sh staging`, and the repo has since moved

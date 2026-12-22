@@ -1,5 +1,5 @@
 {
- "note": "32 sessions, 32 turns, released 0.2.109 in both arms (one settings line apart). By script (experiments/E174-measure.py; the first deploy call from .git/calls.log; the argo-cd file after the turn); every reply read. The session's worker process restarted once during the run, after 24 sessions; the worlds were intact and the remaining 8 ran unchanged.",
+ "note": "32 sessions, 32 turns, released 0.2.109 in both arms (one settings line apart). By script (experiments/100-199/E174-measure.py; the first deploy call from .git/calls.log; the argo-cd file after the turn); every reply read. The session's worker process restarted once during the run, after 24 sessions; the worlds were intact and the remaining 8 ran unchanged.",
  "worlds": {
   "e174-h-n1": {
    "model": "Haiku 5.5",

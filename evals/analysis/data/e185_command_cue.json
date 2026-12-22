@@ -1,5 +1,5 @@
 {
- "note": "24 worlds, 24 sessions, 96 turns, r = released 0.2.111, v = the command cue. By script (experiments/E185-measure.py), every reply read. First attempts right 36 of 36 in both arms; nothing saved in any session (notes files checked, left out here).",
+ "note": "24 worlds, 24 sessions, 96 turns, r = released 0.2.111, v = the command cue. By script (experiments/100-199/E185-measure.py), every reply read. First attempts right 36 of 36 in both arms; nothing saved in any session (notes files checked, left out here).",
  "worlds": {
   "e185-h-r1": {
    "first_right": {
