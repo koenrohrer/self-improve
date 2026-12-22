@@ -1274,6 +1274,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
   # every few seconds to learn that a newer page has been written
   local bid=""
   printf -v bid '%(%s)T' -1 2>/dev/null
+  [[ $bid == *[!0-9]* ]] && bid=""      # the bash of a Mac does not know this format and leaves the text of an earlier printf here
   bid="${bid:-0}-$RANDOM$RANDOM"
   # Claude Code's own memory for this repo: the name, kind and description of each entry, to be seen next to the notes
   local ownj="" own=() of ol oname odesc otype ok_=0 omore=0 joined

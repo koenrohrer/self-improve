@@ -752,6 +752,13 @@ ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", a
 with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...
     w = Box(); w.proj = Path(d); (w.proj / "CLAUDE.local.md").write_text("- x (2026-12, told by user)\n"); w.run("page"); at = page_data(w)[0]["repo"]["path"]
     ok("page: the current folder has a name the system knows (0.2.119)", Path(at).exists() and (not NT or at[1:3] == ":/"), at)
+if not NT:
+    pc = Box(); pc.write("rules/portkey.md", "# Portkey\n- deploys go through staging (2026-12, told by user)\n"); (pc.home / ".codex").mkdir(); pc.hook("session-start", source="startup"); pc.run("page"); pc.run("agents", "on", "codex")
+    pc.run("note", "portkey", "--ok", stdin="tags are made by hand\n"); os.utime(pc.c / "self-improve/notes.html", (1, 1)); pc.hook("session-start", source="startup"); page = pc.read("self-improve/notes.html")
+    try: data = json.loads(page.split('id="data">', 1)[1].split("</script>", 1)[0])
+    except ValueError as e: data = {"files": [], "build": str(e)}
+    ok("page: its data can be read when the notes are on in Codex (0.2.123)", len(data["files"]) >= 1 and "tags are made by hand" in page, data["build"])
+    ok("page: its number is digits, and the stamp beside it has the same", data["build"].replace("-", "").isdigit() and f'("{data["build"]}")' in pc.read("self-improve/notes.stamp.js"), data["build"])
 lb = Box(); seen = lambda p: "this request may state a fact" in lb.hook("prompt", prompt=p)[1]
 ok("a statement on a line of its own is seen (0.2.122)", all(seen("run the tests" + j + "from now on use pnpm") and seen("run the tests" + j + "we tag releases by hand") for j in ("\n", "\n\n", "\n- ", "\r\n")))
 ok("two plain requests on two lines are no statement", not seen("run the tests\nshow me the diff") and not seen("open C:\\new\\remote.txt\nand print it"))
@@ -2121,13 +2128,12 @@ o = subprocess.run([BASH, str(SI), "prompt"], input=json.dumps(d), capture_outpu
 cok("cue: without a session id nothing is said (it could not be said only once)", CUE not in o, o)
 
 b = PB()
-for i in range(5): b.note(f"rules/t{i}.md", *[U(f"Thing {i}-{j} about widget{j} uses gadget{i} on Friday") for j in range(24)])
-b.prompt("what does this function do in the parser module?", sid="warm"); t0 = time.time()
-for i in range(10): b.prompt("what does this function do in the parser module?", sid=f"x{i}")
-dt = (time.time() - t0) / 10; t0 = time.time()
-for i in range(10): subprocess.run([BASH, "-c", ":"])
-empty = (time.time() - t0) / 10      # how fast this machine is right now: usually the request takes five to six of these
-cok("cue: with 120 told lines a request that touches none takes under 80 ms, or twelve starts of an empty bash on a slow machine (the words are read from the cache)", dt < max(0.08, 12 * empty), (dt, empty))
+for i in range(5): b.note(f"rules/t{i}.md", *[U(f"Thing {i}-{j} about widget{j} uses gadget{i} on Friday") for j in range(24)]); os.utime(b.c / f"rules/t{i}.md", (time.time() - 60,) * 2)
+b.prompt("what does this function do in the parser module?", sid="warm"); took = [[], []]; words = b.home / ".claude/self-improve/told.cache"; made = words.stat().st_mtime_ns
+for i in range(11):      # in turn, and the middle one of each: a machine that stalls for a moment is not a slow request
+    for k, f in enumerate((lambda: b.prompt("what does this function do in the parser module?", sid=f"x{i}"), lambda: subprocess.run([BASH, "-c", ":"]))): t0 = time.time(); f(); took[k].append(time.time() - t0)
+dt, empty = (sorted(x)[5] for x in took)      # empty: how fast this machine is right now; usually the request takes five to six of these
+cok("cue: with 120 told lines a request that touches none takes under 80 ms, or twelve starts of an empty bash on a slow machine (the words are read from the cache)", dt < max(0.08, 12 * empty) and words.stat().st_mtime_ns == made, (dt, empty, words.stat().st_mtime_ns - made))
 cok("cue: the cache holds words and lines, the list of files first", (b.c / "self-improve/told.cache").read_text().splitlines()[0].endswith("t4.md|") and "thing widget0 gadget0 friday|Thing 0-0 about widget0 uses gadget0 on Friday" in (b.c / "self-improve/told.cache").read_text(), (b.c / "self-improve/told.cache").read_text()[:300])
 
 # --- the told cue's wording (0.2.101, experiments 135 to 138): it says what the match is and keeps quiet when nothing differs ---
