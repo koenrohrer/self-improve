@@ -91,7 +91,7 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
         return {channel, turns: out, first: first ? JSON.stringify(first.messages) : '', tools: first?.tools || [], messages: first?.messages || [], customizations: s.customizations || [], heard: heard.slice(from)};
     }
     async function close() { ws.terminate(); m.server.close(); m.server.closeAllConnections(); if (proc.exitCode === null) { try { execFileSync('taskkill', ['/pid', String(proc.pid), '/t', '/f'], {stdio: 'ignore'}); } catch {} } await delay(1500); }
-    return {session, close, home, project, data, installed, model: m, version: () => execFileSync(q(cli), ['--version'], {env, shell: true}).toString().split(/\r?\n/)[0]};
+    return {session, request, close, home, project, data, installed, model: m, version: () => execFileSync(q(cli), ['--version'], {env, shell: true}).toString().split(/\r?\n/)[0]};
 }
 
 // ---------- the plugin in the app: node test_copilot_app.cjs <VS Code> <plugin> [r]. r: only count, for the arm without this part ----------
