@@ -105,7 +105,7 @@ index ed5e0f2c..169b0e25 100644
      W=()
 diff --git a/hooks/lib/own.sh b/hooks/lib/own.sh
 new file mode 100644
-index 00000000..d5860b9e
+index 00000000..e5a55f24
 --- /dev/null
 +++ b/hooks/lib/own.sh
 @@ -0,0 +1,216 @@
@@ -178,7 +178,7 @@ index 00000000..d5860b9e
 +  WHY="For \"undo that\" run the undo command. If they mean this line, they have to say so."; return 1
 +}
 +own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the user has agreed to a change of LINE; otherwise WHY says what is missing
-+  local said N last no w aye='(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|please)' sid="${CLAUDE_CODE_SESSION_ID:-$2}" ask='End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
++  local said N last no w aye='(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))' sid="${CLAUDE_CODE_SESSION_ID:-$2}" ask='End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
 +  own_plain "$1"; said="$N"; WHY="They have not been asked. $ask"
 +  [ -n "$OWN_APP" ] && { [ -n "${said// /}" ]; return; }
 +  clean_id "$sid"; sid="$ID"
@@ -204,7 +204,7 @@ index 00000000..d5860b9e
 +  fi
 +  if [[ $TK_LAST == *'?'* && ! $last =~ ^\ $aye\  ]]; then      # a question is no yes, unless one stands beside it
 +    own_plain "${TK_LAST##*'?'}"
-+    [[ $N =~ \ ($aye|do\ it|do\ that|change|replace|remove|delete)\  ]] || { WHY="Their latest message is a question, not an answer. Answer it, ask about this line again, and wait."; return 1; }
++    [[ $N =~ ^\ $aye\  ]] || { WHY="Their latest message is a question, not an answer. Answer it, ask about this line again, and wait."; return 1; }
 +  fi
 +  own_names "$TK_SAID" "$3" "$4" 2 && return 0
 +  # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
@@ -218,7 +218,7 @@ index 00000000..d5860b9e
 +own_ends() {  # own_ends B: behind the month in REST stands B, and then the line is over
 +  local m="${rest:7:${#1}}" k=$((7 + ${#1}))
 +  [ "$m" = "$1" ] || return 1
-+  while [[ ${rest:$k:1} == [[:space:]] ]]; do k=$((k + 1)); done
++  m="${rest:$k:200}"; m="${m%%[![:space:]]*}"; k=$((k + ${#m}))
 +  [ "$k" -ge "${#rest}" ] || [[ ${rest:$k:2} == \\[nr] ]]
 +}
 +own_has() {  # own_has TEXT LINE: does TEXT, as it stands in JSON, still have LINE, as a line of its own and marked as it was? The month may differ

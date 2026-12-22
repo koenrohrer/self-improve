@@ -1,5 +1,5 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index 6cf096a7..d53425e4 100644
+index 6cf096a7..89cedc0b 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
 @@ -2361,6 +2361,125 @@ lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
@@ -67,7 +67,7 @@ index 6cf096a7..d53425e4 100644
 +    b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: a not in front, or a question about it: {words[:34]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
 +for words in ("can you delete the gateway note?", "could you please also update the gateway note?", "I want to delete the gateway note", "The proxy isn't used any more. Remove the gateway note"):
 +    b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: still a request: {words[:34]}", o.startswith("Saved:"), o)
-+for words, good in (("what does it say now?", 0), ("why?", 0), ("is that so? where is it read?", 0), ("what does it say now?\n", 0), ("is it used anywhere? hm", 0), ("does it matter? yes, do it", 1), ("sure, why not?", 1), ("ok, can you also run the tests?", 1)):
++for words, good in (("what does it say now?", 0), ("why?", 0), ("is that so? where is it read?", 0), ("what does it say now?\n", 0), ("is it used anywhere? hm", 0), ("why? please explain", 0), ("please explain, what is it?", 0), ("what is it? tell me before you delete it", 0), ("does it matter? yes, do it", 1), ("sure, why not?", 1), ("ok, can you also run the tests?", 1)):
 +    b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", words); ok(f"own lines: a question quoted as the answer {'may be a yes' if good else 'is none'}: {words}", o.startswith("Saved:" if good else "Not changed:"), o)
 +# undo in ask mode
 +def saved(*turns): b = ask_box("x"); b.run("note", "gateway", "--session", "s-1", "--ok", stdin="Quotas reset on Mondays\nQuotas are per team\n"); b.talk(turns); return b
