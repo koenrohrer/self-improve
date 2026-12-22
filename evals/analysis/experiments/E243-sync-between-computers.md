@@ -82,3 +82,9 @@ If one of 1 to 6 fails in a single run, it is not released: the cause gets a che
 - The drafts and trials were made on `side/base-132`. On the state counted here the test passed on the user's Mac, 145 of 145 with 20 series, and a few lines were joined with those of 242 and 245 by hand.
 - Notes in the plugin's format only. A line without a date that someone wrote by hand is not shared.
 - The guard decides what a secret is. One in a wording it does not know leaves with the note.
+
+## Result
+
+Run on GitHub's machines (run 51163223318) and on the user's Mac, after the plan was pushed (`data/e243_sync_between_computers.json`). 741 random series on three made-up computers: no line lost, stayed or doubled, all computers the same, and all 3,218 conflicts named and nothing else. None of 1,440 made-up secrets reached the shared folder, no note a repo that anyone can read. With sync off no answer and no file differed. Script checks: 1250 on Ubuntu, 1242 with bash 3.2, 1187 on Windows.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 236, 239, 240, 241, 242, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

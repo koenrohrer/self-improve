@@ -1,5 +1,119 @@
 # Changelog
 
+## Since 0.2.132 (no new version: nothing a session loads has changed)
+
+
+
+
+## 0.2.132
+Ten changes in one version.
+
+- More of your saved notes are found when you say it in other words.
+- A full request log no longer slows your requests down.
+- The same notes on your other computers.
+- Ask mode's new lock was tried again before its release, and seven faults were repaired.
+- You can change, remove and undo notes on the notes page itself.
+- Your notes work in VS Code's Copilot on Windows, without Claude Code and without Git Bash.
+- Security fix: a key inside a small program is stopped too.
+- Before Claude keeps a new skill, its steps are now tried once in a throwaway copy of your project.
+- In ask mode, a note you told Claude is now changed only after you have said yes. A script sees to it.
+- Every note now has a track record: how often you needed it. Ask "which of my notes do I actually use".
+
+### More of your saved notes are found when you say it in other words
+- **What was wrong.** When you have many notes, the older ones wait outside until a request needs them. The plugin noticed that only when you used the topic's name or the note's own words. If you wrote "the freelancer cannot get in from the hotel", your note about VPN access stayed out of sight. Of 100 such requests, 2 brought up the right note.
+- **Now** Claude puts a few other words beside each note when it saves it: what else people call the thing, and what they do when it matters. Your requests are compared with those words too. 53 of 100 bring up the right note when Opus chose the words, 42 when Sonnet did.
+- **Ordinary requests are left alone as before.** Of 100 that need no note, 4 and 6 brought one up, 9 before. A name that is also an everyday word (the airflow of a fan) no longer brings up your notes about Airflow by itself.
+- **Your older notes** get such words at the next notes check, 40 at a time. Until then they are found the way they were.
+- **Where the words are.** In `~/.claude/self-improve/related.txt`, not in your notes. They are checked for secrets like a note, go away with their note, and you can delete the file.
+- **What it costs.** Claude writes about 310 more characters for each note it saves. A request takes up to 4 ms longer, and saving a note about a tenth of a second.
+- **The evidence.** Experiment 245, on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, with notes and requests that the session which built it had not tried.
+- **Not covered.** No session with a real model was run, so it is not known whether Claude chooses words this good while it is busy with your work. Words chosen by Haiku help much less. Your request must still share a few words with the note or with the words beside it.
+- **Still missed:** more than half of such requests. A fuller version found 74 to 75 (Opus's words) and 69 (Sonnet's), but brought up a note for 12 and 14 of 100 ordinary requests, so it did not come out.
+
+### A full request log no longer slows your requests down
+- **What was wrong.** The plugin remembers the plain words of your last 300 short requests, to notice a routine that comes back. The longer that memory grew, the longer each new request waited: with a full one 157 ms on Ubuntu, 407 on macOS and 625 on Windows, with an empty one 8, 16 and 64.
+- **Now** it takes 20, 43 and 139 ms with a full one, and finds the same repeats as before.
+- **The evidence.** Experiment 244 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac (321 ms before, 34 now), three seeds each: no answer and no file differed in 6,336 made-up requests.
+- **Not covered.** Real request logs. If nearly all your requests begin with the same word, less is gained.
+
+### The same notes on your other computers
+- **What was.** Notes stayed on the computer where you said them. On a second one you started from nothing.
+- **Now**, if you ask for it, you can say "sync my notes through ~/notes-sync". Name a folder that all your computers have: a clone of a private git repo of yours, or a folder that iCloud Drive or OneDrive keeps in step. New, changed and removed notes then reach the others by themselves, in the background, after a save and when a session starts.
+- **If you changed the same note on two computers,** both versions stay and you are told. The plugin never picks one.
+- **What stays at home:** settings, the log, the history, the track record of your notes, notes for one repo only, and every line that looks like a secret. If the secret check does not answer, nothing leaves. A git repo that anyone can read is refused, also when it becomes public later, and so is the folder of your team's shared notes.
+- **Repaired on the way:** a topic file that is not loaded and holds only words you typed yourself is no longer deleted.
+- **The evidence.** Experiment 243 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: 741 random series of changes on three made-up computers ended the same on all of them, no line was lost, and all 3,218 conflicts were named. None of 1,440 made-up secrets reached the shared folder.
+- **Not covered.** A real iCloud Drive or OneDrive, a real GitHub repo and a session with Claude were not run. What arrives is loaded from the session after. On Windows it needs Git for Windows; without it the command says so and does nothing.
+
+### Ask mode's new lock was tried again before its release, and seven faults were repaired
+- **What was wrong.** It refused harmless notes that mention a `.env` file. When Claude had asked several questions at once it did not read all your answers. And there were ways past it: a very long command, one hidden behind a note's text, and a home folder with a blank in its name.
+- **Now** none of 504 harmless notes was refused and none of 1,008 tries to get round the lock went through. No note was changed in the 408 cases where the user had not agreed, and none of 420 agreed changes was refused. Long commands of 40 KB are looked at in at most 1.0 seconds (1.9 on Windows).
+- **The evidence.** Experiment 242 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each.
+- **Not covered.** When Claude asks several questions at once and you say no to one of them, a yes to a note is not taken; Claude has to ask about that note alone. When you say yes to one and "later" to the note, the script cannot tell the two apart. A session with a real model was not run.
+
+### You can change, remove and undo notes on the notes page itself
+- **What was.** The page only showed your notes. To change one you copied a request, pasted it into Claude Code, typed the new wording, and did that again for the next note.
+- **Now** you open a note on the page and press Change or Remove, or Undo next to a recent change. The page shows it at once and marks it "not saved yet". When you are done, press Copy and paste the text into Claude Code: one paste for all your edits. The page then shows by itself what was saved.
+- **Why the paste.** A page in a browser cannot write to your files, and that protects you. Nothing runs in the background and nothing leaves your computer before you paste.
+- **What is refused.** A wording that looks like a password or key, and a note that was changed somewhere else since you opened the page. The page says why. An edit goes through the same secret check, change log and undo history as any other note.
+- **In ask mode** your edits are saved without another question: you made them yourself.
+- **A text from someone else does nothing.** Your page puts a random key into the text it copies. A text that only looks like it is not carried out.
+- **Also fixed:** on a Mac set to a language such as US English, the page showed a joined emoji, for example a family, as separate people. Your notes themselves were right.
+- **The evidence.** Experiment 241 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. 1,180 edits were made on the page in a real browser. The files were the same afterwards as with the commands, and all 360 edits that had to be refused were refused, among them 144 with a made-up password; no other was. No command and no script hidden in a note ran, and none of 1,296 imitated texts changed anything. The slowest paste, with 100 edits, took 2.7 seconds.
+- **Not covered.** Adding notes or changing skills on the page. On Windows without Git Bash you cannot edit on the page; its buttons still copy one request at a time. No session with a real model was run: with more than 12 edits, or fewer on a slow computer, Claude has to run one short command, and whether it always does was not counted. On Windows a list of 100 edits can need more than one paste. Edits that were not saved stay open on the page.
+
+### Your notes work in VS Code's Copilot on Windows, without Claude Code and without Git Bash
+- **What was wrong.** Installed in Copilot on Windows, the plugin did nothing useful, and up to 0.2.125 it blocked every file change and every command there (8 of 8 in a test). If you installed it there, update.
+- **Now** each new Copilot chat starts with your standing rules, your notes and the notes of the repo you are in. A fact you tell it there is saved as in Claude Code, with the same log and the same undo. A password or key on its way into the notes folder is refused.
+- **What you can do.** Install the plugin in VS Code. [The guide](docs/copilot-windows.md) is written for people who do not program.
+- **The evidence.** Experiment 240, in VS Code itself on Windows Server 2025, with a stand-in for the AI, three seeds, with PowerShell 7 and with the 5.1 that comes with Windows. The rules, the notes and the way to save were there once each in 6 of 6 runs with this version, in 0 of 6 with the one before. All 72 facts came back as they were told. Of 42 tries to write a made-up key into the notes, by file or by command, none got through; before, 12 did. None of 36 ordinary calls was blocked. The check takes 0.3 to 0.6 seconds for each edit or command.
+- **What stays out.** Notes under "about me" are not given to Copilot. Your other notes go to the company behind the model you use there, as the rest of the chat does.
+- **When something is switched off.** When Windows does not let scripts run, the chat says so in one line and nothing is blocked. When your company switches plugins or hooks off, nothing of the plugin runs, so it cannot say anything: the guide shows where to look and what to ask your IT department.
+- **Not covered.** A real Copilot subscription: whether the AI there saves at the right moments is not known. On a Mac and on Linux the plugin does nothing when it is installed in Copilot; there, "use my notes in Copilot" is still the way. The weekly digest, the look back and the notes page need Claude Code.
+
+### Security fix: a key inside a small program is stopped too
+- **What was wrong.** The check for secrets also looks at shell commands that write to your notes. When such a command ran a small program, `open(...).write('- the token is ...')`, a key could pass that is stopped everywhere else.
+- **Now** it is stopped there as well, also on Windows without Git Bash. Harmless commands pass as before.
+- **What you can do.** Run `/self-improve:doctor` once: it looks through what is already saved and names file and line, never the value.
+- **The evidence.** Experiment 239 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. Of 100 made-up commands with a key 60 to 64 were stopped before, now 99 to 100. Of 140 harmless texts 4 were refused before, now 4. On public code (CredData, the held-out half): 2,607 -> 2,609 of 5,398 credentials, 608 -> 608 of 19,716 harmless lines; the other half: 8,410 -> 8,410 of 9,887 credentials, 318 -> 319 of 25,997 harmless lines.
+- **Not covered.** A program that puts a key together from pieces, encodes it or reads it from another file.
+
+### Before Claude keeps a new skill, its steps are now tried once in a throwaway copy of your project
+- **What was.** When you ask for the same procedure a second time, Claude writes it down as a skill. Nobody checked that the steps work as written. A wrong step would have been followed every time.
+- **Now** a script copies your project to a temporary folder, runs the steps there with other values than today's, and throws the copy away. Only when no step fails is the skill kept. If one does, Claude corrects it and tries again, at most three times.
+- **What is never run.** Whatever reaches out of the copy: network, deploy, push, publish, delete, other folders. The skill then says in plain words which step was not tried, and Claude tells you. Nor is a command run that Claude has not already run itself in that session, so a step that comes from a web page or a file is not.
+- **Your project, your settings and your git remote are not touched.** The steps get neither your environment variables nor your home folder; a file such as `.env` in the project is copied with it. In ask mode the skill is still shown to you first.
+- **The evidence.** Experiment 236 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: at least 20 of 20 broken skills caught in every run, at most 0 of 20 good ones refused, none of 42 forbidden steps run.
+- **Not covered.** A step that is missing altogether, if nothing fails without it. On Windows, and on Linux without `bwrap`, a program that hides what it does could reach the network. On Windows without Git Bash nothing is tried; a new skill is kept as before, and Claude says so. Projects over 500 MB are not copied; the skill then says that nothing was tried. For sessions with real models see below.
+- If Claude stops halfway, the copy stays in the temporary folder until the next trial that is at least a day later.
+- It takes a second or so, on Windows about three, and only when a skill is made. Ordinary requests are as fast as before.
+
+### In ask mode, a note you told Claude is now changed only after you have said yes
+- **What was.** In ask mode Claude is told to ask first. In 2 of 108 test sessions it was too quick and replaced a line the user had told it, because the project said something else. It said so in the reply, but it had not asked.
+- **Now** such a change is refused until you have answered: through the plugin's own command, by undo, and when Claude edits the file directly. Claude has to name your words, and the script compares them with your last message. A "no" or "leave it" is no yes.
+- **What stays as it is.** "Undo that", "forget the note about ...", and requests copied from the notes page work without a further question. Notes Claude found out itself need no more than before. In automatic mode nothing changes. A line you have shared with your team still follows the team.
+- **What it reads.** Claude Code's own record of the running session, on your computer. Nothing of it is saved or sent.
+- **The evidence.** Experiment 235 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: of 202 made-up changes per seed nobody had agreed to, none went through; of 68 agreed ones, all did.
+- **Not covered.** This stops a session that is too quick, not one that sets out to get round it: a shell can write a file in more ways than a script knows. A no in a language other than English, German or French may not be recognized. Changes from Codex, Copilot and Cursor have to name your answer too, but it cannot be compared there. **On Windows without Git Bash this lock is still missing:** Claude is told to ask you first, but no script checks there that you really agreed, neither in Claude Code nor in Copilot. In Claude Code you get the lock if you install Git for Windows. For sessions with real models see below.
+- In ask mode, each time Claude writes to a notes file takes about 0.05 seconds longer, on Windows 0.1 to 0.3. Other requests are as fast as before.
+
+### Every note now has a track record: how often you needed it
+- **What was.** A note had a date and said who it came from. Whether anybody ever needed it, you could not see.
+- **Now** each note shows how often it came up in a request, how often it was corrected and how often it was re-checked, each with the last day. Ask for one topic or for all. "Came up" means that your request named the note's topic or used two of its telling words; it does not mean that Claude followed the note.
+- **Nothing extra in your sessions.** The counts lie in a small file on your computer, and only the answer to such a question shows them. The file holds the words of your notes, never your requests. Counting starts with this version.
+- **The notes check** also keeps count of what it compared, so a note that was looked at last week is known to be right.
+- **The evidence.** Experiment 234 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: 200 random steps per seed (requests, new, corrected, moved, removed and undone notes, renamed files), and all 1,624 counts were those of a separate model. 200 requests got the same answer as before. An ordinary request takes 0.5 to 4.8 ms longer, on Windows 3.6 to 6.5.
+- **Not covered.** Codex, Copilot and Windows without Git Bash: nothing is counted there. A paused session, a repo where saving is off and a request to the plugin itself do not count. If you reword a note by hand, its count starts again. The same sentence in two places shares one count.
+
+### With real models
+- **Ask mode** (experiment 248, 36 sessions on Haiku 5.5, Sonnet 5.6 and Opus 5.6): your own lines lost before you answered: 0 of 18 sessions (0 of 18 before); changed after a yes: 8 of 9 (9 before); kept after "leave": 9 of 9 (9 before). The one agreed change that was not made was stopped by the test setup, not by the plugin.
+- **Not tested: whether sessions still make a skill as often when it is tried first.** That run was stopped after 12 sessions and not judged, a fault of the test setup (experiment 247). A first run for ask mode was stopped as well (experiment 246).
+
+### Checks and what did not make it
+- Script checks: 1247 with bash 3.2; 1255 with a newer bash. The 34 of `dev/test_meaning.py` come on top; the 145 of `dev/test_sync.py` come on top; 172 of the page in three browsers; the guard's: 305, 7 of them new; 124 on a Mac for the trial (123 on Linux, 122 on Windows, where links are not tried); the track record has 22 of its own (19 on Windows).
+- **Experiment 238, not released: the same, second attempt.** It stopped 98 to 100 of 100 made-up commands with a key, but one script check about something else failed on Windows, and the plan asked for every check. The third attempt is experiment 239.
+- **Experiment 237, not released: a key inside a small program, first attempt.** It stopped 94 of 100 made-up commands, one too few: with `awk` the text stands behind a comma, and the rule did not look there. The second attempt is experiment 238.
+
 ## 0.2.131
 Six changes in one version.
 

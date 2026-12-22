@@ -7,7 +7,7 @@ description: >
   machine (session rules, hooks, folders, notes page, settings, git ignore, secret guard)
   and reports a short pass/fail list.
 metadata:
-  version: "0.2.131"
+  version: "0.2.132"
 ---
 
 # Doctor
@@ -15,6 +15,8 @@ metadata:
 Verify that the self-improve plugin works on this machine and report a short pass/fail list. Without the user's OK, write only these: the two folders in check 2, the notes page in check 3 and the test file in check 6. Everything else is read-only.
 
 On Windows, `~/.claude` is `%USERPROFILE%\.claude`. The plugin folder is `${CLAUDE_PLUGIN_ROOT}`; if that still reads as a placeholder, it is two levels above this skill's folder.
+
+**In Copilot** the nine checks do not apply; do this instead. Look in this chat's context for the line that starts "self-improve: this is Copilot on Windows". If it is there, run the `history` command it describes, and `secret-guard.ps1 --self-test` from the same folder, and say in one line each whether they work. If it is not there, say in one line: "The plugin's hooks do not run in this chat, so no notes are loaded and nothing checks for secrets. A rule of your company can be the reason: `Chat: Open Customizations`, Hooks, shows it as Won't run." Then point to https://github.com/koenrohrer/self-improve/blob/main/docs/copilot-windows.md. Never suggest a way around a company's rule. On a Mac or Linux the plugin does nothing in Copilot yet: say that.
 
 ## Checks
 

@@ -128,7 +128,8 @@ mode_session_start() {
   done
 
   # Notes that outgrew what should load in every session move out, under the same lock as a note being written.
-  if note_lock; then layer_notes; note_unlock; fi
+  if note_lock; then layer_notes; ( track_keys "$here" ); note_unlock; fi
+  printf '%s\n' "$T" >> "$SI/track.new" 2>/dev/null      # a day and no topic: the end of this turn, which nobody waits for, counts and lets go of notes that are gone
 
   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
   hook_dir; refresh_page "$DIR"

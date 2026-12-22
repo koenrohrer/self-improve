@@ -35,3 +35,11 @@ The owner has asked for several changes in one version. So this one comes out to
 ## What this cannot show
 
 A program can put a key together from pieces, read it from another file or write it encoded; a script that reads the command does not see that. The commands are made up.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51141677773) and on the user's Mac, after the plan was pushed (`data/e238_a_call_is_no_remark.json`). **Not released: condition 6 does not hold.** Conditions 1 to 5 hold in all 12 runs: v stopped 98 to 100 of 100 commands with a key (r 62 to 65), and of 140 harmless texts both refused the same 4.
+
+Condition 6 asks for every script check. On Windows one of 1,171 failed, "six sessions writing ten notes each to one file lose none": 59 of 60 notes were in the file. The variant does not touch how notes are written. Measured afterwards on GitHub's Windows machines with six writers and heavy load: of 1,320 saves 1,319 were called saved, and every one of them was in the file; one was refused with "Not saved: another session is writing notes and did not finish. Try again.", which comes after about six seconds of waiting. The check had thrown the answers away and counted such a refusal as a loss. Now it tries again, as the answer says, and also checks that every note that was called saved is there.
+
+Experiment 239 counts the same variant again.

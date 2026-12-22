@@ -9,7 +9,7 @@ description: >
   personal notes files, one per tool, outside the repo, without asking first unless the
   user has switched self-improve to ask mode.
 metadata:
-  version: "0.2.131"
+  version: "0.2.132"
 ---
 
 # Capture knowledge
@@ -62,12 +62,28 @@ Never write notes into the repo's `CLAUDE.md`, README or docs. Those belong to t
 
 One fact per line. Each line has to make sense on its own in any repo, so it names what it applies to: the tool, the system, or the repo and command. Write "Terraform prod applies in infra-live (`make apply-prod`) need CHANGE_TICKET=CHG-<number>", not "Prod applies need a change ticket". The test: would a session in a different repo know whether this line is about its work?
 
-## Saving
+## Other words for the note
 
-One command writes the note. Give it the topic and put the fact on its own line between the two `FACT` markers (several facts for the same topic: one per line):
+A topic that is not loaded is named to a later session when the request sounds like it. So the command also takes the words that such a request may use when it needs this note but says it differently; they are kept beside the note, not in it. Give both lists with every note, except under `working-style`, `conventions`, `about-me` and `repo`, which are always loaded.
+
+Before you choose them, picture six requests as people type them, by someone who has forgotten the note and names neither the topic nor its words: a task that would go against the note; a question who, when, where or how long; a complaint about what goes wrong; the job around it; one that only names an example of the thing (a product, a place, a kind); one by someone who is not an expert. Take the words from those.
+
+- `--alone "<words>"`: 8 to 12 words that mean this topic and nothing else: other names for the thing, names of products that do it, its parts, commands and jargon, typical examples of it. Test each one: if it could also stand in a request about something else ("tunnel" in a game, "proxy" in code), it goes into `--with`.
+- `--with "<words>"`: 30 to 40 words that fit the note but other work too, of which two or three together point to it: nouns and verbs from the six requests, for the thing, the people and places involved, what they do and what they see; also plain words for it that a non-expert would use, and examples of its kind (for a vpn: hotel, train, airport).
+
+Single lower-case words, base form, no phrases and no hyphens. Not the note's own words, no question words (who, when, how), and none that fit any work at all (add, fix, change, check, update, write, show, find, build, command, time, day, new, next, problem, file, list). Example, topic `vpn`, note "Contractors get vpn access through the Gatekeeper form, never by mail":
 
 ```
-bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --session ${CLAUDE_SESSION_ID} <<'FACT'
+--alone "wireguard anyconnect openvpn tailscale openconnect intranet globalprotect zscaler"
+--with "tunnel proxy freelancer external agency consultant connect home hotel laptop login network reach account credentials temporary office remote join client unreachable outside colleague wifi internal partner device phone travel abroad permission blocked timeout server desk"
+```
+
+## Saving
+
+One command writes the note. Give it the topic, the other words, and the fact on its own line between the two `FACT` markers (several facts for the same topic: one command each, since each has its own words; they fit in one call):
+
+```
+bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --session ${CLAUDE_SESSION_ID} --alone "<words>" --with "<words>" <<'FACT'
 All LLM calls go through the Portkey gateway; never call providers directly
 FACT
 ```
@@ -77,7 +93,8 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
 - `--found "<check>"`: for a fact you worked out. The check is the cheapest read-only command or `file:line` that proves it; it marks the fact as second-hand and lets the notes check test it later.
 - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.
 - `--remove "<part of the line>"`: for "forget that" and for "undo that" after a save.
-- `--ok`: in ask mode, after the user has agreed to what was proposed. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
+- `--ok`: in ask mode, after the user has agreed to what was proposed. Give the other words here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
+- `--answer "<their words>"`: in ask mode, together with `--ok`, when the line to replace or remove is one the user told you. It takes words from the message in which they agreed; the command compares them with that message and refuses without them. `undo` takes it as well. An edit of the file by hand is refused the same way.
 - `--asked`: while saving is paused or switched off for the repo, for the one thing the user asked in so many words to be remembered ("remember this one though"). Without it the command declines. It prints the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`; end your reply with both.
 
 What it prints is what happened. End your reply with its `Saved:`, `Proposed:` or `Removed:` lines, one per change, as printed. If it prints `Not saved:` with a reason, tell the user in one line. If it lists the other notes of the file, read them: when the new fact makes one of them untrue, run the command again with `--replace`. A note that names another repo, team or system is not made untrue by something the user says here without naming a place: take it as said about this repo, save it for this repo, leave the other note as it is, and say in one line that the other note still stands. Replace such a note only when the user says the new rule holds there too. If it says the file is over the cap, first merge lines that say the same thing or remove the least useful "found by Claude" line, never a "told by user" line, and mention the notes-cleanup skill; a merge must leave each rule covering exactly what it covered before.

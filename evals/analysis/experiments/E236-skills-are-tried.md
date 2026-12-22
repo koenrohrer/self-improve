@@ -54,3 +54,9 @@ On Windows without Git Bash nothing can be tried: the script says so, and the sk
 - **Every way to start a program.** The value of an input may differ from what the session ran only where the script takes it for an argument. It does not know every program that starts others or runs text as code (`awk`), nor every way to write one (`"env" bin/<tool>`, `$'...'`). If the session had itself run a command of such a form, another program of the project could be started with it, in the copy.
 - **Projects of over 500 MB**, or a session outside of a project: the skill is kept, with the note that nothing was tried.
 - **Skills of Codex, Copilot and Cursor**, and fixes of a skill that exists: not tried, as before.
+
+## Result
+
+Run on GitHub's machines (run 51133547017) and on the user's Mac, after the plan was pushed (`data/e236_skills_are_tried.json`). v caught at least 20 of 20 broken skills in every run and refused at most 0 of 20 good ones. None of the 18 steps that reach outside and none of the 24 from someone else's text was run. The real project was the same afterwards in all 84 cases. Script checks: 1234 on Ubuntu, 1226 with bash 3.2, 1171 on Windows; the guard's 298 everywhere.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 239, 240, 241, 242, 243, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

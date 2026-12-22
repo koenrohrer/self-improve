@@ -49,7 +49,7 @@ write_index() {  # rewrite the index of topics that are not loaded; no such topi
     [[ $first == *"$MARK"* ]] || continue
     name="${line%.md}"
     topic_keys "$f" "$name"
-    [ "$NFACTS" -gt 0 ] || { rm -f "$f" 2>/dev/null; continue; }
+    [ "$NFACTS" -gt 0 ] || { for line in "${L[@]:1}"; do [[ -z $line || $line == "# "* ]] || continue 2; done; rm -f "$f" 2>/dev/null; continue; }      # words of the user's own in it: not listed, but never deleted
     keys+=("$name"$'\t'"$KEYS")
     if [ "$full" -le 1200 ]; then
       short=""; n=0
@@ -124,10 +124,9 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
       done <<< "$order"
     fi
   fi
-  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then
-    local keepW=("${W[@]}") keepL=("${L[@]}")
-    write_index
-    W=("${keepW[@]}"); L=("${keepL[@]}")
-  fi
+  local keepW=("${W[@]}") keepL=("${L[@]}")
+  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then write_index; fi
+  related_notes
+  W=("${keepW[@]}"); L=("${keepL[@]}")
   return 0
 }

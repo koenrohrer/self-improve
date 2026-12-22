@@ -45,7 +45,7 @@ A line you told it is never dropped by a check. When the repo says something els
 | `/self-improve:home` | Where things stand. |
 | "import my Cursor rules" | Rules you already have, to pick from. |
 | `/self-improve:learn-repo portkey n8n` | First notes from this repo. |
-| `/self-improve:notes-page` | Everything it knows, on one page. |
+| `/self-improve:notes-page` | Everything it knows, on one editable page. |
 | `/self-improve:notes-cleanup` | Tests old notes again and removes stale ones. |
 | `/self-improve:share-notes` | Offers your team the notes they need too. |
 
@@ -60,7 +60,7 @@ A line you told it is never dropped by a check. When the repo says something els
   </picture>
 </p>
 
-One HTML file on your computer. A ring is a file, a wire is a note. Open one to see its source, or copy a request that changes it. These notes are invented.
+One HTML file on your computer. A ring is a file, a wire is a note. Open one to see its source, or to change or remove it. These notes are invented.
 
 ## Does it work?
 
@@ -73,9 +73,9 @@ One HTML file on your computer. A ring is a file, a wire is a note. Open one to 
 
 <sub>Each pair is one experiment (171, 159, 48, 134, 143, 162): the plugin with a feature and without it.</sub>
 
-It has been through 233 controlled experiments, more than 14,200 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
+It has been through 248 controlled experiments, more than 14,300 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
 
-**Where it is weak.** All of this comes from scripted sessions: it has not been measured in real use, or in Claude Code on Windows. With many topics, a note that is not loaded is easily missed when your request names neither the tool nor the subject; pinning the topic fixes that. Codex and Copilot can read your notes and add to them, checked by script only. [All limits](docs/limits.md)
+**Where it is weak.** All of this comes from scripted sessions: it has not been measured in real use, or in Claude Code on Windows. With many topics, about 6 in 10 requests that share no word with a note that is not loaded miss it; pinning the topic fixes that. Codex and Copilot ([Windows](docs/copilot-windows.md)) share your notes, not yet tried with a real model. [All limits](docs/limits.md)
 
 ## Safety
 

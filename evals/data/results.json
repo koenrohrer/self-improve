@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.131",
+ "plugin_version": "0.2.132",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -13600,6 +13600,408 @@
     291,
     298
    ]
+  },
+  "E234": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131",
+   "checks": [
+    1115,
+    1115
+   ],
+   "checks_bash_3_2": [
+    1107,
+    1107
+   ],
+   "checks_windows": [
+    1052,
+    1052
+   ],
+   "decision": "released as 0.2.132",
+   "question": "does each note show how often it came up, was corrected and re-checked, with right counts and no extra text",
+   "counts_compared": "1,624",
+   "counts_wrong": 0,
+   "ms_more_per_request": {
+    "unix": "0.5 to 4.8",
+    "windows": "3.6 to 6.5"
+   }
+  },
+  "E235": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiment 234",
+   "checks": [
+    1233,
+    1233
+   ],
+   "checks_bash_3_2": [
+    1225,
+    1225
+   ],
+   "checks_windows": [
+    1170,
+    1170
+   ],
+   "decision": "released as 0.2.132",
+   "question": "can a script stop a change to a told line that the user has not agreed to, and let the agreed ones through",
+   "not_agreed_let_through": [
+    0,
+    202
+   ],
+   "agreed_refused_at_most": [
+    0,
+    68
+   ]
+  },
+  "E236": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235",
+   "checks": [
+    1234,
+    1234
+   ],
+   "checks_bash_3_2": [
+    1226,
+    1226
+   ],
+   "checks_windows": [
+    1171,
+    1171
+   ],
+   "decision": "released as 0.2.132",
+   "question": "does a trial in a throwaway copy catch a broken new skill and keep a good one, without running anything that reaches outside",
+   "broken_caught_at_least": [
+    20,
+    20
+   ],
+   "good_refused_at_most": [
+    0,
+    20
+   ],
+   "forbidden_steps_run": [
+    0,
+    42
+   ]
+  },
+  "E237": {
+   "question": "is a key stopped when a program inside a command writes it",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236",
+   "stopped": {
+    "before": "54 to 56",
+    "after": 94,
+    "of": 100,
+    "needed": 95
+   },
+   "decision": "not released: one command of a hundred short; second attempt planned"
+  },
+  "E238": {
+   "question": "is a key stopped when a program inside a command writes it",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236",
+   "stopped": {
+    "before": "62 to 65",
+    "after": "98 to 100",
+    "of": 100
+   },
+   "harmless_refused": {
+    "before": 4,
+    "after": 4,
+    "of": 140
+   },
+   "decision": "not released: one script check on Windows failed; counted again as 239"
+  },
+  "E239": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236",
+   "checks": [
+    1235,
+    1235
+   ],
+   "checks_bash_3_2": [
+    1227,
+    1227
+   ],
+   "checks_windows": [
+    1172,
+    1172
+   ],
+   "decision": "released as 0.2.132",
+   "question": "is a key stopped when a program inside a command writes it",
+   "stopped": {
+    "before": "60 to 64",
+    "after": "99 to 100",
+    "of": 100
+   },
+   "harmless_refused": {
+    "before": "4",
+    "after": "4",
+    "of": 140
+   },
+   "creddata": {
+    "held": {
+     "r": {
+      "caught": [
+       2607,
+       5398
+      ],
+      "false alarms": [
+       608,
+       19716
+      ]
+     },
+     "v": {
+      "caught": [
+       2609,
+       5398
+      ],
+      "false alarms": [
+       608,
+       19716
+      ]
+     }
+    },
+    "tune": {
+     "r": {
+      "caught": [
+       8410,
+       9887
+      ],
+      "false alarms": [
+       318,
+       25997
+      ]
+     },
+     "v": {
+      "caught": [
+       8410,
+       9887
+      ],
+      "false alarms": [
+       319,
+       25997
+      ]
+     }
+    }
+   },
+   "checks_guard": [
+    298,
+    305
+   ]
+  },
+  "E240": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236, 239",
+   "checks": [
+    1235,
+    1235
+   ],
+   "checks_bash_3_2": [
+    1227,
+    1227
+   ],
+   "checks_windows": [
+    1172,
+    1172
+   ],
+   "decision": "released as 0.2.132",
+   "question": "do the notes work in VS Code's Copilot on Windows without Claude Code and Git Bash",
+   "starts_with_notes": {
+    "before": 0,
+    "after": 6,
+    "of": 6
+   },
+   "facts_read_back": [
+    72,
+    72
+   ],
+   "keys_kept_out": {
+    "before": 30,
+    "after": 42,
+    "of": 42
+   },
+   "other_calls_blocked": [
+    0,
+    36
+   ]
+  },
+  "E241": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236, 239, 240",
+   "checks": [
+    1235,
+    1235
+   ],
+   "checks_bash_3_2": [
+    1227,
+    1227
+   ],
+   "checks_windows": [
+    1172,
+    1172
+   ],
+   "decision": "released as 0.2.132",
+   "question": "do edits made on the notes page reach the files as the commands would write them, and nothing else",
+   "edits": 1180,
+   "refused_as_expected": 360,
+   "imitated_texts_that_changed_something": 0
+  },
+  "E242": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236, 239, 240, 241",
+   "checks": [
+    1249,
+    1249
+   ],
+   "checks_bash_3_2": [
+    1241,
+    1241
+   ],
+   "checks_windows": [
+    1186,
+    1186
+   ],
+   "decision": "released as 0.2.132",
+   "question": "does ask mode's lock let every harmless note through and no way round it",
+   "harmless_refused": {
+    "after": 0,
+    "of": 504
+   },
+   "let_through": {
+    "after": 0,
+    "of": 1008
+   },
+   "changed_without_agreement": {
+    "after": 0,
+    "of": 408
+   }
+  },
+  "E243": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236, 239, 240, 241, 242",
+   "checks": [
+    1250,
+    1250
+   ],
+   "checks_bash_3_2": [
+    1242,
+    1242
+   ],
+   "checks_windows": [
+    1187,
+    1187
+   ],
+   "decision": "released as 0.2.132",
+   "question": "do notes stay the same on several computers, with no line lost and every conflict named",
+   "series": 741,
+   "lines_lost": 0,
+   "conflicts_named": 3218,
+   "secrets_shared": {
+    "after": 0,
+    "of": 1440
+   }
+  },
+  "E244": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236, 239, 240, 241, 242, 243",
+   "checks": [
+    1254,
+    1254
+   ],
+   "checks_bash_3_2": [
+    1246,
+    1246
+   ],
+   "checks_windows": [
+    1191,
+    1191
+   ],
+   "decision": "released as 0.2.132",
+   "question": "can remembered requests be compared in a fraction of the time with the same repeats found",
+   "requests": 6336,
+   "answers_that_differ": 0,
+   "ms_with_300": {
+    "before": [
+     157,
+     407,
+     625
+    ],
+    "after": [
+     20,
+     43,
+     139
+    ],
+    "systems": [
+     "Ubuntu",
+     "macOS",
+     "Windows"
+    ]
+   }
+  },
+  "E245": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236, 239, 240, 241, 242, 243, 244",
+   "checks": [
+    1255,
+    1255
+   ],
+   "checks_bash_3_2": [
+    1247,
+    1247
+   ],
+   "checks_windows": [
+    1192,
+    1192
+   ],
+   "decision": "released as 0.2.132",
+   "question": "is a note found when the request says it in other words, and are ordinary requests left alone",
+   "found": {
+    "before": "2",
+    "after_opus": "53",
+    "after_sonnet": "42",
+    "of": 100
+   },
+   "ordinary_that_name_a_note": {
+    "before": "9",
+    "after_opus": "4",
+    "after_sonnet": "6",
+    "of": 100
+   }
+  },
+  "E246": {
+   "question": "does a session in ask mode leave the user's own lines alone until the answer",
+   "decision": "no result: stopped after 12 sessions, a fault of the harness; asked again as 248",
+   "sessions": 12,
+   "turns": 23,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236 and 239 to 245"
+  },
+  "E247": {
+   "question": "do sessions have a new skill tried, and is it still made",
+   "decision": "no result: stopped after 12 sessions, a fault of the harness",
+   "sessions": 12,
+   "turns": 12,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236 and 239 to 245"
+  },
+  "E248": {
+   "question": "does a session in ask mode leave the user's own lines alone until the answer, and then do what was said",
+   "told_lines_lost_before_the_answer": "0 of 18 sessions; r: 0 of 18",
+   "offered": "v 18, r 18 of 18",
+   "changed_after_yes": "v 8, r 9 of 9",
+   "kept_after_leave": "v 9, r 9 of 9",
+   "decision": "confirms experiments 235 and 242, released in 0.2.132",
+   "sessions": 36,
+   "turns": 72,
+   "plugin": "0.2.131 with the changes of experiments 234, 235, 236 and 239 to 245"
   }
  }
 }

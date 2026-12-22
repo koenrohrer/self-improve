@@ -87,3 +87,9 @@ the writer's. Passed if at least 90% of the saved notes have words and `found` i
 
 Written on 2026-12-22, after the start and before anything was counted on Windows; the results of the other systems had not been read.
 All three Windows runs stopped before their first count. Git had checked out `E245-fuller.patch` with Windows line ends there, and so it did not apply to the plugin's files. The repair is one line in `.gitattributes`: patches keep the bytes they have. The probe, the variants, the seeds and the conditions are unchanged. Only the three Windows runs are started again (`ci/e245-windows`); what was counted elsewhere stands.
+
+## Result
+
+Run on GitHub's machines (run 51163237319) and on the user's Mac, after the plan was pushed (`data/e245_found_in_other_words.json`), with notes and requests the session that built it had not scored. Of 100 requests that share no word with their note, s brought up 53 with Opus's words and 42 with Sonnet's; r 2. Ordinary requests that brought up a note: 4 and 6 of 100, r 9. v, the fuller version, found 74 to 75 and 69, with 12 and 14 ordinary ones; 70 were needed for it. An ordinary request took at most 3.5 ms longer. Script checks: 1255 on Ubuntu, 1247 with bash 3.2, 1192 on Windows.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 236, 239, 240, 241, 242, 243, 244, which were tested side by side with it: the owner has asked for several changes in one version.

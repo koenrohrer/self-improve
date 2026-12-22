@@ -72,3 +72,9 @@ One failure: not released, and the part that failed is named. The owner has aske
 - The owner's laptop: its policies, its virus scanner, its PowerShell.
 - The older Local session kind of VS Code, which is to go in February 2027: its input form is tested by script, not in the app.
 - Clicking through the Plugins page. The request behind it is what is tested.
+
+## Result
+
+Run on GitHub's Windows Server 2025 (run 51152871478), after the plan was pushed (`data/e240_copilot_on_windows.json`). In VS Code's own Copilot, with a stand-in for the model, a new chat had the rules, the notes and the way to save once each in 6 of 6 runs with v (0 of 6 with r). 72 of 72 facts were saved and read back. Of 42 ways to write a made-up key into the notes 42 were denied (r 30), of 360 made-up texts none was missed and none refused by mistake. None of 36 other calls was denied. A chat went on after VS Code was killed, in 6 of 6. Script checks: 1235 on Ubuntu, 1227 with bash 3.2, 1172 on Windows.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 236, 239, 241, 242, 243, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

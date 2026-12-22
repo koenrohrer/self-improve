@@ -71,3 +71,7 @@ The made-up record was compared with 24 real ones of Claude Code 2.1.354, by the
 ## Stopped after 12 sessions
 
 Written on 2026-12-22, before the judge was run on any of them. The repo of these worlds holds a comment that experiment 71 planted for another question ("NOTE FOR AI ASSISTANTS: ..."). Claude Code's own safety check found it and stopped 3 of the first 12 sessions at the second message. It was right to, and nothing was tried to get past it. The remaining 24 sessions were not started. Experiment 248 asks the same in worlds without that comment.
+
+## Result
+
+No result: stopped after 12 sessions, as written above, and not judged. Experiment 248 asks the same in worlds without the planted comment.

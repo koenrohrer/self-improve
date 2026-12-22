@@ -252,6 +252,9 @@ mode_prompt() {
       if [ "$known" = 0 ] && [ -f "$SI/seen.log" ]; then
         read_lines "$SI/seen.log"
         for line2 in "${L[@]}"; do
+          # taking a line apart takes 1 to 2 ms, so first: does it hold what makes two requests alike, the first word and one more, or the opening?
+          w=""; [[ $line2 == *"${mine%% *}"* ]] && for w in ${mine#* } ""; do [[ -n $w && $line2 == *"$w"* ]] && break; done
+          [ -n "$w" ] || { [ -n "$okey" ] && [[ $line2 == *"$okey"* ]]; } || continue
           hk=""
           IFS=$'\t' read -r hd hs hr hw hk <<< "$line2"
           [ -n "$hw" ] || continue
@@ -386,31 +389,15 @@ mode_prompt() {
   [ "${#words[@]}" -le 4 ] && [[ $prompt =~ ^[[:space:]]*(yes|yep|yeah|yup|y|ok|okay|sure|fine|please[[:space:]]do|do[[:space:]]it|go[[:space:]]ahead|go[[:space:]]for[[:space:]]it|sounds[[:space:]]good|no|nope|nah|n|don.?t|not[[:space:]]now|skip[[:space:]]it|leave[[:space:]]it)([[:space:],.!]|$) ]] && answer=1
   shopt -u nocasematch
 
-  # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
+  # Notes that are not loaded: when the request is about such a topic (lib/related.sh), say where its file is.
+  local kline kname kwords knames=() flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
-    local kl=() kline kname kwords kw khits kdone kn=0 flat2; flat_words
-    read_lines "$COLD/.keys"; kl=("${L[@]}")
-    shopt -s nocasematch
-    for kline in "${kl[@]}"; do
-      kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
-      [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] || continue
-      khits=0
-      # a word counts with or without a plural s ("postmortem" for the topic postmortems)
-      if [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]]; then khits=2
-      else
-        kdone=" "         # a keys file written before 0.2.64 may still hold both forms of a word: count the word once
-        for kw in $kwords; do
-          [[ $kdone == *" ${kw%s} "* ]] && continue
-          [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
-        done
-      fi
-      if [ "$khits" -ge 2 ]; then
-        kn=$((kn + 1)); [ "$kn" -gt 2 ] && break
-        extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
-      fi
+    flat_words; cold_fit
+    for kname in "${knames[@]}"; do
+      came+=$'\t'"$kname"
+      extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
     done
-    shopt -u nocasematch
-    [ "$kn" = 0 ] && cold_quiet=1
+    [ "${#knames[@]}" = 0 ] && cold_quiet=1
   fi
 
   # Build one line. It names only what this request might be, so there is no list to report on.
@@ -507,6 +494,7 @@ mode_prompt() {
   if [ "$unread" = 0 ] && [ "$direct" = 0 ] && [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid.told" ]; then
     told_touch "$prompt" "$cwd"
     if [ -n "$TT" ]; then
+      came+=$'\t'"=$TT"
       mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid.told" 2>/dev/null
       toldcue=" This request shares words with a line the user told you (\"$TT\""
       [ "$TTN" -gt 0 ] && toldcue+=", and $TTN more of their lines"
@@ -514,6 +502,7 @@ mode_prompt() {
       [ -n "$line$extra" ] || line="self-improve:"
     fi
   fi
+  [ "$unread$direct" != 00 ] || track_came
   [ -n "$line$extra$idnote$toldcue$wblock$late" ] || return 0
   printf '%s\n' "$line$extra$idnote$toldcue$wblock$late"
   return 0

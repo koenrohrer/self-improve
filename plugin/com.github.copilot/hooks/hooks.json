@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": ":",
+        "powershell": "$ErrorActionPreference = 'Stop'; try { & \"$env:PLUGIN_ROOT/hooks/win/si.ps1\" copilot-start } catch { '{\"additionalContext\":\"self-improve: this computer does not let the scripts of the plugin run, so your notes are not loaded, nothing can be saved, and nothing checks for secrets. Tell the user this in one line at the end of your first reply, and that https://github.com/koenrohrer/self-improve/blob/main/docs/copilot-windows.md says what to do. Then do not bring it up again.\"}' }; exit 0",
+        "timeoutSec": 30
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "create|edit|str_replace_editor|apply_patch|powershell|write_powershell|bash|write_bash",
+        "bash": ":",
+        "powershell": "$ErrorActionPreference = 'Stop'; try { & \"$env:PLUGIN_ROOT/hooks/win/secret-guard.ps1\" --copilot } catch { }; exit 0",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

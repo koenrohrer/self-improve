@@ -65,3 +65,9 @@ On Windows without Git Bash nothing is counted; `checked` says there what is lef
 - Whether Claude uses the command when somebody asks which notes they use. No session was run.
 - What the count is worth to a user. It is also what item 4 needs to tell a note nobody asked about.
 - Codex, Copilot, and Windows without Git Bash: nothing is counted there.
+
+## Result
+
+Run on GitHub's machines (run 51133532292) and on the user's Mac, after the plan was pushed (`data/e234_a_track_record.json`). All 1,624 counts and every answer were those of a separate model. 200 messages somebody else wrote got the same answer from r and v, and none of five removed secrets stayed in the record. An ordinary request took 0.5 to 4.8 ms longer, on Windows 3.6 to 6.5. Script checks: 1115 on Ubuntu, 1107 with bash 3.2, 1052 on Windows; the guard's 298 everywhere.
+
+Every condition holds: released in 0.2.132. Together with experiments 235, 236, 239, 240, 241, 242, 243, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

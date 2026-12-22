@@ -69,3 +69,9 @@ This comes out together with the others of the same run. Each is stacked on the 
 - Real logs. The requests are made up; somebody whose requests all begin with the same word and share a second one gains less, down to nothing in the worst case.
 - Whether the repeats that are found are the right ones. v finds what r finds.
 - The done-once list, at most 15 lines, is compared the slow way as before.
+
+## Result
+
+Run on GitHub's machines (run 51163230118) and on the user's Mac, after the plan was pushed (`data/e244_a_full_request_log.json`). In 6,336 made-up requests no answer and no file differed. With 300 remembered requests the hook took 157, 407 and 625 ms on Ubuntu, macOS and Windows with r and 20, 43 and 139 with v, on the user's Mac 321 and 34. Script checks: 1254 on Ubuntu, 1246 with bash 3.2, 1191 on Windows.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 236, 239, 240, 241, 242, 243, 245, which were tested side by side with it: the owner has asked for several changes in one version.

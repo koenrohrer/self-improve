@@ -20,6 +20,7 @@ uses local scripted providers. No new adapter is approved for everyday use.
 | OpenAI.chatgpt 26.1215.61830 in VS Code | PARTIALLY VERIFIED | Empty window activation and session declaration. Bundled CLI tested separately. No editor hook receipt |
 | Built-in Codex in VS Code | BLOCKED | [AHP](experiments/vscode_providers.cjs) required authentication at creation |
 | Built-in Copilot in VS Code 1.151.1 | VERIFIED NATIVE | L6 [fresh user hook](experiments/vscode_turns.cjs), 18 requests including repeat, duplicate startup, edits, worktree and removal |
+| The plugin installed in VS Code 1.151.1 Copilot on Windows | VERIFIED NATIVE | Start, save, undo, guard, resume, with PowerShell 7 and 5.1, no Git Bash, no Claude Code; stand-in model ([test](../test_copilot_app.cjs), experiment 240) |
 | Copilot CLI and VS Code omission warnings | PARTIALLY VERIFIED | [Partial and total loss](experiments/paired_hosts.py) reached CLI stderr and the AHP turn, workbench rendering untested |
 | Copilot repository hooks in VS Code | PARTIALLY VERIFIED | L2 [AHP](experiments/vscode_providers.cjs) both disabled in the restricted workspace |
 | Copilot CLI plugin and user duplicates | VERIFIED NATIVE | L6 [plugin](experiments/copilot_plugin.py) two copies, unsafe together |

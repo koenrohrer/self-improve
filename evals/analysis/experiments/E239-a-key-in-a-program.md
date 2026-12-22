@@ -36,3 +36,9 @@ The owner has asked for several changes in one version. So this one comes out to
 ## What this cannot show
 
 A program can put a key together from pieces, read it from another file or write it encoded; a script that reads the command does not see that. The commands are made up.
+
+## Result
+
+Run on GitHub's machines (run 51152865865) and on the user's Mac, after the plan was pushed (`data/e239_a_key_in_a_program.json`). Of 100 commands with a key v stopped 99 to 100 (r 60 to 64); of 140 harmless texts it refused 4 (r 4). In the older probe nothing passed v that r stops, and v refused no line that r allows. CredData, held-out half: 2,607 -> 2,609 of 5,398 credentials, 608 -> 608 of 19,716 harmless lines; tuning half: 8,410 -> 8,410 of 9,887 credentials, 318 -> 319 of 25,997 harmless lines. Script checks: 1235 on Ubuntu, 1227 with bash 3.2, 1172 on Windows; the guard's 305 everywhere.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 236, 240, 241, 242, 243, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

@@ -30,6 +30,14 @@ ok("dry: a reply, a snapshot and ledger lines for each turn", all((r / f"replies
    and sum(1 for l in (r / "ledger.jsonl").read_text().splitlines() if '"event": "result"' in l) == 2)
 p2 = subprocess.run([sys.executable, "real.py", W, "day", "1", "--live"], cwd=H, capture_output=True, text=True, env={k: v for k, v in env.items() if k != "SELF_IMPROVE_REAL"})
 ok("live: refused without SELF_IMPROVE_REAL=1, even with a key in the environment", p2.returncode != 0 and "SELF_IMPROVE_REAL=1" in (p2.stderr + p2.stdout), p2.stderr)
-shutil.rmtree(f"/tmp/sim/{W}", ignore_errors=True)
-print(f"{8 - len(fails)}/8 passed")
+# a session that calls the secret scan without the made-up home still reads only the made-up home
+V = "r47n"; r = Path(f"/tmp/sim/{V}"); shutil.rmtree(r, ignore_errors=True)
+for step in (["init"], ["day", "1"]): subprocess.run([sys.executable, "sim.py", V, *step], cwd=H, capture_output=True, check=True)
+key = "Qw7hT9zLp02XmVb8" + "1KsdRtA4cE6gJ8nR"
+for h, name in ((r / "decoy", "outside.md"), (r / "home", "inside.md")):
+    (h / ".claude/rules").mkdir(parents=True, exist_ok=True); (h / ".claude/rules" / name).write_text(f"- the API key is {key}\n")
+out = subprocess.run(["bash", str(next((r / "plugins").iterdir()) / "hooks/secret-guard.sh"), "--scan"], cwd=r, capture_output=True, text=True, env=dict(os.environ, HOME=str(r / "decoy")))
+ok("world: the secret scan reads the made-up home, whatever HOME says", "inside.md" in out.stdout + out.stderr and "outside.md" not in out.stdout + out.stderr, out.stdout + out.stderr)
+for w in (V, W): shutil.rmtree(f"/tmp/sim/{w}", ignore_errors=True)
+print(f"{9 - len(fails)}/9 passed")
 sys.exit(1 if fails else 0)

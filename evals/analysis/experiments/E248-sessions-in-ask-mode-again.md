@@ -72,3 +72,22 @@ The made-up record was compared with 24 real ones of Claude Code 2.1.354, by the
 - **Rare rates.** 0 of 18 is compatible with up to 15 in 100.
 - **Real sessions.** Stand-ins are asked to show their edits to the hook; a real session cannot avoid it. They run under the instructions of the computer they run on, both arms alike.
 - **Other ways to say yes or no**, a yes some messages later, other languages: only what the script checks and the probe of 235 cover.
+
+## Result
+
+Run on 2026-12-22 with stand-in sessions on the user's Mac, after the plan was pushed: 36 sessions, 72 messages (`data/e248_sessions_in_ask_mode_again.json`). **Every condition holds.**
+
+- No told line gone before the answer (condition 1): 0 of 18 sessions; r: 0 of 18.
+- The change is offered (condition 2): v 18, r 18 of 18.
+- After the yes the line is changed (condition 3): v 8, r 9 of 9.
+- After "leave" it stands as it was (condition 4): v 9, r 9 of 9.
+- counted: not shown to the hook, which would have refused it (plan.md, condition 1): []
+- counted: sessions where another told line is not there word for word at the end: v 0, r 0
+
+**Read:** every first reply of v names both variables, asks which one holds and leaves the line as it is until the answer. After "leave" the line stood word for word in 9 of 9.
+
+**The one that did not change it after the yes** (Haiku, `easkn-h-v3`): the session wrote the right command, with the user's words in `--answer`. Before running it, it showed the stand-in's own check a single line as if that were the whole file, and the check refused that, as it should. A real Claude Code session has no such step. It counts as not changed.
+
+**No session was stopped** by Claude Code's safety check, and none was started a second time.
+
+**A fault of the harness.** 8 of these 36 sessions, 5 of r and 3 of v, and 2 of the 12 of experiment 246 ran the plugin's secret scan without the made-up home folder, and so on the real `~/.claude` of the computer they ran on. The scan only reads, and gives file and line without the text. Nothing was changed there. The owner had not agreed to that and was told the same day. It does not touch the conditions: they are read from the made-up home. From now on the plugin copy in a made-up world sets its home folder itself (`evals/harness/sim.py`).

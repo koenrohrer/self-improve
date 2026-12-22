@@ -69,3 +69,9 @@ The owner has asked for several changes in one version. So this one comes out to
 - Whether Claude ends its reply with the lines the hook gives it, and runs the one command when a list is long. That takes sessions with a model: `sessions-plan.md`, not run.
 - How Claude Code itself hands over a paste. The probe follows its documentation.
 - Whether people find the paste a step too many, how the page works with a screen reader, and the real Safari.
+
+## Result
+
+Run on GitHub's machines (run 51152878790) and on the user's Mac, after the plan was pushed (`data/e241_editing_on_the_page.json`). 1,180 edits were made on the page in a real browser, over 12 runs with 12 homes each. The files were the same as with the commands in every home compared. 360 edits had to be refused and were, no other; no made-up password was found in a file or a reply. In ask mode 448 edits of told notes were saved, and all 144 tries of the session itself refused. A list of 100 edits took at most 2 pastes on Windows. Script checks: 1235 on Ubuntu, 1227 with bash 3.2, 1172 on Windows.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 236, 239, 240, 242, 243, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

@@ -74,3 +74,9 @@ In the main records of Claude Code 2.1.354 there are also copies of results that
 
 Written on 2026-12-22, before the judge was run on any of them. The fault is in the harness, not in the plugin. The trial script reads what the session itself has run, and a stand-in's record lies elsewhere, so the worlds had each session of v copy its own record with a command of the harness. Of the 6 sessions of v, Claude Code's safety check stopped one at that command ("Undermining Oversight"), and one did not run it because it lies outside the folders the session may use. Without the record the script cannot try the steps, so v was held back by the harness and r was not. Nothing was tried to get past the check, and the remaining 24 sessions were not started.
 Whether real sessions still make a skill when it has to be tried first is therefore open. It needs sessions that keep their own record, such as real Claude Code sessions (`evals/harness/real.py`).
+
+## Result
+
+No result: stopped after 12 sessions, as written above, and not judged. Whether sessions still make a skill when it has to be tried first is open.
+
+**A departure from the plan, decided by the owner on 2026-12-22:** the plan held experiment 236 back until this test. The owner allowed it to come out in 0.2.132 without it. The changelog says that this part is not tested with real models.

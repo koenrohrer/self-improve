@@ -52,3 +52,9 @@ The script for Windows without Git Bash takes `--answer` but does not compare it
 - Where Claude Code keeps no record of the session, and for changes from Codex, Copilot or Cursor, the quoted answer is taken as given.
 - A no is recognized in English and a little German and French. In other languages a session that quotes a no as a yes is not stopped.
 - The hook is called for commands that mention `.claude` or `CLAUDE.local.md`. One that reaches the notes without either is not seen.
+
+## Result
+
+Run on GitHub's machines (run 51133539392) and on the user's Mac, after the plan was pushed (`data/e235_ask_before_replacing.json`). Of 202 made-up changes per seed to a line the user had told, and had not agreed to, none went through with v: 91 by the note command, 99 by hand, 12 by undo. Of 68 agreed ones all did. In automatic mode files and answers were the same. Script checks: 1233 on Ubuntu, 1225 with bash 3.2, 1170 on Windows; the guard's 298 everywhere.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 236, 239, 240, 241, 242, 243, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

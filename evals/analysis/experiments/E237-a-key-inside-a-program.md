@@ -33,3 +33,13 @@ The owner has asked for several changes in one version. So this one comes out to
 ## What this cannot show
 
 A program can put a key together from pieces, read it from another file or write it encoded; a script that reads the command does not see that. A key inside a list, `run(["echo", "token is ..."])`, and one inside a longer string prefix are not covered. The commands are made up.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51133555598) and on the user's Mac, after the plan was pushed (`data/e237_a_key_inside_a_program.json`). **Not released: conditions 1 and 3 do not hold.**
+
+- Condition 1: v stopped 94 of 100 made-up commands with a key in every run, and 95 were needed (r 54 to 56). All six misses were `awk` commands, 4 of 10 stopped: there the text stands behind a comma, `sub(/old/, "..."`, and the new rule looked only right behind the bracket.
+- Condition 3: with one of the three seeds v refused one line of this repo that r allows. It is a line of `dev/test_si.py` with a made-up key inside a call, which is meant to be refused.
+- No harmless command was refused, and the time held.
+
+Experiment 238 is the second attempt.

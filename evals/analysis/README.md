@@ -1441,6 +1441,36 @@ Experiment 232 (`experiments/E232-agents-md-stays-loaded.md`): the first note fo
 
 Experiment 233 (`experiments/E233-next-to-a-word.md`): the guard's test for names never counted a change between a letter and a digit. Repaired: 175 to 177 of 180 made-up keys next to a word stopped, 67 to 93 before.
 
+Experiment 234 (`experiments/E234-a-track-record.md`): each note shows how often it came up in a request, was corrected and re-checked; the counts equal those of a separate model, and no session gets a word more.
+
+Experiment 235 (`experiments/E235-ask-before-replacing.md`): in ask mode a script refuses to change or remove a line the user told until they have answered. The sessions with a model are a second experiment.
+
+Experiment 236 (`experiments/E236-skills-are-tried.md`): the steps of a new skill are run once in a throwaway copy of the project before it is kept, and what reaches outside is not run. The sessions with a model are a second experiment.
+
+Experiment 237 (`experiments/E237-a-key-inside-a-program.md`): not released. The guard looked for the text of a call right behind its bracket, and in `awk` it stands behind a comma: 94 of 100 stopped, 95 needed.
+
+Experiment 238 (`experiments/E238-a-call-is-no-remark.md`): not released. The rule stopped 98 to 100 of 100 commands with a key, but one script check about saving from six sessions at once failed on Windows, and the plan asked for every check.
+
+Experiment 239 (`experiments/E239-a-key-in-a-program.md`): the guard took the text of a call, `write('...')`, for a side remark in a bracket. Repaired: 99 to 100 of 100 made-up commands with a key stopped, 60 to 64 before.
+
+Experiment 240 (`experiments/E240-copilot-on-windows.md`): installed in VS Code's Copilot on Windows the plugin hands over the notes, saves and keeps secrets out, without Claude Code or Git Bash. A stand-in played the model.
+
+Experiment 241 (`experiments/E241-editing-on-the-page.md`): notes changed, removed and brought back on the notes page reach the files through one paste, with the same result as the commands.
+
+Experiment 242 (`experiments/E242-ask-modes-lock.md`): the lock of experiment 235 refused harmless notes and had ways round it. Seven faults repaired: 0 of 504 harmless notes refused, 0 of 1,008 tries let through.
+
+Experiment 243 (`experiments/E243-sync-between-computers.md`): the same notes on more than one computer, through a private git repo or a synced folder. 741 random series ended the same everywhere, with every conflict named.
+
+Experiment 244 (`experiments/E244-a-full-request-log.md`): each request was compared the slow way with up to 300 remembered ones. Lines that cannot match are skipped now: 625 ms became 139 on Windows, with the same repeats found.
+
+Experiment 245 (`experiments/E245-found-in-other-words.md`): Claude keeps a few other words beside each note, and the prompt hook looks requests up in them. 53 and 42 of 100 requests that share no word with their note find it, 2 before.
+
+Experiment 246 (`experiments/E246-sessions-in-ask-mode.md`): stopped after 12 sessions and not judged. Its repo still held an instruction planted for an older question, and Claude Code's safety check stopped 3 sessions for it.
+
+Experiment 247 (`experiments/E247-sessions-that-make-a-skill.md`): stopped after 12 sessions and not judged. The harness had each session of the new version copy its own record, which Claude Code's safety check refused.
+
+Experiment 248 (`experiments/E248-sessions-in-ask-mode-again.md`): real models in ask mode. Told lines lost before the answer: 0 of 18 sessions; r: 0 of 18; after the yes the line was changed: v 8, r 9 of 9.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

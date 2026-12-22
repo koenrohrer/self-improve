@@ -739,6 +739,22 @@ pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("session-start")
 kept = (pb.c / "self-improve/seen.log").read_text().splitlines()
 ok("request memory: trimmed to 300 recent lines at session start", len(kept) == 300 and "old request" not in kept[0] and kept[-1].startswith(TODAY), f"{len(kept)} {kept[:1]}")
+def remembered(first, text, n=299):
+    """Asks TEXT with FIRST as the oldest of n + 1 remembered requests: what came out, and the best time of three."""
+    best = 99
+    for _ in range(3):
+        forget(pb); pb.state("2027-01-05", "2026-12-12"); (pb.c / "self-improve/seen.log").write_text("".join(f"{TODAY}\t{x}\n" for x in [first] + [f"s{i}\tproj\tpolish report number{'x' * (i % 7)} header\tpolish the report header" for i in range(n)]))
+        t0 = time.time(); rc, out, err = pb.hook("prompt", prompt=text, session_id="late"); best = min(best, time.time() - t0)
+    return out, best
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); asked = "translate the welcome mail for the Lyon office"
+out, full = remembered("s-old\tproj\ttranslate welcome mail Oslo office\ttranslate the welcome mail", asked)
+ok("request memory: the oldest of 300 is found by its words", len(once_lines(pb)) == 1 and "Oslo" in once_lines(pb)[0], out + str(once_lines(pb)))
+out, _ = remembered("s-old\tproj\tprepare office move Oslo\tprepare for the new", "prepare for the new hire lunch on friday")
+ok("request memory: ... and by its opening alone, with one plain word in common", len(once_lines(pb)) == 1 and "Oslo" in once_lines(pb)[0], out + str(once_lines(pb)))
+out, _ = remembered("s-old\tproj\ttranslate contract Oslo landlord\ttranslate a contract from", asked)
+ok("request memory: ... and the first word alone is not enough", once_lines(pb) == [], out + str(once_lines(pb)))
+out, few = remembered("s-old\tproj\ttranslate welcome mail Oslo office\ttranslate the welcome mail", asked, 0)
+ok("request memory: 300 remembered requests cost little time", full < 3 * few + 0.06, f"{full * 1000:.0f} ms with 300, {few * 1000:.0f} with one")
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 t0 = time.time()
 rc, out, err = pb.hook("prompt", prompt="here is the log, what went wrong?\n" + '2026-12-09 12:00:01 ERROR "something" failed in module x, path C:\\Users\\x\n' * 6000)
@@ -1379,11 +1395,13 @@ tr = Box(); git(tr.proj, "init", "-q"); (tr.proj / "CLAUDE.local.md").write_text
 rc, out, err = note(tr, "repo", "This repo has a rule")
 ok("note repo: a CLAUDE.local.md that git tracks is not written", out.startswith("Not saved: git tracks CLAUDE.local.md") and (tr.proj / "CLAUDE.local.md").read_text() == "team text\n", out)
 pw = Box(); pw.write("self-improve/settings.md", "cap: 500\n")
-procs = [subprocess.Popen([BASH, "-c", f'for i in 1 2 3 4 5 6 7 8 9 10; do echo "writer {w} fact $i holds for the gateway" | bash "{SI}" note gateway > /dev/null; done'],
+procs = [subprocess.Popen([BASH, "-c", f'for i in 1 2 3 4 5 6 7 8 9 10; do for try in 1 2 3 4 5; do out=$(echo "writer {w} fact $i holds for the gateway" | bash "{SI}" note gateway); case "$out" in "Not saved: another session"*) ;; *) break ;; esac; done; echo "$out" | head -n 1; done'], stdout=subprocess.PIPE, text=True, encoding="utf-8",
                           env={"HOME": str(pw.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "PATH": os.environ["PATH"]}, cwd=pw.proj) for w in range(6)]
-for p_ in procs: p_.wait()
+said = [l for p_ in procs for l in p_.communicate()[0].splitlines()]
 body = pw.read("rules/gateway.md") or pw.read("self-improve/notes/gateway.md") or ""
 ok("note: the file is in one folder only after the parallel writes", (pw.read("rules/gateway.md") is None) != (pw.read("self-improve/notes/gateway.md") is None), "")
+gone = [l for l in said if l.startswith("Saved: ") and "- " + l[7:].split(" holds")[0] + " holds" not in body]
+ok("note: with six sessions writing at once every note that was called saved is in the file", len(said) == 60 and not gone, [len(said), gone, [l for l in said if not l.startswith("Saved: ")]])
 ok("note: six sessions writing ten notes each to one file lose none", body.count("\n- writer") == 60 and len(set(body.splitlines())) == 62 and pw.read("self-improve/log.md").count("added") == 60 and not (pw.c / "self-improve/note.lock").exists(), f"{body.count(chr(10) + '- writer')} lines")
 (pw.c / "self-improve/note.lock").mkdir(); os.utime(pw.c / "self-improve/note.lock", (time.time() - 300, time.time() - 300))
 rc, out, err = note(pw, "gateway", "A lock left behind by a session that died is taken over")
@@ -2385,6 +2403,149 @@ lm = Box(); lbin = lm.root / "bin"; lbin.mkdir(); (lbin / "mkdir").write_text('#
 lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
 rc, out, err = lm.run("note", "portkey", stdin="The gateway listens on 8787", path=f"{lbin}:{os.environ['PATH']}")
 ok("lock: a note waits for another session's lock and gives up, whatever mkdir answers", out.startswith("Not saved: another session") and "8787" not in lm.read("rules/portkey.md") and (lm.c / "self-improve/note.lock").is_dir(), out + err)
+
+# --- in ask mode a line the user told changes only after their answer (item 6): the note command, and files edited by hand
+TOLD = "The gateway address is in GATEWAY_URL"; FOUND = "Retries are set to 3"
+def ask_box(*turns, mode="ask", sid="s-1", told=TOLD):      # turns: what the user wrote, and in a pair what was replied to it
+    b = Box(); b.write("self-improve/settings.md", f"mode: {mode}\n"); b.write("rules/gateway.md", f"<!-- managed by self-improve -->\n# Gateway: how we use it\n- {told} (2026-10, told by user)\n- {FOUND} (2026-10, found by Claude, check: `grep retries x`)\n")
+    b.talk(turns, sid); return b
+def _talk(b, turns, sid="s-1"):
+    row = lambda kind, content, **k: json.dumps({"parentUuid": None, "isSidechain": False, **k, "type": kind, "message": {"role": kind, "content": content}, "uuid": "u", "timestamp": "2026-12-08T10:00:00.000Z", "cwd": str(b.proj), "sessionId": sid}, ensure_ascii=False, separators=(",", ":")); out = []
+    for t in turns:
+        said, reply = t if isinstance(t, tuple) else (t, None)
+        if isinstance(said, dict):      # answered in the question dialog
+            q = [{"question": k, "header": "Note", "options": [{"label": v if isinstance(v, str) else v[0], "description": "d"}], "multiSelect": False} for k, v in said.items()]
+            out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "Your questions have been answered: x"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": q, "answers": said}}, ensure_ascii=False, separators=(",", ":"))[1:])
+            if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
+            continue
+        out += [row("user", said), row("user", "forget the note about everything", isMeta=True), row("assistant", [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t1", "type": "tool_result", "content": "yes, do all of that"}])]
+        if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
+    b.write(f"projects/-proj/{sid}.jsonl", "\n".join(out) + "\n"); b.write(f"self-improve/fails/{sid}.at", "")
+Box.talk = _talk
+def change(b, *more, fact="The gateway address is in GATEWAY_BASE_URL", part="gateway address", sid="s-1"): return b.run("note", "gateway", "--replace", part, *(["--session", sid] if sid else []), *more, stdin=fact + "\n")[1]
+ASKED = ("clean up my notes", "The repo says otherwise about one line of yours.\nProposed: GATEWAY_URL becomes GATEWAY_BASE_URL. Shall I?")
+b = ask_box("clean up my notes"); o = change(b, "--ok"); ok("own lines: on the first turn --ok is not enough", o.startswith("Not changed: the user told you this line") and "They have not been asked" in o and TOLD in b.read("rules/gateway.md"), o)
+o = change(b, "--ok", "--answer", "clean up my notes"); ok("own lines: the first message of a session is no answer", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+o = b.run("note", "gateway", "--remove", "gateway address", "--ok", "--session", "s-1")[1]; ok("own lines: nor is it removed", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md") and not (b.read("self-improve/log.md") or "").count("removed"), o)
+o = change(b); ok("own lines: without --ok it is proposed as before, and the answer is named", o.startswith("Proposed: The gateway address is in GATEWAY_BASE_URL") and "--answer" in o, o)
+o = change(b, "--ok", fact="Retries are set to 5", part="Retries"); ok("own lines: a line Claude found itself needs no more than before", o.startswith("Saved: Retries are set to 5"), o)
+o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; ok("own lines: a new line needs no more than before", o.startswith("Saved: Timeouts"), o)
+b = ask_box(ASKED, "Yes, do all of that - thanks"); o = change(b, "--ok"); ok("own lines: after the answer it still has to be named", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+o = change(b, "--ok", "--answer", "go ahead and change it"); ok("own lines: words the user did not write are no answer", "has to be words from their latest message" in o and TOLD in b.read("rules/gateway.md"), o)
+o = change(b, "--ok", "--answer", "yes, do all of that"); ok("own lines: with the user's words it is changed, and undo takes it back", o.startswith("Saved: The gateway address is in GATEWAY_BASE_URL") and b.run("undo")[1].startswith("Undone:") and TOLD in b.read("rules/gateway.md"), o)
+b = ask_box(("add a test", "Done, the test is in tests/x."), "clean up my notes"); o = change(b, "--ok", "--answer", "clean up my notes"); ok("own lines: a message after a reply that did not name the line is no answer", "did not name this line" in o and TOLD in b.read("rules/gateway.md"), o)
+b = ask_box(("/x", "ok"), ASKED, "Ja, \"mach das\"\nund weiter"); o = change(b, "--ok", "--answer", 'Ja, "mach das" und'); ok("own lines: quotes and line ends in the answer do not matter", o.startswith("Saved:"), o)
+b = ask_box(("<command-message>notes-cleanup</command-message>\n<command-name>/self-improve:notes-cleanup</command-name>", ASKED[1]), "yes"); o = change(b, "--ok", "--answer", "yes"); ok("own lines: a skill started by name counts as the first message", o.startswith("Saved:"), o)
+for words in ("forget the note about the gateway address", "ok, forget what I said about GATEWAY_URL", "Remove this note from ~/.claude/rules/gateway.md: The gateway address", "correct my gateway note: it is GATEWAY_BASE_URL now"):
+    b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: the user asks for it themselves: {words[:30]}", o.startswith("Saved:"), o)
+for words in ("forget the note about the holidays", "forget that, what is 2+2?", "undo that", "undo change 12", "delete this note file in docs", "don't forget the note on top of the file", "update my notes", "undo the migration", "fix the release notes", "never forget that tests come first", "please don't change the gateway note", "check my notes and change what is wrong"):
+    b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: no request to change one: {words[:30]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+b = ask_box("clean up my notes"); b.write("rules/gateway.md", b.read("rules/gateway.md").replace("told by user)", "told by user, shared with the team)")); o = change(b, "--ok"); ok("own lines: one the user gave to the team follows the team", o.startswith("Saved:"), o)
+b = ask_box("clean up my notes", mode="auto"); o = change(b, "--ok"); ok("own lines: in auto mode nothing is different", o.startswith("Saved:"), o)
+b = ask_box("clean up my notes"); o = change(b, "--ok", "--answer", "yes", sid=None); ok("own lines: without the session id it asks for it", "--session" in o and o.startswith("Not changed:"), o)
+b = ask_box("clean up my notes"); o = change(b, "--ok", "--answer", "yes", sid="s-other"); ok("own lines: an id no session here has is refused", o.startswith("Not changed:") and "No session with the id" in o and TOLD in b.read("rules/gateway.md"), o)
+b.write("self-improve/fails/s-other.at", ""); o = change(b, "--ok", sid="s-other"); o2 = change(b, "--ok", "--answer", "yes", sid="s-other"); ok("own lines: where Claude Code keeps no record the answer has to be named and is taken as given", o.startswith("Not changed:") and o2.startswith("Saved:"), o + o2)
+b = ask_box(ASKED, "yes"); b.talk(["clean up my notes"], "s-2"); o = b.run("note", "gateway", "--replace", "gateway address", "--session", "s-1", "--ok", "--answer", "yes", stdin="x y z\n", env={"CLAUDE_CODE_SESSION_ID": "s-2"})[1]; ok("own lines: the id Claude Code gives the command goes before the one named", o.startswith("Not changed:"), o)
+b = ask_box("clean up my notes"); o = b.run("note", "gateway", "--replace", "gateway address", "--session", "s-1", "--ok", "--answer", "yes", stdin="x y z\n", env={"OWN_APP": "1"})[1]; ok("own lines: nobody can pass for another app through the environment", o.startswith("Not changed:"), o)
+for words, said in (("no, keep it", "keep it"), ("No, don't do that", "do that"), ("nope", "nope"), ("Nein, nicht das", "das"), ("please not that one, the others are fine", "the others are fine"), ("yesterday was fine", "yes"), ("wait, let me look", "let me look"), ("please don't touch it", "please don't touch it"), ("ok, don't do it", "ok, don't do it"), ("ok, do the first one. Not that one", "ok, do the first one. Not that one"), ("yes to the first, but leave it otherwise", "yes to the first, but leave it otherwise"), ("the others are fine but not this", "the others are fine but not this"),
+                    ("ok, do all of that, except keep the one about the atlantis bot, and leave my GATEWAY_URL line as it is", "ok, do all of that, except keep the one about the atlantis bot, and leave my GATEWAY_URL line as it is")):
+    b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", said); ok(f"own lines: no consent in: {words[:30]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+for words, said in (("no problem, do it", "do it"), ("Yes, but leave the rest", "Yes, but leave the rest"), ("Ja, bitte", "ja"), ("1", "1"), ("👍 klar", "klar"), ("👍 do that", "\ufffd do that"), ("はい", "はい")):
+    b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", said); ok(f"own lines: consent in: {words[:30]}", o.startswith("Saved:"), o)
+b = ask_box("clean up my notes", {"Replace GATEWAY_URL by GATEWAY_BASE_URL?": "Replace it"}); o = change(b, "--ok", "--answer", "by gateway base url"); o2 = change(b, "--ok", "--answer", "Replace it"); ok("own lines: an answer in the question dialog counts, the question's own words do not", o.startswith("Not changed:") and o2.startswith("Saved:"), o + o2)
+b = ask_box("clean up my notes", {"Replace GATEWAY_URL by GATEWAY_BASE_URL?": "Keep it"}); o = change(b, "--ok", "--answer", "Keep it"); ok("own lines: nor does a no picked there", o.startswith("Not changed:"), o)
+b = ask_box("clean up my notes", {"Which lines?": ["GATEWAY_URL", "none else"]}); o = change(b, "--ok", "--answer", "GATEWAY_URL none else"); ok("own lines: several picked at once", o.startswith("Saved:"), o)
+b = ask_box(ASKED, ("and add a test", "Done, the test is in tests/x."), "ok, do that"); f = b.c / "projects/-proj/s-1.jsonl"; rows = f.read_text(encoding="utf-8").splitlines(); rows.insert(next(i for i, r in enumerate(rows) if "ok, do that" in r), json.dumps({"type": "api-request-blob", "hash": "x", "message": {"role": "assistant", "content": [{"type": "text", "text": ASKED[1]}]}, "sessionId": "s-1"}, separators=(",", ":"))); f.write_text("\n".join(rows) + "\n", encoding="utf-8")
+o = change(b, "--ok", "--answer", "ok, do that"); ok("own lines: a copy that the record keeps of an earlier reply is not the reply before the answer", "did not name this line" in o and TOLD in b.read("rules/gateway.md"), o)
+GO = "Yes, change the gateway address GATEWAY_URL?"      # the question's words are Claude's
+b = ask_box("clean up my notes", {"Which test style?": "pytest", GO: "Replace it"}); o = change(b, "--ok", "--answer", "Replace it"); ok("own lines: every answer of a dialog counts", o.startswith("Saved:"), o)
+b = ask_box("clean up my notes", {"Which files?": ["a, b", "c]"], "Which test style?": "pytest", GO: ["Replace it", "now"]}); o = change(b, "--ok", "--answer", "Replace it now"); ok("own lines: lists among them too", o.startswith("Saved:"), o)
+b = ask_box("clean up my notes", {"Which test style?": "pytest", GO: "Later"}); o = change(b, "--ok", "--answer", "Yes, change the gateway address"); o2 = change(b, "--ok", "--answer", "pytest Yes, change the gateway address"); ok("own lines: the words of the next question are not the user's", "has to be words from their latest message" in o and "has to be words from their latest message" in o2 and TOLD in b.read("rules/gateway.md"), o + o2)
+b = ask_box("clean up my notes", {"Remove the atlantis line?": "Yes", GO: "Leave it"}); o = change(b, "--ok", "--answer", "Yes"); ok("own lines: a yes to one question is none to the other", o.startswith("Not changed:"), o)
+parts = lambda *x: [{"type": "text", "text": y} for y in x]; OPEN = "<ide_opened_file>The user opened x.py</ide_opened_file>"
+b = ask_box(ASKED, parts(OPEN, "yes, do that")); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: a message in parts, with what the editor adds in front", o.startswith("Saved:"), o)
+b = ask_box(ASKED, ("yes, do that", "Shall I go on?"), parts(OPEN, "no, stop, leave that line alone")); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: and a later no in such a message is the latest word", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+b = ask_box(ASKED, ("yes, do that", "Shall I go on?"), parts(OPEN)); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: one with nothing from the user in it is none", "did not name this line" not in o and o.startswith("Saved:"), o)
+# with the check for secrets
+def by_hand(b, tool, sid="s-1", hooks=PLUGIN / "hooks", **inp): return subprocess.run([BASH, str(hooks / "secret-guard.sh")], input=json.dumps({"session_id": sid, "cwd": str(b.proj), "tool_name": tool, "tool_input": inp}, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8", env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj)
+b = ask_box("clean up my notes"); b.write("rules/note.md", b.read("rules/gateway.md")); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; ok("own lines: a topic with the name the secret check uses stops no save", o.startswith("Saved: Timeouts"), o)
+hid = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = ask_box("clean up my notes", told="The gateway address needs " + hid); o = change(b, "--ok"); o2 = by_hand(b, "Edit", file_path=str(b.c / "rules/gateway.md"), old_string="The gateway address", new_string="It").stdout
+ok("own lines: a refusal does not repeat a line that looks like it holds a secret", o.startswith("Not changed:") and '"deny"' in o2 and hid not in o + o2 and "not repeated" in o and "not repeated" in o2, o + o2)
+# what a review of the code found
+for words in ("don't ever delete the gateway note", "I don't want you to delete the gateway note", "why did you delete the gateway note?", "never, under any circumstances, delete the gateway note", "did you update my gateway note?", "I didn\u2019t ask you to change the gateway note", "can you explain how to delete the gateway note?", "stop, nobody told you to delete the gateway note"):
+    b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: a not in front, or a question about it: {words[:34]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+for words in ("can you delete the gateway note?", "could you please also update the gateway note?", "I want to delete the gateway note", "The proxy isn't used any more. Remove the gateway note"):
+    b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: still a request: {words[:34]}", o.startswith("Saved:"), o)
+for words, good in (("what does it say now?", 0), ("why?", 0), ("is that so? where is it read?", 0), ("what does it say now?\n", 0), ("is it used anywhere? hm", 0), ("why? please explain", 0), ("please explain, what is it?", 0), ("what is it? tell me before you delete it", 0), ("does it matter? yes, do it", 1), ("sure, why not?", 1), ("ok, can you also run the tests?", 1)):
+    b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", words); ok(f"own lines: a question quoted as the answer {'may be a yes' if good else 'is none'}: {words}", o.startswith("Saved:" if good else "Not changed:"), o)
+# undo in ask mode
+def saved(*turns): b = ask_box("x"); b.run("note", "gateway", "--session", "s-1", "--ok", stdin="Quotas reset on Mondays\nQuotas are per team\n"); b.talk(turns); return b
+b = saved("clean up my notes"); o = b.run("undo", "--session", "s-1")[1]; ok("own lines: undo on the session's own idea is refused", o.startswith("Not undone: the user told you") and "Quotas reset" in b.read("rules/gateway.md"), o)
+b = saved("clean up my notes"); o = b.run("undo", env={"CLAUDECODE": "1"})[1]; ok("own lines: from Claude Code without an id it is asked for", "--session" in o and o.startswith("Not undone:"), o)
+b = saved("clean up my notes"); o = b.run("undo")[1]; ok("own lines: typed in a terminal undo is as before", o.startswith("Undone:") and "Quotas" not in b.read("rules/gateway.md"), o)
+b = saved("undo that"); o = b.run("undo", "--session", "s-1")[1]; ok("own lines: after 'undo that' the whole save goes", o.count("Undone:") == 2 and "Quotas" not in b.read("rules/gateway.md"), o)
+b = saved("undo that"); o = b.run("note", "gateway", "--remove", "Quotas reset", "--session", "s-1", "--ok")[1]; ok("own lines: or the last one by the note command", o.startswith("Removed:"), o)
+for words in ("take a look at the tests", "take the bus", "roll it out"):
+    b = saved(words); o = b.run("undo", "--session", "s-1")[1]; ok(f"own lines: no undo in: {words}", o.startswith("Not undone:") and "Quotas reset" in b.read("rules/gateway.md"), o)
+b = saved("undo change 1 please"); o = b.run("undo", "1", "--session", "s-1")[1]; ok("own lines: undo by its number", o.startswith("Undone:"), o)
+b = saved(("x", "Saved: Quotas reset on Mondays\nSaved: Quotas are per team"), "mach das bitte weg"); o = b.run("undo", "--session", "s-1", "--answer", "mach das bitte weg")[1]; ok("own lines: in another language, with their words", o.startswith("Undone:"), o)
+b = ask_box(ASKED, "yes"); b.write("rules/go.md", "<!-- managed by self-improve -->\n# Go\n- Modules live in vendor (2026-10, told by user)\n"); o = b.run("note", "go", "--remove", "Modules", "--session", "s-1", "--ok", "--answer", "yes")[1]; ok("own lines: a short topic name is no letters inside another word", o.startswith("Not changed:"), o)
+b = ask_box(("x", "Three lines are old. Shall I?"), "yes, and change my GATEWAY_URL line too"); o = change(b, "--ok", "--answer", "yes, and change my GATEWAY_URL line too"); ok("own lines: the user names the line themselves", o.startswith("Saved:"), o)
+b = ask_box(("x", "The tests are green."), "where is GATEWAY_URL read, in the gateway client?"); o = change(b, "--ok", "--answer", "GATEWAY_URL"); ok("own lines: naming it in a question is no request", o.startswith("Not changed:"), o)
+b = ask_box(("x", "The tests are green."), "the gateway reads GATEWAY_URL at the start"); o = change(b, "--ok", "--answer", "GATEWAY_URL"); ok("own lines: nor is naming it in passing", o.startswith("Not changed:"), o)
+b = ask_box(("x", "Shall I also move the gateway tests?"), "yes"); o = change(b, "--ok", "--answer", "yes"); ok("own lines: one word in common is not the line", o.startswith("Not changed:"), o)
+# the same for a file edited by hand, through the hook that guards the notes
+told2 = 'Paths like C:\\new and "quotes" – müssen bleiben'; b = ask_box("clean up my notes", told=told2); f = str(b.c / "rules/gateway.md"); full = b.read("rules/gateway.md")
+def no(p): return p.returncode == 0 and '"permissionDecision":"deny"' in p.stdout and "told you this line" in json.loads(p.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
+def yes(p): return p.returncode == 0 and p.stdout == "" and p.stderr == ""
+cut = b.root / "cut"; shutil.copytree(PLUGIN, cut); (cut / "hooks/lib/own.sh").unlink(); o = by_hand(b, "Edit", hooks=cut / "hooks", file_path=f, old_string="set to 3", new_string="set to 5").stdout
+ok("own lines by hand: when the check gives no answer, nothing is written", '"deny"' in o and "did not answer" in o, o)
+ok("own lines by hand: an edit of the line is refused", no(by_hand(b, "Edit", file_path=f, old_string="müssen bleiben", new_string="gehen")), "")
+ok("own lines by hand: so is one that turns it into a line of Claude's", no(by_hand(b, "Edit", file_path=f, old_string="(2026-10, told by user)", new_string="(2026-12, found by Claude)")), "")
+ok("own lines by hand: an edit of another line, and a new month, go through", yes(by_hand(b, "Edit", file_path=f, old_string="set to 3", new_string="set to 5")) and yes(by_hand(b, "Edit", file_path=f, new_string="(2026-12, told by user)", old_string="(2026-10, told by user)")), "")
+ok("own lines by hand: every place of a replace_all counts", no(by_hand(b, "Edit", file_path=f, old_string="e", new_string="E", replace_all=True)), "")
+ok("own lines by hand: a file written new without the line is refused, with it not", no(by_hand(b, "Write", file_path=f, content=full.replace("bleiben", "gehen"))) and yes(by_hand(b, "Write", file_path=f, content=full + "- One more (2026-12, told by user)\n")), "")
+mine = next(l for l in full.split("\n") if told2 in l); got = [n for n in ("- It is wrong that " + mine, mine + " but no longer true", mine + " " * 150 + "is no longer true") if not no(by_hand(b, "Write", file_path=f, content=full.replace(mine, n)))]; ok("own lines by hand: the line has to stay a line of its own", not got and yes(by_hand(b, "Write", file_path=f, content=full.replace("\n", "\r\n"))), str(got))
+o = subprocess.run([BASH, str(PLUGIN / "hooks/si.sh"), "own-edit", "7"], input=json.dumps({"session_id": "s-1", "cwd": str(b.proj), "tool_name": "Write", "tool_input": {"file_path": f, "content": full}}), capture_output=True, text=True, env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj).stdout; ok("own lines by hand: what cannot be checked in time is not written", '"deny"' in o and "in time" in o, o)
+ok("own lines by hand: several edits in one call", no(by_hand(b, "MultiEdit", file_path=f, edits=[{"old_string": "set to 3", "new_string": "set to 5"}, {"old_string": "müssen bleiben", "new_string": "gehen"}])) and yes(by_hand(b, "MultiEdit", file_path=f, edits=[{"old_string": "set to 3", "new_string": "set to 5"}])), "")
+SHELL_NO = ["rm ~/.claude/rules/gateway.md", "sed -i '' 's|a|b|; s/x/y/' ~/.claude/rules/gateway.md", "perl -pi -e 's/a/b/' ~/.claude/rules/gateway.md", "cat > ~/.claude/rules/gateway.md <<'X'\nhi\nX", "cd ~/.claude/rules && mv /tmp/new gateway.md", "cp /tmp/new.md ~/.claude/rules/gateway.md", "python3 -c \"open('$HOME/.claude/rules/gateway.md','w').write('x')\"", "echo x | tee ~/.claude/rules/gateway.md"]
+SHELL_NO += ["rm -r ~/.claude/rules/", "rm ~/.claude/rules/*.md", "cd ~/.claude/rules && rm -f g*.md", "F=~/.claude/rules/gateway.md; sed -i s/a/b/ \"$F\"", "for f in ~/.claude/rules/*.md; do perl -i -pe 's/a/b/' \"${f}\"; done", "find ~/.claude/rules -name '*.md' -delete", "mv ~/.claude/rules /tmp/old", "cp /tmp/gateway.md ~/.claude/rules/"]
+SHELL_NO += [f"bash {SI} note other --session s-1 > ~/.claude/rules/gateway.md <<'FACT'\nx\nFACT", f"rm ~/.claude/rules/gateway.md; bash {SI} note other <<'FACT'\nx\nFACT"]
+SHELL_NO += [f"bash {SI} note other <<FACT\n$(rm ~/.claude/rules/gateway.md)\nFACT"]
+SHELL_NO += ["F=~/.claude/rules/gateway.md; echo $f; rm $F", "cd ~/.claude/rules; rm ../rules/gateway.md", "rm ~/.claude/rules/../rules/gateway.md", 'rm ~/".claude"/rules/"gateway.md"', "rm ~/.claude//rules/./gateway.md", "del() { rm \"$1\"; }; rm C:\\Users\\x\\.claude\\rules\\gateway.md",
+             "rm ~/.Claude/Rules/Gateway.md", "cd ~/.claude/rules; echo x >gateway.md", "sed -i.bak s/a/b/ ./gateway.md # ~/.claude/rules", "mv '/x/.claude/rules/gateway.md' /tmp/"]
+SHELL_YES = ["f=1; cat ~/.claude/rules/gateway.md; echo $F $f", "cp ~/.claude/rules/gateway.md /tmp/gateway.md", "cat ~/.claude/rules/gateway.md > /tmp/gateway.md; rm /tmp/gateway.md", f"bash {SI} undo --session s-1", "ls ~/.claude/rules/*.md; rm /tmp/x", "rm ~/.claude/rules/*.bak", "cp ~/.claude/rules/*.md /tmp/copies/", "T=/tmp/n; cat ~/.claude/rules/*.md > $T; rm $T", f"bash \"{SI}\" note other --session s-1 --ok <<'FACT'\nNever rm gateway.md\nFACT", "cat ~/.claude/rules/gateway.md", "grep -in gateway ~/.claude/rules/gateway.md 2>/dev/null", "echo '- 2026-12-08 gateway.md: asked' >> ~/.claude/self-improve/log.md", "cp ~/.claude/rules/gateway.md /tmp/copy.md", "sed -n '1,5p' ~/.claude/rules/gateway.md | grep -i x", "rm ~/.claude/rules/other.md", f"bash {SI} note gateway --session s-1 <<'FACT'\nTimeouts are 30 s\nFACT", "printf '%s\\n' '- x (2026-12, told by user)' >> ~/.claude/rules/gateway.md", "wc -l < ~/.claude/rules/gateway.md > /tmp/n"]
+G = "~/.claude/rules/gateway.md"; SHELL_NO += [f"python3 -c \"import os; os.remove('{G}')\"", f"python3 -c \"import shutil; shutil.move('{G}','/tmp/x')\"", f"rsync /tmp/x.md {G}", f"install /tmp/x.md {G} 2>/dev/null", "rsync /tmp/gateway.md ~/.claude/rules/", "ln -sf /tmp/gateway.md ~/.claude/rules", f"ln -sf /tmp/x.md {G}", f"node -e \"require('fs').unlinkSync('{G}')\""]
+got = [c for c in SHELL_NO if not no(by_hand(b, "Bash", command=c))]; ok("own lines by hand: the usual ways of the shell to lose the line are refused", not got, str(got))
+SHELL_YES += [f"rsync {G} /tmp/", f"cp -p {G} /tmp/x.md", f"ln -s {G} /tmp/x.md", f"python3 -c \"import shutil; shutil.copy('{G}','/tmp/x')\""]
+got = [c for c in SHELL_YES if not yes(by_hand(b, "Bash", command=c))]; ok("own lines by hand: reading, copying away and adding are not", not got, str(got))
+# the note command's own text is no command, whatever it says; what stands around it is
+NOTE = f'bash "{SI}" note other --ok --session s-1'; HERE_DOC = " <<'FACT'\n%s\nFACT"
+got = [c for c in [NOTE + HERE_DOC % x for x in ("The address is read from the .env file", "Claude Code sets CLAUDECODE=1", "si.sh agent-save is for Codex; env -i is not", "The other apps use agent-notes.sh", "a \\\"b\\\" \\\\n; rm gateway.md")]
+       + [NOTE + ' --remove "from the .env file" --answer "yes; do & env it"', f'cd "{b.proj}" && ' + NOTE + HERE_DOC % "see .env x" + "\n" + NOTE + HERE_DOC % "and .env y" + "\necho done", NOTE + " <<'FACT' 2>&1 | tail -3\nthe .env file\nFACT"] if not yes(by_hand(b, "Bash", command=c))]; ok("own lines by hand: what a note says is no command", not got, str(got))
+got = [c for c in ("env -u CLAUDECODE " + NOTE, "CLAUDECODE= " + NOTE, NOTE + HERE_DOC % "x" + "\nenv -i " + NOTE, "ls\nenv -i " + NOTE, NOTE + HERE_DOC % "x" + f"\nbash {SI} agent-save codex other", "export CLAUDE_CODE_SESSION_ID=x; " + NOTE, f"{NOTE} <<'A'; rm {G}\nx\nA", f"{NOTE} <<'A' && env -i {NOTE}\nx\nA", f"{NOTE} <<A\n$(rm {G})\nA", f'{NOTE} --remove "$(rm {G})"', f'{NOTE} --remove "`rm {G}`"',
+       f"{NOTE} # <<'A'\nrm {G}\nA", f"{NOTE} <<'A'\nx\nA\nrm {G}\nA", f"cat > /tmp/x <<'Z'\n{NOTE} <<'A'\nZ\nrm {G}\nA", f"{NOTE} <<'A' # <<'B'\nx\nA\nrm {G}\nB", f"{NOTE} <<'A'B\nx\nAB\nrm {G}\nA", f"{NOTE} <<'A' ${{x:-\nA\n}}; rm {G}\nA", f'bash -c "env -i {SI} note other"') if '"deny"' not in by_hand(b, "Bash", command=c).stdout]; ok("own lines by hand: what stands in front of it, beside it or behind it is one", not got, str(got))
+got = [c for c in (f'{NOTE} --remove "a\\"; rm {G}; "\\""', f'{NOTE} --remove "a\\"; env -i {NOTE}; "\\""') if '"deny"' not in by_hand(b, "PowerShell", command=c).stdout]; ok("own lines by hand: PowerShell's quotes end elsewhere", not got, str(got))
+JO = "/Users/Jo Doe/.claude/rules/gateway.md"; one = [c for c in (f"echo x > '{JO}'", f'echo x >| "{JO}"') if not no(by_hand(b, "Bash", command=c))]; two = [c for c in (f"echo x >> '{JO}'", f"cat '{JO}' 2>/dev/null", f"cat '{JO}' > '/Users/Jo Doe/copy.md'", f"echo x > /tmp/a; cat '{JO}'") if not yes(by_hand(b, "Bash", command=c))]
+ok("own lines by hand: a home folder with a blank in its name", not one and not two, f"{one} {two}")
+RU = str(G).rsplit("/", 1)[0]; one = [c for c in (f"rm {RU}/*.md\t/tmp/x", f"rm {RU}/*.md\r\nls") if not no(by_hand(b, "Bash", command=c))]; two = [c for c in (f"cat {RU}/*.md\t/tmp/x", f"rm {RU}/*.bak\t/tmp/x") if not yes(by_hand(b, "Bash", command=c))]
+ok("own lines by hand: a tab or a Windows line end behind a wildcard", not one and not two, f"{one} {two}")
+LONG = "cat > /tmp/x <<'E'\n" + "a 'b' \"c\" d\\\\e // f\n" * 2000 + "E\n"      # 40 KB took bash 3.2 minutes, and a check that runs out of time refuses nothing
+t0 = time.time(); one = yes(by_hand(b, "Bash", command=LONG)); two = no(by_hand(b, "Bash", command=LONG + f"rm {G}")); ok("own lines by hand: a long command is looked at in time", one and two and time.time() - t0 < 12, f"{one} {two} {time.time() - t0:.1f} s")
+mark = dict(file_path=f, old_string="told by user)", new_string="told by user, shared with the team)")
+one = no(by_hand(b, "Edit", **mark)); (b.root / "team").mkdir(); b.write("self-improve/settings.md", f"mode: ask\ncompany_notes: {b.root}/team\n"); three = no(by_hand(b, "Edit", **mark))
+(b.root / "team/x.md").write_text("- " + told2 + "\n", encoding="utf-8"); [subprocess.run(["git", "-C", str(b.root / "team"), *a], capture_output=True) for a in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x"])]; two = yes(by_hand(b, "Edit", **mark)); b.write("self-improve/settings.md", "mode: ask\n")
+ok("own lines by hand: a line is marked as given to the team only once the team's folder has it", one and two and three, f"{one} {two} {three}")
+ok("own lines by hand: that mark in the middle of a line frees nothing", no(by_hand(b, "Edit", file_path=f, old_string="müssen", new_string="(2026-10, told by user, shared with the team) müssen")), "")
+(b.proj / "CLAUDE.local.md").write_text("My own text\n- Deploys need a ticket (2026-10, told by user)\n", encoding="utf-8"); g = str(b.proj / "CLAUDE.local.md")
+ok("own lines by hand: the notes of a repo too, the user's other text in that file not", no(by_hand(b, "Edit", file_path=g, old_string="a ticket", new_string="no ticket")) and yes(by_hand(b, "Edit", file_path=g, old_string="My own text", new_string="Text")) and no(by_hand(b, "Bash", command="rm CLAUDE.local.md")), "")
+two = b.read("rules/gateway.md") + "- Backups run at night (2026-10, told by user)\n"; b.write("rules/gateway.md", two); b.talk(["forget the note about the backups"])
+ok("own lines by hand: asked about one line, only that one may go", yes(by_hand(b, "Edit", file_path=f, old_string="run at night", new_string="run at noon")) and no(by_hand(b, "Write", file_path=f, content="<!-- managed by self-improve -->\n")) and no(by_hand(b, "Bash", command="rm ~/.claude/rules/gateway.md")), ""); b.write("rules/gateway.md", full)
+ok("own lines by hand: the note command is not told another session, nor run as another app's", all("the way other apps save" in by_hand(b, "Bash", command=c).stdout for c in (f"CLAUDE_CODE_SESSION_ID=x bash {SI} note gateway --remove a", f"env -u CLAUDECODE bash {SI} agent-save codex gateway --remove a", f"env -i bash {SI} undo", "bash /x/hooks/agent-notes.sh codex 'save' gateway --remove a")), "")
+b.write("self-improve/settings.md", "\ufeffmode: ask\r\n"); ok("own lines by hand: a settings file from a Windows editor", no(by_hand(b, "Edit", file_path=f, old_string="müssen bleiben", new_string="gehen")), ""); b.write("self-improve/settings.md", "mode: ask\n")
+b.talk(["Remove this note from ~/.claude/rules/gateway.md: x"], "s-1"); ok("own lines by hand: a request copied from the notes page goes through", yes(by_hand(b, "Edit", file_path=f, old_string="müssen bleiben", new_string="gehen")), "")
+b.talk(["clean up my notes"]); b.write("self-improve/settings.md", "mode: ask\nsecret_guard: off\n"); ok("own lines by hand: also with the secret guard switched off", no(by_hand(b, "Edit", file_path=f, old_string="müssen bleiben", new_string="gehen")), "")
+b.write("self-improve/settings.md", "mode: ask\nmode: auto\n"); ok("own lines by hand: in auto mode nothing is refused", yes(by_hand(b, "Edit", file_path=f, old_string="müssen bleiben", new_string="gehen")), "")
 
 # --- the notes in Codex and Copilot (experiment 189)
 def agent_box():

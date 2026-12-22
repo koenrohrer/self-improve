@@ -487,6 +487,21 @@ step behind its own experiment with the plan committed first:
      Experiment 231: the plugin works on Windows without Git Bash. **0.2.131.**
      Experiment 232: the first note for a repo leaves its AGENTS.md loaded. **0.2.131.**
      Experiment 233: a key next to an ordinary word is stopped. **0.2.131.**
+     Experiment 234: each note has a track record. **0.2.132.**
+     Experiment 235: in ask mode a told line changes only after your answer. **0.2.132.**
+     Experiment 236: a new skill is tried in a throwaway copy before it is kept. **0.2.132.**
+     Experiment 237: a key inside a small program. Not released: 94 of 100 stopped, 95 needed; 238 is the second attempt.
+     Experiment 238: the same, second attempt. Not released: the counts held, and one script check on Windows failed; 239 is the third.
+     Experiment 239: a key inside a small program that a command runs is stopped. **0.2.132.**
+     Experiment 240: the notes work in VS Code's Copilot on Windows. **0.2.132.**
+     Experiment 241: notes can be changed, removed and undone on the notes page. **0.2.132.**
+     Experiment 242: ask mode's lock no longer refuses harmless notes, and seven faults are repaired. **0.2.132.**
+     Experiment 243: the same notes on more than one computer, through a folder you name. **0.2.132.**
+     Experiment 244: a full request log no longer slows requests down. **0.2.132.**
+     Experiment 245: more notes are found when a request says it in other words. **0.2.132.**
+     Experiment 246: ask mode with real models. Stopped after 12 sessions, a fault of the harness; 248 is the second attempt.
+     Experiment 247: new skills with real models. Stopped after 12 sessions, a fault of the harness; needs sessions that keep their own record.
+     Experiment 248: sessions with real models in ask mode; confirms 235 and 242. **0.2.132.**
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

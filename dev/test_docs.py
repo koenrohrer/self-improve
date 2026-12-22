@@ -13,6 +13,7 @@ def ok(name, cond, detail=""):
 T = lambda rel: (ROOT / rel).read_text()
 
 version = json.loads(T("plugin/.claude-plugin/plugin.json"))["version"]
+copilot = json.loads(T("plugin/plugin.json")); ok("the manifest that Copilot reads says the same", {k: v for k, v in copilot.items() if k != "$schema"} == json.loads(T("plugin/.claude-plugin/plugin.json")), copilot)
 skills = sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))
 wrong = [s.parent.name for s in skills if f'  version: "{version}"' not in s.read_text()]
 ok("every skill carries the plugin's version", skills and not wrong, f"{version}: {wrong}")
@@ -93,7 +94,7 @@ ok("README: every picture has a description for those who cannot see it", alts a
 entry = cl.split(f"## {version}\n", 1)[1].split("\n## ", 1)[0] if f"## {version}\n" in cl else ""
 q = re.search(r"Script checks: (\d+)(?: with bash 3\.2; (\d+) with a newer bash)?", entry)
 if q:
-    run = subprocess.run([sys.executable, "-B", str(ROOT / "dev/check.py")], capture_output=True, text=True)      # test_si.py's checks, side by side
+    run = subprocess.run([sys.executable, "-B", str(ROOT / "dev/check.py"), "--si"], capture_output=True, text=True)      # test_si.py's checks, side by side
     got = re.search(r"(\d+)/(\d+) passed", run.stdout)
     old = int(subprocess.run(["/bin/bash", "-c", "echo $BASH_VERSINFO"], capture_output=True, text=True).stdout) < 4
     says = q.group(1) if old or not q.group(2) else q.group(2)      # a few checks run only under a newer bash

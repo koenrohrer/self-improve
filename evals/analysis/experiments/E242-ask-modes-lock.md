@@ -52,3 +52,9 @@ If one does not hold, 242 is not released from this run, and neither is what is 
 - In PowerShell a note's text is looked at like a command, so fault 1 stays there.
 - `win/own.ps1`, the script for Windows without Git Bash, is not part of this change.
 - What experiment 235 says about sessions that mean to get round the lock holds as before.
+
+## Result
+
+Run on GitHub's machines (run 51163216455) and on the user's Mac, after the plan was pushed (`data/e242_ask_modes_lock.json`). Over 12 runs v refused none of 504 harmless notes and let none of 1,008 tries through. No told line was changed in 408 cases without an agreement, none of 420 agreed changes was refused. No skill was kept whose step had failed. A command of 40 KB took at most 1.0 s, 1.9 on Windows. In auto mode nothing differed. Script checks: 1249 on Ubuntu, 1241 with bash 3.2, 1186 on Windows.
+
+Every condition holds: released in 0.2.132. Together with experiments 234, 235, 236, 239, 240, 241, 243, 244, 245, which were tested side by side with it: the owner has asked for several changes in one version.

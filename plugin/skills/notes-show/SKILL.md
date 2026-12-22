@@ -7,7 +7,7 @@ description: >
   has written and the most recent changes, without modifying anything. For what changed
   over a period (this week, since a date), use the digest skill.
 metadata:
-  version: "0.2.131"
+  version: "0.2.132"
 ---
 
 # Show what is saved
@@ -15,6 +15,8 @@ metadata:
 Give the user a quick, read-only view of what the plugin has written. Change nothing.
 
 Wherever you show a note, show the line as it stands in its file, bracket included: `(2026-12, told by user)` or `(2026-12, found by Claude, check: ...)`. The bracket is how the user sees which lines are their own word and which ones you worked out, so do not shorten it, drop it or reword it ("told by you").
+
+`bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" track <topic>` prints a topic's notes that way, each followed by its track record in square brackets: how often it came up in a request, was corrected and was re-checked. `track repo` does the same for this repo's own notes, `track` for all. Take the lines from there and show the record with them.
 
 If the user asked about a period of time ("this week", "since November", "lately"), this is the wrong skill: use the digest skill, which answers from the change log.
 

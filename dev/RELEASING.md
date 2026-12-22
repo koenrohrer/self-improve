@@ -79,7 +79,7 @@ too.
     `python3 dev/check.py` (every check of `dev/test_si.py`, side by side),
     `python3 dev/test_secret_guard.py`, `bash plugin/hooks/si.sh --self-test`,
     `claude plugin validate plugin`, `python3 dev/test_docs.py`, `python3 dev/release_audit.py`;
-    `python3 dev/test_page.py` when the notes page changed.
+    `python3 dev/test_page.py` and `python3 dev/test_page_edit.py` when the notes page changed.
 
 15. **Check what no test checks.**
     - No secret value and nothing shaped like a token anywhere in the repo.
