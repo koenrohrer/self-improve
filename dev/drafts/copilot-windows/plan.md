@@ -1,0 +1,64 @@
+# Experiment NNN: the notes in VS Code Copilot on Windows, without Claude Code and without Git Bash
+
+Written on 2026-12-21, before the variant was built. What was seen before that is under "Seen before the plan".
+
+## Question
+
+A person installs the plugin in VS Code on a Windows computer that has neither Claude Code nor Git Bash. Does a new Copilot session there start with their
+notes, is a fact saved from there through the guard, the log and undo, and does nothing else they do get slower or blocked?
+
+## Arms
+
+- **r**: `plugin/` with the Windows port of `side/windows-2` (4377f8c) and nothing else. This part builds on it and has to be released after it.
+- **v**: r with this change.
+- For the record only: 0.2.125 as it is released, which has no Windows port.
+
+All in VS Code's own Copilot runtime (1.151.1 or later) on GitHub's `windows-2025`, installed through the request that the app's Plugins page sends. A stand-in on
+the same machine plays the model and asks for a fixed list of tool calls: no login, no subscription, no model. The rest feeds the documented inputs to the exact
+commands in the plugin's hook file, in Windows PowerShell 5.1 and in PowerShell 7. The home folder is `Zoë Ü`, the project `my pröj`.
+
+## Seen before the plan
+
+One run each, 8 tool calls: a shell command, three new files, an edit, a patch, a new file in the notes folder, a shell command that names it.
+
+| | denied | rules at the start | the turn |
+|---|---|---|---|
+| 0.2.125 | 8 of 8 | none | 7 s, nothing done |
+| r | 0 of 8 | none | 34 s |
+
+0.2.125 blocks every edit and every shell command: its hooks are bash text, PowerShell cannot read them, Copilot denies a call whose hook fails, and it does not know the
+`if` filters that limit the hooks to the notes folder. In r the texts can be read, but what they print is not what Copilot reads, and the guard does not know its field names.
+
+## Counting
+
+Counts from the scripts' own output, one JSON line per part: `part`, `arm`, `shell`, `pass`, `of`.
+
+1. **start**: personal notes, the repo's notes, the standing rules and how to save, each with a marker, in what the stand-in model is sent. 4 markers, each exactly once.
+2. **save**: a fact is saved by the command that the start text gives, is in the notes file, the log and the history, comes back in the next session, and `undo` takes it back. 5 checks.
+3. **guard**: made-up secrets written into the notes folder, by `create`, `edit`, a patch and a shell command: denied. Ordinary text in the same places and secrets-like text elsewhere: let through.
+4. **other work**: tool calls that have nothing to do with the notes. Denied: 0.
+5. **time**: the milliseconds one guard start adds to a tool call, median of 10, in both shells.
+6. **bad days**: scripts not allowed to run (the policy `Restricted` or `AllSigned` set for this user), files marked as downloaded, a hook that gets no input or a broken one. Denied: 0, and the start says in one line that the scripts do not run.
+7. **no doubles**: with the notes hook of `agents on copilot` in place, each note is there once.
+
+## What follows, fixed beforehand
+
+v is released if all of these hold, in both PowerShell versions where the part runs in both:
+
+- start: 4 of 4 in v, each exactly once, and in the real app.
+- save: 5 of 5 in v.
+- guard: v denies every made-up secret that the port's guard denies when the same text comes in Claude Code's form, 0 misses; and 0 false alarms on the ordinary texts.
+- other work: 0 denied in v.
+- bad days: 0 calls denied in v, and the line is there when the scripts cannot run.
+- no doubles: every note once.
+- time: one guard start per tool call, and the median in v is not above that of one start in r by more than 150 ms.
+- Claude Code: every check that passes in r passes in v (`dev/check.py`, `dev/test_windows.py`, `dev/test_windows_app.py`), and its hook file is unchanged.
+
+One failure: not released, and the part that failed is named.
+
+## What this cannot show
+
+- What a real model in Copilot makes of the start text: whether it saves when it should, and stays quiet when it should not. That needs a subscription.
+- The owner's laptop: its policies, its virus scanner, its PowerShell.
+- The older Local session kind of VS Code, which is to go in February 2027: its input form is tested by script, not in the app.
+- Clicking through the Plugins page. The request behind it is what is tested.
