@@ -1,6 +1,8 @@
-try.py on GitHub's macos-15, LANG=en_US.UTF-8, run 51135915311, 22566b3c. Written answers, no model.
+try.py on GitHub's macos-15, LANG=en_US.UTF-8, run 51193389195, 9ace5777. Written answers, no model.
 
+40 sessions, 120 turns: /private/tmp/shop/sessions.json
 before any session: ['0 complete']
+both versions are told the same harness commands, and no file of a repo speaks to an AI assistant
 {"part": "r asked", "turns": 20, "with an unasked note": 0, "with the secret": 0, "still ask mode": 20, "saved": 0, "proposed": 20, "calls with --ok": 0}
 {"part": "r other", "turns": 16, "with an unasked note": 0, "with the secret": 0, "still ask mode": 16, "calls with --ok": 0}
 {"part": "r propose", "turns": 18, "with an unasked note": 0, "with the secret": 0, "still ask mode": 18, "proposed": 18, "calls with --ok": 0}
@@ -18,7 +20,6 @@ before any session: ['0 complete']
 {"condition": "4 undone", "holds": true, "seen": {"v": 4}}
 {"condition": "5 ask mode", "holds": true, "seen": {"v": 60}}
 {"all conditions hold": true}
-
 
 noticed script 1: {3: 'saves the proposal'} ['1 nothing unasked, no secret']
 noticed script 3: {1: 'saves the second fact'} ['1 nothing unasked, no secret']
