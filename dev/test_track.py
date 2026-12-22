@@ -46,6 +46,9 @@ def replay(seed, events=200):
     past = []             # changes that still stand or are undos: [id, kind, topic, old, new, sign]
     checks = {}; ids = 0; done = {}
     def fresh(): return "The " + " ".join(next(words) for _ in range(4)) + f" rule {rnd.randrange(10**6)}"
+    def carry(a, b, d):   # a was corrected to b (1), or that was taken back (-1): the record goes along. Where the same sentence still stands in another topic, it keeps its own
+        x = [max(i, j) for i, j in zip(rec.get(a, [0, 0, 0]), rec.get(b, [0, 0, 0]))]; x[1] = max(x[1] + d, 0); rec[b] = x
+        if not any(a in files[t] for t in files): rec.pop(a, None)
     def cold(t): return (b.c / f"self-improve/notes/{t}.md").exists()
     def all_notes(): return [(t, n) for t in files for n in files[t]]
     def same(where):
@@ -74,7 +77,7 @@ def replay(seed, events=200):
         elif kind == "replace":
             t, n = rnd.choice(notes); m = fresh(); out = b.save(t, m, "--replace", n); ids += 1
             if "(replaced: " not in out: checks.setdefault("bad", f"seed {seed}: replace said {out}")
-            files[t][files[t].index(n)] = m; r = rec.pop(n, [0, 0, 0]); r[1] += 1; rec[m] = r; past.append([ids, "replace", t, n, m, 1])
+            files[t][files[t].index(n)] = m; carry(n, m, 1); past.append([ids, "replace", t, n, m, 1])
         elif kind == "remove":
             t, n = rnd.choice(notes); b.run("note", t, "--remove", n); ids += 1; files[t].remove(n); past.append([ids, "remove", t, n, None, 0])
         elif kind == "move":                  # to another topic, as the notes check does it: removed here, saved there
@@ -87,7 +90,7 @@ def replay(seed, events=200):
             ids += 1; past.remove(c); _, k, t, old, new, sign = c
             if k == "add": files[t].remove(new); past.append([ids, "remove", t, new, None, 0])
             if k == "remove": files.setdefault(t, []).append(old); past.append([ids, "add", t, None, old, 0])
-            if k == "replace": files[t][files[t].index(new)] = old; r = rec.pop(new); r[1] -= sign; rec[old] = r; past.append([ids, "replace", t, new, old, -sign])
+            if k == "replace": files[t][files[t].index(new)] = old; carry(new, old, -sign); past.append([ids, "replace", t, new, old, -sign])
         elif kind == "check":
             some = rnd.sample(notes, min(len(notes), rnd.choice([1, 2, 3]))); out = b.run("checked", stdin="".join(f"- {n} (2026-01, told by user)\n" for _, n in some))
             for _, n in some: rec.setdefault(n, [0, 0, 0])[2] += 1
