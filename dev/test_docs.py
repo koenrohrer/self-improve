@@ -62,11 +62,15 @@ ev = T("evals/README.md")
 ok("evals README: the number of experiments", re.search(rf"(?i)\b{re.escape(words(n))} experiments,", ev), words(n))
 
 # the evals page is what its builder makes from the data
-before = {p: (ROOT / p).read_bytes() for p in ("evals/README.md",)}
+before = {p: (ROOT / p).read_bytes() for p in ("evals/README.md", "evals/experiments.html")}
 built = subprocess.run([sys.executable, str(ROOT / "evals/build.py")], capture_output=True, text=True, cwd=ROOT)
 same = all((ROOT / p).read_bytes() == b for p, b in before.items())
 for p, b in before.items(): (ROOT / p).write_bytes(b)
-ok("evals README: rebuilding it from the data changes nothing", built.returncode == 0 and same, built.stderr[-300:])
+ok("evals README and experiments page: rebuilding them from the data changes nothing", built.returncode == 0 and same, built.stderr[-300:])
+
+# every number on the experiments page is the repo's
+site = subprocess.run([sys.executable, str(ROOT / "dev/test_experiments_page.py")], capture_output=True, text=True)
+ok("experiments page: every number is the repo's", site.returncode == 0, (site.stdout + site.stderr)[-300:])
 
 # the README's pictures are what their script draws from the repo as it is, and every picture it shows exists
 art = subprocess.run([sys.executable, str(ROOT / "dev/readme_art.py"), "--check"], capture_output=True, text=True)

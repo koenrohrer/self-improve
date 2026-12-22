@@ -486,6 +486,8 @@ def main():
     for theme in THEMES:
         chart_criteria(theme, png); chart_models(theme, png); chart_worked_out(theme, png); chart_scenarios(theme, png)
     refresh_readme()
+    import experiments_page
+    experiments_page.main()                 # evals/experiments.html
     rows = scenario_rows()
     n = sum(len(r[2]) for r in rows); held = sum(s == "held" for r in rows for s in r[2])
     for line in sorted(set(OVERFLOW)):
