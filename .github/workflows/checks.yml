@@ -115,3 +115,43 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "9001", SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r && git archive -o ../r/r.tar da5403a6 plugin && tar -xf ../r/r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/guard-gaps/probe.py ../r/plugin plugin
+        shell: bash
+  trial-wide:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env: {SEED: "9002", SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir ../w && cp -R plugin ../w/plugin && sed -i "s|^VAL='.*|VAL='[A-Za-z0-9/+_.=!@#%\&-]{16,}'|" ../w/plugin/hooks/secret-guard.sh && grep '^VAL' ../w/plugin/hooks/secret-guard.sh
+          python3 -I dev/drafts/guard-gaps/probe.py plugin ../w/plugin
+  creddata:
+    strategy:
+      fail-fast: false
+      matrix: {half: [held, tune]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r ../w && git archive -o ../r/r.tar da5403a6 plugin && tar -xf ../r/r.tar -C ../r
+          cp -R plugin ../w/plugin && sed -i "s|^VAL='.*|VAL='[A-Za-z0-9/+_.=!@#%\&-]{16,}'|" ../w/plugin/hooks/secret-guard.sh
+          mkdir ../CredData && cd ../CredData && git init -q . && git fetch -q --depth 1 https://github.com/Samsung/CredData 69d7ecafcba0274762d92aaf23f25c652292c31d && git checkout -q FETCH_HEAD
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
+          /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; du -sh data
+      - run: for g in ../r/plugin plugin ../w/plugin; do echo "ARM ${{ matrix.half }} $g"; python3 -I evals/guard/score_creddata.py ../CredData --half ${{ matrix.half }} --jobs 6 --guard $g/hooks/secret-guard.sh; done
