@@ -48,3 +48,37 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  probe:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [81, 82, 83]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir r v && git archive 55798c4cb66230a7e7b7b0b8a5af65c1d083e70c plugin | tar -x -C r && (cd v && cp -R ../r/plugin . && cd plugin && patch -s -p1 < ../../dev/drafts/track/plugin.patch)
+          py=python3; [ "$RUNNER_OS" = Windows ] && py=python
+          time SEED=${{ matrix.seed }} $py -I dev/drafts/track/probe.py r/plugin v/plugin
+  many:
+    strategy: {fail-fast: false, matrix: {from: [600, 612, 624, 636, 648]}}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir r v && git archive 55798c4cb66230a7e7b7b0b8a5af65c1d083e70c plugin | tar -x -C r && (cd v && cp -R ../r/plugin . && cd plugin && patch -s -p1 < ../../dev/drafts/track/plugin.patch)
+          for s in $(seq ${{ matrix.from }} $((${{ matrix.from }} + 11))); do SEED=$s python3 -I dev/pdbg.py r/plugin v/plugin | tail -8 | cut -c1-420; done
+          python3 dev/test_track.py --seeds 6 --first ${{ matrix.from }} | tail -12
+  tryout:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir r && git archive 55798c4cb66230a7e7b7b0b8a5af65c1d083e70c plugin | tar -x -C r && (cd r/plugin && patch -s -p1 < ../../dev/drafts/track/plugin.patch)
+          python3 dev/drafts/stale/tryout.py "$RUNNER_TEMP/world" r/plugin plugin
