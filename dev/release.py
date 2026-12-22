@@ -46,7 +46,7 @@ def check():
 
 def bump():
     old = version(); new = ".".join(old.split(".")[:2] + [str(int(old.split(".")[2]) + 1)])
-    for f, a in [(MANIFEST, f'"version": "{old}"'), ("evals/data/results.json", f'"plugin_version": "{old}"')] + [(str(p.relative_to(ROOT)), f'version: "{old}"') for p in sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))]:
+    for f, a in [(MANIFEST, f'"version": "{old}"'), ("plugin/plugin.json", f'"version": "{old}"'), ("evals/data/results.json", f'"plugin_version": "{old}"')] + [(str(p.relative_to(ROOT)), f'version: "{old}"') for p in sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))]:
         t = (ROOT / f).read_text(encoding="utf-8")
         if t.count(a) != 1: stop(f"{f} has {t.count(a)} times {a}")
         (ROOT / f).write_text(t.replace(a, a.replace(old, new)), encoding="utf-8")
