@@ -18,11 +18,12 @@ Experiments 232 and 235 changed the bash scripts only. On Windows without Git Ba
 
 ## Seen before the plan
 
-The change was built against these same tests, so they are not new to it. On GitHub's Windows machines, with seed 1 and, for the probe as it is now, 44:
+The change was built against these same tests, so they are not new to it. On GitHub's Windows machines, on 2026-12-22, with seed 1, with 44 before the changes for Copilot, with 45 on the state with experiment 242, and with 46 on `side/base-245`:
 
-- With seed 44 every condition below was met. 524 cases of a user who is asked and 306 of a file changed by hand got the same answer as in bash in both PowerShells; 281 steps on notes gave the same files; the real app passed 30 of 30 checks with v. With r none of four told lines was kept there and the `AGENTS.md` was no longer loaded.
+- With 45 and 46 every condition below was met. 524 cases of a user who is asked and 326 of a file changed by hand got the same answer as in bash in both PowerShells; 289 and 292 steps on notes gave the same files. v passed 30 of 30 checks in the real Claude Code and 14 of 14 in VS Code's Copilot, with PowerShell 7 and without. With r none of four told lines was kept in Claude Code, and the `AGENTS.md` was no longer loaded.
 - Of 21 commands of the PowerShell tool that lose a line 12 are refused, by bash's rules and so by these. Not refused: `del`, `ri`, a name set with blanks around `=`, `Rename-Item`, `Copy-Item` onto the file, `[IO.File]::Delete`, a list piped into `Remove-Item`, `New-Item -Force`. Of 6 that keep it none is refused.
-- Medians: a call refused in ask mode 616 ms in PowerShell 5.1 and 638 in 7, the guard 392 and 444, the request hook 396 and 440. A command of 40 KB takes about one second.
+- Medians with 44, 45 and 46: a call refused in ask mode 616, 771 and 813 ms in PowerShell 5.1 and 638, 810 and 840 in 7; the guard 392, 501 and 530, and 444, 582 and 596; the request hook 396, 520 and 525, and 440, 566 and 590. A command of 40 KB takes 1.0 to 1.4 seconds.
+- `both` took 671 seconds with 46, with 24 rounds of steps. It has 12 now, so that it stays under 10 minutes.
 - Faults found and repaired on the way: curly quotes, which PowerShell takes for straight ones, `--%`, behind which no quote counts, and a tab or Windows line end behind a wildcard each opened a way round the lock. All are cases of `locks` now. The last one is in the bash script of experiment 239 as well (tab only since its repair), told to that session.
 - `'x' > file` first got past the lock in the app and was put down to the guard's filters. That was wrong: the rule for `>` did not know a path with a blank in it (repaired in experiment 239, and here).
 
@@ -32,7 +33,7 @@ The change was built against these same tests, so they are not new to it. On Git
 
 1. **Every system:** which files differ, and which entries of `hooks.json`.
 2. **Windows with Git Bash, `locks`:** cases of ask mode through the bash functions and those of both PowerShells: every wording of the user that `dev/test_si.py` has, 400 mixtures of them, with messages in parts, several questions in one dialog and copies in the record; every shell command there, 27 commands of the PowerShell tool, 200 made-up edits. Apart from these, against what is known and not against bash: 4 harmless notes and 16 ways round the lock.
-3. **Windows with Git Bash, `both`:** the guard's rules and 24 rounds of steps on notes, in bash, in PowerShell and taking turns; every second round in ask mode, over six kinds of repo with and without an `AGENTS.md`.
+3. **Windows with Git Bash, `both`:** the guard's rules and 12 rounds of steps on notes, in bash, in PowerShell and taking turns; every second round in ask mode, over six kinds of repo with and without an `AGENTS.md`.
 4. **Windows with every bash taken away, `alone`:** v by its real hook commands in PowerShell 5.1 and 7, with `own.ps1` broken in four ways.
 5. **There, `app`:** r and v in the real Claude Code of that day, with a stand-in for the model that asks for a fixed list of tool calls.
 6. **There, `copilot`:** v by the commands of Copilot's own hook file, in both PowerShells: all checks of experiment 240, and ask mode.

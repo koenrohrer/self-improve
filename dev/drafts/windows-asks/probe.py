@@ -8,7 +8,7 @@ for x, p in zip("rv", sys.argv[1:3]):
     ARMS[x] = T / x / "plugin"; shutil.copytree(p, ARMS[x])
     for f in ARMS[x].rglob("*"): os.utime(f, (1.7e9, 1.7e9))        # both arms get the same file dates
 os.environ.update(SI_PLUGIN=str(ARMS["v"]), PLUGIN=str(ARMS["v"]), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
-for k, v in (("SEED", "1"), ("N", "1000"), ("SEQ", "24"), ("LOCK", "400")): os.environ.setdefault(k, v)
+for k, v in (("SEED", "1"), ("N", "1000"), ("SEQ", "12"), ("LOCK", "400")): os.environ.setdefault(k, v)
 seen = []; t0 = time.time()
 def ok(name, good, detail=""): seen.append((name, bool(good)))
 def say(part, **k): print(json.dumps({"part": part, "seed": os.environ["SEED"], **k, "seconds": round(time.time() - t0)}), flush=True)

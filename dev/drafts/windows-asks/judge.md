@@ -16,4 +16,4 @@ Each line has `part`, `seed`, `checks`, `passed` and `seconds`. A part that is m
 
 `PART` names one part, so that each can run on a machine of its own. `alone`, `app`, `copilot` and `vscode` need every bash taken away first, `app` Claude Code, `vscode` VS Code and `ws`: see the jobs `windows-without-git-bash` and `copilot-windows`. The checkout has to have v's bash scripts, which are those of r.
 
-@TIMES@
+r is the state of `side/base-245` (a815b692). A trial there (seed 46) took, in seconds: `locks` 124, `alone` 370, `app` 181, `copilot` 321, `vscode` 87 to 98 for both arms; `both` see the plan.
