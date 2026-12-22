@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index 57311b2..61d2565 100644
+index 57311b2..60066de 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -16,7 +16,7 @@ jobs:
@@ -11,21 +11,42 @@ index 57311b2..61d2565 100644
      runs-on: ${{ matrix.os }}
      timeout-minutes: 15
      steps:
-@@ -26,7 +26,7 @@ jobs:
-     strategy:
-       fail-fast: false
-       matrix:
--        part: [check, test_secret_guard]      # check runs every section of test_si side by side
-+        part: [check, test_secret_guard, test_team]      # check runs every section of test_si side by side
-     runs-on: windows-2025
-     timeout-minutes: 20
-     env: {PYTHONUTF8: "1"}
+diff --git a/dev/check.py b/dev/check.py
+index e77e6e5..f15c178 100644
+--- a/dev/check.py
++++ b/dev/check.py
+@@ -172,9 +172,10 @@ def main(words, times=False, save=None, changed=False):
+         for x in sorted(out, key=lambda x: -x["seconds"]): print(f"{x['seconds']:7.2f} s {len(x['results']):4d} checks, {x['repeated']:3d} statements repeated  {p.title[x['section']][:90]}")
+     for n, _, d in bad: print("FAIL", n, "\n    ", d.strip())
+     for x in again: print("run again alone, because it has a time limit:", x[:100])
+-    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s")
++    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
+     if save: Path(save).write_text(json.dumps(res))
+-    return bool(bad) or not todo
++    other = not words and subprocess.run([sys.executable, "-B", str(HERE / "test_team.py")]).returncode      # the team's notes have a test file of their own
++    return bool(bad) or not todo or bool(other)
+ 
+ if __name__ == "__main__":
+     a = sys.argv[1:]
+diff --git a/dev/release.py b/dev/release.py
+index 28d708e..92a82aa 100644
+--- a/dev/release.py
++++ b/dev/release.py
+@@ -37,7 +37,7 @@ def page():
+ def check():
+     py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))
+     cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
+-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
++    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_team": py("test_team.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+             "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
+     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
+     with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_team.py b/dev/test_team.py
 new file mode 100644
-index 0000000..9768b63
+index 0000000..481a798
 --- /dev/null
 +++ b/dev/test_team.py
-@@ -0,0 +1,175 @@
+@@ -0,0 +1,177 @@
 +#!/usr/bin/env python3
 +"""A correction one person merged reaches another person's next session (lib/team.sh). Run: python3 dev/test_team.py
 +Two made-up people, throwaway home folders, a remote on this disk; the hooks run as hooks.json registers them. PLUGIN=<folder> checks another copy of the plugin, WAIT=2 does not wait long for what never comes."""
@@ -50,7 +71,9 @@ index 0000000..9768b63
 +
 +class World:
 +    """A remote, Dana's clone, and Sam: a home folder with notes and a clone that company_notes names."""
++    n = 0
 +    def __init__(self, files, own=None, folder="team-notes", update="company_update: on\n"):
++        World.n += 1; self.lang = {} if World.n % 2 else {"LANG": "en_US.UTF-8"}      # every other one as in a Mac's own terminal, where the old bash counts letters and not bytes
 +        self.d = Path(tempfile.mkdtemp(dir=TOP)); self.home = self.d / "sam"; self.c = self.home / ".claude"; self.dana = self.d / "dana"; self.proj = self.d / "proj"; self.proj.mkdir(); self.dana.mkdir()
 +        git(self.dana, "init", "-q", "-b", "main"); [put(self.dana / k, v) for k, v in files.items()]; git(self.dana, "add", "-A"); git(self.dana, "commit", "-qm", "one")
 +        self.origin = self.d / "origin.git"; git(self.d, "clone", "-q", "--bare", str(self.dana), str(self.origin)); git(self.dana, "remote", "add", "origin", str(self.origin))
@@ -61,7 +84,7 @@ index 0000000..9768b63
 +    def hook(self, event, sid, env=None, **f):
 +        out = err = ""; rc = 0
 +        for h in [h for g in HOOKS[event] for h in g["hooks"] if not h.get("async")][-1:]:      # the last one: at the start of a session the first only prints the rules
-+            e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": PLUGIN.as_posix(), "SELF_IMPROVE_STEER": "light", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}, **(env or {})}
++            e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": PLUGIN.as_posix(), "SELF_IMPROVE_STEER": "light", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **self.lang, **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}, **(env or {})}
 +            if NT: e["USERPROFILE"] = str(self.home)
 +            p = subprocess.run([BASH, "-c", h["command"]], input=json.dumps({"session_id": sid, "cwd": self.proj.as_posix(), **f}), capture_output=True, text=True, encoding="utf-8", env=e, cwd=self.proj)
 +            out += p.stdout; err += p.stderr; rc |= p.returncode
@@ -69,7 +92,7 @@ index 0000000..9768b63
 +    def start(self, sid, **k): return self.hook("SessionStart", sid, source="startup", **k)
 +    def ask(self, sid, text="run the tests", **k): return self.hook("UserPromptSubmit", sid, prompt=text, **k)
 +    def cmd(self, *a, env=None):
-+        p = subprocess.run([BASH, (PLUGIN / "hooks/si.sh").as_posix(), *a], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env={**os.environ, "HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-21", **(env or {})}, cwd=self.proj); return p.stdout + p.stderr
++        p = subprocess.run([BASH, (PLUGIN / "hooks/si.sh").as_posix(), *a], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env={**os.environ, "HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-21", **self.lang, **(env or {})}, cwd=self.proj); return p.stdout + p.stderr
 +    def merge(self, files, branch=False):
 +        if branch: git(self.dana, "switch", "-qc", "notes/fix")
 +        for k, v in files.items(): (self.dana / k).unlink() if v is None else put(self.dana / k, v)

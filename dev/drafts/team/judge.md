@@ -15,3 +15,8 @@ One JSON line per part, the name in `part`. `win` = Windows. All must hold in al
 | 7 | the check runs | every job but `docs` passes |
 
 Run it without `SKIP` and without `N`. Seeds 900 to 902 and 911 to 915 are used.
+
+## Which patches
+
+`plugin.patch` and `tests.patch` are cut from `origin/side/next-base`. After the release of import (0.2.131) some lines next to them are different: use `after-import/plugin.patch` and `after-import/tests.patch` then, the same change cut from `origin/side/import-2` (855d173).
+`tests.patch` also names `test_team.py` in `dev/check.py`, `dev/release.py` and `checks.yml`; on Windows `check` runs it.
