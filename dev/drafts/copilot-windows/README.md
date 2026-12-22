@@ -9,4 +9,5 @@
 | `docs.patch` | the guide, `docs/copilot-windows.md` |
 | `plan.md`, `judge.md`, `probe.py` | the experiment; the conditions were written before the variant |
 | `texts.md` | changelog, limits, reference, README, work list |
+| `results.md` | the judged run |
 | `notes.md` | the documentation with pages and date, what was seen, decisions, what is open |
