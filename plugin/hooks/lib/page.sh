@@ -7,6 +7,15 @@ jlines() {  # jlines [MAX] -> sets JL to a JSON array of the lines in L
   for (( i = 0; i < n; i++ )); do jstr "${L[$i]}"; out+="${out:+,}$J"; done
   JL="[$out]"
 }
+page_key() {  # page_key -> PKEY: what a text copied from the page has to carry, so that no other page can imitate one; made once, kept beside the page
+  PKEY=""; [ -f "$SI/page.key" ] && IFS= read -r PKEY < "$SI/page.key"
+  [[ $PKEY =~ ^[A-Za-z0-9]{24}$ ]] && return 0
+  local LC_ALL=C c i
+  PKEY=""
+  for (( i = 0; i < 40 && ${#PKEY} < 24; i++ )); do c=""; IFS= read -r -d '' -n 64 c < /dev/urandom; PKEY+="${c//[^A-Za-z0-9]/}"; done 2>/dev/null
+  PKEY="${PKEY:0:24}"
+  [ "${#PKEY}" = 24 ] && (umask 077; printf '%s\n' "$PKEY" > "$SI/page.key") 2>/dev/null || PKEY=""      # no key: the page copies requests for Claude, as before
+}
 build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR and returns 1
   PAGE_ERR=""
   local dir="${1%/}" f name nj files="" skills="" repo="null" cap=30 gen="" logj json tmp rc line found=0
@@ -97,12 +106,18 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
     [ "$omore" -gt 0 ] && own+=("and $omore more")
     for ol in "${own[@]}"; do jstr "$ol"; ownj+="${ownj:+,}$J"; done
   fi
+  # for editing on the page: the changes that can be taken back, and what came of the edits pasted so far
+  local histj donej hl=()
+  read_lines "$SI/page-edits.done"; jlines; donej="$JL"
+  read_lines "$HIST"; for line in "${L[@]}"; do case "$line" in [-+@]*) hl+=("$line") ;; esac; done
+  L=("${hl[@]}"); jlines; histj="$JL"
+  [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
+  page_key
   jstr "$gen"; nj="$J"; jstr "$LOG"
-  json="{\"own\":[$ownj],\"build\":\"$bid\",\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"repos\":[$others],\"log\":$logj,\"logPath\":$J,\"skills\":[$skills],\"mode\":$mode,\"digest\":$dig,\"cleanupDue\":$cdue,\"digestDue\":$ddue,\"once\":$oncej}"
+  json="{\"key\":\"$PKEY\",\"history\":$histj,\"edits\":$donej,\"own\":[$ownj],\"build\":\"$bid\",\"generated\":$nj,\"cap\":$cap,\"files\":[$files],\"repo\":$repo,\"repos\":[$others],\"log\":$logj,\"logPath\":$J,\"skills\":[$skills],\"mode\":$mode,\"digest\":$dig,\"cleanupDue\":$cdue,\"digestDue\":$ddue,\"once\":$oncej}"
 
   found=0
-  [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
-  tmp="$SI/page.tmp.$$"
+  tmp="$SI/page.tmp.$$"; (umask 077; : > "$tmp") 2>/dev/null      # the page has the key in it: for this user only
   {
     {   # copy the template line by line; the data goes into the one line that holds the placeholder
       while IFS= read -r line || [ -n "$line" ]; do
@@ -125,7 +140,7 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
 page_stale() {  # page_stale DIR -> true when the page exists and something it shows is newer than it
   [ -f "$PAGE" ] || return 1
   local dir="${1%/}" f built=""
-  for f in "$RULES" "$D/skills" "$RULES"/*.md "$COLD" "$COLD"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list"; do
+  for f in "$RULES" "$D/skills" "$RULES"/*.md "$COLD" "$COLD"/*.md "$LOG" "$SETTINGS" "$D"/skills/*/SKILL.md "$dir/CLAUDE.local.md" "$TEMPLATE" "$SI/repos.list" "$SI/page-edits.done"; do
     [[ $f == */SKILL.md ]] && [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue  # a plugin, not a personal skill
     [ -e "$f" ] && newer "$f" "$PAGE" && return 0
   done
