@@ -654,8 +654,8 @@ read_input() { # INPUT = all of stdin
   # starting a program; if there is more, one `cat` reads the rest in large blocks.
   local more
   INPUT=""
-  IFS= read -r -d '' -n 1024 INPUT || true
-  if [ "${#INPUT}" -ge 1024 ]; then
+  # Whether that was all, read itself says. Counting does not: the bash of a Mac stops after 1024 bytes, which are fewer characters as soon as one is not ASCII.
+  if IFS= read -r -d '' -n 1024 INPUT; then
     more=$(cat 2>/dev/null; printf x) || true
     INPUT+=${more%x}
   fi

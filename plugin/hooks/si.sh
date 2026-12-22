@@ -121,8 +121,8 @@ read_input() { # INPUT = all of stdin
   # starting a program; if there is more, one `cat` reads the rest in large blocks.
   local more
   INPUT=""
-  IFS= read -r -d '' -n 1024 INPUT || true
-  if [ "${#INPUT}" -ge 1024 ]; then
+  # Whether that was all, read itself says. Counting does not: the bash of a Mac stops after 1024 bytes, which are fewer characters as soon as one is not ASCII.
+  if IFS= read -r -d '' -n 1024 INPUT; then
     more=$(cat 2>/dev/null; printf x) || true
     INPUT+=${more%x}
   fi
@@ -933,7 +933,7 @@ mode_prompt() {
 # The plugin reads it at the start of a session and never writes to it: a change goes in the way the team
 # changes that repo. What fits in 3,000 characters is shown; the other files are named.
 company_block() {
-  local dir f name body total=0 shown=0 rest=""
+  local dir f name body cut total=0 shown=0 rest=""
   setting company_notes ""; dir="$V"
   [ -n "$dir" ] || return 0
   case "$dir" in "~"|"~/"*) dir="$H${dir#\~}" ;; esac
@@ -946,9 +946,9 @@ company_block() {
     shopt -s nocasematch
     case "$name" in readme.md|contributing.md|license.md|changelog.md|code_of_conduct.md|security.md) shopt -u nocasematch; continue ;; esac
     shopt -u nocasematch
-    body=""; IFS= read -r -d '' -n 3001 body < "$f" || true     # no more than can be shown: a huge file costs nothing
+    body=""; cut=0; IFS= read -r -d '' -n 12001 body < "$f" && cut=1     # a huge file costs nothing: 3,000 characters have at most 12,000 bytes, and the bash of a Mac counts bytes here
     body="${body%$'\n'}"
-    if [ $((total + ${#body})) -le 3000 ]; then
+    if [ "$cut" = 0 ] && [ $((total + ${#body})) -le 3000 ]; then
       [ "$shown" = 0 ] && printf '%s\n' "self-improve: company notes, shared by the user's team and kept in $dir. They hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins, except a note whose brackets say \"shared with the team\": the user gave that one to the team, so where a company note now says otherwise about the same thing, the company note holds: use it, say so in one line, and replace the user's line with the company note's wording through the note command's --replace. That folder is the team's: do not change it in place. A change reaches it only as a branch for a pull request, which the share-notes skill makes when the user asks. If the user states something that differs from a company note, save it as their own note in the usual way and say in one line that the company note says otherwise."
       printf '\n[%s]\n%s\n' "$name" "$body"
       total=$((total + ${#body})); shown=$((shown + 1))
