@@ -6,7 +6,8 @@
 # lock, so two sessions that add to one file at the same moment both keep their line. Claude decides
 # what is worth a note and which topic it belongs to; the rest is here, where it cannot be got wrong.
 #
-#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--alone "<words>"] [--with "<words>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+#   --alone and --with: other words for the note, which the prompt hook knows it by (related_notes)
 #   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--session ID] [--dir DIR]
 note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
   OTHERWISE=""
@@ -67,7 +68,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
 }
 
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
+  local where="${1:-}" check="" replace="" remove="" from="" alone="" with="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -75,11 +76,13 @@ mode_note() {
       --replace) replace="${2:-}"; shift ;;
       --remove)  remove="${2:-}"; shift ;;
       --from)    from="${2:-}"; shift ;;
+      --alone)   alone="${2:-}"; shift ;;
+      --with)    with="${2:-}"; shift ;;
       --ok)      okd=1 ;;
       --asked)   asked=1 ;;
       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
       --dir)     dir="${2:-}"; shift ;;
-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok] [--asked], with the fact on stdin."; return 2 ;;
+      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--alone \"<words>\"] [--with \"<words>\"] [--ok] [--asked], with the fact on stdin."; return 2 ;;
     esac
     shift
   done
@@ -105,7 +108,8 @@ mode_note() {
     [ "${#facts[@]}" -gt 0 ] || { echo "Not saved: no fact was given. Put it on stdin, one fact per line."; return 2; }
     # --from: where the fact came from, for the change log only; one short line
     from="${from//[$'\r\n\t']/ }"; from="${from#"${from%%[![:space:]]*}"}"; from="${from%"${from##*[![:space:]]}"}"; from="${from:0:120}"
-    for line in "${facts[@]}" "$check" "$from"; do
+    for line in "${facts[@]}" "$check" "$from" "${alone:+$alone }$with"; do
+      [ -n "$line" ] || continue
       if note_secret "$line"; then
         echo "Not saved: the text looks like it contains $KIND. A secret value is never saved. Save where it lives instead (the name of the variable, or the vault path), and tell the user in one line that the value was left out."
         return 0
@@ -194,9 +198,12 @@ mode_note() {
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
   fi
-  W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1))
+  W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
+  [ -n "$topic" ] || { alone=""; with=""; }      # a repo's own notes are always loaded there
+  stems "$alone"; alone="$OUT"; stems "$with"; with="$OUT"
   for line in "${new[@]}"; do
     fact_text "$line"; low="$FT"
+    [ "$alone$with" = "  " ] || RNEW+=("${name%.md}"$'\t'"$alone"$'\t'"$with"$'\t'"$low")
     # already there, word for word?
     n=0
     shopt -s nocasematch
@@ -204,7 +211,7 @@ mode_note() {
       if is_fact "${W[$i]}"; then fact_text "${W[$i]}"; [[ $FT == "$low" ]] && [ "$i" != "${k:-x}" ] && n=1; fi
     done
     shopt -u nocasematch
-    if [ "$n" = 1 ]; then said+=("Already saved, nothing written: $low -> $shown"); continue; fi
+    if [ "$n" = 1 ]; then said+=("Already saved, nothing written${RNEW[0]:+ but its related words}: $low -> $shown"); continue; fi
     if [ -n "$replace" ]; then
       old_line "${W[$k]}"
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null

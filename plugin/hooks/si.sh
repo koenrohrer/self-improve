@@ -12,6 +12,7 @@
 #   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
+#   si.sh related                the notes that are not loaded and have no other words beside them yet (notes-cleanup skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
@@ -40,6 +41,7 @@ LOG="$SI/log.md"
 PAGE="$SI/notes.html"
 COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
 INDEX="$RULES/self-improve-index.md"
+RELATED="$SI/related"      # other words for a note, one line per note: topic, telling words, supporting words, the note
 HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
 INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
 SRC="${BASH_SOURCE[0]}"
@@ -129,6 +131,16 @@ read_input() { # INPUT = all of stdin
     more=$(cat 2>/dev/null; printf x) || true
     INPUT+=${more%x}
   fi
+}
+word_stem() {  # word_stem WORD -> WS: the word without its ending, so that "merged" meets "merging". What is kept beside a note and what a request says go through it alike, both with nocasematch on
+  WS="$1"
+  case "$1" in *ss) ;; ???*ing) WS="${1%???}" ;; ???*ed|???*es) WS="${1%??}" ;; ???*[se]) WS="${1%?}" ;; esac
+}
+stems() {  # stems TEXT -> OUT: its words without their endings, each once, a blank around each
+  local w had; OUT=" "
+  shopt -q nocasematch; had=$?; shopt -s nocasematch
+  for w in ${1//[^A-Za-z0-9_]/ }; do word_stem "$w"; [[ $OUT == *" $WS "* ]] || OUT+="$WS "; done
+  [ "$had" = 0 ] || shopt -u nocasematch
 }
 plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words), at most 8; N = how many
   local w ws=()
@@ -473,6 +485,7 @@ case "${1:-}" in
   own-memory)                      load memory ;;
   told)                            load told note ;;
   note)                            load note history layers switches ;;
+  related)                         load layers note ;;
   history)                         load history note ;;
   undo)                            load history note layers ;;
   sessions)                        load sessions note ;;
@@ -498,6 +511,7 @@ case "${1:-}" in
   own-memory)    mode_own_memory "${2:-}" ;;
   told)          mode_told "${2:-}" ;;
   note)          shift; mode_note "$@" ;;
+  related)       mode_related ;;
   history)       mode_history "${2:-}" ;;
   undo)          mode_undo "${2:-}" ;;
   sessions)      shift; mode_sessions "$@" ;;
@@ -506,5 +520,5 @@ case "${1:-}" in
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|related|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac

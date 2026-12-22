@@ -378,16 +378,29 @@ mode_prompt() {
   shopt -u nocasematch
 
   # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
+  # The same when it says it in other words: those kept beside a note (layers.sh) count two each when they are telling, one when they
+  # are not, and three within one note are enough. The topic that fits best is named, two only when they fit equally well.
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
-    local kl=() kline kname kwords kw khits kdone kn=0 flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
+    local kl=() kline kname kwords kw khits kdone flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
+    local rel="" rw rhits=() rline ra rb rs rbest=" " kbest=2 knames=()
     read_lines "$COLD/.keys"; kl=("${L[@]}")
     shopt -s nocasematch
+    if [ -f "$COLD/.related" ]; then
+      read_lines "$COLD/.related"; rel=" ${L[*]}"
+      stems "${prompt:0:2000}"
+      for rw in $OUT; do [[ $rel == *" $rw "* ]] && rhits+=("$rw"); done
+      [ "${#rhits[@]}" -ge 2 ] && for rline in "${L[@]}"; do
+        ra="${rline#*$'\t'}"; rb="${ra#*$'\t'}"; ra="${ra%%$'\t'*}"; rs=0
+        for rw in "${rhits[@]}"; do if [[ $ra == *" $rw "* ]]; then rs=$((rs + 2)); elif [[ $rb == *" $rw "* ]]; then rs=$((rs + 1)); fi; done
+        [ "$rs" -ge 3 ] && rbest+="${rline%%$'\t'*}:$rs "
+      done
+    fi
     for kline in "${kl[@]}"; do
       kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
       [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] || continue
       khits=0
       # a word counts with or without a plural s ("postmortem" for the topic postmortems)
-      if [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]]; then khits=2
+      if [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]]; then khits=99
       else
         kdone=" "         # a keys file written before 0.2.64 may still hold both forms of a word: count the word once
         for kw in $kwords; do
@@ -395,13 +408,17 @@ mode_prompt() {
           [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
         done
       fi
-      if [ "$khits" -ge 2 ]; then
-        kn=$((kn + 1)); [ "$kn" -gt 2 ] && break
-        extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
-      fi
+      # a topic with such words needs three of its own as well: two everyday words ("table", "column") named it too easily
+      if [ "$khits" -lt 99 ]; then if [[ $rel == *" $kname"$'\t'* ]]; then khits=$((khits >= 3 ? 3 : 0)); elif [ "$khits" -gt 2 ]; then khits=2; fi; fi
+      [[ $rbest == *" $kname:"* ]] && for rw in $rbest; do [ "${rw%:*}" = "$kname" ] && [ "${rw##*:}" -gt "$khits" ] && khits="${rw##*:}"; done
+      [ "$khits" -gt "$kbest" ] && { kbest="$khits"; knames=(); }
+      [ "$khits" = "$kbest" ] && [ "${#knames[@]}" -lt 2 ] && knames+=("$kname")
     done
     shopt -u nocasematch
-    [ "$kn" = 0 ] && cold_quiet=1
+    for kname in "${knames[@]}"; do
+      extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
+    done
+    [ "${#knames[@]}" = 0 ] && cold_quiet=1
   fi
 
   # Build one line. It names only what this request might be, so there is no list to report on.

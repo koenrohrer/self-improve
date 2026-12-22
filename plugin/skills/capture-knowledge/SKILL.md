@@ -62,6 +62,22 @@ Never write notes into the repo's `CLAUDE.md`, README or docs. Those belong to t
 
 One fact per line. Each line has to make sense on its own in any repo, so it names what it applies to: the tool, the system, or the repo and command. Write "Terraform prod applies in infra-live (`make apply-prod`) need CHANGE_TICKET=CHG-<number>", not "Prod applies need a change ticket". The test: would a session in a different repo know whether this line is about its work?
 
+## Other words for the note
+
+A topic that is not loaded is named to a later session when the request sounds like it. So the command also takes the words that such a request may use when it needs this note but says it differently; they are kept beside the note, not in it. Give both lists with every note, except under `working-style`, `conventions`, `about-me` and `repo`, which are always loaded.
+
+Before you choose them, picture six requests as people type them, by someone who has forgotten the note and names neither the topic nor its words: a task that would go against the note; a question who, when, where or how long; a complaint about what goes wrong; the job around it; one that only names an example of the thing (a product, a place, a kind); one by someone who is not an expert. Take the words from those.
+
+- `--alone "<words>"`: 8 to 12 words that mean this topic and nothing else: other names for the thing, names of products that do it, its parts, commands and jargon, typical examples of it. Test each one: if it could also stand in a request about something else ("tunnel" in a game, "proxy" in code), it goes into `--with`.
+- `--with "<words>"`: 30 to 40 words that fit the note but other work too, of which two or three together point to it: nouns and verbs from the six requests, for the thing, the people and places involved, what they do and what they see; also plain words for it that a non-expert would use, and examples of its kind (for a vpn: hotel, train, airport).
+
+Single lower-case words, base form, no phrases and no hyphens. Not the note's own words, no question words (who, when, how), and none that fit any work at all (add, fix, change, check, update, write, show, find, build, command, time, day, new, next, problem, file, list). Example, topic `vpn`, note "Contractors get vpn access through the Gatekeeper form, never by mail":
+
+```
+--alone "wireguard anyconnect openvpn tailscale openconnect intranet globalprotect zscaler"
+--with "tunnel proxy freelancer external agency consultant connect home hotel laptop login network reach account credentials temporary office remote join client unreachable outside colleague wifi internal partner device phone travel abroad permission blocked timeout server desk"
+```
+
 ## Saving
 
 One command writes the note. Give it the topic and put the fact on its own line between the two `FACT` markers (several facts for the same topic: one per line):

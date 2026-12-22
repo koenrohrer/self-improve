@@ -66,6 +66,40 @@ write_index() {  # rewrite the index of topics that are not loaded; no such topi
   write_file "$INDEX"
   W=("${keys[@]}"); write_file "$COLD/.keys"
 }
+# Other words for a note, given when it is saved: what a request may say that needs the note and shares no word with it.
+# They stand beside the notes and never in them. A line goes when its note goes, however that happened, so nothing of a removed note stays.
+related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note is gone, and write $COLD/.related: the lines of the topics that are not loaded, for the prompt hook
+  [ -f "$RELATED" ] || [ "${#RNEW[@]}" -gt 0 ] || return 0
+  local tab=$'\t' line name fact new last="" body="" old=() keep=() cold=()
+  read_lines "$RELATED"; old=("${L[@]}")
+  for line in "${old[@]}" "${RNEW[@]}"; do
+    name="${line%%$tab*}"; fact="${line#*$tab*$tab*$tab}"
+    for new in "${RNEW[@]}"; do [ "$line" != "$new" ] && [ "$name$tab$fact" = "${new%%$tab*}$tab${new#*$tab*$tab*$tab}" ] && continue 2; done      # given again
+    if [ "$name" != "$last" ]; then
+      last="$name"; read_lines "$RULES/$name.md"; [ -f "$RULES/$name.md" ] || read_lines "$COLD/$name.md"
+      printf -v body '%s\n' "${L[@]}"
+    fi
+    [[ $body == *"- $fact (20"* ]] || continue
+    keep+=("$line"); [ -f "$RULES/$name.md" ] || cold+=("${line%"$tab$fact"}")
+  done
+  if [ "${#keep[@]}" = 0 ]; then rm -f "$RELATED" 2>/dev/null; elif [ "${#RNEW[@]}" -gt 0 ] || [ "${#keep[@]}" != "${#old[@]}" ]; then W=("${keep[@]}"); write_file "$RELATED"; fi
+  if [ "${#cold[@]}" = 0 ]; then rm -f "$COLD/.related" 2>/dev/null; else W=("${cold[@]}"); write_file "$COLD/.related"; fi
+  RNEW=()
+}
+mode_related() {  # the notes that are not loaded and have no such words yet, for the notes check
+  local f name line n=0 all=""
+  read_lines "$RELATED"; printf -v all '%s\n' "${L[@]}"
+  for f in "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    name="${f##*/}"; name="${name%.md}"; read_lines "$f"
+    for line in "${L[@]}"; do
+      is_fact "$line" || continue
+      fact_text "$line"; [[ $all == *$'\t'"$FT"$'\n'* ]] && continue
+      n=$((n + 1)); printf '%s\t%s\n' "$name" "$FT"
+    done
+  done
+  [ "$n" -gt 0 ] || echo "Every note that is not loaded has its related words."
+}
 layer_notes() {  # move topics out of, or back into, the folder that loads in every session
   local budget f first name total=0 names=() sizes=() body pins=" " line i order re='^[[:space:]]*-?[[:space:]]*pin:[[:space:]]*([A-Za-z0-9_-]+)'
   setting loaded_notes 3000; budget="$V"
@@ -124,10 +158,9 @@ layer_notes() {  # move topics out of, or back into, the folder that loads in ev
       done <<< "$order"
     fi
   fi
-  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then
-    local keepW=("${W[@]}") keepL=("${L[@]}")
-    write_index
-    W=("${keepW[@]}"); L=("${keepL[@]}")
-  fi
+  local keepW=("${W[@]}") keepL=("${L[@]}")
+  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then write_index; fi
+  related_notes
+  W=("${keepW[@]}"); L=("${keepL[@]}")
   return 0
 }
