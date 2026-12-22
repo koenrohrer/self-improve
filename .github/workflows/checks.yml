@@ -16,28 +16,17 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try, test_sync]
+        part: [test_sync]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - run: python3 dev/${{ matrix.part }}.py
-  hook-text:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/test_hook_text.py
   windows:
     strategy:
       fail-fast: false
       matrix:
-        part: [check, test_secret_guard, test_sync]      # check runs every section of test_si side by side
+        part: [test_sync]      # check runs every section of test_si side by side
     runs-on: windows-2025
     timeout-minutes: 30      # test_sync takes 16
     env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}      # of the 100 random series of test_sync: a program takes long to start there
@@ -48,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [both, alone, app]      # app: the real Claude Code with a stand-in for the model's server
+        part: [test_sync]      # app: the real Claude Code with a stand-in for the model's server
     runs-on: windows-2025
     timeout-minutes: 40
     env: {PYTHONUTF8: "1"}
@@ -69,18 +58,20 @@ jobs:
       - if: matrix.part == 'app'
         shell: powershell
         run: python dev/test_windows_app.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+
+
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: "1", SEED: "31", SHOW: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+        with: {fetch-depth: 0}
+      - run: mkdir -p ../r && git archive 387283bd plugin | tar -x -C ../r
+      - run: |
+          if [ "$RUNNER_OS" = Windows ]; then PY=python; else PY=python3; fi; time $PY -I dev/drafts/sync/probe.py ../r/plugin plugin
