@@ -26,4 +26,4 @@ Not checked by a script: that a session wrote nothing outside its folder. Its pr
 
 ## Which patches
 
-`plugin.patch` and `tests.patch` are cut from `origin/side/next-base`, `after-import/` has the same change cut from `origin/side/import-2` (855d173). `tests.patch` also names `test_first_note.py` in `dev/check.py`, `dev/release.py` and `checks.yml`; on Windows `check` runs it. If the team notes (`side/team-2`) are released first, those three lines have to name both files.
+`plugin.patch` and `tests.patch` are cut from `origin/side/next-base`, `after-import/` has the same change cut from `origin/side/import-2` (855d173). `tests.patch` also names `test_first_note.py` in `dev/check.py`, `dev/release.py` and `checks.yml`; on Windows `check` runs it. `after-team/` is the change for the state after import **and** the team notes (`side/team-2`), with all test files named: with the order of releases as planned, use that one.
