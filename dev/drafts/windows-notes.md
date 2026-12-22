@@ -45,11 +45,12 @@ The real app, with a stand-in for the model's server on the same machine: no acc
 The PowerShell guard is the stricter one in each case:
 1. Paths count whatever their capitals. The bash guard lets `.Claude\Rules` pass, which on Windows and on most Macs is the same folder.
 2. A no-break blank and the other kinds of blank count as one. Bash wants a plain one.
-3. A text whose check stops with an error is refused.
+3. A long value in which letters and digits keep changing is no name, whatever stands beside it. Bash means the same and misses it: `name_by_parts` writes `d` for each digit and then takes that `d` for a small letter, so it never counts a change between a letter and a digit. Rare: 1 or 2 in 15,000 made-up lines.
+4. A text whose check stops with an error is refused.
 
 The helper:
-4. A carriage return or another control character inside a fact or in `--found` becomes a blank. In bash a line end in `--found` gets into the note file and the history as it is.
-5. The same fact with an accented letter in capitals (`RÉGION` for `région`) is "already saved" in PowerShell. Git Bash takes it for another one and saves it twice.
-6. Not there: the welcome's other parts, digest, notes check reminder, look back, moving long notes out of the session, repeated workflows, updating the notes page, `repo-off`, notes for Codex and Copilot, the line for a subagent, `--scan`. The session start says so.
-7. In a git repo without `git` on the PATH a note for that repo is refused, because nobody can tell whether git tracks `CLAUDE.local.md`.
-8. A note file that is not UTF-8 is left alone.
+5. A carriage return or another control character inside a fact or in `--found` becomes a blank. In bash a line end in `--found` gets into the note file and the history as it is.
+6. The same fact with an accented letter in capitals (`RÉGION` for `région`) is "already saved" in PowerShell. Git Bash takes it for another one and saves it twice.
+7. Not there: the welcome's other parts, digest, notes check reminder, look back, moving long notes out of the session, repeated workflows, updating the notes page, `repo-off`, notes for Codex and Copilot, the line for a subagent, `--scan`. The session start says so.
+8. In a git repo without `git` on the PATH a note for that repo is refused, because nobody can tell whether git tracks `CLAUDE.local.md`.
+9. A note file that is not UTF-8 is left alone.

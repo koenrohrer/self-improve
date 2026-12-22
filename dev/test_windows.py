@@ -111,14 +111,16 @@ def texts(seed, n):
         if r.random() < .15: s += "\n" + r.choice(lead) + r.choice(name) + r.choice(sep) + r.choice(value)()
         out.append(s)
     return out
-def verdicts(what, lines, tmp):
+def verdicts(what, lines, tmp, turns=False):
     """What each guard says about each text, many texts in one process. bash: the functions of the script, up to its self-test, in four processes side by side."""
     if what == "bash" and len(lines) > 99:
         k = len(lines) // 4 + 1; parts = [lines[i:i + k] for i in range(0, len(lines), k)]; dirs = [tmp / f"part{i}" for i in range(len(parts))]; [d.mkdir() for d in dirs]
         with ThreadPoolExecutor(4) as pool: return sum(pool.map(lambda a: verdicts("bash", *a), zip(parts, dirs)), [])
     f = tmp / "texts.txt"; f.write_bytes("\n".join(lines).encode() + b"\n"); o = tmp / f"{what}.out"
     if what == "bash":
-        s = tmp / "b.sh"; s.write_bytes(tg.GUARD.read_bytes().split(b"\nself_test() {")[0] + b"""
+        s = tmp / "b.sh"; src = tg.GUARD.read_bytes().split(b"\nself_test() {")[0]
+        if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/")      # see both()
+        s.write_bytes(src + b"""
 while IFS= read -r line; do SECONDS=0; unescape "$line"; find_in_parts "$OUT"
   if [ -z "$KIND" ]; then case $line in *\\\\u003[cCeE]*) LT="<"; GT=">"; unescape "$line"; LT=""; GT=""; find_in_parts "$OUT" ;; esac; fi
   printf '%s\\n' "$KIND"; done < "$1" > "$2"
@@ -147,11 +149,14 @@ def both():
         with tempfile.TemporaryDirectory() as d:
             t = {}; got = {}
             for w in ("bash", *SHELLS): t0 = time.time(); got[w] = verdicts(w, lines, Path(d)); t[w] = round(time.time() - t0, 1)
+            # Why PowerShell alone refuses a text: it has a blank that is not a plain one; or bash does not count the turns between letters and digits in name_by_parts, because its "d" for a digit is then taken for a small letter
+            alone = [l for l, b, *p in zip(lines, *got.values()) if any(p) and not b]; put = lambda a: [re.sub("(\\\\u00a0|[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000])", " ", l) for l in a]
+            left = [l for l, k in zip(alone, verdicts("bash", put(alone), Path(d))) if not k] if alone else []; why = verdicts("bash", put(left), Path(d), turns=True) if left else []
+            print(f"{what}: {len(alone)} refused by PowerShell only: {len(alone) - len(left)} for a blank of another kind, {sum(map(bool, why))} for turns between letters and digits"); ok(f"{what}: a known reason for each", all(why), [l for l, k in zip(left, why) if not k][:5])
         for sh in SHELLS:
             b, p = got["bash"], got[sh]; ok(f"{what}: an answer for each", len(b) == len(p) == len(lines), (len(b), len(p), len(lines)))
             weaker = [(l, x) for l, x, y in zip(lines, b, p) if x and not y]; stricter = [(l, y) for l, x, y in zip(lines, b, p) if y and not x]; other = [(x, y) for x, y in zip(b, p) if x and y and x != y]
             print(f"{what}, PowerShell {sh}: {len(lines)} texts, {sum(map(bool, b))} refused by bash, {len(weaker)} of them not by PowerShell; {len(stricter)} refused by PowerShell only; {len(other)} with another word for the kind; seconds {t}", flush=True)
-            for l, k in stricter[:12]: print("  PowerShell only:", k, "|", re.sub(r"[A-Za-z0-9]{12,}", lambda m: m[0][:4] + "...", l)[:200].encode("ascii", "backslashreplace").decode())
             for x, y in list(dict.fromkeys(other))[:6]: print("  another word:", x, "|", y)
             ok(f"{what}, PowerShell {sh}: nothing that bash refuses gets through", not weaker, [(re.sub(r"[A-Za-z0-9]{24,}", lambda m: m[0][:20] + "...", l)[:260], k) for l, k in weaker[:6]])
     for sh in SHELLS:
