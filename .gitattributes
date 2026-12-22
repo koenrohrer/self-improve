@@ -3,3 +3,4 @@
 *.json text eol=lf
 *.html text eol=lf
 *.woff2 binary
+*.patch -text

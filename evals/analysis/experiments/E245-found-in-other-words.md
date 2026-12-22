@@ -82,3 +82,8 @@ If only s holds, item 7 stays open: its yardstick is 70, and the changelog says 
 
 Does a session choose words as good as these? Opus, Sonnet and Haiku, eight sessions each: a small task in a made-up repo in which the user tells three facts of `E245-set/notes.json` on the way. Counted from the files: how many of the 24 facts per model are saved, how many of those with both lists; then the probe's `found` and `ordinary` for the requests that belong to these facts, with the session's words in place of
 the writer's. Passed if at least 90% of the saved notes have words and `found` is not more than 10 points below the writer's for the same notes. Not run.
+
+## Departure: Windows is started a second time
+
+Written on 2026-12-22, after the start and before anything was counted on Windows; the results of the other systems had not been read.
+All three Windows runs stopped before their first count. Git had checked out `E245-fuller.patch` with Windows line ends there, and so it did not apply to the plugin's files. The repair is one line in `.gitattributes`: patches keep the bytes they have. The probe, the variants, the seeds and the conditions are unchanged. Only the three Windows runs are started again (`ci/e245-windows`); what was counted elsewhere stands.
