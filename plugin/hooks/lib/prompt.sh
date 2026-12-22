@@ -382,21 +382,9 @@ mode_prompt() {
   # when they are not, and three within one note are enough. The topic that fits best is named, two only when they fit equally well.
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
     local kl=() kline kname kwords kw khits kdone flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
-    local rel="" rline rw rp rre rs=() rbest=" " kbest=2 knames=()
+    local rel="" rw rbest=" " kbest=2 knames=()
     shopt -s nocasematch
-    if [ -f "$COLD/.related" ]; then
-      stems "${prompt:0:2000}"
-      { IFS= read -r rel
-        while IFS= read -r rline; do
-          [[ $OUT == *" ${rline%% *}"* ]] || continue
-          for rw in $OUT; do
-            [[ $rw == "${rline%% *}"* ]] || continue
-            rre=" $rw=([^;]*);"; [[ $rline =~ $rre ]] || continue
-            for rp in ${BASH_REMATCH[1]}; do if [[ $rp == *+ ]]; then rp="${rp%+}"; rs[$rp]=$((${rs[$rp]:-0} + 2)); else rs[$rp]=$((${rs[$rp]:-0} + 1)); fi; done
-          done
-        done; } < "$COLD/.related"
-      kl=($rel); for rp in "${!rs[@]}"; do [ "${rs[$rp]}" -ge 3 ] && rbest+="${kl[$rp]}:${rs[$rp]} "; done
-    fi
+    [ -f "$COLD/.related" ] && related_fit
     read_lines "$COLD/.keys"; kl=("${L[@]}")
     for kline in "${kl[@]}"; do
       kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"

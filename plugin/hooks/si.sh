@@ -142,6 +142,20 @@ stems() {  # stems TEXT -> OUT: its words without their endings, each once, a bl
   for w in ${1//[^A-Za-z0-9_]/ }; do word_stem "$w"; [[ $OUT == *" $WS "* ]] || OUT+="$WS "; done
   [ "$had" = 0 ] || shopt -u nocasematch
 }
+related_fit() {  # the notes the prompt fits by the words kept beside them -> rel: every topic that has such words, rbest: "topic:score" of each note with three or more. The caller has nocasematch on
+  local LC_ALL=C line c w n re at=() names=()      # C: only plain letters matter here, and a Mac's bash needs twice the time for the same in UTF-8
+  stems "${prompt:0:2000}"
+  { IFS= read -r rel
+    while IFS= read -r line; do
+      c="${line:0:1}"; [[ $OUT == *" $c"* ]] || continue
+      for w in $OUT; do
+        [[ $w == "$c"* && $line == *" $w="* ]] || continue
+        re=" $w=([^;]*);"; [[ $line =~ $re ]] || continue
+        for n in ${BASH_REMATCH[1]}; do if [[ $n == *+ ]]; then n="${n%+}"; at[$n]=$((${at[$n]:-0} + 2)); else at[$n]=$((${at[$n]:-0} + 1)); fi; done
+      done
+    done; } < "$COLD/.related"
+  names=($rel); for n in "${!at[@]}"; do [ "${at[$n]}" -ge 3 ] && rbest+="${names[$n]}:${at[$n]} "; done
+}
 plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words), at most 8; N = how many
   local w ws=()
   OUT=""; N=0
