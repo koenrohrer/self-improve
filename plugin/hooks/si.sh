@@ -132,6 +132,21 @@ read_input() { # INPUT = all of stdin
     INPUT+=${more%x}
   fi
 }
+long_prompt() {  # for mode_prompt: sets prompt for a long paste, without a look at its middle (part: how much of each end); fails when the plain way has to do it
+  # The pattern of jfield walks over every character: Git Bash needs 0.9 s for 500 KB, a Mac 0.03, so this is for Git Bash. After a space no escape is open, so
+  # the first bare quote behind one, in the last part of the input, is where a string ends. It is the request if no other
+  # string began before: inside a string a quote never follows a comma or a space, it has a backslash in front.
+  local rest end re='^([^"\\]|\\.)*'
+  [ "$part" = 6000 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] || return 1
+  rest="${INPUT#*"${BASH_REMATCH[0]}"}"
+  [ "${#rest}" -gt 90000 ] || return 1
+  end="${rest:$((${#rest} - 20000))}"; end="${end#* }"
+  [[ ${rest:0:$((${#rest} - ${#end}))} != *[,[:space:]]\"* ]] || return 1
+  [[ $end =~ $re ]] && end="${BASH_REMATCH[0]}"
+  [ "${#end}" -ge "$part" ] || return 1
+  end="${end:$((${#end} - part))}"; rest="${rest:0:$part}"
+  prompt="${rest% *} \\n ${end#* }"
+}
 plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words), at most 8; N = how many
   local w ws=()
   OUT=""; N=0

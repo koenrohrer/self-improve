@@ -29,11 +29,13 @@ mode_prompt() {
     : > "$at" 2>/dev/null
   fi
   jfield cwd; cwd="${V//\\\\//}"
-  jfield prompt; prompt="$V"
   # A long paste: only its start and its end are looked at, each up to a space, so that no escape is cut in two. Git Bash
   # takes ten seconds for 500 KB, and the hook is stopped after five. Session and folder come from the whole input, above.
-  if [ "${#prompt}" -gt 40000 ]; then
-    local head="${prompt:0:16000}" tail="${prompt:$((${#prompt} - 16000))}"
+  # Its patterns need 30 to 50 ms each for 32,000 characters, so there it looks at less.
+  local part=16000; [[ $OSTYPE == msys* || $OSTYPE == cygwin* ]] && part=6000
+  long_prompt || { jfield prompt; prompt="$V"; }
+  if [ "${#prompt}" -gt $((part * 5 / 2)) ]; then
+    local head="${prompt:0:$part}" tail="${prompt:$((${#prompt} - part))}"
     prompt="${head% *} \\n ${tail#* }"
   fi
   # The text still has its JSON escapes. Without a blank behind it the n of a line end sticks to the first word of the next
