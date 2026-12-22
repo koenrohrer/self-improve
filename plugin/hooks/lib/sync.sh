@@ -3,7 +3,7 @@
 # ---------- notes on more than one computer ----------
 # Off until the user names a folder: a clone of a private git repo of their own, or a folder that a service keeps in step.
 #
-#   si.sh sync on <folder> | off | status | now [--take-back|--remove-all] | keep "<part of a line>"
+#   si.sh sync on <folder> [--private] | off | status | now [--take-back|--remove-all] | keep "<part of a line>"
 #
 # Shared: the notes (lines with a date and a source) of every topic, wherever the topic lies here. Everything else stays on its computer: settings,
 # log, history, dates, sessions, skills, CLAUDE.local.md, headings and other text in a topic file, which topics load in every session, and a line
@@ -150,12 +150,15 @@ sync_diff() {  # sync_diff TOPIC FILE: adds to GONE (entries no longer in the fi
   done
 }
 sync_scan() {  # sync_scan: the lines of SCAN through the secret guard, whatever the settings say -> BLOCK (" 3 17 ": their numbers, from 0) and WHY; false when it did not answer
-  local out line n=0 gap
+  local out line n=0 gap all=()
   BLOCK=" "; WHY=""
   [ "${#SCAN[@]}" -gt 0 ] || return 0
+  for line in "${SCAN[@]}"; do                                   # long dashes and arrows as the check of a save reads them: --scan alone does not know them
+    [[ $line != *$'\xe2'* ]] || { line="${line//—/-}"; line="${line//–/-}"; line="${line//→/->}"; }; all+=("$line")
+  done
   # the guard reads forty lines at once, and one line can hide what another holds: so thirty-nine empty ones follow each
   printf -v gap '%39s' ""; gap="${gap// /$'\n'}"
-  printf "%s\n$gap" "${SCAN[@]}" > "$SY/scan.tmp" 2>/dev/null || return 1
+  printf "%s\n$gap" "${all[@]}" > "$SY/scan.tmp" 2>/dev/null || return 1
   out="$(bash "$ROOT/hooks/secret-guard.sh" --scan "$SY/scan.tmp" 2>/dev/null)"; rm -f "$SY/scan.tmp" 2>/dev/null
   [[ $out == *"secret guard scan: "*" in 1 files"* ]] || return 1
   while IFS= read -r line; do
@@ -400,6 +403,7 @@ sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; p
     sync_public; pub=$?
     [ "$pub" != 0 ] || { PROBLEM="The git repo behind $FOLDER can be read by anyone, so no notes were sent there. Make it private, or name another folder."; rc=1; break; }
     [ "$pub" = 1 ] || [ "$KNOWN" = 2 ] || { PROBLEM="git could not find out just now whether others can read the repo behind $FOLDER, so nothing was sent. It goes with the next sync."; rc=1; break; }
+    [ "$pub" = 2 ] || [ "$KNOWN" != 2 ] || { KNOWN=1; W=("$FOLDER" "$WHERE" 1); write_file "$SY/where"; }      # found out after all: from now on that counts, not the user's word
     [ "$CHANGED" = 0 ] || sync_place || { PROBLEM="$SHARE could not be written."; rc=1; break; }
     sync_git add -f -- "self-improve-sync/$OWN"; sync_git commit -q --no-verify -m "Notes" -- "self-improve-sync/$OWN"
     sync_ask diff --quiet HEAD -- "self-improve-sync/$OWN" || { PROBLEM="git could not commit in $FOLDER. To see why: git -C \"$FOLDER\" status"; rc=1; break; }
@@ -472,7 +476,7 @@ mode_sync() {  # sync on|off|status|now|keep|auto
       if [ -n "$URL" ]; then
         sync_public; rc=$?
         [ "$rc" != 0 ] || { echo "Not changed: the git repo behind $FOLDER can be read by anyone. Make it private first, or name another folder."; return 1; }
-        [ "$rc" != 2 ] || echo "Whether others can read the repo behind $FOLDER could not be found out. Make sure that it is private."
+        [ "$rc" != 2 ] || [ "${2:-}" = --private ] || { echo "Not changed: whether others can read the repo behind $FOLDER could not be found out, and nothing was sent. Ask the user. Only if they say that it is private, run the same with --private behind the folder."; return 1; }
       fi
       W=("$FOLDER" "$WHERE" "$rc"); write_file "$SY/where" || { echo "Not changed: $SY could not be written."; return 1; }
       agent_setting sync_folder "$FOLDER" || { echo "Not changed: could not write the settings file."; return 1; }

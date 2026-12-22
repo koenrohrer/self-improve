@@ -91,7 +91,7 @@ Tell the user everything the command prints. Once it is on, it runs by itself in
 - **Shared:** the saved notes of every topic. **Stays on each computer:** settings, log, history, skills, notes for one repo only, other text in a topic file, and a line that looks like a secret.
 - **A conflict** is a note that was changed on two computers, or changed on one and removed on another. Both forms are kept. Show them and ask which one holds; never choose. For the answer, remove the other line with `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --remove "<part of that line>"`, or run `sync keep` when both are to stay.
 - `Every note on this computer is gone`: ask the user what they want, then run `sync now --take-back` (bring them back here) or `sync now --remove-all` (remove them on the other computers too).
-- If it prints `Not changed:` or `Not synced:`, pass that on. Do not make a repo private, push or merge in that folder yourself.
+- If it prints `Not changed:` or `Not synced:`, pass that on. Add `--private` only when it asks for that and the user has said that the repo is private. Do not make a repo private, push or merge in that folder yourself.
 
 ## Notes
 

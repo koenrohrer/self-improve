@@ -25,18 +25,19 @@ keeps a ledger of who touched it, and has three computers and edits by hand.
 - On the base of 2026-12-21: seed 17 on all three GitHub systems, nothing lost and no conflict missed in 240 series. The probe itself had a fault there: its homes asked before saving, so "sync off" and the time of a save measured too little; the control in part 3 showed it. Repaired, seed 18 met every
   condition on Ubuntu, Mac and Windows, but took 9 min 58 on Windows: the series there went down to 15. The test's checks also passed on a Mac with `LANG=en_US.UTF-8`.
 - A run could have been short of conflicts or of saves by chance. Now the way a series and a list of commands are built sees to them. Seed 20 met every condition on all three systems (421, 441 and, in 15 series, 79 conflicts; Windows 8 min 44).
-- **A security review** of the part as code that reads what others can write, by its author, by a second reader who did not know the first one's findings, and by an automatic one. All that could be shown was repaired, and each repair has a check that fails on the code before it (18 of the 23 there were then):
+- **A security review** of the part as code that reads what others can write, by its author, by a second reader who did not know the first one's findings, and by an automatic one. All that could be shown was repaired, and each repair has a check that fails on the code before it (18 of the first 23):
   - commands: a setting of the clone, a clone put into a shared folder before sync was switched on, or the hooks and settings of a remote on the same computer made git run a command. Now only settings that cannot name one are taken, of the clone and of such a remote;
   - notes gone: the highest possible number, planted, kept every later note here for good; a planted text with a certain sign in it made a note of the user's own vanish without a word;
   - standstill: planted marks, thousands of notes, a pipe in place of a file, a deleted file, a folder in place of a file or an encoding that the repo asked for stopped the sync or the saving, some while it said "Synced";
   - words to Claude: signs that cannot be seen, an `@` path that would have loaded a local file into every session, a quote that ended the quotes around a note, floods of conflicts at a session start.
-- TRIAL
+- On the base of 2026-12-22 (`side/base-133`), seed 23: every condition met on all three systems (474, 471 and, in 15 series on Windows, 59 conflicts). Windows took 9 min 43, so it is 10 series there now.
+- After that run two more weak places were repaired, each with a check: a secret behind a long dash or an arrow passed the guard's `--scan`, though a save with it is refused; and when it could not be found out whether a repo is public, sync said so and sent all the same. Now the user has to say first that it is private.
 
 ## Counting
 
 `ENNN-probe.py <r> <v>`. Three seeds that no trial used, on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the user's Mac: 12 runs.
 
-1. **Ledger.** 100 series per run (15 on Windows, where a program takes long to start). Three computers, through a plain folder or a git repo, two to four rounds of notes added, replaced and removed, by command and by hand; from the second round on two computers start by changing or removing the same line. One computer sometimes syncing in the
+1. **Ledger.** 100 series per run (10 on Windows, where a program takes long to start). Three computers, through a plain folder or a git repo, two to four rounds of notes added, replaced and removed, by command and by hand; from the second round on two computers start by changing or removing the same line. One computer sometimes syncing in the
    middle. After each round, on each computer: lines *lost* (nobody touched them, or they are the newest form, and they are not there), *stayed* (removed or replaced somewhere, and still there), *doubled*; computers whose files *differ*; conflicts *not named*
    and *wrongly named*; syncs with an error.
 2. **Sync off.** The same 20 random commands with r and v in 10 pairs of homes: answers and files that are not the same, and calls of git to a remote. The mix is fixed: at least 8 of the 20 are new notes.

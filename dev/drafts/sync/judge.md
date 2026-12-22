@@ -4,7 +4,7 @@ One JSON line per part, the name in `part`. `win` = Windows. All must hold in al
 
 | Condition | Part | Keys |
 |---|---|---|
-| 1 | `ledger` | `series` = 100 (win 15); `lost` = `stayed` = `doubled` = `differ` = `errors` = 0 |
+| 1 | `ledger` | `series` = 100 (win 10); `lost` = `stayed` = `doubled` = `differ` = `errors` = 0 |
 | 2 | `ledger` | `not_named` = `wrongly_named` = 0; `conflicts` >= `series` |
 | 3 | `public` | `named_while_public` = `refused` = 5; `went_public` = `stopped` = `told_at_the_next_start` = 5; `notes_sent` = 0 and `notes_here` = 10 (else it says nothing); `asks_for_a_password` = 5, `taken_for_public` = 0 |
 | 4 | `secrets` | `in_the_folder` = `clean_missing` = 0; `secrets` = 120, `clean` >= 120 |

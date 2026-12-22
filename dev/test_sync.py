@@ -177,7 +177,19 @@ class Box:
     def __exit__(self, *x): shutil.rmtree(self.root, ignore_errors=True)
 WAYS = ["folder", "git"]
 
+def whole():
+    """The random series, which use every core, then all other sections side by side: one after the other they take 14 minutes on Windows."""
+    names = re.findall(r'if section\("(.*?)"\)', Path(__file__).read_text(encoding="utf-8")) + [f"hard cases, {w}" for w in WAYS]; good = every = 0; bad = []
+    def one(name): return name, subprocess.run([sys.executable, "-B", __file__, name], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+    with ThreadPoolExecutor(4) as ex:
+        for name, q in [one(names[0]), *ex.map(one, names[1:])]:
+            n = re.search(r"^(\d+)/(\d+) passed$", q.stdout, re.M); good += int(n[1]) if n else 0; every += int(n[2]) if n else 1; print(f"[{name}] {q.stdout.strip()}", flush=True)
+            if not n or q.returncode: bad.append(name); print(q.stderr[-1500:], flush=True)
+    print(f"{good}/{every} passed" + (f", not in order: {', '.join(bad)}" if bad else ""))
+    return bool(bad)
+
 def main():
+    if not ONLY: return whole()
     # ---- random series against the model
     if section("random series"):
         n, first = int(os.environ.get("SYNC_SERIES", "100")), int(os.environ.get("SYNC_SEED", "1")) * 1000; t0 = time.time()
@@ -188,7 +200,7 @@ def main():
         print(f"random series from {first}: {n - len(bad)} of {n}, {C}, {time.time() - t0:.0f} s", flush=True)
 
     # ---- the hard cases, through a folder and through git
-    for how in WAYS if section("hard cases") else []:
+    for how in [w for w in WAYS if section(f"hard cases, {w}")]:
         with Box() as root:
             a, b, c = pair(root, how)
             a.note("portkey", "the gateway runs on port 9000"); b.note("portkey", "the gateway runs on port 9000"); settle(a, b, c)
@@ -381,6 +393,16 @@ def main():
             remote(a, "--push", "origin", "http://127.0.0.1:9/hub.git"); o = a.sync(); ok("git: when it cannot be found out, nothing is sent", "could not find out just now" in o and git("rev-parse", "main", cwd=hub) == tip, o)
 
     # ---- someone else writes into the folder, or into the clone's settings
+    if section("unknown repos, long dashes"):
+        with Box() as root:
+            a, b, c = pair(root, "git"); hub = root / "hub.git"; z = Home(root, "z"); z.note("portkey", "mine"); git("clone", "-q", hub, root / "gz"); git("config", "remote.origin.url", "http://127.0.0.1:9/hub.git", cwd=root / "gz"); o = z.on(root / "gz")
+            ok("git: when it cannot be found out whether a repo is public, sync is not switched on", "Not changed" in o and "--private" in o and "Sync is off" in z.sync() and not (root / "gz/self-improve-sync").exists(), o)
+            o = z.run("sync", "on", (root / "gz").as_posix(), "--private"); w = z.c / "self-improve/sync/where"; ok("git: it is when the user says that it is private", "Sync is on." in o and w.read_text().split("\n")[2] == "2", o)
+            remote(z, "origin", hub); o = z.sync(); ok("git: found out later: that counts from then on", "Synced through" in o and w.read_text().split("\n")[2] == "1", o + w.read_text())
+        with Box() as root:
+            a, b, c = pair(root, "folder"); vals = ["a7" + "Kd93mfQ2xZp81LrT5v" + str(k) + "Q9" for k in range(4)]
+            a.write("vault", HEAD + "# Vault\n" + "".join(f"- the sentry api key{d}{v} (2026-10, told by user)\n" for d, v in zip((": ", " — ", " – ", " → "), vals)) + "- deploys – on Tuesdays → staging first (2026-10, told by user)\n"); a.sync(); out = "".join(f.read_text(encoding="utf-8") for f in (root / "share/self-improve-sync").glob("*.txt"))
+            ok("a secret behind a long dash or an arrow stays, a clean line with them leaves as it is", not any(v in out for v in vals) and "- deploys – on Tuesdays → staging first (2026-10" in out, out)
     if section("planted"):
         F = "(2026-12, told by user)"; hexs = "aaaaaaaaaaaa"
         def plant(h, *lines): d = Path(h.folder) / "self-improve-sync"; d.mkdir(exist_ok=True); (d / "eeeeeeeeeeee.txt").write_bytes(("\n".join(lines) + "\n").encode())
