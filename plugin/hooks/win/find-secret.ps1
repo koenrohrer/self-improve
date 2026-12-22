@@ -151,13 +151,13 @@ function Unwrap([string]$t) {      # the text, and under it once more each gener
 }
 
 # ---------- the rules for one line of code or config ----------
-$RHexKey = Rx "((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*$QU?$WS*(=>|:=|[:=])$WS*$QU?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\z)" -i
+$RHexKey = Rx "((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*${QU}?$WS*(=>|:=|[:=])$WS*${QU}?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\z)" -i
 $NAME = '([A-Za-z0-9_.-]*)(passw(or)?d|passwd|passphrase|secret[_-]?key|secret|token|api[_-]?key|access[_-]?key|credentials?|(^|[^A-Za-z])(pass|pwd?))([_-]?(key|token|secret|value|val|string|str|text|plain|raw|[0-9]+))?'
 $SEP = "$WS*(=>|:=|[:=])$WS*"; $BQ = '\\?["'']'; $NV = '[^"''` \t\n\r\f\v\\]'; $NV2 = '[^"''` \t\n\r\f\v,;]'; $NV3 = '[^"''` \t\n\r\f\v,;&\\]'
 $RAssign = @(@((Rx "$NAME($BQ)?\]?$SEP$BQ($NV{4,200})$BQ" -i), 10), @((Rx "$NAME($BQ)?$SEP($NV2{4,200})[,;]?$WS*(\z|\n|#|//|\(20[0-9][0-9]-[0-9][0-9], )" -i), 10),
   @((Rx "$NAME()=($NV3{4,200})[""'&\\]" -i), 9), @((Rx "$NAME()=($NV3{4,200})($WS|\z)" -i), 9))
 $RAssignName = Rx 'passw|passphrase|secret|token|api[_-]?key|access[_-]?key|credential|(^|[^a-z])(pass|pw)' -i
-$RLongKey = Rx "([A-Za-z0-9_.-]*)(key|auth|verifier|salt|nonce|seed)([A-Za-z0-9_]*)$QU?\]?($WS*(=>|:=|[:=])$WS*|\()$QU?([A-Za-z0-9+/_=-]{24,200})([^A-Za-z0-9+/_=(-]|\z)" -i
+$RLongKey = Rx "([A-Za-z0-9_.-]*)(key|auth|verifier|salt|nonce|seed)([A-Za-z0-9_]*)${QU}?\]?($WS*(=>|:=|[:=])$WS*|\()${QU}?([A-Za-z0-9+/_=-]{24,200})([^A-Za-z0-9+/_=(-]|\z)" -i
 $RKeyPre = Rx 'public|pub|peer|encrypted|wrapped|cache|sort|primary|foreign|partition|host|known' -i
 $RKeySuf = Rx '(id|ids|name|names|url|uri|type|types|method|mode|path|file|len|length|size|hash|pub|public)\z' -i
 function Find-InLine([string]$t) {

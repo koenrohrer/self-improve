@@ -112,7 +112,10 @@ def texts(seed, n):
         out.append(s)
     return out
 def verdicts(what, lines, tmp):
-    """What each guard says about each text, many texts in one process. bash: the functions of the script, up to its self-test."""
+    """What each guard says about each text, many texts in one process. bash: the functions of the script, up to its self-test, in four processes side by side."""
+    if what == "bash" and len(lines) > 99:
+        k = len(lines) // 4 + 1; parts = [lines[i:i + k] for i in range(0, len(lines), k)]; dirs = [tmp / f"part{i}" for i in range(len(parts))]; [d.mkdir() for d in dirs]
+        with ThreadPoolExecutor(4) as pool: return sum(pool.map(lambda a: verdicts("bash", *a), zip(parts, dirs)), [])
     f = tmp / "texts.txt"; f.write_bytes("\n".join(lines).encode() + b"\n"); o = tmp / f"{what}.out"
     if what == "bash":
         s = tmp / "b.sh"; s.write_bytes(tg.GUARD.read_bytes().split(b"\nself_test() {")[0] + b"""
@@ -184,6 +187,7 @@ def alone():
         rc, out, err = note("undo"); ok(P + "undo takes it back byte for byte", out.startswith("Undone:") and read("rules/portkey.md") == one, out + err)
         rc, out, err = note("undo"); rc, out2, err = note("history"); ok(P + "undo again takes back both lines of the save before", out.count("Undone: no longer saved") == 2 and read("rules/portkey.md").count(b"\n- ") == 1 and "[undone]" in out2 and "[undoes 2]" in out2, out + out2 + err)
         rc, out, err = note("note", "portkey", "--remove", "gateway"); gone = read("rules/portkey.md") is None; rc, out2, err = note("undo"); ok(P + "removing the last note takes the file away, undo brings it back", gone and "is gone)" in out and read("rules/portkey.md") == (HEAD + "# Portkey: how we use it\n- all calls go through the gateway (2026-12, told by user)\n").encode(), out + out2 + err)
+        rc, out, err = note("note", "ctl", "--found", "grep x\r\n@9 2026-12-08 add 0 0 C:/x/other.md\n+gone", facts="a fact\r@9 2026-12-08 add 0 0 C:/x/other.md\r+gone with\ta tab"); h = read("self-improve/history.md").decode(); ok(P + "a line end inside a fact or a check cannot write a change of its own", "Saved: a fact @9 " in out and b"\r" not in read("rules/ctl.md") and read("rules/ctl.md").count(b"\n") == 3 and "\n@9" not in h and "\r" not in h, (out, err, h[-600:]))
         # files of another form
         x = b"\xef\xbb\xbf" + (HEAD + "# Win\nmy words \u00e9\n- old (2026-10, told by user)").replace("\n", "\r\n").encode(); (C / "rules/win.md").write_bytes(x)
         rc, out, err = note("note", "win", facts="new"); mid = read("rules/win.md"); rc, out2, err = note("undo"); ok(P + "a file with a byte-order mark, Windows line ends and no last line end keeps all three", mid == x + "\r\n- new (2026-12, told by user)".encode() and read("rules/win.md") == x, (out, out2, err, mid))
@@ -220,6 +224,7 @@ def alone():
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
         shutil.rmtree(t, ignore_errors=True)
+        rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
     ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").glob("*.ps1")))
 

@@ -43,7 +43,11 @@ function Write-Note([string]$f, $lines, $form = @{}) {      # through a file bes
   } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
 }
 function Add-Log([string]$l) { [IO.File]::AppendAllText($LOG, $l + "`n", $UTF8) }
-function Lines([string]$f) { if ([IO.File]::Exists($f)) { return [IO.File]::ReadAllLines($f) } }      # for files that are only read
+function Lines([string]$f) {      # for files that are only read. A line ends at a line feed and nowhere else: ReadAllLines would also end one at a lone carriage return inside a note
+  if (-not [IO.File]::Exists($f)) { return }
+  $l = [IO.File]::ReadAllText($f).Split([char]10); if ($l[-1] -eq '') { $l = @($l | Select-Object -First ($l.Count - 1)) }
+  return @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
+}
 function Setting([string]$k, [string]$v) { foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch "^\s*-?\s*${k}:\s*(.*\S)\s*`$") { $v = $Matches[1] } }; return $v }
 function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
 function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 6 seconds and takes over one older than a minute
@@ -63,6 +67,7 @@ function Fact([string]$l) {      # without its "- " and its closing "(2026-12, t
   if ($l -cmatch '^(.*\S)\s*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)\s*\z') { return $Matches[1] }
   return $l
 }
+function One-Line([string]$l) { return ($l -creplace '[\x00-\x1f\x7f]', ' ').Trim($BLANKS) }
 function Test-Secret([string]$l) { $script:Since = [DateTime]::Now; return Find-InEscaped (ConvertTo-JsonText $l) }
 function Test-Managed([string]$f) { $l = @(Lines $f); return $l.Count -gt 0 -and $l[0].Contains($MARK) }
 function Target([string]$topic) {      # where the topic's notes live
@@ -72,7 +77,7 @@ function Target([string]$topic) {      # where the topic's notes live
   if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "~/.claude/self-improve/notes/$topic.md" }
   return @{ file = $f; shown = $shown; name = "$topic.md"; repo = $false }
 }
-function Where-Is([string]$where) { if ($where.Contains('/')) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target $where }
+function Where-Is([string]$where) { if ($where.EndsWith('/CLAUDE.local.md', [StringComparison]::Ordinal)) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target ($where -creplace '[^a-z0-9-]', '-') }      # the history names it: never a path of another kind
 function Heading([string]$name) {
   $title = switch -CaseSensitive ($name) {
     'working-style.md' { '# Working style' } 'about-me.md' { '# About me: what I prefer and avoid, whatever the task or repo' } 'conventions.md' { '# Conventions' }
@@ -173,9 +178,9 @@ function Invoke-Note {
 
   $facts = @()
   if (-not $o.remove) {
-    $facts = @((($piped | ForEach-Object { [string]$_ }) -join "`n").Split([char]10) | ForEach-Object { $_.Trim($BLANKS) } | Where-Object { $_ } | ForEach-Object { Fact $_ } | Where-Object { $_ })
+    $facts = @((($piped | ForEach-Object { [string]$_ }) -join "`n").Split([char]10) | ForEach-Object { One-Line $_ } | Where-Object { $_ } | ForEach-Object { Fact $_ } | Where-Object { $_ })
     if (-not $facts.Count) { return 'Not saved: no fact was given. Pipe it in, one fact per line.' }
-    $o.from = ($o.from -creplace '[\r\n\t]', ' ').Trim($BLANKS); if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
+    $o.from = One-Line $o.from; $o.found = One-Line $o.found; if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
     if (-not (Test-GuardOff)) {
       foreach ($l in $facts + $o.found + $o.from) {
         $kind = Test-Secret $l
