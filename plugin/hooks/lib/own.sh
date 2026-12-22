@@ -131,16 +131,16 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
   local s o
   for s in "\$$1" "\${$1}"; do o=""; while [[ $c == *"$s"* ]]; do o+="${c%%"$s"*}$2"; c="${c#*"$s"}"; done; c="$o$c"; done
 }
-own_bare() {  # own_bare COMMAND, as it stands in JSON -> N = the command as bash gets it, line ends as ";", where the note commands it begins with have lost their
-  # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at
+own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";", where the note commands it begins with have lost their
+  # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at; PowerShell quotes in another way, there all of it does
   local v m end body out="" parts=() nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
   # no ${v//}: bash 3.2 needs 26 s for it at 40 KB. %b leaves the backslash in front of a quote, and in JSON every quote has one
   printf -v v '%b' "$1"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}"
   in="([^\"\\\`\$]|\\\\.|$var)*"; w="([A-Za-z0-9_./~:@%+=,-]|\"$in\"|'[^']*'|$var)+"
   pre="^[[:space:]]*((cd[[:blank:]]+$w|[A-Za-z_][A-Za-z0-9_]*=($w)?)[[:blank:]]*(&&|;|$nl)[[:space:]]*)*"
   note="^bash[[:blank:]]+(\"${in}si\\.sh\"|'[^']*si\\.sh'|([A-Za-z0-9_./~:-]|$var)*si\\.sh)[[:blank:]]+note([[:blank:]]+$w)*"
-  doc="^[[:blank:]]*<<[[:blank:]]*(\"[A-Za-z_]+\"|'[A-Za-z_]+')([^<\"'\\\`(#$nl]*)$nl"
-  while [[ ${v:0:4000} =~ $pre ]] && m="${BASH_REMATCH[0]}" && out+="$m" && v="${v:${#m}}" && [[ ${v:0:4000} =~ $note ]]; do
+  doc="^[[:blank:]]*<<[[:blank:]]*(\"[A-Za-z_]+\"|'[A-Za-z_]+')(([[:blank:];&|>][A-Za-z0-9_./~:;&|>=, -]*)?)$nl"
+  while [ "$2" = Bash ] && [[ ${v:0:4000} =~ $pre ]] && m="${BASH_REMATCH[0]}" && out+="$m" && v="${v:${#m}}" && [[ ${v:0:4000} =~ $note ]]; do
     out+="bash si.sh note"; v="${v:${#BASH_REMATCH[0]}}"
     if [[ ${v:0:4000} =~ $doc ]]; then                     # what stands behind it on the same line is a command, the text begins below
       m="${BASH_REMATCH[2]}"; end="$nl${BASH_REMATCH[1]:1:${#BASH_REMATCH[1]}-2}$nl"; body="$nl${v:${#BASH_REMATCH[0]}}$nl"
@@ -190,7 +190,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
   case "$tool" in
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
-      jfield command; own_bare "$V"; cmd="$N"
+      jfield command; own_bare "$V" "$tool"; cmd="$N"
       if [[ $cmd == *si.sh* && $cmd =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $cmd == *agent-notes.sh* ]]; then
         own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save."; return 0
       fi
