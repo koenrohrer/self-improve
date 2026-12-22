@@ -63,8 +63,7 @@ def replay(seed, events=200):
         if kind == "ask":                     # names one or two topics, or one that has no notes
             named = rnd.sample(sorted(set(TOPICS) - {"working-style"}), rnd.choice([1, 1, 2]))
             b.ask(rnd.choice(["look at {} please", "why does {} fail on the second run", "add a flag for {}"]).format(" and ".join(named))); b.run("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": b.proj.as_posix()}))
-            for t in named:
-                for n in files.get(t, []): rec.setdefault(n, [0, 0, 0])[0] += 1
+            for n in {n for t in named for n in files.get(t, [])}: rec.setdefault(n, [0, 0, 0])[0] += 1      # one request counts once, also for a sentence that stands in both topics
         elif kind == "other":                 # no topic; or a request to the plugin itself, or a paused session: not counted
             t = rnd.choice(notes)[0]
             w = rnd.randrange(3)

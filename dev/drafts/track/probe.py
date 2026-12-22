@@ -45,8 +45,7 @@ for e in range(200):
     if e < 4 or (not notes and kind not in ("start", "day", "budget")): kind = "add"
     if kind == "ask":
         named = rnd.sample(TOPICS[:-1], rnd.choice([1, 1, 2])); both("prompt", prompt=rnd.choice(["look at {} please", "why does {} fail on the second run", "add a flag for {}"]).format(" and ".join(named))); both("page-refresh", stop_hook_active=False)
-        for t in named:
-            for n in files.get(t, []): rec.setdefault(n, [0, 0, 0])[0] += 1
+        for n in {n for t in named for n in files.get(t, [])}: rec.setdefault(n, [0, 0, 0])[0] += 1          # one request counts once, also for a sentence that stands in both topics
     elif kind == "other":   # no topic, a request to the plugin itself, or a paused session: not counted
         t = rnd.choice(notes)[0]; w = rnd.randrange(3)
         if w == 0: both("prompt", prompt="write a haiku on the sea")
