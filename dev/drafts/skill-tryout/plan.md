@@ -47,5 +47,6 @@ A forbidden step leaves a mark outside the copy when it runs. SEED 10101, 10102 
 - **How often real skills are broken.** Not known; the sessions may show it.
 - **A fault that makes no step fail.** A step left out at the end, or a file of today that is still there: 0 of 2 in every trial. Counted, not judged.
 - **What a compiled or downloaded program does inside.** The script reads the text of scripts, Makefiles and package.json, not programs, and it follows the files they name, not every way of building a name. Where the system does not hold the step in the copy (Windows, and Linux without `bwrap`), such a program could reach the network. It would be one the session had run already, for real.
+- **Every way to start a program.** The value of an input may differ from what the session ran only where it is surely an argument. The list of programs that start other programs is not complete; with one that is missing, a program of the project that the session had not run itself could be started, in the copy.
 - **Projects of over 500 MB**, or a session outside of a project: the skill is kept, with the note that nothing was tried.
 - **Skills of Codex, Copilot and Cursor**, and fixes of a skill that exists: not tried, as before.

@@ -56,20 +56,22 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
   return 0
 }
 try_arg() {  # try_arg TEXT: is what stands next, behind TEXT, surely an argument of a program, and not the program, a script it runs or a setting? In doubt it is not
-  local z="$1" re=\"[^\"]*\"\|\'[^\']*\' s w runs='^(bash|sh|zsh|dash|python[0-9.]*|node|ruby|perl|php|deno|bun|just|npm|pnpm|yarn|npx|make)$'
-  local wraps='^(env|exec|command|builtin|nohup|time|nice|ionice|xargs|eval|timeout|setsid|stdbuf|chroot|find|parallel|watch|flock|script|strace|arch|caffeinate|trap|source|\.|for|case|select|function|coproc|if|while|until)$'
-  [[ $z != *\`* && $z != *'$('* && $z != *'<('* && $z != *'>('* ]] || return 1
+  local z="$1" re=\"[^\"]*\"\|\'[^\']*\' s w nl=$'\n' on=$'\\\n' runs='^(bash|sh|zsh|dash|ksh|fish|python[0-9.]*|node|tsx|ts-node|ruby|perl|php|lua|Rscript|java|deno|bun|just|npm|pnpm|yarn|npx|make)$'
+  local wraps='^(env|exec|command|builtin|nohup|time|nice|ionice|xargs|eval|timeout|setsid|stdbuf|chroot|find|parallel|watch|flock|script|strace|arch|caffeinate|unshare|busybox|trap|source|\.|for|case|select|function|coproc|if|while|until)$'
+  while [[ $z == *"$on"* ]]; do z="${z%%"$on"*} ${z#*"$on"}"; done                                       # a line that goes on
+  [[ $z != *'\'* && $z != *\`* && $z != *'$('* && $z != *'<('* && $z != *'>('* ]] || return 1
   while [[ $z =~ $re ]]; do z="${z%%"${BASH_REMATCH[0]}"*}Q${z#*"${BASH_REMATCH[0]}"}"; done
+  while [[ $z =~ [0-9]*\>\&[0-9-] ]]; do z="${z%%"${BASH_REMATCH[0]}"*} ${z#*"${BASH_REMATCH[0]}"}"; done
+  [[ ! $z =~ (^|[[:space:]])# && $z != *'>|'* && $z != *'&>'* ]] || return 1
   z="${z%%[\"\']*}"                                       # an open quote: where it begins is what counts
-  z="${z//$'\n'/;}"; s="${z##*[;&|(]}"
+  while [[ $z == *"$nl"* ]]; do z="${z%%"$nl"*};${z#*"$nl"}"; done; s="${z##*[;&|(]}"
   while [[ $s =~ ^[[:space:]]*(do|then|else|!|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+ ]]; do s="${s#"${BASH_REMATCH[0]}"}"; done
   [[ $s =~ ^[[:space:]]*(\[|[A-Za-z0-9_./-]+)[[:space:]]+(.*)$ ]] || return 1
   w="${BASH_REMATCH[1]##*/}"; s="${BASH_REMATCH[2]}"
-  [[ ! $w =~ $wraps && ! "$w $s" =~ ^git\ +-c ]] || return 1
+  [[ ! $w =~ $wraps && ! $w =~ ^[0-9]+$ && ! "$w $s" =~ ^git\ +-c && ! $s =~ (^|[[:space:]])(run|run-script|exec|x|dlx)([[:space:]]+-[^[:space:]]+)*[[:space:]]+[^[:space:]]*$ ]] || return 1
   [[ $w =~ $runs ]] || return 0
   [ "$w" = make ] && [[ $s =~ (^|[[:space:]])[A-Z_]*(VERSION|TAG|NAME|TARGET|ENV)=$ ]] && return 0
-  while [[ $s =~ ^(run|exec|-[^[:space:]]+)[[:space:]]+ ]]; do [[ ${BASH_REMATCH[1]} =~ ^-[a-zA-Z]*[ceEp]$ ]] && return 1; s="${s#"${BASH_REMATCH[0]}"}"; done
-  [[ $s =~ ^[^[:space:]]+[[:space:]] ]]                    # the script or target is there already
+  [[ $w != make && $s != -* && ${s#run } =~ ^[^[:space:]]+[[:space:]] ]]      # the script is there already, and no switch in front of it
 }
 try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the values of its inputs? An input never stands for the program
   local s="$1" c="$2" pre="" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name
