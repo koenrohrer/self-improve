@@ -55,13 +55,18 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
   done < <(grep -h '"type":"tool_use"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | tail -n 400 | LC_ALL=C cut -c1-12000)
   return 0
 }
+try_first() {  # try_first TEXT: would the next word behind TEXT be a program, or the script that one runs?
+  local z="$1" re=\"[^\"]*\"\|\'[^\']*\' front='^[[:space:]]*(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|env|exec|command|nohup|time|nice|xargs|eval|timeout|do|then|else|if|while|until|!|-[^[:space:]]*|[0-9]+[smhd]?)[[:space:]]+)*[^[:space:]=]*$'
+  [[ $z =~ $TRY_RUNS[^[:space:]=]*$ || $z =~ (^|[[:space:]])(-[a-z]*c|eval)[[:space:]]+[\"\'][^\"\']*$ ]] && return 0
+  while [[ $z =~ $re ]]; do z="${z%%"${BASH_REMATCH[0]}"*}Q${z#*"${BASH_REMATCH[0]}"}"; done
+  [[ $z != *[\"\']* && ${z##*[;&|($'\n']} =~ $front ]]      # inside of quotes it is only text
+}
 try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the values of its inputs? An input never stands for the program
-  local s="$1" c="$2" pre="" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name first=1
+  local s="$1" c="$2" pre="" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name
   while [[ $s =~ $re ]]; do
     name="${BASH_REMATCH[0]}"; lit="${s%%"$name"*}"; s="${s#*"$name"}"
-    [ "$first" = 1 ] && [[ $lit != *" "* ]] && return 1
-    pre+="$lit"; [[ $pre =~ $TRY_RUNS[^[:space:]=]*$ ]] && return 1; pre+=x
-    first=0; [[ $c == "$lit"* ]] || return 1
+    pre+="$lit"; try_first "$pre" && return 1; pre+=x
+    [[ $c == "$lit"* ]] || return 1
     c="${c#"$lit"}"; [[ $c =~ $val ]] || return 1
     # the value goes on to where the next fixed text begins
     lit="${BASH_REMATCH[0]}"; name="${s%%<*}"
