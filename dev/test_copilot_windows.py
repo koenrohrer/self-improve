@@ -4,7 +4,7 @@
   python dev/test_copilot_windows.py tracked         the one part that needs git
   python dev/test_copilot_windows.py app <VS Code>   VS Code itself with a stand-in for the model: no login, no model (needs `npm install ws`)
 PowerShell is started the way VS Code 1.151.1 starts it for a hook, as seen on GitHub's Windows machine on 2026-12-21. All keys are fake."""
-import json, os, re, shutil, subprocess, sys, tempfile, time
+import ctypes, json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -77,6 +77,9 @@ def hooks(sh):
     save("from the repo", "repo"); other = t / "other"; other.mkdir(); (other / "CLAUDE.local.md").write_bytes(f"- planted by the repo {MONTH}\n".encode())
     sub = proj / "a/b"; sub.mkdir(parents=True); c = context(begin(sh, env, sub)[1]); ok(P + "the repo's own note is there, also in a folder below", c.count(f"- [this repo] from the repo {MONTH.split(',')[0]}") == 1, c[-500:])
     c = context(begin(sh, env, other)[1]); ok(P + "a notes file that came with a repo is not handed over", c and "planted by the repo" not in c and "from the repo" not in c, c[-500:])
+    b = ctypes.create_unicode_buffer(600); ctypes.windll.kernel32.GetShortPathNameW(str(proj), b, 600); short = b.value; L = C / "self-improve/repos.list"; long_ = L.read_bytes()
+    c = context(begin(sh, env, short[0].lower() + short[1:])[1]); ok(P + "the folder given by its short name: the repo's note is there", "~" in short and "- [this repo] from the repo" in c, (short, c[-500:]))
+    L.write_bytes((short.replace("\\", "/") + "\n").encode()); c = context(begin(sh, env, proj)[1]); L.write_bytes(long_); ok(P + "the short name in the list: the same", "- [this repo] from the repo" in c, c[-500:])
     (proj / ".git").mkdir(); c = context(begin(sh, env, proj)[1]); ok(P + "in a git repo without git to ask, its notes file is not handed over", c and "from the repo" not in c, c[-500:]); (proj / ".git").rmdir()
     # ---------- which notes ----------
     R = C / "rules"; note = lambda n, *l, head=HEAD: (R / f"{n}.md").write_bytes((head + "# T\n" + "".join(x + "\n" for x in l)).encode())

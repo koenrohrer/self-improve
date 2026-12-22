@@ -38,6 +38,7 @@ function Test-Ours([string]$dir) {      # is the CLAUDE.local.md there the user'
   $ErrorActionPreference = 'Continue'; $t = & $git -c core.fsmonitor=false -C $dir ls-files -- ':(icase)CLAUDE.local.md' 2>$null
   return $LASTEXITCODE -eq 0 -and -not $t
 }
+function Full([string]$p) { try { return [IO.Path]::GetFullPath($p).TrimEnd([char[]]'\/') } catch { return $p } }      # also a short name such as RUNNER~1 made long: VS Code gives the folder now one way, now the other
 function Get-CopilotNotes([string]$cwd) {
   $told = @(); $found = @(); $files = @()
   # "agents on copilot" gives the personal notes through a hook of the user's own: then they are not given twice
@@ -47,8 +48,8 @@ function Get-CopilotNotes([string]$cwd) {
     foreach ($f in [IO.Directory]::GetFiles($RULES, '*.md')) { $n = [IO.Path]::GetFileNameWithoutExtension($f); if ($n -notlike 'about-me*' -and (Test-Managed $f)) { $files += @{ file = $f; name = $n } } }
   }
   # this repo's notes: only a file that the plugin itself has written to and that git does not track, never one that came with somebody's repo
-  $list = @(Lines "$SI/repos.list" | ForEach-Object { Norm $_ })
-  for ($p = $cwd.TrimEnd('/'); $p; $p = [IO.Path]::GetDirectoryName($p)) { if ($list -ccontains (Norm $p) -and [IO.File]::Exists("$p/CLAUDE.local.md")) { if (Test-Ours $p) { $files += @{ file = "$p/CLAUDE.local.md"; name = 'this repo' } }; break } }
+  $list = @(Lines "$SI/repos.list" | ForEach-Object { Norm (Full $_) })
+  for ($p = Full $cwd; $p; $p = [IO.Path]::GetDirectoryName($p)) { if ($list -ccontains (Norm $p) -and [IO.File]::Exists("$p/CLAUDE.local.md")) { if (Test-Ours $p) { $files += @{ file = "$p/CLAUDE.local.md"; name = 'this repo' } }; break } }
   foreach ($f in $files) { foreach ($l in (Lines $f.file)) { if (Test-Fact $l) { $x = "- [$($f.name)] $($l.Substring(2))"; if ($l.Contains(', told by user')) { $told += $x } else { $found += $x } } } }
   $all = @($told + $found); if (-not $all.Count) { return '' }
   $one = [bool](Test-Secret ($all -join "`n")); $size = 0; $left = 0; $out = @(); $t0 = [DateTime]::Now
