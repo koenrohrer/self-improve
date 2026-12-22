@@ -6,7 +6,7 @@ jobs:
   six:
     runs-on: windows-2025
     timeout-minutes: 12
-    strategy: {fail-fast: false, matrix: {load: [0, 3, 6], n: [1, 2, 3]}}
+    strategy: {fail-fast: false, matrix: {load: [6, 12], n: [1, 2, 3]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

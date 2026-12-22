@@ -6,7 +6,7 @@ load = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in ra
 try:
     for r in range(int(sys.argv[1])):
         h = Path(tempfile.mkdtemp()); (h / ".claude/self-improve").mkdir(parents=True); p = h / "proj"; p.mkdir(); (h / ".claude/self-improve/settings.md").write_text("cap: 500\n")
-        env = dict(os.environ, HOME=str(h), CLAUDE_PLUGIN_ROOT=str(SI.parents[1])); env.pop("CLAUDE_CONFIG_DIR", None); t = time.time()
+        env = {"HOME": str(h), "CLAUDE_PLUGIN_ROOT": str(SI.parents[1]), "PATH": os.environ["PATH"]}; t = time.time()
         ps = [subprocess.Popen([BASH, "-c", f'for i in 1 2 3 4 5 6 7 8 9 10; do echo "writer {w} fact $i holds for the gateway" | bash "{SI.as_posix()}" note gateway 2>&1 | head -1 | sed "s/^/{w}.$i /"; done'], env=env, cwd=p, stdout=subprocess.PIPE, text=True) for w in range(6)]
         out = [l for x in ps for l in x.communicate()[0].splitlines()]
         body = "".join(f.read_text() for d in ("rules", "self-improve/notes") for f in (h / ".claude" / d).glob("gateway.md")) if h.exists() else ""
