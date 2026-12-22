@@ -3,14 +3,12 @@ on: {push: {branches: ["ci/**"]}}
 permissions: {contents: read}
 jobs:
   diag:
-    strategy: {fail-fast: false, matrix: {pair: ["36107268 b9725a59", "68b07a3b here"], v: ["2.1.354", "latest"]}}
-    runs-on: ubuntu-24.04
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, windows-2025], v: ["2.1.354", "latest"]}}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
       - run: npm install -g @anthropic-ai/claude-code@${{ matrix.v }}
-      - run: |
-          for c in ${{ matrix.pair }}; do mkdir -p ../a/$c; [ $c = here ] && cp -R plugin ../a/here/ || git archive $c plugin | tar -x -C ../a/$c; done
-          set -- ${{ matrix.pair }}; echo "DIAG r=$1 v=$2"; python3 dev/drafts/diag/d.py ../a/$1/plugin ../a/$2/plugin app
+      - run: ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/drafts/diag/diag2.py plugin
+        shell: bash
