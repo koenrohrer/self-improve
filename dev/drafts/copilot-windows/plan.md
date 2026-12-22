@@ -54,6 +54,10 @@ v is released if all of these hold, in both PowerShell versions where the part r
 7. time: one guard start per tool call, and the median in v is not above that of one start in r by more than 150 ms.
 8. Claude Code: every check that passes in r passes in v (`dev/check.py`, `dev/test_windows.py`, `dev/test_windows_app.py`), and its hook file is unchanged.
 
+9. resumed: a chat goes on after VS Code was killed and opened again, with the notes and the rules in it once each. When VS Code asks "Session Open in Another Process", the driver takes the chat over, as a person would.
+
+Condition 9 was added on 2026-12-22, after the first judged run and before the counted one, see "The chat that did not go on" in `results.md`. The others are as they were written before the variant.
+
 One failure: not released, and the part that failed is named.
 
 ## What this cannot show
