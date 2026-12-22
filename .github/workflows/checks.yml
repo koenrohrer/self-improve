@@ -3,14 +3,25 @@ on: {push: {branches: ["ci/**"]}}
 permissions: {contents: read}
 jobs:
   paste:
-    strategy: {fail-fast: false, matrix: {n: [1, 2, 3]}}
+    strategy: {fail-fast: false, matrix: {n: [1, 2, 3, 4]}}
     runs-on: windows-2025
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - run: |
-          mkdir ../r
-          git archive -o ../r/r.tar dcb379f plugin
-          tar -xf ../r/r.tar -C ../r
-          python dev/drafts/paste/parts.py ../r/plugin
+          for a in r v; do mkdir ../$a; git archive f884a0e plugin | tar -x -C ../$a; done
+          python dev/drafts/paste/variant.py ../v/plugin
+          python dev/drafts/paste/paste.py ../r/plugin ../v/plugin
+          python dev/drafts/paste/same.py ../r/plugin ../v/plugin
+        shell: bash
+        env: {SEED: "${{ matrix.n }}", PYTHONUTF8: "1"}
+  writers:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, windows-2025], load: [0, 40, 120]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: mkdir ../r; git archive f884a0e plugin | tar -x -C ../r; ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/drafts/paste/writers.py ../r/plugin ${{ matrix.load }}
+        shell: bash
