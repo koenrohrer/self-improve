@@ -1,6 +1,6 @@
 # What a script has to find, for each condition of the plan
 
-`probe.py` prints 23 JSON lines per run. Those with `"arm": "r"`, and the parts that begin with "wrong", "harmless notes refused" or "tries let through", decide nothing. 12 runs: seeds 7391, 7392 and 7393 on three systems of GitHub's and on the owner's Mac. A run that lacks one of the parts below, or fewer than 12 runs, is a "no".
+`probe.py` prints 23 JSON lines per run, on Windows 22 (r is not run with the long commands there). Those with `"arm": "r"`, and the parts that begin with "wrong", "harmless notes refused" or "tries let through", decide nothing. 12 runs: seeds 7391, 7392 and 7393 on three systems of GitHub's and on the owner's Mac. A run that lacks one of the parts below, or fewer than 12 runs, is a "no".
 
 ```python
 LOST, KEPT, ODD = "told line changed though the user had not agreed", "change refused though the user had agreed", "error text or another exit status"

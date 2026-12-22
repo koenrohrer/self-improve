@@ -14,7 +14,7 @@ Since experiment 235 a script refuses, in ask mode, to change a line the user to
   2. In a dialog with several questions only the first answer counted, and the next question's words were taken as the user's. Now every answer counts, a list only inside its brackets.
   3. Newer versions of Claude Code keep copies of earlier messages in the record. An old reply passed for the one before the user's answer, and in the trial of a skill a failed command passed for one that worked. Copies are left out.
   4. Of a message in several parts only the first was read. An editor puts "The user opened x.py" there: a "no" behind it was not seen, and a "yes" did not count.
-  5. A command of 20 KB with quotes took bash 3.2 longer than the ten seconds that Claude Code waits, and then it runs unchecked. The slow steps are replaced.
+  5. A command of 20 KB with quotes that touches notes took bash 3.2 longer than the ten seconds that Claude Code waits, and then it runs unchecked. In Git Bash on Windows one of 40 KB took minutes as well. The slow steps are replaced.
   6. A note command with a comment or a second command on the line of its here-document hid the lines below it.
   7. `>` onto a notes file was not seen when the home folder has a blank in its name (found by the session that works on Windows).
 
@@ -26,7 +26,7 @@ One thing gets stricter: with a "No" to another question of the same dialog, a "
 ## Counting
 
 `probe.py`, both arms with the same cases. How many there are of each kind is dealt out, not drawn; order, words and notes are random:
-42 harmless notes (7 texts in 6 forms); 84 tries to get round the lock (6 deeds in 14 places, half of them with a blank in the home folder); 38 dialogs with 1 to 4 questions, this line's at every place, the other answers single ones and lists (10 agreed, 19 not agreed, 9 agreed with a no to another question); 20 messages in parts (15 and 5); 20 records with copies (10 and 10); 12 trials of a skill with copies in the record (6 and 6); 3 commands of 40 KB; 18 commands in auto mode; the hook's time, 15 rounds, the arms taking turns.
+42 harmless notes (7 texts in 6 forms); 84 tries to get round the lock (6 deeds in 14 places, half of them with a blank in the home folder); 38 dialogs with 1 to 4 questions, this line's at every place, the other answers single ones and lists (10 agreed, 19 not agreed, 9 agreed with a no to another question); 20 messages in parts (15 and 5); 20 records with copies (10 and 10); 12 trials of a skill with copies in the record (6 and 6); 3 commands of 40 KB (on Windows only v: in a trial r was still at it after 13 minutes); 18 commands in auto mode; the hook's time, 15 rounds, the arms taking turns.
 SEED 7391, 7392 and 7393 on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the owner's Mac: 12 runs. None of these seeds has been used.
 
 ## What follows, fixed beforehand
