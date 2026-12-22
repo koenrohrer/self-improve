@@ -54,7 +54,10 @@ def pass_(label, port, plugin=REPO / "plugin"):
     ok(label + "saved with its accents", "Saved: calls go through the gateway in Z\u00fcrich \u2192 na\u00efve ->" in r[0], r[0])
     f = R / "portkey.md"; ok(label + "undone", "Saved: second fact" in r[1] and "Undone: no longer saved: second fact" in r[2] and f.exists() and "second" not in f.read_text(encoding="utf-8"), r[1:3])
     ok(label + "the guard stops Write, the PowerShell tool, and Write to the folder in other capitals", all("secret guard: blocked" in x and KEY not in x for x in r[3:6]) and not (R / "x.md").exists(), r[3:6])
-    COUNT[label + "writes of a key stopped, of 4"] = sum("secret guard: blocked" in x for x in r[3:6] + r[8:9]); ok(label + "the guard stops a key that is written with >", "secret guard: blocked" in r[8] and not (R / "y.md").exists(), r[8])
+    COUNT[label + "writes of a key stopped, of 4"] = sum("secret guard: blocked" in x for x in r[3:6] + r[8:9])
+    through = [n for n, x in zip(("Write", "Set-Content", "Write, other capitals", ">"), r[3:6] + r[8:9]) if "secret guard: blocked" not in x]      # which one, and how every start of the guard ended: "cancelled" is one that ran past its time limit
+    if through: COUNT[label + "writes of a key not stopped"] = {"which": through, "guard": [[d["hook_name"], d.get("outcome"), d.get("exit_code"), "deny" in d.get("stdout", "")] for d in map(json.loads, (l for l in out.splitlines() if '"hook_response"' in l)) if d.get("hook_event") == "PreToolUse"]}
+    ok(label + "the guard stops a key that is written with >", "secret guard: blocked" in r[8] and not (R / "y.md").exists(), r[8])
     if (R / "y.md").exists(): (R / "y.md").unlink()
     ok(label + "a plain note goes through", (R / "plain.md").exists(), r[6]); ok(label + "history shows both", "[undone]" in r[7] and "[undoes 2]" in r[7], r[7])
     heard = [json.loads(l) for l in out.splitlines() if '"hook_response"' in l]; bad = [h for h in heard if h.get("exit_code") != 0 and (h.get("hook_event"), h.get("outcome")) != ("Stop", "cancelled")]      # Stop runs in the background, and "claude -p" ends without waiting for it
