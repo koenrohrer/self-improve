@@ -38,7 +38,7 @@ The change was built against these same tests, so they are not new to it. On Git
 6. **There, `copilot`:** v by the commands of Copilot's own hook file, in both PowerShells: all checks of experiment 240, and ask mode.
 7. **There, `vscode`:** r and v in VS Code's Copilot of that day with a stand-in for the model, once with PowerShell 7 and once without it.
 
-SEED 2381, 2382 and 2383 on each machine.
+SEED 7461, 7462 and 7463 on each machine.
 
 ## What follows, fixed beforehand
 
