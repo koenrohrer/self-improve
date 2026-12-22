@@ -10,16 +10,18 @@ or counted twice, does it save exactly the numbers chosen, word for word, and do
 ## Arms
 
 - **r:** the release before. It has no such command, so its share is zero; it runs only for the time of an ordinary prompt.
-- **v:** `ENNN-variant.patch`: the new part `hooks/lib/import.sh`, five lines in `hooks/si.sh`, a section in the `learn-repo` skill and two of its trigger phrases.
+- **v:** `ENNN-variant.patch`: the new part `hooks/lib/import.sh`, four lines in `hooks/si.sh`, a section in the `learn-repo` skill and two of its trigger phrases.
 
 What v does with a line: it becomes a note or part of one (a list item with what is nested under it, or a paragraph; the headings above it and the words that open its list stand in front), or the list names it by number with the reason it is not offered (heading, code,
 table, front matter, comment, pointer to another file, the same as another number, too long for one note, looks like a secret, holds characters that cannot be seen), or it is empty.
 
 ## Seen before the plan
 
-- `dev/test_import.py`, 20 sample repos written by hand with the notes expected from each, was written together with the script. Its first run had 11 failures; one was a fault of the script (a rule in bold was put in front of the next paragraph), the others were wrong expectations.
+- `dev/test_import.py`, 20 sample repos written by hand with the notes expected from each, was written together with the script. Its first run had 11 failures from five causes; one cause was a fault of the script (a rule in bold was put in front of the next paragraph), the others wrong expectations.
 - The probe was tried with SEED 1, 2, 3 (20 repos each) and 9 (5 repos). Its first run found a fault the 20 repos had not: 115 of 120 planted secrets were in the list. The first version asked the guard about 40 lines at once, and on a Mac the guard reads only the first
   kilobyte of a text with a letter that is not ASCII (a fault of the released guard, handed over in a note). Now each line is judged on its own, inside one process: 0 of 120. With the same seeds: 0 of 5,468 lines lost or doubled, 309 of 309 chosen notes saved.
+- SEED 1, 2 and 9 (20 repos each) on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15: the same counts on each, 0 of 5,254 lines lost or doubled, 324 of 324 chosen notes saved, 0 of 107 secrets. An ordinary prompt was 4 to 6 ms faster than on `main`; that is the split of the
+  script, not the import (on the user's Mac against the split alone: 15.5 and 15.6 ms). So the run needs the released split as r.
 
 ## Counting
 
