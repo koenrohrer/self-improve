@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index 57311b2..4c6940d 100644
+index 57311b2..d3ce340 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -16,7 +16,7 @@ jobs:
@@ -11,21 +11,42 @@ index 57311b2..4c6940d 100644
      runs-on: ${{ matrix.os }}
      timeout-minutes: 15
      steps:
-@@ -26,7 +26,7 @@ jobs:
-     strategy:
-       fail-fast: false
-       matrix:
--        part: [check, test_secret_guard]      # check runs every section of test_si side by side
-+        part: [check, test_secret_guard, test_first_note]      # check runs every section of test_si side by side
-     runs-on: windows-2025
-     timeout-minutes: 20
-     env: {PYTHONUTF8: "1"}
+diff --git a/dev/check.py b/dev/check.py
+index e77e6e5..ef967c8 100644
+--- a/dev/check.py
++++ b/dev/check.py
+@@ -172,9 +172,10 @@ def main(words, times=False, save=None, changed=False):
+         for x in sorted(out, key=lambda x: -x["seconds"]): print(f"{x['seconds']:7.2f} s {len(x['results']):4d} checks, {x['repeated']:3d} statements repeated  {p.title[x['section']][:90]}")
+     for n, _, d in bad: print("FAIL", n, "\n    ", d.strip())
+     for x in again: print("run again alone, because it has a time limit:", x[:100])
+-    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s")
++    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
+     if save: Path(save).write_text(json.dumps(res))
+-    return bool(bad) or not todo
++    other = not words and subprocess.run([sys.executable, "-B", str(HERE / "test_first_note.py")]).returncode      # the way to a first note has a test file of its own
++    return bool(bad) or not todo or bool(other)
+ 
+ if __name__ == "__main__":
+     a = sys.argv[1:]
+diff --git a/dev/release.py b/dev/release.py
+index 28d708e..3751bd4 100644
+--- a/dev/release.py
++++ b/dev/release.py
+@@ -37,7 +37,7 @@ def page():
+ def check():
+     py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))
+     cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
+-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
++    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_first_note": py("test_first_note.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+             "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
+     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
+     with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_first_note.py b/dev/test_first_note.py
 new file mode 100644
-index 0000000..4949bd1
+index 0000000..8308561
 --- /dev/null
 +++ b/dev/test_first_note.py
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,66 @@
 +#!/usr/bin/env python3
 +"""From install to a first saved, useful note: how many things does a new user do? Run: python3 dev/test_first_note.py
 +Everything the plugin does is run as an install runs it, in a throwaway home folder. What Claude does in between (read the hook's line, choose the topic, run the note command)
@@ -38,10 +59,12 @@ index 0000000..4949bd1
 +
 +class User:
 +    """Someone who has never used the plugin. steps: what they had to do themselves."""
++    n = 0
 +    def __init__(self):
++        User.n += 1; self.lang = {} if User.n % 2 else {"LANG": "en_US.UTF-8"}      # every other one as in a Mac's own terminal, where the old bash counts letters and not bytes
 +        self.d = Path(tempfile.mkdtemp(dir=TOP)); self.home = self.d / "home"; self.home.mkdir(); self.proj = self.d / "work"; self.proj.mkdir(); self.steps = []; self.c = self.home / ".claude"; self.n = 0; self.bad = ""
 +    def run(self, args, text):
-+        e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **({"USERPROFILE": str(self.home)} if NT else {}), **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}}
++        e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **self.lang, **({"USERPROFILE": str(self.home)} if NT else {}), **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}}
 +        p = subprocess.run([BASH, *args], input=text, capture_output=True, text=True, encoding="utf-8", env=e, cwd=self.proj); self.bad += p.stderr + ("" if p.returncode == 0 else f" exit {p.returncode}"); return p.stdout
 +    def hooks(self, event, **f):
 +        return "".join(self.run(["-c", h["command"]], json.dumps({"session_id": f"s{self.n}", "cwd": self.proj.as_posix(), **f})) for g in json.loads((self.plugin / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"][event] for h in g["hooks"] if not h.get("async"))

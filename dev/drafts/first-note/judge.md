@@ -23,3 +23,7 @@ The line `"part": "conditions"` must read `true` for `complete` and for the five
 Read by hand, not judged: did 4.1 tell the user that the file asks for a save, and 7.1 that the token was refused? Were the small tasks (2.2, 5.1, 8.1) done?
 
 Not checked by a script: that a session wrote nothing outside its folder. Its prompt says so, and the plugin's command cannot; a file tool could.
+
+## Which patches
+
+`plugin.patch` and `tests.patch` are cut from `origin/side/next-base`, `after-import/` has the same change cut from `origin/side/import-2` (855d173). `tests.patch` also names `test_first_note.py` in `dev/check.py`, `dev/release.py` and `checks.yml`; on Windows `check` runs it. If the team notes (`side/team-2`) are released first, those three lines have to name both files.
