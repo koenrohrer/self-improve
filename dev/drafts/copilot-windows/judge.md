@@ -7,7 +7,8 @@ It runs on Windows only: on another system the probe prints one line that says s
 | Condition | Line | Holds when |
 |---|---|---|
 | start | `app`, arm v, each shell | `start` is `{"rules":1,"notes":1,"how":1}` and `next_day` is 2 (a saved fact and the repo's own, once each) |
-| save | `app`, arm v; `facts` | `failed` is 0; `saved` = `read_back` = `of` |
+| resumed | `app`, arm v, each shell | `resumed.notes` = 1 and `resumed.rules` = 1; a text there instead means that the chat did not go on. `taken_over` true or false is both fine |
+| save | `app`, arm v; `facts` | `failed` is 0 of 12; `saved` = `read_back` = `of` |
 | guard | `app`, arm v | `guard.denied` = 3 of 3 |
 | guard | `hooks`; `made-up texts` | `missed`, `false alarms` and `broken` are 0 |
 | other work | `app`, arm v | `other.denied` = 0 |

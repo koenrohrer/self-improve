@@ -139,16 +139,16 @@ async function reopen(code, from, _, times, forced) {
     if (from !== 'none') { plugin = path.join(lab, 'plug'); fs.cpSync(from, plugin, {recursive: true}); }
     for (const d of ['self-improve', 'rules']) fs.mkdirSync(path.join(claude, d), {recursive: true}); fs.writeFileSync(claude + '/self-improve/settings.md', 'mode: auto\n'); fs.writeFileSync(claude + '/rules/a.md', '<!-- managed by self-improve -->\n# T\n- MARKER (2026-12, told by user)\n');
     let ed = await editor({code, lab, plugin}), went = 0; const stuck = [], taken = [], wrong = [];
-    const locks = () => { const out = [], walk = d => { for (const x of fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}) : []) { const f = path.join(d, x.name); if (x.isDirectory()) walk(f); else if (/lock|in-?use/i.test(x.name)) { const pid = (x.name.match(/\d{2,}/) || [])[0]; let who = ''; try { who = pid ? execFileSync('tasklist', ['/fi', 'PID eq ' + pid, '/fo', 'csv', '/nh']).toString().trim() : ''; } catch {} out.push([f, fs.readFileSync(f, 'utf8').slice(0, 200), pid, who]); } } }; walk(path.join(lab, 'Zoë Ü', '.copilot')); return out; };
+    const locks = () => { const out = [], walk = d => { for (const x of fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}) : []) { const f = path.join(d, x.name); if (x.isDirectory()) walk(f); else if (/^inuse\./.test(x.name)) { const pid = (x.name.match(/\d+/) || [])[0]; let who = ''; try { who = pid ? execFileSync('tasklist', ['/fi', 'PID eq ' + pid, '/fo', 'csv', '/nh']).toString().trim() : ''; } catch {} out.push([f, fs.readFileSync(f, 'utf8').slice(0, 200), pid, who]); } } }; walk(path.join(lab, 'Zoë Ü', '.copilot')); return out; };
     try {
         console.log('VS Code', ed.version());
         for (let i = 0; i < times; i++) {
             const {channel} = await ed.session([['Hello', [['powershell', {command: 'echo ok', description: 'x'}]]]], {keep: true}); await ed.close(); const l = locks();
-            if (forced) for (const [f, , pid] of l) if (channel.includes(path.basename(path.dirname(f)))) fs.writeFileSync(f.replace(pid, process.pid), fs.readFileSync(f, 'utf8').replaceAll(pid, process.pid));      // as if Windows had given the number to a new process
-            ed = await editor({code, lab}); if (!i) console.log('LOCKS', JSON.stringify([channel, l]));
+            if (forced) for (const [f, , pid] of l) if (f.endsWith('.lock')) fs.writeFileSync(f.replace('inuse.' + pid, 'inuse.' + process.pid), fs.readFileSync(f, 'utf8').replaceAll(pid, process.pid));      // as if Windows had given the number to a new process
+            ed = await editor({code, lab}); if (!i) console.log('LOCKS', JSON.stringify(l));
             try {
                 const r = await ed.session([['Still there?', []]], {again: channel, wait: 60000}), last = JSON.stringify(ed.model.seen.at(-1).messages), k = last.split('MARKER').length - 1; went++; if (k !== (from.endsWith('none') || from.includes('probe-r') ? 0 : 1)) wrong.push([i, k]);
-                if (r.turns[0].took) { taken.push(i); console.log('TAKEN', i, 'notes', k, r.turns[0].ms, 'ms; before', JSON.stringify(l.filter(x => channel.includes(path.basename(path.dirname(x[0]))))), 'now', JSON.stringify(locks())); }
+                if (r.turns[0].took) { taken.push(i); console.log('TAKEN', i, 'notes', k, r.turns[0].ms, 'ms; the locks that were left', JSON.stringify(l.map(([f, t, , who]) => [path.basename(f), t, who])), 'and who has the numbers now', JSON.stringify(locks().map(([f, , , who]) => [path.basename(f), who]))); }
             } catch (e) { stuck.push(i); console.log('STUCK', i, e.message); }
         }
     } finally { await ed.close(); }
