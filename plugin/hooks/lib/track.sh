@@ -63,12 +63,14 @@ track_key() {  # track_key LINE -> TK: the words a note is known by, as key() ab
   TK="${TK%"${TK##*[![:space:]]}"}"
 }
 track_files() {  # track_files DIR -> TF: every notes file, loaded, waiting or kept in a repo; TA: the same as arguments for awk
-  local f d seen="|"
+  local f d g own=()
   TF=(); TA=(k=live)
   for f in "$RULES"/*.md "$COLD"/*.md; do [ -f "$f" ] && { d="${f##*/}"; TF+=("$f"); TA+=("top=${d%.md}" "$f"); }; done
   while IFS= read -r d; do
     d="${d%$'\r'}"; f="$d/CLAUDE.local.md"
-    [ -n "$d" ] && [ -f "$f" ] && [[ $seen != *"|$d|"* ]] && { seen+="$d|"; TF+=("$f"); TA+=("top=$f" "$f"); }
+    [ -n "$d" ] && [ -f "$f" ] || continue
+    for g in ${own[@]+"${own[@]}"}; do [ "$f" -ef "$g" ] && continue 2; done      # also when one of the two paths goes through a link
+    own+=("$f"); TF+=("$f"); TA+=("top=$f" "$f")
   done <<< "$(cat "$SI/repos.list" 2>/dev/null; printf '%s\n' "${1%/}")"
 }
 track_run() {  # track_run DIR NEW [awk assignments]: the record as it is with the lines of the file NEW counted in; operations come on stdin

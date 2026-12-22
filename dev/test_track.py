@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N]
+"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N] [--first SEED]
 
 The core is a replay: 200 random events (requests, saves, corrections, removals, undos, re-checks, files renamed by hand, topics that move
 out of the session and back, new sessions) are sent to the real script and, beside it, to a small model in Python that knows only what the
@@ -126,6 +126,7 @@ def cases():
     # one repo's own notes count there only
     F = "The fixture loader wants port 7001"; b.put(b.proj / "CLAUDE.local.md", f"- {F} (2026-12, told by user)\n"); b.start(); other = b.root / "other"; other.mkdir()
     b.ask("the fixture loader hangs", cwd=other.as_posix()); a = one(F)[0]; b.ask("the fixture loader hangs"); ok("a repo's own notes come up in that repo only", (a, one(F)[0]) == (0, 1), (a, one(F)))
+    if not NT: (b.root / "link").symlink_to(b.proj); b.put(b.c / "self-improve/repos.list", f"{b.root}/link\n{b.proj}\n"); ok("a repo that is also reached through a link is listed once", b.run("track").count(F) == 1, b.run("track"))
     # a secret that somebody wrote into a note by hand is not kept here once the note is gone
     word = "hunter" + "2Zq9xKp42LmW8"; b.put(b.c / "rules/vault.md", MARK + f"# Vault\n- The admin password is {word} (2026-12, told by user)\n- The vault is read by the platform team (2026-12, told by user)\n")
     b.start(); b.ask("who reads the vault"); b.start("s2"); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
@@ -178,23 +179,27 @@ def stale():
     b = Box(); b.day = "2026-12-21"; p = b.put(b.c / "rules/dates.md", MARK + "# D\n" + "".join(f"- {x} (2026-09, told by user)\n" for x in OVER + HOLDS)); before = p.read_bytes(); named = b.run("stale").split("\n\n")[0]
     ok("stale: a note that says until when it holds is named once that day is over", all(f"- {x} (" in named for x in OVER), [x for x in OVER if f"- {x} (" not in named])
     ok("stale: other days are left alone", not any(f"- {x} (" in named for x in HOLDS), [x for x in HOLDS if f"- {x} (" in named]); ok("stale: nothing is changed", p.read_bytes() == before)
+    b = Box(); b.day = "2026-12-21"; rnd = random.Random(5)
+    for i in range(20): b.put(b.c / f"rules/t{i}.md", MARK + f"# T{i}\n" + "".join(f"- The {' '.join(rnd.sample(WORDS, 5))} goes to queue {i * 20 + j} (2026-{rnd.randrange(1, 12):02d}, told by user)\n" for j in range(20)))
+    t = time.time(); out = b.run("stale"); t = time.time() - t; ok("stale: 400 notes in 20 files are looked through within 20 seconds, and 30 older ones at most are shown", t < 20 and 1 <= ("\n" + out).count("\n[") <= 30, f"{t:.1f} s"); print(f"stale on 400 notes: {t:.1f} s")
     b = Box(); b.start(); out = b.run("stale"); ok("stale: with no notes it says so", out.startswith("No note has run out"), out)
     skill = (PLUGIN / "skills/notes-cleanup/SKILL.md").read_text(encoding="utf-8")
-    ok("notes-cleanup skill: starts from the script's list, and nothing goes without a yes, in auto mode too", 'hooks/si.sh" stale` from the repo' in skill and "**Nothing is removed without the user's yes, in auto mode too.**" in skill and "remove the line." not in skill and 'hooks/si.sh" checked`' in skill)
+    ok("notes-cleanup skill: starts from the script's list, and nothing goes without a yes, in auto mode too", 'hooks/si.sh" stale` from the repo' in skill and "**Nothing is removed without the user's yes, in auto mode too.**" in skill and "remove the line." not in skill and 'hooks/si.sh" checked`' in skill and "keep the line, however old" in skill)
     ok("notes-show skill: shows the record", 'hooks/si.sh" track <topic>`' in (PLUGIN / "skills/notes-show/SKILL.md").read_text(encoding="utf-8"))
 def sets(name):
     s, g, notes, out = planted.score(PLUGIN.parent / f"dev/drafts/planted/{name}.json"); plain = sum(n["label"] == "stale" and n["kind"] != "contradicted" for n in notes)
     return name, len(s), sum(n["paired"] for n in notes), len(g), plain, out
 
-seeds = int(sys.argv[sys.argv.index("--seeds") + 1]) if "--seeds" in sys.argv else 1 if NT else 2
+arg = lambda name, other: int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else other
+seeds, first = arg("--seeds", 1 if NT else 2), arg("--first", 1)
 with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
-    played = ex.map(replay, range(1, seeds + 1)); rest = [ex.submit(cases), ex.submit(stale)]; scored = ex.map(sets, ["tune", "held-a", "held-c"])
+    played = ex.map(replay, range(first, first + seeds)); rest = [ex.submit(cases), ex.submit(stale)]; scored = ex.map(sets, ["tune", "held-a", "held-c"])
     for f in rest: f.result()
 for name, s, pairs, g, plain, out in scored:
     ok(f"planted notes, {name}: at least 18 of 20 are named or stand beside the note that contradicts them", s + pairs >= 18, out[-900:])
     ok(f"planted notes, {name}: what ran out, is gone or is unused is named, and at most 1 of 40 good ones", s >= plain and g <= 1, f"{s} of {plain}, {g} good")
     print(f"planted notes, {name}: {s} named, {pairs} beside the newer note, {g} good ones named")
-for seed, (bad, done, got) in enumerate(played, 1):
+for seed, (bad, done, got) in enumerate(played, first):
     total = [sum(x[i] for x in got.values()) for i in range(3)]
     ok(f"replay {seed}: 200 events, every count is the model's", not bad, bad)
     ok(f"replay {seed}: there was something to count", all(total) and len(got) >= 8 and done.get("undo", 0) > done.get("undo refused", 0) and done.get("cold", 0), f"{total} {done}")

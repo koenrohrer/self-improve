@@ -33,7 +33,7 @@ Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" stale` from the repo. It names not
 - **"found by Claude" lines with a check:** re-run the check only if it is read-only (a search, reading a file, listing something). Never re-run a check that writes, deploys, sends anything or calls the network; mark those "not re-checked".
   - Check passes: keep the line.
   - Check fails: put it on the list.
-  - Check cannot run here (the fact belongs to another repo): keep the line if its month is within the last three months, put it on the list if older.
+  - Check cannot run here (the fact belongs to another repo or system): keep the line, however old. The `stale` command names it once no request has needed it for months.
 - **"found by Claude" lines without a check:** put them on the list.
 - **Lines you compared with the repo and that still hold,** told or found: give them, one per line as they stand, on stdin to `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" checked`. It counts the check and updates the month of the found ones. In ask mode, after the user's OK.
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Two copies of the plugin, taken in turns on the same prompts and notes: the time of the prompt hook, and whether it prints the same.
 Two times: on the clock, and of the processor (user and system, of the hook and what it starts), which other programs on the machine disturb far less.
-Run: python3 track-speed.py OLD_PLUGIN NEW_PLUGIN [ROUNDS] [WORD]. WORD: only the prompts with it in their name. The notes: 8 loaded topics with 5 notes each, 12 that wait, one repo with 6 notes."""
+Then the 200 messages of evals/analysis/data/heldout.json, written by somebody who knew neither the plugin nor its tests: each must print the same in both.
+Run: python3 dev/drafts/track-probe.py OLD_PLUGIN NEW_PLUGIN [ROUNDS] [WORD]. WORD: only the prompts with it in their name. The notes: 8 loaded topics with 5 notes each, 12 that wait, one repo with 6 notes."""
 import json, os, statistics as st, subprocess, sys, tempfile, time
 try: import resource; cpu = lambda: sum(resource.getrusage(resource.RUSAGE_CHILDREN)[:2]) * 1000
 except ImportError: cpu = lambda: 0.0        # Windows
@@ -34,4 +35,7 @@ for name, text in PROMPTS.items():
         diff += got["old"] != got["new"]
     a, b = st.median(t["old"]), st.median(t["new"]); worst = max(worst, b - a); same &= not diff
     print(f"{name:22} old {a:6.1f} ms, new {b:6.1f} ms, {b - a:+5.1f}; processor {st.median(c['old']):6.1f}, {st.median(c['new']):6.1f}, {st.median(c['new']) - st.median(c['old']):+5.1f}; other text in {diff} of {rounds}", flush=True)
+if len(sys.argv) < 5:
+    said = [m["text"] for m in json.loads((Path(__file__).resolve().parents[2] / "evals/analysis/data/heldout.json").read_text(encoding="utf-8"))]; other = sum(runs["old"]("prompt", prompt=x)[1] != runs["new"]("prompt", prompt=x)[1] for x in said)
+    same &= not other; print(f"independent messages with another text: {other} of {len(said)}")
 print("largest difference of medians", round(worst, 1), "ms; same text everywhere:", same)
