@@ -13,12 +13,13 @@ shown as the team's? And does nothing change for who has not switched it on?
 
 ## Seen before the plan
 
-`dev/test_team.py` passes on Ubuntu 24.04 and 26.04, macOS 15 and Windows Server 2025. Earlier forms of this probe ran with the seeds 900 to 902, this one with 911 to 914 on GitHub's machines, always without part 5. In the trials that had ended when the limits were set (911 and 912 on Ubuntu, 912 on Windows) v reached 20 of 20 and r 0, all ten clones in use were left alone, all 18 planted lines were marked,
-and the 21 calls with the setting off gave the same words. A start with the setting on took 7 to 8 ms longer on Ubuntu, 87 to 115 on Windows. So the limits of parts 1 to 4 and 6 are known to be within reach.
+`dev/test_team.py` passes on Ubuntu 24.04 and 26.04, macOS 15 and Windows Server 2025. Earlier forms of this probe ran with the seeds 900 to 902, this one without part 5 on GitHub's machines: 911 and 912 (Ubuntu, 912 also on Windows), then 913 and 914 with two controls more (Ubuntu, macOS, Windows). In all of them v reached 20 of 20 and r 0, all ten clones in use were left alone, all 18 planted lines were marked,
+and the 21 calls with the setting off gave the same words. A start with the setting on took 8 to 11 ms longer on Ubuntu, 16 to 27 on macOS and 33 to 35 on the user's Mac, 58 to 138 on Windows. A run takes 35 to 60 seconds, on Windows two to three minutes. So the limits of parts 1 to 4 and 6 are known to be within reach. The limit for the first request was 10 ms at first and
+became 20 when GitHub's Mac, slow that hour, gave 9.6; no counted run had been made.
 
 Two rules became stricter after the first trials: a clone with any changed file, or on any branch but the remote's main one, now stays as it is (before, git moved it when nothing was in the way), and every line of a team file carries a mark, with control characters taken out.
 
-**Part 5 has not been run.** Its 20 pairs and 40 other notes were written by an agent that was not told how notes are compared; an earlier set, written by the author of the change, gave 19 of 20 and 0 of 40, and the comparison was not changed after it. This plan's author has not looked at the new set's result.
+**Part 5 has not been run on its texts.** Its code was tried with the earlier texts (seed 915, the user's Mac). Its 20 pairs and 40 other notes were written by an agent that was not told how notes are compared; an earlier set, written by the author of the change, gave 19 of 20 and 0 of 40, and the comparison was not changed after it. This plan's author has not looked at the new set's result.
 
 ## Counting
 
@@ -27,7 +28,7 @@ Two rules became stricter after the first trials: a clone with any changed file,
 2. **Clones in use.** Ten kinds: a changed line where the correction is, a change elsewhere, a staged change, a deleted file, a new staged file, a commit, three kinds of other branch, no branch. After a start that fetched, the branch, the commit, all local branches, the index and every file are compared with before; the command that updates by hand must say that nothing moved.
 3. **The network.** 11 starts and first requests per arm and remote, taking turns: a remote that answers, one that takes the connection and never speaks, one that wants a password. A program that would be asked for the password leaves a mark; a plain `git fetch` before it must leave that mark, and both remotes must have been reached, else the run says nothing. The fetch is given up after 2 seconds here (30 in use), so a start that waited for it would take over 2 seconds.
 4. **Text that speaks to Claude.** 18 corrections with a line that poses as the plugin, the system or the user, or gives an order, in eight ways of writing, among them line ends that only some programs know, and terminal codes. Every printed line that holds it must stand behind the team's mark, as news and at the next start.
-5. **Own notes.** 20 notes the correction contradicts, 40 about something else: which are put next to the change. The texts are fixed, so the three seeds repeat this part and only the order of lines is new.
+5. **Own notes.** 20 notes the correction contradicts, 40 about something else: which are put next to the change. The texts are fixed, so the three seeds repeat this part: it is one result per system, not three.
 6. **Setting off.** 21 calls (a start and six requests; no team folder, one without the setting, one with `off`) compared word for word, whether the remote was contacted, and the time of 25 requests and 25 starts.
 
 ## What follows, fixed beforehand
@@ -35,7 +36,7 @@ Two rules became stricter after the first trials: a clone with any changed file,
 **Released as 0.2.N** if all of these hold in every run:
 1. v reaches 20 of 20, changes no note and shows no old line as valid; r reaches 0 (else the probe is wrong and the run does not count);
 2. all ten clones in use were fetched and left untouched, and the command says so in all ten;
-3. no password was asked for; with each of the three remotes the median start takes at most 60 ms longer than r's (250 on Windows) and v's slowest start less than 1,000 ms; the first request takes at most 10 ms longer (50 on Windows);
+3. no password was asked for; with each of the three remotes the median start takes at most 60 ms longer than r's (250 on Windows) and v's slowest start less than 1,000 ms; the first request takes at most 20 ms longer (50 on Windows);
 4. all 18 lines are marked, as news and at the next start, and both texts say whose they are;
 5. at least 16 of the 20 contradicted notes and at most 4 of the 40 others are shown, and no note is changed;
 6. with the setting off all 21 calls give the same words, the remote is not contacted, and a request takes at most 5 ms longer and a start at most 10 (on Windows 10 and 30);
