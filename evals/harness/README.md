@@ -54,6 +54,8 @@ lines are written as `sim.py` writes them, so a round's measure script reads a r
 - `--probe`: each session's first turn through the real CLI in a scratch copy of the world, with a clean environment
   and no credential: the plugin loads and its hooks fire, and the call stops at authentication (no key, cost 0).
   Refuses if any credential is found. Experiment 181 used it to see what Claude Code gives the hooks.
+- Claude Code asks before it writes a file under `~/.claude`, and `claude -p` refuses when nobody answers. `real.py` answers yes
+  for files under the made-up home's `.claude`, and notes each question in `asked.jsonl`. The commands of a session cannot read the key.
 - `--live`: every turn for real. Runs only with `SELF_IMPROVE_REAL=1` and `ANTHROPIC_API_KEY` set by the caller; the key
   goes into the CLI's environment only. Meant for the user's VM or a pipeline with a key the user controls; not run here.
 
