@@ -81,14 +81,14 @@ index 14d4739..1d8dc24 100644
    # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
    local mv
 diff --git a/hooks/lib/prompt.sh b/hooks/lib/prompt.sh
-index c1a6e0c..ecd5681 100644
+index c1a6e0c..8f72177 100644
 --- a/hooks/lib/prompt.sh
 +++ b/hooks/lib/prompt.sh
 @@ -383,27 +383,16 @@ mode_prompt() {
    shopt -u nocasematch
  
    # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
-+  local kline kname kwords kn=0 flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
++  local kline kname kwords kn=0 flat2="" came=""                 # came: the topics this request is about, for the track record (lib/topics.sh)
    if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
 -    local kl=() kline kname kwords kw khits kdone kn=0 flat2; flat_words
 -    read_lines "$COLD/.keys"; kl=("${L[@]}")
@@ -148,20 +148,14 @@ index 64d668d..c9d1baa 100644
  
    # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
    hook_dir; refresh_page "$DIR"
-diff --git a/hooks/lib/track.sh b/hooks/lib/track.sh
+diff --git a/hooks/lib/topics.sh b/hooks/lib/topics.sh
 new file mode 100644
-index 0000000..a416a6d
+index 0000000..6deb05e
 --- /dev/null
-+++ b/hooks/lib/track.sh
-@@ -0,0 +1,163 @@
-+# self-improve helper, one part: the track record of each note: how often it came up, was corrected and was re-checked. si.sh loads it and says for which commands.
++++ b/hooks/lib/topics.sh
+@@ -0,0 +1,22 @@
++# self-improve helper, one part: which topics a request is about. Small, because the prompt hook reads it at every request; the counting is in track.sh. si.sh loads it and says for which commands.
 +
-+# ---------- the track record ----------
-+# The prompt hook adds one line to track.new for a request that notes came up for: the day, the topics it was about, and "=" with a note it quoted.
-+# Everything else happens here, at the end of a turn, when a note is saved, taken back or re-checked and at the start of a session: the lines go into track.tsv, one line per
-+# note with a count: times it came up, last day, corrections, re-checks, last day, the note's words. A note is known by its words, without its
-+# bracket: a file with another name, a topic that moves out of the session and a new month change nothing, and the same sentence in two places has one
-+# record. A record goes when its note is in no file and in none of the last 100 changes, so it holds no words the notes and the history do not hold.
 +topic_hit() {  # is the request (flat2, words between blanks) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
 +  # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
 +  local kw khits=0 kdone=" "
@@ -182,6 +176,20 @@ index 0000000..a416a6d
 +  shopt -u nocasematch
 +  [ -n "$came" ] && [ -d "$SI" ] && is_date "$T" && printf '%s\n' "$T$came" >> "$SI/track.new" 2>/dev/null
 +}
+diff --git a/hooks/lib/track.sh b/hooks/lib/track.sh
+new file mode 100644
+index 0000000..49b9b55
+--- /dev/null
++++ b/hooks/lib/track.sh
+@@ -0,0 +1,143 @@
++# self-improve helper, one part: the track record of each note: how often it came up, was corrected and was re-checked. si.sh loads it and says for which commands.
++
++# ---------- the track record ----------
++# The prompt hook adds one line to track.new for a request that notes came up for: the day, the topics it was about, and "=" with a note it quoted.
++# That is in topics.sh. Everything else happens here, at the end of a turn, when a note is saved, taken back or re-checked and at the start of a session: the lines go into track.tsv, one line per
++# note with a count: times it came up, last day, corrections, re-checks, last day, the note's words. A note is known by its words, without its
++# bracket: a file with another name, a topic that moves out of the session and a new month change nothing, and the same sentence in two places has one
++# record. A record goes when its note is in no file and in none of the last 100 changes, so it holds no words the notes and the history do not hold.
 +TRACK="$SI/track.tsv"
 +NOTE_AWK='
 +function key(l,   r, off, p) {
@@ -331,7 +339,7 @@ index 183735a..dd6b8c4 100644
    # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
    local msg
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 851e734..6614497 100644
+index 851e734..fc3f5dc 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -12,6 +12,8 @@
@@ -349,7 +357,7 @@ index 851e734..6614497 100644
  case "${1:-}" in
 -  prompt)                          load rules prompt ;;
 -  session-start)                   load session-start layers note page memory agents ;;
-+  prompt)                          load rules prompt track ;;
++  prompt)                          load rules prompt topics ;;
 +  session-start)                   load session-start layers note page memory agents track ;;
    rules)                           load rules ;;
    subagent)                        load rules ;;

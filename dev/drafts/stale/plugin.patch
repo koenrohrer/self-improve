@@ -172,7 +172,7 @@ index 0000000..6ab8453
 +  [ -n "$(git -C "$SR" log -1 --since="2 years ago" --format=%h -G"$re" --extended-regexp -- "$@" 2>/dev/null)" ]
 +}
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 6614497..d920be3 100644
+index fc3f5dc..8fc2c88 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -14,6 +14,7 @@
