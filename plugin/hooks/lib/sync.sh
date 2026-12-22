@@ -18,16 +18,18 @@
 # removed elsewhere (also over several steps), are a conflict: both forms stay in the notes, and it is shown until one of them goes or the user says to keep both.
 SY="$SI/sync"
 SY_STATE="$SY/state.txt"
-SY_RE='^([0-9]{7}-[0-9a-f]{12}) ([ckrv]|[+] ([0-9]{7}-[0-9a-f]{12}) ([0-9a-f,-]+) ([a-z0-9][a-z0-9-]*) (- .*))$'
+SY_ID='[0-9]{7}-[0-9a-f]{12}'
+SY_RE="^($SY_ID) ([ckrv]|[+] ($SY_ID) (-|$SY_ID(,$SY_ID){0,49}) ([a-z0-9][a-z0-9-]*) (- .*))\$"
 SY_AT='@([~/\]|[A-Za-z]:|.*\.\.[/\])'
 SY_KEY='^(.*\()20[0-9][0-9]-[0-9][0-9](, (told by user|found by Claude).*)$'
 
 sync_key() { if [[ $1 =~ $SY_KEY ]]; then KEY="${BASH_REMATCH[1]}${BASH_REMATCH[2]}"; else KEY="$1"; fi; }      # the same fact saved in another month (a clock that is off, say) is the same note
-sync_fact() {  # a note that may leave or come in: in the note format, not endless, and without signs that cannot be seen: control signs, those that turn the direction of writing, and the "tags" that can hold a hidden text.
+sync_fact() {  # a note that may leave or come in: in the note format, not endless, and without signs that cannot be seen: control signs, those that turn the direction of writing, and those that can hold a hidden text.
   # Nor with an @ in front of a path that leads out of the notes: Claude Code loads the file that such a line names, into every session and without asking
   is_fact "$1" && [[ ! $1 =~ $SY_AT ]] || return 1
   local LC_ALL=C
-  [ "${#1}" -le 4000 ] && [[ ${1//$'\t'/} != *[[:cntrl:]]* && $1 != *$'\xf3\xa0'[$'\x80'$'\x81']* && $1 != *$'\xe2\x80'[$'\xaa'-$'\xae']* && $1 != *$'\xe2\x81'[$'\xa6'-$'\xa9']* ]]
+  [ "${#1}" -le 4000 ] && [[ ${1//$'\t'/} != *[[:cntrl:]]* && $1 != *$'\xc2'[$'\x80'-$'\x9f'$'\xad']* && $1 != *$'\xe2\x80'[$'\x8b'$'\x8e'$'\x8f'$'\xa8'-$'\xae']* && $1 != *$'\xe2\x81'[$'\xa0'-$'\xaf']* && \
+    $1 != *$'\xef\xb8'[$'\x80'-$'\x8d']* && $1 != *$'\xef\xbb\xbf'* && $1 != *$'\xf3\xa0'* ]]
 }
 sync_name() {  # a topic whose file every system can hold: con.md and the like are devices on Windows
   [[ $1 =~ ^[a-z0-9][a-z0-9-]*$ && ${#1} -le 60 && ! $1 =~ ^(con|prn|aux|nul|com[0-9]|lpt[0-9])$ ]]
@@ -45,7 +47,7 @@ sync_fold() {  # sync_fold FILE...: all lines of these files -> one entry per no
       v) vis=1 ;;
       c|r) dead=x; MARKS+=("$line") ;;
       k) MARKS+=("$line") ;;
-      *) plus="${BASH_REMATCH[5]} ${BASH_REMATCH[3]} @ ${BASH_REMATCH[4]} ${BASH_REMATCH[6]}|" ;;
+      *) plus="${BASH_REMATCH[6]} ${BASH_REMATCH[3]} @ ${BASH_REMATCH[4]} ${BASH_REMATCH[7]}|" ;;
     esac
   done < <(LC_ALL=C sort -u "$@"; echo '9999999-ffffffffffff k') > "$SY/fold.tmp"
   unset "MARKS[$(( ${#MARKS[@]} - 1 ))]"                        # the line that closed the last note
@@ -182,12 +184,12 @@ sync_kill() {  # sync_kill ENTRY c|r: the note is changed or removed, and so is 
   done
 }
 sync_own() {  # the changes made here become lines of the set; a new note that the guard stopped (BLOCK) does not
-  local i j n=0 id par=() old=()
+  local i j n=0 id par=() old=()                                 # par: fifty ids at most, the latest first
   for (( i = 0; i < ${#EID[@]}; i++ )); do [ "$((10#${EID[$i]:0:7}))" -gt "$n" ] && n=$((10#${EID[$i]:0:7})); done
   for id in "${MARKS[@]}"; do [ "$((10#${id:0:7}))" -gt "$n" ] && n=$((10#${id:0:7})); done
   for (( i = 0; i < ${#GONE[@]}; i++ )); do
     j="${GPAIR[$i]}"
-    if [ "$j" != -1 ] && [[ $BLOCK != *" $j "* ]]; then sync_kill "${GONE[$i]}" c; par[$j]="$KILLED"; else sync_kill "${GONE[$i]}" r; fi
+    if [ "$j" != -1 ] && [[ $BLOCK != *" $j "* ]]; then sync_kill "${GONE[$i]}" c; par[$j]="${KILLED:0:1049}"; else sync_kill "${GONE[$i]}" r; fi
   done
   MARKS+=("${old[@]}")
   for (( j = 0; j < ${#NEWT[@]}; j++ )); do
@@ -203,11 +205,11 @@ sync_own() {  # the changes made here become lines of the set; a new note that t
 
 # ---------- the topic files ----------
 sync_shown() {  # sync_shown TOPIC -> SHOWN: the entries its file has to show, in order; the same fact with another month only once. A and B as sync_range sets them
-  local i keys="|"
+  local i keys=$'\n'                                             # a note can hold any sign but a line break
   SHOWN=(); sync_range "$1"
   for (( i = A; i < B; i++ )); do
     [ -z "${EDEAD[$i]}" ] || continue
-    sync_key "${ETXT[$i]}"; [[ $keys != *"|$KEY|"* ]] && { keys+="$KEY|"; SHOWN+=("$i"); }
+    sync_key "${ETXT[$i]}"; [[ $keys != *$'\n'"$KEY"$'\n'* ]] && { keys+="$KEY"$'\n'; SHOWN+=("$i"); }
   done
 }
 sync_done() {  # sync_done TOPIC: its file shows what it has to: say so in the set
@@ -260,20 +262,18 @@ sync_put() {  # sync_put TOPIC: its file shows what the set says. A file of note
   printf '%s\n' "- $T $1.md: sync with another computer: $in in, $out gone" >> "$LOG" 2>/dev/null
 }
 sync_conflicts() {  # -> CF, one line for the user per conflict; CP, the ids of the notes both sides changed
-  local i j p rm=" " settled=" " line list seen=() sp=() texts key
+  local i j p rm=" " settled=" " line list seen=() sp=() texts key q='"' s="'"
   CF=(); CP=()
   for line in "${MARKS[@]}"; do case "$line" in *k) settled+="${line% k} " ;; *r) rm+="${line% r} " ;; esac; done
-  for (( i = 0; i < ${#EID[@]}; i++ )); do
-    [ -n "${EID[$i]}" ] && [ -z "${EDEAD[$i]}" ] && [ "${EPAR[$i]}" != - ] || continue
-    for p in ${EPAR[$i]//,/ }; do
-      [[ $settled == *" $p "* ]] && continue
-      for (( j = 0; j < ${#sp[@]}; j++ )); do [ "${sp[$j]}" = "$p" ] && { seen[$j]+=" $i"; continue 2; }; done
-      sp+=("$p"); seen+=("$i")
-    done
-  done
+  while read -r p i; do
+    j=$(( ${#sp[@]} - 1 )); if [ "$j" -ge 0 ] && [ "${sp[$j]}" = "$p" ]; then seen[$j]+=" $i"; else sp+=("$p"); seen+=("$i"); fi
+  done < <(for (( i = 0; i < ${#EID[@]}; i++ )); do
+      [ -n "${EID[$i]}" ] && [ -z "${EDEAD[$i]}" ] && [ "${EPAR[$i]}" != - ] && for p in ${EPAR[$i]//,/ }; do echo "$p $i"; done
+    done | LC_ALL=C sort)
   for (( j = 0; j < ${#sp[@]}; j++ )); do
-    list=(); texts=""; key=""
-    for i in ${seen[$j]}; do sync_key "${ETXT[$i]}"; [[ $key == *"|$KEY|"* ]] && continue; key+="|$KEY|"; list+=("$i"); fact_text "${ETXT[$i]}"; texts+="${texts:+ | }\"$FT\""; done
+    [[ $settled != *" ${sp[$j]} "* ]] || continue
+    list=(); texts=""; key=$'\n'                                 # in quotes, and a quote in the note cannot end them
+    for i in ${seen[$j]}; do sync_key "${ETXT[$i]}"; [[ $key == *$'\n'"$KEY"$'\n'* ]] && continue; key+="$KEY"$'\n'; list+=("$i"); fact_text "${ETXT[$i]}"; texts+="${texts:+ | }\"${FT//$q/$s}\""; done
     if [ "${#list[@]}" -gt 1 ]; then line="${ETOP[${list[0]}]}: changed on two computers: $texts"
     elif [[ $rm == *" ${sp[$j]} "* ]]; then line="${ETOP[${list[0]}]}: changed on one computer, removed on another: $texts"
     else continue; fi
@@ -289,17 +289,42 @@ sync_stop() {  # sync_stop PID: ends it and what it started: git leaves its help
   kill $all 2>/dev/null
 }
 sync_ask() { git -C "$FOLDER" -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@" 2>/dev/null; }      # what git knows about the user's folder
-sync_git() {  # sync_git ARGS...: git in the user's folder, stopped after 30 seconds (then 124). What it says goes to a file only: a remote's address can hold a password
-  local t=$SECONDS pid ssh=()
-  [ -n "${GIT_SSH_COMMAND:-}" ] || sync_ask config core.sshCommand >/dev/null || ssh=("GIT_SSH_COMMAND=ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15")
-  env LC_ALL=C GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true SSH_ASKPASS_REQUIRE=force GCM_INTERACTIVE=never "${ssh[@]}" "${GENV[@]}" git -C "$FOLDER" -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.symlinks=false -c protocol.ext.allow=never \
-    -c user.name=self-improve -c user.email=self-improve@localhost -c commit.gpgsign=false -c http.lowSpeedLimit=1 -c http.lowSpeedTime="${SELF_IMPROVE_SYNC_WAIT:-30}" "${GOPT[@]}" "$@" < /dev/null > "$SY/git.out" 2>&1 &
-  pid=$!
-  while kill -0 "$pid" 2>/dev/null; do
-    [ "$((SECONDS - t))" -le "${SELF_IMPROVE_SYNC_WAIT:-30}" ] || { sync_stop "$pid"; wait "$pid" 2>/dev/null; return 124; }
+sync_safe() {  # the clone has only settings of its own that cannot name a command, an option or another address; if not, ODDKEY is the first one
+  local k n=0; ODDKEY=""
+  while IFS= read -r k; do
+    n=1
+    case "$k" in
+      core.repositoryformatversion|core.filemode|core.bare|core.logallrefupdates|core.ignorecase|core.precomposeunicode|core.symlinks|core.autocrlf|core.eol|core.safecrlf|core.longpaths|core.hidedotfiles|extensions.objectformat|extensions.refstorage) ;;
+      remote.*.url|remote.*.pushurl|remote.*.fetch|remote.*.tagopt|remote.*.gh-resolved|branch.*.remote|branch.*.merge|branch.*.rebase|branch.*.vscode-merge-base|user.name|user.email|user.signingkey) ;;
+      credential.username|credential.*.username|pull.rebase|pull.ff|push.default|fetch.prune|gui.*|gc.*|maintenance.auto|maintenance.strategy|submodule.active) ;;
+      *) ODDKEY="${k%%.*}.${k##*.}"; return 1 ;;
+    esac
+  done < <(sync_ask config --local --includes --name-only --list)
+  [ "$n" = 1 ]
+}
+sync_wait() {  # sync_wait PID: until it is done, 30 seconds at most, then 124
+  local t=$SECONDS
+  while kill -0 "$1" 2>/dev/null; do
+    [ "$((SECONDS - t))" -le "${SELF_IMPROVE_SYNC_WAIT:-30}" ] || { sync_stop "$1"; wait "$1" 2>/dev/null; return 124; }
     sleep 0.05 2>/dev/null || sleep 1
   done
-  wait "$pid" 2>/dev/null
+  wait "$1" 2>/dev/null
+}
+sync_git() {  # sync_git ARGS...: git in the user's folder. What it says goes to a file only: a remote's address can hold a password
+  local ssh
+  sync_safe || return 1
+  ssh="${GIT_SSH_COMMAND:-$(sync_ask config core.sshCommand)}"
+  env LC_ALL=C GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true SSH_ASKPASS_REQUIRE=force GCM_INTERACTIVE=never "GIT_SSH_COMMAND=${ssh:-ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15}" "${GENV[@]}" \
+    git -C "$FOLDER" -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.symlinks=false -c protocol.ext.allow=never \
+    -c user.name=self-improve -c user.email=self-improve@localhost -c commit.gpgsign=false -c http.lowSpeedLimit=1 -c http.lowSpeedTime="${SELF_IMPROVE_SYNC_WAIT:-30}" "${GOPT[@]}" "$@" < /dev/null > "$SY/git.out" 2>&1 &
+  sync_wait $!
+}
+sync_attr() {  # how git treats the files of the sync, in the clone's own list: that one goes before whatever the repo says of them, an encoding or a filter
+  local f line='self-improve-sync/*.txt -text !eol !ident !filter !working-tree-encoding merge=union'
+  f="$(sync_ask rev-parse --git-path info/attributes)" && [ -n "$f" ] || return 1
+  case "$f" in /*|[A-Za-z]:*) ;; *) f="$FOLDER/$f" ;; esac
+  [ ! -L "$f" ] || return 1
+  grep -qxF -- "$line" "$f" 2>/dev/null || { mkdir -p "${f%/*}" && printf '%s\n' "$line" >> "$f"; } 2>/dev/null
 }
 sync_public() {  # true when the remote lets anyone in: the same address is pulled from without a name, a password or the user's settings, and nothing is kept. 2: could not be found out
   local u="$URL" rc
@@ -346,19 +371,20 @@ sync_folder() {  # sync_folder PATH [new] -> FOLDER, SHARE; REMOTE, THERE, URL w
     [ ! -e "$FOLDER/.git/MERGE_HEAD" ] || { PROBLEM="A merge is unfinished in $FOLDER. Finish it there first."; return 1; }
     [[ $URL$x != *$'\n'* ]] || { PROBLEM="The remote of the clone in $FOLDER has more than one address."; return 1; }
     [[ $REMOTE != -* ]] || { PROBLEM="The remote of the clone in $FOLDER has a name that git takes for an option."; return 1; }
-    # the clone's settings can name commands that git runs, so all of them have to be the ones the user switched sync on with. An address can hold a password: only a fingerprint is kept
-    WHERE="$({ printf '%s\n' "$URL" "$x"; sync_ask config --local --includes --list | grep -v '^branch\..*\.vscode-'; } | git hash-object --stdin 2>/dev/null)" && [ -n "$WHERE" ] || { PROBLEM="git did not answer in $FOLDER."; return 1; }
+    sync_safe || { PROBLEM="The clone in $FOLDER has a setting of its own that is not used here${ODDKEY:+: $ODDKEY}. Such a setting can name a command for git to run. If it is yours, move it to your own git settings (git config --global) or take it out."; return 1; }
+    WHERE="$(printf '%s\n' "$URL" "$x" | git hash-object --stdin 2>/dev/null)" && [ -n "$WHERE" ] || { PROBLEM="git did not answer in $FOLDER."; return 1; }      # an address can hold a password: only its fingerprint is kept
   else WHERE=""; fi
-  [ -n "${2:-}" ] || [ "${where[1]}" = "$WHERE" ] || { PROBLEM="The remote or another setting of the clone in $FOLDER is not the one it was when sync was switched on. If you changed it, switch sync on again."; return 1; }
+  [ -n "${2:-}" ] || [ "${where[1]}" = "$WHERE" ] || { PROBLEM="The remote of the clone in $FOLDER is not the one it was when sync was switched on. If you changed it, switch sync on again."; return 1; }
 }
 sync_read() {  # the files in the folder -> sync/in.all; one that a service has not brought down yet is missing, and that does no harm. Read before the lock is taken: such a read can wait for the network. False when there is far more than notes: what others put there must not fill the disk or keep this computer busy
   local f
   [ ! -L "$SHARE" ] || { : > "$SY/in.all"; return 0; }
-  { for f in "$SHARE"/*.txt; do [ -f "$f" ] && [ ! -L "$f" ] && { cat "$f"; echo; }; done; } 2>/dev/null | head -c 10000001 > "$SY/in.raw"
-  [ "$(wc -c < "$SY/in.raw")" -le 10000000 ] && LC_ALL=C sort -u "$SY/in.raw" > "$SY/in.all" && [ "$(wc -c < "$SY/in.all")" -le 1000000 ]
+  { for f in "$SHARE"/*.txt; do [ -f "$f" ] && [ ! -L "$f" ] && { cat "$f"; echo; }; done | head -c 10000001 > "$SY/in.raw"; } 2>/dev/null &
+  sync_wait $!; [ "$?" != 124 ] || { PROBLEM="The files in $SHARE could not be read in time."; return 1; }
+  [ "$(wc -c < "$SY/in.raw")" -le 10000000 ] && LC_ALL=C sort -u "$SY/in.raw" > "$SY/in.all" && [ "$(wc -c < "$SY/in.all")" -le 1000000 ] || { PROBLEM="The files in $SHARE hold more than notes would: over 1 MB. Look at what is in there."; return 1; }
 }
 sync_merge() {  # sync_merge [--take-back|--remove-all]: what was changed here and what the folder brings, in one go under the note lock; false with PROBLEM set
-  local line i n id vis=0 inl=() inat=()
+  local line i n id vis=0 inl=() inat=() marks=() ids=() many=""
   GONE=(); GPAIR=(); NEWT=(); NEWX=(); NEWI=(); HERE_N=0; WROTE=0; ODD=0
   : >> "$SY_STATE"
   note_lock || { PROBLEM="Another session is writing notes and did not finish."; return 1; }
@@ -377,11 +403,19 @@ sync_merge() {  # sync_merge [--take-back|--remove-all]: what was changed here a
   while IFS= read -r line; do                                    # what the folder has and this computer does not know yet. It comes from outside: only lines of exactly this form are taken
     line="${line%$'\r'}"; [ -n "$line" ] || continue
     if [[ $line =~ $SY_RE ]] && [ "${BASH_REMATCH[2]}" != v ]; then
-      n="${BASH_REMATCH[6]}"
-      if [ -n "$n" ]; then line="${BASH_REMATCH[0]}"; id="${BASH_REMATCH[5]}"; sync_fact "$n" && sync_name "$id" || { BAD=$((BAD + 1)); continue; }; case "$id" in self-improve-*|claude) BAD=$((BAD + 1)); continue ;; esac; inat[${#inl[@]}]=${#SCAN[@]}; SCAN+=("$n"); fi
+      n="${BASH_REMATCH[7]}"; [ -n "$n" ] || { marks+=("$line"); continue; }
+      id="${BASH_REMATCH[6]}"; ids+=("${BASH_REMATCH[1]}"); [ "${BASH_REMATCH[4]}" = - ] || ids+=(${BASH_REMATCH[4]//,/ }); sync_fact "$n" && sync_name "$id" || { BAD=$((BAD + 1)); continue; }; case "$id" in self-improve-*|claude) BAD=$((BAD + 1)); continue ;; esac; inat[${#inl[@]}]=${#SCAN[@]}; SCAN+=("$n"); many+="$id "
       inl+=("$line")
     else BAD=$((BAD + 1)); fi
   done < <(LC_ALL=C comm -13 "$SY_STATE" "$SY/in.all")
+  if [ "${#inat[@]}" -gt 0 ]; then                               # far more than notes would be: nothing of it is taken, so that it is gone here when someone has cleared the folder
+    n=$(( ${#EID[@]} + ${#inat[@]} ))
+    read -r i line < <(printf '%s\n' "${ETOP[@]}" $many | LC_ALL=C sort | uniq -c | LC_ALL=C sort -rn)
+    [ "$n" -le 3000 ] && [ "$i" -le 500 ] || { PROBLEM="The files in $SHARE hold more than notes would: $n in all, $i of them on $line. Look at what is in there."; note_unlock; return 1; }
+  fi
+  if [ "${#marks[@]}" -gt 0 ]; then                              # a mark counts only for a note that is known, here or in the folder
+    while IFS= read -r line; do inl+=("$line"); done < <(LC_ALL=C join <(printf '%s\n' "${EID[@]}" "${ids[@]}" ${EPAR[@]//,/ } | LC_ALL=C sort -u) <(printf '%s\n' "${marks[@]}" | LC_ALL=C sort))
+  fi
   sync_scan || { PROBLEM="The secret guard did not answer, so nothing left this computer and nothing came in."; note_unlock; return 1; }
   HELD=0; for (( i = 0; i < ${#NEWT[@]}; i++ )); do [[ $BLOCK == *" $i "* ]] && HELD=$((HELD + 1)); done
   HELD_IN=0
@@ -416,10 +450,8 @@ sync_publish() {  # this computer's own file in the folder, only when it would c
 sync_place() {  # put that file in the folder, whole or not at all
   local x
   [ -d "$SHARE" ] || mkdir -p "$SHARE" 2>/dev/null; [ ! -L "$SHARE" ] || return 1
-  for x in "$OWN" "$OWN.tmp" .gitattributes; do [ ! -L "$SHARE/$x" ] || rm -f "$SHARE/$x" 2>/dev/null; done      # nothing is written through a link that someone put there
-  rm -f "$SHARE/$OWN.tmp" 2>/dev/null
-  # one file per computer never clashes; should two write the same one after all, git keeps the lines of both
-  [ -z "$URL" ] || [ -f "$SHARE/.gitattributes" ] || ( set -C; printf '*.txt -text merge=union\n' > "$SHARE/.gitattributes" ) 2>/dev/null
+  for x in "$OWN" "$OWN.tmp"; do [ ! -L "$SHARE/$x" ] || rm -f "$SHARE/$x" 2>/dev/null; done      # nothing is written through a link that someone put there
+  rm -f "$SHARE/$OWN.tmp" 2>/dev/null; [ ! -d "$SHARE/$OWN" ] || return 1
   ( set -C; cat "$SY/out" > "$SHARE/$OWN.tmp" ) 2>/dev/null && mv -f "$SHARE/$OWN.tmp" "$SHARE/$OWN" 2>/dev/null
 }
 sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; prints what happened
@@ -427,18 +459,21 @@ sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; p
   PROBLEM=""; IN_N=0; OUT_N=0; IN_T=""; SENT_N=0; SENT=0; HELD=0; HELD_IN=0; BAD=0; ODD=0; STAY=""; SKIP=" "; CF=()
   setting sync_folder off
   sync_folder "$V" || { sync_told; return 1; }
+  [ -z "$URL" ] || sync_attr || { PROBLEM="The clone in $FOLDER could not be prepared."; sync_told; return 1; }
   SECONDS=0
   for try in 1 2 3 4; do
     if [ -n "$URL" ]; then
-      sync_git pull -q --no-rebase --ff --no-edit --allow-unrelated-histories --no-recurse-submodules "$REMOTE" "refs/heads/$THERE" || {
+      sync_git pull -q --upload-pack git-upload-pack --no-rebase --ff --no-edit --allow-unrelated-histories --no-recurse-submodules "$REMOTE" "refs/heads/$THERE" || {
         read_lines "$SY/git.out"
-        if [[ ${L[*]} != *"find remote ref"* ]]; then            # an empty repo is no fault
+        # a clash over the files of the sync (someone deleted one that was changed here): what lies in the folder now holds, and the next step reads it. And an empty repo is no fault
+        if [ -e "$FOLDER/.git/MERGE_HEAD" ] && sync_git add -A -f -- self-improve-sync && sync_git commit -q --no-verify --no-edit; then :
+        elif [[ ${L[*]} != *"find remote ref"* ]]; then
           [ ! -e "$FOLDER/.git/MERGE_HEAD" ] || sync_git merge --abort
           PROBLEM="git could not pull in $FOLDER: the remote did not answer, refused, or has changes that clash. What was changed here stays here and goes with the next sync. To see why: git -C \"$FOLDER\" pull"
         fi
       }
     fi
-    sync_read || { PROBLEM="The files in $SHARE hold more than notes would: over 1 MB. Look at what is in there."; rc=1; break; }
+    sync_read || { rc=1; break; }
     sync_merge "$@" || { rc=1; break; }
     shift $#                                                     # said once
     SENT_N=$((SENT_N + SENT))
@@ -452,9 +487,9 @@ sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; p
     [ "$pub" != 0 ] || { PROBLEM="The git repo behind $FOLDER can be read by anyone, so no notes were sent there. Make it private, or name another folder."; rc=1; break; }
     [ "$pub" = 1 ] || [ "$KNOWN" = 2 ] || { PROBLEM="git could not find out just now whether others can read the repo behind $FOLDER, so nothing was sent. It goes with the next sync."; rc=1; break; }
     [ "$CHANGED" = 0 ] || sync_place || { PROBLEM="$SHARE could not be written."; rc=1; break; }
-    sync_git add -f -- "self-improve-sync/$OWN" self-improve-sync/.gitattributes
-    sync_git commit -q --no-verify -m "Notes" -- "self-improve-sync/$OWN" self-improve-sync/.gitattributes
-    sync_git push -q "$REMOTE" "HEAD:refs/heads/$THERE" && break
+    sync_git add -f -- "self-improve-sync/$OWN"; sync_git commit -q --no-verify -m "Notes" -- "self-improve-sync/$OWN"
+    sync_ask diff --quiet HEAD -- "self-improve-sync/$OWN" || { PROBLEM="git could not commit in $FOLDER. To see why: git -C \"$FOLDER\" status"; rc=1; break; }
+    sync_git push -q --receive-pack=git-receive-pack "$REMOTE" "HEAD:refs/heads/$THERE" && break
     [ "$try" -lt 4 ] && [ "$SECONDS" -lt 90 ] || { PROBLEM="git could not push from $FOLDER. What was changed here goes with the next sync. To see why: git -C \"$FOLDER\" push"; rc=1; break; }
   done
   sync_told
@@ -479,7 +514,7 @@ sync_told() {  # what this run says: printed, kept for `sync status`, and what t
   # for the next session: a conflict, and a fault the user has to mend. A remote that does not answer only after a week without a sync
   case "$PROBLEM" in ""|"git could not"*|"Another session"*) kind=0; [ -z "$PROBLEM" ] || [ -z "$(find "$SY/last-ok" -mtime +7 2>/dev/null)" ] || kind=1 ;; *) kind=1 ;; esac
   { [ "$kind" = 0 ] || printf '%s\n' "The notes are not in step with the user's other computers: $PROBLEM"
-    for line in "${CF[@]:0:5}"; do [ "${#line}" -le 600 ] || { line="${line:0:600}"; line="${line% *} ..."; }; printf '%s\n' "Conflict, both kept: $line"; done
+    for line in "${CF[@]:0:5}"; do [ "${#line}" -le 600 ] || { line="${line:0:600}"; line="${line% *} ...\""; }; printf '%s\n' "Conflict, both kept: $line"; done
     [ "${#CF[@]}" -le 5 ] || echo "And $(( ${#CF[@]} - 5 )) more conflicts: \"sync status\" shows them."; } > "$SY/say"
   rm -f "$SY/in.raw" "$SY/in.all" "$SY/in.ok" "$SY/out" "$SY/fold.tmp" "$SY/git.out" 2>/dev/null
 }
@@ -505,7 +540,7 @@ sync_lock() {  # sync_lock TRIES: one sync at a time on this computer; one that 
 }
 sync_unlock() { [ "${SYNC_LOCKED:-0}" = 1 ] && rm -f "$SY/lock" 2>/dev/null; SYNC_LOCKED=0; }
 mode_sync() {  # sync on|off|status|now|keep|auto
-  local what="${1:-now}" i hits=() p rc
+  local what="${1:-now}" i hits=() p rc q='"' s="'"
   shift 2>/dev/null || true
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
   today; is_date "$T" || { echo "Not synced: the date could not be read."; return 1; }
@@ -545,7 +580,7 @@ mode_sync() {  # sync on|off|status|now|keep|auto
       [ -n "${1:-}" ] || { echo "Not changed: name a part of a line of the conflict."; return 2; }
       sync_lock 100 || { echo "Not changed: another sync is running. Try again."; return 1; }
       : >> "$SY_STATE"; sync_fold "$SY_STATE"; sync_conflicts
-      for (( i = 0; i < ${#CF[@]}; i++ )); do [[ ${CF[$i]} == *"$1"* ]] && hits+=("$i"); done
+      for (( i = 0; i < ${#CF[@]}; i++ )); do [[ ${CF[$i]} == *"${1//$q/$s}"* ]] && hits+=("$i"); done
       [ "${#hits[@]}" = 1 ] || { echo "Not changed: ${#hits[@]} conflicts contain \"$1\". Open conflicts:"; for p in "${CF[@]}"; do echo "  $p"; done; return 0; }
       for p in ${CP[${hits[0]}]}; do MARKS+=("$p k"); done
       sync_write state "$SY_STATE" || { echo "Not changed: $SY could not be written."; return 1; }
