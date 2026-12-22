@@ -1,6 +1,6 @@
 # Hand-over: the notes in VS Code's Copilot on Windows
 
-**Needs the Windows port released first**, or in the same release. The two are kept apart: the port is `origin/side/windows-3` at 007ddd3, unchanged; everything after that commit is this part. (`side/copilot-windows` is the older form, on `side/windows-2`.)
+**Needs the Windows port released first**, or in the same release. The two are kept apart: the port is `origin/side/windows-3` at 1bb7725, unchanged; everything after that commit is this part. (`side/copilot-windows` is the older form, on `side/windows-2`.)
 
 | File | What |
 |---|---|
