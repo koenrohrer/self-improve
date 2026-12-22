@@ -48,3 +48,24 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  both:
+    strategy:
+      fail-fast: false
+      matrix: {os: [macos-15, ubuntu-26.04, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          set -e
+          d=$PWD/dev/drafts; mkdir ../t; for k in plugin tests; do git show origin/side/team-2:dev/drafts/team/after-import/$k.patch > ../t/$k.patch; done
+          mkdir ../both; git archive 855d173 | tar -x -C ../both; t=$(cd ../t && pwd); cd ../both
+          (cd plugin && patch -p1 < $t/plugin.patch); patch -p1 < $t/tests.patch; cp -R plugin ../r
+          (cd plugin && patch -p1 < $d/first-note/after-team/plugin.patch); patch -p1 < $d/first-note/after-team/tests.patch
+          if find . -name '*.rej' | grep .; then exit 1; fi
+          if [ "$RUNNER_OS" = macOS ]; then mkdir /tmp/x; LANG=en_US.UTF-8 python3 $d/first-note/try.py /tmp/x/shop "$(cd ../r && pwd)" "$PWD/plugin"; fi
+          $(command -v python3 || command -v python) -B dev/check.py
