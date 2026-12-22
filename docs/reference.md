@@ -84,6 +84,7 @@ Three things always ask first: deleting anything, rewriting a skill wholesale, a
 |---|---|
 | "fyi all our LLM calls go through Portkey" | It is saved as a note. You see one `Saved:` line. |
 | "undo that" | The last save is taken back. |
+| "show the history of my notes", "undo change 12" | Since 0.2.121 the helper script lists the last 100 changes (`si.sh history`) and takes any one back (`si.sh undo 12`). Not yet tested in sessions, so name the command if Claude does not find it. |
 | `/self-improve:home` | Where things stand, and what you can say. |
 | "what have you saved about the gateway" | The notes on that topic, each line as it stands in its file, so you see which ones you told it and which it worked out. `/self-improve:notes-show` lists everything. |
 | "don't save anything this session" | Saving pauses. "Never save in this repo" switches one repo off. An explicit "remember this" still saves that one thing. A note that was still waiting its turn behind another session's is not written after the pause (since 0.2.96); if one was being written at that very moment and is stuck, the answer says it may still be finished (0.2.97). |

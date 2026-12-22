@@ -40,3 +40,11 @@ meanwhile: 12 runs, 102 sequences on each system.
 
 Whether Claude uses the command when someone says "undo that": the skill still tells it to remove the line, and that sentence is changed only with sessions that measure it. Changes made by hand, on the notes page or with an editor are not recorded, and
 neither are those of the monthly check that edits files directly. A file whose lines end in both ways is written with one.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50936007886) and on the user's Mac, after the plan was pushed (`data/e202_undo_second_attempt.json`). Per system: 102 of 102 sequences back byte for byte with 808 undos; 808 changes with the same notes and reply as r;
+one earlier change taken back and brought back 264 times and refused 42 times, with no file touched; of 72 secrets saved with the guard off, 72 left in a file by r and none by v. The median save takes up to 60 ms longer, on Windows up to 65.
+Script checks: 999 on Ubuntu, 992 with bash 3.2, 956 on Windows; the guard's 256 everywhere.
+
+All six conditions hold: released as 0.2.121.
