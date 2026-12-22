@@ -28,6 +28,7 @@ UNSEEN = {
     "a mark that keeps the direction apart, in the name": "the deploy to\u2066ken: " + V32,
     "a blank that does not break, right behind is": "The API key of the shop is\u00a0" + V32,
     "a narrow blank, right behind is": "The API key of the shop is\u202f" + V32,
+    "a mathematical blank, right behind is": "The API key of the shop is\u205f" + V32,
     "a wide blank, right behind is": "The API key of the shop is\u3000" + V32,
 }
 FAKE = {
@@ -417,7 +418,8 @@ def main():
         extra += 1
         if os.name != "nt" and (p.returncode != 0 or "permissionDecision" in p.stdout):      # Git Bash always has cat
             fails += 1; print("FAIL without cat a long input is let through, not blocked or crashed:", p.returncode, p.stdout[:80])
-    big = [("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
+    big = [("200 KB of short paths behind the folder", 0, payload("Bash", command="cd ~/.claude; echo " + ",-" * 100000)), ("a key behind 200 KB of short paths", 2, payload("Bash", command="cd ~/.claude; echo " + ",-" * 100000 + f"; echo '{note}' >> rules/a.md")),
+           ("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
            ("250 KB skill full of escaped quotes", 0, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}))),
            ("200 KB heredoc into a notes file", 0, payload("Bash", command="cat > ~/.claude/rules/big.md <<'EOF'\n" + '- a line with a "quoted" word and a path C:\\Users\\x (2026-12)\n' * 3000 + "EOF")),
            ("key at the end of a 250 KB skill", 2, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + FAKE["github token"])),

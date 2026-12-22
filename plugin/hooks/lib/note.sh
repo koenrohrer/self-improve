@@ -106,7 +106,7 @@ mode_note() {
     shift
   done
   dir="${dir//\\//}"
-  [[ $check == *[[:cntrl:]]* || $check == *[![:ascii:]]* ]] && check="$(LC_ALL=C; c="${check//[[:cntrl:]]/ }"; c="${c//$'\xc2'[$'\x80'-$'\x9f']/ }"; c="${c//$'\xe2\x80'[$'\xa8'-$'\xae']/ }"; printf '%s' "${c//$'\xe2\x81'[$'\xa6'-$'\xa9']/ }")"
+  [[ $check == *[[:cntrl:]]* || $check == *[![:ascii:]]* ]] && check="$(LC_ALL=C; c="${check//[[:cntrl:]]/ }"; c="${c//$'\xc2'[$'\x80'-$'\x9f']/ }"; c="${c//$'\xe2\x80'[$'\xa8\xa9']/ }"; c="${c//$'\xe2\x80'[$'\xaa'-$'\xae']/}"; printf '%s' "${c//$'\xe2\x81'[$'\xa6'-$'\xa9']/}")"
     # one fact, one line: a line break in the check would write a second one, nor may it steer a terminal or turn the reading direction. As bytes, see jstr
   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
   load_settings
