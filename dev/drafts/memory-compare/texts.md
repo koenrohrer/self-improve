@@ -53,7 +53,7 @@ Then, in every case:
 
 ## README.md
 
-No change (895 words). It says nothing about Claude Code's own memory.
+No change; it is full (900 words at most). It says nothing about Claude Code's own memory.
 
 ## dev/IMPROVEMENTS.md, row 23
 
