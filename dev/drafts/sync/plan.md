@@ -22,7 +22,8 @@ keeps a ledger of who touched it, and has three computers and edits by hand.
 - After it the trials were clean, before the move to the new base: 420 series of the ledger on the user's Mac, 100 each on Ubuntu 26.04, macOS 15 and Windows, and eight sets of 100 series of the test with other seeds.
 - The part was broken on purpose in nine ways. The random series noticed five; the other four were noticed by the direct checks of the test, two of them by the ledger as well.
 - Two weak places were named by another session that read the code: a git that is stopped left its network helper running, and an ssh command of the user's own could have asked for a passphrase. Both are repaired and have checks.
-- On the new base: TRIALS
+- On the new base: seed 17 on all three GitHub systems, nothing lost and no conflict missed in 240 series. The probe itself had a fault there: its homes asked before saving, so "sync off" and the time of a save measured too little; the control in part 3 showed it. Repaired, seed 18 on Ubuntu met every
+  condition a run of the probe can meet. When this was written, seed 18 was still running on GitHub's Mac and Windows (`ci/sync-10`, run 50970973259), and so were the test's checks on a Mac with `LANG=en_US.UTF-8` (`ci/sync-11`, run 50971096488).
 
 ## Counting
 
