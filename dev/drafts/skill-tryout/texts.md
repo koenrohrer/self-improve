@@ -15,7 +15,7 @@ Before Claude keeps a new skill, its steps are now tried once in a throwaway cop
 - **Not covered.** A step that is missing altogether, if nothing fails without it. On Windows, and on Linux without `bwrap`, a program that hides what it does could reach the network. Projects over 500 MB are not copied; the skill then says that nothing was tried. Tests with real sessions come next.
 - If Claude stops halfway, the copy stays in the temporary folder until the next trial that is at least a day later.
 - It takes a second or so, on Windows about three, and only when a skill is made. Ordinary requests are as fast as before.
-- Script checks: (the usual line), and 95 on a Mac for the trial (94 on Linux, 93 on Windows, where links are not tried).
+- Script checks: (the usual line), and 108 on a Mac for the trial (107 on Linux, 106 on Windows, where links are not tried).
 
 ## docs/limits.md, a new line behind line 57 (the one that begins "- A skill the plugin writes from your own run repeats that run"); no old line changes
 

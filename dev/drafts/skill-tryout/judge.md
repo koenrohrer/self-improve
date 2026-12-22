@@ -15,6 +15,6 @@ def holds(d, windows):       # d: part -> the JSON of one run
 ```
 
 The numbers of cases are written into the probe, one of each kind, and do not depend on the seed.
-Condition 8 is not in the probe: the `checks` run on GitHub for the commit with the patch, and `dev/check.py` and `dev/test_secret_guard.py` on the owner's Mac. `dev/test_try.py` belongs to it (95 checks on a Mac, 94 on Linux, 93 on Windows, where links are not tried). Only the check count in the changelog is left out.
+Condition 8 is not in the probe: the `checks` run on GitHub for the commit with the patch, and `dev/check.py` and `dev/test_secret_guard.py` on the owner's Mac. `dev/test_try.py` belongs to it (108 checks on a Mac, 107 on Linux, 106 on Windows, where links are not tried). Only the check count in the changelog is left out.
 
 Reported, not judged: `faults that make no step fail`, `kept with a step not tried` among the good ones, the longest time.
