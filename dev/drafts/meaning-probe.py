@@ -14,5 +14,5 @@ assert len(t.read("requests.json")) == 100 and not bad, "the set is not what the
 arms = [("r", r, None), ("v, no words", v, None)] + [(f"v, {w}", v, t.read(f"words-{w}.json")) for w in writers]
 with ThreadPoolExecutor(3) as pool: homes = dict(zip((a[0] for a in arms), pool.map(lambda a: t.filled(*a[1:]), arms)))
 out = {name: t.score(home, topics) for name, home in homes.items()}
-out["speed"] = t.speed(homes["r"], homes["v, opus"])
+out["speed"] = t.speed(t.filled(r), t.filled(v, t.read("words-opus.json")))      # fresh homes: what the hook has seen before costs time too
 print(json.dumps(out, indent=1))
