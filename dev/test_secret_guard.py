@@ -93,6 +93,14 @@ FAKE = {
     "equals as the separator": "Pipeline variable group secret SONAR_TOKEN equals " + V32,
     "PAT names a token": "Azure Pipelines PAT for the release org: " + V32,
     "a secret named behind a vault": "Azure Key Vault admin app registration secret is " + V32,
+    # since 0.2.125: an id with a value of its own does not cover the secret behind it (experiment 207)
+    "a user id, then the password": "Staging DB: User ID=app, password=" + V32,
+    "a connection string": "Server=db01;Database=shop;User Id=app;Password=" + V32 + ";",
+    "a client id, then its secret": "client_id=portal client_secret=" + V32,
+    "a client id, then its secret, as JSON": '{"client_id": "portal", "client_secret": "' + V32 + '"}',
+    "a login id in a sentence": "user id is jdoe and the password is " + V32,
+    "an id without a value, a comma, a password": "staging (user id app, password " + V32 + ")",
+    "a token in a bracket": "Portal (API token: " + V32 + ")",
     # since 0.2.105: a credential that is a UUID, a verb as the separator (experiments 152 and 153)
     "a UUID as an API key": "The Heroku API key for staging is 3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
     "a UUID right behind the name": "The token is 9d41b0e2-2c7f-4a93-b6d5-0e9f3a12c4b8",
@@ -181,6 +189,12 @@ SAFE = {
     "the password manager": "The password manager is 1Password",
     "a secret's name in camel case": "The secret name is gatewayOauth2ClientSecretV3",
     "a subscription behind a vault": "Subscription that holds the shared Key Vault for secrets: 0a83e5c2-6f14-47d9-bb30-c5e1928d7a46",
+    # since 0.2.125: ... but a comma alone does not make the id behind it a secret (experiment 207)
+    "an id, a comma and a clause about a token": "Correlation id from the gateway, token refresh failed: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "an id, a comma and a service": "Workspace id, token service: 7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1",
+    "ids in a row": "Ids: tenant 0b7e5a19-3c2d-4d68-9f41-7a6c8e2d1b03, key id 97b5f3c0-4e8a-4d21-a7b6-5f0e2d9c1a38",
+    "a login id, the password elsewhere": "login id: jdoe, password: see 1Password",
+    "a remark in a bracket": "API key id (not the key value) is 6f5e4d3c-2b1a-4098-8765-4321fedcba09",
     # since 0.2.105: a UUID that is an id, and a public key (experiments 152 and 153)
     "a line that opens with an id": "Request id returned when the old API key was revoked: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
     "an id and a clause with credentials": "Workspace id the credential scanner reports into: 7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1",
