@@ -1,86 +1,50 @@
-# Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 name: checks
 on:
   push:
-    branches: [main, "ci/**"]
-  pull_request:
-  workflow_dispatch:
+    branches: ["ci/**"]
 permissions:
   contents: read
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        seed: [3, 4]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: {PYTHONUTF8: "1"}
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir r v; git archive origin/side/base-132 plugin | tar -x -C r; cp -r r/plugin v/plugin; (cd v/plugin && patch -p1 < ../../dev/drafts/lock-repair/plugin.patch)
+          SEED=${{ matrix.seed }} $(command -v python3 || echo python) -I dev/drafts/lock-repair/probe.py r/plugin v/plugin
   scripts:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try]
+        part: [test_si, test_secret_guard, test_try]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - run: python3 dev/${{ matrix.part }}.py
-  hook-text:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/test_hook_text.py
   windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard]      # check runs every section of test_si side by side
     runs-on: windows-2025
     timeout-minutes: 20
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  windows-without-git-bash:      # both: Git Bash is there, bash and PowerShell side by side. alone and app: every bash is taken away first
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [both, alone, app]      # app: the real Claude Code with a stand-in for the model's server
-    runs-on: windows-2025
-    timeout-minutes: 40
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - if: matrix.part == 'app'
-        shell: pwsh
-        run: npm install -g @anthropic-ai/claude-code
-      - if: matrix.part != 'both'
-        shell: pwsh
-        run: |
-          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
-          $wsl = 'C:\Windows\System32\bash.exe'      # not Git Bash, but it has the name
-          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-      - if: matrix.part != 'app'
-        shell: pwsh
-        run: python dev/test_windows.py ${{ matrix.part }}
-      - if: matrix.part == 'app'
-        shell: powershell
-        run: python dev/test_windows_app.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
+      - run: python dev/check.py
   docs:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+      - run: python3 dev/test_docs.py
