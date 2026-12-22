@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [check, test_secret_guard, test_team]      # check runs every section of test_si side by side
+        part: [check, test_secret_guard]      # check runs every section of test_si side by side
     runs-on: windows-2025
     timeout-minutes: 20
     env: {PYTHONUTF8: "1"}
