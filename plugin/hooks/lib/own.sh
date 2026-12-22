@@ -163,6 +163,10 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
   jfield session_id; clean_id "$V"; sid="$ID"
   jfield tool_name; tool="$V"
+  # edits made on the notes page count as the user's answer (page-edit.sh): only the prompt hook hands them over, a session does not write them itself
+  case "$tool" in Bash|PowerShell) jfield command ;; *) jfield file_path ;; esac
+  shopt -s nocasematch; [[ $V == *page-edits.md* || $V == *page.key* ]]; i=$?; shopt -u nocasematch
+  [ "$i" = 0 ] && { own_deny "not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run \"si.sh page-edit\"."; return 0; }
   case "$tool" in
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
