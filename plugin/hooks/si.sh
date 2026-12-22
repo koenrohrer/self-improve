@@ -13,6 +13,7 @@
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
+#   si.sh import [save ...]      what CLAUDE.md, Copilot and Cursor rules already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
 #
@@ -476,6 +477,7 @@ case "${1:-}" in
   history)                         load history note ;;
   undo)                            load history note layers ;;
   sessions)                        load sessions note ;;
+  import)                          load import note history layers switches ;;
   agents|agent-start)              load agents ;;
   agent-save)                      load agents note history layers switches ;;
   --self-test|--speed)             load checks ;;
@@ -501,10 +503,11 @@ case "${1:-}" in
   history)       mode_history "${2:-}" ;;
   undo)          mode_undo "${2:-}" ;;
   sessions)      shift; mode_sessions "$@" ;;
+  import)        shift; mode_import "$@" ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|import|--self-test|--speed" >&2; exit 64 ;;
 esac
