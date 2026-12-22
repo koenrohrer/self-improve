@@ -60,6 +60,12 @@ A note saved by PowerShell without Git Bash is not counted. Do not open or score
 - 3: `working: built and checked by replay on <n> systems; experiment <number>`
 - 4: `working: the script names or pairs 20 of 20 on three planted sets, no good one named; sessions have not judged the pairs yet; experiment <number>`
 
+## Checked
+
+- `dev/test_track.py`: 31 of 31 on Ubuntu 26.04 and 24.04, macOS 15 and the owner's Mac, 28 of 28 on Windows (one replay less, no link). Without the feature 27 of these checks fail.
+- All other checks pass on GitHub, except the one known until a release: the changelog says 1006 script checks, 1073 ran.
+- Speed: see "Seen before the plan" in `track-plan.md`.
+
 ## Not tested
 
 - No session has run the new skill text, so nobody has seen how well Claude judges the pairs, or that it waits for the yes.

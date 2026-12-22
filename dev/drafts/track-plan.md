@@ -18,6 +18,10 @@ the counts were written down), which is repaired. Speed on the owner's Mac under
 the repeat with 60 rounds gave 2.4. With the Mac nearly idle and 30 rounds: 0.9 to 1.2 ms slower for
 every kind, a 2 KB paste 156 ms faster, all 200 messages the same. So a reading under load can be wrong by more than the limit; this run takes 60 rounds.
 
+On GitHub's machines (`ci/track-3`, 40 rounds), an ordinary request: Ubuntu 26.04 +1.0 ms, 24.04 +0.9, macOS 15 +1.5, **Windows +6.2, over the limit**. After that one step was moved (a topic's file is looked at only once the
+topic came up) and Windows was measured on three machines with 60 rounds (`ci/track-4`): @W@.
+A 2 KB paste is 6 to 8 ms slower on Ubuntu and @P@ on Windows, because every loaded topic is compared with the whole text; on a Mac it is 150 to 200 ms faster.
+
 ## Counting
 
 On Ubuntu 26.04 and 24.04, macOS 15, Windows with Git Bash and the owner's Mac (nothing else running there):
