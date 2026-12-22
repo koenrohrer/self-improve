@@ -40,7 +40,8 @@ def plugin_dir(R):
 def env_for(R, s, home, live=False):
     """The CLI's environment, built from nothing: no variable of the caller's leaks in but PATH (and the key, live)."""
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "SELF_IMPROVE_TODAY": R.DAYS[s["day"] - 1],
-           "LANG": "C.UTF-8", "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
+           "LANG": "C.UTF-8", "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+           "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}      # what a session runs does not get the key
     if not getattr(R, "AUTO_MEMORY", False):
         env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     if getattr(R, "STEER", "full") != "auto":
@@ -57,9 +58,11 @@ def argv_for(R, rnd, s, i):
     text = s["turns"][i]["text"]
     a = ["claude", "-p", text, "--output-format", "stream-json", "--verbose", "--strict-mcp-config",
          "--plugin-dir", str(plugin_dir(R)), "--setting-sources", "user,project,local",
-         "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS.split(), "--disallowedTools", *NO_TOOLS.split()]
+         "--permission-mode", getattr(R, "PERMISSION_MODE", "acceptEdits"), "--allowedTools", *TOOLS.split(), "--disallowedTools", *NO_TOOLS.split()]
     if getattr(R, "MODEL", None):
         a += ["--model", R.MODEL]
+    if getattr(R, "MAX_USD", None):      # what one turn may cost at most
+        a += ["--max-budget-usd", str(R.MAX_USD)]
     a += (["--session-id", session_uuid(rnd, s["id"])] if i == 0 else ["--resume", session_uuid(rnd, s["id"])])
     return a
 
