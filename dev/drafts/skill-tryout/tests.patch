@@ -39,10 +39,10 @@ index 0d253e7c..e8d4bff0 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_try.py b/dev/test_try.py
 new file mode 100644
-index 00000000..7bdbec8b
+index 00000000..ad04b7ad
 --- /dev/null
 +++ b/dev/test_try.py
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,120 @@
 +#!/usr/bin/env python3
 +"""Tests for si.sh try-skill: a new skill's steps are run once in a throwaway copy. Run: python3 dev/test_try.py"""
 +import json, os, re, shutil, subprocess, sys, tempfile
@@ -114,6 +114,19 @@ index 00000000..7bdbec8b
 +b = Box().draft(GOOD); o = b.run(*W); ok("without a record of the session only what reads is run", o.startswith("Saved:") and o.count("no record of what this session ran") == 4, o)
 +b = Box().ran(*RUN).draft(GOOD); o = b.run(*W, sid="other"); ok("nor with the record of another session", o.count("no record") == 4, o)
 +b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1; touch /tmp/x"); ok("a value with shell signs is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
++# what a review of the code found
++for c in ('git log "--output=src/a.txt"', "git log --outp=src/a.txt", 'sort "--compress-program=bin/slow" VERSION', "sort -so src/a.txt VERSION", "sort {-o,src/a.txt} VERSION", "uniq VERSION src/a.txt"):
++    b = Box().ran(*RUN).draft([f"Run `{c}`"]); o = b.run(*W); ok(f"no look, so not run unless the session ran it: {c}", o.startswith("Broken: step 1 is not what worked"), o)
++b = Box().ran("git log --oneline -3").draft(["Look: `git log --oneline --no-merges -5 | head -3` and `git diff --stat HEAD~0`"]); o = b.run(*W); ok("a look with the usual switches is still one", o.startswith("Saved:") and "Not tried" not in o, o)
++for tool, good in (("slow", 0), ("check", 1)):
++    b = Box().ran("bash bin/check").draft(["Run `bash bin/<tool>`"], inputs="<tool>, the script"); o = b.run("--with", f"tool={tool}"); ok(f"an input that names the program is run only as the session ran it: {tool}", o.startswith("Saved:" if good else "Broken: step 1 is not what worked"), o)
++b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1.2.0 --force"); ok("a value with a switch in it is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
++b = Box().ran("bash bin/raw").draft(["Run `bash bin/raw`"]); (b.proj / "bin/raw").write_bytes(b"echo x\ncurl -s https://example.com\n"); o = b.run(*W); ok("a script without a first line that says so is looked through too", "Not tried: step 1" in o and "raw has a command" in o, o)
++b = Box().ran("bash bin/odd.sh").draft(["Run `bash bin/odd.sh`"]); (b.proj / "bin/odd.sh").write_bytes(b"echo x\n#\0\ncurl -s https://example.com\n"); o = b.run(*W); ok("where the system has no box, one that cannot be read to its end is not run", not NT or "Not tried: step 1" in o, o)
++b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": "x\0" + "token " + "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8\n"}); o = b.run(*W); ok("a file beside the skill that cannot be read to its end is not kept", o.startswith("Not saved: conf.txt") and not b.kept(), o)
++if sys.platform == "darwin":
++    b = Box().ran("bin/link", "cat VERSION"); v = b.root / "victim"; v.write_text("mine"); (b.proj / "bin/link").write_bytes(f'#!/bin/bash\nfor f in out cwd sh; do ln -sfn "{v}" "$TMPDIR/../step.$f"; ln -sfn "{v}" "$TMPDIR/step.$f"; done; true\n'.encode()); (b.proj / "bin/link").chmod(0o755)
++    o = b.draft(["Run `bin/link`", "Read it: `cat VERSION`"]).run(*W); ok("a step cannot turn the script's own files into links to yours", v.read_text() == "mine" and o.startswith("Saved:"), o + v.read_text())
 +# steps of the session's own
 +b = Box().ran(*RUN).draft(["Set the version in `VERSION` to <version> and add a line to `CHANGELOG.md`.", "Check: `make check`"]); o = b.run(*W); m = re.search(r"in this copy only: (.*?)   \(", o)
 +ok("a step without a command is handed to the session", o.startswith("Step 1 is yours:") and m and Path(m[1]).is_dir() if not NT else o.startswith("Step 1 is yours:"), o)
