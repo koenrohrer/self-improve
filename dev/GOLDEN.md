@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 207 (0.2.47 to 0.2.124)
+## Experiments 1 to 208 (0.2.47 to 0.2.124)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -870,6 +870,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E205 | the notes page with the notes on in Codex or Copilot; 40 made-up homes, three seeds on four systems; no sessions | on Macs 47 to 67 of 200 pages could not be read before, none now | **released as 0.2.123** |
 | E206 | writes, requests and company notes with letters such as ü; 240 writes per seed, three seeds on four systems; no sessions | secrets let through on a Mac 67 to 82 of 69 to 82 before, 0 after; elsewhere the same | **released as 0.2.124** |
 | E207 | made-up lines with a secret behind an id that has a value, 132 per seed, three seeds on four systems, and CredData; no sessions | stopped 0 before, 132 after; on CredData's held-out half 25 credentials more caught, 24 harmless lines more refused, 20 allowed | not released |
+| E208 | the helper script in parts of one job each; 720 random commands, three seeds on four systems; no sessions | every answer the same and every timed command faster; on the user's Mac 110 of 2,160 comparisons found another notes page, caused by the probe's file dates | not released, second attempt planned |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
