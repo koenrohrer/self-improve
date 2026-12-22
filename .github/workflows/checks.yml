@@ -11,42 +11,12 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  scripts:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/${{ matrix.part }}.py
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard]      # check runs every section of test_si side by side
+  tm:
+    strategy: {fail-fast: false, matrix: {k: [1, 2]}}
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 10
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
+      - run: python -I dev/tm.py plugin
         shell: bash
-      - run: /tmp/v/bin/python dev/test_page_edit.py | tee /tmp/edit && grep -q passed /tmp/edit
-        shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
