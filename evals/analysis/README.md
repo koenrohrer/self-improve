@@ -1397,6 +1397,8 @@ Experiment 210 (`experiments/E210-an-adapter-per-app.md`): one file per app gave
 
 Experiment 211 (`experiments/E211-an-adapter-per-app-again.md`): with the names repaired every command gave the same answer in all 12 runs, but one seed held 17 starts with notes where the plan asked for 20. Not released; the probe left that number to chance.
 
+Experiment 212 (`experiments/E212-an-adapter-per-app-third.md`): every command gave the same answer in all 12 runs, but one speed check failed on Windows by a hair. Not released. The released version is just as slow there: 1.2 to 2.2 s for a 500 KB paste.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

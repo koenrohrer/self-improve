@@ -45,3 +45,11 @@ eleven commands. SEED 2117, 2118 and 2119 on GitHub's Windows Server 2025 (where
 ## What this cannot show
 
 Codex and Copilot were not run.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50972955136) and on the user's Mac, after the plan was pushed (`data/e212_an_adapter_per_app_third.json`). **Not released: condition 3 does not hold.** On GitHub's Windows machine 990 of 991 script checks passed; "a 500 KB prompt gets its line quickly" took 3.0 s and has to stay under 3.
+Conditions 1 and 2 hold in all 12 runs: all 780 commands gave the same answer and left the same files.
+
+It failed beside the other sections and again when it was run alone. Measured afterwards on eight idle Windows machines, 12 calls each: middle values of 1.2 to 2.2 s, the same for r and v, and one call of r took 3.2 s. So the released version misses the limit now and then as well. Experiment 213 is the same variant and probe,
+with a limit of 4 s for this check on Windows, where the hook has 5.

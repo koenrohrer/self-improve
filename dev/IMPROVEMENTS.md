@@ -34,6 +34,7 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 | 33 | The notes page opens with Codex or Copilot switched on | broken on a Mac since 0.2.114, found while building the probe of item 16 | with the notes on in either app, every page built can be read, on all four systems | **done** in 0.2.123 (experiment 205) |
 | 34 | The secret guard and the helper read all of their input | on a Mac, one letter such as ü near the start hid everything after the first kilobyte, since 0.2.14; found while building item 8 | no made-up secret passes because of such a letter, on all four systems | **done** in 0.2.124 (experiment 206) |
 | 35 | The id of a login does not cover the password behind it | `User ID=app, password=...` passes the guard since 0.2.105; found while explaining item 14 | 95 of 100 made-up lines of this kind are stopped, no harmless one more is refused | working: experiment 207 stopped all of them, but refused 24 more harmless lines of public code, over its limit of 20; not released, a narrower rule is next |
+| 40 | A long paste on Windows is read slowly | a 500 KB paste takes the hook 1.2 to 2.2 s on eight Windows machines, 0.25 s on a Mac; the hook has 5 s; found by experiment 212 | under 1 s on the same machines, every answer the same | open |
 
 ## What it can do
 
