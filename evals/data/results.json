@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.129",
+ "plugin_version": "0.2.130",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -13264,6 +13264,31 @@
     }
    },
    "decision": "not released: over the limits for false alarms; the known limit stays"
+  },
+  "E220": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.129",
+   "checks": [
+    1076,
+    1076
+   ],
+   "checks_bash_3_2": [
+    1068,
+    1068
+   ],
+   "checks_windows": [
+    1013,
+    1013
+   ],
+   "decision": "released as 0.2.130",
+   "question": "do rules that are already written down come in complete, only when chosen, and without secrets",
+   "lines": 4834,
+   "lost_or_doubled": 0,
+   "chosen": 283,
+   "saved": 283,
+   "secrets": 110,
+   "secrets_shown_or_saved": 0
   }
  }
 }

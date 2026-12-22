@@ -1,7 +1,15 @@
 # Changelog
 
-## Since 0.2.129 (no new version: nothing a session loads has changed)
+## 0.2.130
+You can bring in the rules you already have. Say "import my Cursor rules" or "bring in my CLAUDE.md".
 
+- **What was.** If you had rules written down already, for Claude Code, Codex, Copilot or Cursor, nothing brought them into your notes. You had to say them again.
+- **Now** you get them as a numbered list, each with its file and line and a remark if it is saved already. You say which numbers to keep, and whether they hold for this repo or everywhere. Nothing is saved before you answer, in auto mode too. Your files are only read, never changed.
+- **Which files.** In the repo `CLAUDE.md`, `AGENTS.md`, the Copilot instructions in `.github`, `.cursor/rules` and `.cursorrules`; in your home folder the `CLAUDE.md` of Claude Code and the instructions of Codex and Copilot. What Claude Code loads by itself is marked, so that you do not save it twice.
+- **Secrets stay out.** A line that looks like a password or key is named by file and line only. The guard behind this does not know every wording, so look at the list before you say yes.
+- **The evidence.** Experiment 220 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, the same 60 made-up repos on each: of 4,834 lines none was lost or listed twice, all 283 chosen notes were saved word for word, and none of 110 planted secrets was shown or saved.
+- **Not covered.** Code, tables and texts over 800 bytes are named in the list but cannot be picked. `AGENTS.md` in subfolders or in `.claude`, and rules kept in Cursor's settings, are not looked at. Whether Claude always shows the whole list and waits was not tested, and Codex, Copilot and Cursor were not run.
+- Script checks: 1068 with bash 3.2; 1076 with a newer bash; 228 more for the import (225 on Windows, where links are not tried).
 - **Experiment 219, not released: a password next to a user id.** The second repair stops all made-up lines of this kind, but refuses too many harmless ones: 22 more on public code, and 10 of 192 made-up sentences. The limit stays and is described in `docs/limits.md`.
 
 ## 0.2.129

@@ -53,3 +53,10 @@ Reported and not decisive: clean texts called a secret, and the longest time for
 - Secrets in a wording the guard does not know are listed like any other line.
 - Copilot, Cursor and Codex were not run. File names and formats are from their public documentation as of 2026-12-21; Cursor's rules page now leads to docs.grok.com, which describes the same `.cursor/rules/*.mdc`.
 - When the first note for a repo makes a `CLAUDE.local.md`, Claude Code stops loading that repo's `AGENTS.md` by itself. The import says so and offers a line `@AGENTS.md` for that file. By the documentation that should bring it back; it was not tried.
+
+## Result
+
+Run on 2026-12-21 and 22 on GitHub's machines (run 51115625104) and on the user's Mac, after the plan was pushed (`data/e220_bring_in_your_rules.json`). On each system the 60 repos held 4,834 lines that are not empty: none lost, none doubled, none changed. All 283 chosen notes were saved word for word and once, nothing else was saved, no rule file
+changed, and none of 110 planted secrets was printed or saved. 0 clean texts were called a secret; the slowest list took 1.4 s; an ordinary prompt took at most 0.5 ms longer. Script checks: 1076 on Ubuntu, 1068 with bash 3.2, 1013 on Windows; the guard's 291 everywhere; the import's 228 (223 on Windows).
+
+Every condition holds: released as 0.2.130.

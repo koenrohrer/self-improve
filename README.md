@@ -32,7 +32,7 @@ What you say once becomes one line in a notes file, and the next session starts 
   </picture>
 </p>
 
-A line you told it is never dropped by a check. When the repo says something else, Claude shows you both and asks. If you want to approve every save, say "switch self-improve to ask mode".
+A line you told it is never dropped by a check. When the repo says something else, Claude shows you both and asks. To approve every save, say "switch self-improve to ask mode".
 
 ## What you can say
 
@@ -43,7 +43,8 @@ A line you told it is never dropped by a check. When the repo says something els
 | "what have you saved about the gateway" | The notes on that topic. |
 | "don't save anything this session" | Saving pauses. |
 | `/self-improve:home` | Where things stand. |
-| `/self-improve:learn-repo portkey n8n` | First notes for those tools, from this repo. |
+| "import my Cursor rules" | Rules you already have, to pick from. |
+| `/self-improve:learn-repo portkey n8n` | First notes from this repo. |
 | `/self-improve:notes-page` | Everything it knows, on one page. |
 | `/self-improve:notes-cleanup` | Tests old notes again and removes stale ones. |
 | `/self-improve:share-notes` | Offers your team the notes they need too. |
@@ -59,7 +60,7 @@ A line you told it is never dropped by a check. When the repo says something els
   </picture>
 </p>
 
-One HTML file on your computer. A ring is a notes file and a wire is a note. Open one to see where it came from, or to copy a request that changes it. These notes are invented.
+One HTML file on your computer. A ring is a file, a wire is a note. Open one to see its source, or copy a request that changes it. These notes are invented.
 
 ## Does it work?
 
@@ -70,9 +71,9 @@ One HTML file on your computer. A ring is a notes file and a wire is a note. Ope
   </picture>
 </p>
 
-<sub>Each pair is one experiment (171, 159, 48, 134, 143, 162): the plugin with a feature against the same plugin without it.</sub>
+<sub>Each pair is one experiment (171, 159, 48, 134, 143, 162): the plugin with a feature and without it.</sub>
 
-It has been through 219 controlled experiments, more than 13,900 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
+It has been through 220 controlled experiments, more than 13,900 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
 
 **Where it is weak.** All of this comes from scripted sessions: it has not been measured in real use, or in Claude Code on Windows. With many topics, a note that is not loaded is easily missed when your request names neither the tool nor the subject; pinning the topic fixes that. Codex and Copilot can read your notes and add to them, checked by script only. [All limits](docs/limits.md)
 

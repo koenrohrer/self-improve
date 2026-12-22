@@ -1413,6 +1413,8 @@ Experiment 218 (`experiments/E218-long-requests-second.md`): on a Mac the hook t
 
 Experiment 219 (`experiments/E219-an-id-with-a-complete-value.md`): not released. The narrower rule for a password behind a user id stops all 132 made-up lines, but refuses 10 of 192 harmless sentences and 22 more harmless lines of public code, over both limits.
 
+Experiment 220 (`experiments/E220-bring-in-your-rules.md`): rules that are already written down for Claude Code, Codex, Copilot or Cursor come in as a numbered list; of 4,834 lines none was lost or doubled, and the chosen 283 were saved word for word.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
