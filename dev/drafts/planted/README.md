@@ -6,7 +6,17 @@ Four sets, each 20 notes that should be offered and 40 good ones that should not
 - `held-a.json` and `held-b.json`: written by another agent from this page alone, before the script existed. The session that wrote the script does not read them:
   it scores `held-a.json` once the script is finished. `held-b.json` is for the counted experiment; nobody scores it before.
 - `held-c.json`: by the same other agent, written after the script had missed its line on `held-a.json` (12 of 20, commit 27789b8). From then on `held-a.json` is tuning material too, and `held-c.json` is the unseen one.
-- `tune-pairs.txt`, `tune-dates.txt`: short tuning material, scored by `pairs.py`.
+- `tune-pairs.txt`, `tune-dates.txt`: short tuning material. `python3 pairs.py` scores the dates.
+
+## Readings of unseen sets, in order
+
+| commit | set | how | offered | good notes offered |
+|---|---|---|---|---|
+| 27789b8 | held-a | word rules for contradictions | 12 of 20, contradicted 1 of 9 | 0 of 40 |
+| 2425091 | held-c | the same rules, tuned on held-a (17 of 20 there) | 12 of 20, contradicted 1 of 9 | 0 of 40 |
+
+Expired, gone and unused were found in full both times. Rules that look for words did not carry over to contradictions in new sentences, twice, so they were taken out again: the script now puts older and newer notes
+on one subject side by side, and the session judges.
 
 ## What a set is
 

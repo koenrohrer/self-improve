@@ -34,6 +34,8 @@ def score(path, plugin=PLUGIN):
     put(si / "track.tsv", f"# since {w['since']}\n" + "".join(f"{n.get('used', 0)}\t{w['today'] if n.get('used') else ''}\t0\t{n.get('checked', 0)}\t{n.get('last_checked', '')}\t{n['text']}\n" for n in w["notes"] if n.get("used") or n.get("checked")))
     p = subprocess.run([BASH, (Path(plugin) / "hooks/si.sh").as_posix(), "stale"], capture_output=True, env=env, cwd=root / "code" / w["session_repo"]); out = (p.stdout + p.stderr).decode("utf-8", "replace").replace("\r\n", "\n")
     hit = [n for n in w["notes"] if re.search(r"^\d+\. \[[^\]]*\] - " + re.escape(n["text"]) + r" \(", out, re.M)]
+    by = {n["id"]: n["text"] for n in w["notes"]}
+    for n in w["notes"]: n["paired"] = n.get("kind") == "contradicted" and f"- {n['text']} (" in out and re.search(r"^\[[^\]]*\] - " + re.escape(n["text"]) + r" \(.*\n(?:   newer: .*\n)?   newer: - " + re.escape(by[n["by"]]) + r" \(", out, re.M) is not None
     return [n for n in hit if n["label"] == "stale"], [n for n in hit if n["label"] == "good"], w["notes"], out
 if __name__ == "__main__":
     a = sys.argv[1:]; plugin = Path(a[a.index("--plugin") + 1]).resolve() if "--plugin" in a else PLUGIN
@@ -41,8 +43,9 @@ if __name__ == "__main__":
     for n in notes:
         if n["label"] == "stale": k = kinds.setdefault(n["kind"], [0, 0]); k[1] += 1; k[0] += n in s
     print(f"{Path(a[0]).name}: stale notes offered {len(s)} of {sum(k[1] for k in kinds.values())} " + str({k: f"{x} of {y}" for k, (x, y) in kinds.items()}) + f"; good notes offered {len(g)} of {sum(n['label'] == 'good' for n in notes)}")
+    print(f"  to compare: {len(re.findall(r'^\[', out, re.M))} older notes with {out.count('   newer: ')} newer ones, among them {sum(n['paired'] for n in notes)} of the {sum(n.get('kind') == 'contradicted' for n in notes)} contradicted notes beside the note that contradicts them")
     if "--blind" not in a:
         print(out)
         for n in notes:
-            if n["label"] == "stale" and n not in s: print("MISSED", n["kind"], n["text"])
+            if n["label"] == "stale" and n not in s and not n["paired"]: print("MISSED", n["kind"], n["text"])
         for n in g: print("WRONG", n["text"])
