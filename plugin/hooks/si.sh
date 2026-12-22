@@ -143,17 +143,18 @@ stems() {  # stems TEXT -> OUT: its words without their endings, each once, a bl
   [ "$had" = 0 ] || shopt -u nocasematch
 }
 related_fit() {  # the notes the prompt fits by the words kept beside them -> rel: every topic that has such words, rbest: "topic:score" of each note with three or more. The caller has nocasematch on
-  local LC_ALL=C line c w n re at=() names=()      # C: only plain letters matter here, and a Mac's bash needs twice the time for the same in UTF-8
-  stems "${prompt:0:2000}"
-  { IFS= read -r rel
-    while IFS= read -r line; do
-      c="${line:0:1}"; [[ $OUT == *" $c"* ]] || continue
-      for w in $OUT; do
-        [[ $w == "$c"* && $line == *" $w="* ]] || continue
-        re=" $w=([^;]*);"; [[ $line =~ $re ]] || continue
-        for n in ${BASH_REMATCH[1]}; do if [[ $n == *+ ]]; then n="${n%+}"; at[$n]=$((${at[$n]:-0} + 2)); else at[$n]=$((${at[$n]:-0} + 1)); fi; done
-      done
-    done; } < "$COLD/.related"
+  # C: only plain letters matter here, and a Mac's bash needs twice the time for the same in UTF-8. $(<file) and not read: Git Bash reads byte by byte, 40 ms for 120 notes
+  local LC_ALL=C IFS=$' \n' line c w n re at=() names=()
+  stems "${prompt:0:2000}"; IFS=$'\n'
+  for line in $(< "$COLD/.related"); do
+    IFS=' '; [ -n "$rel" ] || rel="$line"
+    c="${line:0:1}"; [[ $OUT == *" $c"* ]] || continue      # the first line, the topics, begins with a blank and fits no word
+    for w in $OUT; do
+      [[ $w == "$c"* && $line == *" $w="* ]] || continue
+      re=" $w=([^;]*);"; [[ $line =~ $re ]] || continue
+      for n in ${BASH_REMATCH[1]}; do if [[ $n == *+ ]]; then n="${n%+}"; at[$n]=$((${at[$n]:-0} + 2)); else at[$n]=$((${at[$n]:-0} + 1)); fi; done
+    done
+  done
   names=($rel); for n in "${!at[@]}"; do [ "${at[$n]}" -ge 3 ] && rbest+="${names[$n]}:${at[$n]} "; done
 }
 plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words), at most 8; N = how many
