@@ -16,7 +16,13 @@ Experiments 232 and 235 changed the bash scripts only. On Windows without Git Ba
 
 ## Seen before the plan
 
-@SEEN@
+The change was built against these same tests, so they are not new to it. On GitHub's Windows machines, with seed 1 and, for the probe as it is now, 44:
+
+- With seed 44 every condition below was met. 524 cases of a user who is asked and 306 of a file changed by hand got the same answer as in bash in both PowerShells; 281 steps on notes gave the same files; the real app passed 30 of 30 checks with v. With r none of four told lines was kept there and the `AGENTS.md` was no longer loaded.
+- Of 21 commands of the PowerShell tool that lose a line 12 are refused, by bash's rules and so by these. Not refused: `del`, `ri`, a name set with blanks around `=`, `Rename-Item`, `Copy-Item` onto the file, `[IO.File]::Delete`, a list piped into `Remove-Item`, `New-Item -Force`. Of 6 that keep it none is refused.
+- Medians: a call refused in ask mode 616 ms in PowerShell 5.1 and 638 in 7, the guard 392 and 444, the request hook 396 and 440. A command of 40 KB takes about one second.
+- Faults found and repaired on the way: curly quotes, which PowerShell takes for straight ones, `--%`, behind which no quote counts, and a tab or Windows line end behind a wildcard each opened a way round the lock. All are cases of `locks` now. The last one is in the bash script of experiment 239 as well (tab only since its repair), told to that session.
+- An error of ours: a run with a wrong stand-in made it look as if `>` got past the guard's filters. It does not.
 
 ## Counting
 

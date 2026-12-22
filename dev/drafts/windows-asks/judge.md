@@ -13,3 +13,5 @@ Each line has `part`, `seed`, `checks`, `passed` and `seconds`. A part that is m
 | 7 | the jobs of `checks.yml` | green, but for `docs` over the release texts |
 
 `PART` names one part, so that `both`, `locks`, `alone` and `app` can run on machines of their own. `alone` and `app` need every bash taken away first, and `app` Claude Code: see the job `windows-without-git-bash`. The checkout has to have v's bash scripts, which are those of r.
+
+r is the state with experiment 239 (made against c7c0ebf8). If its bash lock changes after that, run `locks` once before the counted run: v has to follow. With seed 44 the parts took 274 s (`alone`), 102 (`locks`), 184 (`app`) and 449 (`both`), each on a machine of its own.
