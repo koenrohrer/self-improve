@@ -65,7 +65,7 @@ def filled(plugin, words=None):
     return home
 
 def score(home, topics, show=False):
-    """found: requests without a shared word whose topic is named; beside: other topics named there; ordinary: ordinary requests with any topic named; same: found among the requests that do share words"""
+    """found: requests without a shared word whose topic is named; beside: other topics named there; ordinary: ordinary requests with any topic named; same: found among the requests that do share words; wrong: every topic named that is not the needed one, over all of these"""
     asks = [a for a in read("requests.json") if a["topic"] in topics]; same = [a for a in read("same-words.json") if a["topic"] in topics]
     plain = read("ordinary.json")
     if len(topics) < 30: plain = plain[::2] if topics == set(read("split.json")["dev"]) else plain[1::2]
@@ -77,17 +77,17 @@ def score(home, topics, show=False):
         for o, g in zip(plain, got[m:]):
             if g: print("    ordinary", g, "|", o)
     return {"found": sum(a["topic"] in g for a, g in zip(asks, got)), "of": n, "beside": sum(x != a["topic"] for a, g in zip(asks, got) for x in g),
-            "ordinary": sum(bool(g) for g in got[m:]), "of ordinary": len(plain), "same": sum(a["topic"] in g for a, g in zip(same, got[n:])), "of same": len(same)}
+            "ordinary": sum(bool(g) for g in got[m:]), "of ordinary": len(plain), "same": sum(a["topic"] in g for a, g in zip(same, got[n:])), "of same": len(same),
+            "wrong": sum(x != a["topic"] for a, g in zip(asks + same, got) for x in g) + sum(len(g) for g in got[m:])}
 
-def speed(plugin, writer):
-    """An ordinary request against the same notes with and without the words, in turn, so that whatever else the machine does hits both."""
-    a, b = filled(plugin), filled(plugin, read(f"words-{writer}.json")); plain = read("ordinary.json"); t = {a: [], b: []}; longer = []
-    for text in plain * 3:
-        for h in (a, b):
-            s = time.perf_counter(); out = h.ask(text); t[h].append((time.perf_counter() - s) * 1000)
-            if h is a: base = out
-        if not NAMED.search(base + out) and len(out) > len(base): longer.append(text)
-    print(f"ordinary prompt, {len(t[a])} calls each: without {statistics.median(t[a]):.1f} ms, with {statistics.median(t[b]):.1f} ms, median of the differences {statistics.median(y - x for x, y in zip(t[a], t[b])):.1f} ms; longer text: {len(longer)}")
+def speed(a, b):
+    """The ordinary requests in two homes in turn, so that whatever else the machine does hits both: median ms in each, median of the differences, and how many of those that name nothing got a longer text in b."""
+    t = {a: [], b: []}; longer = set()
+    for text in read("ordinary.json") * 3:
+        out = {}
+        for h in (a, b): s = time.perf_counter(); out[h] = h.ask(text); t[h].append((time.perf_counter() - s) * 1000)
+        if not NAMED.search(out[a] + out[b]) and len(out[b]) > len(out[a]): longer.add(text)
+    return {"ms": round(statistics.median(t[a]), 1), "ms with words": round(statistics.median(t[b]), 1), "difference": round(statistics.median(y - x for x, y in zip(t[a], t[b])), 1), "longer": len(longer)}
 
 def behaviour(plugin):
     h = Home(plugin); W = ["--alone", "wireguard anyconnect Tunnels", "--with", "freelancer hotels laptop connecting agency"]
@@ -130,7 +130,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plugin", default=HERE.parent / "plugin"); ap.add_argument("--set", type=Path); ap.add_argument("--part", choices=("dev", "held")); ap.add_argument("--show", action="store_true"); ap.add_argument("--speed", action="store_true")
     a = ap.parse_args(); SET = a.set or SET; writers = sorted(f.stem[6:] for f in SET.glob("words-*.json"))
-    if a.speed: speed(a.plugin, writers[0]); sys.exit()
+    if a.speed: print(speed(filled(a.plugin), filled(a.plugin, read(f"words-{writers[0]}.json")))); sys.exit()
     topics = set(read("split.json")[a.part]) if a.part else set(read("notes.json"))
     knows = "--alone" in (Path(a.plugin) / "hooks/lib/note.sh").read_text(encoding="utf-8")
     arms = ["no words"] + (writers if knows else [])
