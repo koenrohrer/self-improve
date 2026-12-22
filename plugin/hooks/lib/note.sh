@@ -190,7 +190,7 @@ mode_note() {
     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
     fact_text "$OLD"
     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
-    layer_notes; track_write "$dir"; ( track_keys "$dir" ); note_unlock; return 0
+    layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
   fi
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
@@ -224,7 +224,6 @@ mode_note() {
   [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
   layer_notes
   [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
-  ( track_keys "$dir" )
   note_unlock
   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
   local mv

@@ -21,7 +21,11 @@ class Home:
 TOPICS = ["portkey", "warehouse", "releases", "grafana", "onboarding", "invoices", "terraform", "working-style"]; WORDS = [a + b for a in ("bal", "cor", "dun", "fex", "gim", "hob", "jat", "kel", "lum", "nor", "pil", "rav", "sot", "tun", "vek", "wib") for b in ("ando", "erik", "ossa", "umin", "yple", "arto", "izen", "ulfo")]
 R, V = Home("r", "r"), Home("v", "v"); pool = ThreadPoolExecutor(2); O = {"part": "replay", "seed": SEED, "events": 0, "notes compared": 0, "of them with a count": 0, "counts that differ": 0, "answers not foreseen": 0, "requests a note came up for": 0, "corrections": 0, "re-checks": 0, "undone": 0, "undo refused": 0, "topics outside the session": 0}
 X = {"part": "text", "seed": SEED, "answers compared": 0, "answers that differ": 0, "error text or another exit status": 0, "independent messages": 0, "messages answered differently": 0}
-def both(*a, **k):          # the same call to r and v
+def both(*a, **k):          # the same call to r and v; a turn that changed a note ends, as every turn does
+    out = one(*a, **k)
+    if a[0] in ("note", "undo"): one("page-refresh", stop_hook_active=False)
+    return out
+def one(*a, **k):
     r, v = pool.map(lambda h: h.run(*a, **k), (R, V)); X["answers compared"] += 1; X["answers that differ"] += r[1] != v[1]; X["error text or another exit status"] += bool(v[2]) or r[0] != v[0]; return v[1]
 def each(f): [f(h) for h in (R, V)]
 def shown():
@@ -110,5 +114,14 @@ t = times(ASK["ordinary"], ["r", "v", "c"], 40); pairs = lambda a, b: round(st.m
 T = {"part": "ordinary prompt, ms", "seed": SEED, "r": round(st.median(t["r"]), 1), "v": round(st.median(t["v"]), 1), "v - r, median of pairs": pairs("r", "v"), "r - r, median of pairs": pairs("r", "c")}
 U = {"part": "other prompts, ms, median of pairs", "seed": SEED}
 for name, text in list(ASK.items())[1:]: t = times(text, ["r", "v"], 10); U[name] = pairs("r", "v")
-for x in (O, X, Z, T, U): print(json.dumps(x), flush=True)
+def calls(name, f, rounds):          # the other calls that do something new: the best of three each
+    t = {"r": [], "v": []}
+    for i in range(rounds):
+        for a in ("rv", "vr")[i % 2]: t[a].append(min((f(H[a], i * 3 + j), H[a].ms)[1] for j in range(3)))
+    W[name + ", r"] = round(st.median(t["r"]), 1); W[name] = round(st.median(y - x for x, y in zip(t["r"], t["v"])), 1)
+W = {"part": "other calls, ms, median of pairs", "seed": SEED}
+calls("save a note", lambda h, i: h.run("note", f"topic{i % 20}", stdin=f"The rule {i} of the {L[i % 20]} team holds for every order\n"), 12)
+calls("start a session", lambda h, i: h.run("session-start", source="startup"), 10)
+calls("end a turn", lambda h, i: h.run("page-refresh", stop_hook_active=False), 10)
+for x in (O, X, Z, T, U, W): print(json.dumps(x), flush=True)
 shutil.rmtree(TMP, ignore_errors=True)

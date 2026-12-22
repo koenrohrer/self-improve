@@ -466,7 +466,7 @@ case "${1:-}" in
   session-start)                   load session-start layers note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
-  page-refresh)                    load turn page note memory track ;;
+  page-refresh)                    load turn page note memory layers track ;;
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
   page)                            load page note memory ;;

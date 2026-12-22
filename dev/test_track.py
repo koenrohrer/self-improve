@@ -18,7 +18,11 @@ class Box:
         self.day = "2026-12-01"; self.proj.mkdir(parents=True); self.put(self.c / "self-improve/settings.md", "mode: auto\n")
     def put(self, p, text): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text.encode()); return p
     def read(self, rel): p = self.c / rel; return p.read_bytes().decode() if p.exists() else ""
-    def run(self, *args, stdin="", env=None):
+    def run(self, *args, **k):
+        out = self.call(*args, **k)
+        if args[0] in ("note", "undo"): self.call("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": self.proj.as_posix()}))          # the turn in which something was saved ends, as every turn does
+        return out
+    def call(self, *args, stdin="", env=None):
         e = {"HOME": str(self.root / "home"), "USERPROFILE": str(self.root / "home"), "SELF_IMPROVE_TODAY": self.day, "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
              "SELF_IMPROVE_STEER": "full", "PATH": os.environ["PATH"], **({"LANG": "en_US.UTF-8"} if sys.platform == "darwin" else {}), **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}, **(env or {})}
         p = subprocess.run([BASH, (self.plugin / "hooks/si.sh").as_posix(), *args], input=stdin.encode(), capture_output=True, env=e, cwd=self.proj)

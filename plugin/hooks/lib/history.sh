@@ -117,7 +117,7 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
     esac
     printf '%s\n' "- $T0 $name: undid change $want ($n)" >> "$LOG" 2>/dev/null
   done
-  hist_save; layer_notes; track_write "$HERE" "${ops[@]}"; ( track_keys "$HERE" ); note_unlock
+  hist_save; layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"; note_unlock
   for line in "${done_[@]}"; do echo "$line"; done
 }
 hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file

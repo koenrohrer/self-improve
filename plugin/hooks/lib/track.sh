@@ -55,6 +55,7 @@ END {
   }
   for (i = 1; i <= np; i += 3) {
     a = key(op[i + 1]); b = key(op[i + 2])
+    if (op[i] == "tidy") continue
     if (op[i] == "check") { know(a); R[a]++; RL[a] = today; continue }
     know(b)                                           # a correction (1), or one taken back (-1): the record goes on under the new words
     if (a != b && a in S) { U[b] = max(U[b], U[a]); UL[b] = max(UL[b], UL[a]); C[b] = max(C[b], C[a]); R[b] = max(R[b], R[a]); RL[b] = max(RL[b], RL[a]); if (!(a in live)) U[a] = C[a] = R[a] = 0 }
@@ -101,10 +102,9 @@ track_run() {  # track_run DIR NEW [awk assignments]: the record as it is with t
   [ -f "$HIST" ] && TA+=(k=hist "$HIST")
   LC_ALL=C awk -F '[\t ]' -v today="$T" "$@" "$NOTE_AWK$TRACK_AWK" "${in[@]}" "${TA[@]}" k=op -
 }
-track_write() {  # track_write DIR [1|-1|check OLD NEW]...: count what came up since the last time, then the operations. The caller holds the note lock and has the day in T
-  local tmp="$SI/write.tmp.$$.t" new="$SI/track.old" dir="$1" n=0 line; shift
-  [ -f "$TRACK" ] && while IFS= read -r line; do n=$((n + 1)); [ "$n" = 2 ] && break; done < "$TRACK"
-  [ -s "$SI/track.new" ] || [ "$#" -gt 0 ] || [ "$n" != 1 ] || return 0
+track_write() {  # track_write DIR [1|-1|check|tidy OLD NEW]...: count what came up since the last time, then the operations; tidy only lets go of notes that are gone. Nothing to do, nothing started. The caller holds the note lock and has the day in T
+  local tmp="$SI/write.tmp.$$.t" new="$SI/track.old" dir="$1"; shift
+  [ -s "$SI/track.new" ] || [ "$#" -gt 0 ] || [ ! -f "$TRACK" ] || return 0
   rm -f "$new" 2>/dev/null
   [ -f "$SI/track.new" ] && mv -f "$SI/track.new" "$new" 2>/dev/null      # out of the way first: a request that comes now starts a new file
   if { [ "$#" = 0 ] || printf '%s\n' "$@"; } | track_run "$dir" "$new" > "$tmp" 2>/dev/null && [ -s "$tmp" ] && mv -f "$tmp" "$TRACK" 2>/dev/null; then :
@@ -113,7 +113,7 @@ track_write() {  # track_write DIR [1|-1|check OLD NEW]...: count what came up s
   return 0
 }
 track_keys() {  # the telling words of the topics that ARE loaded, for the prompt hook; those of the others are in $COLD/.keys. Only a file that changed is read again
-  local out="$SI/track.keys" old=() line f name i
+  local out="$SI/track.keys" old=() line f name i again=""
   read_lines "$out"; old=("${L[@]}"); track_files "$1"; W=()
   for (( i = 0; i < ${#TF[@]}; i++ )); do
     f="${TF[$i]}"; name="${f##*/}"; name="${name%.md}"
@@ -122,10 +122,10 @@ track_keys() {  # the telling words of the topics that ARE loaded, for the promp
     if ! newer "$f" "$out"; then for line in "${old[@]}"; do [ "${line%%$'\t'*}" = "$name" ] && { W+=("$line"); continue 2; }; done; fi
     IFS= read -r line < "$f" || true
     [[ $name == */* || $line == *"$MARK"* ]] || continue
-    topic_keys "$f" "$name"
+    topic_keys "$f" "$name"; again=1
     [ "$NFACTS" -gt 0 ] && W+=("$name"$'\t'"$KEYS")
   done
-  [ "${W[*]}" = "${old[*]}" ] || write_file "$out"
+  [ -z "$again" ] && [ "${W[*]}" = "${old[*]}" ] || write_file "$out"          # also with the same words: its date says which files were read
 }
 mode_track() {  # track [TOPIC|repo] [DIR]: each note as it stands in its file, with its record; reads only
   local want="${1:-}" dir="${2:-$HERE}"
