@@ -48,3 +48,23 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  wide:
+    strategy:
+      fail-fast: false
+      matrix: {os: [macos-15, ubuntu-26.04, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", SKIP: notes, SEED: "917", N: "200"}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          set -e
+          P=$(command -v python3 || command -v python); mkdir r; git archive 55798c4 plugin | tar -x -C r
+          $P - <<'E'
+          s = open("dev/drafts/team/probe.py", encoding="utf-8").read().split("\n"); k = [i for i, l in enumerate(s) if l.startswith("J = [")]; assert len(k) == 1
+          s[k[0]] = "J = [(o, w) for o in ORDERS for w in range(len(WAYS))]"; open("dev/drafts/team/wide.py", "w", encoding="utf-8").write("\n".join(s))
+          E
+          $P -I dev/drafts/team/wide.py r/plugin plugin
