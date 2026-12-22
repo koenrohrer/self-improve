@@ -8,7 +8,7 @@ Without Git Bash, Claude Code runs hooks in PowerShell, which cannot read the pl
 
 ## Arms
 
-- **r:** 0.2.R. **v:** `ENNN-variant.patch`: every command in `hooks/hooks.json` keeps its bash text, word for word, with one line in front and the PowerShell part behind an `exit`. New are three scripts in `hooks/win/`: the guard's rules, the guard, and the commands `note`, `history`, `undo`, `pause` and `resume` with the texts for the start of a session and for a request. No bash script is changed.
+- **r:** 0.2.R. **v:** `ENNN-variant.patch`: every command in `hooks/hooks.json` keeps its bash text, word for word, with one line in front and the PowerShell part behind an `exit`. New are three scripts in `hooks/win/`: the guard's rules, the guard, and the commands `note`, `history`, `undo`, `pause` and `resume` with the texts for the start of a session and for a request. No bash script is changed. In the doctor skill two lines on a missing Git Bash are corrected.
 
 ## Seen before the plan
 
@@ -31,7 +31,7 @@ Three seeds for each of the five machines, none of those named above: 15 runs.
 ## What follows, fixed beforehand
 
 **Released as 0.2.N** if all of these hold in every run:
-1. in v only `hooks/hooks.json` differs from r, beside new files in `hooks/win/`; every hook begins with the whole hook of r and has the same settings; the two texts do the same in every shell;
+1. in v only `hooks/hooks.json` and the two lines of the doctor skill differ from r, beside new files in `hooks/win/`; every hook begins with the whole hook of r and has the same settings; the two texts do the same in every shell;
 2. none of the three hooks takes more than 5 ms longer than with r, on Windows 10 ms;
 3. no text that bash refuses gets through in PowerShell, and each text that only PowerShell refuses has a known reason: a blank that is not a plain one, or changes between letters and digits, which bash misses by a slip;
 4. no step on notes gives another answer or another file than in bash;

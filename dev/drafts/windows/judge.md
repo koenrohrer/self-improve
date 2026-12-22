@@ -4,7 +4,7 @@ Each line has `part`, `seed` and `seconds` (since the start of the probe). A par
 
 | Condition | Part, where | Keys and values |
 |---|---|---|
-| 1 | `files`, every system with a bash | `changed or gone in v` is `["hooks/hooks.json"]`; `new in v` is the three names in `hooks/win/`: `find-secret.ps1`, `secret-guard.ps1`, `si.ps1`; `hooks of r` = `hooks of v` = `hooks that begin with the whole hook of r`. Version numbers in the files are left out of the comparison |
+| 1 | `files`, every system with a bash | `changed or gone in v` is `["hooks/hooks.json", "skills/doctor/SKILL.md"]`; `new in v` is the three names in `hooks/win/`: `find-secret.ps1`, `secret-guard.ps1`, `si.ps1`; `hooks of r` = `hooks of v` = `hooks that begin with the whole hook of r`. Version numbers in the files are left out of the comparison |
 | 1 | `shells`, there, twice (`LANG` is `C` and `en_US.UTF-8`) | `passed` = `of`, and `of` > 0 |
 | 2 | `ms`, there | for `prompt`, `rules` and `guard`: `v` - `r` <= 5; on Windows <= 10 |
 | 3 | `both`, Windows with Git Bash | in each entry with `texts`: `of them not by PowerShell` = 0, and `refused by bash` > 0; in each entry that ends in `, by PowerShell only`: `no known reason` = 0 |

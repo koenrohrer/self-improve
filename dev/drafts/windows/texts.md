@@ -50,21 +50,9 @@ Old:
 New:
 > | 2 | Windows without Git Bash | works since 0.2.N, but for the digest and other parts named in `docs/limits.md`; not tried with a model | install, save, load, guard and undo pass on a GitHub Windows machine with Git Bash taken off the path | done: experiment NNN |
 
-## plugin/skills/doctor/SKILL.md, not in `plugin.patch`
+## plugin/skills/doctor/SKILL.md
 
-Two lines there are wrong once this is released: the doctor would tell the user that the guard is off when it runs. Not in the patch because skill texts are shared; please take them in. Not tested with a model.
-
-Line 72, first sentence. Old:
-> The guard is a bash script, so on Windows it needs Git Bash, which comes with Git for Windows.
-
-New:
-> The guard is a bash script; on Windows without Git Bash a PowerShell script takes its place.
-
-Line 74, start. Old:
-> - `bash` not found: Git Bash is missing or Claude Code cannot find it. The guard is not running. Installing Git for Windows fixes it. Until then Claude Code may show a "hook failed" notice on writes.
-
-New:
-> - `bash` not found, and the test line was written: neither script runs. PowerShell scripts may be blocked on this computer. Installing Git for Windows fixes it.
+In `plugin.patch`: two lines that would have told the user that the guard is off when it runs in PowerShell. Not tested with a model.
 
 ## For whoever changes the guard later
 
