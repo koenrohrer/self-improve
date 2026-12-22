@@ -56,6 +56,8 @@ mode_page_refresh() {
   [[ $INPUT == *'"agent_id"'* ]] && return 0
   follow_model
   hook_dir
+  # what came up in this turn goes into the track record now, before a file can be renamed or edited by hand
+  if [ -s "$SI/track.new" ]; then today; note_lock 5 && { track_write "$DIR"; note_unlock; }; fi
   refresh_page "$DIR"
   # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
   local msg
