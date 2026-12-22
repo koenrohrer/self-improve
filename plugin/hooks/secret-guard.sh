@@ -294,13 +294,21 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
   # ("Passphrase for the SSH key: x").
   local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two whole
   local OTHER='id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
+  local PRE='((api|access|account|client|secret|private|auth)[ _-]?)?' QT='[]"'"'"'`*_[:space:]]{0,3}' OWN='[A-Za-z0-9][^[:space:],;&"'"'"']*' HASOWN COMMA
+  HASOWN="^([[:space:]]*\\([^)]{1,40}\\))?$QT((=>|:=|=)$QT$OWN[[:space:],;&\"']|(:|[[:space:]]is[[:space:]])$QT$OWN([,;&\"']|[[:space:]]+(and|with|[-/|])[[:space:]]))"
+  COMMA="([,;/][[:space:]]*|^$QT(:|[[:space:]]is[[:space:]])$QT$OWN[[:space:]]+)$PRE\$"
+  local BEHIND="^[^A-Za-z]*$PRE(key|secret|token|passw(or)?d|passphrase|pwd)[^A-Za-z0-9[:space:]]?[[:space:]]*(:|=|is[[:space:]])?[[:space:]]*[^[:space:]]+\$"
   seg=${seg##*". "}; line=${line##*". "}
   shopt -s nocasematch
   # A line that opens with an id is about that id, wherever the name of a secret comes later:
   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
-  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
+  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids), and not when the id has
+  # a value of its own that is complete: "User ID=app;Password=x", "user id is jdoe and the password is x". "The tenant id is the one that
+  # the token service uses: ..." and "id: used by the token service: ..." have none, "id == other" and "id=$ID" neither. Behind a comma, or
+  # right behind the id's value, it is enough that the secret's value follows its name at once: "user id app, password x", "id: jdoe password: x".
   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
-    head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
+    head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; whole=${line#"$head$two"}; lower_head
+    [[ $whole =~ $HASOWN || ( $whole =~ $COMMA && $2 =~ $BEHIND ) ]] && two=" key"
     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
     case "$head $two" in
@@ -479,7 +487,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
       # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...")
       v=${rest%%"$m"*}; v=${v##*\)}
-      case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
+      case $v in *\(*) case $m in *\)*) rest=${rest#*"${m:0:5}"}; continue ;; esac ;; esac      # with its value outside of the bracket; in "Portal (API token: x)" it is inside
       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
       # ("Key Vault secret is x"). A public key is not a secret either.
       shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch
