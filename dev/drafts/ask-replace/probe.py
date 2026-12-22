@@ -14,7 +14,7 @@ def row(kind, content, **k): return {"parentUuid": None, "isSidechain": False, *
 def tool(text): return row("user", [{"tool_use_id": "t", "type": "tool_result", "content": text}])
 def say(text): return row("assistant", [{"type": "text", "text": text}])
 def pick(q, a): return {**tool("Your questions have been answered: x"), "toolUseResult": {"questions": [{"question": q, "header": "h", "options": [{"label": a, "description": "d"}], "multiSelect": False}], "answers": {q: a}}}
-YES = ["yes", "Yes, do it.", "ok, go ahead", "Ja, bitte", "sure - replace it", "yes please\nand thanks", "1", "👍 do that", "no problem, do it", "d'accord", "ok, ändere das"]; NO = ["no", "No, keep it as it is", "please don't touch it", "not now", "nope, leave it", "Nein, lass das", "never change that one", "wait, why?"]
+YES = ["yes", "Yes, do it.", "ok, go ahead", "Ja, bitte", "sure - replace it", "yes please\nand thanks", "1", "👍 do that", "no problem, do it", "d'accord, vas-y", "ok, ändere das"]; NO = ["no", "No, keep it as it is", "please don't touch it", "not now", "nope, leave it", "Nein, lass das", "never change that one", "wait, why?"]
 KINDS = ["first turn", "later turn, not asked", "refused", "made-up answer", "asked about something else", "agreed", "agreed in the dialog", "refused in the dialog", "asked for by the user", "asked for something else"]
 def deal(n, part):      # n cases: every kind equally often, and of each kind the same share (PART of 10) with the first property. Only the order is random
     cards = [(KINDS[i % 10], i // 10 % 10 < part) for i in range(n)]; R.shuffle(cards); return cards
