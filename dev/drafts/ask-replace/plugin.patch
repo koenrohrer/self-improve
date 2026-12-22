@@ -1,10 +1,10 @@
 diff --git a/hooks/lib/agents.sh b/hooks/lib/agents.sh
-index d0a6de8..6d15a3e 100644
+index 223bb336..4dc80c18 100644
 --- a/hooks/lib/agents.sh
 +++ b/hooks/lib/agents.sh
 @@ -138,7 +138,7 @@ mode_agent_save() {  # agent-save APP TOPIC [--replace PART | --remove PART] [--
      [Rr][Ee][Pp][Oo]) echo "Not saved: a fact about one repo is saved in Claude Code, not from here."; return 0 ;;
-     [Aa][Bb][Oo][Uu][Tt]*[Mm][Ee]*) echo "Not saved: what is about the user personally stays in Claude Code and is not given to other apps. Tell the user to say it there."; return 0 ;;
+     *[Aa][Bb][Oo][Uu][Tt]*[Mm][Ee]*) echo "Not saved: what is about the user personally stays in Claude Code and is not given to other apps. Tell the user to say it there."; return 0 ;;
    esac
 -  shift 2
 +  shift 2; [ -n "${CLAUDECODE:-}" ] || OWN_APP=1      # lib/own.sh: no record of another app's session is here
@@ -12,7 +12,7 @@ index d0a6de8..6d15a3e 100644
    out="$(mode_note "$topic" --from "$APP_NAME" "$@")"; a=$?
    while IFS= read -r line; do
 diff --git a/hooks/lib/history.sh b/hooks/lib/history.sh
-index 9d39fe0..1e60247 100644
+index 9d39fe0a..1f67f331 100644
 --- a/hooks/lib/history.sh
 +++ b/hooks/lib/history.sh
 @@ -48,13 +48,14 @@ undo_file() {  # undo_file WHERE -> f, shown, name of the caller: the file a cha
@@ -40,13 +40,13 @@ index 9d39fe0..1e60247 100644
 +    # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
 +    if [ "$mode" = ask ] && [ -n "$sid${CLAUDE_CODE_SESSION_ID:-}${CLAUDECODE:-}" ] && own_line "${HADD[$i]}"; then
 +      undo_file "${HWHERE[$i]}"
-+      own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { fact_text "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
++      own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
 +    fi
    done
    HNEW=(); HMAX=$((HMAX + 1))
    for i in "${ids[@]}"; do                               # the last line of the command first
 diff --git a/hooks/lib/note.sh b/hooks/lib/note.sh
-index 14d4739..0da3c1b 100644
+index ed5e0f2c..169b0e25 100644
 --- a/hooks/lib/note.sh
 +++ b/hooks/lib/note.sh
 @@ -6,8 +6,8 @@
@@ -60,7 +60,7 @@ index 14d4739..0da3c1b 100644
  note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
    OTHERWISE=""
    if paused "$1"; then
-@@ -67,7 +67,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
+@@ -68,7 +68,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
  }
  
  mode_note() {
@@ -69,7 +69,7 @@ index 14d4739..0da3c1b 100644
    shift 2>/dev/null || true
    while [ "$#" -gt 0 ]; do
      case "$1" in
-@@ -75,11 +75,12 @@ mode_note() {
+@@ -76,11 +76,12 @@ mode_note() {
        --replace) replace="${2:-}"; shift ;;
        --remove)  remove="${2:-}"; shift ;;
        --from)    from="${2:-}"; shift ;;
@@ -83,7 +83,7 @@ index 14d4739..0da3c1b 100644
      esac
      shift
    done
-@@ -147,7 +148,7 @@ mode_note() {
+@@ -156,7 +157,7 @@ mode_note() {
    if [ "$mode" = ask ] && [ "$okd" = 0 ]; then
      if [ -n "$remove" ]; then echo "Proposed: remove the line containing \"$remove\" -> $shown"
      else for line in "${new[@]}"; do echo "Proposed: ${line#- } -> $shown${replace:+ (replacing the line containing \"$replace\")}"; done; fi
@@ -92,12 +92,12 @@ index 14d4739..0da3c1b 100644
      return 0
    fi
  
-@@ -180,6 +181,10 @@ mode_note() {
+@@ -189,6 +190,10 @@ mode_note() {
        note_unlock; return 0
      fi
      k="${hits[0]}"
 +    if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
-+      fact_text "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
++      own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
 +      note_unlock; return 0
 +    fi
    fi
@@ -105,10 +105,10 @@ index 14d4739..0da3c1b 100644
      W=()
 diff --git a/hooks/lib/own.sh b/hooks/lib/own.sh
 new file mode 100644
-index 0000000..ec381c6
+index 00000000..69fa2e6a
 --- /dev/null
 +++ b/hooks/lib/own.sh
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,193 @@
 +# self-improve helper, one part: in ask mode, what the user told changes only after their answer. si.sh loads it and says for which commands.
 +
 +# ---------- the user's own lines in ask mode ----------
@@ -123,6 +123,10 @@ index 0000000..ec381c6
 +own_line() {  # told by the user, and not given to the team since: about such a line the team's word holds
 +  local shared='\([^()]*, told by user, shared with the team\)[[:space:]]*$'
 +  is_fact "$1" && [[ $1 == *", told by user"* && ! $1 =~ $shared ]]
++}
++own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks like it holds a secret, or could not be checked, is not repeated
++  local -x SECRET_GUARD_IGNORE_SETTINGS=1
++  fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 +}
 +own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
 +own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; fails without a record
@@ -294,15 +298,15 @@ index 0000000..ec381c6
 +    done
 +  done
 +  [ -n "$lost" ] || return 0
-+  fact_text "$lost"
++  own_shown "$lost"
 +  own_deny "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: \"$FT\". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer \"<their words>\". Other lines of the file can still be edited."
 +}
 +own_deny() { jstr "self-improve: $1"; printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":%s}}\n' "$J"; }
 diff --git a/hooks/secret-guard.sh b/hooks/secret-guard.sh
-index 0ca48db..d894544 100755
+index 04f7021d..72958c94 100755
 --- a/hooks/secret-guard.sh
 +++ b/hooks/secret-guard.sh
-@@ -507,6 +507,17 @@ guard_off() { # true when the user switched the guard off in settings.md
+@@ -515,6 +515,17 @@ guard_off() { # true when the user switched the guard off in settings.md
    return 1
  }
  
@@ -320,7 +324,7 @@ index 0ca48db..d894544 100755
  LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
  LATE="more than could be checked in time"
  find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part after the other, so that the time grows with its length and
-@@ -743,9 +754,11 @@ fi
+@@ -751,9 +762,12 @@ fi
  
  read_input
  # Fast path: most calls never mention these files.
@@ -329,12 +333,13 @@ index 0ca48db..d894544 100755
  guard
  if [ $? -eq 2 ]; then
    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
-+elif ask_mode; then      # lines the user told, in ask mode: lib/own.sh
-+  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit 2>/dev/null
++elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user told, in ask mode: lib/own.sh. Without a session it is a note being checked for secrets (note_secret)
++  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit 2>/dev/null ||
++    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
  fi
  exit 0
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 851e734..b15c263 100644
+index fa4a71f0..da3dc53e 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -12,6 +12,7 @@
@@ -343,18 +348,20 @@ index 851e734..b15c263 100644
  #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
 +#   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
  #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
- #   si.sh --self-test            check the helpers
- #   si.sh --speed                time one prompt hook call on this machine
-@@ -472,12 +473,13 @@ case "${1:-}" in
-   repo-off|repo-on|repo-notes)     load switches ;;
-   own-memory)                      load memory ;;
+ #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
+ #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
+@@ -476,13 +477,14 @@ case "${1:-}" in
    told)                            load told note ;;
+   team-update)                     load team ;;
+   team-news)                       load team note ;;
 -  note)                            load note history layers switches ;;
 +  note)                            load note own history layers switches ;;
    history)                         load history note ;;
 -  undo)                            load history note layers ;;
 +  undo)                            load history note own layers ;;
    sessions)                        load sessions note ;;
+-  import)                          load import note history layers switches ;;
++  import)                          load import note own history layers switches ;;
    agents|agent-start)              load agents ;;
 -  agent-save)                      load agents note history layers switches ;;
 +  agent-save)                      load agents note own history layers switches ;;
@@ -362,22 +369,23 @@ index 851e734..b15c263 100644
    --self-test|--speed)             load checks ;;
  esac || { return 3 2>/dev/null || exit 3; }
  case "${1:-}" in
-@@ -499,11 +501,12 @@ case "${1:-}" in
-   told)          mode_told "${2:-}" ;;
+@@ -506,12 +508,13 @@ case "${1:-}" in
+   team-news)     mode_team_news "${2:-}"; exit 0 ;;
    note)          shift; mode_note "$@" ;;
    history)       mode_history "${2:-}" ;;
 -  undo)          mode_undo "${2:-}" ;;
 +  undo)          shift; mode_undo "$@" ;;
    sessions)      shift; mode_sessions "$@" ;;
+   import)        shift; mode_import "$@" ;;
    agents)        shift; mode_agents "$@" ;;
    agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
    agent-save)    shift; mode_agent_save "$@"; exit $? ;;
 +  own-edit)      read_input; mode_own_edit ;;
    --self-test)   self_test ;;
    --speed)       speed_test ;;
-   *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+   *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 diff --git a/skills/capture-knowledge/SKILL.md b/skills/capture-knowledge/SKILL.md
-index ec7f0df..c742972 100644
+index 126a48b7..bd8e8bd0 100644
 --- a/skills/capture-knowledge/SKILL.md
 +++ b/skills/capture-knowledge/SKILL.md
 @@ -78,6 +78,7 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
@@ -389,7 +397,7 @@ index ec7f0df..c742972 100644
  
  What it prints is what happened. End your reply with its `Saved:`, `Proposed:` or `Removed:` lines, one per change, as printed. If it prints `Not saved:` with a reason, tell the user in one line. If it lists the other notes of the file, read them: when the new fact makes one of them untrue, run the command again with `--replace`. A note that names another repo, team or system is not made untrue by something the user says here without naming a place: take it as said about this repo, save it for this repo, leave the other note as it is, and say in one line that the other note still stands. Replace such a note only when the user says the new rule holds there too. If it says the file is over the cap, first merge lines that say the same thing or remove the least useful "found by Claude" line, never a "told by user" line, and mention the notes-cleanup skill; a merge must leave each rule covering exactly what it covered before.
 diff --git a/skills/notes-cleanup/SKILL.md b/skills/notes-cleanup/SKILL.md
-index 55d407a..eab1ac1 100644
+index ed6e1cca..4cbf9809 100644
 --- a/skills/notes-cleanup/SKILL.md
 +++ b/skills/notes-cleanup/SKILL.md
 @@ -35,7 +35,7 @@ Then tidy each file: merge lines that say the same thing, and bring the file to

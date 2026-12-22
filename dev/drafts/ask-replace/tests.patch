@@ -1,8 +1,8 @@
 diff --git a/dev/test_si.py b/dev/test_si.py
-index 840d4d2..102a7bb 100644
+index 6cf096a7..85bb9573 100644
 --- a/dev/test_si.py
 +++ b/dev/test_si.py
-@@ -2351,6 +2351,108 @@ lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
+@@ -2361,6 +2361,114 @@ lm.notes(); (lm.c / "self-improve/note.lock").mkdir(parents=True)
  rc, out, err = lm.run("note", "portkey", stdin="The gateway listens on 8787", path=f"{lbin}:{os.environ['PATH']}")
  ok("lock: a note waits for another session's lock and gives up, whatever mkdir answers", out.startswith("Not saved: another session") and "8787" not in lm.read("rules/portkey.md") and (lm.c / "self-improve/note.lock").is_dir(), out + err)
  
@@ -57,6 +57,11 @@ index 840d4d2..102a7bb 100644
 +b = ask_box("clean up my notes", {"Replace GATEWAY_URL by GATEWAY_BASE_URL?": "Replace it"}); o = change(b, "--ok", "--answer", "by gateway base url"); o2 = change(b, "--ok", "--answer", "Replace it"); ok("own lines: an answer in the question dialog counts, the question's own words do not", o.startswith("Not changed:") and o2.startswith("Saved:"), o + o2)
 +b = ask_box("clean up my notes", {"Replace GATEWAY_URL by GATEWAY_BASE_URL?": "Keep it"}); o = change(b, "--ok", "--answer", "Keep it"); ok("own lines: nor does a no picked there", o.startswith("Not changed:"), o)
 +b = ask_box("clean up my notes", {"Which lines?": ["GATEWAY_URL", "none else"]}); o = change(b, "--ok", "--answer", "GATEWAY_URL none else"); ok("own lines: several picked at once", o.startswith("Saved:"), o)
++# with the check for secrets
++def by_hand(b, tool, sid="s-1", hooks=PLUGIN / "hooks", **inp): return subprocess.run([BASH, str(hooks / "secret-guard.sh")], input=json.dumps({"session_id": sid, "cwd": str(b.proj), "tool_name": tool, "tool_input": inp}, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8", env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj)
++b = ask_box("clean up my notes"); b.write("rules/note.md", b.read("rules/gateway.md")); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; ok("own lines: a topic with the name the secret check uses stops no save", o.startswith("Saved: Timeouts"), o)
++hid = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = ask_box("clean up my notes", told="The gateway address needs " + hid); o = change(b, "--ok"); o2 = by_hand(b, "Edit", file_path=str(b.c / "rules/gateway.md"), old_string="The gateway address", new_string="It").stdout
++ok("own lines: a refusal does not repeat a line that looks like it holds a secret", o.startswith("Not changed:") and '"deny"' in o2 and hid not in o + o2 and "not repeated" in o and "not repeated" in o2, o + o2)
 +# undo in ask mode
 +def saved(*turns): b = ask_box("x"); b.run("note", "gateway", "--session", "s-1", "--ok", stdin="Quotas reset on Mondays\nQuotas are per team\n"); b.talk(turns); return b
 +b = saved("clean up my notes"); o = b.run("undo", "--session", "s-1")[1]; ok("own lines: undo on the session's own idea is refused", o.startswith("Not undone: the user told you") and "Quotas reset" in b.read("rules/gateway.md"), o)
@@ -74,10 +79,11 @@ index 840d4d2..102a7bb 100644
 +b = ask_box(("x", "The tests are green."), "the gateway reads GATEWAY_URL at the start"); o = change(b, "--ok", "--answer", "GATEWAY_URL"); ok("own lines: nor is naming it in passing", o.startswith("Not changed:"), o)
 +b = ask_box(("x", "Shall I also move the gateway tests?"), "yes"); o = change(b, "--ok", "--answer", "yes"); ok("own lines: one word in common is not the line", o.startswith("Not changed:"), o)
 +# the same for a file edited by hand, through the hook that guards the notes
-+def by_hand(b, tool, sid="s-1", **inp): return subprocess.run([BASH, str(PLUGIN / "hooks/secret-guard.sh")], input=json.dumps({"session_id": sid, "cwd": str(b.proj), "tool_name": tool, "tool_input": inp}, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8", env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj)
 +told2 = 'Paths like C:\\new and "quotes" – müssen bleiben'; b = ask_box("clean up my notes", told=told2); f = str(b.c / "rules/gateway.md"); full = b.read("rules/gateway.md")
 +def no(p): return p.returncode == 0 and '"permissionDecision":"deny"' in p.stdout and "told you this line" in json.loads(p.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
 +def yes(p): return p.returncode == 0 and p.stdout == "" and p.stderr == ""
++cut = b.root / "cut"; shutil.copytree(PLUGIN, cut); (cut / "hooks/lib/own.sh").unlink(); o = by_hand(b, "Edit", hooks=cut / "hooks", file_path=f, old_string="set to 3", new_string="set to 5").stdout
++ok("own lines by hand: when the check gives no answer, nothing is written", '"deny"' in o and "did not answer" in o, o)
 +ok("own lines by hand: an edit of the line is refused", no(by_hand(b, "Edit", file_path=f, old_string="müssen bleiben", new_string="gehen")), "")
 +ok("own lines by hand: so is one that turns it into a line of Claude's", no(by_hand(b, "Edit", file_path=f, old_string="(2026-10, told by user)", new_string="(2026-12, found by Claude)")), "")
 +ok("own lines by hand: an edit of another line, and a new month, go through", yes(by_hand(b, "Edit", file_path=f, old_string="set to 3", new_string="set to 5")) and yes(by_hand(b, "Edit", file_path=f, new_string="(2026-12, told by user)", old_string="(2026-10, told by user)")), "")
