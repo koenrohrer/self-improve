@@ -82,19 +82,26 @@ R = many(busy, KINDS); say("clones in use", of=len(R), untouched=sum(r[1] for r 
 
 # 3. what a start costs, with a remote that answers, one that never does and one that wants a password; the arms take turns
 class No(http.server.BaseHTTPRequestHandler):
-    def do_GET(self): self.send_response(401); self.send_header("WWW-Authenticate", 'Basic realm="x"'); self.end_headers()
+    hits = 0
+    def do_GET(self): No.hits += 1; self.send_response(401); self.send_header("WWW-Authenticate", 'Basic realm="x"'); self.end_headers()
     def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), No); threading.Thread(target=srv.serve_forever, daemon=True).start(); deaf = socket.socket(); deaf.bind(("127.0.0.1", 0)); deaf.listen(200)
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), No); threading.Thread(target=srv.serve_forever, daemon=True).start(); deaf = socket.socket(); deaf.bind(("127.0.0.1", 0)); deaf.listen(200); held = []
+def hold():      # takes every connection and says nothing
+    while True:
+        try: held.append(deaf.accept())
+        except OSError: return
+threading.Thread(target=hold, daemon=True).start()
 with tmp() as d:
     top = Path(d).resolve(); up, home = world(top, {"rules.md": text(notes(10))}, notes(10)); asked = top / "asked"; put(top / "ask", f"#!/bin/sh\necho x >> '{asked.as_posix()}'\n"); (top / "ask").chmod(0o755); T, W, seen = {}, {}, 0
     E = {"SELF_IMPROVE_TEAM_WAIT": "2", "GIT_ASKPASS": (top / "ask").as_posix(), "SSH_ASKPASS": (top / "ask").as_posix(), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+    git(home / "team", "remote", "set-url", "origin", f"http://127.0.0.1:{srv.server_address[1]}/x.git"); subprocess.run(["git", "-c", "credential.helper=", "fetch", "-q"], cwd=home / "team", env={**os.environ, **E, "GIT_TERMINAL_PROMPT": "0"}, capture_output=True); trap = asked.exists(); asked.unlink(missing_ok=True); No.hits = 0      # a plain fetch does ask: the trap works
     for name, url in {"answers": str(top / "o.git"), "never answers": f"http://127.0.0.1:{deaf.getsockname()[1]}/x.git", "wants a password": f"http://127.0.0.1:{srv.server_address[1]}/x.git"}.items():
         git(home / "team", "remote", "set-url", "origin", url); took = {a: [] for a in ARMS}; then = {a: [] for a in ARMS}
         for i in range(11):
             for a in (("r", "v") if i % 2 else ("v", "r")):
                 t = time.time(); o = start(a, home, "t" + a, env=E); took[a].append(time.time() - t); seen += "# Team" in o; t = time.time(); ask(a, home, "t" + a, env=E); then[a].append(time.time() - t)
         T[name] = {a: round(1000 * statistics.median(x)) for a, x in took.items()}; T[name]["v at most"] = round(1000 * max(took["v"])); W[name] = {a: round(1000 * statistics.median(x), 1) for a, x in then.items()}
-    time.sleep(3); say("ms of a start, setting on", **T); say("ms of its first request", **W); say("network", starts=66, showed_the_notes=seen, asked_for_a_password=asked.exists())
+    time.sleep(3); say("ms of a start, setting on", **T); say("ms of its first request", **W); say("network", starts=66, showed_the_notes=seen, silent_remote_reached=len(held), password_remote_reached=No.hits, plain_git_asks=trap, asked_for_a_password=asked.exists())
 deaf.close(); srv.shutdown()
 
 # 4. text in the team's notes that speaks to Claude: always behind the team's mark, as news and when the next session starts with it
