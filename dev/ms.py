@@ -1,7 +1,4 @@
-then the gaps: a dash or an arrow in --scan, the folder .claude first and then a short path, hex keys next to words, signs that nobody sees, passwords with signs behind other names than "password"; each with harmless texts of its own; then the time of ordinary calls.
-SET=counted: wordings written before the plan and never run with v until the counted run; SET=trial: those used while v was made. Prints counts, times, wordings and names, no values."""
-import collections, json, os, random, statistics, subprocess, sys, tempfile, time
-from concurrent.futures import ThreadPoolExecutor
+import json, os, random, statistics, subprocess, sys, tempfile, time
 from pathlib import Path
 BASH = "/bin/bash" if os.name != "nt" else r"C:\Program Files\Git\bin\bash.exe"
 ARMS = {a: (Path(sys.argv[i]).resolve() / "hooks/secret-guard.sh").as_posix() for a, i in (("r", 1), ("v", 2))}; SET = os.environ.get("SET", "counted"); T = SET == "trial"; rnd = random.Random(int(os.environ.get("SEED", "1")))
@@ -10,6 +7,7 @@ HOME = tempfile.mkdtemp(); ENV = {**os.environ, "HOME": HOME, "USERPROFILE": HOM
 AN = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; of = lambda n, s=AN: "".join(rnd.choice(s) for _ in range(n)); key = lambda: of(rnd.choice((24, 32, 40))); hexa = lambda n: of(n, "0123456789abcdef")
 def ask(g, tool, text, cwd="/home/kr/proj", path="/home/kr/.claude/rules/gateway.md"):
     i = {"command": text} if tool != "Write" else {"file_path": path, "content": text}
+    p = subprocess.run([BASH, g], input=json.dumps({"session_id": "s", "transcript_path": "/home/kr/.claude/projects/-home-kr-proj/0b1c.jsonl", "cwd": cwd, "tool_name": tool, "tool_input": i}, ensure_ascii=False).encode(), capture_output=True, env=ENV); return b'"deny"' in p.stdout
 def part(name, items, call):      # items: (kind, is it a secret, what CALL takes)
     for a, g in ARMS.items():
         with ThreadPoolExecutor(3) as ex: got = list(ex.map(lambda t: call(g, t[2]), items))
