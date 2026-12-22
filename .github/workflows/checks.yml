@@ -84,3 +84,35 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e233:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+        seed: [2331,2332,2333]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir ../r
+          git archive -o ../r/r.tar eeb9fd916 plugin
+          tar -xf ../r/r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} evals/analysis/experiments/E233-probe.py ../r/plugin plugin
+        shell: bash
+  creddata:
+    name: e233 creddata
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r && git archive -o ../r/r.tar eeb9fd916 plugin && tar -xf ../r/r.tar -C ../r
+          mkdir ../CredData && cd ../CredData && git init -q . && git fetch -q --depth 1 https://github.com/Samsung/CredData 69d7ecafcba0274762d92aaf23f25c652292c31d && git checkout -q FETCH_HEAD
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
+          /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; du -sh data
+      - run: for h in held tune; do for g in ../r/plugin plugin; do echo "ARM $h $g"; python3 -I evals/guard/score_creddata.py ../CredData --half $h --jobs 6 --guard $g/hooks/secret-guard.sh; done; done
