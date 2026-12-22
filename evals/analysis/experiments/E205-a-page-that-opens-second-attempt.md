@@ -33,3 +33,11 @@ the notes cannot be switched on in another app), Ubuntu 26.04 and macOS 15 and o
 ## What this cannot show
 
 Codex and Copilot were not run. How many people had the notes switched on in one of them is not known.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50945187197) and on the user's Mac, after the plan was pushed (`data/e205_a_page_that_opens.json`). On the two Macs 47 to 67 of 200 pages per seed could not be read with r, all of them with the notes on in another app;
+on Windows and Ubuntu 0. With v every one of the 200 pages per seed could be read, showed the note saved just before and had the number of its stamp file. Wherever r's pages could be read, v wrote the same. Script checks: 1004 on Ubuntu,
+997 with bash 3.2, 959 on Windows; the guard's 256 everywhere.
+
+All four conditions hold: released as 0.2.123.

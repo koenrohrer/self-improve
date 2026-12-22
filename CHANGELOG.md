@@ -1,6 +1,15 @@
 # Changelog
 
-## Since 0.2.122 (no new version: nothing a session loads has changed)
+## 0.2.123
+On a Mac, the notes page opens again when your notes are switched on in Codex or Copilot.
+
+- **What was wrong.** Since 0.2.114, with "use my notes in Codex" (or Copilot) switched on, the notes page built at the start of a session on a Mac was broken and showed no notes. The old bash of a Mac left a piece of another text where the page's number belongs. The notes themselves were not touched.
+- **Now** the page can be read. A broken page repairs itself the next time it is built; "show my notes page" builds it at once.
+- **The evidence.** Experiment 205, the declared second attempt after 204, on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each, 40 made-up homes per seed. On the Macs 47 to 67 of 200 pages could not be read before, on the other systems 0; now none on any, and every other page is the same as before.
+- **Not covered.** Codex and Copilot themselves were not run.
+- Script checks: 997 with bash 3.2; 1004 with a newer bash. 2 new ones.
+
+## Between 0.2.122 and 0.2.123
 
 - **Experiment 204, not released: the notes page with Codex or Copilot switched on.** The measuring script stopped on Windows because of a quote in a folder name, so three of 12 runs gave no counts. The second attempt is experiment 205.
 
