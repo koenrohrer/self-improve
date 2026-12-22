@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 211 (0.2.47 to 0.2.125)
+## Experiments 1 to 212 (0.2.47 to 0.2.125)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -874,6 +874,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E209 | the helper script in parts of one job each; 720 random commands, three seeds on four systems; no sessions | every command the same; 3.9 to 6.2 ms less per command, on Windows 3.6 to 7.6 | **released as 0.2.125** |
 | E210 | what is particular to Codex and Copilot in a file per app; 720 random commands, three seeds on four systems; no sessions | the same on three systems; on GitHub's macOS a name in capitals was accepted, and 4 to 10 of 720 answers differed | not released, second attempt planned |
 | E211 | a file per app, with only the exact names accepted; 720 random commands, three seeds on four systems; no sessions | every command the same in all 12 runs; one seed had 17 starts with notes and not the 20 asked for | not released: the test held too little; third attempt planned |
+| E212 | a file per app, with a probe that always holds enough starts; 780 commands, three seeds on four systems; no sessions | every command the same in all 12 runs; one of 991 script checks on Windows failed, a call of 3.0 s where 3 is the limit | not released: a speed check failed; fourth attempt planned |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
