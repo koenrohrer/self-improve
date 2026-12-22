@@ -466,7 +466,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   local ENDSID="[[:space:]](ids?|uuid|guid)([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])" SECRETID="secret[ _-]?ids?([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])"
   local PRINT="((sha[0-9]+|md5)[[:blank:]]*:[[:blank:]]*|(ssh-(rsa|dss|ed25519)|ecdsa-sha2-[a-z0-9-]+)[[:blank:]]+|[[:space:]:=]age1)$Q*[^[:space:]]*\$"
   # ... and a public key is not a secret: "public key", an age recipient (age1...), an SSH key line. ("public API key" is one.)
-  local PUBLIC="(public|pub)[[:space:]]*\$"
+  local PUBLIC="(public|pub)[[:space:]]*\$" CALL="(^|[^A-Za-z0-9])[bfruBFRU]?[\"'\`][^\"'\`]*\$"
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
             "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL"; do
     rest=$t
@@ -478,11 +478,10 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [[ $m =~ ^[[:space:]][Kk][Ee][Yy][[:space:]]*[:=] ]]; then rest=${rest#*"$m"}; continue; fi
       shopt -s nocasematch; [[ $m =~ $PRINT || ( $m =~ $ENDSID && ! $m =~ $SECRETID ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
-      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...");
-      # with a quote right behind the bracket it is a call, write('- token is x'), and no remark
+      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ..."),
+      # but not inside a quote that is still open: that is the text of a call, write('- token is x'), sub(/a/, "token is x")
       v=${rest%%"$m"*}; v=${v##*\)}
-      case $v in *\([\"\'\`]*|*\([a-zA-Z][\"\']*) v=${v//\([\"\'\`]/}; v=${v//\([a-zA-Z][\"\']/} ;; esac
-      case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
+      case $v in *\(*) if [[ ! ${v##*\(} =~ $CALL ]]; then rest=${rest#*"${m:0:5}"}; continue; fi ;; esac
       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
       # ("Key Vault secret is x"). A public key is not a secret either.
       shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch

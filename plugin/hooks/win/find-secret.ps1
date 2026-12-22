@@ -263,8 +263,8 @@ function Find-Secret([string]$t) {      # the kind of secret found, or ''
       if (Test-Late) { return $script:Late }
       $m = $x.Value; $lead = $m.Substring(0, 5); $pre = Before $rest $m
       if ($RBareKey.IsMatch($m) -or $RPrint.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { $rest = After $rest $m; continue }
-      if (($pre -creplace '(?s)^.*\)', '' -creplace '\([a-zA-Z]?["'']|\(`', '').Contains('(')) {      # with a quote right behind the bracket it is a call, no remark
-        $rest = After $rest $lead; continue }
+      $open = $pre -creplace '(?s)^.*\)', ''      # a name inside an open bracket is a remark, but not inside an open quote: that is the text of a call
+      if ($open.Contains('(') -and ($open -creplace '(?s)^.*\(', '') -cnotmatch '(^|[^A-Za-z0-9])[bfruBFRU]?["''`][^"''`]*\z') { $rest = After $rest $lead; continue }
       if ($RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($m -match "^${WS}key" -and $RPublic.IsMatch($pre))) { $rest = After $rest $lead; continue }
       $v = $m; $y = $RLast.Match($m); if ($y.Success) { $v = $y.Groups[3].Value }
       if ((Test-Random $v) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a key, token or password value' }
