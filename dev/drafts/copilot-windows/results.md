@@ -76,5 +76,8 @@ r = `plugin/` of `side/base-132` (387283bd), v = this part at 9127c5f3, `windows
 | 4 other work | 0 of 36 denied | 0 of 36 | yes |
 | 5 bad days, 6 no doubles | 296 of 296 checks in 6 of 6 | | yes |
 | 7 time, one guard start more than r's | PowerShell 5.1: 67, 53, 49 ms, median 53; 7: 38, 33, 32 ms, median 33 (limit 150) | | yes |
-| 8 Claude Code | the full checks, see below; `plugin/hooks/hooks.json` is as in r | | CHECKS |
+| 8 Claude Code | the full checks, see below; `plugin/hooks/hooks.json` is as in r | | yes |
 | 9 resumed | notes and rules once each in 6 of 6; VS Code asked "Take Over" in none | | yes |
+
+**The full checks** on cee0bfb8, https://github.com/koenrohrer/self-improve/actions/runs/51139641086: every job green but `docs`, 24 of 25 there: the changelog's newest entry says 1113 script checks and 1234 ran. The base brings that along; this part does not touch `dev/test_si.py`.
+Two jobs with VS Code itself, one of them without PowerShell 7; `test_windows.py` 985 and 627, `test_windows_app.py` 24 of 24; Windows with Git Bash 1171 of 1171.
