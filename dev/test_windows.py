@@ -71,7 +71,7 @@ def sequences(shell, seeds):
                 r = subprocess.run([tg.BASH, (PLUGIN / "hooks/si.sh").as_posix(), *a], input=(facts or "").encode(), capture_output=True, env={**e, "HOME": str(h)}, cwd=p); out = (r.returncode, r.stdout.decode(), r.stderr.decode())
             return out[1].replace(h.as_posix(), "~").rstrip("\n"), out[2]
         rnd2 = random.Random(seed + 1)
-        for step in range(rnd.randint(8, 16)):
+        for step in range(rnd.randint(8, 16)):      # a fact may come again in capitals, but for its accented letters: there Git Bash and PowerShell differ
             topic = rnd.choice(["portkey", "Grafana", "working-style", "repo", "n8n flows"]); b = files(*homes["bash"]); key = "proj" if topic == "repo" else ".claude/rules/" + topic.lower().replace(" ", "-") + ".md"
             have = [l.strip("\r") for l in (b.get(key) or b"").decode().split("\n") if l.startswith("- ")]; part = lambda: rnd.choice(have)[2:].split(" (20")[0]
             new = lambda i=0: f"u{step}{'abc'[i]} " + " ".join(rnd.choice(WORDS) for _ in range(rnd.randint(3, 9))); k = rnd.random(); facts = None
@@ -81,7 +81,7 @@ def sequences(shell, seeds):
             elif have and k < .65: a = ("note", topic, "--replace", part()); facts = new()
             elif k < .7: a = ("note", topic); facts = f"the {topic} password: {V32}"
             elif k < .78: a = ("note", topic, "--found", "grep -n \"x\" a.py", "--from", "a talk, today"); facts = new()
-            else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([part().upper()] if have and rnd.random() < .3 else []))
+            else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
             res = {arm: run(arm, *a, facts=facts) for arm in homes}; now = {arm: files(*homes[arm]) for arm in homes}; n["steps"] += 1; n[a[0]] += 1
             for arm in ("ps", "mixed"):
                 same = res[arm][0].replace("\r", "") == res["bash"][0].replace("\r", "") and not res[arm][1]; same_files = now[arm] == now["bash"]

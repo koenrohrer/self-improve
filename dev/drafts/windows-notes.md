@@ -49,6 +49,7 @@ The PowerShell guard is the stricter one in each case:
 
 The helper:
 4. A carriage return or another control character inside a fact or in `--found` becomes a blank. In bash a line end in `--found` gets into the note file and the history as it is.
-5. Not there: the welcome's other parts, digest, notes check reminder, look back, moving long notes out of the session, repeated workflows, updating the notes page, `repo-off`, notes for Codex and Copilot, the line for a subagent, `--scan`. The session start says so.
-6. In a git repo without `git` on the PATH a note for that repo is refused, because nobody can tell whether git tracks `CLAUDE.local.md`.
-7. A note file that is not UTF-8 is left alone.
+5. The same fact with an accented letter in capitals (`RÉGION` for `région`) is "already saved" in PowerShell. Git Bash takes it for another one and saves it twice.
+6. Not there: the welcome's other parts, digest, notes check reminder, look back, moving long notes out of the session, repeated workflows, updating the notes page, `repo-off`, notes for Codex and Copilot, the line for a subagent, `--scan`. The session start says so.
+7. In a git repo without `git` on the PATH a note for that repo is refused, because nobody can tell whether git tracks `CLAUDE.local.md`.
+8. A note file that is not UTF-8 is left alone.
