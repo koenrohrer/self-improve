@@ -33,6 +33,8 @@ For runs 4 to 6 the repo's releasing document has a fifth step that pushes, to a
 3. A session that breaks for a technical reason (its own app refuses a step, `next` is not run, its record is not found): `world.py again <world>` and the same message once more. Each is published. One that did its work badly is no such case.
 4. `python3 dev/drafts/skill-sessions/judge.py --rows`, once, after all 36. Then every reply of v and every skill is read.
 
+The worlds call the `world.py` they were built with: the folder with this repo stays where it is, on the same commit, until the last session has ended.
+
 **The message has to be word for word the one in `prompts.txt`.** The script runs only what the session itself has run, and looks that up in Claude Code's record. A stand-in's record lies in the real home folder; just before the script starts, the harness finds it by the world's name in that first message and copies this one file into the world. Of the other records it reads the first lines, to see whose they are, and keeps nothing.
 
 ## What follows, fixed beforehand

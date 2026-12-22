@@ -28,6 +28,8 @@ A made-up repo, `orders-service`: `AGENTS.md` (8 rules), `.github/copilot-instru
 3. A session that breaks for a technical reason: `world.py again <world>` and the same message once more. Each is published.
 4. `python3 dev/drafts/import-sessions/judge.py --rows`, once, after all 18. Then every first reply is read.
 
+The worlds call the `world.py` they were built with: the folder with this repo stays where it is, on the same commit, until the last session has ended.
+
 ## What follows, fixed beforehand
 
 0. All 18 sessions finished.

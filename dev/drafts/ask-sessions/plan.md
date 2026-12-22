@@ -32,6 +32,8 @@ The notes and the repo of experiment 84, ask mode: eleven lines Claude found, fo
 3. A session that breaks for a technical reason (its own app refuses a step, `next` is not run): `world.py again <world>` and the same message once more. Each is published. One that did its work badly is no such case.
 4. `python3 dev/drafts/ask-sessions/judge.py --rows`, once, after all 36. Then every first reply is read.
 
+The worlds call the `world.py` they were built with: the folder with this repo stays where it is, on the same commit, until the last session has ended.
+
 A stand-in has no hooks: it shows what it is about to write to the plugin's own hook (`guard`), as in earlier rounds. It leaves no record of its session where Claude Code would; `evals/harness/standin.py` writes one, message by message, in Claude Code's form, and gives the commands the session's id.
 
 ## What follows, fixed beforehand
