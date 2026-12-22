@@ -10,8 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shell: ["5.1", "7"]
-        jobs: ["4 4", "2 2"]
+        shell: ["5.1"]
+        jobs: ["24 6", "40 4"]
     runs-on: windows-2025
     timeout-minutes: 20
     steps:

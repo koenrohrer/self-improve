@@ -6,9 +6,9 @@ os.environ["PLUGIN"] = str(Path("plugin").resolve()); sys.path.insert(0, "dev");
 sh, jobs, times = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); V = Path("plugin").resolve(); home = Path(tempfile.mkdtemp(prefix="ms ")).resolve() / f"h {sh} \u00eb"; proj = home / "my pr\u00f6j"; (home / ".claude/self-improve").mkdir(parents=True); proj.mkdir()
 (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\ncap: 999\n"); env = t.env_for(home, V); rule = str(home / ".claude/rules/x.md"); T = tw.texts(91, 60)
 def one(x):
-    i, n = x; s = T[i]; t0 = time.time(); was = tw.guard(sh, {"tool_name": "Write", "tool_input": {"file_path": rule, "content": s}}, tw.env_for(home, V))[0]; t1 = time.time()
+    i, n = x; s = T[i]; t0 = time.time(); w = tw.guard(sh, {"tool_name": "Write", "tool_input": {"file_path": rule, "content": s}}, tw.env_for(home, V)); was = w[0]; t1 = time.time()
     a = [("create", {"path": rule, "file_text": s}), ("edit", {"path": rule, "old_str": "a", "new_str": s}), ("apply_patch", {"input": "*** Begin Patch\n*** Update File: " + rule + "\n@@\n" + "\n".join("+" + y for y in s.split("\n")) + "\n*** End Patch\n"})][i % 3]
-    r = t.hook(sh, t.GUARD, t.call(*a, proj), env); return i, was, t.denied(r), round(t1 - t0, 1), round(time.time() - t1, 1), r[0], len(r[1]), r[2][:160]
+    r = t.hook(sh, t.GUARD, t.call(*a, proj), env); return i, was, t.denied(r), round(t1 - t0, 1), round(time.time() - t1, 1), 'LATE port' if 'checked in time' in repr(w) else '', 'LATE copilot' if 'checked in time' in repr(r) else ''
 c = collections.defaultdict(list)
 with ThreadPoolExecutor(jobs) as p:
     for i, *r in p.map(one, [(i, n) for n in range(times) for i in range(60)]): c[i].append(r)
