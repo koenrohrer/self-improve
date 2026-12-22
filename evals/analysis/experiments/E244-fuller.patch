@@ -1,0 +1,58 @@
+diff --git a/hooks/lib/related.sh b/hooks/lib/related.sh
+index ff02c12..0e1bdc3 100644
+--- a/hooks/lib/related.sh
++++ b/hooks/lib/related.sh
+@@ -1,7 +1,7 @@
+ # self-improve helper, one part: which topics that are not loaded a request is about, also when it says so in other words than the notes do. si.sh loads it and says for which commands.
+ # Claude gives such words when it saves a note (--alone, --with). They stand beside the notes in $RELATED and never in them, one line per note: topic,
+ # telling words, supporting words, the note. A line goes when its note goes, however that happened, so nothing of a removed note stays.
+-# A telling word counts two, a supporting one and the note's own words one, and it takes four within one note.
++# A telling word counts two, a supporting one and the note's own words one, and it takes three within one note.
+ stems() {  # stems TEXT -> OUT: its words without their endings, so that "merged" meets "merging", each once, a blank around each. What is kept and what a request says go through it alike
+   local LC_ALL=C IFS=$' \t\n' w p; OUT=" "; set -f          # C: only plain letters matter, and in other languages a-z may hold more. Word by word: see flat_words
+   for w in $1; do for p in ${w//[^A-Za-z0-9_]/ }; do
+@@ -12,7 +12,7 @@ stems() {  # stems TEXT -> OUT: its words without their endings, so that "merged
+ 
+ # --- For a request
+ cold_fit() {  # the topics the request (flat2) is about -> knames: the one that fits best, two when they fit equally well
+-  local LC_ALL=C kline kname kwords kw khits kdone kbest=2 topics=" " fits=" " names=() got=()
++  local LC_ALL=C kline kname kwords kw khits kdone need kbest=2 topics=" " fits=" " names=() got=()
+   shopt -s nocasematch          # and C above: names and key words are plain letters, and a long request takes many times as long to search in UTF-8
+   [ -f "$COLD/.related" ] && related_fit
+   read_lines "$COLD/.keys"; knames=()
+@@ -23,13 +23,14 @@ cold_fit() {  # the topics the request (flat2) is about -> knames: the one that
+     # a word counts with or without a plural s ("postmortem" for the topic postmortems). What all forms begin with is looked for first: in a long request each search counts
+     if [[ $flat2 == *" ${kw%s}"* ]] && [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && named_well; then khits=99
+     else
+-      # two of its key words name a topic
++      # two of its key words name a topic; three where all its notes have other words as well: two everyday words ("table", "column") did it too easily
++      need=2; [[ $topics == *" $kname "* ]] && need=3
+       kdone=" "         # a keys file written before 0.2.64 may still hold both forms of a word: count the word once
+       for kw in $kwords; do
+         [[ $flat2 == *" ${kw%s}"* && $kdone != *" ${kw%s} "* ]] || continue
+-        [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; [ "$khits" = 2 ] && break; }
++        [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; [ "$khits" = "$need" ] && break; }
+       done
+-      [ "$khits" = 2 ] || khits=0
++      [ "$khits" = "$need" ] || khits=0
+       [[ $fits == *" $kname:"* ]] && for kw in $fits; do [ "${kw%:*}" = "$kname" ] && [ "${kw##*:}" -gt "$khits" ] && khits="${kw##*:}"; done
+     fi
+     [ "$khits" -gt "$kbest" ] && { kbest="$khits"; knames=(); }
+@@ -47,7 +48,7 @@ named_well() {  # the request holds the name kname. That is enough for a topic w
+   done
+   [ "$k" -ge 2 ]
+ }
+-related_fit() {  # looks the request up in the index below -> names: the topic of each note, topics: those of which every note has words, got: "word=notes" for each word found, fits: "topic:score" of each note with four or more
++related_fit() {  # looks the request up in the index below -> names: the topic of each note, topics: those of which every note has words, got: "word=notes" for each word found, fits: "topic:score" of each note with three or more
+   local IFS=$' \t\n' line c w n re at=()
+   stems "${flat2:0:2000}"; IFS=$'\n'
+   for line in $(< "$COLD/.related"); do          # not read: Git Bash reads byte by byte, 40 ms for 120 notes
+@@ -61,7 +62,7 @@ related_fit() {  # looks the request up in the index below -> names: the topic o
+       for n in ${BASH_REMATCH[1]}; do case "$n" in *+) n="${n%+}"; at[$n]=$((${at[$n]:-0} + 2)) ;; *-) ;; *) at[$n]=$((${at[$n]:-0} + 1)) ;; esac; done
+     done
+   done
+-  for n in "${!at[@]}"; do [ "${at[$n]}" -ge 4 ] && fits+="${names[$n]}:${at[$n]} "; done
++  for n in "${!at[@]}"; do [ "${at[$n]}" -ge 3 ] && fits+="${names[$n]}:${at[$n]} "; done
+ }
+ 
+ # --- When notes are written

@@ -1,0 +1,542 @@
+{
+ "git": [
+  {
+   "alone": "gitlab github bitbucket upstream refspec checkout cherrypick monorepo submodule pathspec",
+   "with": "hotfix team colleague repository project account remote origin review merge conflict history rename workflow developer engineer onboarding laptop office setup script prefix standard policy code tracker label release deploy staging pipeline"
+  },
+  {
+   "alone": "rebase rewrite reflog squash amend history forcepush fastforward",
+   "with": "firmware device embedded board nightly overnight automated pipeline ci deploy production rollout server factory assembly chipset sensor lab engineer developer tester backup archive mirror upstream fork clone project bootloader"
+  },
+  {
+   "alone": "prepush husky lefthook precommit gitattributes bootstrapping preflight",
+   "with": "machine workstation computer notebook desktop install installer installation dependency node python runtime environment permission error failure blocked stuck slow outdated mac macos windows developer engineer onboarding newcomer contractor staff colleague terminal shell package cli"
+  },
+  {
+   "alone": "trailer mergebot gerrit codeowners commitmessage signoff approvalgate",
+   "with": "accounting accountant money invoice invoices payment payments ledger audit auditor sign approve approval approver approved reject rejected rejection automated automatic message text description metadata footer line lines tag tags rule rules policy policies pipeline pull request review code department team lead manager controller compliance"
+  }
+ ],
+ "jenkins": [
+  {
+   "alone": "jenkinsfile executor controller groovy stage nodelabel jobrunner",
+   "with": "disk storage packaging memory server machine runner worker room cleanup volume capacity bundle download ship release laptop computer host cloud container cache gigabyte quota overflow lab workstation mac windows linux rack"
+  },
+  {
+   "alone": "sharedlibrary globallibrary groovy plugin vars pipelinelibrary jenkinsplugin",
+   "with": "maintainer maintainers codebase module modules code repository repo review approve approval permission permissions access request colleague engineer department group crew squad staff contractor tooling helper utility helpers script dependency upgrade breaking reuse import call function vendor edit edits modify modification"
+  },
+  {
+   "alone": "workspace purge retention cron weekly wipe sandboxfolder discard garbagecollect",
+   "with": "storage scratch temporary trial experiment test playground data artifact backup loss deleted reset rotation schedule calendar weekend overnight automated maintenance housekeeping disk quota expire expiry archive team lab demo prototype tryout records saved results"
+  },
+  {
+   "alone": "stalled checkpoint resume throttle timeout deadlock abort restart",
+   "with": "network transfer slow connection stuck frozen waiting progress job runner deploy release bundle installer archive dump retry reupload kill terminate error log output server cloud bucket storage queue bandwidth latency wifi outage disconnect stall freeze jammed"
+  }
+ ],
+ "gradle": [
+  {
+   "alone": "maven artifactory nexus jcenter mavencentral gradlew settingsgradle sonatype",
+   "with": "offline firewall internet blocked access package download library libraries jar java android kotlin app application registry cache pipeline ci server runner laptop corporate intranet proxy restricted restriction slow timeout error missing unavailable fetch fetching install"
+  },
+  {
+   "alone": "wrapper gradlew distributionurl gradleversion toolchain jdk runtime",
+   "with": "upgrade release version rollout planning schedule calendar monthly quarterly qa testers tester emulator device devices phone phones team engineer developer maintainer change migration stability stable freeze freezing window beta preview compatibility tool tools sdk"
+  },
+  {
+   "alone": "incremental bytecode recompile classfiles javac kotlinc artifact",
+   "with": "old outdated sync synchronization compiled binary output deploy release production hidden bug wrong version data database migration server service backend frontend app runner pipeline ci job delete clean rebuild freshness obsolete retired deprecated"
+  },
+  {
+   "alone": "libstoml versioncatalog bundles plugins aliases gradlekts",
+   "with": "central project team single place config configuration settings properties declare declaration upgrade bump package maintainer reviewer developer code repository tidy consistent consistency reuse rules kotlin groovy plugin library libraries registry artifact maven pin pinned lock lockfile"
+  }
+ ],
+ "webpack": [
+  {
+   "alone": "kiosk polyfill transpile babel ie11 legacybrowser codesplit chunking",
+   "with": "display terminal device hardware tablet touchscreen touch machine frontend javascript site page signup checkout homepage asset assets vendor third party ship release shop store retail point sale till counter menu order ordering queue waiting customers users visitors shoppers"
+  },
+  {
+   "alone": "bundlesize budget performance lighthouse payload gzip minify threshold",
+   "with": "loading speed slow landing campaign advertising promotion growth conversion analytics tracking visitor visitors customer customers user users download bandwidth network mobile site website frontend javascript heavy weight dashboard alert ceiling monitor watch watcher report reporting"
+  },
+  {
+   "alone": "invalidation memoization stale hashing contenthash buildcache incremental rebuild",
+   "with": "localization locale language languages text strings wording copy storefront deploy deployment release production live outdated wrong regression regressions bug incident outage server runner pipeline job environment"
+  },
+  {
+   "alone": "sourcemap symbolication minified stacktrace debugger deobfuscate bundles",
+   "with": "error report logging monitoring dashboard private host hosting bucket storage secret confidential code leak exposure browser console developer debugging production staging customer stack trace sentry"
+  }
+ ],
+ "graphql": [
+  {
+   "alone": "resolver mutation subscription introspection supergraph apollo federation codegen",
+   "with": "approval review proposal proposals feature rollout backend frontend service partner integration data developer engineer design plan roadmap versioning contract spec documentation log record history changes"
+  },
+  {
+   "alone": "depthlimit nested dataloader pagination fragment batching overfetch",
+   "with": "purchase purchases receipt receipts invoice invoices customer customers account app mobile phone display load loading slow lag timeout network data fetch store shop basket cart product products details view ui interface waiting roundtrip request response limit ceiling"
+  },
+  {
+   "alone": "sunset removal directive obsolete retirement phaseout dropping",
+   "with": "release store users customers older phones device support lifecycle plan policy schedule months rollout client consumers integration partner developer team product feature endpoint api breaking compatibility upgrade adoption migration timeline notice reminder"
+  },
+  {
+   "alone": "decimal currency cents pence precision rounding scalar bigint",
+   "with": "price cost payment total balance invoice tax vat euro dollar pound finance accounting ledger billing checkout basket order refund discount sales revenue value figure number calculation bank wallet payout fees charge purchase sum"
+  }
+ ],
+ "sentry": [
+  {
+   "alone": "exceptions errortracking stacktrace alertrouting pagerduty opsgenie pager",
+   "with": "notification message chat slack team inbox ping notice alarm warning reminder payment register cashier store shop customer purchase developer engineer quiet mute silence room group broadcast announcement mobile web dashboard report"
+  },
+  {
+   "alone": "suppress snooze dismiss archive resolve triage quarantine",
+   "with": "android tablet phone handset handheld terminal kiosk hardware replacement retire retirement fleet staff worker floor depot logistics crash errors bug report noise alert dashboard queue backlog flood pile volume unhappy"
+  },
+  {
+   "alone": "tracesample transactions spans quota throughput apm",
+   "with": "budget limit cost bill billing plan usage overage ceiling capacity exceeded spending month year rate perf speed latency page load slow dashboard report statistics analytics traffic volume monitoring subscription invoice finance trial pricing tier"
+  },
+  {
+   "alone": "semver fingerprint buildversion appversion rollout deployment label",
+   "with": "label name number numbers app application mobile phone tablet settings page display ui user customer support ticket help menu info information dialog mismatch mismatched out sync syncing naming convention text characters dashboard report monitoring error issue team developer engineer store deploy deployment upgrade install installation"
+  }
+ ],
+ "vault": [
+  {
+   "alone": "secretstore kv ldap approle hashicorp policy token",
+   "with": "approval approve approver approvers supervisor manager department director reviewer security audit compliance privileges privilege grant granting permission permissions login credentials password passwords key keys certificate certificates finance ledger money bank billing invoice service employee engineer contractor colleague request requests"
+  },
+  {
+   "alone": "ttl dynamicsecret revoke revocation expiration",
+   "with": "testing performance benchmark stress soak trial sandbox staging demo preview production live database session connection password token key certificate timeout timeouts minute minutes duration deadline schedule scheduled rotation rotate refresh stale reconnect outage downtime restart crash script pipeline ci job server service cluster cloud access secret secrets credentials permission permissions"
+  },
+  {
+   "alone": "mountpath namespace hierarchy taxonomy keyspace kvpath naming",
+   "with": "directory directories tree structure sequence arrangement organization organisation scheme convention path paths nesting sorting storage key store secret secrets team project product app application division department codebase catalog index backup archive policy rule rules enforce enforcement audit auditor review lint linter"
+  },
+  {
+   "alone": "shamir unsealkeys sealstatus rekey keyshares initialization",
+   "with": "outage downtime restart reboot restore recovery emergency roster duty shift night weekend engineer operator operators administrator admin operations ops staff team pager keys holder holders key locked lockout server host cluster node failover disaster plan procedure runbook incident responders responder control access escalation"
+  }
+ ],
+ "argo-cd": [
+  {
+   "alone": "autosync selfheal syncpolicy gitops reconcile appofapps kustomize helm",
+   "with": "ledger accounting finance bookkeeping transactions balance money payments deploy deployment release production live rollout manual automatic stopped paused disabled application container cluster kubernetes pod pods staging sandbox customers customer deadline schedule approved approve confirm confirmation button click clicking"
+  },
+  {
+   "alone": "helmchart kustomization yaml overlays applicationset valuesfile chart",
+   "with": "repository git github gitlab bitbucket harbour registry image container deployment deploy helm kubernetes cluster values environment staging production secrets pull review store folder directory monorepo config configuration"
+  },
+  {
+   "alone": "drift outofsync hpa autoscaling replicaset pods",
+   "with": "service load traffic demand spike resource cpu memory capacity pods container cluster node dashboard alert warning status health diff difference noise false positive harmless expected normal busy peak scaling scale scaled up down increase decrease count counts number numbers"
+  },
+  {
+   "alone": "promotion environments tiers gating rollout canary soak pipeline",
+   "with": "staging production release deploy deployment version code change changes customers traffic users monitor observe period delay hold pause approval approve sign-off schedule calendar gate launch test testing qa tester review queue process steps chain cadence weeks hours"
+  }
+ ],
+ "swagger": [
+  {
+   "alone": "openapi specification oas yaml apidoc redoc swaggerui",
+   "with": "documentation docs portal developer developers customer customers vendor vendors integration integrations client clients sdk library libraries code source json schema reference catalog website site external third party generator tooling manual maintainer maintainers manually modify modifying publish publishing review"
+  },
+  {
+   "alone": "statuscode badrequest notfound unauthorized payload mockserver fixture httpstatus",
+   "with": "helpdesk ticket customer developer integration request requests failure failed trouble issue problem debug debugging status code http body json xml reference documentation read reader guide tutorial onboarding sample sample data trial testing confusion questions questionnaire inquiry complaint reply replies answer answers"
+  },
+  {
+   "alone": "backstage visibility annotation exclusion hidden",
+   "with": "administrator administration endpoint endpoints partner partners documentation portal page site developer exposure expose exposed security private privacy confidential visible filter filters group groups category categories section sections catalog catalogue export publish release gateway dashboard console panel"
+  },
+  {
+   "alone": "tryitout playground apiconsole sandboxmode apiexplorer requestbuilder",
+   "with": "nightly overnight daily schedule wipe refresh clean data testing account accounts environment environments staging preview customer partner developer reseller click clicking request response browser page documentation docs hours token key credentials login"
+  }
+ ],
+ "poetry": [
+  {
+   "alone": "pyenv pyproject interpreter virtualenv venv pythonversion pin",
+   "with": "runtime language machine laptop notebook environment install installation dependency packages module library libraries predictions prediction model models analysis analyst analysts data scientist scientists statistics statistical machine learning training numpy pandas breaking compat upgrade release project folder directory setup terminal shell"
+  },
+  {
+   "alone": "poetrylock lockfile mergeconflict dependencies resolver hashes checksums",
+   "with": "merge branch git pull request review code repository team developer engineer diff version pinned package manager install dependencies deps upgrade mismatch integrity checksum hash resolving trunk master mainline manual manually modify modifying text tool tools tooling"
+  },
+  {
+   "alone": "pypi devpi indexurl artifactory nexus sourcerepo mirror",
+   "with": "intranet internet vpn remote wifi connection offline connectivity access accessible inaccessible timeout firewall laptop home workstation desk lab building install installation installing download downloading library libraries python dependency repository server access denied error missing unavailable outage down hostname domain address url endpoint"
+  },
+  {
+   "alone": "numpy scipy blas lapack sklearn tensorflow pytorch",
+   "with": "scientist scientists analyst analysts research team department committee board lead manager sign-off signoff approval approver approvers vote decision budget plan roadmap statistics statistical math maths calculation computing compute notebook modelling model models machine learning training forecasting security patch breaking change risk"
+  }
+ ],
+ "sonarqube": [
+  {
+   "alone": "qualitygate codesmell duplication technicaldebt hotspot vulnerabilities maintainability reliability",
+   "with": "pull request review reviewer developer engineer testing threshold limit falls below blocked prototype experiment sandbox lab playground demo spike proof concept pipeline ci gate build continuous integration commit security bug issue report dashboard metric metrics score"
+  },
+  {
+   "alone": "suppression wontfix hotspotreview issuestatus securityhotspot triage verdict",
+   "with": "help helpdesk support team reviewer reviewers approval approve sign-off justification explanation rationale comment dismiss dismissal dismissing ignore security alert warning report bug results scanner tool manager supervisor urgent queue ticket"
+  },
+  {
+   "alone": "embedded microcontroller bootloader nightly scheduled cadence duration throughput",
+   "with": "hardware device chip circuit board sensor kiosk printer robot appliance camera slow long overnight schedule frequency pipeline ci compile binary image upload release team engineer developer code analysis report results dashboard waiting queue job"
+  },
+  {
+   "alone": "codegen openapigenerator autogenerated exclusion sonarproperties protobuf stubs",
+   "with": "warning warnings noise alarm alarms duplicate duplicates code library libraries integration integrations sdk vendor external output reports dashboard results issues review team developer engineer repository project directory module package schema proto"
+  }
+ ],
+ "figma": [
+  {
+   "alone": "artboard prototype mockup wireframe componentlibrary autolayout moodboard handoff",
+   "with": "design designer designs designing mockup screens screen layout approved approval handoff developer developers engineer engineers implementation production launch release status stage phase draft drafts idea concept sketch review ideas team workspace project files canvas board done label labels"
+  },
+  {
+   "alone": "gridsystem baseline pixel padding margin layoutgrid gutter eightpoint",
+   "with": "design designer layout visual look alignment size sizing measurement measurements ruler units unit web mobile app screen screens interface ui styles style tokens theme toolkit template library system guidelines standard standards rules default defaults"
+  },
+  {
+   "alone": "instances componentinstance variant unlink override overrides symbol orphan",
+   "with": "library libraries shared team squad colleague designer designers developer developers help helpdesk support manager ownership maintenance guideline guidelines copy duplicate reuse breaking consistency message messages chat question questions request requests permission approval edit editing mistakes accident"
+  },
+  {
+   "alone": "vector iconset raster png jpeg pdf rasterize downscale",
+   "with": "graphic graphics image images picture pictures logo logos display device devices hardware monitor monitors resolution pixel pixels scaling scale scaled blurry blur sharp sharpness crisp fuzzy line lines edge edges print printing printer download asset assets web app mobile website layer layers size sizes width color colors colour"
+  }
+ ],
+ "jira": [
+  {
+   "alone": "backlog kanban sprint scrum jql issuetype epic bugtracker",
+   "with": "approval approve approver approvers sign-off signoff review reviewer reviewers tester testers testing qa verification verifier acceptance accepted owner ownership developer engineer colleague assigned assignment completion completed finished ready released release closure story task work item items status statuses workflow transition transitions column columns lane lanes"
+  },
+  {
+   "alone": "projectkey issuetype epic sprintboard bugtracker intake queue triage",
+   "with": "shipping delivery stock inventory logistics dispatch parcel parcels pallet pallets loading bay floor operations staff team site depot truck trucks picker pickers packer packers complaint complaints issue issues defect defects error errors glitch glitches fault faults customer customers store stores line lines mistake mistakes"
+  },
+  {
+   "alone": "estimation velocity fibonacci poker effort estimate planning tshirt",
+   "with": "estimate estimates estimating team squad sprint agile scrum planning plan schedule capacity hours days weeks effort workload complexity measure measures measured score scoring units group groups ceremony meeting retro retrospective standup stakeholder manager lead"
+  },
+  {
+   "alone": "jql savedfilter stale dormant idle abandoned inactive",
+   "with": "visibility visible hidden old inactive unused unseen weeks month months cleanup cleaned clean tidy housekeeping issue issues ticket tickets requester reporter raise raising submit submission entry record log complaint"
+  }
+ ],
+ "slack": [
+  {
+   "alone": "announcements deployments releasenotes changelog statuspage broadcasts hotfixes cutover",
+   "with": "live deploy deploying deployment release publish published posting post notice notify notified notification warning warn heads-up informed plan schedule incident outage downtime maintenance window customers users operations engineers engineer developers developer responsibility accountability assignment reversal undo revert handover handoff"
+  },
+  {
+   "alone": "dm directmessage threads minutes decisionlog agreement privatechat memo",
+   "with": "consensus approval approve approved confirm confirmed written record log memo email emails summary documentation handover handoff ask asked asking verbal verbally promised promise commitment commitments discussion conversation chat talking colleague manager department group staff crew announce announcement post posting"
+  },
+  {
+   "alone": "quartermaster chatbot slackbot lending testaccount sandboxaccount loaner dummyaccount",
+   "with": "bot robot assistant helper tool testing login credentials password passwords access staff employee contractor engineer developer qa sandbox trial demo environment handout lend lent loan loaned keys locker equipment devices hardware tablets phone laptop keyword trigger reply message"
+  },
+  {
+   "alone": "atchannel everyone broadcast notifications pingall pinging channelwide",
+   "with": "announcement announcements meeting company staff employee administrator admin facilities reception building room chat thread message alert notify notifying crowd audience group workspace people team colleague chatting broadcasting large big huge"
+  }
+ ],
+ "zendesk": [
+  {
+   "alone": "helpdesk sla responsetime escalation triage prioritization csat queueview",
+   "with": "deal deals agreement client clients customer customers reseller bulk supplier retail sales reply replies respond response deadline timeline minutes urgent priority premium enterprise support agent agents help desk inbox message email complaint complaints guarantee guaranteed bundle volume trade merchant"
+  },
+  {
+   "alone": "privatenote internalnote agentreply replyagent ticketcomment ticketthread commentmode visibility",
+   "with": "escalation escalate handover handoff colleague colleagues developer developers technical team staff contractor specialist expert advisor answer answers message messages email emails write writing draft drafting drafts conversation conversations chat outreach contact contacting speak speaking talk talking comment comments memo memos inbox desk letters letter"
+  },
+  {
+   "alone": "cannedresponse templatereply snippet savedreply responsetemplate boilerplate autotext",
+   "with": "refund refunds money payment payback reimbursement delay delays late lateness wait waiting waited backlog pending overdue outdated old stale phrase text template guide guidelines manual playbook reference documentation library knowledge policy process account bank card transaction credit"
+  },
+  {
+   "alone": "edu teacher academy district principal students pupil tutor",
+   "with": "campus college university lessons lesson learning education learners parents staff administrators admin department group sales trial trials testing sorting sorted distribution segment segments watcher inbox helpdesk message messages routing route assignment assign assigned"
+  }
+ ],
+ "netsuite": [
+  {
+   "alone": "accountingperiod periodclose monthend fiscalperiod journalentry ledgerlock quarterend yearend",
+   "with": "finance accounting accountant ledger bookkeeping books audit auditor cutoff deadline midday morning afternoon weekday business reconcile reconciliation invoice invoices payment payments entry entries posting posted lock locked adjustments accounts controller cfo month quarter year"
+  },
+  {
+   "alone": "vendormaster w9 w8 vatnumber remittance onboarding taxid paymentterms",
+   "with": "supplier vendor vendors buyer buyers buying buy sourcing purchasing requisition requisitions invoice invoices payable payables bill bills approval approve approved manager finance contractor contractors business company firm trader merchant paperwork certificate certificates document documents signed signing signature signatures"
+  },
+  {
+   "alone": "sandboxcopy suitescript customscript savedsearch workflowscript deployment mirrors snapshots",
+   "with": "copy copies environment environments testing testers trial trials staging dev developer consultant consultants admin admins vendor partner implementation rollout mirror snapshot restore backup restoration erased erasing overwrite overwritten lost loss data changes tailoring tweaks settings config configuration yearly periodic schedule upgrade release"
+  },
+  {
+   "alone": "skucode itemcode skuprefix barcode sku productcode stockkeeping gtin",
+   "with": "stock product products goods inventory shelf shelves aisle bin bins picking picker pickers printing printer printed label labels sticker tag numbering number numeric alphanumeric catalog catalogue retail supply logistics dispatch orders shipment parcel depot stocktake"
+  }
+ ],
+ "looker": [
+  {
+   "alone": "lookml explore tiles bi sql metabase tableau powerbi modeling",
+   "with": "sales sold purchases numbers figures counts counting statistics stats metrics kpi report reports export csv data database warehouse reliable accurate truth trusted finance team operations manager business analysts analyst executives executive board leadership review snapshot summary today yesterday"
+  },
+  {
+   "alone": "rma reversal restock exchangeorder replacement resale refundtxn",
+   "with": "refund refunds shopper shoppers buyer buyers customer customers store shop order orders purchase purchases sum total totals overcount inflated figures numbers metric metrics data analysis analyst analysts report reports explore explores measure measurement accuracy error errors mistake mistakes wrong wrongly misleading inflate unexpected discrepancy discrepancies balance reconcile"
+  },
+  {
+   "alone": "derivedtable calculatedfield governance changeboard versioncontrol formula definition logic",
+   "with": "request requests ask asking analyst analysts engineer engineers reviewer review approval approve approved schedule weekly midweek wed queue queued waiting delay slow priority urgent proposal proposals edit editing edits metric metrics calculation formula logic owner ownership governance rule rules guideline guidelines central common"
+  },
+  {
+   "alone": "subscription distributionlist digest newsletter attachments bulletin mailer autoreport",
+   "with": "lawyer lawyers counsel compliance regulator regulation privacy gdpr contract agreement partner vendor vendors customer customers client clients supplier suppliers recipient recipients inbox inboxes approval approve approved signoff sign risk risky leak leakage personal confidential security audit policy policies sensitive confidentiality outsourcing agency agencies contractor contractors marketing report reports dashboard"
+  }
+ ],
+ "warehouse-scanners": [
+  {
+   "alone": "zebra honeywell datacollector terminal rugged ruggedized panasonic motorola",
+   "with": "wireless signal network connection connectivity coverage outage dead floor storage shelves rack racking staff worker workers picker pickers buffer buffering sync syncing uploading upload record recording input range distance building depot cage hall corridor stock inventory forklift truck"
+  },
+  {
+   "alone": "otaupdate bootloader flashing rollout patch rollback sideload reflash",
+   "with": "night nights friday weekend shift shifts truck trucks transport delivery drivers driver dispatch departure pickup schedule maintenance upgrade software version deployment deploy device devices staff operations supervisor fleet hardware reboot restart downtime outage production shipping freight haulage logistics yard"
+  },
+  {
+   "alone": "beep beeping chirp audible feedback tone soundcode buzzer",
+   "with": "sound noise alarm ringing alert signal signals lights led indicator screen display message error success fault glitch tote pallet shelf location locations slot tag tags sticker printed barcode code codes discarded deleted removed expired obsolete old worker staff floor pick packing receive receiving stock inventory"
+  },
+  {
+   "alone": "loaner loaners checkout keyholder locker equipment register stocktake",
+   "with": "spares extra backup replacement cabinet cupboard locker storage room store stock supply stocktake clipboard logbook form forms pen printed log record recording records borrow borrowed borrowing staff team operator worker employee keys key keeper custody holder responsibility desk front office dock area zone floor"
+  }
+ ],
+ "database-migrations": [
+  {
+   "alone": "schema ddl alter expandcontract backfill rollout liquibase flyway",
+   "with": "field fields table tables rename renaming removal deletion delete deletes drop dropped drops staged phased phase timeline delay waiting months weeks wait compatibility compatible backward downtime outage live production deploy deployment release app application service code data integrity lock locking index indexes batch batches rollback"
+  },
+  {
+   "alone": "monthend billing invoicing reconciliation batchjob cutover freeze blackout",
+   "with": "calendar window windows freeze blackout holiday holidays lockdown maintenance outage downtime schedule reporting generation generating generate report reports invoice invoices accounting finance ledger payroll payments payment deadline midmonth quarter quarters year yearly audit auditors"
+  },
+  {
+   "alone": "mirrorball shadowdb stagingdb replicadb snapshotdb copydb preprod",
+   "with": "purchases purchase sales customer customers record records row rows schema schemas index indexes rename renaming field fields data dataset backup restore snapshot testing staging sandbox replica clone duplicate rehearsal trial dry practice simulation verify verification risk risky lock locking downtime outage live production"
+  },
+  {
+   "alone": "sequencing versionnumber migrationid timestamp ordering collision collisions lexicographic",
+   "with": "numbering number numbers sequence sequences order ordering timeline history log logs record records repo repository tooling tool tools linter linting conflict conflicts merge clash duplicate duplicates reject rejected rejection blocked ci pipeline review reviewer developer developers engineer engineers schema table tables migrate migrated deploy deployment release versioning version versions naming rules convention conventions policy policies"
+  }
+ ],
+ "load-testing": [
+  {
+   "alone": "jmeter locust gatling k6 vegeta soak stresstest spiketest",
+   "with": "billing bank card merchant gateway vendor third party partner partners vendors stakeholder stakeholders coordinator coordinators contact contacts heads up advance warning forewarn prior ahead planning plan schedule booking reserve reservation approval approve approved sign"
+  },
+  {
+   "alone": "peakload throughput rps concurrency ramp benchmark endurance baseline",
+   "with": "holiday holidays seasonal season surge spike demand traffic customers users shoppers sales sale forecast forecasting estimate estimation projection projections goal goals objective objectives threshold capacity planning headroom multiplier factor doubling tripling volume transactions rate rates per minute hour hourly"
+  },
+  {
+   "alone": "loadgenerators injectors controllers distributed vuser vusers rampup workerpool",
+   "with": "throttle throttling throttled limiter bandwidth cap quota ban banned blocking blocked security ip address addresses origin egress ingress vpn proxy datacenter cloud server servers host hosts vm instance machine laptop desk lab office staging test environment setup unstable slow errors"
+  },
+  {
+   "alone": "journal confluence postmortem retrospective lessonslearned logbook writeup notebook",
+   "with": "findings outcomes outcome measurements metrics latency errors failures breakdown analysis report reports summary summaries documentation docs knowledge history archive records record logs lessons insights review reviews team engineers engineer analysts tests experiments experiment"
+  }
+ ],
+ "on-call-handover": [
+  {
+   "alone": "pager rota handoff shiftchange escalation standby pagerduty rotation",
+   "with": "weekday morning afternoon weekly schedule calendar meeting briefing debrief debriefing standup sync incident incidents outage outages alert alerts alarm alarms overnight nights engineers engineer developers developer responders responder operator operators team"
+  },
+  {
+   "alone": "snooze suppressions mute muted expiry unmute muting",
+   "with": "alert alerts alarm alarms pager pages paging incident incidents monitor monitoring dashboard threshold noise warning warnings inventory register catalogue record records log logs deadline expiration end ending colleague colleagues successor successors engineer engineers roster briefing briefings"
+  },
+  {
+   "alone": "pagerphone walkietalkie burner smartphone handset radio beeper gadget",
+   "with": "device devices charger chargers battery batteries cable cables storage locker cupboard desk office hardware key keys keeper custody holder responsibility team engineer engineers colleague colleagues supplies equipment"
+  },
+  {
+   "alone": "vacation absence timeoff sickleave substitute deputy backup standin",
+   "with": "cover coverage replacement replacements substitute colleague colleagues manager supervisor planning plan schedule roster calendar holiday holidays request requests approval approve approved notify notification message notice ask asks asking admin administrator engineers engineer developer developers team crew shift shifts duty duties pager pages handoff"
+  }
+ ],
+ "dependency-upgrades": [
+  {
+   "alone": "dependabot renovate lockfile semver patchversion bump transitive rollup",
+   "with": "bundle bundles batch batches batching combined combine consolidate aggregate package packages module modules library libraries framework frameworks version versions maintenance reviewer developer developers engineer engineers team sprint biweekly cadence schedule cycle queue backlog patch patches hotfix hotfixes vulnerability vulnerabilities cve advisory alert alerts notification notifications"
+  },
+  {
+   "alone": "reportlab wkhtmltopdf itext fpdf pdfbox pdfrender pdfgeneration",
+   "with": "customs customer border import export tariff declaration declarations paperwork document documents letter letters template templates label labels invoice invoices shipment shipments parcel parcels dispatch tax taxes regulator regulators regulation regulations compliance print printing printer printed render rendering renderer format formatting alignment margin margins font fonts header footer pages visual appearance design display preview"
+  },
+  {
+   "alone": "semverbreaking deprecation migrationguide breakingchange releasenotes changelog eol stability",
+   "with": "library libraries package packages module modules engine engines runtime platform stack tooling risk risks responsibility accountability sponsor sponsors manager managers approval approve approver approvers document documents documentation record recording backout undo revert reverse safety recovery contingency fallback escape exit strategy"
+  },
+  {
+   "alone": "printerdriver thermalprinter zpl barcodeprinter spooler regression peripheral",
+   "with": "hardware device devices peripheral peripherals equipment machine machines workstation desktop office tablet tablets kiosk printout printouts paper paperwork sticker stickers manual manually hand inspection inspect review verify verification confirm confirmation smoke regression mistake fault glitch broken jam jammed ink toner roll rolls carrier courier parcel parcels dispatch dispatched"
+  }
+ ],
+ "api-deprecation": [
+  {
+   "alone": "sunsetpolicy sunsetdate versioning endoflife eol retirement graceperiod",
+   "with": "customer customers client clients consumer consumers integration integrations developer developers vendor vendors reseller resellers legal contract contracts agreement agreements letter letters email emails announcement announcements communication communications messaging roadmap timeline schedule period months warning warnings reminder reminders product products endpoint endpoints version versions migration migrations sdk changelog docs documentation manager managers relations relationship"
+  },
+  {
+   "alone": "cronjob batchcaller periodicjob dormantclient seasonalclient infrequent lowtraffic idleclient",
+   "with": "monitor monitoring dashboard metric metrics usage consumer consumers client clients partner partners vendor vendors cadence schedule periodic rare rarely occasionally sporadic quiet silent dormant inactive weekly quarterly yearly annual batch cron job jobs reconciliation report reports invoice invoices billing settlement payout sync access record records trace traces"
+  },
+  {
+   "alone": "sunsetheader httpheader headers statuscode retryafter responsecode http redirect",
+   "with": "error errors failure failures outage outages breakage breaking breaks broken fail failing crash crashes migration migrations phased gradual gradually staged warning warnings notice notices banner banners telemetry metrics monitoring alert alerts client clients consumer consumers integration integrations rollout rollouts schedule schedules deadline cutover switch switchover fallback toggle flag flags feature softly slowly gently"
+  },
+  {
+   "alone": "blackout moratorium peakseason yearend embargo lockdown seasonal sunsetblock",
+   "with": "retailer retailers shop shops store stores sales peak trading christmas xmas festive vacation vacations break breaks closure closures shutdown staff employees engineers engineer developers developer deploy releases schedule calendar planning plan roadmap reschedule postpone delay delayed delays window windows business businesses customer customers client clients integration integrations reseller resellers vendor vendors agreement deadline deadlines cutover migration migrations risk risks outage outages downtime traffic spike"
+  }
+ ],
+ "bug-triage": [
+  {
+   "alone": "standup backlogreview severity reproduction rotation chair agenda sprint",
+   "with": "defect defects issue issues ticket tickets report reports reporter reporters qa tester testers developer developers engineer engineers meeting meetings review reviews schedule calendar weekly tuesday wednesday friday afternoon team teams group groups owner outage outages alert alerts crash crashes freezes leaks"
+  },
+  {
+   "alone": "misprint misaddress misdelivery severity wrongaddress mishandling damage loss",
+   "with": "shipment shipments package packages delivery deliveries courier couriers carrier carriers dispatch dispatched shipping logistics priority urgent critical emergency high highest blocker blockers impact impacts risk risks loss losses complaint complaints defect defects issue issues report reports team teams manager managers escalation escalate warehouse"
+  },
+  {
+   "alone": "reproduction repro unreproducible reporter autoclosure stalebug abandoned dormant",
+   "with": "evidence proof logs trace traces screenshot screenshots video videos recording description details information info ticket tickets complaint complaints user users customer customers client clients contract contracts vip priority urgent escalation escalate reproducing reproduce reproducible investigation investigate investigating stale aging old idle inactive days months month deadline cutoff review reviewer team developer developers engineer engineers qa tester testers"
+  },
+  {
+   "alone": "a11y screenreader wcag contrast keyboardnav alttext aria disability",
+   "with": "disability disabled blind deaf low vision impaired impairment assistive inclusive inclusion inclusivity ada compliance legal audit auditor contrast color colors font fonts keyboard keyboards mouse focus tab navigation navigate reader readers voice voiceover talkback text zoom screen"
+  }
+ ],
+ "a-b-testing": [
+  {
+   "alone": "experiment variant variants control treatment bucketing holdout sample",
+   "with": "hypothesis hypotheses idea ideas proposal proposals design designing criteria criterion goal goals objective objectives success kpi conversion signup purchase rate click clicks measure measurement measurements statistic statistics statistical significance analysis analyst analysts analytics data scientist manager feature features ship release rollout"
+  },
+  {
+   "alone": "freeze blackout codefreeze holidayfreeze peakseason changefreeze moratorium embargo",
+   "with": "conversion revenue sales shop store basket cart payment purchase buy buying shopper shoppers customer customers user users visitor visitors promotion promo campaign seasonal holiday holidays year end yearend peak december black friday deadline restriction restrictions rule rules policy guardrail guardrails calendar schedule window windows experiment experiments variant variants test"
+  },
+  {
+   "alone": "holdout exclusion segmentation cohort cohorts eligibility eligible audience",
+   "with": "reseller resellers bulk trade merchant merchants b2b business businesses client clients account accounts buyer buyers segment segments exposure exposed experiment experiments variant variants stability reliability consistency predictable compatibility api ui frontend backend version versions release rollout feature features design layout experience users shoppers guarantee commitment agreement sla terms"
+  },
+  {
+   "alone": "bucketing randomization cookie cookies sessionid hashing assignment userid",
+   "with": "bias biased distortion distorted skewed imbalance unbalanced sampling sample samples cohort cohorts traffic visitors users shoppers customers staff employees workers floor kiosk kiosks browser browsers login logged signed session sessions incognito laptop phone smartphone mobile desktop data results analysis analyst analysts statistics statistical reliable reliability trustworthy accurate"
+  }
+ ],
+ "writing-documentation": [
+  {
+   "alone": "readme docstring changelog adr sphinx markdown diagram tutorial",
+   "with": "guide guides tutorial tutorials manual manuals handbook handbooks reference references howto faq faqs article articles help helpcenter knowledgebase knowledge text prose copy writer writers author authors editor editors draft drafts outline outlines structure section sections heading headings chapter chapters topic topics intro introduction onboarding instructions steps process folder folders place location archive index"
+  },
+  {
+   "alone": "readability glossary plainenglish jargonfree simplify tone localization",
+   "with": "helpdesk agent agents colleague colleagues customer customers client clients onboarding training trainer trainers learner learners newcomer newcomers beginner beginners novice novices clear clarity simple simplicity easy easier understanding comprehension tutorial tutorials step steps walkthrough walkthroughs images image pictures picture captures capture visual visuals sample dataset test sandbox fake dummy placeholder mock"
+  },
+  {
+   "alone": "ownerline maintainer stewardship stalecontent archival reviewcycle expiry staleness",
+   "with": "responsibility accountability custodian custodians responsible contact contacts author authors editor editors reviewer reviewers review audit audits cleanup housekeeping pruning prune retire retired sunset obsolete outdated dormant unused abandoned inactive stale month months summer quarter schedule deadline calendar heading header headers banner metadata front frontmatter title titles"
+  },
+  {
+   "alone": "terminology glossary jargon vocabulary dictionary lexicon synonyms phrasing",
+   "with": "word words term terms phrase spelling spellings grammar style styleguide tone voice language languages english british american translation translations translate localisation localization customer customers shipper shippers courier couriers delivery deliveries freight shipment shipments box boxes crate crates carton cartons consignment consignments mailing mail post postal reader readers writer writers author authors editor editors engineer engineers programmer programmers coder coders student students newcomer newcomers confusion clarity misunderstanding ambiguity ambiguous"
+  }
+ ],
+ "expense-claims": [
+  {
+   "alone": "reimbursement reimbursements payslip payroll mileage travelcost subsistence stipend",
+   "with": "pay payments payment payout bank transfer deposit accountant accounting finance treasury bookkeeping submit submission submitting submitted form forms deadline deadlines cutoff reimburse reimbursed reimbursing employee employees staff worker workers colleague colleagues manager managers approve approval approver approvers budget receipt receipts invoice invoices travel trip trips conference conferences hotel train flight taxi"
+  },
+  {
+   "alone": "saas subscription licence seats licensing renewal plugin purchasing",
+   "with": "supervisor boss lead director head sign signed signoff permission permit authorization authorisation authorized authorised green light budget spend spending cost costs price prices vendor vendors tool tools app apps license licenses seat trial trials upgrade upgrades renewals invoice invoices purchase procurement finance"
+  },
+  {
+   "alone": "catering restaurant dinner lunch hospitality guests participants celebration party",
+   "with": "meal food drinks coffee snack snacks lunches dinners breakfast celebration celebrations party parties birthday farewell offsite retreat workshop training group groups employees employee staff colleagues colleague manager managers approval approve approved receipts receipt invoice invoices itemize itemized itemised detail details description descriptions reason reasons vague unclear unspecific names"
+  },
+  {
+   "alone": "homeoffice ergonomic monitor keyboard chair standingdesk headset webcam mousepad",
+   "with": "desk chairs laptop laptops screen screens headphones mouse cable cables lamp lighting remote working wfh freelancer cabinet shelf storage ergonomics allowance stipend subsidy budget limit cadence frequency employee employees staff workers workforce colleagues colleague accountant accounting payroll reimburse reimbursement reimbursed purchase receipt receipts invoice invoices bought buying shopping order orders delivery"
+  }
+ ],
+ "performance-reviews": [
+  {
+   "alone": "appraisal appraisals calibration peerreview 360feedback managerreview selfreview leveling",
+   "with": "meeting meetings 1on1 feedback evaluation evaluations promotion promotions salary raise raises pay bonus bonuses career development goals objectives supervisor boss lead director employee employees staff workers colleagues colleague team teams hr human resources people progress progression timeline calendar schedule deadline deadlines reminder reminders cycle cycles yearly semiannual biannual twice midyear yearend"
+  },
+  {
+   "alone": "360 referees colleagueinput nominees panelists raters endorsements testimonials",
+   "with": "manager managers supervisor colleague colleagues team teams department departments group groups crew crews cohort cohorts reviewer reviewers appraisal evaluation evaluations assessment input inputs opinion opinions comment comments score scores rating ratings grading grades calibration promotion promotions career employee employees staff worker workers engineer engineers designer designers marketing sales"
+  },
+  {
+   "alone": "calibration calibrate leveling normalization moderation curve bellcurve forcedranking",
+   "with": "grade grades score scores manager managers director directors committee panel panels meeting meetings discussion discussions debate debates decision decisions fairness fair bias biased consistency consistent equal equity pay bonus bonuses promotion promotions raise raises outcome outcomes announcement announcements communication communications employee employees staff workers"
+  },
+  {
+   "alone": "okr kpi objectives milestones roadmap deliverables targets commitments",
+   "with": "planning plan plans schedule calendar cycle quarter quarters year yearly personal growth development career progress progression tracking tracker spreadsheet dashboard document documents documentation notes employee employees staff manager managers supervisor colleagues intranet system platform software tool tools workplace workspace drive wiki"
+  }
+ ],
+ "vendor-contracts": [
+  {
+   "alone": "procurement purchasing supplier signatory approvalmatrix delegation authority bidding",
+   "with": "agreement agreements deal deals purchase purchases order orders service services licence license licensing subscription subscriptions lease leases consultant consultants outsource outsourcing sign signed signing approval approve approver approvers board executive executives treasurer budget spend spending cost costs price value amount sum payment payments money bank"
+  },
+  {
+   "alone": "counsel solicitor lawyers redline redlines negotiation negotiations clauses",
+   "with": "deadline lead time turnaround timeline schedule calendar planning plan sign-off signatories execution executed deadlines urgent rush emergency late delayed slip slipped postpone postponed postponement agreement agreements deal deals supplier suppliers partner partners client clients customer customers purchase budget approval approve approved attorney attorneys compliance regulation regulations risk risks policy policies terms conditions clause paperwork document documents draft drafts signature signatures"
+  },
+  {
+   "alone": "autorenewal terminationnotice expiry expiration subscriptionend lapse rollover cancellation",
+   "with": "subscription subscriptions licence licences license licenses supplier suppliers agreement agreements service services software saas maintenance support planning plan plans schedule schedules timeline timelines deadline deadlines expiry budget budgets spend cost costs price prices increase increases uplift negotiation negotiations invoice invoices payment payments finance accounting team teams owner notification notifications notice notices alert alerts email emails inbox"
+  },
+  {
+   "alone": "dpa gdpr processor controllers sccs ccpa dsar retention",
+   "with": "personal information sensitive confidential confidentiality security secure breach breaches leak incident incidents compliance regulator regulation regulations legal lawyer counsel team department lawyers signature sign signed signing agreement agreements terms clauses clause schedule annex appendix attachment attachments standard standards policy policies draft drafts subcontractor subcontractors outsourcer outsourcers provider providers consultant consultants hosting host cloud saas tool tools application applications service services storage backup backups employee employees staff"
+  }
+ ],
+ "meeting-rooms": [
+  {
+   "alone": "videoconference webcam hybridmeeting teamsroom zoomroom speakerphone microphone soundbar",
+   "with": "booking bookings reserve reserved reservation reservations office offices site sites depot branch branches visitor visitors guest guests interview interviews interviewer interviewers presentation presentations board boardroom huddle huddles studio studios hall floor building lounge hub workplace desk desks space spaces hallway"
+  },
+  {
+   "alone": "roombooking doorpanel autorelease noshow ghostbooking tapin checkin occupancy",
+   "with": "reservation reservations schedule scheduling calendar timeslot timeslots slot slots idle empty vacant unused grace timeout timeouts deadline lateness late arrival arrive arrivals arriving occupied attendee attendees participants guests host hosts employee employees staff office offices desk desks"
+  },
+  {
+   "alone": "boardroom auditorium townhall ballroom theatre amphitheatre lecturehall keynote",
+   "with": "afternoon afternoons week weekend weekday weekdays schedule scheduling calendar event events presentation presentations showcase showcases preview previews workshop workshops training trainings hiring candidate candidates recruit recruiting recruitment onboarding talk talks lunch seminar webinar allhands"
+  },
+  {
+   "alone": "catering cateringorder buffet sandwiches pastries lunchbox refreshments snacks",
+   "with": "food drink drinks beverage beverages supplier suppliers vendor vendors kitchen kitchens canteen cafe cafeteria deadline deadlines advance lead notice booking bookings request requests approval approve budget cost costs invoice invoices guest guests visitor visitors staff employee employees front desk host hosts event events lunch dinner delivery deliveries service services timing schedule planning plan"
+  }
+ ]
+}

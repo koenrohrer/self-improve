@@ -1,0 +1,302 @@
+[
+ {
+  "topic": "git",
+  "note": 0,
+  "request": "start a git branch for ticket 4182, the printer timeout fix"
+ },
+ {
+  "topic": "git",
+  "note": 3,
+  "request": "can you commit this billing rounding fix and push it up for merge"
+ },
+ {
+  "topic": "jenkins",
+  "note": 1,
+  "request": "need to tweak the Jenkins deploy step so it retries twice, can you edit it"
+ },
+ {
+  "topic": "jenkins",
+  "note": 0,
+  "request": "the desktop installer build keeps dying, out of space again, sort it"
+ },
+ {
+  "topic": "gradle",
+  "note": 3,
+  "request": "add the okhttp retry library to the gradle setup for the sync module"
+ },
+ {
+  "topic": "gradle",
+  "note": 2,
+  "request": "legacy-sync still behaves like the old code, rebuild those classes for me"
+ },
+ {
+  "topic": "webpack",
+  "note": 2,
+  "request": "webpack builds in CI take forever, turn on caching to speed them up"
+ },
+ {
+  "topic": "webpack",
+  "note": 3,
+  "request": "set up source maps so we can read production crash stack traces"
+ },
+ {
+  "topic": "graphql",
+  "note": 0,
+  "request": "add a graphql field for estimated delivery date on shipments"
+ },
+ {
+  "topic": "graphql",
+  "note": 3,
+  "request": "need to expose the refund money on the order type, write the field"
+ },
+ {
+  "topic": "sentry",
+  "note": 2,
+  "request": "sentry traces are too sparse to debug this, bump the sampling rate"
+ },
+ {
+  "topic": "sentry",
+  "note": 3,
+  "request": "cut a release tag for tonight so crash grouping picks it up"
+ },
+ {
+  "topic": "vault",
+  "note": 2,
+  "request": "add a new secret in vault for the label service api key"
+ },
+ {
+  "topic": "vault",
+  "note": 1,
+  "request": "the overnight load run in rehearsal loses its leases halfway, fix the script"
+ },
+ {
+  "topic": "argo-cd",
+  "note": 0,
+  "request": "merged the ledger fix, why isn't argo cd showing it live yet?"
+ },
+ {
+  "topic": "argo-cd",
+  "note": 2,
+  "request": "search app keeps showing out of sync and replicas keep changing, investigate please"
+ },
+ {
+  "topic": "swagger",
+  "note": 1,
+  "request": "write the swagger docs for the new cancel shipment endpoint"
+ },
+ {
+  "topic": "swagger",
+  "note": 2,
+  "request": "add the admin reindex routes but partners shouldn't see them in public docs"
+ },
+ {
+  "topic": "poetry",
+  "note": 1,
+  "request": "poetry.lock has merge conflicts after pulling main, sort it out"
+ },
+ {
+  "topic": "poetry",
+  "note": 3,
+  "request": "can we bump numpy and the other numerical libraries to latest?"
+ },
+ {
+  "topic": "sonarqube",
+  "note": 3,
+  "request": "sonarqube is screaming about duplication since we added the new api client, clean up"
+ },
+ {
+  "topic": "sonarqube",
+  "note": 1,
+  "request": "this finding is a false positive, can I just mark it and move on?"
+ },
+ {
+  "topic": "figma",
+  "note": 0,
+  "request": "pull the screen designs from figma and build the returns page"
+ },
+ {
+  "topic": "figma",
+  "note": 3,
+  "request": "export the new warning icons as SVG for the kiosks"
+ },
+ {
+  "topic": "jira",
+  "note": 1,
+  "request": "file a jira for the warehouse label printing bug Sam mentioned"
+ },
+ {
+  "topic": "jira",
+  "note": 0,
+  "request": "why can't I drag this ticket to Done, verified it myself already"
+ },
+ {
+  "topic": "slack",
+  "note": 0,
+  "request": "draft the slack message saying we're deploying the pricing change at three"
+ },
+ {
+  "topic": "slack",
+  "note": 2,
+  "request": "I need a test account to reproduce this, how do I borrow one from the bot?"
+ },
+ {
+  "topic": "zendesk",
+  "note": 1,
+  "request": "customer on zendesk asks why tracking is stuck, write them a reply"
+ },
+ {
+  "topic": "zendesk",
+  "note": 2,
+  "request": "need wording for a customer whose refund is delayed, grab the macro"
+ },
+ {
+  "topic": "netsuite",
+  "note": 0,
+  "request": "need to fix a wrong journal line in netsuite from last month"
+ },
+ {
+  "topic": "netsuite",
+  "note": 1,
+  "request": "procurement want to raise a purchase order for a brand new supplier, what's needed?"
+ },
+ {
+  "topic": "looker",
+  "note": 1,
+  "request": "build a looker query for return rate by product last quarter"
+ },
+ {
+  "topic": "looker",
+  "note": 2,
+  "request": "add a net revenue measure to the shared model so everyone can use it"
+ },
+ {
+  "topic": "warehouse-scanners",
+  "note": 0,
+  "request": "design the picking screen for the warehouse scanners, saves each scan to the server"
+ },
+ {
+  "topic": "warehouse-scanners",
+  "note": 2,
+  "request": "picker says the handheld gave a double beep on a bin label, is it broken?"
+ },
+ {
+  "topic": "database-migrations",
+  "note": 0,
+  "request": "write a database migration renaming customer_ref to account_ref"
+ },
+ {
+  "topic": "database-migrations",
+  "note": 2,
+  "request": "need to add an index on the orders table, write the script and run it"
+ },
+ {
+  "topic": "load-testing",
+  "note": 0,
+  "request": "set up load testing for the new payment flow this afternoon"
+ },
+ {
+  "topic": "load-testing",
+  "note": 1,
+  "request": "how many orders a second should we hit to be safe for December peak?"
+ },
+ {
+  "topic": "on-call-handover",
+  "note": 1,
+  "request": "write my on-call handover note from this week's alerts"
+ },
+ {
+  "topic": "on-call-handover",
+  "note": 3,
+  "request": "I'm on leave Tuesday so can't hand over, who do I ask to cover?"
+ },
+ {
+  "topic": "dependency-upgrades",
+  "note": 1,
+  "request": "do the dependency upgrades, bring everything to latest"
+ },
+ {
+  "topic": "dependency-upgrades",
+  "note": 3,
+  "request": "bumped the printer driver library, is the green check run enough to ship?"
+ },
+ {
+  "topic": "api-deprecation",
+  "note": 0,
+  "request": "plan the api deprecation for the v1 tracking endpoint"
+ },
+ {
+  "topic": "api-deprecation",
+  "note": 1,
+  "request": "can we just remove that old endpoint, gateway logs show no calls this week"
+ },
+ {
+  "topic": "bug-triage",
+  "note": 1,
+  "request": "for bug triage, how severe is one customer getting a wrong parcel label?"
+ },
+ {
+  "topic": "bug-triage",
+  "note": 3,
+  "request": "screen reader skips the checkout button, which squad queue should this defect go to?"
+ },
+ {
+  "topic": "a-b-testing",
+  "note": 1,
+  "request": "set up an A/B testing experiment on the checkout button starting next week"
+ },
+ {
+  "topic": "a-b-testing",
+  "note": 3,
+  "request": "compare two layouts on the shared warehouse tablets, split users by account"
+ },
+ {
+  "topic": "writing-documentation",
+  "note": 1,
+  "request": "help me with writing documentation for support on how to reissue labels"
+ },
+ {
+  "topic": "writing-documentation",
+  "note": 0,
+  "request": "where should this how-to page and the design decision behind it live?"
+ },
+ {
+  "topic": "expense-claims",
+  "note": 3,
+  "request": "how do I do an expense claim for the monitor I bought for home?"
+ },
+ {
+  "topic": "expense-claims",
+  "note": 1,
+  "request": "want to buy a software licence and claim it back, what do I do?"
+ },
+ {
+  "topic": "performance-reviews",
+  "note": 1,
+  "request": "performance reviews are coming up, who should I ask for peer feedback?"
+ },
+ {
+  "topic": "performance-reviews",
+  "note": 3,
+  "request": "where do I put the goals I agreed with my manager?"
+ },
+ {
+  "topic": "vendor-contracts",
+  "note": 1,
+  "request": "vendor contract needs signing Friday, can you send it to legal today?"
+ },
+ {
+  "topic": "vendor-contracts",
+  "note": 3,
+  "request": "new supplier sent their privacy addendum, fine to use it since they hold customer data?"
+ },
+ {
+  "topic": "meeting-rooms",
+  "note": 0,
+  "request": "book a meeting room for tomorrow's video call with the Eastgate warehouse"
+ },
+ {
+  "topic": "meeting-rooms",
+  "note": 3,
+  "request": "need catering for Thursday's workshop, how do I order it through reception?"
+ }
+]
