@@ -83,7 +83,7 @@ mode_note() {
     esac
     shift
   done
-  dir="${dir//\\//}"
+  dir="${dir//\\//}"; check="${check//[[:cntrl:]]/ }"      # one fact, one line: a line break in the check would write a second one
   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
   load_settings
   # saving is off: nothing is saved, except the one thing the user asked for in so many words (--asked)
