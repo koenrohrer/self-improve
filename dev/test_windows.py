@@ -397,7 +397,9 @@ def alone():
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         rc, out, err = tool(sh, "& " + q(str(plug / "hooks/win/secret-guard.ps1")) + " --self-test", env); ok(P + "guard, its self-test", re.fullmatch(r"secret guard self-test: ok \(1\d cases\)", out.strip()), out + err)
         ts = sorted((lambda t0: (guard(sh, W_(tg.RULES, "- a plain fact"), env), time.time() - t0)[1])(time.time()) for _ in range(5)); tp = sorted((lambda t0: (say("UserPromptSubmit", prompt="x"), time.time() - t0)[1])(time.time()) for _ in range(5))
-        COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
+        other = json.dumps({"session_id": "s", "cwd": str(proj), "tool_name": "PowerShell", "tool_input": {"command": "git status"}}); tc = sorted((lambda t0: (hook(sh, HOOKS["PreToolUse"][-1]["hooks"][0]["command"], other, env), time.time() - t0)[1])(time.time()) for _ in range(9))      # the guard starts for every command of the PowerShell tool
+        ok(P + "guard, a command that has nothing to do with notes", HOOKS["PreToolUse"][-1]["matcher"] == "PowerShell" and "if" not in HOOKS["PreToolUse"][-1]["hooks"][0] and hook(sh, HOOKS["PreToolUse"][-1]["hooks"][0]["command"], other, env) == (0, "", ""))
+        COUNT[P + "ms"] = {"another command": round(tc[4] * 1000), "guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
         print(P + f"guard {ts[2] * 1000:.0f} ms, prompt {tp[2] * 1000:.0f} ms (median of 5, with the start of PowerShell); long texts, seconds: {slow}", flush=True)
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
