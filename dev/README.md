@@ -20,6 +20,8 @@ What those run, each also on its own:
     python3 test_si.py             # the hook script, in order in one process: the reference check.py is measured against
     python3 test_secret_guard.py   # the secret guard
     python3 test_page.py           # the notes page in a real browser
+    python3 test_experiments_page.py   # every number on evals/experiments.html against the repo; --bite changes 114 numbers one at a time
+    python3 demo.py --check            # the demo shows what the scripts print today
     python3 test_docs.py           # the docs keep step with the plugin: versions, changelog, experiment record, counts
     python3 release_audit.py       # every release in the git history against the steps of RELEASING.md
     python3 test_real.py           # evals/harness/real.py in dry mode: no call to a model
@@ -32,6 +34,7 @@ after a section or a function was added). GitHub runs all of it on every push to
 
 ## Pictures in the README
 
+- `python3 dev/demo.py` runs four commands of `si.sh` in an empty home and writes the demo from what they print: `docs/demo.md` and four pictures in `assets/readme/`. Run it again when one of those texts changes. Needs bash and git.
 - `python3 dev/mock_shots.py` builds the notes page from an invented profile and writes the screenshots in `assets/`. Nothing in that profile is real.
 - `python3 dev/strand_font.py` draws the display typeface, Strand, into `dev/fonts/`: letters laid out of parallel wires, like the page's rope. `build.py` embeds it, so run both after changing a letter. Needs numpy, fontTools and brotli.
 - `python3 dev/readme_art.py` draws the README's five pictures into `assets/readme/`, light and dark, in the notes page's look: its two typefaces as outlines, its palette, its rings and wires. The numbers in them (version, experiments, sessions, checks) are read from the repo, so it is run again whenever one changes; `--check` says whether the files are current, and `test_docs.py` runs that.

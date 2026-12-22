@@ -13,7 +13,7 @@ Told 60 facts in scripted sessions, it saved **60 of 60**. Of 62 one-off remarks
 
 What you say once becomes one line in a notes file, and the next session starts with it. All you see is a line that begins with `Saved:`. Notes go to your personal folder, or for one repo into its `CLAUDE.local.md`, kept out of git. Files tracked in a repo are never changed without your OK.
 
-<sub>The picture is an illustration with an invented rule.</sub>
+<sub>An illustration with an invented rule. [A real run, 28 seconds](docs/demo.md).</sub>
 
 ## Start
 
@@ -72,7 +72,7 @@ One HTML file on your computer. A ring is a notes file and a wire is a note. Ope
 
 <sub>Each pair is one experiment (171, 159, 48, 134, 143, 162): the plugin with a feature against the same plugin without it.</sub>
 
-It has been through 206 controlled experiments, more than 13,900 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
+It has been through 207 controlled experiments, more than 13,900 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
 
 **Where it is weak.** All of this comes from scripted sessions: it has not been measured in real use, or in Claude Code on Windows. With many topics, a note that is not loaded is easily missed when your request names neither the tool nor the subject; pinning the topic fixes that. Codex and Copilot can read your notes, checked by script only. [All limits](docs/limits.md)
 
