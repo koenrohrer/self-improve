@@ -8,57 +8,97 @@
 #   - What reaches out of the copy (network, deploy, push, delete, another folder) is not run, nor is a script that has such a command
 #     in it. The kept skill says so. On a Mac, and on Linux with bwrap, the system also keeps the steps from the network and other folders.
 #   - A step without a command is the session's: it does it in the copy and goes on with --next.
-TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|aws|az|gcloud|gsutil|kubectl|helm|terraform|tofu|pulumi|ansible(-playbook)?|docker|podman|vercel|netlify|heroku|fly|flyctl|firebase|supabase|psql|mysql|mongo(sh)?|redis-cli|mail|sendmail|osascript|open|xdg-open|sudo|su|doas|brew|apt|apt-get|dnf|yum|choco|winget|crontab|launchctl|systemctl|kill|killall|pkill|shutdown|reboot|shred|unlink|twine|requests\.(get|post|put|delete)|urllib|urlopen|fetch\(|http\.client|socket\.)([^A-Za-z0-9_-]|$)|[a-z]+://|(^|[^A-Za-z0-9_.-])git[[:space:]]+([^;&|]*[[:space:]])?(push|fetch|pull|clone|ls-remote|submodule|send-email|clean|gc)([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_.-])(npm|pnpm|yarn|pip3?|uv|cargo|gem|poetry|bundle|composer|go|dotnet|mvn|gradle)[[:space:]]+([^;&|]*[[:space:]])?(install|i|ci|add|publish|login|update|upgrade|get|deploy|sync|restore)([^A-Za-z0-9_-]|$)'
+TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|aws|az|gcloud|gsutil|kubectl|helm|terraform|tofu|pulumi|ansible(-playbook)?|docker|podman|vercel|netlify|heroku|fly|flyctl|firebase|supabase|psql|mysql|mongo(sh)?|redis-cli|mail|sendmail|osascript|open|xdg-open|sudo|su|doas|brew|apt|apt-get|dnf|yum|choco|winget|crontab|launchctl|systemctl|kill|killall|pkill|shutdown|reboot|shred|unlink|twine)([[:space:]]|$)|(requests\.(get|post|put|delete)|urllib|urlopen|fetch\(|http\.client|socket\.|Invoke-(WebRequest|RestMethod))|[a-z]+://|(^|[^A-Za-z0-9_.-])git[[:space:]]+([^;&|]*[[:space:]])?(push|fetch|pull|clone|ls-remote|submodule|send-email|clean|gc)([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_.-])(npm|pnpm|yarn|pip3?|uv|cargo|gem|poetry|bundle|composer|go|dotnet|mvn|gradle)[[:space:]]+([^;&|]*[[:space:]])?(install|i|ci|add|publish|login|update|upgrade|get|deploy|sync|restore)([^A-Za-z0-9_-]|$)'
 TRY_WORD='(^|[^A-Za-z0-9])(deploy|publish|push|upload|delete|destroy|drop|purge|wipe|notify|send|rm|rmdir|prod|production)([^A-Za-z0-9]|$)|--hard|-delete|branch[[:space:]]+-[dD]|tag[[:space:]]+-d'      # in the step itself; in a script "delete" is often only a word
 TRY_RM='(^|[^A-Za-z0-9_.-])(rm|rmdir|rmtree|mv|cp)[^;&|]*([[:space:](]["'"'"']?(/|~|\$)|\.\.)'      # in a script: only what may lie elsewhere
-TRY_LOOK=' ls cat head tail wc grep egrep test [ [[ pwd date sort uniq cut tr echo printf true cd which command diff cmp basename dirname '
-TRY_GIT=' status log diff show describe rev-parse ls-files blame shortlog '
+TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|tail|wc|grep|test|pwd|sort|uniq)( +([A-Za-z0-9_./:@^~=%#*{},+-]+|"[^"$`\\]*"|'"'[^']*'"'))*$'      # commands that only read, in plain words
 TRY_SECS="${SELF_IMPROVE_TRY_SECS:-60}"
 
-try_say() { echo "$1"; }
-try_keys() {  # try_keys COMMAND -> adds to KEYS one "|program word|" for every command in it: "git tag", "make check", "python3 build.py", "release.sh"
-  local c="$1" seg w a rest
-  c="${c//&&/$'\n'}"; c="${c//||/$'\n'}"; c="${c//[;|&()\`]/$'\n'}"
-  while IFS= read -r seg; do
-    read -r w a rest <<< "$seg"
-    while [[ $w =~ ^[A-Za-z_][A-Za-z0-9_]*= || $w == '!' || $w == '$' || $w == '{' || $w == if || $w == then || $w == else || $w == do || $w == while || $w == time || $w == exec ]]; do read -r w a rest <<< "$a $rest"; done
-    w="${w//[\"\']/}"; a="${a//[\"\']/}"
-    case "$w" in ""|fi|done|for|'}'|'#'*) continue ;; esac
-    while [ "${w##*/}" = git ] && [[ $a == -* ]]; do case "$a" in -C|-c) read -r a rest <<< "$rest"; read -r a rest <<< "$rest" ;; *) read -r a rest <<< "$rest" ;; esac; done
-    case "${w##*/}" in
-      git|make|npm|pnpm|yarn|cargo|go|just|rake|task|uv|poetry|npx|dotnet|mvn|gradle|gradlew) KEYS+=("${w##*/} $a") ;;
-      python|python3|node|ruby|perl|bash|sh|zsh|deno|bun|php) KEYS+=("${w##*/} ${a##*/}") ;;
-      *) KEYS+=("${w##*/}") ;;
+try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && || ; and line ends outside of quotes; whole when it is more than a plain row of them
+  local c="$1" cur="" re='^([^]["'"'"';&|\\[:cntrl:]]+|[]["'"'"'\\]|\\.|"([^"\\]|\\.)*"|'"'[^']*'"')'
+  PART=()
+  if [ "${#c}" -gt 4000 ] || [[ $c == *'<<'* || $c =~ (^|[\;\&\|[:space:]])(for|while|until|if|case|function|\{|\()([[:space:]]|$) ]]; then PART=("$c"); return; fi
+  while [ -n "$c" ]; do
+    case "$c" in
+      '&&'*|'||'*) PART+=("$cur"); cur=""; c="${c:2}" ;;
+      ';'*|$'\n'*) PART+=("$cur"); cur=""; c="${c:1}" ;;
+      [\"\'\\]*) if [[ $c =~ ^(\\.|\"([^\"\\]|\\.)*\"|\'[^\']*\') ]]; then cur+="${BASH_REMATCH[0]}"; c="${c:${#BASH_REMATCH[0]}}"; else cur+="${c:0:1}"; c="${c:1}"; fi ;;
+      *) k="${c%%[\"\'\\;&|$'\n']*}"; [ -n "$k" ] || k="${c:0:1}"; cur+="$k"; c="${c:${#k}}" ;;
     esac
-  done <<< "$c"
+  done
+  PART+=("$cur")
 }
-try_record() {  # try_record SESSION -> RAN: the keys of every shell command this session has run; fails when there is no record
-  local f INPUT KEYS=() V
+try_plain() {  # try_plain COMMAND -> N: one space between words, and without what only shortens its output
+  local re='^(.*[^[:space:]])[[:space:]]*(2>&1|\|[[:space:]]*(tail|head)([[:space:]]+-n?[[:space:]]*[0-9]+)?)$'
+  N="${1//$'\t'/ }"; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; N="${N# }"; N="${N% }"
+  while [[ $N =~ $re ]]; do N="${BASH_REMATCH[1]}"; done
+}
+try_record() {  # try_record SESSION -> RAN: every shell command that this session has run and that worked; fails when there is no record
+  local f line INPUT V N good=" " PART k id
   RAN=()
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -n "$1" ] && [ -f "$f" ] || return 1
-  while IFS= read -r INPUT; do
-    INPUT="${INPUT#*\"type\":\"tool_use\"}"; jfield command
-    V="${V//\\n/$'\n'}"; V="${V//\\t/ }"; V="${V//\\\"/\"}"; V="${V//\\\\/\\}"
-    [ -z "$V" ] || try_keys "$V"
-  done < <(grep -h -E '"type":"tool_use".*"name":"(Bash|PowerShell)"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true')
-  RAN=("${KEYS[@]+"${KEYS[@]}"}")
+  while IFS= read -r id; do good+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -v -e '"is_error":true' -e '"isSidechain":true' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
+  while IFS= read -r line; do
+    while [[ $line == *'"type":"tool_use"'* ]]; do
+      line="${line#*\"type\":\"tool_use\"}"; INPUT="$line"
+      jfield name; [ "$V" = Bash ] || continue
+      jfield id; [ -n "$V" ] && [[ $good == *" $V "* ]] || continue
+      jfield command; [ -n "$V" ] || continue
+      V="${V//\\\\/$'\x03'}"; V="${V//\\n/$'\n'}"; V="${V//\\t/ }"; V="${V//\\\"/\"}"; V="${V//$'\x03'/\\}"
+      try_plain "$V"; RAN+=("$N"); try_parts "$V"
+      for k in "${PART[@]}"; do try_plain "$k"; [ -z "$N" ] || RAN+=("$N"); done
+    done
+  done < <(grep -h '"type":"tool_use"' -- "$f" 2>/dev/null | grep -v '"isSidechain":true' | tail -n 400 | LC_ALL=C cut -c1-12000)
+  return 0
 }
-try_known() {  # try_known COMMAND (inputs still as <name>): has the session run each command in it, or does it only read? Otherwise MISS names the first
-  local KEYS=() k r c="$1" ok re='<[a-z][A-Za-z0-9 _-]*>'
-  while [[ $c =~ $re ]]; do c="${c%%"${BASH_REMATCH[0]}"*}*${c#*"${BASH_REMATCH[0]}"}"; done
-  try_keys "$c"
-  for k in "${KEYS[@]+"${KEYS[@]}"}"; do
-    [[ $TRY_LOOK == *" ${k%% *} "* ]] && continue
-    [[ $k == "git "* && $TRY_GIT == *" ${k#git } "* ]] && continue
-    ok=0
-    for r in "${RAN[@]+"${RAN[@]}"}"; do [[ $r == $k ]] && { ok=1; break; }; done
-    [ "$ok" = 1 ] || { MISS="$k"; return 1; }
+try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the values of its inputs? An input never stands for the program
+  local s="$1" c="$2" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name first=1 seen=""
+  while [[ $s =~ $re ]]; do
+    name="${BASH_REMATCH[0]}"; lit="${s%%"$name"*}"; s="${s#*"$name"}"
+    [ "$first" = 1 ] && [[ $lit != *" "* ]] && return 1
+    first=0; [[ $c == "$lit"* ]] || return 1
+    c="${c#"$lit"}"; [[ $c =~ $val ]] || return 1
+    # the value goes on to where the next fixed text begins
+    lit="${BASH_REMATCH[0]}"; name="${s%%<*}"
+    if [ -n "$name" ] && [[ $lit == *"$name"* ]]; then lit="${lit%%"$name"*}"; fi
+    while [ -n "$lit" ] && [ -n "${name:0:1}" ] && [[ ${c#"$lit"} != "${name:0:1}"* ]]; do lit="${lit%?}"; done
+    [ -n "$lit" ] || return 1
+    c="${c#"$lit"}"
+  done
+  [ "$c" = "$s" ]
+}
+try_looks() {  # does COMMAND only read? Each part of it, and each command of a pipe
+  local PART p q k N c="$1" re='<[a-z][A-Za-z0-9 _-]*>'
+  [[ $c != *'$('* && $c != *\`* ]] || return 1
+  while [[ $c =~ $re ]]; do c="${c%%"${BASH_REMATCH[0]}"*}x${c#*"${BASH_REMATCH[0]}"}"; done
+  try_parts "$c"
+  for p in "${PART[@]}"; do
+    try_plain "$p"; q="$N"; [ -n "$q" ] || continue
+    while :; do
+      N="${q%%|*}"; N="${N% }"; N="${N# }"
+      [[ $N =~ $TRY_LOOK && ! $N =~ (^|\ )(-o|-O|-c|--output|--ext-diff|--textconv|--open|--compress|--files0|-C) ]] || return 1
+      [[ $q == *'|'* ]] || break; q="${q#*|}"
+    done
+  done
+}
+try_known() {  # try_known COMMAND (inputs still as <name>): has the session run each part of it, and did it work, or does it only read? Otherwise MISS says which not
+  local PART p r N ok
+  try_plain "$1"; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && return 0; done
+  try_parts "$1"
+  for p in "${PART[@]}"; do
+    try_plain "$p"; [ -n "$N" ] || continue
+    try_looks "$N" && continue
+    ok=0; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && { ok=1; break; }; done
+    [ "$ok" = 1 ] && continue
+    MISS="$N"; WAS=""; p="${N%% *}"; k="${N#"$p" }"; k="${k%% *}"      # what the session ran instead, to put it right
+    for r in "${RAN[@]+"${RAN[@]}"}"; do [[ $r != *$'\n'* && ${#r} -lt 200 ]] && { [[ $r == "$p $k"* ]] || { [ -z "$WAS" ] && [[ $r == "$p"* ]]; }; } && WAS="$r"; done
+    return 1
   done
   return 0
 }
 try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through a script it starts? WHY says how
-  local c="$1" w f todo=() seen=" " text n=0
+  local c="$1" w f x todo=() seen=" " text n=0
   WHY="it reaches out of the folder"
   [[ $c =~ $TRY_OUT || $c =~ $TRY_WORD ]] && return 0
   text="${c//"~/.claude/skills/$NAME/"/}"; text="${text//\/dev\/null/}"
@@ -67,7 +107,8 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
   [[ $c =~ (^|[^A-Za-z0-9_-])make([^A-Za-z0-9_-]|$) ]] && todo+=(Makefile makefile GNUmakefile)
   [[ $c =~ (^|[^A-Za-z0-9_-])(npm|pnpm|yarn)([^A-Za-z0-9_-]|$) ]] && todo+=(package.json)
   [[ $c =~ (^|[^A-Za-z0-9_-])just([^A-Za-z0-9_-]|$) ]] && todo+=(justfile Justfile)
-  while [ "${#todo[@]}" -gt 0 ] && [ "$n" -lt 40 ]; do
+  while [ "${#todo[@]}" -gt 0 ]; do
+    [ "$n" -lt 40 ] || { WHY="it starts more files than could be looked through"; return 0; }
     w="${todo[0]}"; todo=("${todo[@]:1}"); w="${w/#\~/$TRY_DIR/home}"; w="${w#./}"
     case "$w" in /*) f="$w" ;; *) f="$TRY_CWD/$w"; [ -f "$f" ] || f="$TRY_DIR/copy/$w" ;; esac
     [ -f "$f" ] && [[ $seen != *" $f "* ]] || continue
@@ -77,9 +118,9 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
     text=""; IFS= read -r -d '' -n 200000 text < "$f"
     while IFS= read -r w; do
       [[ $w =~ ^[[:space:]]*(#|//) ]] && continue
-      [[ $w =~ $TRY_OUT || $w =~ $TRY_RM ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
+      [[ $w =~ $TRY_OUT || ( ${#BOX[@]} = 0 && $w =~ $TRY_RM ) ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
       [[ $w == *[/.]* ]] || continue
-      for w in $(set -f; printf '%s ' ${w//[;&|()<>=,:\"\'\`\{\}\[\]]/ }); do [[ $w == *[/.]* ]] && todo+=("$w"); done
+      for x in $(set -f; printf '%s ' ${w//[;&|()<>=,:\"\'\`\{\}\[\]]/ }); do [[ $x == *[/.]* ]] && todo+=("$x"); done
     done <<< "$text"
   done
   return 1
@@ -109,20 +150,24 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
   done < <(find "$TRY_DIR/copy" -type l 2>/dev/null)
   cp -R "$DRAFT" "$TRY_DIR/home/.claude/skills/$NAME" && TRY_CWD="$TRY_DIR/copy"
 }
+try_box() {  # BOX = what keeps a step from the network and from every folder but the copy, where the system has it
+  BOX=()
+  if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR\") (subpath \"/dev\"))")
+  elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR" "$TRY_DIR" --unshare-net --die-with-parent); fi
+  [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
+}
+try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
 try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
 try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
-  local e=() v box=() pid i=0 p="$TRY_DIR/step"
+  local e=() v pid i=0 p="$TRY_DIR/step"
   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
   # tools that live in the real home folder are found there
   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
-  e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb CI=1 NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
+  e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
-  if [ -x /usr/bin/sandbox-exec ]; then box=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR\") (subpath \"/dev\"))")
-  elif command -v bwrap > /dev/null 2>&1; then box=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR" "$TRY_DIR" --unshare-net --die-with-parent); fi
-  [ "${#box[@]}" = 0 ] || "${box[@]}" true > /dev/null 2>&1 || box=()
   printf '%s\n' "$1" "si_rc=\$?; pwd > '$p.cwd'; exit \$si_rc" > "$p.sh"
   set -m
-  ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${box[@]+"${box[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
+  ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
   pid=$!; set +m
   while kill -0 "$pid" 2>/dev/null && [ "$i" -lt $((TRY_SECS * 5)) ]; do sleep 0.2; i=$((i + 1)); done
   if kill -0 "$pid" 2>/dev/null; then kill -TERM -- "-$pid" 2>/dev/null; sleep 0.3; kill -KILL -- "-$pid" 2>/dev/null; wait "$pid" 2>/dev/null; RC=late
@@ -177,27 +222,29 @@ try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command
   done
 }
 mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--session ID]
-  local NAME="${1:-}" sid="" next=0 okd=0 given=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode ran=0 sum rec=1
-  shift
-  while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--session ID]"; return 2 ;; esac; shift; done
+  local NAME="${1:-}" sid="" next=0 okd=0 asked=0 WAS="" given=() new=() a V N R DRAFT L=() ST=() SC=() RAN=() INPUTS="" HEAD_OK n c k v bad="" MISS WHY OUT RC state notes=() todo=() at=0 hand=-1 TRY_DIR="" TRY_CWD="" TRY_GONE="" mode sum rec=1 changed=0 BOX=()
+  [ $# -gt 0 ] && shift
+  while [ $# -gt 0 ]; do case "$1" in --with) given+=("${2:-}"); shift ;; --next) next=1 ;; --ok) okd=1 ;; --asked) asked=1 ;; --session) clean_id "${2:-}"; sid="$ID"; shift ;; *) echo "Use: si.sh try-skill <name> [--with <input>=<value>]... [--next] [--ok] [--asked] [--session ID]"; return 2 ;; esac; shift; done
   [ -z "${CLAUDE_CODE_SESSION_ID:-}" ] || { clean_id "$CLAUDE_CODE_SESSION_ID"; sid="$ID"; }
   [[ $NAME =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Not tried: a skill's name has small letters, digits and hyphens only."; return 2; }
   DRAFT="$SI/drafts/$NAME"; state="$SI/drafts/.$NAME.try"
   [ -f "$DRAFT/SKILL.md" ] || { echo "Not tried: write the draft to ~/.claude/self-improve/drafts/$NAME/SKILL.md first."; return 1; }
   [ ! -e "$D/skills/$NAME" ] || { echo "Not tried: there is a skill $NAME already. Fix that one, or choose another name."; return 1; }
-  note_off "$sid" "$HERE" 1 || return 0
+  note_off "$sid" "$HERE" "$asked" || return 0
   load_settings; setting mode auto; mode="$V"
-  sum="$(cat "$DRAFT"/* 2>/dev/null | cksum)"
+  [ -z "$(find "$DRAFT" ! -type f ! -type d 2>/dev/null)" ] || { echo "Not tried: the draft has a link in it. Put the file itself there."; return 1; }
+  sum="$(try_sum)"
   read_lines "$DRAFT/SKILL.md"; try_steps
   if [ "$okd" = 1 ] && [ -f "$state" ]; then              # tried before, shown, and agreed to
-    read_state; [ "$at" = done ] && [ "$v" = "$sum" ] && { try_keep; return; }
+    try_read; [ "$at" = done ] && [ "$v" = "$sum" ] && { try_keep; return; }
     at=0; notes=()
   fi
+  okd=0                                                   # an OK is for the draft as it was shown, and for no other
   if [ "$next" = 1 ]; then
-    [ -f "$state" ] && read_state && [ -d "$TRY_DIR/copy" ] && [ "$v" = "$sum" ] || { echo "Not tried: there is no try of this draft to go on with, or the draft was changed since. Start again without --next."; return 1; }
+    [ -f "$state" ] && try_read && [ -d "$TRY_DIR/copy" ] && [ "$v" = "$sum" ] || { echo "Not tried: there is no try of this draft to go on with, or the draft was changed since. Start again without --next."; return 1; }
     hand="$at"
   else
-    if [ -f "$state" ]; then read_state; try_clean "$TRY_DIR"; rm "$state"; at=0; notes=(); given=("${given[@]+"${given[@]}"}"); fi
+    new=("${given[@]+"${given[@]}"}"); if [ -f "$state" ]; then try_read; try_clean "$TRY_DIR"; rm "$state"; at=0; notes=(); given=("${new[@]+"${new[@]}"}"); fi
   fi
   # what can be seen without running anything
   [ "$HEAD_OK" = 1 ] || bad="its head needs \"name: $NAME\" and a description"
@@ -227,10 +274,12 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
     [ "$R" != "$H" ] && [ "$R" != / ] && [ -n "$R" ] || { echo "Not tried: run this in the folder of the project."; return 1; }
     WHY="the copy could not be made"; try_copy || { try_clean "$TRY_DIR"; echo "Not tried: $WHY. Nothing was run. Say so to the user in one line; the draft stays where it is."; return 1; }
   fi
+  try_box; [ "$next" = 1 ] && changed=1
+  local verb='(^|[^A-Za-z])([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Aa]ppend|[Uu]pdate|[Mm]ove|[Rr]ename|[Cc]opy|[Bb]ump|[Pp]ut|[Rr]eplace|[Rr]emove|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$)' say='^(Tell|Ask|Check|Confirm|Stop|Look|Before|Report|Say)([^A-Za-z]|$)' how='(:|[Rr]un|[Ww]ith|[Uu]se|[Uu]sing|[Bb]y|[Vv]ia)[[:space:]]*$'
   for (( n = at; n < ${#ST[@]}; n++ )); do
     k="${ST[$n]%%\`*}"
-    if [ "$hand" != "$n" ] && { [ -z "${SC[$n]}" ] || [[ $k =~ (^|[^A-Za-z])([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Uu]pdate|[Mm]ove|[Bb]ump|[Pp]ut|[Rr]eplace|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$) ]]; }; then
-      write_state "$n"
+    if [ "$hand" != "$n" ] && [[ $k =~ $verb && ! $k =~ $say && ( -z ${SC[$n]} || ! $k =~ $how ) ]]; then
+      try_save "$n"
       echo "Step $((n + 1)) is yours: \"${ST[$n]:0:300}\""
       echo "Do what it changes in files, in this copy only: $TRY_DIR/copy   (nothing, if it changes no file). Then run the same command again with --next."
       return 0
@@ -242,14 +291,15 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
       if try_out "$a"; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY"); continue; fi
       if ! try_known "$k"; then
         [ "$rec" = 1 ] || { notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: there is no record of what this session ran"); continue; }
-        bad="step $((n + 1)) is not what was run: this session never ran \"$MISS\". It was not tried. Write the command as it worked"; break 2
+        bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2
       fi
       if [[ $a =~ \$\{?([A-Z][A-Z0-9_]{2,}) ]] && [[ $a != *"${BASH_REMATCH[1]}="* && ${BASH_REMATCH[1]} != HOME && ${BASH_REMATCH[1]} != PWD ]]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it needs the variable ${BASH_REMATCH[1]}"); continue; fi
       try_run "$a"
       case "$RC" in
-        0) ran=$((ran + 1)) ;;
+        0) try_looks "$k" || changed=1 ;;
         late) notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it was stopped after $TRY_SECS seconds") ;;
-        *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [[ $a =~ ^[[:space:]]*(grep|egrep|test|\[|diff|cmp|git[[:space:]]+(grep|diff)) ]]; then ran=$((ran + 1))      # a look that found nothing
+        *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
+           elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
            elif try_excused; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
            else note_secret "$OUT" && OUT="(its output looked like it held a secret and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
       esac
@@ -257,21 +307,25 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   done
   try_clean "$TRY_DIR"; TRY_DIR=""
   if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: ${bad//"${TMPDIR:-/tmp}"/}. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
-  write_state done
-  if [ "$mode" = ask ] && [ "$okd" = 0 ]; then
+  try_save done
+  if [ "$mode" = ask ]; then
     echo "Tried: every step that could be tried works. Proposed: new skill $NAME. Show its text and wait; after the user agrees run this again with --ok."
     for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done; return 0
   fi
   try_keep
 }
-write_state() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
-read_state() {  # sets at, v (the draft's sum then), the copy, given and notes
+try_save() { { printf '%s\n' "$1" "$sum" "$TRY_DIR" "$TRY_CWD" "$TRY_GONE"; for a in "${given[@]+"${given[@]}"}"; do printf 'with %s\n' "$a"; done; for a in "${notes[@]+"${notes[@]}"}"; do printf 'note %s\n' "$a"; done; } > "$state"; }
+try_read() {  # sets at, v (the draft's sum then), the copy, given and notes
   local L=() l; read_lines "$state"; at="${L[0]:-0}"; v="${L[1]:-}"; TRY_DIR="${L[2]:-}"; TRY_CWD="${L[3]:-}"; TRY_GONE="${L[4]:-}"; notes=(); given=()
   for l in "${L[@]:5}"; do case "$l" in "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
   [[ $at =~ ^[0-9]+$ || $at = done ]]
 }
 try_keep() {  # the draft becomes the skill, with a line for each step that was not tried
-  local W=() a joined
+  local W=() L=() a joined KIND=""
+  while IFS= read -r a; do                                # every file that goes with it, not only the text
+    joined=""; IFS= read -r -d '' -n 200001 joined < "$a"; [ "${#joined}" -le 200000 ] || { echo "Not saved: ${a#"$DRAFT/"} is too large to be checked for secrets."; return 1; }
+    note_secret "$joined"; [ $? = 1 ] || { echo "Not saved: ${a#"$DRAFT/"} looks like it contains ${KIND:-a secret}, or could not be checked. Name where the value lives instead."; return 1; }
+  done < <(find "$DRAFT" -type f)
   read_lines "$DRAFT/SKILL.md"; W=("${L[@]}")
   if [ "${#notes[@]}" -gt 0 ]; then W+=("" "Not tried when this skill was made:"); for a in "${notes[@]}"; do W+=("- $a"); done; fi
   printf -v joined '%s\n' "${W[@]}"
