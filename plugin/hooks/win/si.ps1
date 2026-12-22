@@ -401,6 +401,7 @@ try {
     'undo' { Invoke-Undo }
     'pause' { Invoke-Pause 'paused' }
     'resume' { Invoke-Pause 'resumed' }
+    'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
     'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
     default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
   }

@@ -218,6 +218,7 @@ def alone():
         (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); (C / "rules/asked.md").write_bytes((HEAD + "- the port is 1 (2026-10, told by user)\n").encode())
         rc, out, err = note("note", "asked", "--replace", "port is 1", "--ok", "--answer", "yes, change it", facts="the port is 2"); there = b"the port is 2" in read("rules/asked.md"); rc, out2, err2 = note("undo", "--answer", "undo that"); ok(P + "--answer is taken by note and undo, though not compared here", there and b"the port is 1" in read("rules/asked.md"), out + err + out2 + err2)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        rc, out, err = note("try-skill", "ship", "--session", "s-1"); ok(P + "try-skill says that a draft is kept untried", rc == 0 and out.startswith("The steps cannot be tried here"), out + err)
         r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
         with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
         ok(P + "five sessions that save at once lose nothing", (read("rules/race.md") or b"").count(b"- fact number") == 5, outs)
