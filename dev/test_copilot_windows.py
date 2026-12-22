@@ -23,7 +23,7 @@ def hook(sh, h, data, env, policy=None, mode=""):      # as the app does: no pol
     return r.returncode, r.stdout.decode("utf-8", "replace").replace("\r\n", "\n"), r.stderr.decode("utf-8", "replace"), time.time() - t0
 def base(proj): return {"sessionId": "5f0c-1", "timestamp": 1797910429666, "cwd": str(proj)}
 def begin(sh, env, proj, **f): return hook(sh, START, {**base(proj), "source": "new", "initialPrompt": "hello", **f.pop("data", {})}, env, **f)
-LATE = "more than could be checked in time"; late = []      # the guard's answer on a machine that is too busy: a refusal to be safe, no judgement of the text. Ask again
+LATE = "too long to be checked for secrets in time"; late = []      # the guard's answer on a machine that is too busy: a refusal to be safe, no judgement of the text. Ask again
 def calm(f, *a):
     for _ in range(4):
         r = f(*a)
@@ -116,7 +116,8 @@ def hooks(sh):
         ("the input as text", 2, call("create", json.dumps({"path": note_, "file_text": KEY}), proj)), ("an edit that takes a key out", 0, call("edit", {"path": note_, "old_str": KEY, "new_str": "- in the vault"}, proj)),
         ("other capitals", 2, call("create", {"path": note_.replace(".claude", ".Claude"), "file_text": KEY}, proj)), ("the repo's notes", 2, call("edit", {"path": str(proj / "CLAUDE.local.md"), "old_str": "a", "new_str": KEY}, proj)),
         ("a key in a project file", 0, call("create", {"path": str(proj / "a.txt"), "file_text": KEY}, proj)), ("a project file that talks about the folder", 0, call("create", {"path": str(proj / "a.md"), "file_text": "notes are in ~/.claude/rules/a.md\n" + KEY}, proj)),
-        ("a shell command", 2, call("powershell", {"command": f"'{KEY}' | Add-Content $HOME\\.claude\\rules\\a.md"}, proj)), ("a line typed into a shell", 2, call("write_powershell", {"shellId": "1", "input": f"'{KEY}' | Add-Content $HOME\\.claude\\rules\\a.md"}, proj)),
+        ("a number in pointed brackets", 0, call("create", {"path": note_, "file_text": "export DB_PASSWORD in use = <0694549>\n"}, proj)), ("a value in pointed brackets", 2, call("create", {"path": note_, "file_text": "password = <" + V32 + ">\n"}, proj)),
+        ("signs that are escaped", 2, call("create", {"path": note_, "file_text": "a \\ \"b\"\tc\r\npassword: \"" + V32 + "\"\n"}, proj)), ("a shell command", 2, call("powershell", {"command": f"'{KEY}' | Add-Content $HOME\\.claude\\rules\\a.md"}, proj)), ("a line typed into a shell", 2, call("write_powershell", {"shellId": "1", "input": f"'{KEY}' | Add-Content $HOME\\.claude\\rules\\a.md"}, proj)),
         ("the older names", 2, {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": str(proj), "tool_name": "create_file", "tool_input": {"filePath": note_, "content": KEY}}), ("several edits, older names", 2, {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": str(proj), "tool_name": "multi_replace_string_in_file", "tool_input": {"explanation": "x", "replacements": [{"filePath": str(proj / "a"), "oldString": "a", "newString": "b"}, {"filePath": note_, "oldString": "a", "newString": KEY}]}}),
         ("the names of Claude Code's form", 2, {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": str(proj), "tool_name": "Write", "tool_input": {"path": note_, "file_text": KEY}})):
         r = hook(sh, GUARD, d, env); ok(P + f"guard, {name}: wanted {want}", denied(r) == want and tg.FAKE["github token"] not in r[1], r)

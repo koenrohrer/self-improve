@@ -3,7 +3,8 @@
 
 # ---------- the guard: a tool call as Copilot tells it, in the form Claude Code has. Its older kind of session ("Local") has other names for the same ----------
 function As-Claude([string]$tool, [string]$path, [string]$text) {
-  $j = @($path, $text | ForEach-Object { (@($_.Split([char]10) | ForEach-Object { ConvertTo-JsonText $_ }) -join '\n') })
+  # not ConvertTo-JsonText: that writes < as an escape, which the guard first reads as a letter, and then <0000000> looks like a value
+  $j = @($path, $text | ForEach-Object { $_.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t').Replace("`n", '\n') -creplace '[\x00-\x1f\x7f]', ' ' })
   return '{"tool_name":"' + $tool + '","file_path":"' + $j[0] + '","' + $(if ($tool -ceq 'PowerShell') { 'command' } else { 'content' }) + '":"' + $j[1] + '"}'
 }
 function Add-Values($x, [string]$name) {      # every text in the tool's input: where it writes, and what
