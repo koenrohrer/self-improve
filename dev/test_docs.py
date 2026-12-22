@@ -75,6 +75,10 @@ ok("experiments page: every number is the repo's", site.returncode == 0, (site.s
 # the README's pictures are what their script draws from the repo as it is, and every picture it shows exists
 art = subprocess.run([sys.executable, str(ROOT / "dev/readme_art.py"), "--check"], capture_output=True, text=True)
 ok("README pictures: what dev/readme_art.py draws from the repo as it is", art.returncode == 0, (art.stdout + art.stderr)[-300:])
+
+# the demo shows what the scripts print today
+demo = subprocess.run([sys.executable, str(ROOT / "dev/demo.py"), "--check"], capture_output=True, text=True)
+ok("demo: what is on the screen is what the scripts print", demo.returncode == 0, (demo.stdout + demo.stderr)[-300:])
 readme = T("README.md")
 shown = re.findall(r'(?:src|srcset)="([^"]+)"', readme) + [l for l in re.findall(r"\]\(([^)#\s]+)", readme) if not l.startswith("http")]
 lost = [p for p in shown if not (ROOT / p).exists()]
