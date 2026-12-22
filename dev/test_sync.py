@@ -241,6 +241,21 @@ def main():
                 a.run("note", "vault", step, f + " two", stdin=f + " three\n" if step == "--replace" else ""); a.quiet(True); a.sync(); b.note("vault", f + " four", opt=("--replace", f + " one")); b.quiet(True); oa, ob = settle(a, b, c)
                 ok(f"{how}: two steps here with a sync between, and one there: {says}", a.lines()["vault"] == b.lines()["vault"] and all(any(says in x and f + " four" in x and ((f + " three") in x) == (step == "--replace") for x in a.conflicts(o)) for o in (oa, ob)), oa + ob)
 
+        with Box() as root:
+            a, b, c = pair(root, how)
+            def hand(h, old, new): f = h.path("vault.md"); f.write_bytes(f.read_bytes().replace(old.encode(), new.encode()))
+            for ways, removed in (("hand command", False), ("command hand", False), ("hand command", True)):
+                f = f"{ways} {removed}"; a.note("vault", f + " zero", f + " one", f + " last"); settle(a, b, c); a.quiet(False); b.quiet(False)
+                for w, x, y in zip(ways.split(), ("one", "two"), ("two", "three")):
+                    if w == "hand": hand(a, f"{f} {x}", f"{f} {y}")
+                    else: a.note("vault", f"{f} {y}", opt=("--replace", f"{f} {x}"))
+                a.run("note", "vault", "--remove", f + " zero")
+                if removed: b.run("note", "vault", "--remove", f + " one")
+                else: b.note("vault", f + " four", opt=("--replace", f + " one"))
+                a.quiet(True); b.quiet(True); oa, ob = settle(a, b, c); want = {f + " three"} | (set() if removed else {f + " four"})
+                got = {x[2:].split(" (2")[0] for x in a.lines()["vault"] if f in x}
+                ok(f"{how}: changed here by {ways.replace(' ', ' and then by ')}, {'removed' if removed else 'changed'} there: one conflict, and the line removed beside it is gone", same(a, b) and got == want | {f + " last"} and all(len(z := [x for x in a.conflicts(o) if f in x]) == 1 and all(w in z[0] for w in want) for o in (oa, ob)), oa + ob + str(got))
+
     # ---- what does not leave, and what is not taken in
     if section("secrets and strangers"):
         with Box() as root:

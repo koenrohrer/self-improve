@@ -91,7 +91,7 @@ sync_files() {  # -> LT, LF: the topics here and their files; SKIP: topics that 
   done
 }
 sync_diff() {  # sync_diff TOPIC FILE: adds to GONE (entries no longer in the file, GPAIR = the new line in their place) and NEWT NEWX (topic and text of lines that are new)
-  local line cur=() used=() i j k a=-1 v=() vk=() n0=${#NEWT[@]} na=() nn=() was
+  local line cur=() used=() i j k a=-1 v=() vk=() n0=${#NEWT[@]} na=() nn=() was gone=() at=() g0
   [ -n "$2" ] && { read_lines "$2"; for line in "${L[@]}"; do is_fact "$line" && cur+=("$line"); done; }
   HERE_N=$((HERE_N + ${#cur[@]}))
   sync_range "$1"
@@ -104,23 +104,36 @@ sync_diff() {  # sync_diff TOPIC FILE: adds to GONE (entries no longer in the fi
   for (( j = 0; j < ${#cur[@]}; j++ )); do                        # a new line, and the last known one in front of it
     if [ -n "${used[$j]:-}" ]; then a=$j; else na+=("$a"); nn+=("$j"); NEWT+=("$1"); NEWX+=("${cur[$j]}"); NEWI+=(-1); fi
   done
-  # which new line replaces which old one: the history of changes says it. For a line it does not know, one changed by hand, the place says it: between the same neighbours
+  # which new line replaces which old one? The history of changes is followed back from each new line, until it meets a line that is gone or the command that added it
   a=-1
-  for (( j = 0; j < ${#nn[@]}; j++ )); do for (( i = 0; i < ${#HID[@]}; i++ )); do [ "${HADD[$i]}" = "${cur[${nn[$j]}]}" ] && na[$j]=known; done; done
   for (( k = 0; k < ${#v[@]}; k++ )); do
-    if [ "${vk[$k]}" != -1 ]; then a="${vk[$k]}"; continue; fi
-    line="${ETXT[${v[$k]}]}"; was="$line"; j=""
+    if [ "${vk[$k]}" = -1 ]; then gone+=("${v[$k]}"); at+=("$a"); GONE+=("${v[$k]}"); GPAIR+=(-1); else a="${vk[$k]}"; fi
+  done
+  [ "${#gone[@]}" -gt 0 ] || return 0
+  g0=$(( ${#GONE[@]} - ${#gone[@]} ))
+  for (( j = 0; j < ${#nn[@]}; j++ )); do
+    was="${cur[${nn[$j]}]}"
+    for (( i = ${#HID[@]} - 1; i >= 0; i-- )); do
+      [ "${HWHERE[$i]}" = "$1" ] && [ -n "$was" ] && [ "${HADD[$i]}" = "$was" ] || continue
+      case "${HOP[$i]}" in replace) was="${HOLD[$i]}" ;; add) [ "${HUND[$i]}" != 0 ] || was="" ;; esac
+      for (( k = 0; k < ${#gone[@]}; k++ )); do
+        [ "${GPAIR[$((g0 + k))]}" = -1 ] && [ "${ETXT[${gone[$k]}]}" = "$was" ] && { NEWI[$((n0 + j))]="${gone[$k]}"; GPAIR[$((g0 + k))]=$((n0 + j)); break 2; }
+      done
+    done
+    [ -n "$was" ] || na[$j]=added
+  done
+  # what is left was changed by hand at some step: there the place says it, between the same neighbours. Not for a line that a command removed
+  for (( k = 0; k < ${#gone[@]}; k++ )); do
+    [ "${GPAIR[$((g0 + k))]}" = -1 ] || continue
+    line="${ETXT[${gone[$k]}]}"; was="$line"; a="${at[$k]}"
     for (( i = 0; i < ${#HID[@]}; i++ )); do
       [ "${HWHERE[$i]}" = "$1" ] || continue
-      [ "${HOLD[$i]}" != "$line" ] || j=known
-      if [ "${HOP[$i]}" = replace ] && [ "${HOLD[$i]}" = "$was" ]; then was="${HADD[$i]}"; elif [ "${HADD[$i]}" = "$line" ]; then was="$line"; fi
+      if [ "${HADD[$i]}" = "$line" ]; then was="$line"; a="${at[$k]}"
+      elif [ "${HOLD[$i]}" = "$was" ]; then if [ "${HOP[$i]}" = replace ]; then was="${HADD[$i]}"; else a=removed; fi
+      elif [ "${HADD[$i]}" = "$was" ]; then a="${at[$k]}"; fi
     done
-    [ -n "$j" ] || was=""
-    GONE+=("${v[$k]}"); GPAIR+=(-1)
     for (( j = 0; j < ${#nn[@]}; j++ )); do
-      [ "${NEWI[$((n0 + j))]}" = -1 ] || continue
-      if [ -n "$was" ]; then [ "${cur[${nn[$j]}]}" = "$was" ] || continue; else [ "${na[$j]}" = "$a" ] || continue; fi
-      NEWI[$((n0 + j))]="${v[$k]}"; GPAIR[$(( ${#GPAIR[@]} - 1 ))]=$((n0 + j)); break
+      [ "${NEWI[$((n0 + j))]}" = -1 ] && [ "${na[$j]}" = "$a" ] && { NEWI[$((n0 + j))]="${gone[$k]}"; GPAIR[$((g0 + k))]=$((n0 + j)); break; }
     done
   done
 }
