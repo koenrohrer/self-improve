@@ -7,7 +7,8 @@
 #     of the session, and the reply before it named the line.
 # What the user wrote is read from Claude Code's own record of the session, and nothing of it is kept. Where there is no such record
 # (it can be switched off, and other apps have none here) the answer is taken as given.
-own_line() { local re='^- .*\([0-9]{4}-[0-9]{2}, told by user[^)]*\)[[:space:]]*$'; [[ $1 =~ $re ]]; }
+# A line marked "shared with the team" is not one of them: the user gave it to the team, whose word on it now holds.
+own_line() { local re='^- .*\([0-9]{4}-[0-9]{2}, told by user[^)]*\)[[:space:]]*$'; [[ $1 =~ $re && $1 != *", shared with the team)"* ]]; }
 own_plain() { printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -d '[:punct:][:space:]'; }      # letters and digits only: a quote may differ in its commas
 own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; fails without a record
   local f INPUT V said="" re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'

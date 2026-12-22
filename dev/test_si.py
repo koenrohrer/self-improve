@@ -2381,6 +2381,7 @@ for words in ("forget the note about the gateway address", "undo that", "please 
     b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: the user asks for it themselves: {words[:30]}", o.startswith("Saved:"), o)
 for words in ("don't forget the note on top of the file", "update my notes", "undo the migration", "fix the release notes", "never forget that tests come first", "please don't change the gateway note", "check my notes and change what is wrong"):
     b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: no request to change one: {words[:30]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+b = ask_box("clean up my notes"); b.write("rules/gateway.md", b.read("rules/gateway.md").replace("told by user)", "told by user, shared with the team)")); o = change(b, "--ok"); ok("own lines: one the user gave to the team follows the team", o.startswith("Saved:"), o)
 b = ask_box("clean up my notes", mode="auto"); o = change(b, "--ok"); ok("own lines: in auto mode nothing is different", o.startswith("Saved:"), o)
 b = ask_box("clean up my notes"); o = change(b, "--ok", "--answer", "yes", sid=None); ok("own lines: without the session id it asks for it", "--session" in o and o.startswith("Not changed:"), o)
 b = ask_box("clean up my notes"); o = change(b, "--ok", sid="s-other"); o2 = change(b, "--ok", "--answer", "yes", sid="s-other"); ok("own lines: without a record of the session the answer has to be named and is taken as given", o.startswith("Not changed:") and o2.startswith("Saved:"), o + o2)
