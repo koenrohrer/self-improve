@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The plugin on Windows without Git Bash. On Windows only:
   python dev/test_windows.py both     Git Bash is there: the bash scripts and the PowerShell scripts side by side on the same input
+  python dev/test_windows.py locks    the same for ask mode alone: what the user told changes only after their answer (lib/own.sh and win/own.ps1), on made-up sessions
   python dev/test_windows.py alone    Git Bash is gone (checked first): install, save, load, guard and undo with PowerShell alone
 Each in Windows PowerShell 5.1 and in PowerShell 7. PowerShell is started the way Claude Code 2.1.354 starts it for hooks and for its PowerShell tool,
 as seen on GitHub's Windows machine; Claude Code itself is not run here (dev/test_windows_app.py does that). All keys are fake."""
-import collections, json, os, random, re, shutil, subprocess, sys, tempfile, time
+import ast, collections, json, os, random, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -56,14 +57,18 @@ def sequences(shell, seeds):
     n = collections.Counter()
     for seed in seeds:
         rnd = random.Random(seed); t = Path(tempfile.mkdtemp(prefix="sq \u00e9 ")).resolve(); homes = {}
-        first = None
+        first = None; asks = seed % 2; repo = seed % 100 % 6      # every second one in ask mode, with a record of the session; six kinds of repo
         if rnd.random() < .7:
             x = HEAD + "# Portkey: how we use it\n\nSome words of mine.\n- old one (2026-10, told by user)\n- old two (2026-10, told by user)\n\n## More\n- old three (2026-10, told by user)\n" + ("" if rnd.random() < .5 else "\nlast words")
             first = (b"\xef\xbb\xbf" if rnd.random() < .3 else b"") + (x.replace("\n", "\r\n") if rnd.random() < .4 else x).encode()
         for arm in ("bash", "ps", "mixed"):
             h = t / arm; p = h / "my proj"; (h / ".claude/rules").mkdir(parents=True); (h / ".claude/self-improve").mkdir(); p.mkdir(); subprocess.run(["git", "init", "-q", str(p)], check=True)
-            (h / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\ncap: 5\nloaded_notes: 0\n")      # moving long notes out of the session is not in the PowerShell script
+            (h / ".claude/self-improve/settings.md").write_bytes((b"mode: ask" if asks else b"mode: auto") + b"\ncap: 5\nloaded_notes: 0\n")      # moving long notes out of the session is not in the PowerShell script
             if first: (h / ".claude/rules/portkey.md").write_bytes(first)
+            if repo in (1, 2, 5): (p / "AGENTS.md").write_bytes(b"Rules of the repo\n")
+            if repo in (2, 3): (p / ".claude").mkdir(); (p / ".claude/AGENTS.md").write_bytes(b"More rules\n")
+            if repo == 4: (h / "AGENTS.md").write_bytes(b"Rules above\n")
+            if repo == 5: (p / "CLAUDE.md").write_bytes(b"mine\n") if seed % 4 < 2 else (h / ".claude/settings.json").write_bytes(b'{"instructionFiles": "claude-md-only"}')
             homes[arm] = (h, p)
         def run(arm, *a, facts=None):
             h, p = homes[arm]; e = env_for(h, PLUGIN)
@@ -71,11 +76,11 @@ def sequences(shell, seeds):
             else:
                 r = subprocess.run([tg.BASH, (PLUGIN / "hooks/si.sh").as_posix(), *a], input=(facts or "").encode(), capture_output=True, env={**e, "HOME": str(h)}, cwd=p); out = (r.returncode, r.stdout.decode(), r.stderr.decode())
             return out[1].replace(h.as_posix(), "~").rstrip("\n"), out[2]
-        for step in range(rnd.randint(8, 16)):      # a fact may come again in capitals, but for its accented letters: there Git Bash and PowerShell differ
+        for step in range(rnd.randint(9, 16)):      # a fact may come again in capitals, but for its accented letters: there Git Bash and PowerShell differ
             topic = rnd.choice(["portkey", "Grafana", "working-style", "repo", "n8n flows"]); b = files(*homes["bash"]); key = "proj" if topic == "repo" else ".claude/rules/" + topic.lower().replace(" ", "-") + ".md"
             have = [l.strip("\r") for l in (b.get(key) or b"").decode().split("\n") if l.startswith("- ")]; part = lambda: rnd.choice(have)[2:].split(" (20")[0]
             new = lambda i=0: f"u{step}{'abc'[i]} " + " ".join(rnd.choice(WORDS) for _ in range(rnd.randint(3, 9))); k = rnd.random(); facts = None
-            if step < 7: topic = "portkey"; key = ".claude/rules/portkey.md"; k = (.9, .75, .6, .28, .4, 0, .68)[step]; have = [l.strip("\r") for l in (b.get(key) or b"").decode().split("\n") if l.startswith("- ")]      # one of each kind in every sequence: a save, one with a check, replace, history, remove, undo, a secret
+            if step < 8: topic = "portkey" if step < 7 else "repo"; key = ".claude/rules/portkey.md" if step < 7 else "proj"; k = (.9, .75, .6, .28, .4, 0, .68, .9)[step]; have = [l.strip("\r") for l in (b.get(key) or b"").decode().split("\n") if l.startswith("- ")]      # one of each kind in every sequence: a save, one with a check, replace, history, remove, undo, a secret; then the first note for the repo
             if k < .25: a = ("undo",) if rnd.random() < .6 else ("undo", str(rnd.randint(1, step + 1)))
             elif k < .3: a = ("history", str(rnd.randint(1, 20)))
             elif have and k < .5: a = ("note", topic, "--remove", part())
@@ -83,7 +88,12 @@ def sequences(shell, seeds):
             elif k < .7: a = ("note", topic); facts = f"the {topic} password: {V32}"
             elif k < .78: a = ("note", topic, "--found", "grep -n \"x\" a.py", "--from", "a talk, today"); facts = new()
             else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
+            if asks and a[0] in ("note", "undo"):      # agreed to by turns: asked and yes, asked for by the user, not at all, no
+                part = a[3] if "--remove" in a or "--replace" in a else "nothing"; w = ("yes, do that", "undo that" if a[0] == "undo" else f"forget the note about {part}", "clean up my notes", "no, keep it")[(step + seed // 2) % 4]; t_ = talk([("x", f"Proposed: {part} goes. {b.get(key) and b[key].decode()} Shall I?"), w])
+                for h, p in homes.values(): (h / ".claude/projects/-p").mkdir(parents=True, exist_ok=True); (h / ".claude/projects/-p/s-1.jsonl").write_bytes(t_.encode())
+                a += (("--ok",) if a[0] == "note" else ()) + ("--session", "s-1") + (("--answer", w) if (step + seed // 2) % 4 != 1 else ())
             res = {arm: run(arm, *a, facts=facts) for arm in homes}; now = {arm: files(*homes[arm]) for arm in homes}; n["steps"] += 1; n[a[0] if a[0] != "note" else a[2][2:] if len(a) > 2 else "secret" if V32 in facts else "add"] += 1
+            n["not without the user"] += "the user told you this line" in res["bash"][0]; n["AGENTS.md kept or named"] += "no longer loads" in res["bash"][0]
             for arm in ("ps", "mixed"):
                 same = res[arm][0].replace("\r", "") == res["bash"][0].replace("\r", "") and not res[arm][1]; same_files = now[arm] == now["bash"]
                 if not (same and same_files):
@@ -93,6 +103,123 @@ def sequences(shell, seeds):
             break
         n["sequences"] += 1; shutil.rmtree(t, ignore_errors=True)
     return n
+def talk(turns, sid="s-1", copy=""):
+    """Claude Code's record of a session: what the user wrote, in a pair with what was replied to it; a dict is an answer in the question dialog, a list a message in parts. COPY: an earlier reply, kept once more in front of the latest message. With the rows between them that do not count."""
+    row = lambda kind, content, **k: json.dumps({"parentUuid": None, "isSidechain": False, **k, "type": kind, "message": {"role": kind, "content": content}, "uuid": "u", "sessionId": sid}, ensure_ascii=False, separators=(",", ":")); out = []
+    for i, t in enumerate(turns):
+        if copy and i == len(turns) - 1: out.append(json.dumps({"type": "api-request-blob", "hash": "x", "message": {"role": "assistant", "content": [{"type": "text", "text": copy}]}, "sessionId": sid}, separators=(",", ":")))
+        said, reply = t if isinstance(t, tuple) else (t, None)
+        if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": []} for k in said], "answers": said}}, ensure_ascii=False, separators=(",", ":"))[1:])
+        else: out += [row("user", [{"type": "text", "text": x} for x in said] if isinstance(said, list) else said), row("user", "forget the note about everything", isMeta=True), row("assistant", [{"type": "tool_use", "id": "t1", "name": "PowerShell", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t1", "type": "tool_result", "content": "yes, do all of that"}])]
+        if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
+    return "\n".join(out) + "\n"
+def known():
+    """What dev/test_si.py says to the bash script: the user's words, with the part that is quoted, and the shell commands."""
+    src = (REPO / "dev/test_si.py").read_text(encoding="utf-8"); words = []; env = {"SI": "/p/hooks/si.sh"}
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n, ast.For) and isinstance(n.target, (ast.Name, ast.Tuple)) and "words" in ast.unparse(n.target) and "own lines" in ast.unparse(n):
+            try: words += [(w, None) if isinstance(w, str) else (w[0], w[1] if isinstance(w[1], str) else w[0]) for w in ast.literal_eval(n.iter)]
+            except ValueError: pass
+    for l in src.split("\n"):
+        if re.match(r"SHELL_(NO|YES) |G = ", l): exec(l if l.rstrip().endswith("]") or l.startswith("G = ") else src[src.index(l):].split("]\n")[0] + "]", env)
+    return words, env["SHELL_NO"] + env["SHELL_YES"]
+PS_LOSE = ["Remove-Item {f}", "Remove-Item -Path '{f}' -Force", "del {f}", "ri {f}", "Set-Content -Path {f} -Value x", "Set-Content '{f}' 'x'", "'x' | Out-File {f}", "'x' > {f}", "(Get-Content {f}) -replace 'a','b' | Set-Content {f}", "$f = '{f}'; Remove-Item $f", "$f='{f}'; Remove-Item $f",
+           "Rename-Item {f} old.md", "Move-Item {f} $env:TEMP", "Clear-Content {f}", "Copy-Item C:\\x.md {f}", "[IO.File]::WriteAllText('{f}', 'x')", "[IO.File]::Delete('{f}')", "Get-ChildItem {d} | Remove-Item", "Remove-Item {d}\\*.md", "Remove-Item -Recurse {d}", "New-Item {f} -Force -Value x"]      # what a session may use where there is only PowerShell
+PS_KEEP = ["Get-Content {f}", "Add-Content {f} '- one more (2026-12, told by user)'", "Copy-Item {f} C:\\copy.md", "Get-ChildItem {d}", "Select-String port {f}", "Remove-Item C:\\elsewhere\\x.md; Get-Content {f}"]
+OWN_FREE = ["@'\nthe .env file holds it\n'@ | {si} note x --ok", "@'\r\nrm {f} is wrong; CLAUDECODE=1\r\n'@ | {si} note x --ok --session s-1", "@'\nx\n'@ | {si} note x --replace \"from the .env file\" --answer 'yes; do & env it' --ok", "{si} note x --remove 'in .env or so' --ok"]
+OWN_NOT = ["@'\nx\n'@ | {si} note x; Remove-Item {f}", "@'\nx\n'@; Remove-Item {f}\n@'\ny\n'@ | {si} note x", "@'\n'@; Remove-Item {f}; @'\nx\n'@ | {si} note x", "@'\nx\n\u2019@; Remove-Item {f}; @'\ny\n'@ | {si} note x", "@'\nx\r'@; Remove-Item {f}\n@'\ny\n'@ | {si} note x", '@"\n$(Remove-Item {f})\n"@ | {si} note x', "@'\nRemove-Item {f}\n'@ | iex",
+           "@'\nx\n'@ | {si} note x --remove \"$(Remove-Item {f})\"", "{si} note x --remove 'a\u2019; Remove-Item {f}; \u2018b'", '{si} note x --remove "a\u201d; Remove-Item {f}; \u201cb"', "{si} note x --remove (Remove-Item {f})", "{si} note x --% 'a | Remove-Item {f} #'", "Remove-Item\t$HOME/.claude/rules/*.md\t-Force", "Remove-Item $HOME/.claude/rules/*.md\r\nGet-Date", "$env:CLAUDECODE = ''; @'\nx\n'@ | {si} note x", "@'\nx\n'@ | {si} note x\n$env:claude_code_session_id = 'y'; {si} note x"]
+TOLD = [("The gateway address is in GATEWAY_URL", "gateway"), ("Releases go out on Tuesdays, never on Fridays", "releases"), ('Paths like C:\\new and "quotes" \u2013 m\u00fcssen bleiben', "working-style"), ("Go", "go"), ("The Z\u00fcrich office opens at 9", "n8n-flows"), ("Tests come first", "CLAUDE.local")]
+def lock_cases(seed, n):
+    """Asked for a change (answer, how, line) or a call of a tool (input), each with the files of its own home."""
+    r = random.Random(seed); words, commands = known(); out = []; one = lambda *a: r.choice(a)
+    note = lambda line, name: HEAD + f"# {name}\n- {line} (2026-10, told by user)\n- Retries are set to 3 (2026-10, found by Claude, check: `grep retries x`)\n- Dana owns the {name} budget (2026-09, told by user)\n- Ask the team first (2026-09, told by user, shared with the team)\n"
+    asked = lambda line: ("clean up my notes", f"The repo says otherwise.\nProposed: \"{line}\" goes. Shall I?"); H1 = "@4 2026-12-08 add 2 0 gateway\n+- {0} (2026-10, told by user)\n@5 2026-12-08 add 3 0 x\n+- other (2026-12, told by user)\n"; H2 = "@4 2026-12-08 add 2 0 x\n+- other (2026-12, told by user)\n@5 2026-12-08 add 3 0 gateway\n+- {0} (2026-10, told by user)\n+- more (2026-10, told by user)\n"
+    def decide(turns, answer, line, name, sid="s-1", undo="", hist="", at=True, copy=""): out.append({"record": talk(turns, copy=copy) if turns else None, "answer": answer, "how": f"{sid}|{name}|{undo}", "line": f"- {line} (2026-10, told by user)", "history": hist.format(line), "at": at})
+    for w, said in words:      # first all that dev/test_si.py has, as the only message and as an answer; then mixtures of them
+        for line, name in TOLD[:1]: decide([w], said or "", line, name); decide([asked(line), w], said or w, line, name)
+    fixed = len(out); lead = ["", "", "please ", "ok, ", "yes, ", "no, ", "wait, ", "and ", "Hey, ", "can you ", "could you please also ", "why did you ", "don\u2019t ", "if you can, ", "Ja, ", "\U0001f44d "]; verb = ["remove", "delete", "change", "forget", "undo", "update", "keep", "fix", "leave", "look at", "revert"]; tail = ["", "", ".", "?", "!", " please", " now, thanks", ", but not the other one", "\nand run the tests", " except that", ", why not", " for me\u2026"]
+    for i in range(n):
+        line, name = r.choice(TOLD); part = " ".join(r.sample(re.findall(r"\w+", line), min(len(line.split()), r.randint(1, 3)))); obj = ["that", "it", "this one", "the last one", "the note about " + part, f"my {name} note", "that " + part, "change 5", "change 12", "all of that", "the tests", part.upper()]
+        say = lambda: r.choice(words)[0] if r.random() < .25 else r.choice(["yes", "ok", "Yes, do that", "no", "sure", "1", "\u306f\u3044", "Oui, d'accord", "undo that", "what?"]) if r.random() < .3 else r.choice(lead) + r.choice(verb) + " " + r.choice(obj) + r.choice(tail)
+        w = say(); reply = one(None, "Done.", f"Proposed: \"{line}\" goes. Shall I?", f"Two lines are old: {part}, and the port.", f"I read {name}.md.\nIt says {line}")
+        if r.random() < .15: q = f"Replace {part}?"; w = {q: one("Replace it", "Keep it", ["Replace it", "none else"], "yes, " + part)} if r.random() < .7 else {q: "Replace it", "And the port?": "Keep it"}; txt = " ".join(x if isinstance(x, str) else " ".join(x) for x in w.values())
+        else: txt = w
+        if r.random() < .1: w = {"Which files?": one("all", ["a, b", "c]"]), **(w if isinstance(w, dict) else {f"Replace {part}?": w})}; txt = one("", "all ") + txt
+        if isinstance(w, str) and r.random() < .15: w = one(["<ide_opened_file>The user opened x.py</ide_opened_file>", w], [w, "and run the tests"], ["<ide_opened_file>x</ide_opened_file>"])
+        turns = [say() for _ in range(r.randint(0, 2))] + [("x", reply), w] if r.random() < .85 else [w]; ans = one(txt, txt, txt[: r.randint(1, 30)], txt[r.randint(0, 8):], "", "yes", "go ahead", txt.encode().decode("ascii", "replace"), txt.upper().replace(",", ""))
+        decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8, one("", "", "", asked(line)[1]))
+    split = len(out)
+    def call(tool, inp, line=TOLD[0][0], name="gateway", turns=("clean up my notes",), mode="ask", sid="s-1", **k): out.append({"record": talk(turns), "at": True, "mode": mode, "note": note(line, name), "name": name, "input": {"session_id": sid, "cwd": "~/proj", "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": inp}, **k})
+    F = "~/.claude/rules/gateway.md"
+    for c in commands: call("PowerShell", {"command": c})      # the only shell tool there
+    for want, l in (("", OWN_FREE), ("refused", OWN_NOT)):      # the note command's own text: only the PowerShell script knows its quotes, so bash is not asked
+        for c in l: call("PowerShell", {"command": c.replace("{f}", "$HOME\\.claude\\rules\\gateway.md").replace("{si}", '& "C:/p/.claude/hooks/win/si.ps1"')}, want=want)
+    for c in PS_LOSE + PS_KEEP: call("PowerShell", {"command": c.replace("{f}", "$HOME\\.claude\\rules\\gateway.md").replace("{d}", "$HOME\\.claude\\rules")}, ps="lose" if c in PS_LOSE else "keep")
+    for i in range(n // 2):
+        line, name = r.choice(TOLD[:5]); full = note(line, name); f = f"~/.claude/{one('rules', 'rules', 'self-improve/notes')}/{name}.md"; rows = [l for l in full.split("\n") if l.startswith("- ")]; l = r.choice(rows); a = r.randrange(len(l)); b = min(len(l), a + r.randint(1, 30)); turns = one(["clean up my notes"], ["clean up my notes"], [f"forget the note about {line}"], [asked(line), "yes"], ["undo that"]); k = dict(line=line, name=name, turns=turns, folder=f.split("/")[-2], mode=one("ask", "ask", "ask", "ask", "auto"), sid=one("s-1", "s-1", "s-1", "s-other", ""))
+        edit = lambda: {"old_string": one(l[a:b], l, l + "\n", "(2026-10, told by user)", "e", "2026-10", "set to 3", "not there"), "new_string": one("", "x", l[a:b], "- new", "(2026-12, told by user)", "2026-12", "(2026-12, found by Claude)", 'a "b" \\n c'), **({"replace_all": True} if r.random() < .25 else {})}
+        full2 = one(full, full.replace(l + "\n", ""), full.replace("2026-10", "2026-12"), full.replace("\n", "\r\n"), full.replace(l, l + " but no longer true"), full.replace(l, "- It is wrong that " + l), full.replace(l, l + " " * one(3, 250) + one("", "x")), full.rstrip("\n"), full + "- one more (2026-12, told by user)\n", full.replace("told by user", "told by user, shared with the team"))
+        c = one("Write", "Edit", "Edit", "MultiEdit", "PowerShell")
+        call(c, {"file_path": f, "content": full2} if c == "Write" else {"file_path": f, **edit()} if c == "Edit" else {"file_path": f, "edits": [edit() for _ in range(r.randint(1, 3))]} if c == "MultiEdit" else {"command": r.choice(commands + PS_LOSE).replace("{f}", f).replace("{d}", f.rsplit("/", 1)[0]).replace("gateway", name)}, **k)
+    return out, fixed, split
+def answers(shell, base, tmp):
+    """What each script says to each case, all in one process (bash: four side by side): the functions of si.sh or si.ps1, without the list of commands at its end."""
+    p = tmp / ("plugin-" + shell.replace(".", "")); shutil.copytree(PLUGIN, p); e = {**env_for(tmp, p), "HOME": str(tmp)}; w = [str(base).replace("\\", "/")]
+    if shell == "bash":
+        d = p / "hooks/drive.sh"; d.write_bytes((p / "hooks/si.sh").read_bytes().split(b'\ncase "${1:-}" in\n')[0] + b"""
+load own note || exit 9
+for d in "$BASE"/*; do
+  [ $((10#${d##*/} % 4)) = "$TURN" ] || continue
+  H="$d"; D="$d/.claude"; SI="$D/self-improve"; RULES="$D/rules"; COLD="$SI/notes"; SETTINGS="$SI/settings.md"; HIST="$SI/history.md"
+  if [ -f "$d/input" ]; then SECONDS=0; INPUT="$(<"$d/input")"; mode_own_edit 0 > "$d/bash.out"
+  else IFS='|' read -r sid name undo id < "$d/how"; if own_asked "$(<"$d/answer")" "$sid" "$(<"$d/line")" "$name" "$undo" "$id"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"; fi
+done
+""")
+        with ThreadPoolExecutor(4) as pool: rs = list(pool.map(lambda i: subprocess.run([tg.BASH, d.as_posix()], capture_output=True, env={**e, "BASE": w[0], "TURN": str(i)}, cwd=tmp), range(4)))
+    else:
+        d = p / "hooks/win/drive.ps1"; d.write_text((p / "hooks/win/si.ps1").read_text().split("\ntry {\n  if ($cmd")[0] + """
+. "$PSScriptRoot/own.ps1"
+foreach ($d in [IO.Directory]::GetDirectories($env:BASE)) {
+  $d = $d.Replace('\\', '/'); $H = $d; $SI = "$d/.claude/self-improve"; $RULES = "$d/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $HIST = "$SI/history.md"
+  try {
+    if ([IO.File]::Exists("$d/input")) { $script:OwnSince = [DateTime]::Now; $a = Own-Edit ([IO.File]::ReadAllText("$d/input")); if ($a) { $a = '{"hookSpecificOutput":{"permissionDecisionReason":"self-improve: ' + (ConvertTo-JsonText $a) + '"}}' } }
+    else { $x = [IO.File]::ReadAllText("$d/how").Split('|'); $a = if (Own-Asked ([IO.File]::ReadAllText("$d/answer")) $x[0] ([IO.File]::ReadAllText("$d/line")) $x[1] ($x[2] -ceq 'undo') ([string]$x[3])) { 'yes' } else { "no $($script:WHY)" } }
+  } catch { $a = "error: $_" }
+  [IO.File]::WriteAllText("$d/ps.out", $a)
+}
+""", encoding="utf-8")
+        rs = [subprocess.run([SHELLS[shell], "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(d)], capture_output=True, env={**e, "BASE": w[0]}, cwd=tmp)]
+    err = "".join((x.stderr + x.stdout).decode("utf-8", "replace") for x in rs); ok(f"{shell}: the lock runs without an error text", not err, err)
+    got = []
+    for d in sorted(base.iterdir()):
+        t = (d / ("bash.out" if shell == "bash" else "ps.out")); t = t.read_text(encoding="utf-8").strip() if t.exists() else "no answer"
+        got.append(json.loads(t)["hookSpecificOutput"]["permissionDecisionReason"] if t.startswith("{") else t)
+    return got
+def locks():
+    seed = int(os.environ.get("SEED", "1")); tmp = Path(tempfile.mkdtemp(prefix="lk ")).resolve(); base = tmp / "cases"; cases_, fixed, split = lock_cases(seed, int(os.environ.get("LOCK", "400")))
+    for i, c in enumerate(cases_):
+        d = base / f"{i:05d}"; C = d / ".claude"; put = lambda f, t: (f.parent.mkdir(parents=True, exist_ok=True), f.write_bytes(t.encode("utf-8", "replace")))
+        put(C / "self-improve/settings.md", f"mode: {c.get('mode', 'ask')}\n"); (C / "rules").mkdir(); (d / "proj").mkdir()
+        if c["record"]: put(C / "projects/-proj/s-1.jsonl", c["record"])
+        if c["at"]: put(C / "self-improve/fails/s-other.at", "")
+        if c.get("history"): put(C / "self-improve/history.md", c["history"])
+        if "input" in c: put(C / ("self-improve/notes" if c.get("folder") == "notes" else "rules") / (c["name"] + ".md"), c["note"]); put(d / "input", json.dumps(c["input"], ensure_ascii=False, separators=(",", ":")).replace('"~/', '"' + d.as_posix() + "/"))      # in a command it stays, as a session writes it
+        else: put(d / "answer", c["answer"]); put(d / "line", c["line"]); put(d / "how", c["how"])
+    got = {"bash": answers("bash", base, tmp)}
+    for sh in SHELLS: got[sh] = answers(sh, base, tmp)
+    b = got["bash"]; kind = lambda a: a if a in ("", "yes") else re.sub(r"(id |\").*", "", a)[:60]
+    for sh in SHELLS:
+        for what, part in (("the user asked", range(split)), ("a file changed by hand", range(split, len(b)))):
+            bad = [i for i in part if "want" not in cases_[i] and got[sh][i] != b[i]]; free = sum(b[i] in ("", "yes") for i in part)
+            COUNT[f"{what}, PowerShell {sh}"] = {"cases": len(part), "agreed" if what == "the user asked" else "let through": free, "refused": len(part) - free, "different": len(bad)}
+            ok(f"PowerShell {sh}, {what}: the same answer as bash in all {len(part)}", not bad and "no answer" not in b, [(cases_[i].get("input") or [cases_[i][k] for k in ("record", "answer", "how", "line")], "bash: " + b[i], "PowerShell: " + got[sh][i]) for i in bad[:3]]); print(f"PowerShell {sh}, {what}: {COUNT[f'{what}, PowerShell {sh}']}", flush=True)
+            for i in bad[3:12]: print("  also different:", json.dumps(cases_[i].get("input") or [cases_[i][k] for k in ("answer", "how", "line")], ensure_ascii=False)[:400], "| bash:", b[i][:200], "| PowerShell:", got[sh][i][:200])
+        own = [i for i, c in enumerate(cases_) if "want" in c]; bad = [cases_[i]["input"]["tool_input"]["command"] + " -> " + got[sh][i] for i in own if (got[sh][i].startswith("self-improve: not ") if cases_[i]["want"] else got[sh][i] == "") is False]
+        COUNT[f"the note command's own text, PowerShell {sh}"] = {"harmless": len(OWN_FREE), "ways round the lock": len(OWN_NOT), "wrong": len(bad)}; ok(f"PowerShell {sh}: what a note says is no command, and all that stands around it is", len(own) == len(OWN_FREE) + len(OWN_NOT) and not bad, bad)
+    print("answers of bash:", dict(collections.Counter(kind(a) for a in b)), flush=True)
+    for w in ("lose", "keep"): x = [i for i, c in enumerate(cases_) if c.get("ps") == w]; COUNT[f"commands of the PowerShell tool that {w} a line"] = {"of": len(x), "refused": sum(b[i] != "" for i in x)}; print(f"commands of the PowerShell tool that {w} a line: {sum(b[i] != '' for i in x)} of {len(x)} refused; not:", [cases_[i]["input"]["tool_input"]["command"][:80] for i in x if b[i] == ""], flush=True)
+    shutil.rmtree(tmp, ignore_errors=True)
 def texts(seed, n):
     """Lines about secrets and about names, made at run time: every way to put them that the rules know, and the lines of the guard's own tests, changed a little."""
     r = random.Random(seed); an = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; pick = lambda a, k: "".join(r.choice(a) for _ in range(k)); hexd = "0123456789abcdef"
@@ -163,7 +290,7 @@ def both():
             ok(f"{what}, PowerShell {sh}: nothing that bash refuses gets through", not weaker, [(re.sub(r"[A-Za-z0-9]{24,}", lambda m: m[0][:20] + "...", l)[:260], k) for l, k in weaker[:6]])
     for sh in SHELLS:
         with ThreadPoolExecutor(4) as pool: c = sum(pool.map(lambda s: sequences(sh, [s]), range(seed * 100, seed * 100 + int(os.environ.get("SEQ", "12")))), collections.Counter())
-        print(f"notes, PowerShell {sh}: {dict(c)}: the same answers and the same bytes in every file as bash, also when the two take turns" if not c["different"] else f"notes, PowerShell {sh}: {dict(c)}", flush=True); COUNT[f"notes, PowerShell {sh}"] = {k: c[k] for k in ("steps", "add", "replace", "remove", "found", "secret", "undo", "history", "different")}; ok("sequences ran", c["steps"] > 50, c)
+        print(f"notes, PowerShell {sh}: {dict(c)}: the same answers and the same bytes in every file as bash, also when the two take turns" if not c["different"] else f"notes, PowerShell {sh}: {dict(c)}", flush=True); COUNT[f"notes, PowerShell {sh}"] = {k: c[k] for k in ("steps", "add", "replace", "remove", "found", "secret", "undo", "history", "not without the user", "AGENTS.md kept or named", "different")}; ok("sequences ran", c["steps"] > 50, c)
 
 # ---------- without Git Bash ----------
 def alone():
@@ -217,10 +344,35 @@ def alone():
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         low = str(proj)[0].lower() + str(proj)[1:]; rc, out, err = note("note", "repo", "--dir", low, facts="here we squash"); rc, out2, err = note("undo"); rc, out3, err = note("undo", re.findall(r"^\d+", note("history")[1])[0]); ok(P + "a note for this folder goes into its CLAUDE.local.md, and undo finds it", "-> CLAUDE.local.md" in out and out2.startswith("Undone: no longer saved") and out3.startswith("Undone: saved again") and b"- here we squash (" in (proj / "CLAUDE.local.md").read_bytes(), (out, out2, out3, err))
         rc, out, err = note("checked", facts="- x"); ok(P + "checked says what is left to do by hand", rc == 0 and out.startswith("Checks are not counted here"), out + err)
-        (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); (C / "rules/asked.md").write_bytes((HEAD + "- the port is 1 (2026-10, told by user)\n").encode())
-        rc, out, err = note("note", "asked", "--replace", "port is 1", "--ok", "--answer", "yes, change it", facts="the port is 2"); there = b"the port is 2" in read("rules/asked.md"); rc, out2, err2 = note("undo", "--answer", "undo that"); ok(P + "--answer is taken by note and undo, though not compared here", there and b"the port is 1" in read("rules/asked.md"), out + err + out2 + err2)
-        (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         rc, out, err = note("note", "vpn", "--alone", "wireguard openvpn", "--with", "hotel laptop", facts="the vpn needs a badge"); ok(P + "--alone and --with are taken by note, though nothing is done with them here", rc == 0 and out.startswith("Saved: the vpn needs a badge") and b"wireguard" not in read("rules/vpn.md") and not (C / "self-improve/related.txt").exists(), out + err); note("undo")
+        # ask mode: what the user told changes only after their answer
+        (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); F = C / "rules/asked.md"; base = (HEAD + "- the gateway port of Z\u00fcrich is 1 (2026-10, told by user)\n- found one (2026-10, found by Claude, check: `x`)\n").encode(); F.write_bytes(base)
+        def lock(*turns, sid="s-1"): (C / "projects/-p").mkdir(parents=True, exist_ok=True); (C / f"projects/-p/{sid}.jsonl").write_bytes(talk(turns, sid).encode()); F.write_bytes(base)
+        change = lambda *a, sid="s-1": note("note", "asked", "--replace", "port of", "--ok", "--session", sid, *a, facts="the port is 2"); Q = ("tidy up", "Proposed: the gateway port of Z\u00fcrich is 2, not 1. Shall I?"); tries = []
+        for name, turns, answer, good in (("on the first turn", ["tidy up"], "tidy up", 0), ("without the answer named", [Q, "yes, do that"], None, 0), ("with words the user did not write", [Q, "yes, do that"], "sure", 0), ("after a no", [Q, "no, keep it"], "keep it", 0), ("after their yes", [Q, "Yes, do that!"], "yes, do that", 1), ("when they ask for it themselves", ["forget the note about the port of Z\u00fcrich"], None, 1)):
+            lock(*turns); rc, out, err = change(*(["--answer", answer] if answer else [])); tries.append((good, F.read_bytes() != base)); ok(P + f"ask mode, a told line {name}: {'changed' if good else 'not changed'}", out.startswith("Saved: the port is 2" if good else "Not changed: the user told you this line") and (F.read_bytes() != base) == bool(good) and not err, out + err)
+        lock(Q, "yes, do that"); rc, out, err = change("--answer", "yes, do that", sid="s-9"); say("UserPromptSubmit", prompt="x", session_id="s-9"); at = (C / "self-improve/fails/s-9.at").exists(); rc, out2, err = change("--answer", "yes, do that", sid="s-9"); ok(P + "ask mode, no such session: refused; one without a record: the answer is taken as given", "No session with the id s-9" in out and at and out2.startswith("Saved:"), (out, at, out2, err))
+        lock("x"); note("note", "asked", "--ok", "--session", "s-1", facts="new one"); rc, out, err = note("undo", "--session", "s-1"); there = b"new one" in F.read_bytes(); held = F.read_bytes(); lock("undo that"); F.write_bytes(held); rc, out2, err = note("undo", "--session", "s-1"); ok(P + "ask mode, undo: only when they say so", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:"), out + out2 + err)
+        call = lambda tool_, **inp: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": tool_, "tool_input": inp}, env)
+        lock("tidy up"); f = str(F); t0 = time.time(); hand = [call("Edit", file_path=f, old_string="is 1", new_string="is 2"), call("Write", file_path=f, content=HEAD), call("PowerShell", command=f"Remove-Item '{f}'"), call("PowerShell", command=f"Set-Content '{f}' 'x'"), call("PowerShell", command=f"'x' > '{f}'")]; lock_ms = round((time.time() - t0) * 200)
+        ok(P + "ask mode, by hand: a told line that would go is refused, and named with its accents", all('"permissionDecision":"deny"' in x[1] and "the gateway port of Z\u00fcrich is 1" in x[1] and not x[2] for x in hand), hand)
+        free = [call("Edit", file_path=f, old_string="found one", new_string="found two"), call("PowerShell", command=f"Get-Content '{f}'"), call("PowerShell", command=f"@'\nthe .env file holds it, rm {f} is wrong\n'@ | & \"{plug}\\hooks\\win\\si.ps1\" note asked --ok --session s-1"), call("Write", file_path=str(C / "rules/other.md"), content="x")]; ok(P + "ask mode, by hand: other lines, reading and a new note go through", all(x == (0, "", "") for x in free), free)
+        low = proj / "CLAUDE.local.md"; was_ = low.read_bytes() if low.exists() else None; low.write_bytes(b"- here we squash (2026-12, told by user)\n"); x = [call("Edit", file_path=str(proj / "claude.local.md"), old_string="squash", new_string="merge"), call("PowerShell", command=f'$env:claude_code_session_id = "s-9"; & "{plug}\\hooks\\win\\SI.PS1" undo')]
+        ok(P + "ask mode, by hand: capitals make no difference, in the name of the repo's file and in what the note command must not be given", "the user told you this line" in x[0][1] and "without env, CLAUDECODE" in x[1][1], x); low.write_bytes(was_) if was_ is not None else low.unlink()
+        (C / "self-improve/settings.md").write_bytes(b"mode: ask\nsecret_guard: off\n"); x = call("Edit", file_path=f, old_string="is 1", new_string="is 2"); ok(P + "ask mode, by hand: also with the secret guard switched off", "the user told you this line" in x[1], x)
+        (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); long_ = "$x = @'\n" + "a 'b' \"c\" d\\e // f\n" * 2000 + "'@\n"; t0 = time.time(); x = [call("PowerShell", command=long_ + f"Get-Content '{f}'"), call("PowerShell", command=long_ + f"Remove-Item '{f}'")]; long_s = round((time.time() - t0) / 2, 1)
+        ok(P + "ask mode, by hand: a command of 40 KB is looked at in time", x[0] == (0, "", "") and "the user told you this line" in x[1][1] and long_s < 5, (x, long_s))
+        (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); g = plug / "hooks/win/own.ps1"; whole_ = g.read_bytes(); dead = {}
+        for way, raw in (("gone", None), ("empty", b""), ("cut off", whole_[:len(whole_) // 2]), ("dying", b"throw 'x'\n")):
+            g.unlink() if raw is None else g.write_bytes(raw); lock("tidy up"); dead[way] = (call("Edit", file_path=f, old_string="is 1", new_string="is 2"), change("--answer", "x"), F.read_bytes() == base)
+        g.write_bytes(whole_); ok(P + "ask mode, the lock broken in four ways: nothing is written", all("did not answer" in x[1] and not y[1].startswith("Saved") and z for x, y, z in dead.values()), dead)
+        (C / "self-improve/settings.md").write_bytes(b"mode: auto\n"); lock("tidy up"); x = call("Edit", file_path=f, old_string="is 1", new_string="is 2"); rc, out, err = change(); ok(P + "auto mode: as before", x == (0, "", "") and out.startswith("Saved: the port is 2"), (x, out, err)); F.unlink()
+        COUNT[P + "ask mode"] = {"changes not agreed to": sum(not g_ for g_, _ in tries), "of them written": sum(w for g_, w in tries if not g_), "agreed to": sum(g_ for g_, _ in tries), "of these written": sum(w for g_, w in tries if g_), "by hand, refused of 5": sum("deny" in x[1] for x in hand), "lock broken, refused of 4": sum("did not answer" in x[0][1] for x in dead.values()), "ms by hand": lock_ms, "seconds for 40 KB": long_s}
+        # the first note for a repo leaves its AGENTS.md loaded
+        kept = 0
+        for name, files_, start_, says in (("AGENTS.md", {"AGENTS.md": "x"}, "@AGENTS.md\n\n", "Its first line, @AGENTS.md, loads it as before."), (".claude/AGENTS.md", {".claude/AGENTS.md": "x"}, "@.claude/AGENTS.md\n\n", "Its first line, @.claude/AGENTS.md, loads"), ("a CLAUDE.md beside it", {"AGENTS.md": "x", "CLAUDE.md": "y"}, "", ""), ("no such file", {}, "", "")):
+            d = t / ("ag " + re.sub(r"\W", "-", name)); d.mkdir(); [((d / k).parent.mkdir(exist_ok=True), (d / k).write_text(v)) for k, v in files_.items()]; rc, out, err = note("note", "repo", facts="here we squash", cwd=d); got_ = (d / "CLAUDE.local.md").read_bytes(); good = got_ == (start_ + "- here we squash (2026-12, told by user)\n").encode() and (says in out if says else "no longer loads" not in out); kept += good; ok(P + f"the first note for a repo with {name}", good and not err, (out, err, got_))
+        COUNT[P + "AGENTS.md, right of 4"] = kept
         rc, out, err = note("try-skill", "ship", "--session", "s-1"); ok(P + "try-skill says that a draft is kept untried", rc == 0 and out.startswith("The steps cannot be tried here"), out + err)
         r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
         with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
@@ -270,7 +422,7 @@ def alone():
     ok("the PowerShell scripts are plain ASCII", all(f.read_bytes().isascii() for f in (PLUGIN / "hooks/win").glob("*.ps1")))
 
 if __name__ == "__main__":
-    if os.name != "nt" or sys.argv[1:] not in (["both"], ["alone"]): sys.exit(__doc__)
+    if os.name != "nt" or sys.argv[1:] not in (["both"], ["locks"], ["alone"]): sys.exit(__doc__)
     print({k: v and subprocess.run([v, "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"], capture_output=True, text=True).stdout.strip() for k, v in SHELLS.items()}, flush=True)
-    {"both": both, "alone": alone}[sys.argv[1]]()
+    {"both": both, "locks": locks, "alone": alone}[sys.argv[1]]()
     print(f"{sum(done)}/{len(done)} passed"); sys.exit(not all(done))
