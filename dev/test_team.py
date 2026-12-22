@@ -22,7 +22,9 @@ OWN = {"rules/colors.md": NOTE.format("Colors") + "- Charts for the board use th
 
 class World:
     """A remote, Dana's clone, and Sam: a home folder with notes and a clone that company_notes names."""
+    n = 0
     def __init__(self, files, own=None, folder="team-notes", update="company_update: on\n"):
+        World.n += 1; self.lang = {} if World.n % 2 else {"LANG": "en_US.UTF-8"}      # every other one as in a Mac's own terminal, where the old bash counts letters and not bytes
         self.d = Path(tempfile.mkdtemp(dir=TOP)); self.home = self.d / "sam"; self.c = self.home / ".claude"; self.dana = self.d / "dana"; self.proj = self.d / "proj"; self.proj.mkdir(); self.dana.mkdir()
         git(self.dana, "init", "-q", "-b", "main"); [put(self.dana / k, v) for k, v in files.items()]; git(self.dana, "add", "-A"); git(self.dana, "commit", "-qm", "one")
         self.origin = self.d / "origin.git"; git(self.d, "clone", "-q", "--bare", str(self.dana), str(self.origin)); git(self.dana, "remote", "add", "origin", str(self.origin))
@@ -33,7 +35,7 @@ class World:
     def hook(self, event, sid, env=None, **f):
         out = err = ""; rc = 0
         for h in [h for g in HOOKS[event] for h in g["hooks"] if not h.get("async")][-1:]:      # the last one: at the start of a session the first only prints the rules
-            e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": PLUGIN.as_posix(), "SELF_IMPROVE_STEER": "light", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}, **(env or {})}
+            e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": PLUGIN.as_posix(), "SELF_IMPROVE_STEER": "light", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **self.lang, **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}, **(env or {})}
             if NT: e["USERPROFILE"] = str(self.home)
             p = subprocess.run([BASH, "-c", h["command"]], input=json.dumps({"session_id": sid, "cwd": self.proj.as_posix(), **f}), capture_output=True, text=True, encoding="utf-8", env=e, cwd=self.proj)
             out += p.stdout; err += p.stderr; rc |= p.returncode
@@ -41,7 +43,7 @@ class World:
     def start(self, sid, **k): return self.hook("SessionStart", sid, source="startup", **k)
     def ask(self, sid, text="run the tests", **k): return self.hook("UserPromptSubmit", sid, prompt=text, **k)
     def cmd(self, *a, env=None):
-        p = subprocess.run([BASH, (PLUGIN / "hooks/si.sh").as_posix(), *a], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env={**os.environ, "HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-21", **(env or {})}, cwd=self.proj); return p.stdout + p.stderr
+        p = subprocess.run([BASH, (PLUGIN / "hooks/si.sh").as_posix(), *a], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env={**os.environ, "HOME": str(self.home), "USERPROFILE": str(self.home), "SELF_IMPROVE_TODAY": "2026-12-21", **self.lang, **(env or {})}, cwd=self.proj); return p.stdout + p.stderr
     def merge(self, files, branch=False):
         if branch: git(self.dana, "switch", "-qc", "notes/fix")
         for k, v in files.items(): (self.dana / k).unlink() if v is None else put(self.dana / k, v)
