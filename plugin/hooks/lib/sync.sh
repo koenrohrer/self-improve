@@ -125,18 +125,19 @@ sync_diff() {  # sync_diff TOPIC FILE: adds to GONE (entries no longer in the fi
   done
 }
 sync_scan() {  # sync_scan: the lines of SCAN through the secret guard, whatever the settings say -> BLOCK (" 3 17 ": their numbers, from 0) and WHY; false when it did not answer
-  local out line n
+  local out line n=0 gap
   BLOCK=" "; WHY=""
   [ "${#SCAN[@]}" -gt 0 ] || return 0
-  printf '%s\n' "${SCAN[@]}" > "$SY/scan.tmp" 2>/dev/null || return 1
+  # the guard reads forty lines at once, and one line can hide what another holds: so thirty-nine empty ones follow each
+  printf -v gap '%39s' ""; gap="${gap// /$'\n'}"
+  printf "%s\n$gap" "${SCAN[@]}" > "$SY/scan.tmp" 2>/dev/null || return 1
   out="$(bash "$ROOT/hooks/secret-guard.sh" --scan "$SY/scan.tmp" 2>/dev/null)"; rm -f "$SY/scan.tmp" 2>/dev/null
   [[ $out == *"secret guard scan: "*" in 1 files"* ]] || return 1
   while IFS= read -r line; do
-    [[ $line =~ scan\.tmp:([0-9]+)(\ to\ ([0-9]+)\))?:\ (.*)$ ]] || continue
-    WHY="${BASH_REMATCH[4]%$'\r'}"
-    for (( n = BASH_REMATCH[1]; n <= ${BASH_REMATCH[3]:-${BASH_REMATCH[1]}}; n++ )); do BLOCK+="$((n - 1)) "; done
+    [[ $line =~ scan\.tmp:([0-9]+)[^:]*:\ (.*)$ ]] || continue
+    WHY="${BASH_REMATCH[2]%$'\r'}"; n=$((n + 1)); BLOCK+="$(( (BASH_REMATCH[1] - 1) / 40 )) "
   done <<< "$out"
-  return 0
+  [[ $out == *"scan: nothing that looks like a secret in "* || $out == *"scan: $n places that look "* ]]      # as many as the guard counted
 }
 sync_kill() {  # sync_kill ENTRY c|r: the note is changed or removed, and so is the same fact with another month -> KILLED: their ids
   local i key; sync_key "${ETXT[$1]}"; key="$KEY"; KILLED="${EID[$1]}"
@@ -252,7 +253,7 @@ sync_conflicts() {  # -> CF, one line for the user per conflict; CP, the ids of 
 sync_git() {  # sync_git ARGS...: git in the user's folder, stopped after 30 seconds (then 124). What it says goes to a file only: a remote's address can hold a password
   local t=$SECONDS pid ssh=()
   [ -n "${GIT_SSH_COMMAND:-}" ] || git -C "$FOLDER" config core.sshCommand >/dev/null 2>&1 || ssh=("GIT_SSH_COMMAND=ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15")
-  env LC_ALL=C GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true GCM_INTERACTIVE=never "${ssh[@]}" "${GENV[@]}" git -C "$FOLDER" -c core.fsmonitor=false -c core.hooksPath=/dev/null \
+  env LC_ALL=C GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true SSH_ASKPASS=true GCM_INTERACTIVE=never "${ssh[@]}" "${GENV[@]}" git -C "$FOLDER" -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.symlinks=false -c protocol.ext.allow=never \
     -c user.name=self-improve -c user.email=self-improve@localhost -c commit.gpgsign=false -c http.lowSpeedLimit=1 -c http.lowSpeedTime="${SELF_IMPROVE_SYNC_WAIT:-30}" "${GOPT[@]}" "$@" < /dev/null > "$SY/git.out" 2>&1 &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
@@ -278,27 +279,39 @@ sync_public() {  # true when the remote lets anyone in: the same address is pull
   case "${L[*]}" in *"find remote ref"*) return 0 ;; *"could not read Username"*|*"Authentication failed"*|*"terminal prompts disabled"*|*"not found"*|*"error: 403"*|*"error: 401"*) return 1 ;; esac
   return 2
 }
-sync_folder() {  # sync_folder PATH -> FOLDER, SHARE; REMOTE, BRANCH, URL when it is a git clone with a remote; false with PROBLEM set
-  local x
+sync_folder() {  # sync_folder PATH [new] -> FOLDER, SHARE; REMOTE, THERE, URL when it is a git clone with a remote; false with PROBLEM set.
+  # What the folder is gets settled when the user names it ("new") and is kept in sync/where: git is never started in a folder that has turned into a clone since, or whose remote is another one
+  local x branch where
   FOLDER="${1//\\//}"; case "$FOLDER" in "~"|"~/"*) FOLDER="$H${FOLDER#\~}" ;; esac
   while [[ $FOLDER == */ && ${#FOLDER} -gt 1 ]]; do FOLDER="${FOLDER%/}"; done
-  SHARE="$FOLDER/self-improve-sync"; REMOTE=""; BRANCH=""; URL=""; GENV=(); GOPT=(); PROBLEM=""
+  SHARE="$FOLDER/self-improve-sync"; REMOTE=""; URL=""; GENV=(); GOPT=(); PROBLEM=""
   [ -d "$FOLDER" ] || { PROBLEM="The folder $FOLDER is not there."; return 1; }
-  [ -L "$SHARE" ] && { PROBLEM="$SHARE is a link to another place, so it is not used."; return 1; }
-  if command -v git >/dev/null 2>&1; then
-    x="$(git -C "$FOLDER" rev-parse --show-prefix 2>/dev/null)" || x=""
-    [ -z "$x" ] || { PROBLEM="$FOLDER lies inside a git repo. Name the top folder of a clone that is meant for the notes."; return 1; }
-    [ -e "$FOLDER/.git" ] || return 0
-  else [ ! -e "$FOLDER/.git" ] || { PROBLEM="$FOLDER is a git clone, and git is not installed here."; return 1; }; return 0; fi
-  x="$(git -C "$FOLDER" remote 2>/dev/null)"; [ -n "$x" ] || return 0        # no remote: a folder like any other
-  BRANCH="$(git -C "$FOLDER" symbolic-ref -q --short HEAD 2>/dev/null)" || { PROBLEM="The clone in $FOLDER is not on a branch."; return 1; }
-  REMOTE="$(git -C "$FOLDER" config "branch.$BRANCH.remote" 2>/dev/null)" || REMOTE="${x%%[$'\r\n']*}"
-  x="$(git -C "$FOLDER" config "branch.$BRANCH.merge" 2>/dev/null)" && THERE="${x#refs/heads/}" || THERE="$BRANCH"
-  URL="$(git -C "$FOLDER" remote get-url --push "$REMOTE" 2>/dev/null)" || { PROBLEM="The remote of the clone in $FOLDER has no address."; return 1; }
-  [ ! -e "$FOLDER/.git/MERGE_HEAD" ] || { PROBLEM="A merge is unfinished in $FOLDER. Finish it there first."; return 1; }
+  [ ! -L "$SHARE" ] || { PROBLEM="$SHARE is a link to another place, so it is not used."; return 1; }
+  if [ -z "${2:-}" ]; then
+    read_lines "$SY/where"; where=("${L[@]}"); KNOWN="${where[2]:-}"
+    [ "${where[0]:-}" = "$FOLDER" ] || { PROBLEM="$FOLDER was not set with \"sync on\". Switch it on again with that command."; return 1; }
+    [ -n "${where[1]}" ] || return 0
+  fi
+  if ! command -v git >/dev/null 2>&1; then
+    [ ! -e "$FOLDER/.git" ] || { PROBLEM="$FOLDER is a git clone, and git is not installed here."; return 1; }
+    return 0
+  fi
+  x="$(git -C "$FOLDER" rev-parse --show-prefix 2>/dev/null)" || x=""
+  [ -z "$x" ] || { PROBLEM="$FOLDER lies inside a git repo. Name the top folder of a clone that is meant for the notes."; return 1; }
+  x="$(git -C "$FOLDER" remote 2>/dev/null)"
+  if [ -e "$FOLDER/.git" ] && [ -n "$x" ]; then                  # without a remote: a folder like any other
+    branch="$(git -C "$FOLDER" symbolic-ref -q --short HEAD 2>/dev/null)" || { PROBLEM="The clone in $FOLDER is not on a branch."; return 1; }
+    REMOTE="$(git -C "$FOLDER" config "branch.$branch.remote" 2>/dev/null)" || REMOTE="${x%%[$'\r\n']*}"
+    x="$(git -C "$FOLDER" config "branch.$branch.merge" 2>/dev/null)" && THERE="${x#refs/heads/}" || THERE="$branch"
+    URL="$(git -C "$FOLDER" remote get-url --push "$REMOTE" 2>/dev/null)" && x="$(git -C "$FOLDER" remote get-url "$REMOTE" 2>/dev/null)" || { PROBLEM="The remote of the clone in $FOLDER has no address."; return 1; }
+    [ ! -e "$FOLDER/.git/MERGE_HEAD" ] || { PROBLEM="A merge is unfinished in $FOLDER. Finish it there first."; return 1; }
+    WHERE="$URL $x"
+  else WHERE=""; fi
+  [ -n "${2:-}" ] || [ "${where[1]}" = "$WHERE" ] || { PROBLEM="The remote of the clone in $FOLDER is not the one it was when sync was switched on. If you changed it, switch sync on again."; return 1; }
 }
 sync_read() {  # the files in the folder -> sync/in.all; one that a service has not brought down yet is missing, and that does no harm. Read before the lock is taken: such a read can wait for the network
   local f
+  [ ! -L "$SHARE" ] || { : > "$SY/in.all"; return 0; }
   { for f in "$SHARE"/*.txt; do [ -f "$f" ] && [ ! -L "$f" ] && { cat "$f"; echo; }; done; } 2>/dev/null | LC_ALL=C sort -u > "$SY/in.all"
 }
 sync_merge() {  # sync_merge [--take-back|--remove-all]: what was changed here and what the folder brings, in one go under the note lock; false with PROBLEM set
@@ -353,18 +366,21 @@ sync_publish() {  # this computer's own file in the folder, only when it would c
   [[ $id =~ ^[0-9a-f]{12}$ ]] && [ "$host" = "${HOSTNAME:-}" ] || { printf -v id '%04x%04x%04x' "$RANDOM" "$RANDOM" "$((RANDOM ^ ($$ & 32767)))"; printf '%s %s\n' "$id" "${HOSTNAME:-}" > "$SY/id"; }
   OWN="$id.txt"
   sync_write out "$SY/out" || return 1
-  [ -f "$SHARE/$OWN" ] && [ "$(<"$SHARE/$OWN")" = "$(<"$SY/out")" ] && return 0
+  [ -f "$SHARE/$OWN" ] && [ ! -L "$SHARE/$OWN" ] && [ "$(<"$SHARE/$OWN")" = "$(<"$SY/out")" ] && return 0
   [ -s "$SY/out" ] || return 0
   CHANGED=1
 }
 sync_place() {  # put that file in the folder, whole or not at all
-  mkdir -p "$SHARE" 2>/dev/null
+  local x
+  mkdir -p "$SHARE" 2>/dev/null; [ ! -L "$SHARE" ] || return 1
+  for x in "$OWN" "$OWN.tmp" .gitattributes; do [ ! -L "$SHARE/$x" ] || rm -f "$SHARE/$x" 2>/dev/null; done      # nothing is written through a link that someone put there
+  rm -f "$SHARE/$OWN.tmp" 2>/dev/null
   # one file per computer never clashes; should two write the same one after all, git keeps the lines of both
-  [ -z "$URL" ] || [ -f "$SHARE/.gitattributes" ] || printf '*.txt -text merge=union\n' > "$SHARE/.gitattributes" 2>/dev/null
-  cp "$SY/out" "$SHARE/$OWN.tmp" 2>/dev/null && mv -f "$SHARE/$OWN.tmp" "$SHARE/$OWN" 2>/dev/null
+  [ -z "$URL" ] || [ -f "$SHARE/.gitattributes" ] || ( set -C; printf '*.txt -text merge=union\n' > "$SHARE/.gitattributes" ) 2>/dev/null
+  ( set -C; cat "$SY/out" > "$SHARE/$OWN.tmp" ) 2>/dev/null && mv -f "$SHARE/$OWN.tmp" "$SHARE/$OWN" 2>/dev/null
 }
 sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; prints what happened
-  local try rc=0 ahead
+  local try rc=0 ahead pub
   PROBLEM=""; IN_N=0; OUT_N=0; IN_T=""; SENT_N=0; SENT=0; HELD=0; HELD_IN=0; BAD=0; STAY=""; SKIP=" "; CF=()
   setting sync_folder off
   sync_folder "$V" || { sync_told; return 1; }
@@ -389,7 +405,9 @@ sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; p
     ahead="$(git -C "$FOLDER" rev-list --count "refs/remotes/$REMOTE/$THERE..HEAD" 2>/dev/null)" || ahead=1
     [ "$CHANGED" = 1 ] || [ "$ahead" != 0 ] || break
     [ "$CHANGED" = 1 ] || [ -f "$SHARE/$OWN" ] || break          # nothing to say yet
-    sync_public && { PROBLEM="The git repo behind $FOLDER can be read by anyone, so no notes were sent there. Make it private, or name another folder."; rc=1; break; }
+    sync_public; pub=$?
+    [ "$pub" != 0 ] || { PROBLEM="The git repo behind $FOLDER can be read by anyone, so no notes were sent there. Make it private, or name another folder."; rc=1; break; }
+    [ "$pub" = 1 ] || [ "$KNOWN" = 2 ] || { PROBLEM="git could not find out just now whether others can read the repo behind $FOLDER, so nothing was sent. It goes with the next sync."; rc=1; break; }
     [ "$CHANGED" = 0 ] || sync_place || { PROBLEM="$SHARE could not be written."; rc=1; break; }
     sync_git add -f -- "self-improve-sync/$OWN" self-improve-sync/.gitattributes
     sync_git commit -q --no-verify -m "Notes" -- "self-improve-sync/$OWN" self-improve-sync/.gitattributes
@@ -453,7 +471,7 @@ mode_sync() {  # sync on|off|status|now|keep|auto
     on)
       p="${1:-}"; [ -n "$p" ] || { echo "Not changed: name a folder."; return 2; }
       p="${p//\\//}"; case "$p" in /*|"~"|"~/"*|[A-Za-z]:/*) ;; *) p="$HERE/$p" ;; esac
-      sync_folder "$p" || { echo "Not changed: $PROBLEM"; return 1; }
+      sync_folder "$p" new || { echo "Not changed: $PROBLEM"; return 1; }
       norm "$(cd "$D" 2>/dev/null && pwd -P)"; rc="$N"; norm "$(cd "$FOLDER" 2>/dev/null && pwd -P)"
       [[ -n $rc && $N/ == "$rc"/* ]] && { echo "Not changed: that folder is Claude's own. Name one that your other computers have too."; return 1; }
       sync_lock 100 || { echo "Not changed: another sync is running. Try again."; return 1; }
@@ -462,6 +480,7 @@ mode_sync() {  # sync on|off|status|now|keep|auto
         [ "$rc" != 0 ] || { echo "Not changed: the git repo behind $FOLDER can be read by anyone. Make it private first, or name another folder."; return 1; }
         [ "$rc" != 2 ] || echo "Whether others can read the repo behind $FOLDER could not be found out. Make sure that it is private."
       fi
+      W=("$FOLDER" "$WHERE" "$rc"); write_file "$SY/where" || { echo "Not changed: $SY could not be written."; return 1; }
       agent_setting sync_folder "$FOLDER" || { echo "Not changed: could not write the settings file."; return 1; }
       load_settings
       echo "Sync is on. Whoever can read $FOLDER can read your notes, and what stands there is used like your own notes. On the other computer, say the same with its own copy of the folder."

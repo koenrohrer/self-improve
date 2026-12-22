@@ -66,10 +66,15 @@ def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
             o = h.on(f); assert "Sync is on." in o and "Synced through" in o, o + h.err
     A.folder, B.folder = fa, fb
     return A, B, carry
+def remote(h, *args):
+    """the clone gets another remote, as if it had been that one when sync was switched on"""
+    git("remote", "set-url", *args, cwd=h.folder); f = h.c / "self-improve/sync/where"; old = f.read_text().split("\n")
+    f.write_bytes("\n".join([old[0], git("remote", "get-url", "--push", "origin", cwd=h.folder) + " " + git("remote", "get-url", "origin", cwd=h.folder), *old[2:]]).encode())
 def own(h): f = h.c / "self-improve/sync/id"; return f.read_text().split(" ")[0] if f.exists() else "-"
 def settle(a, b, carry):
     """everything reaches everyone -> the last answers of both"""
-    for h in (a, b, a, b): carry(); o = h.sync(); setattr(h, "said", o)
+    a.all = []
+    for h in (a, b, a, b): carry(); o = h.sync(); h.said = o; a.all.append(o + h.err)
     return a.said, b.said
 def key(line): return re.sub(r"\(20\d\d-\d\d, (?=told by user|found by Claude)", "(, ", line)
 def same(a, b): return {k: v.replace(b"\r\n", b"\n") for k, v in a.files().items()} == {k: v.replace(b"\r\n", b"\n") for k, v in b.files().items()}
@@ -141,6 +146,13 @@ def series(seed, plugin=PLUGIN):
                 continue
             have = [(t, l) for t, ls in h.lines().items() for l in (ls[:2] if rnd.random() < .5 else ls)]; topic = rnd.choice(["portkey", "portkey", "releases", "conventions", "grafana"]); before = h.lines()
             fact = lambda: f"{rnd.choice('abcdefgh')}{rnd.randint(1, 4)} " + " ".join(rnd.choice(WORDS) for _ in range(rnd.randint(2, 6))) if rnd.random() < .7 else rnd.choice(["the build needs docker", "ask before a deploy", "tags start with v"])
+            shared = [(t, l) for t, l in have if l in two["b" if n == "a" else "a"].lines().get(t, [])]
+            if shared and rnd.random() < .15:      # both do something to the same line, neither knowing of the other
+                topic, l = rnd.choice(shared)
+                for w in "ab":
+                    was = two[w].lines(); how_ = rnd.choice(["--replace", "--replace", "--remove"]); o = two[w].run("note", topic, how_, l[2:].rsplit(" (20", 1)[0], stdin="" if how_ == "--remove" else fact() + "\n"); C["edits"] += 1; log.append(f"{w} {how_}, both: {o[:200]!r}"); now = two[w].lines()
+                    for t in set(was) | set(now): m.did(w, t, was.get(t, []), now.get(t, []), how_)
+                continue
             if have and r < .46: topic, l = rnd.choice(have); kind = "replace"; o = h.note(topic, fact(), opt=("--replace", l[2:].rsplit(" (20", 1)[0]))
             elif have and r < .60: topic, l = rnd.choice(have); kind = "remove"; o = h.run("note", topic, "--remove", l[2:].rsplit(" (20", 1)[0])
             elif r < .70: kind = "undo"; o = h.run("undo"); C["undos"] += o.startswith("Undone")
@@ -215,6 +227,8 @@ def main():
             ok(f"{how}: the two layers are each computer's own", len(cold) >= 2 and same(a, b) and all(a.path(f).parent.name == "rules" for f in a.files()) and (b.c / "rules/self-improve-index.md").exists(), cold)
             a.note(cold[0][:-3], "a second line"); b.setting("loaded_notes", 0); b.note(cold[1][:-3], "a line from there"); settle(a, b, c)
             ok(f"{how}: a topic that moved between the layers loses and doubles nothing", same(a, b) and sum(map(len, a.lines().values())) == 5, a.lines())
+            b.setting("loaded_notes", 200); b.write("vault", HEAD + "# Vault\nWords of mine that are not a note and stand here since long ago.\n- one fact (2026-10, told by user)\n"); settle(a, b, c); os.utime(b.path("vault.md"), (1, 1)); b.run("session-start", stdin="{}"); was = b.path("vault.md"); a.quiet(False); a.run("note", "vault", "--remove", "one fact"); a.quiet(True); settle(a, b, c)
+            ok(f"{how}: words of the user's own outlive the last note of a topic that is not loaded", was.parent.name == "notes" and "vault" not in a.lines() and b.path("vault.md") and b"Words of mine" in b.path("vault.md").read_bytes(), was); os.remove(b.path("vault.md")); b.setting("loaded_notes", 0)
             (b.c / "rules/n8n.md").write_text("# my own file\n"); a.note("n8n", "flows are exported nightly"); settle(a, b, c); a.quiet(True); a.note("n8n", "a second one"); settle(a, b, c)
             ok(f"{how}: the user's own file of that name is left alone", (b.c / "rules/n8n.md").read_text() == "# my own file\n" and len(b.lines()["n8n-notes"]) == 2 and len(a.lines()["n8n"]) == 2, b.lines())
 
@@ -233,8 +247,17 @@ def main():
             (share / "bbbbbbbbbbbb.txt").unlink()
             gone = root / "noguard"; shutil.copytree(PLUGIN, gone); (gone / "hooks/secret-guard.sh").unlink(); a.quiet(False); a.note("portkey", "a new fact"); was = {f.name: f.read_bytes() for f in share.iterdir()}; a.quiet(True); a.plugin = gone; o = a.sync()
             ok("a guard that does not answer: nothing leaves", "guard did not answer" in o and {f.name: f.read_bytes() for f in share.iterdir()} == was and "a new fact" in str(a.files()), o)
+            odd = root / "oddguard"; shutil.copytree(PLUGIN, odd); (odd / "hooks/secret-guard.sh").write_bytes(b'echo "$2:1 to 40: something"; echo "$2:41 to 80: something"; echo "secret guard scan: 2 places that look like a secret, in 1 files."\n'); a.plugin = odd; o = a.sync()
+            ok("a finding over several lines counts too", "2 of the new notes here stay" in o and {f.name: f.read_bytes() for f in share.iterdir()} == was, o)
+            (odd / "hooks/secret-guard.sh").write_bytes(b'echo "secret guard scan: 3 places that look like a secret, in 1 files."\n'); o = a.sync(); ok("an answer that is not understood is no answer", "guard did not answer" in o, o)
             a.plugin = PLUGIN; a.sync(); b.sync(); ok("and it goes with the next sync", "a new fact" in str(b.files()), b.lines())
             a.write("portkey", a.files()["portkey.md"].decode().replace("a new fact", "a changed fact")); a.sync(); ok("the text of a note that was changed or removed is gone from the folder once each side has synced", "a new fact" not in (share / (own(a) + ".txt")).read_text() and (b.sync() and "a new fact" not in "".join(f.read_text() for f in share.iterdir())))
+            a.write("vault", HEAD + "# Vault\n- deploy on Tuesdays (not Fridays (2026-10, told by user)\n- The gateway API key is a7Kd93mfQ2xZp81LrT5v (2026-10, told by user)\n"); o = a.sync()
+            ok("a line with an open bracket does not hide a secret behind it", "a7Kd93mf" not in "".join(f.read_text() for f in share.iterdir()) and "not Fridays" in "".join(f.read_text() for f in share.iterdir()) and "2 of the new notes" in o, o); a.write("vault", HEAD + "# Vault\n- deploy on Tuesdays (not Fridays (2026-10, told by user)\n"); a.sync()
+            if not NT:
+                aim = root / "aim"; aim.write_text("mine\n"); a.quiet(False); a.note("vault", "one more"); a.quiet(True); mine = share / (own(a) + ".txt"); mine.unlink(); mine.symlink_to(aim); (share / (mine.name + ".tmp")).symlink_to(aim); a.sync()
+                ok("nothing is written through a link in the folder", aim.read_text() == "mine\n" and not mine.is_symlink() and "one more" in mine.read_text(), mine.read_text())
+            git("init", "-q", share.parent); git("remote", "add", "origin", "https://localhost:9/x.git", cwd=share.parent); a.note("vault", "and one"); time.sleep(.1); o = a.sync(); ok("a folder that turns into a git clone later is still only a folder", "Synced through" in o and "and one" in "".join(f.read_text() for f in share.glob("*.txt")) and not git("log", "--oneline", cwd=share.parent), o)
             stays = [a.c / "self-improve/log.md", a.c / "self-improve/settings.md", a.c / "self-improve/history.md"]; all_ = "".join(f.read_text() for f in share.iterdir())
             ok("only files of the sync lie in the folder, and settings and log are not in them", {f.suffix for f in share.iterdir()} == {".txt"} and "sync_folder" not in all_ and str(root) not in all_ and all(f.exists() for f in stays), all_)
 
@@ -262,7 +285,7 @@ def main():
             want, wantc = rest(a), forms(a)
             def stop(x):
                 at, when = x; r = root / f"{at}{when}"; shutil.copytree(kept, r); two = [Home.__new__(Home) for _ in "ab"]
-                for h, old in zip(two, (a, b)): h.__dict__.update(old.__dict__); h.h = r / old.name; h.c = h.h / ".claude"; h.p = h.h / "proj"; h.setting("sync_folder", (r / "share").as_posix())
+                for h, old in zip(two, (a, b)): h.__dict__.update(old.__dict__); h.h = r / old.name; h.c = h.h / ".claude"; h.p = h.h / "proj"; h.setting("sync_folder", (r / "share").as_posix()); w = h.c / "self-improve/sync/where"; w.write_bytes(w.read_bytes().replace((root / "share").as_posix().encode(), (r / "share").as_posix().encode()))
                 y, z = two; cnt = r / "n"; z.sync(PATH=str(shim) + os.pathsep + os.environ["PATH"], SHIM_N=cnt.as_posix(), SHIM_AT=str(at), SHIM_HOW=when)
                 if not cnt.exists() or int(cnt.read_text()) < at: return None
                 for h in two:
@@ -270,7 +293,7 @@ def main():
                         f = h.c / "self-improve" / l
                         if f.exists(): os.utime(f, (time.time() - 600,) * 2)
                 half = [l for v in z.files().values() for l in v.decode().split("\n") if l.startswith("- ") and not FACT.match(l)]; settle(y, z, c)
-                return "" if not half and rest(z) == want and same(y, z) and forms(z) == wantc else f"{at} {when}: {half} {z.lines()} {z.said}"
+                return "" if not half and rest(z) == want and same(y, z) and forms(z) == wantc else f"{at} {when}: {half} {z.lines()} {y.all}"
             with ThreadPoolExecutor(8) as ex: out = [x for x in ex.map(stop, [(at, w) for at in range(1, 25) for w in ("before", "after")]) if x is not None]
             stops, bad = len(out), [x for x in out if x]; ok("there are fewer moves than places tried", stops < 48, stops)
             ok(f"stopped in the middle at {stops} places: both sides whole, and the next sync ends as if nothing had happened", stops > 8 and not bad, f"{len(bad)} of {stops}: {bad[:2]}")
@@ -283,7 +306,7 @@ def main():
             a.note("portkey", "four"); settle(a, b, c); ok("git: no hook of the repo is run", not ran.exists() and "four" in str(b.lines()))
             n = git("rev-list", "--count", "main", cwd=root / "hub.git"); a.sync(); b.sync(); ok("git: a sync with nothing new makes no commit", git("rev-list", "--count", "main", cwd=root / "hub.git") == n)
             srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(8); mute = f"http://127.0.0.1:{srv.getsockname()[1]}/x.git"
-            git("remote", "set-url", "origin", mute, cwd=root / "ga"); a.quiet(False); a.note("portkey", "five"); a.quiet(True); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2"); dt = time.time() - t0
+            git("remote", "set-url", "origin", mute, cwd=root / "ga"); o = a.sync(); ok("git: a remote that was swapped is not used", "not the one it was" in o, o); remote(a, "origin", mute); a.quiet(False); a.note("portkey", "five"); a.quiet(True); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2"); dt = time.time() - t0
             ok("git: a remote that does not answer: it stops after the time limit, says so, and the notes are here", dt < (60 if NT else 15) and "git could not pull" in o and "five" in str(a.lines()), f"{dt:.0f} s {o}")
             t0 = time.time(); a.run("session-start", stdin="{}", SELF_IMPROVE_SYNC_WAIT="6"); dt = time.time() - t0; lock = a.c / "self-improve/sync/lock"
             for _ in range(100):
@@ -293,7 +316,7 @@ def main():
             for _ in range(600):
                 if not lock.exists(): break
                 time.sleep(.1)
-            srv.close(); git("remote", "set-url", "origin", root / "hub.git", cwd=root / "ga"); settle(a, b, c); ok("git: once it answers, the change arrives", "five" in str(b.lines()) and same(a, b), a.said)
+            srv.close(); remote(a, "origin", root / "hub.git"); settle(a, b, c); ok("git: once it answers, the change arrives", "five" in str(b.lines()) and same(a, b), a.said)
         with Box() as root:      # who can read the repo
             a, b, c = pair(root, "git"); a.note("portkey", "one"); a.sync(); hub = root / "hub.git"; git("update-server-info", cwd=hub); git("init", "-q", "--bare", root / "empty.git"); git("update-server-info", cwd=root / "empty.git")
             class Open(http.server.SimpleHTTPRequestHandler):
@@ -305,12 +328,13 @@ def main():
             for k in (Open, Shut):
                 s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), k); threading.Thread(target=s.serve_forever, daemon=True).start(); url[k] = f"http://127.0.0.1:{s.server_address[1]}"
             tip = git("rev-parse", "main", cwd=hub); a.quiet(False); a.note("portkey", "not for everyone"); a.quiet(True); (a.h / ".netrc").write_text("machine 127.0.0.1 login u password made-up\n")
-            git("remote", "set-url", "--push", "origin", url[Open] + "/hub.git", cwd=root / "ga"); o = a.sync()
+            remote(a, "--push", "origin", url[Open] + "/hub.git"); o = a.sync()
             ok("git: a repo that anyone can read: said, and nothing is sent", "can be read by anyone" in o and git("rev-parse", "main", cwd=hub) == tip and "not for everyone" not in "".join(f.read_text() for f in (root / "ga/self-improve-sync").glob("*.txt")), o)
             ok("git: the next session hears of it", "can be read by anyone" in a.run("session-start", stdin="{}"))
             for e in ("hub.git", "empty.git"):
                 git("remote", "set-url", "--push", "origin", f"{url[Open]}/{e}", cwd=root / "gb"); o = b.on(root / "gb"); ok(f"git: switching on is refused for such a repo ({e})", "Not changed" in o and "can be read by anyone" in o, o)
-            git("remote", "set-url", "--push", "origin", url[Shut] + "/hub.git", cwd=root / "ga"); o = a.sync(); ok("git: a repo that asks for a password is not taken for a public one", "can be read by anyone" not in o and "git could not push" in o, o)
+            remote(a, "--push", "origin", url[Shut] + "/hub.git"); o = a.sync(); ok("git: a repo that asks for a password is not taken for a public one", "can be read by anyone" not in o and "git could not push" in o, o)
+            remote(a, "--push", "origin", "http://127.0.0.1:9/hub.git"); o = a.sync(); ok("git: when it cannot be found out, nothing is sent", "could not find out just now" in o and git("rev-parse", "main", cwd=hub) == tip, o)
 
     # ---- the switch
     if section("the switch"):
