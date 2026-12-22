@@ -15,6 +15,6 @@ Each line has `part`, `seed` and `seconds` (since the start of the probe). A par
 | 6 | `alone` | in `PowerShell 7: ms` and `PowerShell 5.1: ms`: `guard` < 1000 and `prompt` < 1000 |
 | 7 | the jobs of `checks.yml` | green, but for `docs` over the changelog's count |
 
-Which parts run depends on the machine. With a bash: `files`, `shells`, `ms`, on Windows also `both`. Windows without one: `alone` and `app`. How to take every bash away and install Claude Code on GitHub's machine: the job `windows-without-git-bash` in `tests.patch`. `N` and `SEQ` are set in the probe; give it `SEED` only. The longest run so far took 7 minutes.
+Which parts run depends on the machine. With a bash: `files`, `shells`, `ms`, on Windows also `both`. Windows without one: `alone` and `app`. How to take every bash away and install Claude Code on GitHub's machine: the job `windows-without-git-bash` in `tests.patch`. `N` and `SEQ` are set in the probe; give it `SEED` only. The longest run so far took 7 minutes and 50 seconds.
 
 Start it with `python3 -I` from the top of a checkout in which `tests.patch` is applied: it takes `test_hook_text.py`, `test_windows.py` and `test_windows_app.py` from `dev/`, and the plugin from its two arguments. The bash guard of `both` is the one of the checkout, so that has to be v as well.
