@@ -1,542 +1,182 @@
 {
- "accessibility": [
-  {
-   "alone": "a11y wcag aria voiceover nvda jaws talkback blind axe",
-   "with": "disability disabled impaired visually user test testing release deploy payment cart basket form button label page website shop frontend announce read aloud heading alt field error purchase order pay qa review customer hear address"
-  },
-  {
-   "alone": "a11y wcag aria colorblind legibility axe blind lowvision",
-   "with": "color colour text button background design designer readable read hard see font hex ratio dark light logo icon palette banner link headline page website marketing eye pale faint visual style heading theme label disabled"
-  },
-  {
-   "alone": "a11y wcag aria blind deaf nvda jaws voiceover ada",
-   "with": "disability disabled user support ticket email reply respond response deadline sla tag triage inbox helpdesk report feedback unable website impaired wheelchair legal urgent priority issue contact form unusable agent angry queue route captions"
-  },
-  {
-   "alone": "a11y wcag aria tabindex voiceover nvda focusable skiplink axe",
-   "with": "focus tab key mouse arrow escape enter shortcut modal dialog menu dropdown form button page feature frontend design disability disabled user test testing qa approve approval release owner operate review trap order reach ui launch"
-  }
- ],
- "architecture-decisions": [
-  {
-   "alone": "adr adrs madr rfc nygard rationale log4brains whitepaper",
-   "with": "document design doc choice choose reason motivation history past technical system template markdown git path directory number sequence store location save wiki engineer team service framework library pick context consequence tradeoff background explain agree reference proposal"
-  },
-  {
-   "alone": "adr rfc postgres mongodb redis dynamodb cassandra elasticsearch mysql neo4j",
-   "with": "database storage cache introduce adopt choose technology engine persistence meeting committee board review approval present agenda slot calendar biweekly fortnight design engineer architect service team cluster queue vector search permission sign evaluate pick migrate switch wait suggest"
-  },
-  {
-   "alone": "adr adrs rfc madr immutable supersede deprecate obsolete changelog",
-   "with": "outdated old wrong reverse revise overturn replace modify correct amend history reference previous design doc choice technical system status mind switch migrate framework database rewrite markdown pull request git append document reopen revisit past trace original"
-  },
-  {
-   "alone": "adr rfc consensus veto lgtm dissent objector ratify",
-   "with": "disagree comment feedback deadline week wait long reply respond answer review reviewer approve approval accept design doc technical team engineer concern complain late window period close final pass vote raise nobody quiet decide merge discussion stakeholder colleague"
-  }
- ],
- "bazel": [
-  {
-   "alone": "bazelisk starlark blaze bazelrc buildkite buildifier buildbuddy skyframe",
-   "with": "compile slow fast upload push permission denied artifact store share ci job local machine developer hit miss speed credential access storage result reuse download populate rebuild reject server warm config flag java go"
-  },
-  {
-   "alone": "bazelisk starlark blaze buildifier buildozer gazelle bzl buildfile",
-   "with": "package library module folder dependency compile ci error red codeowners responsible private public import depend java go python test binary create register declare repo missing deny reference service review directory maintainer split"
-  },
-  {
-   "alone": "bazelisk starlark blaze bazelrc buildifier buildbuddy sandboxfs bzl",
-   "with": "ci red failing test pass machine laptop differ flaky reproduce debug environment interpreter version pip venv system isolate sandbox flag option error import compile clean job remote only mac linux dependency toolchain wrong"
-  },
-  {
-   "alone": "bazelisk starlark blaze bzl buildifier rulesets macro toolchain",
-   "with": "feedback reviewer approve approval pull request merge wait slow stuck pending owner responsible contact custom compile generate code codegen protobuf docker image function weekday schedule urgent shared directory edit platform expert ask"
-  }
- ],
- "board-reporting": [
-  {
-   "alone": "boardpack boardroom boarddeck directors trustees shareholder investor nonexecutive supervisory",
-   "with": "figure deadline cutoff finance month quarter result revenue exchange rate fx euro dollar convert foreign slide deck presentation meeting prepare late final freeze data profit ebitda growth executive ceo cfo management kpi"
-  },
-  {
-   "alone": "boardpack boardroom boarddeck directors trustees shareholder investor nonexecutive supervisory",
-   "with": "graph plot bar line axis range period history trend annual yearly last previous slide deck presentation revenue sales kpi metric visual quarter excel powerpoint finance growth meeting executive data twelve management window seasonal"
-  },
-  {
-   "alone": "boardpack boardroom boarddeck directors trustees shareholder investor nonexecutive supervisory",
-   "with": "slide deck presentation document email share distribute forward circulate deliver approve approval signoff cfo ceo executive meeting agenda minutes permission confidential number review release quarter pdf assistant upload portal management ready final data"
-  },
-  {
-   "alone": "boardpack boardroom boarddeck directors trustees shareholder investor nonexecutive supervisory",
-   "with": "employee staff people person hire hiring fte workforce count total number hr greenhouse workday mismatch differ source data slide deck presentation contractor joiner leaver attrition salary figure finance team size meeting quarter vacancy wrong"
-  }
- ],
- "branching-strategy": [
-  {
-   "alone": "trunk gitflow launchdarkly rebase unleash featureflag trunkbased mainline",
-   "with": "git merge pull request feature long lived outdated stale small big huge conflict develop release flag hide unfinished incomplete commit push review checkout week age rule workflow repository developer team split part slice integrate switch"
-  },
-  {
-   "alone": "gitflow backport cherrypick trunk rebase mainline patchfix hotpatch",
-   "with": "git urgent emergency critical bug outage incident live customer patch release version deploy ship rollback fast quick repair broken commit pull request checkout develop staging base origin forget lost regress crash security night weekend down"
-  },
-  {
-   "alone": "gitflow jira linear trunk refname shortcut youtrack mainline",
-   "with": "git naming convention prefix issue story task feature checkout create rename pull request push commit release ship integration connect track missing unlinked wrong pattern format id key slack notification automation pipeline repository reference developer board status"
-  },
-  {
-   "alone": "gitflow trunk backport cherrypick mainline lts maintenance forwardport",
-   "with": "git embedded device product board chip version model generation release support old legacy keep delete stale cleanup merge patch customer field sensor pcb prototype separate parallel permanent forever repository commit pull request flash factory variant different"
-  }
- ],
- "budget-tracking": [
-  {
-   "alone": "budgeting overspend opex capex forecasting expenditure underspend actuals allocation",
-   "with": "spreadsheet excel sheet money spend spending cost finance expense amount number edit editable readonly close deadline late enter record remaining left team manager figure total plan annual yearly frozen access open correct row"
-  },
-  {
-   "alone": "budgeting overspend opex expenditure costcenter reimbursement underspend allocation expensing",
-   "with": "event ticket summit meetup talk speaker attend registration fee training course workshop education flight hotel trip money pay cost expense claim charge book category code finance manager approve employee company card receipt fund pot"
-  },
-  {
-   "alone": "budgeting overspend overrun opex capex underspend forecasting actuals expenditure",
-   "with": "over exceed difference gap deviation percentage limit threshold money spend cost accounting justify justification reason comment note report month plan actual higher lower expected manager controller department explain memo project unexpected surprise figure under"
-  },
-  {
-   "alone": "budgeting underspend opex capex carryover forecasting expenditure overspend allocation",
-   "with": "leftover remaining left lose expire keep save carry money spend fund accounting quarter end late postpone slip shift project vendor contract purchase invoice hire warn notify controller manager plan deadline move year forward reserve"
-  }
- ],
- "cmake": [
-  {
-   "alone": "cmakelists ninja crosscompile gcc cmakepresets clang arm makefile ctest",
-   "with": "compile compiler configure option argument variable embedded device chip microcontroller board stm32 esp32 temperature flash target debug release setup laptop c cpp link linker error architecture json shell terminal ide profile define manual onboarding"
-  },
-  {
-   "alone": "cmakelists cmakecache ninja cpack makefile ctest insource gcc",
-   "with": "compile directory folder subfolder clean cache old outdated wrong binary artifact installer deb rpm zip release ship customer version c cpp library link checkout generate repo git mix leftover rebuild separate location compiler root pipeline"
-  },
-  {
-   "alone": "cmakelists ninja ctest cmakepolicy kitware gcc clang makefile",
-   "with": "upgrade downgrade bump old outdated modern feature syntax error unsupported compile compiler c cpp firmware device plant production line manufacturing assembly machine computer program image hardware require support compatible install brew apt laptop newer policy raise"
-  },
-  {
-   "alone": "cmakelists fetchcontent conan vcpkg submodule findpackage ninja boost ctest",
-   "with": "dependency package external open source mit gpl apache legal permission review c cpp header include link linker compile import download github git copy use json logging parser crypto zlib openssl approval ask introduce bring version upgrade"
-  }
- ],
- "conda": [
-  {
-   "alone": "anaconda miniconda mamba miniforge condaforge micromamba environmentyml virtualenv venv",
-   "with": "python package dependency library notebook jupyter pandas numpy setup install create machine laptop analyst scientist model repository git yaml version kernel missing import module share colleague onboarding start location recreate reproduce analysis folder"
-  },
-  {
-   "alone": "anaconda miniconda mamba miniforge condaforge micromamba virtualenv venv",
-   "with": "python package dependency library version bump install refresh prophet pandas prediction predict model finance accounting closing january freeze wait safe break notebook analyst scientist job schedule numpy statsmodels touch replace period report number"
-  },
-  {
-   "alone": "anaconda miniconda mamba miniforge condaforge micromamba pypi virtualenv venv",
-   "with": "python library dependency module import error conflict version numpy pandas scikit model prediction job schedule fail failing overnight yaml notebook requirements numba missing solve resolve analyst scientist batch colleague server common corrupt reinstall wheel"
-  },
-  {
-   "alone": "anaconda miniconda mamba miniforge condaforge micromamba pkgsdirs virtualenv venv",
-   "with": "disk space full storage limit exceed partition folder path location python package library cuda nvidia torch pytorch tensorflow training model server machine remote ssh prefix cache move error download large gigabyte setup node shared mount"
-  }
- ],
- "contract-renewals": [
-  {
-   "alone": "expiration msa prolongation lapse docusign resubscribe upsell reup",
-   "with": "agreement client subscription deal end term notice notification alert email salesforce crm manager sales calendar early late advance month quarter miss extend extension sign negotiate license finish date deadline schedule responsible warn churn annual"
-  },
-  {
-   "alone": "uplift msa prolongation repricing cpi indexation upsell surcharge",
-   "with": "raise hike cost fee rate tariff discount client agreement subscription deal quote proposal offer negotiate inflation annual year extend extension maximum limit allow approval boss sales manager finance expensive complain charge invoice license exceed exception percentage"
-  },
-  {
-   "alone": "docusign countersigned msa prolongation adobesign paperwork hellosign executed",
-   "with": "agreement document pdf copy store save upload archive location folder cabinet google sharepoint client deal extension signature paper scan lawyer sales manager crm name locate search lost missing subscription term final version naming directory organize retrieve"
-  },
-  {
-   "alone": "evergreen autorenew tacit msa prolongation offboarding rollover terminate",
-   "with": "cancel end stop quit leave client agreement subscription notice period deadline late email letter receive record note register term extend extension year charge invoice bill refund dispute complain churn old legacy clause proof sales support legal"
-  }
- ],
- "cost-optimization": [
-  {
-   "alone": "finops aws azure gcp cloudability overspend kubecost cloudhealth rightsizing",
-   "with": "bill billing spend spending money expensive invoice meeting agenda budget server storage hosting infrastructure higher rise jump spike growth percentage justify reason explanation report month biweekly calendar attend prepare database usage finance owner compute"
-  },
-  {
-   "alone": "finops aws ec2 azure gcp rightsizing kubecost autostop cloudcustodian",
-   "with": "label tag server machine instance vm database bucket disappear gone shutdown kill terminate vanish missing owner orphan unused idle cleanup policy automatic terraform bill spend money test experiment sandbox infrastructure metadata running suddenly restart"
-  },
-  {
-   "alone": "finops aws azure gcp rightsizing upfront kubecost ec2 savingsplan",
-   "with": "commit commitment discount contract yearly annual purchase acquire pay payment instance server database compute cheap cheaper bill money spend approve approval permission accounting year term deal prepay vendor plan long lower controller infrastructure rds"
-  },
-  {
-   "alone": "finops aws azure gcp autostop kubecost rightsizing ec2 powerdown",
-   "with": "server machine dev staging sandbox night late weekend offline unreachable unavailable gone stop turn schedule automatic running keep alive tag label exception job long bill cheap cheaper spend cluster test work connection lost morning start"
-  }
- ],
- "data-retention": [
-  {
-   "alone": "gdpr ttl expiry erasure purge zendesk intercom archival ccpa avg",
-   "with": "conversation customer message helpdesk agent ticket history old keep store long remove privacy personal complaint lookup recover lost past year month policy compliance log export backup gone vanish live record archive evidence dispute request auditor limit"
-  },
-  {
-   "alone": "gdpr erasure litigation subpoena ediscovery preservation ccpa expunge spoliation",
-   "with": "lawsuit court lawyer attorney dispute investigation evidence remove wipe erase customer user profile close cancel cleanup script privacy request forget record keep freeze suspend block exception regulator compliance policy inactive old cron claim preserve counsel personal"
-  },
-  {
-   "alone": "gdpr ttl expiry rollup archival lifecycle parquet snowplow segment amplitude",
-   "with": "event tracking analytics log pageview visitor session behavior website bucket s3 storage warehouse bigquery old history keep long expire remove vanish gone month quarter year summary metric report dashboard backfill rerun query cost partition funnel trend analyst"
-  },
-  {
-   "alone": "gdpr ttl expiry datahub collibra amundsen alation lifecycle archival metadata",
-   "with": "table ingest import pipeline warehouse etl airflow dbt schema source upload register owner steward field form long keep store expire delete policy compliance privacy personal reject blocked onboarding vendor feed csv analyst engineer bucket publish classification governance"
-  }
+ "vite": [
+  "start the admin frontend locally and open it in the browser / after signing in on localhost I land on a blank page / sso says redirect uri mismatch when I run the back office on my machine / 5173 is already taken, just pick another one for the admin app / write the getting started section for new frontend people on the admin repo / npm run dev works but okta sends me back to nowhere / which localhost address do I put in the callback list of the identity provider / run the admin screens and the api side by side in docker compose",
+  "import.meta.env gives undefined for the api url I added to .env / add the google maps key so the map component can read it / the feature flag from the .env file is not visible in the browser / where do I put the sendgrid token for the contact form / someone found our private key in the javascript bundle, how did that happen / make the backend address configurable per environment in the frontend / rename the settings in .env.example and update the react code / can the client call openai directly with a key from the config",
+  "add moment and lodash to the frontend for the date picker / my pull request is red because the javascript got too big / who can approve it when the compiled assets grow by 80 kb / pull in a charting library for the new statistics page / first page load is slow on mobile, check what we ship / npm run build passes on my laptop but the size check fails in ci / raise the maximum chunk size so the warning goes away / split the settings screen into a lazy loaded route",
+  "I still see the previous logo after checking out the other feature / the svg I replaced stays the same, even after a hard refresh / lantern shows wrong pictograms since I pulled main / checkout my colleagues pull request and run the frontend to review it / is it safe to throw away node_modules and install again / swap the menu symbols for the new design set in lantern / screenshots for the review show the outdated arrows, but the code is right / write a post-checkout git hook for the lantern repo"
  ],
  "elasticsearch": [
-  {
-   "alone": "opensearch reindex lucene kibana elk logstash analyzer solr shard elastic",
-   "with": "field type schema search migrate migration rename catalog document property keyword text integer format data downtime zero live switch rebuild copy convert conflict reject error query version template production structure column backfill replace filter"
-  },
-  {
-   "alone": "opensearch lucene kibana elk logstash solr shard elastic replica heap",
-   "with": "server reboot machine down slow crash outage owner contact responsible permission ops infrastructure memory disk full yellow red health catalog shop browse results host maintenance recover hang unavailable oncall incident escalate kill bounce service upgrade"
-  },
-  {
-   "alone": "opensearch lucene kibana querystring ngram elk solr shard elastic querydsl tokenizer",
-   "with": "search star pattern partial match contain suffix prefix ending regex text slow error reject forbidden expensive substring filter autocomplete sku product customer email box results disable allow setting timeout crash downtime incident performance memory"
-  },
-  {
-   "alone": "opensearch lucene kibana analyzer thesaurus elk solr shard elastic stemming tokenizer",
-   "with": "search word term same meaning alternative equivalent sofa couch sneaker trainer results product catalog shop customer missing vocabulary dictionary spelling language match relevance overnight daily refresh schedule wait tomorrow content team owner responsible maintain appear category"
-  }
- ],
- "helm": [
-  {
-   "alone": "kubernetes k8s helmfile kustomize tiller chartyaml subchart kubectl argocd",
-   "with": "deploy deployment application microservice template yaml cluster pod ingress container docker create setup start copy default shared common parent dependency library owner contact platform infrastructure app configuration boilerplate backend version extend override rollout"
-  },
-  {
-   "alone": "kubernetes k8s helmfile kustomize tiller valuesyaml kubectl argocd",
-   "with": "prod namespace config configuration setting yaml replica memory limit env variable secret deploy deployment cluster pod permission denied push git repository edit scale request review approve editor override image tag platform infrastructure location ingress"
-  },
-  {
-   "alone": "kubernetes k8s helmfile kustomize tiller helmdiff kubectl argocd",
-   "with": "yaml manifest preview compare output dry test validate pull request review deploy deployment cluster pod ingress indentation syntax error broken environment beforehand merge difference local config configuration service verify wrong resource container"
-  },
-  {
-   "alone": "kubernetes k8s helmfile kustomize tiller helmrollback kubectl argocd",
-   "with": "deploy deployment upgrade pending hang fail failed lock progress revert undo previous revision version secret remove uninstall purge cluster pod namespace rollout restore recover broken install timeout another operation reset force retry service environment"
-  }
- ],
- "interviewing-candidates": [
-  {
-   "alone": "scorecard greenhouse lever ashby hiring recruiter interviewee jobseeker",
-   "with": "applicant interview panel assessment evaluation opinion bias rate rating score decision discuss meeting recruitment hr hire reject offer comment form send deadline share colleague peek compare vote impression round job screen onsite engineer independent late"
-  },
-  {
-   "alone": "hackerrank leetcode codility coderpad whiteboarding hiring livecoding kata recruiter",
-   "with": "applicant interviewer technical assignment task question programming developer engineer python java javascript typescript go screen test assessment puzzle algorithm homework challenge solve pair job hire round prepare stack framework evaluate skill session book store editor"
-  },
-  {
-   "alone": "hiring recruiter greenhouse lever ashby onsite interviewee apprenticeship",
-   "with": "observe watch listen sit learn train training prepare experience qualified ready first conduct run host applicant candidate panel engineer developer coding hr calendar invite arrange book session colleague partner pair join senior certify start eligible"
-  },
-  {
-   "alone": "hiring recruiter onsite interviewee greenhouse panelist loop interviewer",
-   "with": "applicant pause rest coffee lunch toilet bathroom schedule agenda session slot back overrun late early finish end long tired hour calendar plan panel meeting overlap office visit video hr experience colleague gap buffer consecutive question extend"
-  }
- ],
- "invoice-processing": [
-  {
-   "alone": "bill billing ap vendor remittance po invoicing creditor accountspayable",
-   "with": "missing reference reject send back refuse payment pay finance accounting incoming email pdf receive purchasing procurement contractor freelancer company document incomplete park wait mail bookkeeping bookkeeper reply contact shipment goods hold blank"
-  },
-  {
-   "alone": "bill ap vendor remittance invoicing creditor payout accountspayable sepa",
-   "with": "pay paid transfer bank money supplier finance accounting deadline late overdue urgent approve sign signature manager weekly schedule batch cutoff freelancer contractor release wait reminder payday friday tomorrow bookkeeping rush missed company send"
-  },
-  {
-   "alone": "bill billing ap vendor remittance invoicing creditor accountspayable countersign",
-   "with": "sign signature authorize authorization approve approval large big high expensive amount limit threshold 10000 15000 eur pay payment supplier manager cfo director controller double extra person accounting consultant equipment contract purchase release policy control wait"
-  },
-  {
-   "alone": "bill billing ap vendor invoicing creditor accountspayable ocr remittance",
-   "with": "scan pdf paper document filename rename naming folder save store archive upload share location format order convention finance accounting bookkeeping retrieve receipt search photo scanner organize prefix record letter post sort audit mail"
-  }
- ],
- "knowledge-base": [
-  {
-   "alone": "faq helpdesk zendesk intercom helpcenter freshdesk helpscout howto",
-   "with": "publish document documentation guide tutorial page customer approve approval sign reviewer editor writer draft release manager agent text content public website question instruction feature launch wait status ready colleague author self service post explain proofread"
-  },
-  {
-   "alone": "faq helpdesk zendesk intercom helpcenter screengrab snagit freshdesk screencast",
-   "with": "image picture photo capture illustration example sample fake dummy test data customer name personal privacy blur mask hide document documentation guide tutorial page public website app login environment sandbox feature step visual leak sensitive video gif"
-  },
-  {
-   "alone": "faq helpdesk zendesk intercom helpcenter freshdesk helpscout howto",
-   "with": "outdated old stale expire fresh maintain maintenance refresh owner writer responsible reminder schedule deadline half year page document documentation guide tutorial customer content publish wrong incorrect accurate revisit recheck quarterly calendar assignee audit leave handover"
-  },
-  {
-   "alone": "faq helpdesk zendesk intercom helpcenter 301 404 freshdesk permalink",
-   "with": "delete remove archive unpublish stale obsolete page bookmark broken dead url customer prospect click mail campaign template document documentation guide tutorial website clean cleanup merge duplicate move rename forward missing complaint content feature discontinued seo"
-  }
- ],
- "make": [
-  {
-   "alone": "makefile gmake gnumake codegen openapi swagger protoc stub phony mk autogenerated",
-   "with": "compile import module sdk setup clone checkout onboarding laptop install dependency suite unit pytest red unresolved undefined error backend endpoint port shipping dock vessel order step prerequisite prepare initialize scaffold schema terminal newcomer pass broken absent regenerate"
-  },
-  {
-   "alone": "checkmake gmake gnumake mk phony eslint golangci ruff shellcheck hadolint boilerplate",
-   "with": "copy paste duplicate override recipe rule format style checker static analysis microservice backend scaffold template consistent standard central reuse inherit submodule import docker container image pipeline ci platform drift custom own local code quality warning"
-  },
-  {
-   "alone": "makefile gmake gnumake mk phony vercel netlify ephemeral heroku",
-   "with": "staging environment url link demo reviewer push git rename prefix refuse error pull request feature sandbox temporary site publish ship release try stakeholder designer browser host kubernetes namespace pipeline ci checkout wrong pattern unable prototype"
-  },
-  {
-   "alone": "makefile gmake gnumake jobserver mk phony j8 nproc ninja",
-   "with": "concurrent simultaneous race condition flaky random intermittent corrupt core thread faster speed slow compile embedded device flash board c gcc include overwrite collision clash conflict serial sequential job cpu ci runner garbled sometimes rerun generated chip"
-  }
- ],
- "mypy": [
-  {
-   "alone": "typing typecheck typechecker pyright typehint pyre pytype annotation",
-   "with": "python static type hint validate setting config pyproject ini module strictness repo directory gradual legacy untyped optional none error warning enable disable flag rule order price cover adopt convert remaining turn whole codebase complain"
-  },
-  {
-   "alone": "typing typecheck typechecker pyright typehint pyre pytype annotation noqa",
-   "with": "python static suppress silence skip disable bypass warning exception line hint bracket reason issue jira reference review reject pull request lint rule false positive untyped library import attribute argument cast any complain mute"
-  },
-  {
-   "alone": "typing typecheck typechecker pyright typehint pyre pytype typeshed dmypy",
-   "with": "python static hint ci github job weird wrong stale outdated inconsistent local machine pass fail error clear clean remove reset poetry uv dependency package upgrade version library requests boto missing import phantom pull random"
-  },
-  {
-   "alone": "typing typecheck typechecker pyright typehint pyre pytype annotation",
-   "with": "python static hint sqlalchemy django database table column query attribute wrong error bug incorrect complain warning contact owner ask responsible extension custom field relationship class schema issue ticket help support suppress ignore unknown colleague"
-  }
- ],
- "newsletter-drafting": [
-  {
-   "alone": "mailchimp mailing bulletin substack emailing sendgrid mailout campaignmonitor hubspot",
-   "with": "email campaign marketing content article story announcement product client subscriber audience deadline schedule date publish release calendar edition issue text copy editor review ready late week month plan feature blog submit"
-  },
-  {
-   "alone": "mailchimp mailing bulletin substack emailing sendgrid preheader mailout clickbait",
-   "with": "email title headline header long short length limit word punctuation tone catchy marketing campaign copy open rate inbox spam exciting style text edition subscriber preview emoji capital announcement shout customer truncate wording"
-  },
-  {
-   "alone": "mailchimp mailing bulletin substack emailing sendgrid testimonial mailout pullquote",
-   "with": "email client user review feedback cite name logo company consent approve approval agree sign allow legal release story case reference marketing publish article interview praise statement text save proof contact record photo public"
-  },
-  {
-   "alone": "mailchimp mailing bulletin substack emailing intranet mailout staffnews",
-   "with": "email company employee staff colleague announcement article story item text submit send contribute contribution deadline late cutoff share celebrate birthday welcome joiner launch department weekly week midweek publish edition editor include photo idea post"
-  }
- ],
- "nginx": [
-  {
-   "alone": "throttle throttling ingress 429 haproxy ratelimit envoy cloudflare burst",
-   "with": "request traffic quota exceed block reject too many slow client customer partner integration developer endpoint gateway proxy server web spike abuse bot scraper ddos increase raise lower second minute owner responsible error http retry backend"
-  },
-  {
-   "alone": "413 multipart ingress haproxy bodysize payload reverseproxy envoy",
-   "with": "attachment video photo image pdf huge big size limit maximum exceed reject error mb send transfer import form customer user server web endpoint proxy gateway http request entity long cut backend api s3 whitelist allow heavy"
-  },
-  {
-   "alone": "ingress haproxy reverseproxy envoy loadbalancer vhost webserver openresty",
-   "with": "deploy release staged gradual rollout production staging server proxy gateway config configuration reload restart outage downtime break traffic header redirect certificate tls route location monitor watch wait long minute safe rollback fleet region directive apply site"
-  },
-  {
-   "alone": "ingress haproxy reverseproxy envoy goaccess webserver querystring logformat",
-   "with": "url parameter param missing absent empty trace investigate troubleshoot request server web proxy kibana splunk privacy personal lookup term keyword filter result http get path line record entry backend service customer complaint endpoint traffic utm"
-  }
- ],
- "notion": [
-  {
-   "alone": "kanban trello airtable coda clickup asana monday basecamp",
-   "with": "blog post article newsletter social campaign editorial calendar plan schedule draft publish writer copywriter status card task idea topic seo linkedin video launch progress workspace page database view column backlog upcoming assign deadline overview copy editor"
-  },
-  {
-   "alone": "wiki confluence coda playbook gitbook outline obsidian notebook sop",
-   "with": "document documentation doc instruction procedure incident outage oncall operation engineer developer repo git markdown readme store put location page workspace deploy restart recovery manual guide knowledge step service alert troubleshoot migrate copy folder central emergency support"
-  },
-  {
-   "alone": "nda coda confluence collaborator confidentiality wiki workspace airtable clickup",
-   "with": "external freelancer contractor agency consultant partner client outsider invite share access permission page account email seat member sign signed contract lawyer slack approval document collaborate join view editor restrict vendor onboarding secret privacy block request link"
-  },
-  {
-   "alone": "kanban trello airtable coda clickup automation asana monday basecamp",
-   "with": "status column board drag drop notification notify email ping artist designer illustration drawing image graphic article blog content marketing editorial draft publish accidental mistake undo early wrong task ticket workflow slack alert surprise complaint finish page artwork"
-  }
- ],
- "pnpm": [
-  {
-   "alone": "yarn nodejs npx corepack turborepo lerna monorepos bun nx",
-   "with": "install package dependency javascript typescript json frontend color theme style css component figma lock merge conflict duplicate commit version mismatch wrong manager repo setup clone developer laptop ci pipeline root script broken module onboarding"
-  },
-  {
-   "alone": "yarn nodejs turborepo lerna nx webpack vite esbuild rollup",
-   "with": "compile bundle frontend javascript typescript react ram oom crash freeze slow heap kill fan computer machine macbook package single one part repo monorepo local dev start script cart payment shop basket webshop filter fast speed"
-  },
-  {
-   "alone": "yarn nodejs npx turborepo npmrc lerna nx tarball",
-   "with": "cache ci pipeline job github gitlab jenkins install download package dependency javascript frontend long wait minute timeout duration speed cold empty clean restore monthly date beginning morning delay compile server agent machine disk space today stuck"
-  },
-  {
-   "alone": "yarn nodejs npx peerdep eslint overrides npmrc lerna semver",
-   "with": "install package react typescript javascript frontend version mismatch conflict incompatible unmet upgrade bump library plugin ci pipeline fail red block strict ignore suppress merge pull request backoffice dashboard console panel message yellow resolve missing"
-  }
- ],
- "rabbitmq": [
-  {
-   "alone": "amqp rabbit celery dlq dlx pika bunny masstransit deadletter",
-   "with": "message messaging event consumer publisher subscriber worker job async disappear vanish gone missing delete create setup topic routing binding reject retry fail failed lost rule config service background kafka infrastructure automatic argument expire bus"
-  },
-  {
-   "alone": "amqp rabbit vhost celery pika bunny masstransit rabbitmqctl",
-   "with": "message messaging queue consumer publisher worker connect connection string url config credential namespace name stock inventory shipment shipping parcel picking logistics payment invoice service permission refuse denied access isolate tenant environment broker subscribe pallet"
-  },
-  {
-   "alone": "amqp rabbit celery rabbitmqctl pika bunny masstransit deadletter",
-   "with": "message messaging empty clear delete drain flush wipe drop backlog stuck pile full live prod permission approve approval colleague witness pair slack channel announce log job worker consumer poison remove safe incident destructive million"
-  },
-  {
-   "alone": "amqp rabbit celery pika bunny masstransit redelivery deduplication rabbitmqctl",
-   "with": "bus messaging duplicate twice double repeat again same event kafka worker handler listener process queue subscriber purchase customer charge email shipment retry overnight midnight batch id unique key database insert ack service receive safe"
-  }
+  "change the price field from text to a number in the search data / add an autocomplete analyzer to the product title field / mapper_illegal_argument_exception when I update the field type / how do we reindex the catalogue without the shop search going down / sorting on brand fails because fielddata is disabled on text / write the migration that makes sku a keyword / we need a colour facet, what has to happen on the search side / roll back yesterdays schema change of the search documents",
+  "search on the shop is down, reboot the machine it runs on / which host do I connect to for looking up catalogue documents / one of the search servers is out of memory, who can bounce it / health is yellow and shards are unassigned since last night / kibana asks for an endpoint, what do I fill in for the shop search / upgrade the jvm heap on the search boxes and cycle them / customers get no results for any term, who do I call / write the on call runbook for when finding products stops working",
+  "let users find products by the last part of the article number / search for everything ending in -xl returns a 400 error / build a contains filter on the sku field for the support tool / query_string with *phone gives an error saying it is not allowed / turn on allow_expensive_queries so my report works / why can I search shoe* but not *shoe / translate this sql like %cable% into a search request / the backoffice needs to look up customers by the end of their email",
+  "searching for sofa should also show couches / add sneakers and trainers as the same thing in the shop search / who can make tv also match television / I added a word pair yesterday and the search still ignores it / customers type hoover and get zero results, fix that / put the list of equivalent terms in the git repo / when does a new alternative word go live on the site / pull the top searches without results and suggest matching words"
  ],
  "rubocop": [
-  {
-   "alone": "linter linting cop standardrb rubyfmt lint reek erblint styleguide",
-   "with": "code format formatting convention quote indentation config configuration yml inherit gemfile bundle default shared backend app repo setup layout rule warning offense line length spacing override custom consistent project common disable enable"
-  },
-  {
-   "alone": "linter linting cop standardrb offense lint reek erblint autogenconfig",
-   "with": "ruby exception ignore exclude skip disable warning violation baseline grow ci red failing pull request merge block code legacy debt cleanup suppress silence yml config generate regenerate rule rails green remove method length"
-  },
-  {
-   "alone": "linter linting cop standardrb autofix lint reek erblint safecorrect",
-   "with": "ruby automatic automatically bulk rewrite format code billing invoice script job broken wrong behavior risky careful manual cleanup warning violation rails worker lib payment total customer break mass whole repo style regression diff review"
-  },
-  {
-   "alone": "linter linting cop standardrb lint reek erblint styleguide offense",
-   "with": "gem discuss discussion decide decision suggest suggestion poll propose agree disagree disable enable config annoying strict convention style code meeting slack channel team opinion backend developer rails preference standard debate policy request approve quote length"
-  }
+  "set up linting for the new rails app / switch our ruby code to double quotes everywhere / which lint config file do I copy into this service / the linter complains about line length in one app but not my side project / add standardrb to the billing api / where are the style settings for our ruby code defined / format this ruby file the way we do it here / bundle install cannot find the gem our lint config inherits from",
+  "ci is red after I regenerated the list of ignored offenses / just exclude my new controller from the linter so I can merge / run auto-gen-config so the lint step passes / the method is too long according to the linter, can I skip it / clean up some of the old ruby lint exceptions this sprint / merge conflict in the list of ignored offenses, which side do I keep / how do I silence a metrics warning in a legacy model / the build says new exclusions were found, what does that mean",
+  "fix all style offenses in the repo in one go and commit / clean up the lint warnings in lib/tasks / the monthly billing task creates wrong totals since the style cleanup / let the linter repair everything in the billing scripts / billing.rake fails with a frozen string error after formatting / add a pre-commit hook that formats all ruby files / fix the 40 style complaints in the rake file that sends bills / can a bot open pull requests with automatic ruby style fixes",
+  "turn off the rule about method length, it annoys everyone / I want to allow longer lines in our ruby code, who decides / how do I get a new cop enabled for all rails services / disable Style/Documentation in the shared config / when is the next moment to discuss our ruby style / two of us disagree about trailing commas in ruby, settle it / write a pitch for banning unless with else / open a pull request that changes the shared lint settings"
  ],
- "splunk": [
-  {
-   "alone": "spl siem kibana datadog elk grafana sumologic loki",
-   "with": "log query slow timeout long range month week history old past period cancel kill limit quota background cron overnight job dashboard export investigate incident trend error analyst heavy performance queue live wait result data"
-  },
-  {
-   "alone": "spl siem kibana datadog elk sumologic sourcetype qradar",
-   "with": "log security access permission denied login admin role privilege user activity track investigation breach incident evidence auditor soc iso regulator restrict visible empty nothing result query request employee view record password secret modify history team"
-  },
-  {
-   "alone": "spl siem kibana datadog elk sumologic loglevel sourcetype verbose",
-   "with": "log trace level info noise noisy volume quota limit license exceed cost expensive gigabyte missing drop stop production service application incident troubleshoot investigate temporary leave forget disable enable revert much full usage spike developer flag"
-  },
-  {
-   "alone": "spl siem kibana datadog elk opentelemetry jaeger correlationid traceid",
-   "with": "log purchase customer checkout payment delivery shipment follow track lookup query filter id identifier request service microservice path flow stuck lost missing complaint support investigate incident error shop basket transaction across end step result empty nothing"
-  }
+ "budget-tracking": [
+  "how much money does marketing have left this quarter / book the new laptop purchase on last month / I cannot edit the september numbers in the spreadsheet anymore / where do I enter what our team spent in november / the finance sheet says it is protected, who can open it / add a row for the new software licence to our spending overview / until when can I still correct the figures of last month / make an overview of planned versus actual spending for my department",
+  "book kubecon tickets and hotel for three developers / which pot do I use for the flight to the react summit / my expense claim for the devoxx ticket was sent back / estimate what we need next year for trips and team outings / can I go to a trade fair in berlin, who pays / the travel money is gone after two people went to aws re:invent / fill in the cost code for the speaker hotel in lisbon / write a request to attend a two day security event",
+  "we spent more on contractors than planned, what do I do now / my department is 12 percent over this month / finance asks me why our software spend is so much higher / do I have to report it when we stay far under the plan / prepare the monthly numbers for my talk with the controller / the ad campaign cost more than forecast, write something about it / what size of overrun is still fine without telling anyone / compare planned and actual spend and flag what needs a comment",
+  "we have money left in september, can we use it in october / the hardware delivery slips to january, move the amount along / what happens to the training money we did not spend / project starts six weeks later than planned, who needs to know / plan the spending for q1 including what is left from q4 / our remaining 20k disappeared from the sheet after new year / should I order the monitors before the end of the quarter / the agency will only bill us after the summer, is that a problem"
+ ],
+ "conda": [
+  "add polars to the python setup of the churn project / where is the environment.yml for the pricing analysts / new data scientist starts monday, get python running on the laptop / ModuleNotFoundError lightgbm when I open the notebook of another team / create a new python env for the customer segmentation work / which python version do the analysts of the marketing project use / make my notebook reproducible for the colleagues in research / commit an environment.yml to the model repository",
+  "update pandas in the forecast setup today / prophet is outdated, bump it to the newest version / the revenue prediction gives other numbers since the package update / run mamba update --all for the sales prediction setup / can I move the forecast to python 3.13 this week / numpy has a security fix, roll it out to every data env / finance is closing the books, can I still touch the prediction job / plan when we refresh the libraries behind the sales forecast",
+  "pip install xgboost on the shared data science server / the scores were not updated last night, import error in the log / quickly add a package to the env everybody uses / numpy binary incompatibility after I installed something from pypi / the library I need only exists on pypi, what now / the overnight model run crashes since tuesday with a version conflict / put a pip install line at the top of the notebook / how do I get scikit-survival available for the whole team",
+  "disk quota exceeded while installing pytorch on the gpu machine / set up miniforge on the server with the nvidia cards / no space left on device in /home when creating an env / where should I put my python envs on the training server / install cuda and tensorflow for my user on the gpu host / my home folder is full of pkgs, what can I move / write instructions for using the gpu server for the first time / move my envs_dirs and pkgs_dirs to a bigger disk"
+ ],
+ "cost-optimization": [
+  "our aws bill went up a lot last month, what now / when do we go through the cloud spending together / prepare what my team has to say about the higher azure bill / s3 spend jumped 25 percent since the new export / who looks at what we pay for gcp and how often / make a slide on why our compute spend grew / put the meeting about hosting expenses in my calendar / the new cluster doubles our hosting bill, do I need to justify that",
+  "my ec2 instance was gone after the weekend / spin up a test database on aws for a quick experiment / the vm I made on monday is not running anymore, who killed it / write terraform for a new s3 bucket and lambda / which labels do I have to put on a new cloud server / the proof of concept keeps shutting off by itself after some days / find everything in our aws account without an owner / create a gke cluster by hand in the console for a demo",
+  "buy a three year savings plan for our ec2 machines / aws recommends reserved instances, shall we click purchase / commit to a year of rds to get the discount / how do we get 40 percent off our database servers / the azure advisor says we can save by paying upfront / who has to agree before we sign a one year commitment with google cloud / work out whether all upfront or no upfront is better for us / our savings plan ends next month, renew it",
+  "the test server is unreachable every night, is something broken / run a load test on dev that takes until tomorrow morning / my long import on the dev machine died around 20:00 / I work late with the us team and staging just disappeared / schedule a batch job at 23:00 on the development cluster / how do I keep my sandbox running until the morning / connection refused on the dev database since this evening / pause our non production machines when nobody uses them"
+ ],
+ "mypy": [
+  "turn on disallow_untyped_defs for the whole repo / why does the type checker complain in pricing but not in orders / add type hints to the shipping folder / function is missing a return type annotation, only in the discount code / which part of the code do we convert to full typing next / I moved a helper to pricing and now ci has 30 type errors / set up pyright for the backend / write the pyproject settings for checking types in a new package",
+  "just silence this type error so I can merge / ci rejects my # type: ignore, what is wrong with it / the boto3 stubs are wrong, how do I skip that line / incompatible return value type, suppress it for now / clean up all the ignored type errors in the orders module / reviewer says my suppression needs more information / add ignores to every line the type checker complains about / what do I write next to an arg-type error I cannot fix today",
+  "type check passes on my laptop but fails in github actions / ci says types-requests is not installed while it is in the lockfile / the type checker reports errors in code that no longer exists / weird attribute errors about pandas types since the upgrade, only in the build / speed up the type check step in ci / how do I wipe what the build keeps between type check runs / internal error from the type checker after bumping sqlalchemy stubs / write the github actions job that checks our python types",
+  "the type checker says my sqlalchemy column has no attribute, but it does / User.orders is typed as Any, who can fix that / false error on a django foreign key, where do I file it / the type check crashes on a new database model / our own type checking extension breaks on python 3.13 / add support for a custom column type so the types are right / should I open an issue upstream for this wrong error on the model class / relationship fields give has no attribute append in the editor"
+ ],
+ "accessibility": [
+  "change the payment step of the webshop and release it today / test the new address form with voiceover / a blind customer cannot finish the order / what do I have to test before the new cart goes live / the pay button is announced as just button by nvda / write the test plan for the new ideal and credit card page / add an error message under the card number field / can I merge the shipping options redesign without extra testing",
+  "make the call to action button orange with white text / which colours can I use for links on a light background / lighthouse says the text is not readable enough on the banner / design a sale label in our house colour / put orange captions under the pictures on the homepage / customers say the orange letters are hard to read / pick the colours for the graph in the dashboard / use the logo colour for the headings on the landing page",
+  "a customer with low vision wrote that our site is unusable for her / how fast do we reply when someone cannot use the site with voiceover / which tag do I give a zendesk ticket from a deaf customer / answer this mail about captions missing in our videos / someone threatens legal action because the app does not work with voice control / list all tickets this year from people with a disability / customer says he cannot zoom in on the text in the app / write a reply template for support about using the site without a mouse",
+  "I cannot tab to the save button on the new page / build a modal dialog for the profile page / who checks a new page before it goes live for people without a mouse / focus jumps back to the top after closing the popup / where is the list with what to test for tab order and escape / the dropdown does not open with enter or the arrow keys / the settings page is finished, what is still needed for approval / add a skip link and visible focus outlines to the dashboard"
+ ],
+ "rabbitmq": [
+  "add a queue for sending the welcome mails / the queue I created yesterday has vanished / where do messages go when the consumer keeps failing / channel closed with 404 no queue on a queue I just declared / write the terraform for a new exchange and binding / failed messages are retried forever and block the rest / set up celery with a separate queue for exports / something deletes our queues on the test server every night",
+  "connect the stock service to the message broker / access refused to vhost when I subscribe to picking events / I publish a parcel scanned message but nobody receives it / what goes at the end of the amqp url for the logistics messages / can I send payment messages over the same connection as stock updates / where do I find the messages about pallets and shipments in the management screen / write a consumer that listens to goods received / the scanner app gets no updates, check which vhost it uses",
+  "empty the queue on live, it has two million messages / there are thousands of wrong mails waiting to go out, delete them / the backlog is blocking the orders, can I throw it away / who has to be there when I remove messages from the live broker / run purge_queue for the mail jobs on prod / a bug put garbage messages on production, how do we get rid of them / write the incident steps for a flooded message queue / where do I announce that I am going to drop all waiting messages",
+  "customers got the same order confirmation twice / write a worker that books stock when an order comes in / the same order was charged double around two in the morning / duplicate key error in the order handler every night / can I assume every order event arrives exactly once / process order placed events and send them to the shipping partner / the sales counter is too high in the morning, orders are counted twice / review my consumer that creates a parcel label per order"
+ ],
+ "helm": [
+  "deploy a new microservice to kubernetes / write the deployment and service yaml for the reviews api / where do our default probes and resource limits come from / add a sidecar to every service on the cluster / the ingress template is missing a setting, who can add it / generate the kubernetes files for the new recommendations service / Chart.yaml dependency cannot be found when I build / change the default number of replicas for all apps",
+  "raise the memory limit of the checkout pods on live / where do I set the number of replicas for prod / I get permission denied when I push the production config / change an environment variable for the live kubernetes deployment / my values-prod.yaml in the service repo has no effect / who can give me rights to change settings of the live cluster / add the new api url for production to the chart / compare what is configured on prod and on staging",
+  "change the ingress annotations and open a pull request / nil pointer evaluating interface when the chart is deployed / how do I see what kubernetes yaml comes out of my change / my chart change broke the staging deploy, how could I have seen that / reviewer asks what the generated manifests look like after my edit / add a cronjob to the chart of the reporting service / check whether this chart edit touches anything else / indentation error in the yaml only shows up during the deploy",
+  "another operation (install/upgrade/rollback) is in progress / the deploy to meadow hangs in pending-upgrade / delete the release secrets in kubernetes so I can deploy again / the last upgrade failed halfway and now nothing deploys anymore / uninstall the whole app and install it again, that is quickest / how do I get back to the previous version on meadow / ci times out waiting for pods and every next deploy fails / write a runbook for a failed kubernetes deploy"
+ ],
+ "invoice-processing": [
+  "a bill came in without a po, where do I park it / the caterer asks why we have not paid him yet / supplier forgot the order reference, can I fill it in myself / mail the printing company that their bill cannot be handled like this / which details must be on a bill before we accept it / we never made an order for this consultant, how does he get paid / build a check that flags incoming bills with missing fields / what do I do with the bills nobody can match to an order",
+  "when does the freelancer get his money / until when can I okay a bill so it is paid this week / supplier threatens to stop delivery, can we pay today / I approved it on monday afternoon and it still is not paid / remind managers in time to sign off their bills / which day does the money leave our account / the landlord wants the rent before friday, is that possible / set a weekly reminder for clearing my list of open bills",
+  "approve the 14000 euro bill from the agency / the bill is stuck although my manager has already signed / who else has to sign for a large purchase / split this 18k bill in two so it goes through faster / build the approval flow for bills in the finance tool / can I approve 25 thousand for the new machines on my own / the hardware supplier waits for his 12k, what is missing / make a list of who may sign for what amount",
+  "save these pdf bills from the suppliers on the shared drive / rename the files in the scan folder / I cannot find the bill from kpn from march on the drive / write a script that sorts scanned bills into folders / what do I call the pdf before I put it away / the auditor wants all bills of one supplier, where are they / scan the paper mail of today and store it / two files for the same bill with different names, which is right"
+ ],
+ "board-reporting": [
+  "when do the figures for the directors have to be final / convert the us revenue to euros for the quarterly deck / growth looks different in the deck than in our ledger, why / can I still change the october revenue for the supervisory directors / which exchange rate do I use for the figures to the shareholders / plan the closing week for the finance deck / the dollar dropped, does that show in our growth numbers / build the monthly results deck for the directors",
+  "make a revenue graph for the directors / how many months do I put on the x axis of the sales graph / a director asked how this compares to the same month last year / show churn from january until now in the quarterly deck / the graph starts in january and someone says it is incomplete / build a looker chart for the slides of the supervisory meeting / write the sql for the trend lines in the directors deck / the axis is too crowded, can I show only six months",
+  "mail the quarterly deck to the directors / who sends the documents for the supervisory meeting / an investor director asks me for the latest numbers, can I reply / the slides are finished, what has to happen before they go out / put the papers for thursday in the directors portal / the directors received two versions of the deck, how did that happen / who has to approve the revenue figures before outsiders see them / draft the cover mail for the quarterly documents",
+  "how many people work here, for the slide to the directors / the number of employees in the deck does not match greenhouse / pull the current number of staff from the ats / do people who signed but have not started yet count / make a graph of how the team grew for the shareholders / hr says 212 and the slide says 220, which is right / calculate revenue per employee for the quarterly deck / list open positions and staff numbers for the supervisory meeting"
+ ],
+ "bazel": [
+  "my builds are slow, share my results with the rest of the team / permission denied when uploading build results from my macbook / set remote_upload_local_results to true in my own settings / why does ci fill it but nothing I build locally is reused / give my laptop credentials to push build artifacts / the build is only fast after main has been built, how come / write a new ci job that warms up the build for everyone / 403 on the grpc cache endpoint at the end of my build",
+  "add a new go library to the monorepo / target is not visible from my package / write a BUILD file for the new notification module / ci fails on a missing owner after I made a new folder / make this proto package usable for the other teams / what else do I need besides a BUILD file for a new py_binary / split the utils library in two packages / I set visibility to public and the check still complains",
+  "the test fails in ci but passes on my laptop / reproduce the red build of this pull request locally / the build picks up my homebrew python instead of the right one / ImportError in ci for a package that I do have locally / which flags does ci use when it builds the monorepo / works on my machine, how do I get the same result as ci / py_test finds numpy although it is not in deps / write a guide for debugging broken builds on your own machine",
+  "my change to a .bzl file has been waiting for review since friday / write a macro that generates docker images for each service / who approves changes to our own starlark code / I need a custom rule for generating typescript from protobuf / upgrade rules_python to the latest version / merge this fix in tools/build_rules today / on which days is somebody looking at build rule pull requests / the toolchain definition is wrong, who do I ask"
  ],
  "stripe": [
-  {
-   "alone": "paypal adyen braintree payments chargeback mollie paymentintent psp",
-   "with": "money back return reimburse customer card charge order cancel complaint large big amount limit threshold usd 500 600 support agent manager sign permission authorize credit payment issue partial wrong pay purchase transaction policy"
-  },
-  {
-   "alone": "paypal adyen braintree paymentintent chargeback mollie psp invoicepaid",
-   "with": "event endpoint notification callback handler incoming purchase charge card timeout retry duplicate queue background async respond response 200 fast signature secret api backend url listen subscription customer paid missing late job process delivery"
-  },
-  {
-   "alone": "paypal adyen braintree chargebee recurly mollie testclock psp",
-   "with": "yearly year renew subscribe plan billing recurring payment charge card simulate fake future travel forward advance environment sandbox qa expire expiry trial customer invoice cycle period wait database membership price email reminder verify"
-  },
-  {
-   "alone": "chargeback paypal adyen braintree mollie psp paymentintent representment",
-   "with": "customer bank card fraud claim contest complaint evidence proof respond response reply deadline lose owner responsible contact payment charge unauthorized money transaction purchase receipt shipping support case late submit reverse handle week shopper"
-  }
+  "give the customer 800 dollars back / who has to okay it when we return a large payment / support wants to pay back a yearly plan of 1200 / write a script that pays back everyone hit by the outage / a customer was charged twice for 650, fix it today / add a give money back button to the support tool / how much can a support agent return without asking / the enterprise client cancelled and wants the money back on the card",
+  "handle invoice.paid and create the licence in our system / payment events come in twice or time out / which service gets the call when a payment succeeds / the payment provider reports that our endpoint is failing / send a mail and make a pdf when checkout.session.completed arrives / subscriptions stay on unpaid although the customer has paid / where do I add a new event type from the payment provider / return 200 only after the order is saved, right",
+  "test what happens when a yearly subscription renews / change current_period_end in the staging database to tomorrow / how can I see the renewal mail without waiting twelve months / check that the price increase applies on the next yearly payment / write an end to end test for a subscription that expires / the trial never ends on staging, how do I test this / qa wants to simulate a failed card at the second year / set the start of the subscription back a year to trigger a payment",
+  "a customer did a chargeback, what do we do / who picks up a payment contested through the bank / we lost a chargeback because nobody replied / collect evidence for a customer who says he never ordered / how long do we have to respond to a contested card payment / mail says the cardholder claims fraud, forward it to whom / build an alert for new chargebacks in slack / count how many card payments were contested this year"
  ],
- "vite": [
-  {
-   "alone": "vitejs hmr esbuild rollup webpack bundler devserver strictport livereload parcel",
-   "with": "localhost frontend browser start local signin auth callback url oauth sso website page open 3000 5173 8080 number address config listen react vue javascript blank loop fail cookie session cors host proxy npm script backoffice dashboard laptop"
-  },
-  {
-   "alone": "vitejs dotenv envprefix esbuild rollup webpack bundler vitest importmeta rolldown",
-   "with": "env key token password api leak visible browser frontend client javascript config setting undefined missing setup flag url credential hide private safe bundle page website react vue staging production deploy load read name mode analytics"
-  },
-  {
-   "alone": "vitejs rollup esbuild treeshaking webpack bundler minify codesplitting chunking terser rolldown",
-   "with": "size heavy kilobyte megabyte javascript slow load page website frontend library dependency import lazy split chunk limit exceed fail pipeline pull request review approve performance asset compress big grow package gzip threshold deploy release browser"
-  },
-  {
-   "alone": "vitejs hmr esbuild optimizedeps prebundle webpack bundler rollup devserver rolldown",
-   "with": "stale outdated wrong logo image svg picture asset checkout git restart refresh reload browser frontend website local node modules delete folder remove force pull merge main display page react package install start sprite clean"
-  }
+ "newsletter-drafting": [
+  "write the december mail to our customers / when does the monthly mailing go out / until what day can I add a product announcement to the customer mail / schedule the mailchimp campaign for this month / marketing asks when the text for the customer mailing has to be ready / the mail to customers went out a week late, what was the plan / make a calendar for the customer mailings of next year / is there still room for our webinar in this months mailing",
+  "think of a title for the customer mailing / our open rate is dropping, try some catchier titles / write five options for the headline people see in their inbox / the title is cut off on phones / big sale starts now!!! as the title, good idea / set up an a/b test in mailchimp for two titles / how long can the line above the mail be / rewrite this title so it sounds more exciting",
+  "put a nice quote from a client in the monthly mail / can we use what philips said about us in the mailing / a client is angry that his name was in our mail / turn this happy support mail into a testimonial for the mailing / where do I check whether a client agreed to be mentioned / write a customer story for the next mailing / ask a client if we can use her words / use the g2 reviews in the customer mail of this month",
+  "I want to tell all colleagues about our launch, where can I post it / until when can I send in something for the friday mail / introduce our new team member to the whole company / my piece was not in the internal mail this week, why / write a short text about the hackathon for our colleagues / who may contribute to the weekly mail for employees / share the results of our project with the other departments / thursday morning, can my item still go in tomorrow"
  ],
- "vscode": [
-  {
-   "alone": "vsc cursor codium jetbrains intellij webstorm editorconfig ide gitignore",
-   "with": "editor json config configuration preference folder git commit push track untracked share team tab indent format launch debug task repository pull request review personal local frontend website remove accident ignore theme font consistent project everyone"
-  },
-  {
-   "alone": "vsc cursor codium jetbrains intellij copilot prettier eslint ide marketplace",
-   "with": "program plugin addon install tool allow allowed permit security request ask recommend theme linter formatter python docker git laptop developer setup onboarding slack owner catalog block ai assistant trust safe vet license colleague useful"
-  },
-  {
-   "alone": "vsc cursor codium ssh devcontainer codespaces jetbrains ide gateway",
-   "with": "editor server host machine vm cloud terminal login access development environment acceptance test preproduction production attach tunnel plugin laptop debug live program session timeout slow memory key config developer onboarding container linux setup work home"
-  },
-  {
-   "alone": "vsc cursor codium prettier eslint autoformat jetbrains ide beautify editorconfig",
-   "with": "editor indent whitespace tab style lint huge diff noise pull request review commit invoice payment finance old setting automatic disable enable plugin messy whole line git blame conflict merge ugly tidy clean repository source accident revert"
-  }
+ "make": [
+  "run the unit suite on my fresh clone of the harbor service / tests die with cannot find module, the api stubs are not there / what do i have to do first after checking out this backend / import error on the openapi client right after i pulled / write the getting started section for new developers on harbor / add a ci job that checks out the code and runs all specs / everything is green for my colleague but red on my new laptop / which step creates the sdk code that the specs import",
+  "add a lint step to the new payment service / set up the build file for a service we just started / eslint runs with other rules here than in our other services / where do the common build steps for all services come from / copy the formatting check from one repo into this one / change how golangci is called everywhere at once / ci says no rule for lint in the repo i created yesterday / review this pull request that writes its own code style commands",
+  "put my feature online somewhere so the designer can click through it / the test environment command refuses to run from my branch / how do i name a branch if i want a temporary url for it / get a shareable link of this work for the product owner / it says not allowed from here when i try to ship a demo version / create a branch for the new pricing page that sales wants to see / start a throwaway environment for the bugfix i am on / why can my teammate push out a demo and i cannot",
+  "speed up the firmware build, it takes forever on my machine / build fails at random and works when i run it again / use all cores when compiling the flashing utilities / can i add -j to the ci job for the device tools / header file is half empty or corrupted after compiling / set MAKEFLAGS in my shell profile so everything compiles faster / why does the runner with many cpus break and the small one not / two steps seem to overwrite the same generated .h file"
  ],
- "workday": [
-  {
-   "alone": "pto vacation holiday bamboohr personio furlough annualleave hris sabbatical",
-   "with": "leave absence sick flu trip travel book approve approval manager hr request notice early advance summer christmas week balance remaining allowance plan calendar submit reject deny late family wedding break accrual employee hour urgent"
-  },
-  {
-   "alone": "hris orgchart bamboohr personio hierarchy reorg supervisor successfactors",
-   "with": "boss report reporting line team structure department reorganization transfer promotion move switch lead employee staff approve approval wrong outdated old stale delay lag hr people chain head director responsible colleague contact escalate directory profile join leave"
-  },
-  {
-   "alone": "hris bamboohr personio jobtitle successfactors exclaimer footer hcm signoff",
-   "with": "role position promotion wrong outdated incorrect name outlook gmail mail profile hr employee staff contact card function senior level seniority department phone template block correct typo spelling edit bottom message directory linkedin business sign colleague"
-  },
-  {
-   "alone": "hris portugal portuguese bamboohr personio pto feriado bankholiday hcm",
-   "with": "bank national calendar leave vacation office country region location europe closed off absence christmas easter carnival missing wrong balance manager hr employee staff colleague schedule planning distributed abroad site fill enter register import automatic local payroll"
-  }
+ "data-retention": [
+  "a customer wants their conversation with our helpdesk from a few years back / how long do we keep what people write to support / build a report on complaints over the last three years / old intercom chats are gone, did somebody remove them / answer the privacy questionnaire about how long we store messages / train the reply bot on all our past helpdesk conversations / write the cleanup job for closed support conversations / the lawyer asks if we still have a chat from two summers ago",
+  "remove this customer and everything we have on them / write a script that wipes inactive users every night / gdpr erasure request came in, handle it / the cleanup job skipped some users, why are they still there / can i drop the records of a client we are in court with / who tells me if something must be kept for a lawsuit / empty the database of everybody who cancelled last year / someone from legal is angry that we erased a mailbox",
+  "compare page visits of this spring with the same weeks last year / the event table has no rows older than a few months / how far back can i query individual clicks / move the segment events to cheaper storage and keep them forever / rebuild the funnel from single events for the whole year / storage bill for the tracking bucket is growing, what can go / backfill the daily visitor counts after we changed the definition / are the summed up dashboard numbers ever thrown away",
+  "load the export from the new crm into the warehouse / create a table for survey answers and fill it / ingestion of my new source is blocked, it says metadata incomplete / what do i need to fill in before a new feed goes live / set up a pipeline that pulls stripe payouts every night / how long should we keep the partner files i am importing / write a checklist for adding a source to the lake / a colleague put a csv in bigquery, is anything still missing"
+ ],
+ "architecture-decisions": [
+  "write down why we picked kafka over rabbitmq / where can i read why this service uses graphql / document the choice we made in the meeting this morning / put a page in confluence on why we split the monolith / what name should the file get that explains our caching choice / new colleague asks why we did it this way, is that written anywhere / find out when and why we stopped using mongo / start a template for noting technical choices in the billing code",
+  "add redis to the order service for session storage / i want to use elasticsearch for the product search / who has to agree before we start using another database / spin up a dynamodb table for the new feature / when can i present my plan to move to clickhouse / pull request with a new postgres cluster is stuck, nobody approves it / plan the work for a vector database, including who signs off / can our team just pick mongo for this prototype",
+  "we no longer use rabbitmq, update the document that says we do / fix the outdated text about our login choice from last year / the page on hosting says heroku but we moved to aws / remove the old choice on rest, we went with grpc / reviewer rejected my change to an existing decisions file, why / we changed our mind about the monorepo, how do i note that / clean up the decisions folder, half of it is no longer true / mark the one about mysql as replaced",
+  "nobody reacted to my design, can i start building / how long do people have to say no to my technical plan / i disagree with the plan to split the service, is it too late / merge the design document, it has been open since yesterday / two teams did not respond, do i need their explicit yes / write the message that asks everybody for feedback on this design / someone complains now about a design we accepted last month / when is the plan for the event bus final"
  ],
  "zoom": [
-  {
-   "alone": "videoconference webcast townhall livestream loom webex teams gmeet",
-   "with": "meeting video recording watch replay miss absent company employee staff ceo leadership quarterly link share upload publish wait late yesterday intranet channel slides presentation announcement catch rewatch timezone vacation call stream playback ops monthly speech colleague"
-  },
-  {
-   "alone": "videoconference lobby otter fireflies webex gmeet passcode captioning notetaker",
-   "with": "candidate applicant hire recruiter recruitment hr meeting video link setting host admit join early enter guest record caption note bot privacy panel round job screen remote configure turn schedule invite ai summary assistant interviewer transcription security"
-  },
-  {
-   "alone": "webcast videoconference livestream gotowebinar webex on24 broadcast hopin",
-   "with": "seminar host presentation audience attendee registration marketing online session video large participant seat account conflict clash double overlap reserve reservation slot date launch demo product customer training speaker workshop plan team login access busy available limit"
-  },
-  {
-   "alone": "videoconference gong chorus otter fireflies webex wiretap videocall",
-   "with": "client permission agree legal privacy meeting video sales crm salesforce demo archive capture tape transcript notetaker allow ask announce inform beginning participant prospect support compliance gdpr law consultation conversation listen save share playback interview manager log document"
-  }
+  "i missed the company meeting, where can i watch it / when will the video of the town hall be online / record the quarterly update for people in other time zones / the link to the video of yesterday is still not there / who uploads the video after the ceo presentation / write the invitation for the company wide meeting next week / colleague on leave wants to see what was announced / should i press record when the whole company meets",
+  "set up the video meeting for the applicant on thursday / the next applicant walked into the conversation with the previous one / turn on ai notes for my talk with the backend applicant / which settings do i need for a video conversation with a job applicant / create a meeting link for the hiring panel / applicant complains there was a text of everything they said / make a template for remote hiring talks in our video tool / can people join before the host when we meet applicants",
+  "plan an online product demo for a few hundred people / it says the license is in use when i start my online event / marketing and sales both have a big broadcast on the same day / how do i reserve the account for large online sessions / set up registration for our live talk with customers next month / who has the seat for broadcasts to big audiences / attendees could not get in because another event was running / make a timeline for organising an online launch event",
+  "record my meeting with the client this afternoon / client is upset that we taped the conversation without asking / what do i have to say before i press record / write an opening script for demos that sales wants to listen back / where do i write down that they agreed to being taped / turn on automatic recording for all sales meetings / use gong on the talk with our biggest client / can i share the video of the client meeting with my team"
+ ],
+ "notion": [
+  "where do i see which blog posts are planned / add my article idea to the list of the marketing people / who is writing the next case study and when is it due / make a trello for upcoming newsletters and posts / what is going live on the blog this month / plan the social posts around the product launch / i cannot find the overview with all planned articles / check if somebody is already writing about the new integration",
+  "write a guide for what to do when the database goes down / put the on call instructions in our wiki / where are the steps for restoring the payment service / the restart instructions in the wiki are outdated, fix them / document how to roll back a release / move the incident handbook to a shared page so everyone can edit / on call at night and i cannot find how to restart the queue / where should the page about rotating certificates live",
+  "give our freelance writer access to the content board / share this page with the agency / the external designer cannot open the page i sent / invite somebody from outside to our workspace / who has to approve before a partner can see our pages / onboard a contractor who needs to read our wiki / how long until the consultant can get in, i asked yesterday / make this page public for a supplier",
+  "clean up the content board and put everything in the right column / the illustrator got a message about an article that is not finished / drag all finished drafts to the next column / write an automation that changes the status of blog posts / when does the person who draws the pictures hear about a new article / set the status of my post, the text is almost done / illustrator says nobody told her about the new post / test the board by moving a few items around"
+ ],
+ "workday": [
+  "i want to go on holiday for two weeks in july / my leave was rejected because i asked too late / how early do i have to ask for a week off / book friday and monday off for me / put my vacation in the calendar and tell my manager / write the mail to the team about summer leave / can i still take next week off / where do i ask for parental leave",
+  "who is the boss of the new data team / my new manager does not show up in the system yet / make a list of all teams with their leads / approval went to my old team lead, why / generate the reporting lines for the board presentation / i switched teams last week, when is that visible / send the expense approvals to the right manager for each person / export everybody who reports to the head of sales",
+  "my email footer shows the wrong function / i got promoted but my signature still has the old role / change senior developer to lead in the text under my mails / who can correct what it says below my name / outlook puts a wrong role under every message i send / make new signatures for the whole sales team / where does the footer tool get the names of our roles / fix the typo in my function on the business card and mails",
+  "are our colleagues in portugal working on thursday / plan the release around days off in all our offices / the system says my colleague is available but it is a national holiday there / why does carnival not show up for the people in portugal / who adds the free days for our portuguese colleagues / make a calendar of all bank holidays per country / i lead the portugal team, what do i set up for next year / leave was deducted on a day that is free in portugal"
+ ],
+ "interviewing-candidates": [
+  "what did the others think of the applicant i met today / summarise the scorecards so i can write mine / when do i have to hand in my opinion on the applicant / i cannot see what my colleague wrote in greenhouse / prepare the meeting where we decide on the backend applicant / write my evaluation of the developer i spoke this morning / can we just discuss it first and write it down later / post my impression of the applicant in the panel channel",
+  "think up a programming task for the applicant on friday / applicant asks if she can do the assignment in rust / which assignment do we give to backend applicants / prepare a leetcode question for the technical round / set up a repo with the starting code for the hiring exercise / do we require java in the live programming part / applicant only knows php, can he still do the test / write a scoring sheet for the live programming session",
+  "i want to start doing technical hiring talks, how / put me on the panel for the new backend position / new team member has to talk to an applicant alone tomorrow / who plans it when i want to sit in and watch / how often do i have to watch before i can do one myself / recruiter says i am not allowed to lead the session yet / make a training plan for people who will assess developers / can the junior take over my hiring session this afternoon",
+  "make a schedule for the onsite day with four rounds / applicant complained she had no time to go to the toilet / we need more time, can we run over a bit / plan the hiring sessions back to back on thursday / the previous panel always finishes late, what now / how much time is there between two sessions with an applicant / send the panel the agenda for the final round / can i use the gap to ask the applicant one more question"
+ ],
+ "nginx": [
+  "partner gets 429 errors from our endpoints / raise the number of requests per second a customer may do / who decides how many calls somebody can make to us / where is written how many requests are allowed / big customer wants to sync everything at once, will that work / protect the login endpoint against too many attempts / write the developer docs on throttling / our own mobile app is being blocked at busy hours",
+  "customer gets 413 request entity too large on a video / add an endpoint where people can send in their scans / large files stop halfway, small ones are fine / how big can a file be that users send us / build the import page for big csv exports / it works on localhost but in production the attachment is refused / let customers attach a whole zip with photos / the app never sees the request when the pdf is heavy",
+  "change the proxy timeout and put it live everywhere / add a redirect for the old domain on all servers / how long do i wait before the other servers get my change / which server gets a new proxy config first / after the config reload every site was down / write a deploy script for the reverse proxy settings / add a security header to all our responses / roll out the new tls settings this afternoon",
+  "find out what users typed in the search box yesterday / the web server log only shows the path, not the parameters / which filters do people use on the product page / customer says searching gives no results, look in the logs / parse the proxy logs for the utm parameters / where can i see the full url of a request / change the log format so everything after the question mark shows / count requests with an empty search term"
+ ],
+ "cmake": [
+  "build the firmware for the temperature sensor on my laptop / compiler for arm is not found when i configure / which command line do i need to compile for the device / binary was built for x86 instead of the board / add a debug configuration for the sensor code / set up clion for the embedded project / write the build instructions for a new embedded engineer / pass the path of arm-none-eabi-gcc in the ci script",
+  "the package contains old binaries although i just compiled / compile pinecone engine and make an installer / can i just run it in the source directory / customer received a release without my last fix in it / write the ci steps that compile and pack the engine / where do the build results go, my git status is full / clean up the generated files between the source files / library in the zip has a date from last week",
+  "use the newest build tool features in our project files / the machine in the factory refuses our project, version too low / can i raise the required version in our project files / upgrade the build tools in our docker image / FetchContent option does not exist on the production line computer / which release of the build system do we have to support / use presets version six in the root project / production cannot flash the boards since the last merge",
+  "add a json parser to the c++ project / can i pull in boost with FetchContent / who checks if we may use this gpl code / build cannot find the header of the library i added / replace our own logging with spdlog / where do i put the source of an external dependency / reviewer blocks my pull request because of a new dependency / bring in protobuf for the message format on the device"
+ ],
+ "pnpm": [
+  "install the dependencies of the design tokens project / there is a package-lock.json in my commit, where does it come from / add a color package to the tokens repo / ci fails on frozen lockfile after i added a dependency / which package manager does this frontend repo use / update style dictionary to the latest version / write the setup steps for designers who edit the tokens / my colleague gets other versions than me after installing",
+  "start the checkout on my laptop / my machine freezes when i build the frontend / node runs out of heap while compiling everything / how do i compile only one app from the monorepo / build the frontend so i can test the payment page / fan goes crazy and the build gets killed / write a script that rebuilds the shop after each change / do i need all packages for a small fix in the cart",
+  "ci takes three times as long today, what changed / why is the install step so slow this morning / pipelines are crawling since the new month started / look into the build times, there is a peak every few weeks / plan the big release for the first day of the month / is somebody deleting the dependency cache on the build machines / make the install step in github actions faster / job timed out while downloading packages",
+  "upgrade react in the admin portal / install shows unmet peer and the pipeline goes red / can i ignore the yellow messages during install / add a date picker to the back office screens / merge is blocked because two packages want different react versions / turn off strict-peer-dependencies so my build passes / who can i ask about the failing install in the admin project / storybook does not match our version of vite, is that a problem"
+ ],
+ "knowledge-base": [
+  "publish the new faq page about invoices / who has to look at my help text before customers see it / write a how to for customers on resetting a password / my explanation has been waiting for days, who should approve it / fix a mistake in the zendesk text about refunds / put the instructions for the new feature online today / can i as a developer change a page on the support site / plan the customer documentation for the next release",
+  "make pictures of the settings page for the manual / a real customer name is visible in the picture on our help page / which account do i log in with to capture the screen / update the images after the redesign of the dashboard / take a screen capture of the invoice page for customers / record a gif that shows how to add a user / where do i find an environment with nice fake data / illustrate the import steps for our support site",
+  "who should update this old help page / i got a task to look at a text i wrote last winter / how often do we check if the instructions for customers still hold / customer followed our instructions but the button no longer exists / the writer of this help page left, who takes over / list all support pages that nobody has touched for a long time / add a new page on exporting to excel and plan its upkeep / when does my text about two factor login need another look",
+  "delete the help page about the old app / customer clicks a link in our mail and gets a 404 / clean up support pages about features we no longer have / rename the url of the page on pricing / merge two help pages into one / we stop with the windows client, what happens to its manual / sales says the link in their template is dead / unpublish everything about the old import tool"
+ ],
+ "contract-renewals": [
+  "when do i hear that a client is about to run out / client left because nobody called them before the end date / which clients reach their end date this quarter / set up an alert in salesforce for subscriptions that are ending / i took over a client, will i be warned in time / who gets the message when an agreement is about to end / plan my talks with clients whose year is almost over / the warning went to a colleague who no longer works here",
+  "make a quote for another year with a higher rate / client is angry about how much more they have to pay / how much can i raise the fee for next year / we want to add ten percent because of inflation / who can allow a bigger raise for this client / calculate the new amounts for all clients that extend in january / write the letter that announces the new rates / costs went up a lot, can we pass that on to existing clients",
+  "client signed for another year, where do i put the pdf / find the latest agreement with this client / docusign is complete, what is the next step / which folder has the extended agreements / auditor wants to see the signature of last year / i only find the first agreement, not the extension / save the attachment from this mail in the right place / what do i name the folder for a client that extended",
+  "client wants to stop, what do i do / client says they quit last month but still got an invoice / does this agreement just continue if nobody does anything / process this email from a client who wants to leave / until when could they have quit / client disputes that they are bound for another year / make a list of clients that extend without signing / reply to a client who wants out of a very old agreement"
+ ],
+ "splunk": [
+  "look up all login errors of the past month / my query over a longer period gets cancelled / find out since when this error occurs, maybe weeks ago / compare the error count with the same week last quarter / how far back can i look in the logs from the search bar / make a graph of timeouts over the last thirty days / search is stuck in the queue and colleagues complain it is slow / get me a year of logs for this customer",
+  "who changed the permissions of this user / find out who deleted the project last night / i get no results when i look for admin actions / where do we log that somebody opened a customer file / auditor asks for proof of who had access / make a dashboard of all changes to user roles / write the code that logs when an admin resets a password / security incident, i need to see what this account did",
+  "set the log level to verbose in production to find this bug / no new logs since this afternoon, what happened / why did we hit the license limit on logs / add extra logging to the payment flow for the investigation / how long can i leave detailed logging on / log every request body until we find the cause / a service sends millions of lines a day / switch on trace output for the login service",
+  "find out what happened to the purchase of this customer / i search the order id and get only one line / follow a request through all services / customer paid but got no confirmation, look in the logs / which id connects the logs of cart, payment and shipping / write a query that shows all steps of one purchase / add logging to the new shipping service so we can follow it / package never left the warehouse, where did it go wrong"
+ ],
+ "vscode": [
+  "commit my editor config so everyone has the same setup / my editor folder does not show up in git status / add a launch.json for debugging and push it / share recommended settings with the team in this project / should settings.json go in gitignore or not / set up the new repo with editor defaults / colleague overwrote my tab size through a commit / why does lantern web have a launch.json but not the backend",
+  "can i install copilot in my editor / which plugins should a new developer install / the plugin i want is blocked on my laptop / who do i ask to allow a new theme or linter plugin / install gitlens and prettier for me / write the editor part of the onboarding page / is this marketplace plugin safe to use at work / recommend a good plugin for editing yaml",
+  "open the files on the staging server in my editor / edit code over ssh instead of on my laptop / which host do i use to develop on a remote machine / fix the config on staging quickly from my editor / remote ssh connection to the staging server is refused / my laptop is too slow, can i work on a server / add a host to my ssh config for developing / somebody left an editor process running on staging",
+  "my pull request in billing shows thousands of changed lines / run prettier over the billing code / i changed one line but the whole file is different / turn on automatic formatting for all our projects / set up my editor for working on invoices code / reviewer asks why i touched all the whitespace / fix a small bug in the old invoice class / add editor.formatOnSave to my user settings"
+ ],
+ "branching-strategy": [
+  "start on the new checkout, it will take a few weeks / my pull request is huge and has been open for a week / where do i start from when i begin a new feature / constant merge conflicts because my work is open so long / can i merge something that is only half finished / plan the rewrite of the search in steps / hide the new menu from users until it is done / create a develop line for our team",
+  "production is broken, fix it right now / the bug we fixed last week is back after the release / where do i start from for an urgent repair / urgent fix also shipped unfinished features, how did that happen / patch the login bug on the live version / after the emergency repair, what do i still have to do / write the steps for repairing production at night / cherry-pick this fix so it goes live today",
+  "create a branch for the login bug / jira does not show my commits or the deploy / what should i call my branch / the release bot did not post my change / rename my branch, the pipeline does not recognise it / start work on the next item from the sprint / write a git hook that checks what people call their work / release notes are missing the thing i merged",
+  "fix a bug on the older version of the device / delete the stale branches in the firmware repo / where is the code for the first generation of the board / customers with the old model need this security patch too / new board is going to be sold, what do i set up in git / why are there branches in firmware that are years old / merge everything in the embedded code back to main / which code runs on the units we sold last year"
  ]
 }

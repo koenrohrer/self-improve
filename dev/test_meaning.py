@@ -4,7 +4,6 @@ The material, who wrote it and in which order: dev/meaning/README.md. Every note
 
   --plugin DIR   score another plugin folder (the version before, say); one that does not know the words is scored without them
   --set DIR      another set of material, laid out as dev/meaning is; only its numbers are printed
-  --part dev     only that half of the set: dev or held
   --show         name each request that missed its note and each wrong note
   --speed        what the words cost an ordinary prompt: the same calls with and without them, in turn"""
 import argparse, json, os, random, re, statistics, subprocess, sys, tempfile, time
@@ -43,11 +42,12 @@ def stems(text):
     for w in re.sub(r"[^A-Za-z0-9_]", " ", text).split():
         end = "" if w.endswith("ss") else next((e for e in ("ing", "ed", "es", "s", "e") if w.endswith(e) and len(w) >= len(e) + 3), "")
         w = w[:len(w) - len(end)]
-        if w not in out: out.append(w)
+        if w.lower() not in map(str.lower, out): out.append(w)
     return "".join(f" {w}" for w in out) + " "
 STOP = set(re.search(r"STOP_WORDS='([^']*)'", (HERE.parent / "plugin/hooks/lib/layers.sh").read_text(encoding="utf-8")).group(1).split())
 def line(topic, w, fact):
-    """One line of the words file, as related_add writes it."""
+    """One line of the words file, as related_add writes it: w is the text given with --with, or the two lists of words that 0.2.132 took and wrote down as they were."""
+    if isinstance(w, str): w = {"alone": "", "with": " ".join(x for x in re.sub(r"[^A-Za-z0-9_]", " ", w).split() if x.lower() not in STOP)}
     parts = {p[:-1] if p.endswith("s") else p for p in [topic, *topic.split("-")]}
     own = [q for q in re.sub(r"[^A-Za-z0-9_]", " ", fact).split() if len(q) >= 4 and not re.fullmatch(r"[0-9_]+", q) and q.lower() not in STOP and (q[:-1] if q.lower().endswith("s") else q).lower() not in parts]
     return "\t".join((topic, stems(w["alone"]), stems(" ".join([w["with"], *own])), fact)) + "\n"
@@ -66,19 +66,23 @@ def filled(plugin, words=None, seed=None):
     assert len(list((home.c / "self-improve/notes").glob("*.md"))) == len(notes), "not every topic was moved out"
     return home
 
-def score(home, topics, show=False):
+def score(home, show=False):
     """found: requests without a shared word whose topic is named; beside: other topics named there; ordinary: ordinary requests with any topic named; same: found among the requests that do share words; wrong: every topic named that is not the needed one, over all of these"""
-    asks = [a for a in read("requests.json") if a["topic"] in topics]; same = [a for a in read("same-words.json") if a["topic"] in topics]
-    plain = read("ordinary.json")
-    if len(topics) < 30: plain = plain[::2] if topics == set(read("split.json")["dev"]) else plain[1::2]
-    with ThreadPoolExecutor(4) as pool: got = list(pool.map(lambda x: NAMED.findall(home.ask(x[1], f"s{x[0]}")), enumerate([a["request"] for a in asks + same] + plain)))
+    asks, same, plain = read("requests.json"), read("same-words.json"), read("ordinary.json")
+    ask = lambda texts: list(ThreadPoolExecutor(4).map(lambda x: NAMED.findall(home.ask(x[1], f"s{x[0]}")), enumerate(texts)))
+    got = ask([a["request"] for a in asks + same] + plain)
     n, m = len(asks), len(asks) + len(same)
     if show:
         for a, g in zip(asks, got):
             if g != [a["topic"]]: print("   ", "missed" if a["topic"] not in g else "beside", a["topic"], a["note"], g, "|", a["request"])
         for o, g in zip(plain, got[m:]):
             if g: print("    ordinary", g, "|", o)
-    return {"found": sum(a["topic"] in g for a, g in zip(asks, got)), "of": n, "beside": sum(x != a["topic"] for a, g in zip(asks, got) for x in g),
+    more = {}
+    if (SET / "requests-sonnet.json").exists():          # a second writer for both kinds: a model finds the requests it would have written itself more easily, and longer ordinary requests hold more words
+        by2, long = read("requests-sonnet.json"), read("ordinary-opus.json"); every = plain + long; six = [" ".join(every[i::50]) for i in range(50)]
+        g2, g3, g4 = ask([a["request"] for a in by2]), ask(long), ask(six)
+        more = {"found, second writer": sum(a["topic"] in g for a, g in zip(by2, g2)), "of its": len(by2), "ordinary, longer": sum(map(bool, g3)), "of longer": len(long), "six ordinary in one": sum(map(bool, g4)), "of six": len(six)}
+    return {**more, "found": sum(a["topic"] in g for a, g in zip(asks, got)), "of": n, "beside": sum(x != a["topic"] for a, g in zip(asks, got) for x in g),
             "ordinary": sum(bool(g) for g in got[m:]), "of ordinary": len(plain), "same": sum(a["topic"] in g for a, g in zip(same, got[n:])), "of same": len(same),
             "wrong": sum(x != a["topic"] for a, g in zip(asks + same, got) for x in g) + sum(len(g) for g in got[m:])}
 
@@ -93,20 +97,20 @@ def speed(a, b):
     return {"ms": round(statistics.median(t[a]), 1), "ms with words": round(statistics.median(t[b]), 1), "difference": round(statistics.median(y - x for x, y in zip(t[a], t[b])), 1), "longer": len(longer)}
 
 def behaviour(plugin):
-    h = Home(plugin); W = ["--alone", "wireguard anyconnect Tunnels", "--with", "freelancer hotels laptop connecting agency"]
+    h = Home(plugin); W = ["--with", "WireGuard asks the freelancer for a login / two hotels where no laptop is connecting / which agency has Tunnels with anyconnect"]
     fact = "Contractors get vpn access through the Gatekeeper form, never by mail"; ask = "the freelancer sits in a hotel and cannot connect the laptop"
     out = h.note("vpn", fact)
     ok("without the words a request that says it differently names nothing", not NAMED.search(h.ask(ask)), out)
     ok("the note is listed as one without words", h.run("related") == f"vpn\t{fact}\n", h.run("related"))
     out = h.note("vpn", fact, *W)
     ok("a note that is there gets its words, and is not written again", out.startswith("Already saved, nothing written but its related words") and h.text("self-improve/notes/vpn.md").count("Gatekeeper") == 1, out)
-    ok("the words are kept as filled() writes them", h.text("self-improve/related.txt") == line("vpn", {"alone": W[1], "with": W[3]}, fact), h.text("self-improve/related.txt"))
+    ok("the words are kept as filled() writes them", h.text("self-improve/related.txt") == line("vpn", W[1], fact), h.text("self-improve/related.txt"))
     ok("then the list is empty", h.run("related").startswith("Every note"), h.run("related"))
-    ok("four supporting words name it, in other forms", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
+    ok("four of its words name it, in other forms", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
     ok("the track record counts it for that topic, once per request", h.text("self-improve/track.new").splitlines()[-2:] == ["2026-12-08\tvpn"] * 2, h.text("self-improve/track.new"))
-    ok("a telling word and two supporting ones name it", NAMED.findall(h.ask("does WireGuard run on my laptop in the hotel")) == ["vpn"])
-    ok("three supporting words do not", not NAMED.search(h.ask("book a hotel for the freelancer of the agency")))
-    ok("one telling word alone does not", not NAMED.search(h.ask("draw a tunnel in the level editor")))
+    ok("small words of the requests are not kept", not {"for", "the", "which", "with", "where"} & set(re.findall(r" ([a-z]+)=", h.text("self-improve/notes/.related"))) and " which " not in h.text("self-improve/related.txt"), h.text("self-improve/notes/.related"))
+    ok("three of its words do not", not NAMED.search(h.ask("book a hotel for the freelancer of the agency")))
+    ok("one word alone does not", not NAMED.search(h.ask("draw a tunnel in the level editor")))
     ok("the words are not in the note, the index or the log", not any("anyconnect" in h.text(f).lower() for f in ("self-improve/notes/vpn.md", "rules/self-improve-index.md", "self-improve/log.md")))
     ok("the bare name is not enough when other words are known", not NAMED.search(h.ask("rename the variable vpn to tunnel_id")))
     ok("the name and two other words of the topic are", NAMED.findall(h.ask("vpn is down for our agency laptop")) == ["vpn"], h.ask("vpn is down for our agency laptop"))
@@ -120,10 +124,10 @@ def behaviour(plugin):
     for sid in ("long-1", "long-2", "long-3"):          # the first request of a session, which takes longest; the best of three, so that a slow moment of the machine does not count
         s = time.perf_counter(); out = h.ask(ask + " " + "Größe – naïve plain words, " * 1500, sid, LC_ALL="en_US.UTF-8"); best = min(best, time.perf_counter() - s)
     ok("40,000 letters are answered within the hook's five seconds", NAMED.findall(out) == ["vpn"] and best < 5, f"{best:.1f} s {out[:300]}")
-    h.note("printer", "The label printer on floor two needs driver nine", "--alone", "zebra toner", "--with", "sticker paper jam queue")
+    h.note("printer", "The label printer on floor two needs driver nine", "--with", "zebra toner / sticker paper jam queue")
     h.note("vpn", "The vpn drops every connection at midnight", "--with", "night disconnect session kick")
     ok("words of two notes of a topic do not add up", not NAMED.search(h.ask("kick the freelancer out of the laptop pool")))
-    out = h.note("vpn", "Contractors get vpn access from the Harbor desk", "--replace", "Gatekeeper form", "--alone", "openvpn", "--with", "supplier visit badge")
+    out = h.note("vpn", "Contractors get vpn access from the Harbor desk", "--replace", "Gatekeeper form", "--with", "openvpn / supplier visit badge")
     ok("a replaced note takes its words with it", "wireguard" not in h.text("self-improve/related.txt").lower() + h.text("self-improve/notes/.related").lower() and NAMED.findall(h.ask("the supplier forgot the badge for the visit to the harbor")) == ["vpn"], out)
     h.run("undo")
     ok("undo leaves no words of the note it took back", "openvpn" not in h.text("self-improve/related.txt") + h.text("self-improve/notes/.related"), h.text("self-improve/related.txt"))
@@ -133,11 +137,21 @@ def behaviour(plugin):
     h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
     ok("a note changed by hand loses its words at the next session start, and no empty file stays", h.text("self-improve/related.txt") == h.text("self-improve/notes/.related") == "", h.text("self-improve/related.txt"))
     notes, w = read("notes.json"), read("words-opus.json"); some = [(x, i) for x in sorted(notes)[::6] for i in (0, 3)]
-    for x, i in some: h.note(x, notes[x][i], "--alone", w[x][i]["alone"], "--with", w[x][i]["with"])
+    for x, i in some: h.note(x, notes[x][i], "--with", w[x][i])
     ok("ten notes of the set are kept as filled() writes them", sorted(h.text("self-improve/related.txt").splitlines(True)) == sorted(line(x, w[x][i], notes[x][i]) for x, i in some), h.text("self-improve/related.txt"))
     for x, i in some: h.run("note", x, "--remove", notes[x][i])
+    many = [("alpha", "lantern harbor"), ("bravo", "lantern harbor"), ("charlie", "lantern orchid"), ("delta", "lantern"), ("echo", "lantern"), ("foxtrot", "lantern")]
+    for x, w1 in many: h.note(x, f"Rule number one of {x}", "--with", w1)
+    points = {k: int(v) for k, v in re.findall(r" (\w+)=(\d+) ", h.text("self-improve/notes/.related"))}
+    ok("the fewer topics have a word, the more it counts, and one that most have counts nothing", points.get("orchid", 0) > points.get("harbor", 0) > 0 and "lantern" not in points, points)
+    for x, _ in many: h.run("note", x, "--remove", "Rule number one")
+    h.note("vpn", fact); (h.c / "self-improve/related.txt").write_text(line("vpn", {"alone": "wireguard anyconnect", "with": "freelancer hotels laptop agency"}, fact), encoding="utf-8")
+    h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
+    ok("the two lists that 0.2.132 kept still name their note", NAMED.findall(h.ask("wireguard on the laptop of a freelancer in a hotel")) == ["vpn"], h.text("self-improve/notes/.related"))
+    ok("and are listed for the notes check, which gives such a note its requests", f"vpn\t{fact}\n" in h.run("related"), h.run("related"))
+    h.run("note", "vpn", "--remove", "Gatekeeper")
     secret = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
-    out = h.note("vpn", "The vpn gateway is called lighthouse", "--alone", "wireguard " + secret)
+    out = h.note("vpn", "The vpn gateway is called lighthouse", "--with", "wireguard " + secret)
     ok("a secret among the words is refused", out.startswith("Not saved:") and "lighthouse" not in h.text("self-improve/notes/vpn.md") and secret not in h.text("self-improve/related.txt"), out)
     f = h.c / "self-improve/related.txt"; f.write_text("vpn\t " + secret + " \t \tx\n")
     p = subprocess.run([BASH, (h.plugin / "hooks/secret-guard.sh").as_posix(), "--scan"], capture_output=True, env={**os.environ, "HOME": str(h.dir), "USERPROFILE": str(h.dir)}, cwd=h.proj); out = p.stdout.decode("utf-8", "replace")
@@ -147,25 +161,25 @@ def behaviour(plugin):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--plugin", default=HERE.parent / "plugin"); ap.add_argument("--set", type=Path); ap.add_argument("--part", choices=("dev", "held")); ap.add_argument("--show", action="store_true"); ap.add_argument("--speed", action="store_true")
+    ap.add_argument("--plugin", default=HERE.parent / "plugin"); ap.add_argument("--set", type=Path); ap.add_argument("--show", action="store_true"); ap.add_argument("--speed", action="store_true")
     a = ap.parse_args(); SET = a.set or SET; writers = sorted(f.stem[6:] for f in SET.glob("words-*.json"))
     if a.speed: print(speed(filled(a.plugin), filled(a.plugin, read(f"words-{writers[0]}.json")))); sys.exit()
-    topics = set(read("split.json")[a.part]) if a.part else set(read("notes.json"))
-    knows = "--alone" in (Path(a.plugin) / "hooks/lib/note.sh").read_text(encoding="utf-8")
+    knows = "--with" in (Path(a.plugin) / "hooks/lib/note.sh").read_text(encoding="utf-8")
     arms = ["no words"] + (writers if knows else [])
     with ThreadPoolExecutor(3) as pool: homes = list(pool.map(lambda w: filled(a.plugin, None if w == "no words" else read(f"words-{w}.json")), arms))
     scores = {}
-    for w, h in zip(arms, homes): scores[w] = score(h, topics, a.show); print(f"{w:10}", scores[w], flush=True)
-    if a.part or a.show or a.set: sys.exit()
+    for w, h in zip(arms, homes): scores[w] = score(h, a.show); print(f"{w:10}", scores[w], flush=True)
+    if a.show or a.set: sys.exit()
     # What this version reaches on this set, less a little: the rule was chosen on it, so this holds a level and proves none (dev/meaning/README.md).
-    none = scores["no words"]
-    ok("the set: 100 requests over 30 topics, none sharing a word with its note", len(read("requests.json")) == 100 and not [x for x in read("requests.json") if shared(x["request"], x["topic"], read("notes.json")[x["topic"]][x["note"]])])
+    none = scores["no words"]; asks = read("requests.json") + read("requests-sonnet.json")
+    ok("the set: 220 requests over 30 topics, none sharing a word with its note", len(asks) == 220 and not [x for x in asks if shared(x["request"], x["topic"], read("notes.json")[x["topic"]][x["note"]])])
     ok("without words hardly any is found", none["found"] <= 2, none)
-    for w, least in (("opus", 46), ("sonnet", 33)):
+    for w, least, second in (("opus", 82, 45), ("sonnet", 84, 60)):
         s = scores.get(w, none)
-        ok(f"with the words of {w} at least {least} of 100 are found", s["found"] >= least, s)
+        ok(f"with the words of {w} at least {least} of 120 are found, and {second} of the second writer's 100", s["found"] >= least and s["found, second writer"] >= second, s)
         ok(f"with the words of {w} no request that shares words with its note is served worse", s["same"] >= none["same"] and s != none, s)
-        ok(f"with the words of {w} no more ordinary requests get a note than when this was written", s["ordinary"] <= {"opus": 5, "sonnet": 7}[w], s)
+        ok(f"with the words of {w} no more ordinary requests get a note than when this was written", s["ordinary"] <= {"opus": 8, "sonnet": 12}[w] and s["ordinary, longer"] <= none["ordinary, longer"], s)
+        ok(f"with the words of {w} most long requests about other things get none", s["six ordinary in one"] <= s["of six"] / 2, s)
     behaviour(a.plugin)
     bad = [x for x in results if not x[1]]
     for name, _, detail in bad: print("FAILED:", name, "|", str(detail)[:600])

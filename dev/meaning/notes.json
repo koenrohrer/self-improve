@@ -1,182 +1,182 @@
 {
-  "portkey": [
-    "Our portkey virtual keys are named after the squad and environment, like lantern-staging, never after a person.",
-    "Portkey fallback configs live in the ai-routing repo and only the Lantern squad may merge changes to them.",
-    "Every portkey request must carry a feature metadata tag, or finance cannot split the model bill at month end.",
-    "The portkey semantic cache stays switched off for the claims summarizer because one customer once saw another's summary."
-  ],
-  "terraform": [
-    "Terraform applies for prod only run from the apply bot in #infra-apply, never from anyone's laptop.",
-    "Our terraform state is split per region, and the eu-north stack must always be planned before the us-central one.",
-    "Terraform modules shared between teams live in the blueprints repo, which the Bedrock squad owns and reviews.",
-    "Renaming a terraform resource in the database stack needs a moved block, or the plan will destroy the replica."
-  ],
-  "docker": [
-    "Docker base images must come from our internal registry path base-images slash hardened, never directly from public hubs.",
-    "The docker build for the billing service needs the fonts layer first, otherwise invoice PDFs render with blank characters.",
-    "Docker images are tagged with the short commit hash and the ticket number, and the latest tag is banned.",
-    "On developer Macs, docker compose for the storefront needs the arm override file or the search container crashes."
-  ],
-  "kubernetes": [
-    "Our kubernetes namespaces are named by product rather than team, so billing runs in the ledger namespace.",
-    "Kubernetes memory limits on the report workers must stay at four gigabytes, or quarter-end exports get killed.",
-    "The kubernetes sandbox cluster called tidepool is wiped every Sunday night, so never keep test data there.",
-    "Draining a kubernetes node in the batch pool needs a heads-up in #data-jobs because long jobs cannot resume."
-  ],
-  "github-actions": [
-    "GitHub Actions deploy workflows must use the runner group called harbor, since only those machines reach the private network.",
-    "Our shared GitHub Actions steps live in the pipeline-kit repo and are pinned by release tag, not branch.",
-    "The GitHub Actions nightly workflow is allowed to fail on the Safari job until the Nimbus squad fixes it.",
-    "Adding a new GitHub Actions environment requires approval from two Platform reviewers, requested through the access ticket queue."
-  ],
-  "eslint": [
-    "Our eslint rules come from the house-style package, so change them there rather than in individual repo configs.",
-    "The eslint rule banning default exports is deliberately off in the pages folder of the storefront repo.",
-    "Eslint disable comments need a ticket number beside them, and the review bot rejects any without one.",
-    "Running eslint on the whole monorepo runs out of memory, so lint only the changed workspaces locally."
-  ],
-  "pytest": [
-    "Pytest tests that touch the database need the slowlane marker, so the pull request pipeline can skip them.",
-    "The pytest fixtures for fake customers live in a shared testkit package, and hand-rolled ones get rejected.",
-    "Run pytest for the pricing service with the timezone set to UTC, or three rounding tests fail.",
-    "Flaky pytest tests are quarantined by adding them to the parking-lot file, with an owner and expiry date."
-  ],
-  "playwright": [
-    "Playwright tests run against the preview environment called mirage, which reseeds its data every two hours.",
-    "Our playwright selectors must use data-qa attributes, because marketing rewrites button text without telling anyone.",
-    "Playwright login state comes from the seeded robot shopper account, so never script the real sign-in page.",
-    "Attach playwright trace files to the bug ticket, since the pipeline deletes its artifacts after three days."
-  ],
-  "protobuf": [
-    "All protobuf definitions live in the contracts repo, and generated code is never committed into service repos.",
-    "Never reuse a protobuf field number; mark it reserved, because the mobile app keeps old versions for months.",
-    "Protobuf changes to the checkout messages need sign-off from the Kestrel squad before anyone merges them.",
-    "After merging a protobuf change, publish the client package before deploying the server, or the gateway rejects calls."
-  ],
-  "storybook": [
-    "Every new storybook component needs a dark theme story, or the design review in #pixel-crit bounces it.",
-    "The hosted storybook rebuilds only from the trunk branch, so share preview links for work in progress.",
-    "Storybook stories for payment forms must use the fake card widget, never the real vendor iframe.",
-    "Our storybook sidebar is grouped by customer journey, such as browse, basket and pay, not by component type."
-  ],
-  "redis": [
-    "Redis keys must start with the service name and a colon, so the cleanup job knows who owns them.",
-    "The session redis is separate from the cache redis, and flushing the session one logs out every shopper.",
-    "Never run the KEYS command on production redis; the on-call runbook says use incremental scanning instead.",
-    "Redis entries for product prices expire after ten minutes because legal requires stale prices to disappear quickly."
-  ],
-  "feature-flags": [
-    "New feature flags must be named with the ticket number first and get a removal date within ninety days.",
-    "Feature flags that change checkout behaviour are only flipped Tuesday to Thursday, never near the weekend.",
-    "The feature flag kill switch for recommendations is called quiet-shelf and support leads may flip it.",
-    "Mobile feature flags are read once at app start, so a rollback only reaches users after they restart."
-  ],
-  "postgres": [
-    "Postgres migrations on the orders table must create indexes concurrently, or checkout stalls during the build.",
-    "The postgres read replica called lookout lags by minutes at month end, so never verify fresh writes there.",
-    "Access to the production postgres requires a timed grant requested in #db-doors, expiring after one hour.",
-    "Postgres column drops take two releases: stop reading the column first, then remove it the following week."
-  ],
-  "snowflake": [
-    "Analysts may only query snowflake through the reporting warehouse size small; larger ones need Insights team approval.",
-    "Customer emails in snowflake are masked unless you hold the support-investigator role granted for a single case.",
-    "The snowflake finance schema is frozen during the first three business days of each month for closing.",
-    "Snowflake tables prefixed with scratch are deleted after fourteen days, without any warning to their creator."
-  ],
-  "dbt": [
-    "Our dbt models are layered as raw, shaped and served, and dashboards may only read from served ones.",
-    "Every new dbt model needs a named owner in its yaml file, or the Insights pipeline refuses it.",
-    "The dbt full refresh of the events model takes nine hours, so only schedule it over a weekend.",
-    "Revenue figures in dbt exclude gift card purchases until redemption, which surprises almost every new analyst."
-  ],
-  "airflow": [
-    "Airflow DAG names start with the owning squad, so alerts route to the right channel automatically.",
-    "Never backfill the airflow payouts DAG without telling Finance Operations, since it can re-send bank files.",
-    "Airflow runs on the schedule in UTC, but the warehouse delivery DAG follows Rotterdam local time by design.",
-    "The airflow staging instance called rehearsal has no access to partner file drops, so mock those tasks."
-  ],
-  "kafka": [
-    "New kafka topics are requested through a pull request to the streams-catalog repo, never created by hand.",
-    "Kafka consumers on the order events must tolerate duplicates, because the warehouse system replays them each morning.",
-    "Retention on kafka payment topics is capped at seven days for compliance, so archive elsewhere if needed.",
-    "Kafka consumer group names must match the deployment name, or the lag alerts stay silent."
-  ],
-  "datadog": [
-    "Our datadog monitors are defined in the watchtower repo, and manual edits are overwritten every night.",
-    "Datadog debug logs from the gateway are sampled at one percent, so missing entries prove nothing.",
-    "The datadog dashboard called shop-pulse is what leadership watches during sales, so never rename its widgets.",
-    "Tag datadog custom metrics sparingly; adding customer identifiers once tripled the bill in a week."
-  ],
-  "pagerduty": [
-    "PagerDuty on-call rotations hand over Wednesday at noon, not Monday, to avoid weekend-heavy handoffs.",
-    "A PagerDuty incident marked severity one requires a named scribe, usually the secondary on-call person.",
-    "Silencing a PagerDuty alert for more than a day needs a ticket and the squad lead's agreement.",
-    "PagerDuty pages for the warehouse scanners go to the Forklift squad, even though Platform hosts them."
-  ],
-  "salesforce": [
-    "Salesforce account records are the source of truth for company names, so never overwrite them from billing.",
-    "The salesforce sandbox named dryrun is refreshed quarterly, wiping any test opportunities people created there.",
-    "Changes to salesforce fields go through the Revenue Systems queue, which releases them every other Thursday.",
-    "Salesforce sync jobs must stay under the daily call limit, so batch updates after six in the evening."
-  ],
-  "releases": [
-    "Releases to the storefront are cut Monday and Wednesday mornings by the rotating release captain.",
-    "Release notes go in #ship-log in plain language, because the support team copies them to customers.",
-    "No releases are allowed from the Black Friday freeze date until the second week of January.",
-    "A release that includes a database migration ships the migration alone first, then the code an hour later."
-  ],
-  "code-review": [
-    "Code review for anything touching money needs two approvers, one of them from the Ledger squad.",
-    "In code review, prefix optional suggestions with the word pebble so authors know they can skip them.",
-    "Pull requests over four hundred changed lines get sent back in code review to be split up.",
-    "Code review requests go to the squad alias rather than individuals, and the bot picks the reviewer."
-  ],
-  "incident-response": [
-    "Incident response starts by opening a channel named fire- followed by the date and the affected system.",
-    "During incident response only the incident lead posts customer-facing updates, every thirty minutes until resolved.",
-    "Post-incident writeups are due within five working days and are reviewed at the Friday reliability hour.",
-    "For payment outages, incident response must include phoning the Finance duty manager, not just messaging them."
-  ],
-  "localization": [
-    "Localization strings are extracted automatically each night, so never hand-edit the translated files in the repo.",
-    "Dutch and German are the launch-blocking languages for localization; the others may ship with English fallbacks.",
-    "Localization of legal wording goes to the external-review column and can take two full weeks.",
-    "For localization, leave forty percent extra width in buttons, because Finnish labels broke the basket page."
-  ],
-  "security-review": [
-    "A security review is required before any new vendor receives customer data, even during a free trial.",
-    "Book security review slots in the Gatehouse team calendar, which fills up about three weeks ahead.",
-    "Security review findings rated high block the release, while medium ones get a thirty-day fix ticket.",
-    "For security review, attach a data flow sketch or the Gatehouse team will not start reading."
-  ],
-  "customer-escalations": [
-    "Customer escalations from wholesale buyers get a first reply within two hours, even if only an acknowledgement.",
-    "Engineers never email customers directly during escalations; replies go through the Care Desk ticket thread.",
-    "Refunds offered during customer escalations above two hundred euros need the Care lead's written approval.",
-    "Log every customer escalation with the order number in #care-bridge, or it vanishes at shift change."
-  ],
-  "travel": [
-    "Travel under four hours by train must be taken by train, even when a flight is cheaper.",
-    "Book travel through the Wayfinder request form at least ten days ahead, or your manager must countersign.",
-    "The travel policy caps Berlin hotel nights at one hundred sixty euros, except during trade fair week.",
-    "Travel receipts are uploaded to the expenses folder by the fifth, or reimbursement slips a whole month."
-  ],
-  "hiring": [
-    "Every hiring loop ends with a values chat led by someone outside the team that is hiring.",
-    "Hiring scorecards must be submitted before the debrief, and nobody may read others' scores beforehand.",
-    "The hiring take-home exercise is capped at three hours, and candidates may swap it for pairing.",
-    "Open a new hiring role only after the People Partners confirm the budget line in writing."
-  ],
-  "onboarding": [
-    "Onboarding buddies come from a different squad, so newcomers learn how work flows between teams.",
-    "New joiners spend their second onboarding week packing orders at the Tilburg warehouse.",
-    "The onboarding checklist lives in the welcome-mat page, and IT needs laptop requests five days early.",
-    "During onboarding, engineers ship a small copy fix on day three to prove their access works."
-  ],
-  "quarterly-planning": [
-    "Quarterly planning proposals are one page each and must name the metric they expect to move.",
-    "Squads reserve a fifth of capacity for upkeep during quarterly planning, and leadership cannot reassign it.",
-    "Cross-squad dependencies found in quarterly planning are tracked on the string-board, owned by the program office.",
-    "Quarterly planning drafts are due two weeks before the quarter, then locked after the Thursday showcase."
-  ]
+ "accessibility": [
+  "Accessibility checks with a screen reader are required for checkout changes before they ship.",
+  "Brand orange fails contrast on white, so accessibility rules allow it only for large decorative shapes.",
+  "Accessibility complaints from customers are labeled inclusive and answered within two business days.",
+  "Team Plover keeps the keyboard navigation checklist used during accessibility sign-off for new screens."
+ ],
+ "architecture-decisions": [
+  "Architecture decision records are numbered files in the decisions folder of the affected repo.",
+  "Proposals that add a new datastore must go to the architecture forum on alternate Mondays.",
+  "A superseded architecture decision is never edited; write a new record linking back to it.",
+  "Objections to an architecture proposal are open for seven days, after which silence counts as agreement."
+ ],
+ "bazel": [
+  "The Bazel remote cache is read-only from laptops; only the pipeline named cedar-trunk may write to it.",
+  "Adding a Bazel target in the monolith requires an owners file entry, or the visibility check fails.",
+  "Run Bazel with the hermetic config when reproducing pipeline failures, because local Python otherwise leaks into builds.",
+  "Team Kestrel owns the Bazel rules folder and reviews changes there only on Tuesdays and Thursdays."
+ ],
+ "board-reporting": [
+  "Board reporting packs close their numbers on the eighth working day and use constant currency.",
+  "Charts in board reports show thirteen months, so year over year comparison is always visible.",
+  "Only the chief of staff sends board materials, after the finance lead signs off figures.",
+  "Board reporting uses the headcount from payroll, not from the recruiting tracker."
+ ],
+ "branching-strategy": [
+  "We branch from main and keep branches under three days old, splitting larger work behind toggles.",
+  "Hotfix branches start from the last production tag and are merged back to main the same day.",
+  "Branch names begin with the ticket number so the deploy bot can link changes automatically.",
+  "The firmware repo is the exception that keeps long-lived branches, one per shipped hardware revision."
+ ],
+ "budget-tracking": [
+  "Department budgets are tracked in the workbook called compass, locked after the fifth of each month.",
+  "Conference spending comes out of the learning budget line, not the team travel line.",
+  "Budget variances above eight percent require a short written explanation to the finance partner.",
+  "Unused quarterly budget does not roll over, so tell the finance partner early about delays."
+ ],
+ "cmake": [
+  "CMake presets for the sensor firmware live in the root folder, and engineers should not pass toolchain flags manually.",
+  "The CMake build for pinecone-engine must be configured out of tree, or the packaging step ships stale objects.",
+  "We pin the minimum CMake version to whatever the oldest factory flashing station runs, not the latest release.",
+  "New third-party libraries in CMake go through the vendor folder, after Team Basalt approves the license."
+ ],
+ "conda": [
+  "Data science Conda environments are defined in the research-envs repo, one file per project team.",
+  "The forecasting Conda environment named tidewater must not be upgraded during month-end close.",
+  "Mixing pip installs into the shared Conda environment broke nightly scoring before, so add packages through the environment file.",
+  "Conda on the GPU box should install into the scratch volume, because home directories have small quotas."
+ ],
+ "contract-renewals": [
+  "Renewal reminders for customer contracts go to the account owner one hundred days before expiry.",
+  "Price increases at renewal are capped at seven percent unless the commercial director approves more.",
+  "Signed renewals are filed in the legal shared drive under the customer's account code.",
+  "Several older customer contracts renew automatically, so cancellation requests must be logged with the date received."
+ ],
+ "cost-optimization": [
+  "Cloud cost reviews happen every other Thursday, and each team explains increases above ten percent.",
+  "Untagged cloud resources are stopped after three days as part of our cost optimization rules.",
+  "Before buying reserved capacity for cost savings, confirm with finance that the fiscal budget allows prepayment.",
+  "Development environments shut down at eight in the evening to save money unless marked overnight."
+ ],
+ "data-retention": [
+  "Support chat transcripts are deleted after eighteen months under our data retention schedule.",
+  "Legal holds override data retention jobs, so check the hold register before purging any account.",
+  "Raw clickstream files have a ninety day retention limit, while aggregated tables are kept indefinitely.",
+  "Any new dataset needs a retention period entered in the data catalog before its first load."
+ ],
+ "elasticsearch": [
+  "Elasticsearch index mappings are changed by building a new index and swapping the alias, never in place.",
+  "The product search Elasticsearch cluster is named magpie, and only Team Wren restarts its nodes.",
+  "Wildcard queries with a leading asterisk are blocked on our Elasticsearch cluster after a past outage.",
+  "Synonym lists for Elasticsearch are edited by merchandising and reloaded every weekday morning."
+ ],
+ "helm": [
+  "Helm charts for product services inherit from the base chart called scaffold, maintained by Team Marmot.",
+  "Helm values for production live in a separate repo named harbor-values, with restricted write access.",
+  "Always render Helm templates with the staging values file and diff them before opening a change.",
+  "A stuck Helm release in meadow is fixed by rolling back, never by deleting its stored history."
+ ],
+ "interviewing-candidates": [
+  "Interviewers submit written feedback before the debrief and may not read others' notes first.",
+  "The coding interview uses the bookshop exercise, and candidates may choose any language they like.",
+  "Shadow two technical interviews before leading one; ask the recruiting coordinator to schedule them.",
+  "Candidates get a ten minute break between interview rounds, which panelists must not eat into."
+ ],
+ "invoice-processing": [
+  "Invoices without a purchase order number are returned to the supplier, not held in the queue.",
+  "Invoice payment runs happen on Tuesdays, so approvals needed that week are due Monday noon.",
+  "Invoices above ten thousand euros need a second approver from the finance leadership group.",
+  "Scanned invoices are named with supplier code, then invoice date, before filing in the payables drive."
+ ],
+ "knowledge-base": [
+  "Help center articles are reviewed by a support specialist and a product owner before going live.",
+  "Screenshots in knowledge base articles use the demo workspace called Acorn Bakery, never real accounts.",
+  "Each knowledge base article has a review date six months out, assigned to its author.",
+  "Retire outdated knowledge base articles with a redirect, since sales emails link to old addresses."
+ ],
+ "make": [
+  "In the harbor-api repo, run make bootstrap before make test, or the generated client files will be missing.",
+  "Every service Makefile must include the shared fragment from the buildkit-commons repo rather than redefining lint targets.",
+  "The make deploy-preview target only works from a branch whose name starts with preview and a slash.",
+  "Parallel make is unsafe in the firmware-tools repo, since two targets write to the same temporary header."
+ ],
+ "mypy": [
+  "Mypy runs in strict mode only for the pricing package; other folders are being migrated one at a time.",
+  "A type ignore comment for mypy must name the error code and link the ticket explaining it.",
+  "The mypy cache in pipelines is keyed on the lockfile, so delete it when stubs behave strangely.",
+  "Team Wren maintains our internal mypy plugin for ORM models, so report false positives to them first."
+ ],
+ "newsletter-drafting": [
+  "The monthly customer newsletter is drafted by the twelfth and sent on the third Thursday.",
+  "Newsletter subject lines are kept under fifty characters and never use exclamation marks.",
+  "Every customer quote in the newsletter needs written permission filed with the account manager.",
+  "The internal newsletter called Friday Lantern accepts submissions from any team until Wednesday evening."
+ ],
+ "nginx": [
+  "Nginx rate limits for the public API are tuned by Team Kestrel and documented beside the config.",
+  "Uploads over fifty megabytes fail at Nginx unless the route is added to the large-body list.",
+  "Test Nginx changes on the canary edge node for one hour before rolling to the rest.",
+  "Nginx access logs omit query strings on purpose, so debugging search issues needs application logs."
+ ],
+ "notion": [
+  "The marketing team tracks its content pipeline in a Notion board named Seedbed.",
+  "Notion is not an approved place for engineering runbooks, which must live beside the code.",
+  "Guests can be added to Notion only after the legal channel #paper-trail confirms an agreement.",
+  "Moving a Notion card to Ready triggers a reminder to the illustrator, so move it deliberately."
+ ],
+ "pnpm": [
+  "The design-tokens monorepo uses pnpm workspaces, and running npm there silently creates a second lockfile.",
+  "Use pnpm filtering to build only the checkout app, since a full workspace build exhausts laptop memory.",
+  "The pnpm store on shared runners is wiped on the first of each month, so expect slow runs.",
+  "Peer dependency warnings from pnpm in the admin-portal repo are treated as errors by Team Finch."
+ ],
+ "rabbitmq": [
+  "New RabbitMQ queues must declare a dead-letter exchange, or the broker policy checker removes them.",
+  "The RabbitMQ virtual host for warehouse events is called dockside and is separate from billing traffic.",
+  "Purging a RabbitMQ queue in production requires a second person watching and a note in #broker-watch.",
+  "Consumers of RabbitMQ order messages must be idempotent because the nightly replay job resends some."
+ ],
+ "rubocop": [
+  "RuboCop runs with the house preset from the ruby-house-style gem in all three Rails services.",
+  "The RuboCop todo file may only shrink; pipelines fail if a change adds entries to it.",
+  "Autocorrect from RuboCop is not safe on the invoicing rake tasks, so fix those offenses by hand.",
+  "Proposals to change a RuboCop rule are voted on in #ruby-guild on the last Friday monthly."
+ ],
+ "splunk": [
+  "Splunk searches over more than seven days must run as scheduled reports, not interactively.",
+  "Audit events go to the Splunk index named vault_trail, which only the compliance group can read.",
+  "Debug logging must be turned off within a day, since Splunk ingestion has a hard daily cap.",
+  "To trace one order in Splunk, search the correlation field called journey rather than the order number."
+ ],
+ "stripe": [
+  "Refunds above five hundred dollars in Stripe need approval from the finance lead before processing.",
+  "Stripe webhooks are received by the payments-gate service, which must acknowledge before doing slow work.",
+  "Use the Stripe test clock in staging to check annual renewals instead of editing subscription dates.",
+  "Disputes in Stripe are assigned to Team Otter and must be answered within five days."
+ ],
+ "vite": [
+  "The Vite dev server for admin-portal must run on port 4310 so the login redirect succeeds.",
+  "Environment variables exposed by Vite need our public prefix, and anything secret stays on the server side.",
+  "Vite production builds are checked against a bundle budget owned by Team Finch before merge.",
+  "Clear the Vite dependency cache after switching branches in lantern-web, or old icons keep appearing."
+ ],
+ "vscode": [
+  "VS Code workspace settings are committed only in the lantern-web repo; every other repo keeps them ignored.",
+  "The approved VS Code extension list is maintained by Team Juniper in the channel #editor-shelf.",
+  "When using VS Code remote sessions, connect to the sandbox named quill-dev, never directly to staging boxes.",
+  "VS Code format-on-save must stay off in the billing-core repo because legacy files would reformat entirely."
+ ],
+ "workday": [
+  "Time off is requested in Workday at least two weeks ahead for anything longer than three days.",
+  "Org chart changes appear in Workday only after the first of the month, so verify managers directly.",
+  "Workday job titles feed the email signature generator, so report mistakes to people operations.",
+  "Public holidays for the remote Lisbon group are entered manually in Workday by their team lead."
+ ],
+ "zoom": [
+  "All-hands Zoom sessions are recorded and posted by operations within one business day.",
+  "Interview calls on Zoom must have the waiting room enabled and automatic transcripts disabled.",
+  "The webinar Zoom license is shared, so book it on the events calendar before scheduling anything.",
+  "Customer calls recorded in Zoom require spoken consent at the start, noted in the account record."
+ ]
 }

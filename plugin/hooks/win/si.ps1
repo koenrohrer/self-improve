@@ -186,9 +186,9 @@ function Put-Note($t, $n) {      # write the lines, or take a topic file away th
 
 # ---------- commands ----------
 function Invoke-Note {
-  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; alone = ''; with = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
-  for ($i = 1; $i -lt $rest.Count; $i++) {      # --answer, --alone and --with are known, so that the command runs; nothing is done with them here
-    if ($rest[$i] -cmatch '^--(found|replace|remove|from|alone|with|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
+  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; with = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
+  for ($i = 1; $i -lt $rest.Count; $i++) {      # --answer and --with are known, so that the command runs; nothing is done with them here
+    if ($rest[$i] -cmatch '^--(found|replace|remove|from|with|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
     elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
     else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--asked], with the fact piped in." }
   }
