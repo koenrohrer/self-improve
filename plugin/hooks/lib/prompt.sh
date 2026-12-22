@@ -387,27 +387,16 @@ mode_prompt() {
   shopt -u nocasematch
 
   # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
+  local kline kname kwords kn=0 flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
-    local kl=() kline kname kwords kw khits kdone kn=0 flat2; flat_words
-    read_lines "$COLD/.keys"; kl=("${L[@]}")
+    flat_words; read_lines "$COLD/.keys"
     shopt -s nocasematch
-    for kline in "${kl[@]}"; do
+    for kline in "${L[@]}"; do
       kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
-      [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] || continue
-      khits=0
-      # a word counts with or without a plural s ("postmortem" for the topic postmortems)
-      if [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]]; then khits=2
-      else
-        kdone=" "         # a keys file written before 0.2.64 may still hold both forms of a word: count the word once
-        for kw in $kwords; do
-          [[ $kdone == *" ${kw%s} "* ]] && continue
-          [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
-        done
-      fi
-      if [ "$khits" -ge 2 ]; then
-        kn=$((kn + 1)); [ "$kn" -gt 2 ] && break
-        extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
-      fi
+      [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] && topic_hit || continue
+      kn=$((kn + 1)); [ "$kn" -gt 2 ] && break
+      came+=$'\t'"$kname"
+      extra+=" You have saved notes on $kname that are not loaded in this session: read ~/.claude/self-improve/notes/$kname.md before you act on this request. They hold like your other notes."
     done
     shopt -u nocasematch
     [ "$kn" = 0 ] && cold_quiet=1
@@ -507,6 +496,7 @@ mode_prompt() {
   if [ "$unread" = 0 ] && [ "$direct" = 0 ] && [ -n "$sid" ] && [ ! -f "$SI/sessions/$sid.told" ]; then
     told_touch "$prompt" "$cwd"
     if [ -n "$TT" ]; then
+      came+=$'\t'"=$TT"
       mkdir -p "$SI/sessions" 2>/dev/null && : > "$SI/sessions/$sid.told" 2>/dev/null
       toldcue=" This request shares words with a line the user told you (\"$TT\""
       [ "$TTN" -gt 0 ] && toldcue+=", and $TTN more of their lines"
@@ -514,6 +504,7 @@ mode_prompt() {
       [ -n "$line$extra" ] || line="self-improve:"
     fi
   fi
+  [ "$unread$direct" != 00 ] || track_came
   [ -n "$line$extra$idnote$toldcue$wblock$late" ] || return 0
   printf '%s\n' "$line$extra$idnote$toldcue$wblock$late"
   return 0

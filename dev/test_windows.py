@@ -48,7 +48,7 @@ def cases():
 
 # ---------- side by side ----------
 def files(home, proj):
-    out = {f.relative_to(home).as_posix(): f.read_bytes() for d in ("rules", "self-improve") for f in (home / ".claude" / d).rglob("*") if f.is_file()}
+    out = {f.relative_to(home).as_posix(): f.read_bytes() for d in ("rules", "self-improve") for f in (home / ".claude" / d).rglob("*") if f.is_file() and not f.name.startswith("track.")}      # the track record is kept by bash only
     out["proj"] = (proj / "CLAUDE.local.md").read_bytes() if (proj / "CLAUDE.local.md").exists() else None
     return {k: v and v.replace(str(home).replace("\\", "/").encode(), b"~") for k, v in out.items() if "self-improve-state" not in k}
 WORDS = "deploy the gateway on staging after tests pass with green build never friday always squash merge ask first vault cluster r\u00e9gion na\u00efve \u4f60\u597d $HOME `tick` a\\b \"quoted\" 100% *star* [x] it's {a} <b> #c & | ; ( )".split(" ")
@@ -214,6 +214,11 @@ def alone():
         rc, out, err = note("note", "portkey", "--dir", str(t / "loop"), facts="loop fact"); ok(P + "two links to each other come to an end, and are not off", "Saved: loop fact" in out, out + err); note("undo")
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         low = str(proj)[0].lower() + str(proj)[1:]; rc, out, err = note("note", "repo", "--dir", low, facts="here we squash"); rc, out2, err = note("undo"); rc, out3, err = note("undo", re.findall(r"^\d+", note("history")[1])[0]); ok(P + "a note for this folder goes into its CLAUDE.local.md, and undo finds it", "-> CLAUDE.local.md" in out and out2.startswith("Undone: no longer saved") and out3.startswith("Undone: saved again") and b"- here we squash (" in (proj / "CLAUDE.local.md").read_bytes(), (out, out2, out3, err))
+        rc, out, err = note("checked", facts="- x"); ok(P + "checked says what is left to do by hand", rc == 0 and out.startswith("Checks are not counted here"), out + err)
+        (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); (C / "rules/asked.md").write_bytes((HEAD + "- the port is 1 (2026-10, told by user)\n").encode())
+        rc, out, err = note("note", "asked", "--replace", "port is 1", "--ok", "--answer", "yes, change it", facts="the port is 2"); there = b"the port is 2" in read("rules/asked.md"); rc, out2, err2 = note("undo", "--answer", "undo that"); ok(P + "--answer is taken by note and undo, though not compared here", there and b"the port is 1" in read("rules/asked.md"), out + err + out2 + err2)
+        (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
+        rc, out, err = note("try-skill", "ship", "--session", "s-1"); ok(P + "try-skill says that a draft is kept untried", rc == 0 and out.startswith("The steps cannot be tried here"), out + err)
         r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
         with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
         ok(P + "five sessions that save at once lose nothing", (read("rules/race.md") or b"").count(b"- fact number") == 5, outs)
