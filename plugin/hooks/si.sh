@@ -5,6 +5,7 @@
 #   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
 #   si.sh page-refresh          Stop hook (JSON on stdin): rebuild the notes page when what it shows has changed
 #   si.sh page [--open] [dir]    build the notes page now (notes-page skill)
+#   si.sh page-edit              apply the edits from the notes page that the prompt hook had no time for
 #   si.sh status [session] [dir] one-screen status for the home skill
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
@@ -50,6 +51,9 @@ LIB="${SRC%/*}/lib"        # the other parts of this script
 MARK='managed by self-improve'
 TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
 STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
+EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
+HAVE_INPUT=
+BARE_NOTES=
 
 # ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
 today() {  # sets T
@@ -119,6 +123,8 @@ state_get() {  # state_get KEY -> sets V ("" when absent)
   for line in "${ST[@]}"; do [[ $line =~ $re ]] && { V="${BASH_REMATCH[1]}"; return; }; done
 }
 read_input() { # INPUT = all of stdin
+  [ -z "$HAVE_INPUT" ] || return 0
+  HAVE_INPUT=1
   # bash's own `read` takes a pipe one byte per system call, which is slow on Windows when a prompt
   # carries a large paste. It only takes the first 1024 characters, enough for most prompts without
   # starting a program; if there is more, one `cat` reads the rest in large blocks.
@@ -311,7 +317,8 @@ file_form() {  # file_form FILE -> FORM: what read_lines drops, so that a note f
   [ "${first#$'\xef\xbb\xbf'}" = "$first" ] || FORM="b$FORM"
   return 0
 }
-is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."
+is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."; with BARE_NOTES set, for any line that is a note on the notes page
+  [ -n "$BARE_NOTES" ] && [[ $1 == "- "[![:space:]]* ]] && return 0
   [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
 }
 has_notes() {  # true when at least one managed notes file exists
@@ -467,6 +474,7 @@ case "${1:-}" in
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
   page)                            load page note memory ;;
+  page-edit)                       load page-edit page memory note history layers switches ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
   repo-off|repo-on|repo-notes)     load switches ;;
@@ -481,7 +489,9 @@ case "${1:-}" in
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
-  prompt)        mode_prompt; exit 0 ;;
+  prompt)        read_input
+                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers switches && mode_page_paste && exit 0
+                 mode_prompt; exit 0 ;;
   session-start) mode_session_start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
   subagent)      mode_subagent; exit 0 ;;
@@ -489,6 +499,7 @@ case "${1:-}" in
   tool-failed)   mode_tool_failed; exit 0 ;;
   pre-compact)   mode_pre_compact; exit 0 ;;
   page)          shift; mode_page "$@" ;;
+  page-edit)     mode_page_edit ;;
   status)        mode_status "${2:-}" "${3:-}" ;;
   pause)         mode_pause paused "${2:-}" ;;
   resume)        mode_pause resumed "${2:-}" ;;
@@ -506,5 +517,5 @@ case "${1:-}" in
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|import|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|page-edit|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|import|--self-test|--speed" >&2; exit 64 ;;
 esac
