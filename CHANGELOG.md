@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.122 (no new version: nothing a session loads has changed)
+
+- **Experiment 204, not released: the notes page with Codex or Copilot switched on.** The measuring script stopped on Windows because of a quote in a folder name, so three of 12 runs gave no counts. The second attempt is experiment 205.
+
 ## 0.2.122
 A rule you type on a line of its own is noticed.
 

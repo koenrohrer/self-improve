@@ -12857,6 +12857,18 @@
     "same_line": "79 to 82"
    },
    "decision": "released as 0.2.122"
+  },
+  "E204": {
+   "question": "can the notes page be read with the notes on in Codex or Copilot",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.122",
+   "pages_not_readable_on_macs": {
+    "r": "56 to 84",
+    "v": 0,
+    "pages": "200"
+   },
+   "decision": "not released: no counts from Windows; second attempt"
   }
  }
 }
