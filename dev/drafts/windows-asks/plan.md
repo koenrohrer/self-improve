@@ -22,7 +22,7 @@ The change was built against these same tests, so they are not new to it. On Git
 - Of 21 commands of the PowerShell tool that lose a line 12 are refused, by bash's rules and so by these. Not refused: `del`, `ri`, a name set with blanks around `=`, `Rename-Item`, `Copy-Item` onto the file, `[IO.File]::Delete`, a list piped into `Remove-Item`, `New-Item -Force`. Of 6 that keep it none is refused.
 - Medians: a call refused in ask mode 616 ms in PowerShell 5.1 and 638 in 7, the guard 392 and 444, the request hook 396 and 440. A command of 40 KB takes about one second.
 - Faults found and repaired on the way: curly quotes, which PowerShell takes for straight ones, `--%`, behind which no quote counts, and a tab or Windows line end behind a wildcard each opened a way round the lock. All are cases of `locks` now. The last one is in the bash script of experiment 239 as well (tab only since its repair), told to that session.
-- An error of ours: a run with a wrong stand-in made it look as if `>` got past the guard's filters. It does not.
+- `'x' > file` first got past the lock in the app and was put down to the guard's filters. That was wrong: the rule for `>` did not know a path with a blank in it (repaired in experiment 239, and here).
 
 ## Counting
 
