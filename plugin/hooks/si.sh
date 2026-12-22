@@ -1540,6 +1540,9 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
   if [ ! -f "$NT_FILE" ] && [ -f "$COLD/$name.md" ]; then NT_FILE="$COLD/$name.md"; NT_SHOWN="~/.claude/self-improve/notes/$name.md"; fi
   NT_NAME="$name.md"
 }
+old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated
+  OLD="$1"; note_secret "$1" && OLD="(not repeated: the line looked like it contained $KIND)"; return 0
+}
 mode_note() {
   local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
@@ -1663,8 +1666,9 @@ mode_note() {
     done
     if [ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ]; then rm -f "$f" 2>/dev/null
     else write_file "$f" || { echo "Not changed: $shown could not be written."; note_unlock; return 1; }; fi
-    printf '%s\n' "- $T $name: removed \"${cur[$k]}\"" >> "$LOG" 2>/dev/null
-    fact_text "${cur[$k]}"
+    old_line "${cur[$k]}"
+    printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
+    fact_text "$OLD"
     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
     layer_notes; note_unlock; return 0
   fi
@@ -1691,8 +1695,9 @@ mode_note() {
     shopt -u nocasematch
     if [ "$n" = 1 ]; then said+=("Already saved, nothing written: $low -> $shown"); continue; fi
     if [ -n "$replace" ]; then
-      printf '%s\n' "- $T $name: replaced \"${W[$k]}\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
-      fact_text "${W[$k]}"; said+=("Saved: $low -> $shown (replaced: $FT)")
+      old_line "${W[$k]}"
+      printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
+      fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
       W[$k]="$line"
     else
       W+=("$line")
