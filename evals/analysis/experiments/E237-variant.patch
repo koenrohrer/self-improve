@@ -1,0 +1,26 @@
+--- a/hooks/secret-guard.sh
++++ b/hooks/secret-guard.sh
+@@ -478,8 +478,10 @@
+       if [[ $m =~ ^[[:space:]][Kk][Ee][Yy][[:space:]]*[:=] ]]; then rest=${rest#*"$m"}; continue; fi
+       shopt -s nocasematch; [[ $m =~ $PRINT || ( $m =~ $ENDSID && ! $m =~ $SECRETID ) ]]; hit=$?; shopt -u nocasematch
+       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
+-      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...")
++      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...");
++      # with a quote right behind the bracket it is a call, write('- token is x'), and no remark
+       v=${rest%%"$m"*}; v=${v##*\)}
++      case $v in *\([\"\'\`]*|*\([a-zA-Z][\"\']*) v=${v//\([\"\'\`]/}; v=${v//\([a-zA-Z][\"\']/} ;; esac
+       case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
+       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
+       # ("Key Vault secret is x"). A public key is not a secret either.
+--- a/hooks/win/find-secret.ps1
++++ b/hooks/win/find-secret.ps1
+@@ -263,7 +263,8 @@
+       if (Test-Late) { return $script:Late }
+       $m = $x.Value; $lead = $m.Substring(0, 5); $pre = Before $rest $m
+       if ($RBareKey.IsMatch($m) -or $RPrint.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { $rest = After $rest $m; continue }
+-      if (($pre -creplace '(?s)^.*\)', '').Contains('(')) { $rest = After $rest $lead; continue }
++      if (($pre -creplace '(?s)^.*\)', '' -creplace '\([a-zA-Z]?["'']|\(`', '').Contains('(')) {      # with a quote right behind the bracket it is a call, no remark
++        $rest = After $rest $lead; continue }
+       if ($RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($m -match "^${WS}key" -and $RPublic.IsMatch($pre))) { $rest = After $rest $lead; continue }
+       $v = $m; $y = $RLast.Match($m); if ($y.Success) { $v = $y.Groups[3].Value }
+       if ((Test-Random $v) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a key, token or password value' }
