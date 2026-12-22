@@ -1,3 +1,50 @@
+diff --git a/hooks/lib/history.sh b/hooks/lib/history.sh
+index ad87ca7..ba2e896 100644
+--- a/hooks/lib/history.sh
++++ b/hooks/lib/history.sh
+@@ -117,7 +117,7 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
+     esac
+     printf '%s\n' "- $T0 $name: undid change $want ($n)" >> "$LOG" 2>/dev/null
+   done
+-  hist_save; layer_notes; track_write "$HERE" "${ops[@]}"; ( track_keys "$HERE" ); note_unlock
++  hist_save; layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"; note_unlock
+   for line in "${done_[@]}"; do echo "$line"; done
+ }
+ hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file
+diff --git a/hooks/lib/note.sh b/hooks/lib/note.sh
+index 1d8dc24..6b273f7 100644
+--- a/hooks/lib/note.sh
++++ b/hooks/lib/note.sh
+@@ -190,7 +190,7 @@ mode_note() {
+     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
+     fact_text "$OLD"
+     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
+-    layer_notes; track_write "$dir"; ( track_keys "$dir" ); note_unlock; return 0
++    layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
+   fi
+   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
+     note_head "$name"; cur=("${HEADING[@]}")
+@@ -224,7 +224,6 @@ mode_note() {
+   [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
+   layer_notes
+   [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
+-  ( track_keys "$dir" )
+   note_unlock
+   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
+   local mv
+diff --git a/hooks/lib/session-start.sh b/hooks/lib/session-start.sh
+index c9d1baa..d2243fb 100644
+--- a/hooks/lib/session-start.sh
++++ b/hooks/lib/session-start.sh
+@@ -117,7 +117,7 @@ mode_session_start() {
+   done
+ 
+   # Notes that outgrew what should load in every session move out, under the same lock as a note being written.
+-  if note_lock; then layer_notes; track_write "$here"; ( track_keys "$here" ); note_unlock; fi
++  if note_lock; then layer_notes; track_write "$here" tidy "" ""; ( track_keys "$here" ); note_unlock; fi
+ 
+   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
+   hook_dir; refresh_page "$DIR"
 diff --git a/hooks/lib/stale.sh b/hooks/lib/stale.sh
 new file mode 100644
 index 0000000..6ab8453
@@ -171,8 +218,20 @@ index 0000000..6ab8453
 +  git -C "$SR" grep -qE -e "$re" -- "$@" 2>/dev/null && return 1
 +  [ -n "$(git -C "$SR" log -1 --since="2 years ago" --format=%h -G"$re" --extended-regexp -- "$@" 2>/dev/null)" ]
 +}
+diff --git a/hooks/lib/turn.sh b/hooks/lib/turn.sh
+index dd6b8c4..6942b7d 100644
+--- a/hooks/lib/turn.sh
++++ b/hooks/lib/turn.sh
+@@ -58,6 +58,7 @@ mode_page_refresh() {
+   hook_dir
+   # what came up in this turn goes into the track record now, before a file can be renamed or edited by hand
+   if [ -s "$SI/track.new" ]; then today; note_lock 5 && { track_write "$DIR"; note_unlock; }; fi
++  ( track_keys "$DIR" )                                  # for the next request; not when a note is saved, where others wait for the lock
+   refresh_page "$DIR"
+   # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
+   local msg
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 6614497..d920be3 100644
+index a218efc..50ffa0a 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -14,6 +14,7 @@
