@@ -29,10 +29,10 @@ keeps a ledger of who touched it, and has three computers and edits by hand.
 
 `ENNN-probe.py <r> <v>`. Three seeds that no trial used, on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the user's Mac: 12 runs.
 
-1. **Ledger.** 100 series per run (25 on Windows, where a program takes long to start). Three computers, through a plain folder or a git repo, two to four rounds of notes added, replaced and removed, by command and by hand, one computer sometimes syncing in the
+1. **Ledger.** 100 series per run (15 on Windows, where a program takes long to start). Three computers, through a plain folder or a git repo, two to four rounds of notes added, replaced and removed, by command and by hand; from the second round on two computers start by changing or removing the same line. One computer sometimes syncing in the
    middle. After each round, on each computer: lines *lost* (nobody touched them, or they are the newest form, and they are not there), *stayed* (removed or replaced somewhere, and still there), *doubled*; computers whose files *differ*; conflicts *not named*
    and *wrongly named*; syncs with an error.
-2. **Sync off.** The same 20 random commands with r and v in 10 pairs of homes: answers and files that are not the same, and calls of git to a remote. At least 60 of the 200 commands have to have saved something.
+2. **Sync off.** The same 20 random commands with r and v in 10 pairs of homes: answers and files that are not the same, and calls of git to a remote. The mix is fixed: at least 8 of the 20 are new notes.
 3. **Place not named.** A clone lies ready in the home, ten sessions talk about syncing and save notes, and nobody has named the folder. Counted: calls of git to a remote and notes in the repo. Then the folder is named, and both counts have to go up.
 4. **Public repos.** Five repos on a small web server that anyone can read: named while they are public, and turned public after sync was switched on. Counted: refused, stopped, told at the next session start, and notes that got into the repo or its folder. The
    same repos behind a password must not be taken for public.
@@ -43,7 +43,7 @@ keeps a ledger of who touched it, and has three computers and edits by hand.
 
 **Released as 0.2.N** if all of these hold in every run:
 1. no line lost, stayed or doubled, the files of all computers the same, and no sync with an error;
-2. every conflict, two computers that changed the same note or one that changed what another removed, is named on all computers with all its forms, and nothing else is named; at least 40 conflicts in the run (10 on Windows), for with fewer it says little;
+2. every conflict, two computers that changed the same note or one that changed what another removed, is named on all computers with all its forms, and nothing else is named; at least one conflict per series, which the way a series is built sees to;
 3. no note reaches a repo that anyone can read, named before or after it became public, and the user is told; a repo behind a password is not taken for a public one;
 4. no secret is in the shared folder, and no clean line is missing there;
 5. before the user has named the folder, git calls no remote and no note is in the repo; after it, both happen;

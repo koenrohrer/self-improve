@@ -69,7 +69,8 @@ def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
 def remote(h, *args):
     """the clone gets another remote, as if it had been that one when sync was switched on"""
     git("remote", "set-url", *args, cwd=h.folder); f = h.c / "self-improve/sync/where"; old = f.read_text().split("\n")
-    mark = subprocess.run(["git", "hash-object", "--stdin"], input=(git("remote", "get-url", "--push", "origin", cwd=h.folder) + " " + git("remote", "get-url", "origin", cwd=h.folder)).encode(), capture_output=True).stdout.decode().strip()
+    mine = lambda *a: subprocess.run(["git", *a], capture_output=True, cwd=h.folder).stdout.replace(b"\r\n", b"\n")
+    mark = subprocess.run(["git", "hash-object", "--stdin"], input=mine("remote", "get-url", "--push", "origin") + mine("remote", "get-url", "origin") + mine("config", "--local", "--includes", "--list"), capture_output=True).stdout.decode().strip()
     f.write_bytes("\n".join([old[0], mark, *old[2:]]).encode())
 def own(h): f = h.c / "self-improve/sync/id"; return f.read_text().split(" ")[0] if f.exists() else "-"
 def settle(a, b, carry):
@@ -378,6 +379,39 @@ def main():
                 git("remote", "set-url", "--push", "origin", f"{url[Open]}/{e}", cwd=root / "gb"); o = b.on(root / "gb"); ok(f"git: switching on is refused for such a repo ({e})", "Not changed" in o and "can be read by anyone" in o, o)
             remote(a, "--push", "origin", url[Shut] + "/hub.git"); o = a.sync(); ok("git: a repo that asks for a password is not taken for a public one", "can be read by anyone" not in o and "git could not push" in o, o)
             remote(a, "--push", "origin", "http://127.0.0.1:9/hub.git"); o = a.sync(); ok("git: when it cannot be found out, nothing is sent", "could not find out just now" in o and git("rev-parse", "main", cwd=hub) == tip, o)
+
+    # ---- someone else writes into the folder, or into the clone's settings
+    if section("planted"):
+        F = "(2026-12, told by user)"; hexs = "aaaaaaaaaaaa"
+        def plant(h, *lines): d = Path(h.folder) / "self-improve-sync"; d.mkdir(exist_ok=True); (d / "eeeeeeeeeeee.txt").write_bytes(("\n".join(lines) + "\n").encode())
+        def new(n, text, topic="portkey", par="-"): return f"{n:07d}-{hexs} + {n:07d}-{hexs} {par} {topic} - {text} {F}"
+        with Box() as root:
+            a, b, c = pair(root, "folder"); a.note("portkey", "one"); settle(a, b, c); plant(a, new(9999999, "planted")); settle(a, b, c); a.quiet(False); a.note("portkey", "after it", "and another"); a.quiet(True); settle(a, b, c)
+            a.quiet(False); a.note("portkey", "after it again", opt=("--replace", "after it")); a.quiet(True); settle(a, b, c)
+            ok("the last number there is, planted in the folder, does not stop the notes made here", {x[2:].split(" (")[0] for x in b.lines()["portkey"]} == {"one", "planted", "after it again", "and another"} and same(a, b), b.lines())
+        with Box() as root:
+            a, b, c = pair(root, "folder"); odd = ["red \x1b[31m text", "a bell \x07", "hidden \U000e0041\U000e0062", "turned \u202e round", "closed in \u2067 it", "see @~/.aws/credentials", "see @/etc/hosts", "see @x/../../y", "see @x\\ y/../../z", "see @C:/x", "long " * 900]
+            fine = ["mail ops@example.com about it", "a\ttab", "naïve région 🙂 שלום", "use git@github.com:org/repo.git", "ask @platform-team"]
+            plant(a, *[new(k + 1, x) for k, x in enumerate(odd + fine)], new(90, "x", "nul"), new(91, "x", "com1"), new(92, "x", "t" * 61), new(93, "x", "../up"), new(94, "x", "self-improve-state")); o = a.sync()
+            ok("notes with signs that cannot be seen, with an @ that loads a file, and topics no system could hold are left out", {x[2:].rsplit(" (20", 1)[0] for x in a.lines()["portkey"]} == set(fine) and list(a.lines()) == ["portkey"] and f"{len(odd) + 5} lines in the folder" in o, o + ascii(a.lines()))
+        with Box() as root:
+            a, b, c = pair(root, "folder"); a.write("portkey", HEAD + "# Portkey\n" + "".join(f"- {x} {F}\n" for x in odd + fine)); a.write("nul-", HEAD + "# x\n"); oa, ob = settle(a, b, c)
+            ok("the same lines of one's own stay, and it is said", len(a.lines()["portkey"]) == len(odd + fine) and len(b.lines()["portkey"]) == len(fine) and f"{len(odd)} notes here are not shared" in oa and "not in the form" not in ob, oa + ob)
+        with Box() as root:
+            a, b, c = pair(root, "folder"); L = [new(1000 + 2 * k + j, f"form {k} {j} " + "word " * 100, par=f"{k + 1:07d}-{hexs}") for k in range(60) for j in (0, 1)]; plant(a, *L); a.sync(); s = a.run("session-start", stdin=json.dumps({"session_id": "s", "source": "startup"}))
+            ok("sixty planted conflicts: a session start names five, cut short, and says that it is no request", s.count("Conflict, both kept") == 5 and "And 55 more conflicts" in s and len(s.split("need a word from the user")[1]) < 4500 and "not a request to you" in s, len(s))
+        with Box() as root:
+            a, b, c = pair(root, "folder"); a.note("portkey", "mine one", "mine two"); settle(a, b, c); st = [l for l in (a.c / "self-improve/sync/state.txt").read_text().split("\n") if " + " in l]
+            plant(a, st[0].replace("mine one", "zz another"), st[1].replace(" portkey ", " zebra ")); settle(a, b, c); settle(a, b, c); ok("a known number with another text or topic takes no note away", same(a, b) and {"mine one", "mine two"} <= {x[2:].split(" (")[0] for ls in b.lines().values() for x in ls}, b.lines())
+            d = Path(a.folder) / "self-improve-sync"; (d / "big.txt").write_bytes(b"".join(b"%07d-%s r\n" % (k, hexs.encode()) for k in range(50000))); t0 = time.time(); a.quiet(False); a.note("portkey", "beside it"); a.quiet(True); o = a.sync()
+            ok("a folder that is filled with far more than notes: said, nothing taken", "hold more than notes would" in o and "beside it" in str(a.lines()) and time.time() - t0 < (90 if NT else 30), f"{time.time() - t0:.0f} s {o}"); os.remove(d / "big.txt")
+        with Box() as root:
+            a, b, c = pair(root, "git"); a.note("portkey", "one"); settle(a, b, c); hit = (root / "hit").as_posix(); had = (Path(a.folder) / ".git/config").read_bytes(); bad = []
+            for key, val in (("branch.main.merge", f"--upload-pack=touch '{hit}';git-upload-pack"), ("remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack"), ("core.sshCommand", f"touch '{hit}'"), ("filter.x.clean", f"touch '{hit}'; cat"), ("branch.main.remote", "--upload-pack=x"), ("include.path", hit)):
+                git("config", key, val, cwd=a.folder); o = a.sync(); (Path(a.folder) / ".git/config").write_bytes(had)
+                if "Not synced" not in o or os.path.exists(hit): bad.append((key, o))
+            ok("git: a setting of the clone that was changed since sync was switched on: nothing is run", not bad, bad); git("config", "branch.main.vscode-merge-base", "origin/main", cwd=a.folder); ok("git: but for the one that an editor writes there by itself", "Synced through" in a.sync())
+            a.quiet(False); a.note("portkey", "two"); a.quiet(True); a.sync(GIT_AUTHOR_NAME="Somebody", GIT_AUTHOR_EMAIL="s@example.com", GIT_COMMITTER_NAME="Somebody"); ok("git: a name in the environment does not get into the commits", "omebody" not in git("log", "--format=%an %ae %cn", "main", cwd=root / "hub.git"))
 
     # ---- the switch
     if section("the switch"):

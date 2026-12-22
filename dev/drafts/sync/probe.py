@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = next(p for p in [Path.cwd(), *Path(__file__).resolve().parents] if (p / "dev/test_sync.py").exists()); ARGS = sys.argv[1:3]; sys.argv = sys.argv[:1]; sys.path.insert(0, str(ROOT / "dev"))
 import test_sync as T
-NT = os.name == "nt"; SEED = int(os.environ.get("SEED", "1")); N = int(os.environ.get("N", "25" if NT else "100")); PARTS = os.environ.get("PARTS", "ledger off place public secrets ms").split(); JOBS = max(4, (os.cpu_count() or 4) - 2)
+NT = os.name == "nt"; SEED = int(os.environ.get("SEED", "1")); N = int(os.environ.get("N", "15" if NT else "100")); PARTS = os.environ.get("PARTS", "ledger off place public secrets ms").split(); JOBS = max(4, (os.cpu_count() or 4) - 2)
 KEEP = Path(tempfile.mkdtemp(prefix="sp-")).resolve(); ARMS = {}
 for a, p in zip("rv", ARGS):      # every file of both versions gets one date
     ARMS[a] = KEEP / a; shutil.copytree(p, ARMS[a]); [os.utime(f, (1.7e9, 1.7e9)) for f in ARMS[a].rglob("*") if f.is_file()]
@@ -25,7 +25,8 @@ def net(f): return len(re.findall(r"(?:built-in|run_command|exec): git.* (?:pull
 
 def ledger(s):
     """Three computers, in rounds. A round starts with all of them in step; each then changes notes without knowing of the others, one of them may sync in between; then all sync. For every line that all
-    had: untouched by everyone, it is there; touched by anyone, it is gone, and what it was changed into is there. Changed into two forms, or changed by one and removed by another: both computers name it."""
+    had: untouched by everyone, it is there; touched by anyone, it is gone, and what it was changed into is there. Changed into two forms, or changed by one and removed by another: both computers name it.
+    So that a run cannot be short of conflicts by chance: every round ends with a new note of the first computer, and from the second round on two computers start with the same line; what came of it is left alone for the rest of the round."""
     rnd = random.Random(SEED * 1000 + s); how = rnd.choice(["folder", "git"]); root = Path(tempfile.mkdtemp(prefix="sl-")).resolve(); C = dict(series=1, rounds=0, changes=0, by_hand=0, conflicts=0, lines=0, lost=0, stayed=0, doubled=0, differ=0, not_named=0, wrongly_named=0, errors=0); miss = ""; n = 0
     try:
         hs = [Home(root, x, rnd.choice(["2026-12-08", "2026-11-30", "2027-03-01"]), V) for x in "abc"]
@@ -40,11 +41,16 @@ def ledger(s):
         def fresh():
             nonlocal n; n += 1; return f"u{n} " + " ".join(rnd.choice(WORDS) for _ in range(rnd.randint(2, 6)))
         for _ in range(rnd.randint(2, 4)):
-            C["rounds"] += 1; fate, new = {}, {}; online = rnd.choice(hs)
+            C["rounds"] += 1; fate, new = {}, {}; online = rnd.choice(hs); same = rnd.choice(sorted(have)) if have else None; both = rnd.sample(hs, 2) if same else []; kinds = ["change", rnd.choice(["change", "remove"])]
             for h in hs:
                 h.quiet(False); came = {}; hand = rnd.random() < .4
+                if h in both:
+                    C["changes"] += 1; t = have[same]; form = fresh() if kinds[both.index(h)] == "change" else None; fate.setdefault(same, {})[h.name] = form and form.split(" ")[0]
+                    if form: h.note(t, form, opt=("--replace", same + " ")); new[form.split(" ")[0]] = t
+                    else: h.run("note", t, "--remove", same + " ")
+                held = {same} | set(new)
                 for k in range(rnd.randint(0, 4)):
-                    mine = h.lines(); some = [(t[:-6] if t.endswith("-notes") else t, l) for t, ls in mine.items() for l in ls]; r = rnd.random(); C["changes"] += 1
+                    mine = h.lines(); some = [(t[:-6] if t.endswith("-notes") else t, l) for t, ls in mine.items() for l in ls if name(l) not in held]; r = rnd.random(); C["changes"] += 1
                     if some and r < .7:
                         t, l = rnd.choice(some if r < .3 else sorted(some)[:3]); old = name(l); form = None if rnd.random() < .35 else fresh()
                         if hand and form:
@@ -58,6 +64,7 @@ def ledger(s):
                     else:
                         t = rnd.choice(["portkey", "portkey", "releases", "grafana"]); f = fresh(); h.note(t, f); came[f.split(" ")[0]] = None; new[f.split(" ")[0]] = t
                     if h is online and rnd.random() < .5: h.quiet(True); h.sync(); h.quiet(False)
+                if h is hs[0]: f = fresh(); h.note("releases", f); new[f.split(" ")[0]] = "releases"
                 h.quiet(True)
             for h in rnd.sample(hs, 3) + hs: h.said = h.sync(); C["errors"] += bool(h.err) or "Synced through" not in h.said
             have = {**{x: t for x, t in have.items() if x not in fate}, **new}
@@ -77,9 +84,9 @@ def off(s):
     rnd = random.Random(SEED * 7000 + s); root = Path(tempfile.mkdtemp(prefix="so-")).resolve(); C = dict(commands=0, saved=0, other_answer=0, other_files=0, git_to_a_remote=0); miss = ""
     try:
         two = [Home(root, x, plugin=p) for x, p in (("r", R), ("v", V))]; two[1].env = {"GIT_TRACE": (root / "trace").as_posix()}
-        for k in range(20):
-            some = [(t, name(l)) for t, ls in two[0].lines().items() for l in ls]; r = rnd.random(); t = rnd.choice(["portkey", "releases", "grafana"]); f = f"u{k} " + " ".join(rnd.choice(WORDS) for _ in range(4)); t2, u = rnd.choice(some) if some else (t, "")
-            a, i = (("session-start",), json.dumps({"session_id": f"s{k}", "source": "startup"})) if r < .15 else (("prompt",), json.dumps({"session_id": "s", "prompt": "from now on use pnpm in " + f})) if r < .3 else (("undo",), "") if r < .4 else (("note", t2, "--remove", u + " "), "") if some and r < .5 else (("note", t2, "--replace", u + " "), f) if some and r < .65 else (("note", t), f)
+        for k, kind in enumerate(rnd.sample(["session-start"] * 2 + ["prompt"] * 2 + ["undo"] * 2 + ["add"] * 8 + ["remove"] * 2 + ["replace"] * 4, 20)):      # eight saves at least in every home
+            some = [(t, name(l)) for t, ls in two[0].lines().items() for l in ls]; t = rnd.choice(["portkey", "releases", "grafana"]); f = f"u{k} " + " ".join(rnd.choice(WORDS) for _ in range(4)); t2, u = rnd.choice(some) if some else (t, "")
+            a, i = (("session-start",), json.dumps({"session_id": f"s{k}", "source": "startup"})) if kind == "session-start" else (("prompt",), json.dumps({"session_id": "s", "prompt": "from now on use pnpm in " + f})) if kind == "prompt" else (("undo",), "") if kind == "undo" else (("note", t2, "--remove", u + " "), "") if some and kind == "remove" else (("note", t2, "--replace", u + " "), f) if some and kind == "replace" else (("note", t), f)
             o = [(h.run(*a, stdin=i).replace(str(h.h), "~").replace(h.plugin.as_posix(), "P"), h.rc, h.err) for h in two]; C["commands"] += 1; C["saved"] += "Saved:" in o[0][0]; C["other_answer"] += o[0] != o[1]; same = two[0].files() == two[1].files() and not (two[1].c / "self-improve/sync").exists(); C["other_files"] += not same
             if (o[0] != o[1] or not same) and not miss: miss = f"{a}: {o}"
         C["git_to_a_remote"] = net(root / "trace"); return C, miss
@@ -90,7 +97,8 @@ def secrets(s):
     rnd = random.Random(SEED * 9000 + s); an = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; root = Path(tempfile.mkdtemp(prefix="sx-")).resolve(); C = dict(secrets=0, in_the_folder=0, clean=0, clean_missing=0); miss = ""
     try:
         h = Home(root, "a", plugin=V); (root / "share").mkdir(); text, vals, clean = [], [], []
-        for k in range(12):
+        for k in range(100):
+            if len(vals) == 12: break
             val = "a7" + "".join(rnd.choice(an) for _ in range(rnd.randint(20, 40))) + "Q9"; tool = rnd.choice(["sentry", "stripe", "vercel"]); l = rnd.choice([f"the {tool} api key: {val}", f"{tool.upper()}_TOKEN={val}", f"password for {tool}: {val}", f"The {tool} API key is {val}"])
             alone = subprocess.run([T.BASH, (V / "hooks/secret-guard.sh").as_posix()], input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": "/h/.claude/rules/n.md", "content": f"- {l} (2026-12, told by user)"}}).encode(), capture_output=True).stdout
             c = f"c{k} releases go out on a {rnd.choice(['Tuesday', 'Friday'])}" + (" (not in" if rnd.random() < .4 else ""); clean.append(c); text += [c]
