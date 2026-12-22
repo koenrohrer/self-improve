@@ -255,6 +255,9 @@ def main():
                 a.quiet(True); b.quiet(True); oa, ob = settle(a, b, c); want = {f + " three"} | (set() if removed else {f + " four"})
                 got = {x[2:].split(" (2")[0] for x in a.lines()["vault"] if f in x}
                 ok(f"{how}: changed here by {ways.replace(' ', ' and then by ')}, {'removed' if removed else 'changed'} there: one conflict, and the line removed beside it is gone", same(a, b) and got == want | {f + " last"} and all(len(z := [x for x in a.conflicts(o) if f in x]) == 1 and all(w in z[0] for w in want) for o in (oa, ob)), oa + ob + str(got))
+            a.note("grafana", "p one", "p two"); settle(a, b, c); a.quiet(False); b.quiet(False); f = a.path("grafana.md"); f.write_bytes(re.sub(rb"- p one[^\n]*\n", b"", f.read_bytes())); a.note("grafana", "p three", opt=("--replace", "p two")); b.note("grafana", "p four", opt=("--replace", "p one"))
+            a.quiet(True); b.quiet(True); oa, ob = settle(a, b, c)
+            ok(f"{how}: a line deleted by hand is not taken for the one that a command replaced below it", same(a, b) and all([x for x in a.conflicts(o) if x.startswith("grafana")] == ['grafana: changed on one computer, removed on another: "p four"'] for o in (oa, ob)), oa + ob)
 
     # ---- what does not leave, and what is not taken in
     if section("secrets and strangers"):

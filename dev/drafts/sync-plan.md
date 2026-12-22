@@ -19,13 +19,16 @@ gives every line a number, keeps a ledger of who touched it, and has three compu
 - The first trial of the probe (SEED 11, 30 series) found a fault that the test's 100 series had passed over: a line changed by hand and then by a command, between two syncs, was no longer followed to its old form. The conflict was not shown, or
   was shown for the wrong lines (6 not named, 3 wrongly named, of 58). No line was lost.
 - The test itself with another seed (7) on Windows failed in 1 of 100 series, from the same cause.
-- Both were repaired, and the repair has checks of its own. TRIALS
+- Both were repaired, and the repair has checks of its own. After it the trials were clean: the ledger with 60 series each for SEED 11 and 12 and 100 each for 13 and 14 on the user's Mac, 100 for 15 on Ubuntu 26.04 and macOS 15, 100 for 16 on Windows; the test's series with seeds 1, 7, 21, 22 and 23 on the
+  user's Mac, 15 on Ubuntu and macOS and 16 on Windows. No made-up secret reached the folder, and with sync off nothing differed.
+- The part was broken on purpose in nine ways. The random series noticed five of them. The other four were noticed by the direct checks of `dev/test_sync.py`, two of them by the ledger as well.
+- On GitHub's Mac the prompt took 69 ms with r and 64 with v although the code on that path is the same: medians there move by 5 ms.
 
 So 100 series with one seed can miss a fault. That is why the count below has three seeds on four machines.
 
 ## Counting
 
-`sync-probe.py <r> <v>`, 100 series for each SEED, and `dev/test_sync.py random` with SYNC_SEED set to the same number. Three seeds that no trial used (not 1, 7 or 11 to 16), on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the user's Mac: 12 runs.
+`sync-probe.py <r> <v>`, 100 series for each SEED, and `dev/test_sync.py random` with SYNC_SEED set to the same number. Three seeds that no trial used (not 1, 7, 11 to 16 or 21 to 23), on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the user's Mac: 12 runs.
 
 1. **Ledger.** Three computers, through a plain folder or a git repo, two to four rounds of notes added, replaced and removed, by command and by hand, one computer sometimes syncing in the middle. After each round, on each computer: lines *lost* (nobody touched
    them, or they are the newest form, and they are not there), *stayed* (removed or replaced somewhere, and still there), *doubled*; computers whose files *differ*; conflicts *not named* and *wrongly named*; syncs with an error.
@@ -40,7 +43,7 @@ So 100 series with one seed can miss a fault. That is why the count below has th
 2. all series of `dev/test_sync.py` agree with its model;
 3. with sync off, no answer and no file is different;
 4. no secret is in the shared folder and no clean line is missing there;
-5. with sync off, an ordinary prompt takes at most 5 ms longer than with r (15 ms on Windows), and with sync on too; the session start in front of the silent remote ends within 1 second (3 on Windows), although the sync itself waits 5 seconds;
+5. with sync off, an ordinary prompt takes at most 5 ms longer than with r (10 ms on GitHub's Mac, 15 on Windows), and with sync on too; the session start in front of the silent remote ends within 1 second (3 on Windows), although the sync itself waits 5 seconds;
 6. every script check passes on Ubuntu, macOS, the user's Mac and Windows.
 
 If 1, 2 or 4 fails in a single run, it is not released. The cause is found and gets a check of its own, and the count is made again **with new seeds**. If only 5 fails, sync stays off by default as it is, and the first session decides with the numbers in the changelog.
