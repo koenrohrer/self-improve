@@ -9,8 +9,9 @@
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
 #   si.sh repo-notes [dir]       say whether CLAUDE.local.md may be written in this repo, and make git ignore it
-#   si.sh agents on|off codex|copilot   give new Codex or Copilot sessions the saved notes, read only (settings skill); agents status
-#   si.sh agent-start codex|copilot     that app's session start hook (JSON on stdin): the notes, in the app's own format
+#   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
+#   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
+#   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
@@ -123,8 +124,8 @@ read_input() { # INPUT = all of stdin
   # starting a program; if there is more, one `cat` reads the rest in large blocks.
   local more
   INPUT=""
-  IFS= read -r -d '' -n 1024 INPUT || true
-  if [ "${#INPUT}" -ge 1024 ]; then
+  # Whether that was all, read itself says. Counting does not: the bash of a Mac stops after 1024 bytes, which are fewer characters as soon as one is not ASCII.
+  if IFS= read -r -d '' -n 1024 INPUT; then
     more=$(cat 2>/dev/null; printf x) || true
     INPUT+=${more%x}
   fi
@@ -456,7 +457,7 @@ if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
   esac
 fi
 # The parts a command needs. If one is missing, the hook's own fallback speaks, as it does when this script is missing.
-load() { local p; for p in "$@"; do . "$LIB/$p.sh" || return 1; done; }
+load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
 case "${1:-}" in
   prompt)                          load rules prompt ;;
   session-start)                   load session-start layers note page memory agents ;;
@@ -476,6 +477,7 @@ case "${1:-}" in
   undo)                            load history note layers ;;
   sessions)                        load sessions note ;;
   agents|agent-start)              load agents ;;
+  agent-save)                      load agents note history layers switches ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
@@ -501,6 +503,7 @@ case "${1:-}" in
   sessions)      shift; mode_sessions "$@" ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
+  agent-save)    shift; mode_agent_save "$@"; exit $? ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
   *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;

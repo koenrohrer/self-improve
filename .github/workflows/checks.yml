@@ -11,5 +11,5 @@ jobs:
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: SEED=7 N=3 TURNS=9 python try/probe.py plugin try/v
+      - run: SEED=7 M=1 python try/probe.py plugin try/v
         shell: bash

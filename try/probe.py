@@ -1,50 +1,63 @@
-"""Experiment 206: the helper script in parts. python3 E206-probe.py <plugin of r> <plugin of v>, with SEED, from the top of the repo. Random commands on made-up homes, both arms the same; prints counts and times only."""
-import json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
+"""Experiment 210: notes saved from Codex and from Copilot. python3 E210-probe.py <plugin of r> <plugin of v>, with SEED. No app and no model runs: the commands are taken from what a session is told and run in the shell that app uses, PowerShell on Windows. Made-up facts in empty homes; prints counts and times only."""
+import base64, json, os, random, re, statistics, string, subprocess, sys, tempfile, time
 from pathlib import Path
-BASH = "/bin/bash" if os.name != "nt" else r"C:\Program Files\Git\bin\bash.exe"; NT = os.name == "nt"
-ARMS = {"r": Path(sys.argv[1]).resolve(), "v": Path(sys.argv[2]).resolve()}; SEED = int(os.environ.get("SEED", "1")); N = int(os.environ.get("N", "12")); TURNS = int(os.environ.get("TURNS", "15"))
-MSG = [x["text"] for x in json.loads(Path("evals/analysis/data/batch2.json").read_text(encoding="utf-8"))]; TOPICS = ["portkey", "grafana", "releases", "working-style", "about-me", "repo", "jenkins"]
-START = int(time.time()) - 5000; PLACE = Path(tempfile.mkdtemp()).resolve()        # both arms live in the same folders, one after the other, so that no path differs
-def clean(s): return re.sub(r"\b1[78]\d{8}\b", "NOW", re.sub(r"20\d\d-\d\d-\d\d \d\d:\d\d", "NOW", re.sub(r'("build":|siStamp\()"[^"]*"', r"\1NOW", s)))       # the real clock, and the page's build number, which has it in it
+NT = os.name == "nt"; BASH = r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"
+ARMS = {a: Path(sys.argv[i]).resolve() for a, i in (("r", 1), ("v", 2))}; rnd = random.Random(int(os.environ.get("SEED", "1"))); M = int(os.environ.get("M", "4")); APPS = ("copilot",) if NT else ("codex", "copilot"); HEAD = "<!-- managed by self-improve -->\n"
 class Home:
-    def __init__(self, arm):
-        for x in ("home", "plugin"): shutil.rmtree(PLACE / x, ignore_errors=True)
-        shutil.copytree(ARMS[arm], PLACE / "plugin"); self.h = PLACE / "home"; self.p = self.h / "proj"; self.p.mkdir(parents=True); (self.h / ".claude/rules").mkdir(parents=True); (self.h / ".codex").mkdir(); (self.h / ".claude/self-improve").mkdir()
-        subprocess.run(["git", "init", "-q", str(self.p)], check=True, capture_output=True); (self.p / "README.md").write_text("Releases go out on friday. Deploys need the staging vault.\n"); self.log = self.h / ".claude/projects/x/s1.jsonl"; self.log.parent.mkdir(parents=True)
-    def run(self, a, stdin, day):
-        q = subprocess.run([BASH, (PLACE / "plugin/hooks/si.sh").as_posix(), *a], input=stdin.replace("@H", self.h.as_posix()).encode(), capture_output=True, cwd=self.p, env={**os.environ, "HOME": str(self.h), "USERPROFILE": str(self.h), "CLAUDE_PLUGIN_ROOT": str(PLACE / "plugin"), "SELF_IMPROVE_TODAY": day})
-        return q.returncode, clean(q.stdout.decode("utf-8", "replace")), re.sub(r"\S*\.sh: line \d+", "line", q.stderr.decode("utf-8", "replace"))
-    def tick(self, u):          # what this command wrote gets a time of its own: whether two commands fall into one second is not left to chance
-        for f in self.h.rglob("*"):
-            if ".git" not in f.parts and f.exists() and f.stat().st_mtime > START + 10 * u - 5: os.utime(f, (START + 10 * u, START + 10 * u))
-    def files(self): return {str(f.relative_to(self.h)): hash(clean(f.read_bytes().decode("utf-8", "replace"))) for f in self.h.rglob("*") if f.is_file() and ".git" not in f.parts}
-def step(rnd, u):
-    j = lambda **k: json.dumps({"session_id": rnd.choice(["s1", "s1", "s2"]), "cwd": "@H/proj", "transcript_path": "@H/.claude/projects/x/s1.jsonl", **k}); t = rnd.choice(TOPICS); fact = f"u{u} " + " ".join(rnd.choice("deploys go through staging vault friday never always squash merge first green cluster".split()) for _ in range(6))
-    return rnd.choice([(["prompt"], j(prompt=rnd.choice(MSG)))] * 5 + [(["note", t, "--ok"], fact + "\n")] * 4 + [(["note", t], fact + "\n")] + [(["note", t, "--replace", "u", "--ok"], fact + "\n"), (["note", t, "--remove", "u", "--ok"], ""), (["history"], ""), (["undo"], ""), (["undo", "2"], ""), (["session-start"], j(source=rnd.choice(["startup", "resume", "compact", "clear"]), model="claude-haiku-5-5")), (["session-start"], j(source="startup")),
-        (["rules"], j(model=rnd.choice(["claude-haiku-5-5", "claude-opus-5-6"]))), (["subagent"], j(agent_type=rnd.choice(["Explore", "general-purpose"]))), (["tool-failed"], j(tool_name="Bash", error="exit 1")), (["pre-compact"], j()), (["page-refresh"], j()), (["page"], ""), (["status", "s1"], ""), (["pause", "s2"], ""), (["resume", "s2"], ""),
-        (["repo-off"], ""), (["repo-on"], ""), (["repo-notes"], ""), (["own-memory"], ""), (["told"], ""), (["sessions"], ""), (["sessions", "--worked"], ""), (["agents", "status"], ""), (["agents", "on", "codex"], ""), (["agents", "off", "codex"], ""), (["agent-start", "codex"], j(source="startup")), (["--self-test"], ""), (["nonsense"], "")])
-C = {"lives": N, "commands": 0, "same exit, output and errors": 0, "same files afterwards": 0, "commands with an error text": 0}; kinds = {}; odd = []
-for s in range(N):
-    rnd = random.Random(SEED * 1000 + s); settings = rnd.choice(["", "- mode: auto\n", "- mode: auto\n- loaded_notes: 300\n", "- steer: full\n", "- secret_guard: off\n"]); lines = "".join(json.dumps({"type": "user", "sessionId": "s1", "timestamp": "2026-12-07T10:00:00Z", "message": {"role": "user", "content": m}}) + "\n" + json.dumps({"type": "assistant", "sessionId": "s1", "message": {"role": "assistant", "model": rnd.choice(["claude-haiku-5-5", "claude-opus-5-6"]), "content": [{"type": "text", "text": "It fails unless STAGE is set. Got it."}]}}) + "\n" for m in rnd.sample(MSG, 5))
-    todo = [(*step(rnd, u), f"2026-12-{8 + u // 4:02d}") for u in range(60)]; seen = {}
-    for arm in ARMS:
-        h = Home(arm); h.log.write_text(lines, encoding="utf-8"); seen[arm] = []
-        if settings: (h.h / ".claude/self-improve/settings.md").write_text(settings)
-        h.tick(0)
-        for u, (a, i, day) in enumerate(todo): o = h.run(a, i, day); h.tick(u + 1); seen[arm].append((o, h.files()))
-    for (a, _, _), (o, f), (o2, f2) in zip(todo, seen["r"], seen["v"]):
-        C["commands"] += 1; kinds[a[0]] = kinds.get(a[0], 0) + 1; C["same exit, output and errors"] += o == o2; C["same files afterwards"] += f == f2; C["commands with an error text"] += bool(o2[2]) and a[0] != "nonsense"
-        if (o != o2 or f != f2) and len(odd) < 4: odd.append([a[0], o == o2, [k for k in {**f, **f2} if f.get(k) != f2.get(k)][:3]])
-shutil.rmtree(PLACE, ignore_errors=True)
-print(json.dumps({"part": "the same", **C, "kinds of command": len(kinds), "first differences": odd}), flush=True)
-T = {}
-with tempfile.TemporaryDirectory() as d:
-    J = lambda **k: json.dumps({"session_id": "s1", "cwd": Path(d).as_posix(), **k})
-    for name, a, i in [("prompt", ["prompt"], J(prompt="run the tests")), ("rules", ["rules"], J()), ("session-start", ["session-start"], J(source="startup")), ("subagent", ["subagent"], J(agent_type="general-purpose")), ("tool-failed", ["tool-failed"], J(tool_name="Bash", error="exit 1")), ("page-refresh", ["page-refresh"], J()), ("note", ["note", "about-me"], "I work in Utrecht"), ("status", ["status", "s1"], ""), ("history", ["history"], "")]:
-        took = {x: [] for x in ARMS}
-        for k in range(TURNS + 1):
-            for x in (("r", "v") if k % 2 else ("v", "r")):
-                t0 = time.time(); subprocess.run([BASH, (ARMS[x] / "hooks/si.sh").as_posix(), *a], input=i, capture_output=True, text=True, cwd=d, env={**os.environ, "HOME": d, "USERPROFILE": d, "CLAUDE_PLUGIN_ROOT": str(ARMS[x])})
-                if k: took[x].append(time.time() - t0)
-        T[name] = {x: round(1000 * statistics.median(took[x]), 1) for x in ARMS}
-print(json.dumps({"part": "ms", **T}), flush=True)
+    def __init__(s, mode="auto"):
+        s.h = Path(tempfile.mkdtemp()); s.c = s.h / ".claude"; s.w = s.h / "work"; s.rules = s.c / "rules"
+        for d in (".codex", ".copilot", ".claude/rules", ".claude/self-improve", "work"): (s.h / d).mkdir(parents=True, exist_ok=True)
+        (s.c / "self-improve/settings.md").write_text(f"mode: {mode}\n", encoding="utf-8", newline="") if sys.version_info >= (3, 10) else (s.c / "self-improve/settings.md").write_bytes(f"mode: {mode}\n".encode())
+        s.env = {**(os.environ if NT else {}), "HOME": str(s.h), "USERPROFILE": str(s.h), "PATH": os.environ["PATH"], "LANG": "en_US.UTF-8"}; s.env.pop("CLAUDE_PLUGIN_ROOT", None)
+    def put(s, f, t): p = s.c / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(t.encode())
+    def si(s, arm, *a, i=""): p = subprocess.run([BASH, (ARMS[arm] / "hooks/si.sh").as_posix(), *a], input=i.encode(), capture_output=True, env=s.env, cwd=s.w); return (p.stdout + p.stderr).decode("utf-8", "replace")
+    def shell(s, cmd, i=""):
+        run = ["powershell.exe", "-NoProfile", "-EncodedCommand", base64.b64encode(cmd.encode("utf-16-le")).decode()] if NT else [BASH, "-c", cmd]
+        p = subprocess.run(run, input=i.encode(), capture_output=True, env=s.env, cwd=s.w); return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    def start(s, app):
+        f = json.loads((s.h / (".codex/hooks.json" if app == "codex" else ".copilot/hooks/self-improve.json")).read_text(encoding="utf-8"))["hooks"]
+        c = f["SessionStart"][0]["hooks"][0]["command"] if app == "codex" else f["sessionStart"][0]["powershell" if NT else "bash"]
+        o = s.shell(c, json.dumps({"session_id": "s", "source": "startup" if app == "codex" else "new", "cwd": "/x"})); d = json.loads(o) if o.strip() else {}
+        return d.get("additionalContext") or d.get("hookSpecificOutput", {}).get("additionalContext", "")
+    def told(s, app):      # the command as the session is told it
+        l = s.start(app).split("\n"); i = l.index("The fact."); s.form = "\n".join(l[i - 2:i + 2] if NT else l[i - 1:i + 2])
+    def save(s, topic, fact, opts=""): return s.shell(s.form.replace("TOPIC", topic + opts).replace("The fact.", fact))
+    def notes(s): return {f.name: f.read_bytes() for f in sorted(s.rules.glob("*.md")) if not f.name.startswith("self-improve")}
+W = "the gateway release Größe naïve façade 部署 rollout 🚀 owner's \"blue\" $HOME `make` <tag> C:\\dir 100% & | ; * ~ # (soon) — invoices Portkey staging Monday 14:00 µs {x} !important -n ^ [ops] a/b".split(" ")
+fact = lambda: " ".join(rnd.choice(W) for _ in range(rnd.randint(4, 14))) + " " + "".join(rnd.choice(string.ascii_lowercase) for _ in range(6)) + "."; TOPICS = ["portkey", "releases", "conventions", "billing", "on-call"]
+AN = string.ascii_letters + string.digits; run_of = lambda n, a=AN: "".join(rnd.choice(a) for _ in range(n)); SECRET = [lambda: "ghp_" + run_of(36), lambda: "AKIA" + run_of(16, string.ascii_uppercase + string.digits), lambda: "password: " + run_of(9) + "7kQ" + run_of(9), lambda: "the client secret is " + run_of(12) + "4mZ" + run_of(14)]
+C = {"saves": 0, "said saved": 0, "same files as from Claude Code": 0, "histories": 0, "in the next session": 0, "undone byte for byte": 0, "secrets": 0, "secrets in any file or answer": 0, "homes with what must stay": 0, "of it shown there": 0, "tries with saving off": 0, "written with saving off": 0, "read only: same notes as r": 0, "read only homes": 0}; first = []
+for app in APPS:
+    for k in range(M):
+        a, b = Home(), Home(); a.si("v", "agents", "save", app); a.told(app); kept = []; C["histories"] += 1; steps = 0
+        for _ in range(6):
+            t, f = rnd.choice(TOPICS), fact(); how = rnd.random(); old = rnd.choice(kept) if kept and how < .35 else None; C["saves"] += 1; steps += 1
+            if old: t, o = old; tag = o.split(" ")[-1]; kept.remove(old); x = a.save(t, f, f' --replace "{tag}"'); b.si("v", "note", t, "--replace", tag, i=f + "\n")
+            else: x = a.save(t, f); b.si("v", "note", t, i=f + "\n")
+            kept.append((t, f)); good = f"Saved: {f} -> " in x; C["said saved"] += good
+            if not good: first.append(x[:200])
+        C["same files as from Claude Code"] += a.notes() == b.notes(); s = a.start(app); C["in the next session"] += all(f"- [{t}] {f} (" in s for t, f in kept)
+        for _ in range(steps): a.si("v", "undo")
+        C["undone byte for byte"] += a.notes() == {}
+        d = Home(); d.si("v", "agents", "save", app); d.told(app)
+        for g in SECRET:
+            z = g(); val = z.split(" ")[-1]; C["secrets"] += 1; x = d.save("deploy", rnd.choice(["For staging use ", "Größe: ", "Note that "]) + z); C["secrets in any file or answer"] += val in x or any(val.encode() in f.read_bytes() for f in d.h.rglob("*") if f.is_file())
+        n = Home(); can = "WITHHELD" + run_of(8); C["homes with what must stay"] += 1; n.put("rules/about-me.md", HEAD + f"# About me\n- {can}a (2026-12, told by user)\n"); n.put("self-improve/notes/cold.md", HEAD + f"# Cold\n- {can}b two (2026-12, told by user)\n- {can}b three (2026-12, told by user)\n"); n.put("rules/own.md", f"# Mine\n- {can}c (2026-12, told by user)\n")
+        z = SECRET[0](); n.put("rules/deploy.md", HEAD + f"# Deploy\n- The token {can}d is {z} (2026-12, told by user)\n- fine (2026-12, told by user)\n"); (n.w / "CLAUDE.local.md").write_bytes((HEAD + f"- {can}e (2026-12, told by user)\n").encode())
+        n.si("v", "agents", "save", app); n.told(app); seen = n.start(app) + n.save("cold", fact()) + n.save("cold", fact(), ' --replace "t"') + n.save("cold", fact(), ' --replace "nothing"') + n.save("about-me", fact()) + n.save("repo", fact()) + n.save("own", fact()) + n.save("deploy", fact()) + n.save("deploy", "It is in the vault.", ' --replace "The token"')
+        C["of it shown there"] += can in seen or z in seen
+        for how in ("on", "off"):
+            q = Home(); q.si("v", "agents", "save", app); q.told(app); q.si("v", "agents", how, app); C["tries with saving off"] += 1; q.save("portkey", fact()); C["written with saving off"] += bool(q.notes())
+        if not (NT):      # r refuses on Windows
+            u, facts = {}, [(rnd.choice(TOPICS), fact()) for _ in range(8)]; C["read only homes"] += 1
+            for arm in ARMS:
+                y = Home()
+                for t, f in facts: y.si("r", "note", t, i=f + "\n")
+                y.si(arm, "agents", "on", app); u[arm] = [l for l in y.start(app).split("\n") if l.startswith("- [")]
+            C["read only: same notes as r"] += u["r"] == u["v"] and len(u["v"]) == len(facts)
+print(json.dumps({"part": "counts", **C, "first not saved": first[:3]}, ensure_ascii=True), flush=True)
+T = {}; y = Home(); y.si("v", "agents", "save", "copilot"); y.told("copilot"); l = {"save from there": [], "note in Claude Code": [], "start of a session there": []}
+for i in range(9):
+    f = fact(); t0 = time.time(); y.save("portkey", f); t1 = time.time(); y.si("v", "note", "billing", i=f + "\n"); t2 = time.time(); y.start("copilot"); t3 = time.time()
+    for k, d in zip(l, (t1 - t0, t2 - t1, t3 - t2)): l[k].append(1000 * d)
+print(json.dumps({"part": "ms", **{k: round(statistics.median(x)) for k, x in l.items()}}), flush=True)
