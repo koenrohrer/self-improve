@@ -18,6 +18,6 @@ Everything was written on 2026-12-21, in this order: `words.py`, notes, requests
 
 1. The first version was frozen in commit `0fa1d78` and then scored on the held half. It had to find 70% there with the words of each writer and name no more wrong notes than without the words. It **missed**: 63% with Sonnet's words, 75% with Opus's, and more ordinary requests named a note (11 and 9 of 50, against 5).
 2. After that the whole set was used to choose the rule that is there now (commit `f4cd981`). Its numbers on this set (66 of 100 found with Sonnet's words, 70 with Opus's, 1 without) are therefore **fitted, not proof**.
-3. A second set, `dev/drafts/meaning/`, was made after that commit in the same way by new agents. Nobody has scored it; it is for the counted experiment (`dev/drafts/meaning-plan.md`).
+3. A second set, `dev/drafts/meaning/`, was made after that commit in the same way by new agents. Its related words are by Sonnet, Opus and Haiku. Nobody has scored it; it is for the counted experiment (`dev/drafts/meaning-plan.md`).
 
 So `dev/test_meaning.py` in the workflow holds a level. It does not show that the yardstick is reached.

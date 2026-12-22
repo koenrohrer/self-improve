@@ -6,7 +6,7 @@ Branch `side/find-by-meaning`, base `e550c74`. Suggested lines; numbers in angle
 
 | First set, real hook | found of 100 | same of 60 | ordinary requests that name a note, of 100 | wrong names in all 260 requests |
 |---|---|---|---|---|
-| released rule | 1 | 40 | 9 | 19 |
+| released rule | 1 | 40 | 9 | 20 |
 | variant, Sonnet's words | 66 | 52 | 20 | 36 |
 | variant, Opus's words | 70 | 50 | 15 | 20 |
 
@@ -14,6 +14,7 @@ Branch `side/find-by-meaning`, base `e550c74`. Suggested lines; numbers in angle
 - "At least 70" is just met with Opus's words and missed with Sonnet's. "Wrong notes do not rise" is met for neither when ordinary requests are looked at alone. A wrong name costs one sentence in the prompt and at most one needless read.
 - About half of the wrong names on ordinary requests come from the topic's own name used in another sense (an airflow in a PC case). The released rule makes the same ones.
 - Compared on the half for tuning, before the related words were chosen (found of 49; ordinary of 50 that name a note): word stems on today's words 0; stems on all words of the notes 3 with 12; a general word list shipped with the plugin 3 to 7 with 3 to 12, or 14 with 37; related words given at save time 33 to 36 with 4 to 6. A list cannot know what a company calls its things.
+- An ordinary request takes 3 to 5 ms longer with 120 notes that are not loaded (the plan has the figures per system), 0.2 to 0.7 ms with notes that have no words. The limit is 5: GitHub's slow Mac was at 4.7 and 5.3. No text got longer.
 - Haiku's words found 9 of 49. The gain depends on the model that saves.
 
 ## What changed
@@ -55,6 +56,10 @@ Only if the experiment passes; replace the sentence "With many topics, a note th
 ## dev/IMPROVEMENTS.md, item 7
 
 If the experiment has not run yet: state **built, not proven**; "first version missed on the held half (63% and 75% found, wrong notes up); second version waits on `side/find-by-meaning` with an unseen set for experiment <n>".
+
+## Seen on the way, not touched
+
+**The released prompt hook gets slower with every request it has seen.** For each new request it compares the words with every line of `seen.log`. With 260 different requests, each in a session of its own, the median went from 44 to 190 ms on Ubuntu, 86 to 299 on GitHub's Mac and 116 to 295 on Windows; after 520 it was 414, 670 and 569 (no session start in between, which may shorten the file). The file may hold 300 lines, so somebody who uses the plugin daily is likely to pay much of this on each such request. Far more than the 5 ms this item was held to.
 
 ## For the experiment
 

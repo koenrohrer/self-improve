@@ -15,15 +15,16 @@ A request often says what it needs in other words than the note does. When Claud
 
 On the first set (`dev/meaning/README.md`): r found 1 of 100. A first version of v was frozen and then missed its own criteria on the held half (63% found with Sonnet's words, 75% with Opus's, more ordinary requests naming a note). This version was chosen on all of that set, so this is a **second attempt**. There it found 66 (Sonnet's words) and 70 (Opus's) of 100;
 ordinary requests that named a note went from 9 to 20 and 15 of 100; requests that share words with their note from 40 to 52 and 50 of 60. **Expect it to be close or to fail**, on the wrong notes most of all.
+An ordinary request took 3.1 ms longer than with r on Ubuntu, 3.1 to 3.6 on Windows, 4.0 and 4.6 on the user's Mac and 4.7 and 5.3 on GitHub's Mac, where one took more than 100 ms in all (300 calls each, 120 notes that are not loaded). So the time is close to its limit as well. No ordinary text got longer.
 
 ## Material
 
-`dev/drafts/meaning/`: 30 new topics with 120 notes, 100 requests that share no word with their note, 100 ordinary requests, 60 that do share words. The rule was committed (`f4cd981`) before the requests were written. Each file is by a fresh agent that saw the notes and its own instruction only; the related words are by agents that saw the notes and the text of the
-skill `capture-knowledge`, never a request. The session that built the feature has checked the form of the files, has read none but the notes and has scored nothing. Whoever runs the experiment should not read them before the plan is pushed, and changes nothing in them.
+`dev/drafts/meaning/`: 30 new topics with 120 notes, 100 requests that share no word with their note, 100 ordinary requests, 60 that do share words. The rule was committed (`f4cd981`) before the requests were written; the later commits change how the index is read (time) and the name of the file the words are in, and the counts on the first set stayed the same to the last one. Each file is by a fresh agent that saw the notes and its own instruction only; the related words are by agents that saw the notes and the text of the
+skill `capture-knowledge`, never a request. The session that built the feature has checked the form of the files by script, has read none of the requests or words and has scored nothing. Whoever runs the experiment should not read them before the plan is pushed, and changes nothing in them.
 
 ## Counting
 
-`meaning-probe.py R V`, once each on Windows Server 2025, Ubuntu 26.04 and macOS 15 (the counts have no chance in them and must be the same on all; the time is not). It starts no session. For r, for v without any words, and for v with the words of each writer:
+`meaning-probe.py R V`, once each on Windows Server 2025, Ubuntu 26.04, macOS 15 and the user's Mac (the counts have no chance in them and must be the same on all; the time is not). It starts no session. For r, for v without any words, and for v with the words of each writer:
 1. **found:** of the 100 requests, those for which the needed topic is named;
 2. **wrong:** every topic named that is not the needed one, over all 260 requests; `ordinary` is the part of the 100 requests that need nothing;
 3. **same:** of the 60 requests that share words, those for which the needed topic is named;
@@ -35,7 +36,7 @@ skill `capture-knowledge`, never a request. The session that built the feature h
 1. found is at least 70;
 2. wrong is not higher than with r, and `ordinary` is not higher than with r;
 3. same is not lower than with r;
-4. an ordinary request takes at most 5 ms longer than with r (median of the differences) on Ubuntu and macOS, and none that names no topic gets a longer text. On Windows the time is reported;
+4. an ordinary request takes at most 5 ms longer than with r (median of the differences) on Ubuntu, GitHub's Mac and the user's Mac, and none that names no topic gets a longer text. On Windows the time is reported;
 5. v without any words finds what r finds or more among the 60, so nobody who updates loses anything before their notes have words;
 6. every script check passes on all systems, `dev/test_meaning.py` among them.
 

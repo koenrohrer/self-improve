@@ -85,7 +85,7 @@ def speed(a, b):
     t = {a: [], b: []}; longer = set()
     for text in read("ordinary.json") * 3:
         out = {}
-        for h in (a, b): s = time.perf_counter(); out[h] = h.ask(text); t[h].append((time.perf_counter() - s) * 1000)
+        for h in (a, b): s = time.perf_counter(); out[h] = h.ask(text); t[h].append((time.perf_counter() - s) * 1000); out[h] = out[h].replace(h.plugin.as_posix(), "")      # a text may name the plugin's folder
         if not NAMED.search(out[a] + out[b]) and len(out[b]) > len(out[a]): longer.add(text)
     return {"ms": round(statistics.median(t[a]), 1), "ms with words": round(statistics.median(t[b]), 1), "difference": round(statistics.median(y - x for x, y in zip(t[a], t[b])), 1), "longer": len(longer)}
 
