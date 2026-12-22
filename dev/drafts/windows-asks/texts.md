@@ -3,7 +3,7 @@
 ## For 0.2.132, which does not have this yet
 
 In the changelog entries of ask mode's lock (experiments 235 and 242), under "Not covered":
-> **On Windows without Git Bash this lock is still missing.** In ask mode Claude is told to ask you first, and the note command writes nothing without `--ok`. But no script checks there that you really agreed before a line you told is changed or removed, neither in Claude Code nor in Copilot. "undo that" takes such a change back, unless Claude edited the file by hand. If you want the lock now, install Git for Windows.
+> **On Windows without Git Bash this lock is still missing.** In ask mode Claude is told to ask you first, and the note command writes nothing without `--ok`. But no script checks there that you really agreed before a line you told is changed or removed, neither in Claude Code nor in Copilot. "undo that" takes such a change back, unless Claude edited the file by hand. In Claude Code you get the lock now if you install Git for Windows; in Copilot you do not.
 
 In `docs/limits.md`, at the end of the line that begins `- **Windows without Git Bash.**`:
 > Ask mode's lock on lines you told (0.2.132) is not there yet: Claude is told to ask first, but no script checks it.
