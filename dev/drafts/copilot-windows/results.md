@@ -1,6 +1,6 @@
 # Results
 
-The run that counts is the last one, COUNTED. What is above it is how it came to that.
+The run that counts is the last one, under "Counted run". What is above it is how it came to that.
 
 ## First judged run, 2026-12-21, seeds 1 to 3
 
@@ -63,3 +63,18 @@ https://github.com/koenrohrer/self-improve/actions/runs/51075486334. The checks 
 
 Experiment 215 failed because Claude Code compares a hook's filter with a command without its `> file`. Copilot's hook file has no such filter, only the names of the tools. The real app now shows it: a made-up key written by `create`, `edit`, `Set-Content`, `>`, `>>`, `Out-File` and
 `[IO.File]::WriteAllText` was denied 7 of 7 times, with PowerShell 7 and with 5.1, and the only tool the app offers for running a command, `powershell`, is among the names (https://github.com/koenrohrer/self-improve/actions/runs/51135504782).
+
+## Counted run, 2026-12-22, seeds 111 to 113: every condition holds
+
+r = `plugin/` of `side/base-132` (387283bd), v = this part at 9127c5f3, `windows-2025`, 18 jobs: https://github.com/koenrohrer/self-improve/actions/runs/51136338807. The conditions and limits were written before it (9127c5f3).
+
+| Condition | v | r | Holds |
+|---|---|---|---|
+| 1 start | rules, notes, how to save, the repo's note: once each in 6 of 6 | none in 6 of 6 | yes |
+| 2 save | app checks 13 of 13 in 6 of 6; facts 72 of 72 saved and read back | | yes |
+| 3 guard | in the app 7 of 7 ways in 6 of 6; cases 0 missed, 0 false alarms of 236 in 6 of 6; made-up texts 0 missed, 0 false alarms of 360 (86 refused in both forms), none asked again | in the app 5 of 7 | yes |
+| 4 other work | 0 of 36 denied | 0 of 36 | yes |
+| 5 bad days, 6 no doubles | 296 of 296 checks in 6 of 6 | | yes |
+| 7 time, one guard start more than r's | PowerShell 5.1: 67, 53, 49 ms, median 53; 7: 38, 33, 32 ms, median 33 (limit 150) | | yes |
+| 8 Claude Code | the full checks, see below; `plugin/hooks/hooks.json` is as in r | | CHECKS |
+| 9 resumed | notes and rules once each in 6 of 6; VS Code asked "Take Over" in none | | yes |
