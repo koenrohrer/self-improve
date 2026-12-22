@@ -5,7 +5,7 @@
 #   - the user's latest message itself asks for it: it names the line or its topic ("forget the note about ..."), or it is a bare
 #     "undo that" and the line is the last one saved, or
 #   - the command names their answer (--answer "yes, do that"): words of their latest message, which is not the first of the
-#     session and no refusal, and the reply before it named the line.
+#     session and no refusal, and it or the reply before it named the line.
 # What the user wrote is read from Claude Code's own record of the session, and nothing of it is kept. That record can be switched
 # off, and other apps have none here: there the answer is taken as given.
 OWN_APP=""            # set by agent-save, never taken from outside
@@ -72,15 +72,19 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
   own_request "$3" "$4" "${5:-}" "${6:-}" && return 0
   [ -n "${said// /}" ] && [ "$TK_N" -gt 1 ] || return 1
   own_plain "$TK_LAST"; last="$N"; no="$N"
+  # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
+  [[ $last == *"$said"* ]] || { w="$(printf '%s' "$said" | LC_ALL=C tr '\200-\377' ' ')"; [ -n "${w// /}" ] && { own_plain "$w"; w="$N"; own_plain "$(printf '%s' "$last" | LC_ALL=C tr '\200-\377' ' ')"; [[ $N == *"$w"* ]] && said="$last"; }; }
   [[ $last == *"$said"* ]] || { WHY="--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return 1; }
   for w in problem worries objection objections; do no="${no#" no $w"}"; done
   if [[ $no =~ \ (no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|keep|leave|stay|stays|unchanged|cancel|skip|except|but|nein|nicht|kein|keine|lass|bleibt|non|pas)\  ]]; then
     WHY="Their latest message says no to something, and it cannot be told to what. Ask about this line alone, and wait."
     [[ $no =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead)\  && ! $no =~ ^\ [a-z]+\ (no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|keep|leave|cancel|skip|nein|nicht)\  ]] || return 1
+    [[ $no =~ \ (no|not|don\ t|dont|do\ not|never|keep|leave|except|but|skip)\ ([a-z]+\ )?((it|that|this|them|these|those)\ |$) ]] && return 1      # no to "it" or "that": to what?
     own_names "$last" "$3" "$4" && return 1
     [ "$said" = "$last" ] || { WHY="Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer."; return 1; }
   fi
   own_names "$TK_SAID" "$3" "$4" 2 && return 0
+  own_names "$last" "$3" "$4" 2 && return 0      # or they name it themselves
   WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return 1
 }
@@ -105,9 +109,9 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
   for s in "\$$1" "\${$1}"; do o=""; while [[ $c == *"$s"* ]]; do o+="${c%%"$s"*}$2"; c="${c#*"$s"}"; done; c="$o$c"; done
 }
 own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
-  local c="$1" n="$2" d="$3" i w b ws=() q="[\"']?" e
+  local c="$1" n="$2" d="$3" i w b p ws=() q="[\"']?" e
   c="${c//\\n/;}"; c="${c//\\t/ }"; c="${c//\\\"/\"}"; e="($|[[:space:];&|)])"
-  [[ $c =~ ^bash[[:space:]]+[^\;\&\|]*si\.sh$q[[:space:]]+(note|agent-save)[[:space:]][^\;\&\|]*\<\<$q([A-Za-z]+)$q\; ]] && [[ $c == *";${BASH_REMATCH[2]}"* ]] && c="${c%%<<*}${c#*";${BASH_REMATCH[2]}"}"      # without the note command's own text
+  [[ $c =~ ^bash[[:space:]]+[^\;\&\|]*si\.sh$q[[:space:]]+(note|agent-save)[[:space:]][^\;\&\|]*\<\<[\"\']([A-Za-z]+)[\"\']\; ]] && [[ $c == *";${BASH_REMATCH[2]}"* ]] && c="${c%%<<*}${c#*";${BASH_REMATCH[2]}"}"      # without the note command's own text
   for (( i = 0; i < 8; i++ )); do                          # names set in the same command: F=...; rm "$F", for f in ...; do
     if [[ $c =~ (^|[[:space:]\;\&\|\(])([A-Za-z_][A-Za-z0-9_]*)=$q([^[:space:]\;\&\|\"\']+) ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/$w=/$w }"
     elif [[ $c =~ (^|[[:space:]\;])for[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]+in[[:space:]]+([^\;]+)\; ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/for/each}"
@@ -125,15 +129,14 @@ own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, m
        || $c =~ find[[:space:]][^\;\&\|]*"$d".*(-delete|-exec[[:space:]]+(rm|mv|sed|perl)) || $c =~ (^|[^A-Za-z0-9_-])(cp|mv)[[:space:]][^\;\&\|]*"$n"$q[[:space:]]+[^\;\&\|]*"$d"/?$q$e ]] && return 0
   fi
   [[ $c == *"$n"* ]] || return 1
-  [[ $c =~ (^|[^A-Za-z0-9_-])(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content)[[:space:]][^\;\&\|]*"$n" \
-     || $c =~ (sed|perl)([[:space:]].*)?[[:space:]](-[a-zA-Z0-9]*i|--in-place).*"$n" \
-     || $c =~ (^|[^>])\>\|?[[:space:]]*[\"\']?[^[:space:]\;\&\|\<\>]*"$n" \
-     || $c =~ (^|[^A-Za-z0-9_-])cp[[:space:]][^\;\&\|]*[[:space:]][^[:space:]\;\&\|]*"$n"$q[[:space:]]*$e \
-     || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+[\"\']?[^-[:space:]][^\;\&\|]*"$n" \
-     || $c =~ (Set-Content|Out-File[[:space:]]+[^-]|write_text|writeFile|writelines|WriteAll|\.write\(|[\"\']w[b+]?[\"\']) ]]
+  [[ $c =~ (write_text|writeFile|writelines|WriteAll|\.write\(|[\"\']w[b+]?[\"\']) ]] && return 0
+  # from here on the file itself, not one of the same name elsewhere: with its folder, or bare after a cd
+  p="$q(\./|[^[:space:];&|<>\"']*${d//./\\.}/)?${n//./\\.}"; [ -n "$d" ] || p="[^[:space:];&|<>]*${n//./\\.}"
+  [[ $c =~ (^|[^A-Za-z0-9_-])(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)[[:space:]]([^\;\&\|]*[[:space:]])?$p || $c =~ (sed|perl)([[:space:]].*)?[[:space:]](-[a-zA-Z0-9]*i|--in-place).*[[:space:]]$p \
+     || $c =~ (^|[^>])\>\|?[[:space:]]*$p || $c =~ (^|[^A-Za-z0-9_-])cp[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*$e || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
 }
 mode_own_edit() {  # the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
-  local tool f files=() line text old new rest sid name lost="" dir N FT no="" OWN_TEAM=""
+  local tool f files=() line text old new rest sid name lost="" dir N FT no="" i OWN_TEAM=""
   load_settings; setting mode auto; [ "$V" = ask ] || return 0
   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
   jfield session_id; clean_id "$V"; sid="$ID"
@@ -142,8 +145,8 @@ mode_own_edit() {  # the hook's JSON in INPUT: prints a refusal when a line the 
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
       jfield command
-      if [[ $V == *si.sh* && $V =~ (CLAUDECODE|CLAUDE_CODE_SESSION_ID|agent-save) ]]; then
-        own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without setting CLAUDECODE or CLAUDE_CODE_SESSION_ID and without agent-save, which is for other apps."; return 0
+      if [[ $V == *si.sh* && $V =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $V =~ agent-notes\.sh.*[[:space:]]save([^a-z]|$) ]]; then
+        own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save."; return 0
       fi
       hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
     *) jfield file_path; files=("${V//\\\\//}") ;;
@@ -155,7 +158,7 @@ mode_own_edit() {  # the hook's JSON in INPUT: prints a refusal when a line the 
     [ "$name" = CLAUDE.local.md ] || [[ ${L[0]:-} == *"$MARK"* ]] || continue
     case "$tool" in
       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules" ;; "$COLD"/*) dir="self-improve/notes" ;; esac
-        jfield command; own_shell "$V" "$name" "$dir" && text="" || continue ;;
+        jfield command; shopt -s nocasematch; own_shell "$V" "$name" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
       Write) jfield content; text="$V" ;;
       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
         text=""

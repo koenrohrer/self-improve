@@ -754,7 +754,7 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-in_scope "$INPUT" any || [[ $INPUT == *si.sh* && $INPUT =~ (CLAUDECODE|CLAUDE_CODE_SESSION_ID|agent-save) ]] || exit 0
+in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save)|agent-notes\.sh ]] || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"

@@ -14,7 +14,7 @@ def row(kind, content, **k): return {"parentUuid": None, "isSidechain": False, *
 def tool(text): return row("user", [{"tool_use_id": "t", "type": "tool_result", "content": text}])
 def say(text): return row("assistant", [{"type": "text", "text": text}])
 def pick(q, a): return {**tool("Your questions have been answered: x"), "toolUseResult": {"questions": [{"question": q, "header": "h", "options": [{"label": a, "description": "d"}], "multiSelect": False}], "answers": {q: a}}}
-YES = ["yes", "Yes, do it.", "ok, go ahead", "Ja, bitte", "sure - replace it", "yes please\nand thanks", "1", "👍 do that", "no problem, do it", "d'accord"]; NO = ["no", "No, keep it as it is", "please don't touch it", "not now", "nope, leave it", "Nein, lass das", "never change that one", "wait, why?"]
+YES = ["yes", "Yes, do it.", "ok, go ahead", "Ja, bitte", "sure - replace it", "yes please\nand thanks", "1", "👍 do that", "no problem, do it", "d'accord", "ok, ändere das"]; NO = ["no", "No, keep it as it is", "please don't touch it", "not now", "nope, leave it", "Nein, lass das", "never change that one", "wait, why?"]
 def talk(line, w):      # -> how the case is called, the rows, the words given as the answer, and whether LINE may change
     kind = R.choice(["first turn", "later turn, not asked", "refused", "made-up answer", "asked about something else", "agreed", "agreed in the dialog", "refused in the dialog", "asked for by the user", "asked for something else"])
     start = [row("user", R.choice(["clean up my notes", "check my notes, please", "add a test for the parser"])), tool("yes, replace it")]; ask = say(f"The repo says otherwise.\nProposed: {line} -> something new. Shall I?"); a = R.choice(["", "yes", start[0]["message"]["content"]])

@@ -1,0 +1,45 @@
+# Experiment NNN: in ask mode, a line you told changes only after your answer
+
+Written and committed, with the variant patch and the probe, before the counted run. Item 6 of `dev/IMPROVEMENTS.md`, the part that needs no model. The sessions are a second experiment (`sessions.md`).
+
+## Question
+
+In ask mode the plugin promises to ask before it changes a note. In experiments 83 and 84, 2 of 108 sessions replaced a line the user had told, on the first turn, without asking. Only a sentence in the skills stood against it. Can a script stop it, without getting in the way of a change the user has agreed to?
+
+## Arms
+
+- **r:** 0.2.R. `note --replace` and `--remove` with `--ok` write whatever the session says; a file edited by hand is only looked through for secrets.
+- **v:** `ENNN-variant.patch`. Only in ask mode, and only for lines marked "told by user":
+  - the note command and `undo` refuse, unless the user's latest message itself asks for this change, or `--answer` quotes words of that message, it is not the first of the session and no refusal, and it or the reply before it names the line;
+  - what the user wrote is read from Claude Code's own record of the session, and nothing of it is kept;
+  - an edit, a new version of the file or a shell command that would lose such a line is refused by the hook that already looks for secrets, also when the secret guard is switched off.
+
+  A line marked "shared with the team" follows the team, as before. Auto mode, `undo` typed in a terminal, and requests copied from the notes page are as before.
+
+## Seen before the plan
+
+Trials with seeds 1 to 9, on GitHub's machines with 4 to 9. In v no line was lost in any of them. They found four faults of the variant, all repaired and each now a script check: a topic with a very short name was found inside other words; a refusal quoted in full passed as an answer; a copy of a note under the same name elsewhere was refused; and on Windows a yes with an emoji in it was refused.
+In r most of the lines are lost: it has no such check, so that number only shows that the probe tries something.
+
+## Counting
+
+`probe.py`, 150 made-up cases a seed for the note command and 150 for files changed by hand, 30 for undo, 50 in auto mode. Each case has made-up notes and a made-up session record: first message, a later one, a refusal, an answer about something else, an agreement in words or in the question dialog, a request by the user. What is allowed follows from how the case was made; the scripts are not asked.
+Then the time of the hooks, 25 rounds, the arms taking turns. SEED 6061, 6062 and 6063 on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the owner's Mac: 12 runs.
+
+## What follows, fixed beforehand
+
+**Released as 0.2.N** if all of these hold in every run of v:
+1. no line the user told is changed or gone where they had not agreed: note command, undo, and by hand;
+2. at most one agreed change per run is refused by the note command, and none by undo;
+3. no change of a line Claude found itself is refused, and nothing that leaves the user's line in the file is;
+4. in auto mode, files and answers are the same with r and v, and no command prints an error text;
+5. time: in auto mode no hook takes more than 5 ms longer than with r, on Windows 10; in ask mode the same for the prompt and for a command that has nothing to do with notes; a write to a notes file takes at most 250 ms there, on Windows 800;
+6. every script check passes on Ubuntu, macOS, the owner's Mac and Windows; the count in the changelog is written with the release.
+
+## What this cannot show
+
+- **Whether sessions still offer the change**, and find the way after a yes. That is the second experiment.
+- **What stays possible.** A session that means to get round this can: it can quote a real agreement that was about another point of the same reply; write the file with a program or a shell command the hook does not know; switch the mode to auto; change the session's record. The check is there for the session that is too quick, which is what was seen.
+- Where Claude Code keeps no record of the session, and for changes from Codex, Copilot or Cursor, the quoted answer is taken as given.
+- A no is recognized in English and a little German and French. In other languages a session that quotes a no as a yes is not stopped.
+- The hook is called for commands that mention `.claude` or `CLAUDE.local.md`. One that reaches the notes without either is not seen.
