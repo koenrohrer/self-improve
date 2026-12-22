@@ -514,7 +514,7 @@ case "${1:-}" in
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
-  own-edit)      read_input; mode_own_edit ;;
+  own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
   *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;

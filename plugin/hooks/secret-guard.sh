@@ -767,7 +767,7 @@ guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
 elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user told, in ask mode: lib/own.sh. Without a session it is a note being checked for secrets (note_secret)
-  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit 2>/dev/null ||
+  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
     printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
 fi
 exit 0
