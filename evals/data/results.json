@@ -13117,6 +13117,18 @@
     336
    ],
    "decision": "released as 0.2.127"
+  },
+  "E215": {
+   "question": "is a secret stopped when the notes folder is written in other capitals",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.127",
+   "real_app_written": {
+    "before": 12,
+    "after": 5,
+    "of": 14
+   },
+   "decision": "not released: in the real app shell commands with a redirect are not shown to the guard; second attempt planned"
   }
  }
 }

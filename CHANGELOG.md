@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.127 (no new version: nothing a session loads has changed)
+
+- **Experiment 215, not released: the notes folder in any capitals.** In the real app a password written with `echo ... > note` still landed in the notes, and it does in the released version: Claude Code does not show the guard such commands. The repair is experiment 216.
+
 ## 0.2.127
 **What you tell Copilot or Codex can now go into the same notes.** Off until you ask for it.
 
