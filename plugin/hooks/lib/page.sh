@@ -91,8 +91,8 @@ build_page() {  # build_page DIR -> writes the page; on failure sets PAGE_ERR an
       own+=("$oname${otype:+ ($otype)}${odesc:+: $odesc}")
     done
     printf -v joined '%s\n' "${own[@]}"
-    if note_secret "$joined"; then
-      for (( ok_ = 0; ok_ < ${#own[@]}; ok_++ )); do note_secret "${own[$ok_]}" && own[$ok_]="(an entry that looks like it holds a secret is not shown)"; done
+    if unproven "$joined"; then
+      for (( ok_ = 0; ok_ < ${#own[@]}; ok_++ )); do unproven "${own[$ok_]}" && own[$ok_]="(an entry that looks like it holds a secret is not shown)"; done
     fi
     [ "$omore" -gt 0 ] && own+=("and $omore more")
     for ol in "${own[@]}"; do jstr "$ol"; ownj+="${ownj:+,}$J"; done

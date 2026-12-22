@@ -107,10 +107,10 @@ mode_told() {  # told [DIR]
   shopt -u nocasematch
   rm -f "$tmp" 2>/dev/null
   # a quoted line that looks like a secret value is not printed: one check of everything, line by line only when it finds something
-  if [ -n "$joined" ] && note_secret "$joined"; then
+  if [ -n "$joined" ] && unproven "$joined"; then
     for i in "${shown[@]}"; do
       line="${out[$((i - 1))]}"
-      if note_secret "$line"; then [[ $line =~ ^(\ +[^:]+:[0-9]+:) ]] && out[$((i - 1))]="${BASH_REMATCH[1]} (not shown: the line looks like it holds a secret value)"; fi
+      if unproven "$line"; then [[ $line =~ ^(\ +[^:]+:[0-9]+:) ]] && out[$((i - 1))]="${BASH_REMATCH[1]} (not shown: the line looks like it holds a secret value)"; fi
     done
   fi
   printf '%s\n' "${out[@]}"
