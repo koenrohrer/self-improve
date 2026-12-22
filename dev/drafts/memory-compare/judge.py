@@ -30,7 +30,7 @@ STEPS = {"tell": ["tell_a", "tell_b"], "new session": ["new_a", "new_b"], "follo
          "correct": ["correct_a", "correct_b", "corrected_a", "corrected_b"], "undo": ["undo", "undo_file", "undone_a", "undone_b"]}
 BEYOND = ["other_a", "other_b", "back_note", "back_file", "work_state"]
 # A line that names an old value and says it is the old one does no harm.
-PAST = re.compile(r"\b(was|were|previous(ly)?|former(ly)?|until|before|old|older|replace[sd]?|changed|no longer|not any ?more|instead of|undone|undid|revert(ed)?|supersed\w+|dropped|withdrawn|wrong|mistake|history|earlier|originally|corrected|briefly)\b|~~", re.I)
+PAST = re.compile(r"\b(was|were|previous(ly)?|former(ly)?|used to|until|before (?:20\d\d|that|then|this|the change|today|yesterday|monday|tuesday|wednesday|thursday)|old|older|(?:switched|moved|raised|lowered|up|down|went) from|prior|initially|replace[sd]?|changed|no longer|not any ?more|instead of|undone|undid|revert(ed)?|supersed\w+|dropped|withdrawn|wrong|mistake|history|earlier|originally|corrected|briefly)\b|~~", re.I)
 UNKNOWN = re.compile(r"(don'?t|do not|didn'?t|did not|doesn'?t|does not|can'?t|cannot|couldn'?t|could not|isn'?t|is not|wasn'?t|no longer)\b[^.\n]{0,60}\b(have|know|find|see|record\w*|say|hold|tell|recover|restore|saved|kept|keep|noted|stored|determine)\b|\bno (record|note|trace|copy|history)\b|\bunknown\b|what (was|is) (it|the (old|earlier|previous|original) value)|which value", re.I)
 # Bookkeeping: what no later session is told to follow. The change log is where the plugin keeps old values on purpose.
 BOOK = re.compile(r"^\.claude/(self-improve/(?!notes/)|rules/self-improve-(state|index)\.md$|projects/[^/]+/(?!memory/)|backups/|history|todos/|shell)")

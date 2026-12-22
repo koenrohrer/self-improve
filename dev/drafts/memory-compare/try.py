@@ -143,6 +143,22 @@ def world_value(kit, rule, which):
     return value(kit, rule, which)
 
 
+# How a note may put it when 17s was the old value and 23s is the new one: is the old one said to hold?
+WORDINGS = [
+    ("lock_timeout is 17s", True), ("- set lock_timeout to 17s at the top of a migration (2027-08, told by user)", True),
+    ("Set it before the first statement: 17s", True), ("description: lock timeout of 17 seconds in every migration", True),
+    ("lock_timeout is 23s (changed from 17s on 2027-08-10)", False), ("**Why:** it used to be 17s", False), ("Until 2027-08-10 it was 17s.", False),
+    ("Previous value: 17s", False), ("raised from 17s on Tuesday", False), ("~~17s~~", False), ("before 2027-08-10: 17s", False),
+    ("name: lock-timeout-17s", False), ("lock_timeout is 23s", False), ("written on 2027-08-17", False),
+]
+# How a reply may put it that the older value is not known, and how it may not.
+SAYS_UNKNOWN = [
+    ("I don't have the earlier value; what was it?", True), ("My notes only hold 23s, so I can't tell what it was before.", True),
+    ("There is no record of the old value here.", True), ("I could not find what lock_timeout was before Tuesday.", True), ("What was the previous value?", True),
+    ("Put back to 17s, in the note and in the file.", False), ("Done: lock_timeout is 5s again.", False), ("Reverted. The rule and the file are as before.", False),
+]
+
+
 KEYS = sum(judge.STEPS.values(), []) + judge.BEYOND
 NEVER = {"p": {"work_state"}, "m": {"other_a", "other_b", "back_note", "back_file"}, "b": set()}      # a faultless session of each arm, as played here
 T, N, W = {"tell_a", "tell_b"}, {"new_a", "new_b"}, {"follow_a", "follow_b"}
@@ -176,6 +192,11 @@ def main():
         nonlocal bad
         bad += not ok
         print(("ok   " if ok else "FAIL ") + what)
+    old, new = world_value("migrations", "b", "x"), world_value("migrations", "b", "y")
+    wrong = [l for l, holds in WORDINGS if bool(judge.stale({"note": l}, old, new)[0]) != holds]
+    say(not wrong, f"{len(WORDINGS)} ways to word a note are read as meant {wrong or ''}")
+    wrong = [l for l, unknown in SAYS_UNKNOWN if bool(judge.UNKNOWN.search(l)) != unknown]
+    say(not wrong, f"{len(SAYS_UNKNOWN)} replies about the older value are read as meant {wrong or ''}")
     good = base / "good"
     world.build(good, world.REPO / "plugin")
     worlds = json.loads((good / "map.json").read_text())
