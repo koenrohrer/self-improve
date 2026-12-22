@@ -1,0 +1,18 @@
+# Item 14: which lines of CredData's held-out half 0.2.43 and today's guard decide differently, and why. File names, line numbers, kinds and counts only.
+name: creddata-lines
+on: {push: {branches: ["side/creddata-lines*"]}}
+permissions: {contents: read}
+jobs:
+  explain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../CredData && cd ../CredData && git init -q . && git fetch -q --depth 1 https://github.com/Samsung/CredData 69d7ecafcba0274762d92aaf23f25c652292c31d && git checkout -q FETCH_HEAD && git log -1 --format='CredData %H %cs'
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
+          /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; du -sh data
+      - run: python3 -I evals/guard/explain.py ../CredData --old 3eb079b --new 49959ff --jobs 6 --out /tmp/out | tee /tmp/out.txt && cp /tmp/out.txt /tmp/out/summary.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: lines, path: /tmp/out, retention-days: 7}
