@@ -2364,10 +2364,14 @@ CX = {"cwd": "/x", "hook_event_name": "SessionStart", "model": "m", "permission_
 def start(b, app, source, **env):      # the way the app does it: its own hooks file names the command
     f = b.home / (".codex/hooks.json" if app == "codex" else ".copilot/hooks/self-improve.json")
     h = json.loads(f.read_text())["hooks"]
-    cmd = h["SessionStart"][0]["hooks"][0]["command"] if app == "codex" else h["sessionStart"][0]["bash"]
+    cmd = h["SessionStart"][0]["hooks"][0]["command"] if app == "codex" else h["sessionStart"][0]["powershell" if NT else "bash"]
     ev = dict(CX, source=source) if app == "codex" else {"sessionId": "s", "timestamp": 1, "cwd": "/x", "source": source, "initialPrompt": 'say "source":"x"'}
-    p = subprocess.run([BASH, "-c", cmd], input=json.dumps(ev), capture_output=True, text=True, cwd=b.proj, env={"HOME": str(b.home), "PATH": os.environ["PATH"], **env})
-    return p.returncode, p.stdout, p.stderr
+    return in_app(b, cmd, json.dumps(ev), **env)
+def in_app(b, cmd, stdin="", **env):      # the app's own shell: PowerShell on Windows
+    import base64
+    run = ["powershell.exe", "-NoProfile", "-EncodedCommand", base64.b64encode(cmd.encode("utf-16-le")).decode()] if NT else [BASH, "-c", cmd]
+    p = subprocess.run(run, input=stdin.encode(), capture_output=True, cwd=b.proj, env={**(os.environ if NT else {}), "HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], **env})
+    return p.returncode, p.stdout.decode("utf-8", "replace").replace("\r\n", "\n"), p.stderr.decode("utf-8", "replace")
 def said(app, out):
     d = json.loads(out)
     if app == "codex":
@@ -2375,7 +2379,36 @@ def said(app, out):
         return d["hookSpecificOutput"]["additionalContext"]
     assert set(d) == {"additionalContext"}
     return d["additionalContext"]
-if NT:      # the switch for Codex and Copilot says itself that it does not work on Windows yet
+for app in ("copilot",) if NT else ("codex", "copilot"):      # saving from there (experiment 210): the command is taken from what the session is told
+    b = agent_box(); b.write("self-improve/settings.md", "mode: auto\n"); name = app.capitalize(); first = "startup" if app == "codex" else "new"
+    rc, out, err = b.run("agents", "save", app); tell = said(app, start(b, app, first)[1])
+    ok(f"save from {app}: switched on, and it says that the app may ask", rc == 0 and "saves what you tell it there" in out and "may ask you to allow it" in out and f"{name}: on, with saving." in b.run("agents", "status")[1] and f"{app}_notes: save" in b.read("self-improve/settings.md"), out + err)
+    ok(f"save from {app}: a new session gets the command and the notes", "- [portkey] Größe" in tell and "Do not edit or save" not in tell and "WITHHELD" not in tell, tell)
+    lines = tell.split("\n"); i = lines.index("The fact."); form = "\n".join(lines[i - (2 if NT else 1):i + (1 if NT else 2) + (1 if NT else 0)])
+    def save(topic, fact, opts=""): return in_app(b, form.replace("TOPIC", topic + opts).replace("The fact.", fact))
+    fact = "Größe — the gateway's \"blue\" keys cost $5 & rotate on <Monday> `always`."
+    rc, out, err = save("portkey", fact); note = f"- {fact} ({time.strftime('%Y-%m')}, told by user)"
+    ok(f"save from {app}: the fact is saved letter for letter, by the same line as in Claude Code", rc == 0 and out.startswith(f"Saved: {fact} -> ~/.claude/rules/portkey.md") and note in b.read("rules/portkey.md").split("\n"), out + err)
+    ok(f"save from {app}: the change log says where it came from", f'added "{fact}" (from {name})' in b.read("self-improve/log.md"), b.read("self-improve/log.md"))
+    ok(f"save from {app}: the answer shows no other note", "always µs" not in out, out)
+    ok(f"save from {app}: the next session there starts with it", f"- [portkey] {note[2:]}" in said(app, start(b, app, first)[1]).split("\n"))
+    rc, out, err = save("portkey", "Friday it is.", ' --replace "<Monday>"')
+    ok(f"save from {app}: a correction replaces the line", out.startswith("Saved: Friday it is.") and "<Monday>" not in b.read("rules/portkey.md") and "Friday it is." in b.read("rules/portkey.md"), out + err)
+    rc, out, err = save("portkey", "x", ' --replace "no such text"'); ok(f"save from {app}: a part that no line has changes nothing and lists nothing", out.startswith("Not changed:") and "always µs" not in out and "Friday" not in out, out + err)
+    fake = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; rc, out, err = save("deploy", f"The token is {fake}")
+    ok(f"save from {app}: a secret is refused and nowhere written", out.startswith("Not saved: the text looks like it contains") and not any(fake in f.read_text(errors="replace") for f in b.c.rglob("*") if f.is_file()), "written" if "Saved" in out else out + err)
+    b.write("rules/deploy.md", f"<!-- managed by self-improve -->\n# Deploy\n- The token is {fake} (2026-12, told by user)\n"); rc, out, err = save("deploy", "It is in the vault.", ' --replace "The token is"')
+    ok(f"save from {app}: an old line with a secret in it is not shown there", fake not in out and "It is in the vault." in b.read("rules/deploy.md"), "shown" if fake in out else out + err)
+    before = b.read("rules/about-me.md"); no = [save("about-me", "WITHHELD too"), save("repo", "only here"), save("x", "y", " --found z"), save("x", "y", " --dir /tmp")]
+    ok(f"save from {app}: nothing about the user, nothing for one repo, no found facts", all(o[1].startswith("Not saved:") for o in no) and b.read("rules/about-me.md") == before and "WITHHELD" not in "".join(o[1] for o in no).replace("WITHHELD too", ""), str(no))
+    b.write("self-improve/settings.md", b.read("self-improve/settings.md").replace("mode: auto", "mode: ask")); rc, out, err = save("portkey", "Ask first."); was = "Ask first." in b.read("rules/portkey.md"); rc, out2, err = save("portkey", "Ask first.", " --ok")
+    ok(f"save from {app}: in ask mode it is proposed, and written after a yes", out.startswith("Proposed:") and not was and out2.startswith("Saved: Ask first.") and "Ask first." in b.read("rules/portkey.md"), out + out2)
+    b.run("repo-off", str(b.proj)); rc, out, err = save("portkey", "Not here."); ok(f"save from {app}: a repo where saving is off stays off", out.startswith("Not saved: saving is switched off for this repo") and "Not here." not in b.read("rules/portkey.md"), out + err); b.run("repo-on", str(b.proj))
+    b.run("agents", "on", app); rc, out, err = save("portkey", "Read only now."); tell = said(app, start(b, app, first)[1])
+    ok(f"save from {app}: back to read only, nothing is saved from there and nobody is told how", out.startswith(f"Not saved: saving from {name} is off") and "Read only now." not in b.read("rules/portkey.md") and "Do not edit or save these notes" in tell and "TOPIC" not in tell, out + tell[:300])
+b = agent_box(); shutil.rmtree(b.c / "rules"); b.run("agents", "save", "copilot"); out = start(b, "copilot", "new")[1]
+ok("save from copilot: also a user without any notes is told how", "TOPIC" in said("copilot", out) if out else False, out)
+if NT:      # Codex: the switch says itself that it does not work on Windows yet
     b = agent_box(); rc, out, err = b.run("agents", "on", "codex"); ok("agents on Windows: refused in one line, and nothing written", rc == 1 and "does not work on Windows yet" in out and not (b.home / ".codex/hooks.json").exists(), out + err)
 else:
     b = agent_box(); before = b.read("self-improve/settings.md")
@@ -2428,8 +2461,8 @@ else:
     b = agent_box(); four = b.root / "four"; shutil.copytree(PLUGIN, four); (four / "hooks/lib/apps/madeup.sh").write_text('app_set() { APP_NAME="Made Up"; APP_HOME="$H/.madeup"; APP_FILE="$APP_HOME/start.json"; APP_STARTS=" begin "; APP_JSON="{\\"run\\":$1}"; }\napp_answer() { printf \'{"text":%s}\\n\' "$1"; }\n')
     use = lambda *a, **k: b.run(*a, plugin=four, script=four / "hooks/si.sh", **k); (b.home / ".madeup").mkdir(); o1 = use("agents", "on", "madeup")[1]; st4 = use("agents", "status")[1]; got = use("agent-start", "madeup", stdin=json.dumps({"session_id": "m", "source": "begin"}))[1]
     ok("apps: a fourth app needs one file and nothing in the core", o1.startswith("Made Up gets your notes") and "Made Up: on." in st4 and "Codex: off." in st4 and "told by user" in json.loads(got)["text"] and json.loads((b.home / ".madeup/start.json").read_text())["run"].endswith("madeup"), o1 + st4 + got[:200])
-    ok("apps: another start of it gets nothing, and a wrong name is refused with the names there are", use("agent-start", "madeup", stdin=json.dumps({"source": "resume"}))[1] == "" and use("agents", "on", "../x")[1] == "Not changed: name codex or copilot or madeup.\n" and use("agents", "maybe")[1].startswith("Use: agents on|off codex|copilot|madeup,"))
-    b = agent_box(); ok("agents: not on Windows", b.run("agents", "on", "codex", env={"SELF_IMPROVE_OS": "msys", "USERPROFILE": str(b.home)})[1].startswith("Not changed: this does not work on Windows"))
+    ok("apps: another start of it gets nothing, and a wrong name is refused with the names there are", use("agent-start", "madeup", stdin=json.dumps({"source": "resume"}))[1] == "" and use("agents", "on", "../x")[1] == "Not changed: name codex or copilot or madeup.\n" and use("agents", "maybe")[1].startswith("Use: agents on|save|off codex|copilot|madeup,"))
+    b = agent_box(); ok("agents: Codex not on Windows", b.run("agents", "on", "codex", env={"SELF_IMPROVE_OS": "msys", "USERPROFILE": str(b.home)})[1].startswith("Not changed: this does not work on Windows"))
     b = agent_box(); b.write("rules/big.md", "<!-- managed by self-improve -->\n# Big\n" + "".join(f"- rule {i} {'ä' * 150} (2026-12, told by user)\n" for i in range(60))); b.run("agents", "on", "codex")
     t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000; text = said("codex", out)
     got = [l for l in text.split("\n") if l.startswith("- ")]
