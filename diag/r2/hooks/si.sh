@@ -1,0 +1,507 @@
+#!/usr/bin/env bash
+# self-improve helper: the plugin's deterministic bookkeeping, so Claude does not have to do it.
+#
+#   si.sh session-start          SessionStart hook (JSON on stdin): first-run welcome, state file, upkeep
+#   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
+#   si.sh page-refresh          Stop hook (JSON on stdin): rebuild the notes page when what it shows has changed
+#   si.sh page [--open] [dir]    build the notes page now (notes-page skill)
+#   si.sh status [session] [dir] one-screen status for the home skill
+#   si.sh pause|resume <session> pause or resume saving for one session
+#   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
+#   si.sh repo-notes [dir]       say whether CLAUDE.local.md may be written in this repo, and make git ignore it
+#   si.sh agents on|off codex|copilot   give new Codex or Copilot sessions the saved notes, read only (settings skill); agents status
+#   si.sh agent-start codex|copilot     that app's session start hook (JSON on stdin): the notes, in the app's own format
+#   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
+#   si.sh --self-test            check the helpers
+#   si.sh --speed                time one prompt hook call on this machine
+#
+# The hook modes always exit 0, print only text meant for Claude, and never block anything.
+# This file has what several commands share, and the list of commands at its end; each command's own part is in lib/, and only what a command needs is read.
+# Needs bash only (Git Bash on Windows); starts no other program on an ordinary prompt.
+CR_CHECK=
+[ -z "$CR_CHECK" ] || { echo "si.sh: this script has Windows line endings and is not running" >&2; exit 3; } # keep this comment: it absorbs the stray CR
+
+# Claude Code keeps ~/.claude under %USERPROFILE% on Windows; Git Bash's HOME can point elsewhere (a network share).
+HERE="$PWD"               # the current folder the way Claude Code writes it: Git Bash says /c/Users or /tmp, the hooks are given C:/Users
+case "${SELF_IMPROVE_OS:-${OSTYPE:-}}" in
+  msys*|cygwin*|win*) H="${USERPROFILE:-${HOME:-}}"
+    if [[ $PWD =~ ^/([a-z])(/.*)?$ ]]; then HERE="${BASH_REMATCH[1]^^}:${BASH_REMATCH[2]:-/}"
+    elif [[ $PWD == /* ]]; then HERE="$(pwd -W 2>/dev/null)" || HERE="$PWD"; fi ;;   # /tmp, /usr: only Git Bash knows where they are (12 ms)
+  *) H="${HOME:-${USERPROFILE:-}}" ;;
+esac
+H="${H//\\//}"
+D="$H/.claude"
+SI="$D/self-improve"
+RULES="$D/rules"
+SETTINGS="$SI/settings.md"
+STATE="$RULES/self-improve-state.md"
+LOG="$SI/log.md"
+PAGE="$SI/notes.html"
+COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
+INDEX="$RULES/self-improve-index.md"
+HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
+INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
+SRC="${BASH_SOURCE[0]}"
+case "$SRC" in */*) ;; *) SRC="./$SRC" ;; esac
+ROOT="${CLAUDE_PLUGIN_ROOT:-${SRC%/*}/..}"
+ROOT="${ROOT//\\//}"
+LIB="${SRC%/*}/lib"        # the other parts of this script
+MARK='managed by self-improve'
+TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
+STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
+
+# ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
+today() {  # sets T
+  if [ -n "${SELF_IMPROVE_TODAY:-}" ]; then T="$SELF_IMPROVE_TODAY"; return; fi
+  T=""
+  printf -v T '%(%Y-%m-%d)T' -1 2>/dev/null
+  case "$T" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) T="$(date +%Y-%m-%d 2>/dev/null)" ;; esac
+}
+is_date() { case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) return 0 ;; *) return 1 ;; esac; }
+add_days() {  # add_days YYYY-MM-DD N -> sets OUT
+  local y=$((10#${1:0:4})) m=$((10#${1:5:2})) d=$((10#${1:8:2})) n=$2
+  [ "$m" -le 2 ] && y=$((y - 1))
+  local era=$(( (y >= 0 ? y : y - 399) / 400 ))
+  local yoe=$(( y - era * 400 )) mp=$(( (m + 9) % 12 ))
+  local doy=$(( (153 * mp + 2) / 5 + d - 1 ))
+  local z=$(( era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy + n ))
+  era=$(( (z >= 0 ? z : z - 146096) / 146097 ))
+  local doe=$(( z - era * 146097 ))
+  yoe=$(( (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365 ))
+  y=$(( yoe + era * 400 ))
+  doy=$(( doe - (365 * yoe + yoe / 4 - yoe / 100) ))
+  mp=$(( (5 * doy + 2) / 153 ))
+  d=$(( doy - (153 * mp + 2) / 5 + 1 ))
+  m=$(( mp < 10 ? mp + 3 : mp - 9 ))
+  [ "$m" -le 2 ] && y=$((y + 1))
+  printf -v OUT '%04d-%02d-%02d' "$y" "$m" "$d"
+}
+
+# ---------- small helpers ----------
+jfield() {  # jfield NAME -> sets V to the raw JSON string value in $INPUT (still escaped), or ""
+  V=""
+  local re="\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\""
+  [[ $INPUT =~ $re ]] && V="${BASH_REMATCH[1]}"
+}
+norm() {  # norm PATH -> sets N: lower case, forward slashes, /c/ drive form, no trailing slash
+  N="${1//\\//}"
+  while [[ $N == *//* ]]; do N="${N//\/\///}"; done
+  if (( BASH_VERSINFO[0] >= 4 )); then N="${N,,}"; elif [[ $N == *[[:upper:]]* ]]; then
+    local c u=ABCDEFGHIJKLMNOPQRSTUVWXYZ l=abcdefghijklmnopqrstuvwxyz        # macOS's bash 3.2: no ${x,,}, and a hook starts no program for it
+    for (( c = 0; c < 26; c++ )); do N="${N//${u:c:1}/${l:c:1}}"; done
+  fi
+  [[ $N =~ ^([a-z]):(/.*)?$ ]] && N="/${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+  while [[ $N == */ && ${#N} -gt 1 ]]; do N="${N%/}"; done
+}
+newer() {  # newer A B -> true when file A was written after file B
+  # bash before 4 compares whole seconds only: there a tie counts as newer, so that a change in the same second is not missed.
+  [ "$1" -nt "$2" ] || { (( BASH_VERSINFO[0] < 4 )) && [ -e "$1" ] && [ -e "$2" ] && ! [ "$1" -ot "$2" ]; }
+}
+read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order mark in front dropped); empty when the file is missing
+  L=()
+  [ -f "$1" ] || return 0
+  local line
+  # stripped first and added then: inside L+=(...) Git Bash drops the \r out of the pattern and strips nothing
+  while IFS= read -r line || [ -n "$line" ]; do line="${line%$'\r'}"; L+=("$line"); done < "$1"
+  [ ${#L[@]} -gt 0 ] && L[0]="${L[0]#$'\xef\xbb\xbf'}"
+  return 0
+}
+setting() {  # setting KEY DEFAULT -> sets V from settings.md (last matching line wins)
+  V="$2"
+  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*[^[:space:]])[[:space:]]*$"
+  for line in "${SET[@]}"; do [[ $line =~ $re ]] && V="${BASH_REMATCH[1]}"; done
+}
+load_settings() { read_lines "$SETTINGS"; SET=("${L[@]}"); }
+state_get() {  # state_get KEY -> sets V ("" when absent)
+  V=""
+  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*([^[:space:]]+)"
+  for line in "${ST[@]}"; do [[ $line =~ $re ]] && { V="${BASH_REMATCH[1]}"; return; }; done
+}
+read_input() { # INPUT = all of stdin
+  # bash's own `read` takes a pipe one byte per system call, which is slow on Windows when a prompt
+  # carries a large paste. It only takes the first 1024 characters, enough for most prompts without
+  # starting a program; if there is more, one `cat` reads the rest in large blocks.
+  local more
+  INPUT=""
+  # Whether that was all, read itself says. Counting does not: the bash of a Mac stops after 1024 bytes, which are fewer characters as soon as one is not ASCII.
+  if IFS= read -r -d '' -n 1024 INPUT; then
+    more=$(cat 2>/dev/null; printf x) || true
+    INPUT+=${more%x}
+  fi
+}
+plain_words() {  # OUT = a request reduced to its plain words (no numbers, paths or small words), at most 8; N = how many
+  local w ws=()
+  OUT=""; N=0
+  read -r -a ws <<< "$1"
+  for w in "${ws[@]}"; do
+    [ "$N" -ge 8 ] && break                      # the opening says what kind of request it is
+    w="${w%[,.!;:?]}"
+    [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ ]] || continue
+    [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|go|lets|a|an|the|new|another|can|could|would|will|you|we|i|me|my|our|it|this|that|to|for|on|in|of|with|from|at|by|as|into)$ ]] && continue
+    OUT+="${OUT:+ }$w"; N=$((N + 1))
+  done
+}
+opening_key() {  # OKEY = the first four words as typed ("write a how-to for"), or "" when that is not a usable opening
+  # Two requests with the same opening are alike even when only two of the four words carry meaning. Not when
+  # the thing asked for is an everyday piece of code ("add a function to ..."): that is ordinary work.
+  local ws=() w n=0
+  OKEY=""
+  read -r -a ws <<< "$1"
+  for w in "${ws[@]}"; do
+    w="${w%[,.!;:?]}"
+    [ "$n" = 0 ] && [[ $w =~ ^(please|pls|now|ok|okay|then|and|just|also)$ ]] && continue
+    [[ $w =~ ^[A-Za-z][A-Za-z_-]{0,15}$ ]] || { OKEY=""; return 0; }
+    OKEY+="${OKEY:+ }$w"; n=$((n + 1))
+    [ "$n" = 4 ] && break
+  done
+  [ "$n" = 4 ] || { OKEY=""; return 0; }
+  [[ " $OKEY " =~ [[:space:]](functions?|methods?|class|tests?|flags?|options?|fields?|columns?|parameters?|arguments?|variables?|comments?|checks?|types?|lines?|files?|helpers?|property|attribute|constants?|logs?|logging|imports?|button|bugs?|errors?|typos?|notes?|it|this|that|them|me|us)[[:space:]] ]] && OKEY=""
+  return 0
+}
+alike() {  # alike WORDS_A N_A WORDS_B N_B: same first word, and most words of the shorter one are in the other
+  local a="$1" na="$2" b="$3" nb="$4" w n=0 min r
+  [ "$na" -ge 3 ] && [ "$nb" -ge 3 ] || return 1
+  [[ ${a%% *} == "${b%% *}" ]] || return 1
+  # the same three opening words are enough, whatever follows ("add job called X that ...")
+  if [ "$na" -ge 4 ] && [ "$nb" -ge 4 ]; then
+    r=${a#* }; r=${r#* }; r=${r#* }
+    [[ "$b " == "${a%"$r"}"* ]] && return 0
+  fi
+  min=$na; [ "$nb" -lt "$min" ] && min=$nb
+  for w in $a; do [[ " $b " == *" $w "* ]] && n=$((n + 1)); done
+  [ "$n" -ge $(( (min * 6 + 9) / 10 )) ]
+}
+
+skill_head() { # skill_head FILE: HEAD = the skill's name and description (its frontmatter), SNAME = its name
+  # Only the frontmatter says what a skill is for. Its steps may mention anything: a route skill
+  # whose step 2 writes a "rotated" date once passed for a skill that rotates keys.
+  local l n=0 fm=0
+  HEAD=""; SNAME=""
+  while IFS= read -r l && [ "$n" -lt 20 ]; do
+    l=${l%$'\r'}; n=$((n + 1))
+    if [ "$l" = "---" ]; then fm=$((fm + 1)); [ "$fm" -ge 2 ] && break; continue; fi
+    [ "$fm" = 0 ] && [ "$n" -gt 12 ] && break         # no frontmatter: the first 12 lines stand in for it
+    HEAD+=" $l"
+    [ -z "$SNAME" ] && [[ $l == name:* ]] && SNAME=${l#name:}
+  done < "$1"
+}
+note_repo() { # note_repo DIR: remember that DIR holds repo-only notes (one folder per line in repos.list)
+  local d="${1%/}" line
+  [ -n "$d" ] && [ -d "$SI" ] || return 0
+  if [ -f "$SI/repos.list" ]; then
+    read_lines "$SI/repos.list"
+    for line in "${L[@]}"; do [ "$line" = "$d" ] && return 0; done
+  fi
+  printf '%s\n' "$d" >> "$SI/repos.list" 2>/dev/null
+}
+prune_repos() { # forget folders whose notes file is gone
+  [ -f "$SI/repos.list" ] || return 0
+  local line changed=0
+  read_lines "$SI/repos.list"; W=()
+  for line in "${L[@]}"; do if [ -f "$line/CLAUDE.local.md" ]; then W+=("$line"); else changed=1; fi; done
+  [ "$changed" = 1 ] && write_file "$SI/repos.list"
+  return 0
+}
+prune_seen() {  # keep seen.log short: nothing older than 90 days, at most 300 lines
+  [ -f "$SI/seen.log" ] && is_date "$T" || return 0
+  local line cut n=0 skip changed=0
+  add_days "$T" -90; cut="$OUT"
+  read_lines "$SI/seen.log"
+  skip=$(( ${#L[@]} - 300 ))
+  W=()
+  for line in "${L[@]}"; do
+    n=$((n + 1))
+    if [ "$n" -le "$skip" ] || [[ ${line:0:10} < $cut ]]; then changed=1; continue; fi
+    W+=("$line")
+  done
+  [ "$changed" = 1 ] && write_file "$SI/seen.log"
+  return 0
+}
+prune_once() {  # drop done-once lines a personal skill covers by now, and lines older than 90 days
+  [ "${#ONCE[@]}" -gt 0 ] || return 0
+  local line q stem f n flat keep changed=0 cut=""
+  is_date "$T" && { add_days "$T" -90; cut="$OUT"; }
+  shopt -s nocasematch
+  W=()
+  for line in "${ST[@]}"; do
+    keep=1
+    if [[ $line == "- "*" asked: \""* ]]; then
+      # not repeated in 90 days: not worth a skill, and the list has room for 15 lines only
+      [ -n "$cut" ] && is_date "${line:2:10}" && [[ ${line:2:10} < $cut ]] && keep=0
+      q="${line#*\"}"; q="${q%\"*}"
+      if [[ $q =~ (release|deploy|ship|publish|roll[[:space:]-]?back|roll[[:space:]-]?out|hotfix|migrat|bump|backport|cherry.?pick|rotate|provision|onboard|upgrade|promote|backfill|fail.?over|cut.?over|restore|back[[:space:]-]?up|renew|revoke|decommission|retire|archive|offboard|drain|scale|resync|reindex|rebuild|restart|redeploy|snapshot|purge|tear[[:space:]-]?down|spin[[:space:]-]?up|replay|reprocess|rebalance|uncordon|cordon) ]]; then
+        stem="${BASH_REMATCH[1]}"; stem="${stem//[ -]/}"; stem="${stem:0:6}"
+        for f in "$D"/skills/*/SKILL.md; do
+          [ -f "$f" ] || continue
+          [ -d "${f%/SKILL.md}/.claude-plugin" ] && continue
+          skill_head "$f"; flat="${HEAD//[ -]/}"
+          [[ $flat == *"$stem"* ]] && { keep=0; break; }
+        done
+      fi
+    fi
+    if [ "$keep" = 1 ]; then W+=("$line"); else changed=1; fi
+  done
+  shopt -u nocasematch
+  if [ "$changed" = 1 ]; then write_file "$STATE"; load_state; fi
+  return 0
+}
+load_state() {
+  read_lines "$STATE"; ST=("${L[@]}")
+  ONCE=()
+  local line in_once=0
+  for line in "${ST[@]}"; do
+    case "$line" in
+      "## Done once"*) in_once=1 ;;
+      "## "*) in_once=0 ;;
+      "- "*) [ "$in_once" = 1 ] && ONCE+=("$line") ;;
+    esac
+  done
+}
+write_file() {  # write_file FILE [FORM]: replace FILE with the lines in array W, through a temp file in the plugin folder; FORM as file_form gives it
+  local line tmp="$SI/write.tmp.$$" rc cr="" end=$'\n' bom=""
+  case "${2:-}" in *c*) cr=$'\r' ;; esac; case "${2:-}" in *n*) end="" ;; esac; case "${2:-}" in *b*) bom=$'\xef\xbb\xbf' ;; esac
+  [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
+  { { if [ -z "${2:-}" ]; then for line in "${W[@]}"; do printf '%s\n' "$line"; done
+        elif [ "${#W[@]}" -gt 0 ]; then
+          printf '%s%s' "$bom" "${W[0]}"; for line in "${W[@]:1}"; do printf '%s\n%s' "$cr" "$line"; done; [ -z "$end" ] || printf '%s\n' "$cr"
+        fi; } > "$tmp"; } 2>/dev/null && mv -f "$tmp" "$1" 2>/dev/null
+  rc=$?
+  [ -e "$tmp" ] && rm -f "$tmp" 2>/dev/null
+  return $rc
+}
+state_set() {  # state_set KEY VALUE NOTE: rewrite one line of the state file, keep everything else; fails when not written
+  [ -f "$STATE" ] || return 1
+  local line re="^[[:space:]]*-?[[:space:]]*$1:" done_it=0 rc
+  read_lines "$STATE"          # read it again: another session, or this run, may have added a line
+  W=()
+  for line in "${L[@]}"; do
+    if [ "$done_it" = 0 ] && [[ $line =~ $re ]]; then W+=("- $1: $2 ($3)"); done_it=1
+    else W+=("$line"); fi
+  done
+  write_file "$STATE"; rc=$?
+  read_lines "$STATE"; ST=("${L[@]}")
+  return $rc
+}
+add_line() {  # add_line FILE TEXT: add one line at the end, whether or not the file ends in a newline
+  [ -f "$1" ] || return 1
+  read_lines "$1"
+  W=("${L[@]}" "$2")
+  write_file "$1"
+}
+ONCE_HEAD='Workflows done once with no skill yet. If the user asks for one again, do it, then make it a skill and remove its line.'
+CLEANUP_NOTE='next notes-check reminder; the plugin hook handles this date'
+DIGEST_NOTE='next weekly digest; the plugin hook handles this date'
+write_state() {  # create the state file if it is missing
+  [ -f "$STATE" ] && return 0
+  mkdir -p "$RULES" 2>/dev/null || return 0
+  local c g
+  add_days "$T" 30; c="$OUT"
+  add_days "$T" 7; g="$OUT"
+  printf '%s\n# self-improve state\n- cleanup_due: %s (%s)\n- digest_due: %s (%s)\n\n## Done once\n%s\n' \
+    "$STATE_MARK" "$c" "$CLEANUP_NOTE" "$g" "$DIGEST_NOTE" "$ONCE_HEAD" > "$STATE" 2>/dev/null
+}
+file_form() {  # file_form FILE -> FORM: what read_lines drops, so that a note file keeps it: c (Windows line ends), b (byte-order mark), n (no line break at the end)
+  FORM=""; [ -f "$1" ] || return 0
+  local line n=0 c=0 first=""
+  while IFS= read -r line || { [ -n "$line" ] && FORM="n"; }; do
+    [ "$n" = 0 ] && first="$line"; n=$((n + 1)); [ "${line%$'\r'}" = "$line" ] || c=$((c + 1))
+  done < "$1"
+  [ "$c" -gt 0 ] && { [ "$c" = "$n" ] || { [ -n "$FORM" ] && [ "$((c + 1))" = "$n" ]; }; } && FORM="c$FORM"
+  [ "${first#$'\xef\xbb\xbf'}" = "$first" ] || FORM="b$FORM"
+  return 0
+}
+is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."
+  [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
+}
+has_notes() {  # true when at least one managed notes file exists
+  local f first
+  for f in "$RULES"/*.md "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    IFS= read -r first < "$f" || true
+    [[ $first == *"$MARK"* ]] && return 0
+  done
+  return 1
+}
+paused() { # paused SESSION
+  [ -n "$1" ] && [ -f "$SI/paused/$1" ] || return 1
+  local first=""
+  IFS= read -r first < "$SI/paused/$1" || true
+  [[ $first == paused* ]]
+}
+repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save; sets OFF_REPO
+  OFF_REPO=""
+  [ -n "$1" ] || return 1
+  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' here
+  local listed off=()
+  norm "$1"; here="$N"
+  for line in "${SET[@]}"; do
+    if [[ $line =~ $re ]]; then
+      listed="${BASH_REMATCH[1]}"; off+=("$listed"); norm "$listed"
+      if [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="$listed"; return 0; fi
+    fi
+  done
+  # the same folder can be reached through a link (/tmp and /var on a Mac): compare where both really are
+  [ "${#off[@]}" -gt 0 ] && [ -d "$1" ] || return 1
+  norm "$(cd "$1" 2>/dev/null && pwd -P)"; here="$N"
+  [ -n "$here" ] || return 1
+  for listed in "${off[@]}"; do
+    [ -d "$listed" ] || continue
+    norm "$(cd "$listed" 2>/dev/null && pwd -P)"
+    if [ -n "$N" ] && [[ $here == "$N" || $here == "$N"/* ]]; then OFF_REPO="$listed"; return 0; fi
+  done
+  return 1
+}
+clean_id() { ID="${1//[^A-Za-z0-9_-]/}"; ID="${ID:0:80}"; }
+
+FALLBACK_HEAD='self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session'
+FALLBACK_TAIL=' (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious.'
+SILENCE=' If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'
+QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, definition or lasting preference, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
+WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
+W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
+W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
+W3='/self-improve:home shows what it has saved and what you can say.'
+WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
+
+# One self-contained HTML file: the page template with the raw lines of the notes, the log and
+# the personal skills put in as JSON. All parsing happens in the page itself.
+jsub() {  # jsub CHAR TEXT: every CHAR in v becomes TEXT. No pattern replacement: bash 4.2 and older (macOS's
+  # /bin/bash 3.2) keep the double quotes written in a replacement and bash 5.2 may read "&" in one, so the
+  # text is split at each CHAR instead, which every bash since 3.1 does the same way.
+  local out="" rest="$v"
+  while [[ $rest == *"$1"* ]]; do out+="${rest%%"$1"*}$2"; rest="${rest#*"$1"}"; done
+  v="$out$rest"
+}
+
+jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert inside a script element
+  local v="$1"
+  [[ $v == *'\'* ]] && jsub '\' '\\'
+  [[ $v == *'"'* ]] && jsub '"' '\"'
+  [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
+  v="${v//[[:cntrl:]]/ }"
+  [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
+  J="\"$v\""
+}
+
+hook_dir() {  # sets DIR to the project folder of the session whose hook JSON is in $INPUT
+  DIR="${CLAUDE_PROJECT_DIR:-}"
+  if [ -z "$DIR" ]; then jfield cwd; DIR="${V//\\\\//}"; fi
+  DIR="${DIR//\\//}"
+}
+# The "told" command: the looking that a check of told lines needs, done the same way every time. For each "told by
+# user" line of the notes it prints the lines of this repo that use the same words, so that a line the repo now
+# contradicts somewhere it does not name (another time, another name, another number) is in front of the session.
+# It does not judge and it changes nothing. One pass over the repo's text files, whatever the number of lines.
+TOLD_STOP=' about above after again all also always and any are aren because been before being below between both but can cannot could did does doing done down during each either else every for from get gets had has have having here how into its just keep keeps kept like made make makes many may might more most much must need needs never new next none not now off once one only onto other our out over own per same shall should since some such than that the their them then there these they this those through too two under until upon use used uses using very via was way were what when where which while who whom whose why will with within without would yes yet you your told user claude repo repos file files line lines note notes goes before '
+
+told_words() {  # told_words TEXT [lc] -> array KW: the words worth looking for (lower case, endings cut, no repeats, eight at most)
+  local text="$1" w s
+  KW=()
+  if [ "${2:-}" = lc ]; then :
+  elif (( BASH_VERSINFO[0] >= 4 )); then text="${text,,}"; else text="$(printf '%s' "$text" | tr '[:upper:]' '[:lower:]')"; fi
+  text="${text//[!a-z0-9]/ }"
+  for w in $text; do
+    [ ${#w} -ge 3 ] || continue
+    [[ $w == *[a-z]* ]] || continue
+    [[ $TOLD_STOP == *" $w "* ]] && continue
+    s="$w"
+    case "$w" in
+      *ing) [ ${#w} -ge 7 ] && s="${w%ing}" ;;
+      *ed)  [ ${#w} -ge 6 ] && s="${w%ed}" ;;
+      *es)  [ ${#w} -ge 6 ] && s="${w%es}" ;;
+      *s)   [ ${#w} -ge 5 ] && [[ $w != *ss ]] && s="${w%s}" ;;
+    esac
+    [[ " ${KW[*]} " == *" $s "* ]] && continue
+    KW+=("$s")
+    [ ${#KW[@]} -ge 8 ] && break
+  done
+}
+
+repo_root() {  # sets R to the repo root of DIR (or DIR itself outside git), forward slashes
+  local dir="${1:-$HERE}" top
+  top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)"
+  R="${top:-$dir}"
+  R="${R//\\//}"
+  while [[ $R == */ && ${#R} -gt 1 ]]; do R="${R%/}"; done
+}
+# Claude Code keeps notes of its own per repo, in <home>/.claude/projects/<project>/memory/, unless it
+# is switched off. The plugin does not write there; it needs to know the folder so that the two stores
+# can be compared, and whether the secret guard watches it (it does not watch a custom folder).
+main_root() {  # main_root DIR -> sets R to the repo's main folder (a worktree gives the repo it belongs to), found without starting git
+  local p="${1//\\//}" line
+  while [[ $p == */ && ${#p} -gt 1 ]]; do p="${p%/}"; done
+  R="$p"
+  while [ -n "$p" ] && [ "$p" != / ]; do
+    if [ -d "$p/.git" ]; then R="$p"; return 0; fi
+    if [ -f "$p/.git" ]; then
+      R="$p"; line=""
+      IFS= read -r line < "$p/.git" 2>/dev/null || true
+      line="${line%$'\r'}"; line="${line#gitdir: }"; line="${line//\\//}"
+      [[ $line == */.git/worktrees/* ]] && R="${line%%/.git/worktrees/*}"
+      return 0
+    fi
+    case "$p" in */*) p="${p%/*}" ;; *) break ;; esac
+    [[ $p =~ ^[A-Za-z]:$ ]] && break
+  done
+  return 0
+}
+
+if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
+  case "${1:-}" in
+    prompt) printf '%s\n' "$FALLBACK_HEAD$FALLBACK_TAIL$SILENCE"; exit 0 ;;
+    rules) exit 1 ;;
+    session-start|page-refresh|tool-failed|pre-compact|subagent) exit 0 ;;
+    --self-test|--speed) ;;
+    *) echo "self-improve: no home folder found (HOME and USERPROFILE are both empty)"; exit 1 ;;
+  esac
+fi
+# The parts a command needs. If one is missing, the hook's own fallback speaks, as it does when this script is missing.
+load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
+case "${1:-}" in
+  prompt)                          load rules prompt ;;
+  session-start)                   load session-start layers note page memory agents ;;
+  rules)                           load rules ;;
+  subagent)                        load rules ;;
+  page-refresh)                    load turn page note memory ;;
+  tool-failed)                     load turn ;;
+  pre-compact)                     load turn ;;
+  page)                            load page note memory ;;
+  status)                          load status memory ;;
+  pause|resume)                    load switches note ;;
+  repo-off|repo-on|repo-notes)     load switches ;;
+  own-memory)                      load memory ;;
+  told)                            load told note ;;
+  note)                            load note history layers switches ;;
+  history)                         load history note ;;
+  undo)                            load history note layers ;;
+  sessions)                        load sessions note ;;
+  agents|agent-start)              load agents ;;
+  --self-test|--speed)             load checks ;;
+esac || { return 3 2>/dev/null || exit 3; }
+case "${1:-}" in
+  prompt)        mode_prompt; exit 0 ;;
+  session-start) mode_session_start; exit 0 ;;
+  rules)         mode_rules; exit $? ;;
+  subagent)      mode_subagent; exit 0 ;;
+  page-refresh)  mode_page_refresh; exit 0 ;;
+  tool-failed)   mode_tool_failed; exit 0 ;;
+  pre-compact)   mode_pre_compact; exit 0 ;;
+  page)          shift; mode_page "$@" ;;
+  status)        mode_status "${2:-}" "${3:-}" ;;
+  pause)         mode_pause paused "${2:-}" ;;
+  resume)        mode_pause resumed "${2:-}" ;;
+  repo-off)      mode_repo off "${2:-}" ;;
+  repo-on)       mode_repo on "${2:-}" ;;
+  repo-notes)    mode_repo_notes "${2:-}" ;;
+  own-memory)    mode_own_memory "${2:-}" ;;
+  told)          mode_told "${2:-}" ;;
+  note)          shift; mode_note "$@" ;;
+  history)       mode_history "${2:-}" ;;
+  undo)          mode_undo "${2:-}" ;;
+  sessions)      shift; mode_sessions "$@" ;;
+  agents)        shift; mode_agents "$@" ;;
+  agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
+  --self-test)   self_test ;;
+  --speed)       speed_test ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+esac
