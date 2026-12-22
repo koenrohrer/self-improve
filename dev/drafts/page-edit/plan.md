@@ -27,7 +27,7 @@ Trials of the probe with seeds 7 to 29 on GitHub's three systems, 8 also on the 
 
 - **Ask mode and the track record.** Put on top of experiments 234 to 237, three faults showed: in ask mode the edits would have been refused, or taken with an error text, because nothing said that they are the user's answer; and an edit of a topic could drop the record of the notes of the repo at hand. The probe did not see the last one, a reading of the code did. All are repaired, and `dev/test_page_edit.py` tests each.
 
-TRIALS
+Before experiments 234 to 237 were in the base, seeds 15 and 19 to 26 held every condition of that time. The time limits and the number of pastes were set in those trials, before any counted run. On the present base seeds 27, 28 and 29 held every condition below on all three systems, with the probe as it is now. With up to 11 edits the hook took at most 2.2 s, with 100 at most 2.5 s, the slowest first call 2.8 s, all on Windows; elsewhere 1.8, 1.1 and 2.2. The 100 edits took one paste, in two of the three runs on Windows two. A 20 KB request took v between 8 ms less and 14 ms more than r.
 
 ## Counting
 

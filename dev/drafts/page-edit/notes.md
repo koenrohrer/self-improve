@@ -45,7 +45,7 @@ Claude to run one short command, `si.sh page-edit`, which applies them from that
 - **Notes without a source** (typed by hand) are listed on the page, so they can be edited there. The `note` command only knows lines with a source; `is_fact` in `si.sh` has a switch that `page-edit.sh` sets for its own run. In a `CLAUDE.local.md` only lines with a source count, as on the page.
 - **After a security review of the branch:** an undo leaves a `CLAUDE.local.md` alone that git tracks by now, as a change and a removal do (the command `si.sh undo` does not look at that); the page file, which has the key in it, is readable for its user only; and what the page finds in the tab's storage is made one line
   per field, so that another local file opened in the same tab cannot hide a second edit in the copied text.
-- **Asking first:** the edit is the user's own, so it is applied in ask mode and while saving is paused, as the page's copied requests always were.
+- **Asking first:** the edit is the user's own, so it is applied in ask mode and while saving is paused, as the page's copied requests always were. Since experiment 235 the note command wants the user's answer in ask mode before it changes a line they told; `page-edit.sh` gives it, and only for a text with the key. So that a session cannot write that answer itself, `own.sh` refuses it in ask mode when a session writes `page-edits.md` or reads `page.key`.
 - **Pages without a key** (built by PowerShell or by hand, where no hook runs) keep the two buttons that copy a request for Claude.
 
 - **A wording the guard refuses** is shown on the page as refused and taken out of `sessionStorage`; it is not in the log, the history, `page-edits.done` or `page-edits.md`.
