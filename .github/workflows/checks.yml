@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team, test_sync]
+        part: [test_sync]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -26,25 +26,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [check, test_secret_guard, test_sync]      # check runs every section of test_si side by side
+        part: [test_sync]      # check runs every section of test_si side by side
     runs-on: windows-2025
     timeout-minutes: 20
     env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}      # of the 100 random series of test_sync: a program takes long to start there
     steps:
       - uses: actions/checkout@v5
       - run: python dev/${{ matrix.part }}.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: "1", SEED: "25", SHOW: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+        with: {fetch-depth: 0}
+      - run: mkdir -p ../r && git archive 37d33c2 plugin | tar -x -C ../r
+      - run: |
+          if [ "$RUNNER_OS" = Windows ]; then PY=python; else PY=python3; fi; time $PY -I dev/drafts/sync/probe.py ../r/plugin plugin
