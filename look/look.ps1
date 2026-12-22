@@ -10,7 +10,7 @@ $out = switch ($what) {
   'pre' { if ($in -match 'DENYME') { '{"permissionDecision":"deny","permissionDecisionReason":"MARKER_DENY"}' } }
   'pre2' { if ($in -match 'BOTHFORMS') { '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"MARKER_NESTED"}}' } }
   'claude-start' { 'plain text MARKER_PLAIN' }
-  'claude-pre' { }
+  'claude-pre' { if ($in -match 'BOTHFORMS') { '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"MARKER_NESTED"}}' } }
 }
 if ($out) { $out }
 exit 0

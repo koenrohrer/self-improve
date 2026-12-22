@@ -17,7 +17,7 @@ const code = process.argv[2], arm = process.argv[3];
                      {matcher: 'Edit', hooks: [{type: 'command', command: 'f="${CLAUDE_PLUGIN_ROOT}/x"; case "$OSTYPE" in msys*) . "$f" ;; *) bash "$f" ;; esac || true', if: 'Edit(//**/.claude/rules/**)', onFailure: 'continue'}]}]}
         : {SessionStart: [{hooks: [{type: 'command', command: '& "${CLAUDE_PLUGIN_ROOT}/look.ps1" WRONGFILE'}]}]};
     fs.writeFileSync(plugin + '/hooks/hooks.json', JSON.stringify({hooks: c}));
-    if (process.argv[4]) { fs.rmSync(plugin, {recursive: true}); fs.cpSync(process.argv[4], plugin, {recursive: true}); }
+    if (process.argv[4]) { fs.rmSync(plugin, {recursive: true}); const cp = (a, b) => { fs.mkdirSync(b, {recursive: true}); for (const d of fs.readdirSync(a, {withFileTypes: true})) d.isDirectory() ? cp(a + '/' + d.name, b + '/' + d.name) : fs.copyFileSync(a + '/' + d.name, b + '/' + d.name); }; cp(process.argv[4], plugin); }
     const ed = await editor({code, lab, plugin}); console.log('INSTALLED', JSON.stringify(ed.installed));
     try {
         console.log('VS Code', ed.version(), 'protocol', editor.protocol);

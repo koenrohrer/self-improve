@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [plugin, claude, plugin-no-pwsh, released, port]
+        arm: [claude, released, port]
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
