@@ -2,10 +2,30 @@
 
 # ---------- the track record ----------
 # The prompt hook adds one line to track.new for a request that notes came up for: the day, the topics it was about, and "=" with a note it quoted.
-# That is in topics.sh. Everything else happens here, at the end of a turn, when a note is saved, taken back or re-checked and at the start of a session: the lines go into track.tsv, one line per
+# Everything else happens here, at the end of a turn, when a note is saved, taken back or re-checked and at the start of a session: the lines go into track.tsv, one line per
 # note with a count: times it came up, last day, corrections, re-checks, last day, the note's words. A note is known by its words, without its
 # bracket: a file with another name, a topic that moves out of the session and a new month change nothing, and the same sentence in two places has one
 # record. A record goes when its note is in no file and in none of the last 100 changes, so it holds no words the notes and the history do not hold.
+topic_hit() {  # is the request (flat2, words between blanks) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
+  # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
+  local kw khits=0 kdone=" "
+  [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && return 0
+  for kw in $kwords; do
+    [[ $kdone != *" ${kw%s} "* ]] && [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; }
+  done
+  [ "$khits" -ge 2 ]
+}
+track_came() {  # the end of the prompt hook (its variables): write down what this request was about: came, what the hook has named itself, and the loaded topics. No program is started
+  read_lines "$SI/track.keys"; [ -n "$flat2" ] || [ "${#L[@]}" = 0 ] || flat_words; shopt -s nocasematch
+  kwords=" ${L[*]} "; for kname in $flat2 =; do [ "$kname" = "=" ] && L=(); [[ $kwords == *[$' \t-']"${kname%[sS]}"[$' \ts-']* ]] && break; done        # no word of the request is in the file at all: done
+  for kline in "${L[@]}"; do
+    kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
+    [[ $kname != */* || $cwd/ == "${kname%CLAUDE.local.md}"* ]] && topic_hit || continue        # notes of one repo count there only
+    [[ $kname == */* ]] || [ -f "$RULES/$kname.md" ] && came+=$'\t'"$kname"        # the file asked for last: a look at one is slow on Windows
+  done
+  shopt -u nocasematch
+  [ -n "$came" ] && [ -d "$SI" ] && is_date "$T" && printf '%s\n' "$T$came" >> "$SI/track.new" 2>/dev/null
+}
 TRACK="$SI/track.tsv"
 NOTE_AWK='
 function key(l,   r, off, p) {

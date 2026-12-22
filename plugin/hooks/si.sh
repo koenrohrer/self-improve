@@ -462,7 +462,7 @@ fi
 # The parts a command needs. If one is missing, the hook's own fallback speaks, as it does when this script is missing.
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
 case "${1:-}" in
-  prompt)                          load rules prompt topics ;;
+  prompt)                          load rules prompt track ;;
   session-start)                   load session-start layers note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
