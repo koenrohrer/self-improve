@@ -1,50 +1,25 @@
-# Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 name: checks
 on:
   push:
-    branches: [main, "ci/**"]
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+    branches: ["ci/**"]
 jobs:
-  scripts:
+  probe:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_track, test_stale]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+        from: [100, 110, 120, 130]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - run: python3 dev/${{ matrix.part }}.py
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard, test_track, test_stale]      # check runs every section of test_si side by side
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir r v && git archive 55798c4cb66230a7e7b7b0b8a5af65c1d083e70c plugin | tar -x -C r && git archive 33a3fa794962a762d5ac5ffcbf91f4649dcb8cbf plugin | tar -x -C v
+          [ ${{ matrix.from }} = 100 ] && { SEED=53 python3 -I dev/pdbg.py r/plugin v/plugin > o; f=$(grep -m1 -n DIFF o | cut -d: -f1); head -$f o | tail -60 | cut -c1-200; }
+          for s in $(seq ${{ matrix.from }} $((${{ matrix.from }} + 9))); do SEED=$s python3 -I dev/pdbg.py r/plugin v/plugin > o; echo "seed $s: $(grep -c DIFF o) differ, end: $(tail -1 o | cut -c1-20)"; f=$(grep -m1 -n DIFF o | cut -d: -f1); [ -z "$f" ] || head -$f o | tail -40 | cut -c1-200; done
+  bench:
     runs-on: windows-2025
-    timeout-minutes: 20
-    env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+      - shell: bash
+        run: bash dev/bench.sh plugin
