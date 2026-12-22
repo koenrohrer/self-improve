@@ -53,6 +53,7 @@ note_secret() {  # note_secret TEXT -> true when the secret guard would refuse i
   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
   return 0
 }
+unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
 note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user), NT_NAME (file name): where the topic's notes live
   local name="$1" first=""
   NT_FILE="$RULES/$name.md"
@@ -105,8 +106,16 @@ mode_note() {
     [ "${#facts[@]}" -gt 0 ] || { echo "Not saved: no fact was given. Put it on stdin, one fact per line."; return 2; }
     # --from: where the fact came from, for the change log only; one short line
     from="${from//[$'\r\n\t']/ }"; from="${from#"${from%%[![:space:]]*}"}"; from="${from%"${from##*[![:space:]]}"}"; from="${from:0:120}"
+    local sure=0
     for line in "${facts[@]}" "$check" "$from"; do
-      if note_secret "$line"; then
+      [ -n "$line" ] || continue
+      note_secret "$line" && sure=0 || sure=$?
+      if [ "$sure" = 2 ]; then
+        load_settings; setting secret_guard on
+        [ "$V" = off ] && continue
+        echo "Not saved: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause."
+        return 0
+      elif [ "$sure" = 0 ]; then
         echo "Not saved: the text looks like it contains $KIND. A secret value is never saved. Save where it lives instead (the name of the variable, or the vault path), and tell the user in one line that the value was left out."
         return 0
       fi

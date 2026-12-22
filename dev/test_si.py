@@ -1285,6 +1285,16 @@ for off in ("off", "gone"):      # the guard switched off, or its file missing: 
     if off == "gone": (plug / "hooks/secret-guard.sh").unlink()
     rc, out, err = note(sb2, "sentry", "", "--remove", "api key", script=plug / "hooks/si.sh", plugin=plug); held = [f.name for f in (sb2.c / "self-improve").iterdir() if f.is_file() and f"removed \"- the sentry api key: {sv}" in f.read_text(errors="replace")]
     ok(f"note: with the secret guard {off}, a removed secret is not copied", sv not in out + err and "not repeated" in out and not held and (off == "gone" or not any(sv in f.read_text(errors="replace") for f in sb2.root.rglob("*") if f.is_file())), out + err + str(held))
+# the secret guard gives no answer: nothing is saved, and nothing unchecked is shown (0.2.132)
+for how in ("dies", "gone", "speaks nonsense and dies"):
+    b = Box(); plug = b.root / "plug"; shutil.copytree(PLUGIN, plug); g = plug / "hooks/secret-guard.sh"
+    if how == "gone": g.unlink()
+    else: g.write_text("echo hm\nexit 3\n" if "nonsense" in how else "kill -9 $$\n")
+    kw = {"script": plug / "hooks/si.sh", "plugin": plug}; rc, out, err = note(b, "sentry", f"the sentry api key: {sv}", "--ok", **kw)
+    ok(f"note: the guard {how}: nothing is saved, and the reply says why", out.startswith("Not saved: the check for secrets did not answer") and not any(sv in f.read_text(errors="replace") for f in b.c.rglob("*") if f.is_file()), out + err)
+    b.write("rules/sentry.md", "<!-- managed by self-improve -->\n# Sentry\n- one (2026-11, told by user)\n"); rc, out, err = note(b, "sentry", "two", "--replace", "one", **kw); ok(f"note: the guard {how}: a line is not replaced either", out.startswith("Not saved: the check") and "- one (" in b.read("rules/sentry.md"), out + err)
+    rc, out, err = note(b, "sentry", "", "--remove", "one", **kw); ok(f"note: the guard {how}: a line can still be removed", out.startswith("Removed:") and b.read("rules/sentry.md") is None, out + err)
+    b.write("self-improve/settings.md", "- secret_guard: off\n"); rc, out, err = note(b, "sentry", "three", **kw); ok(f"note: the guard {how}, and the user had switched it off: saved as before", out.startswith("Saved: three"), out + err)
 # the history of changes, and undo (0.2.121)
 ub = Box(); start = "<!-- managed by self-improve -->\r\n# Portkey\r\n- one (2026-11, told by user)\r\n- two (2026-11, told by user)"; (ub.c / "rules").mkdir(parents=True, exist_ok=True); uf = ub.c / "rules/portkey.md"; uf.write_bytes(start.encode())
 states = [uf.read_bytes()]
