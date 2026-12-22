@@ -12,6 +12,7 @@
 #   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
+#   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
@@ -476,13 +477,14 @@ case "${1:-}" in
   told)                            load told note ;;
   team-update)                     load team ;;
   team-news)                       load team note ;;
-  note)                            load note history layers switches ;;
+  note)                            load note own history layers switches ;;
   history)                         load history note ;;
-  undo)                            load history note layers ;;
+  undo)                            load history note own layers ;;
   sessions)                        load sessions note ;;
-  import)                          load import note history layers switches ;;
+  import)                          load import note own history layers switches ;;
   agents|agent-start)              load agents ;;
-  agent-save)                      load agents note history layers switches ;;
+  agent-save)                      load agents note own history layers switches ;;
+  own-edit)                        load own note ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
@@ -506,12 +508,13 @@ case "${1:-}" in
   team-news)     mode_team_news "${2:-}"; exit 0 ;;
   note)          shift; mode_note "$@" ;;
   history)       mode_history "${2:-}" ;;
-  undo)          mode_undo "${2:-}" ;;
+  undo)          shift; mode_undo "$@" ;;
   sessions)      shift; mode_sessions "$@" ;;
   import)        shift; mode_import "$@" ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
+  own-edit)      read_input; mode_own_edit ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
   *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;

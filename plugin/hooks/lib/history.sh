@@ -48,13 +48,14 @@ undo_file() {  # undo_file WHERE -> f, shown, name of the caller: the file a cha
 undo_counts() {  # does change j, made after change i in the same file, still count? One that was taken back since, and the undo of it, cancel out (i, j and want of the caller)
   [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HUND[$j]}" -le "$want" ] && [[ $HGONE != *" ${HID[$j]} "* ]]
 }
-mode_undo() {  # undo [ID]: take back one change; the undo is a change of its own, so it can be undone as well
-  local want="${1:-}" i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new
+mode_undo() {  # undo [ID] [--session ID] [--answer WORDS]: take back one change; the undo is a change of its own, so it can be undone as well
+  local want="" given="" sid="" answer="" mode i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new
+  while [ $# -gt 0 ]; do case "$1" in --session) sid="${2:-}"; shift ;; --answer) answer="${2:-}"; shift ;; "") ;; *) want="$1"; given="$1" ;; esac; shift; done
   [[ $want =~ ^[0-9]*$ ]] || { echo "Use: undo, or undo <number> with a number that history shows."; return 2; }
   today; T0="$T"
   note_lock || { echo "Not undone: another session is writing notes and did not finish. Try again."; return 1; }
   trap note_unlock EXIT
-  hist_load; hist_read
+  hist_load; hist_read; load_settings; setting mode auto; mode="$V"
   if [ -z "$want" ]; then
     for (( i = ${#HID[@]} - 1; i >= 0; i-- )); do [ "${HUND[$i]}" = 0 ] && [[ $HGONE != *" ${HID[$i]} "* ]] && { want="${HID[$i]}"; break; }; done
     [ -n "$want" ] || { echo "Not undone: no change is left that could be taken back."; note_unlock; return 0; }
@@ -68,6 +69,11 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
     undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
     for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
+    # in ask mode a session takes back what the user told only when they said so. Typed by the user in a terminal, there is no session
+    if [ "$mode" = ask ] && [ -n "$sid${CLAUDE_CODE_SESSION_ID:-}${CLAUDECODE:-}" ] && own_line "${HADD[$i]}"; then
+      undo_file "${HWHERE[$i]}"
+      own_asked "$answer" "$sid" "${HADD[$i]}" "${name%.md}" undo "$given" || { own_shown "${HADD[$i]}"; echo "Not undone: the user told you this line, and in ask mode it goes only when they say so: \"$FT\" ($shown). $WHY"; note_unlock; return 0; }
+    fi
   done
   HNEW=(); HMAX=$((HMAX + 1))
   for i in "${ids[@]}"; do                               # the last line of the command first
