@@ -48,3 +48,20 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        seed: [41, 42, 43]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir r v && git archive 55798c4cb66230a7e7b7b0b8a5af65c1d083e70c plugin | tar -x -C r && git archive 9507772b8983181905d1e41f891647fb3369f2dc plugin | tar -x -C v
+          py=python3; [ "$RUNNER_OS" = Windows ] && py=python
+          time SEED=${{ matrix.seed }} $py -I dev/drafts/track/probe.py r/plugin v/plugin
