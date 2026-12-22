@@ -1,0 +1,17 @@
+# How the conditions are judged
+
+`probe.py` prints one JSON line for each part. The run: `python probe.py <plugin of r> <plugin of v>` on `windows-2025`, every bash away, three seeds (1, 2, 3), and once more with PowerShell 7 taken
+away and `PARTS="app" SHELLS="5.1"`. The job is in `ci/copilot-probe-*`; `.github/workflows` of that branch shows the setup.
+
+| Condition | Line | Holds when |
+|---|---|---|
+| start | `app`, arm v, each shell | `start` is `{"rules":1,"notes":1,"how":1}` and `next_day` is 2 (a saved fact and the repo's own, once each) |
+| save | `app`, arm v; `facts` | `failed` is 0; `saved` = `read_back` = `of` |
+| guard | `app`, arm v | `guard.denied` = 3 of 3 |
+| guard | `hooks`; `made-up texts` | `missed`, `false alarms` and `broken` are 0 |
+| other work | `app`, arm v | `other.denied` = 0 |
+| bad days, no doubles | `hooks` | `passed` = `of` |
+| time | `hooks`, `ms` | "guard, a note" minus "the port's guard, a note" is at most 150; the hook file has one `preToolUse` entry |
+| Claude Code | `checks.yml` on the same commit | every job that passes on r passes; `git diff <base of v> -- plugin/hooks/hooks.json` is empty |
+
+Arm r is there to show what the change does: `start` all 0 and `guard.denied` 0 are expected. If r does as well as v, the change is not needed and is not released.

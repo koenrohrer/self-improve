@@ -115,7 +115,7 @@ def hooks(sh):
     ok(P + "the guard is asked for the tools that write, and for no other", all(re.fullmatch(GUARD["matcher"], x) for x in ("create", "edit", "apply_patch", "powershell", "write_powershell")) and not re.fullmatch(GUARD["matcher"], "view"))
     # ---------- time: one call beside one start of the same shell that does nothing but read its input ----------
     d = call("create", {"path": str(proj / "a.txt"), "file_text": "x"}, proj); nothing = {"powershell": "[void][Console]::In.ReadToEnd()"}; med = lambda h, x: sorted(hook(sh, h, x, env)[3] for _ in range(10))[5] * 1000
-    a, b, e = med(nothing, d), med(GUARD, d), med(GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj)); tw.COUNT[P + "ms"] = {"empty hook": round(a), "guard, other file": round(b), "guard, a note": round(e)}
+    a, b, e = med(nothing, d), med(GUARD, d), med(GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj)); tw.COUNT[P + "ms"] = {"empty hook": round(a), "guard, other file": round(b), "guard, a note": round(e), "the port's guard, a note": round(sorted((lambda t0: (tw.guard(sh, {"tool_name": "Write", "tool_input": {"file_path": note_, "content": "- a fact"}}, tw.env_for(home, plug)), time.time() - t0)[1])(time.time()) for _ in range(10))[5] * 1000)}
     # ---------- bad days ----------
     for name, k in (("Restricted", {"policy": "Restricted"}), ("AllSigned", {"policy": "AllSigned"}), ("the constrained language", {"mode": "$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'; "})):
         rc, out, err, _ = begin(sh, env, proj, **k); c = context(out); r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj), env, **k)

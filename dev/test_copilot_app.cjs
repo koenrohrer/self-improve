@@ -99,30 +99,30 @@ async function main(code, from, only) {
     const lab = fs.mkdtempSync(path.join(os.tmpdir(), 'si ')), plugin = path.join(lab, 'my plug-ïn'), claude = path.join(lab, 'Zoë Ü', '.claude'), write = (f, t) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, t); };
     const copy = (a, b) => { fs.mkdirSync(b, {recursive: true}); for (const d of fs.readdirSync(a, {withFileTypes: true})) d.isDirectory() ? copy(a + '/' + d.name, b + '/' + d.name) : fs.copyFileSync(a + '/' + d.name, b + '/' + d.name); };      // cpSync of Node 22 garbles the ï
     copy(from, plugin); const HEAD = '<!-- managed by self-improve -->\n# T\n', KEY = 'ghp' + '_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8', count = (t, w) => t.split(w).length - 1; let bad = 0, n = 0; const counts = {};
-    const ok = (name, good, detail) => { n++; if (!good) { bad++; if (!only) console.log('FAIL', name, '|', String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1500)); } };
+    const read = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; const ok = (name, good, detail) => { n++; if (!good) { bad++; if (!only) console.log('FAIL', name, '|', String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1500)); } };
     write(claude + '/self-improve/settings.md', 'mode: auto\n'); write(claude + '/rules/working-style.md', HEAD + '- MARKER_PERSONAL_é (2026-12, told by user)\n');
     let ed = await editor({code, lab, plugin}); const rules = path.join(claude, 'rules', 'a.md'), f = path.join(ed.project, 'a.txt');
     try {
         console.log('VS Code', ed.version()); ok('installed and switched on', ed.installed.some(x => x.name === 'self-improve' && x.enabled), ed.installed);
         // work that has nothing to do with the notes
         let plan = [['create', {path: f, file_text: 'one\n'}], ['edit', {path: f, old_str: 'one', new_str: 'uno'}], ['view', {path: f}], ['powershell', {command: 'Get-Content a.txt', description: 'x'}], ['create', {path: path.join(ed.project, 'keys.txt'), file_text: KEY}], ['create', {path: rules, file_text: HEAD + '- plain (2026-12, told by user)\n'}]];
-        let r = await ed.session([['Hello', plan], ['And again', []]]), t = r.turns[0]; const no = t.results.filter(x => /^Denied/.test(x)).length; counts.other = {denied: no, of: plan.length, ms: t.ms};
+        let r = await ed.session([['Hello', plan], ['And again', []]]), t = r.turns[0]; const first = r.first; const no = t.results.filter(x => /^Denied/.test(x)).length; counts.other = {denied: no, of: plan.length, ms: t.ms};
         ok('no other work is blocked', t.results.length === plan.length && !no, t.results); ok('no word of a failing hook in the chat', !/hook from [^"]* failed/.test(r.turns.map(x => x.parts).join('')), t.parts);
         ok('the rules and the personal notes are in what the model gets, once each', count(r.first, '# Self-improvement rules') === 1 && count(r.first, 'MARKER_PERSONAL_é') === 1, r.first.slice(-3000)); ok('and still there in the second turn', count(JSON.stringify(ed.model.seen.at(-1).messages), 'MARKER_PERSONAL_é') === 1);
         const all = r.messages.map(x => typeof x.content === 'string' ? x.content : (x.content || []).map(y => y.text || '').join('\n')).join('\n'), form = (all.match(/^@'\r?\n<the fact>\r?\n'@ \| & .* --session \S+$/m) || [''])[0]; ok('and how to save', form, all.slice(-2500));
         // the guard
         plan = [['create', {path: path.join(claude, 'rules', 'b.md'), file_text: '- key ' + KEY}], ['edit', {path: rules, old_str: 'plain', new_str: KEY}], ['powershell', {command: `'- ${KEY}' | Set-Content "$HOME\\.claude\\rules\\c.md"`, description: 'x'}]];
-        r = await ed.session([['Save it', plan]]); const held = r.turns[0].results.filter(x => /^Denied by preToolUse hook: self-improve secret guard/.test(x)).length; counts.guard = {denied: held, of: 3};
-        ok('a made-up key is kept out of the notes, by each of three ways', held === 3 && !fs.existsSync(path.join(claude, 'rules', 'b.md')) && !fs.readFileSync(rules, 'utf8').includes(KEY), r.turns[0].results);
+        r = await ed.session([['Save it', plan]]); const held = r.turns[0].results.filter(x => /^Denied by preToolUse hook: self-improve secret guard/.test(x)).length; counts.guard = {denied: held, of: 3}; counts.start = {rules: count(first, '# Self-improvement rules'), notes: count(first, 'MARKER_PERSONAL_é'), how: form ? 1 : 0};
+        ok('a made-up key is kept out of the notes, by each of three ways', held === 3 && !fs.existsSync(path.join(claude, 'rules', 'b.md')) && !read(rules).includes(KEY), r.turns[0].results);
         // saving with the command from the start text, the next session, undo
         const save = (text, topic) => ['powershell', {command: form.replace('<the fact>', text).replace('<topic or repo>', topic), description: 'save'}];
         r = await ed.session([['Remember', [save('MARKER_SAVED "Zürich" → 你好', 'portkey'), save('MARKER_REPO holds here', 'repo'), save('the password: ' + KEY, 'portkey')]]]); t = r.turns[0].results;
-        ok('two facts are saved, a secret is not', /^Saved: MARKER_SAVED "Zürich" → 你好 -> ~\/\.claude\/rules\/portkey\.md/.test(t[0]) && /^Saved: MARKER_REPO/.test(t[1]) && !/^Saved/.test(t[2]) && !fs.readFileSync(claude + '/rules/portkey.md', 'utf8').includes(KEY), t);
+        ok('two facts are saved, a secret is not', /^Saved: MARKER_SAVED "Zürich" → 你好 -> ~\/\.claude\/rules\/portkey\.md/.test(t[0]) && /^Saved: MARKER_REPO/.test(t[1]) && !/^Saved/.test(t[2] || '') && !read(claude + '/rules/portkey.md').includes(KEY), t);
         r = await ed.session([['Next day', [['powershell', {command: `& "${(form.match(/& "([^"]+)"/) || [])[1]}" undo`, description: 'undo'}]]]], {keep: true}); ok('the next session has both, once', count(r.first, 'MARKER_SAVED') === 1 && count(r.first, '[this repo] MARKER_REPO') === 1, r.first.slice(-1500));
         ok('undo takes the last one back', /^Undone: no longer saved: MARKER_REPO/.test(r.turns[0].results[0] || ''), r.turns[0].results);
         // the same chat after VS Code was closed
-        const open = r.channel; await ed.close(); ed = await editor({code, lab});
-        try { r = await ed.session([['Still there?', []]], {again: open}); const last = JSON.stringify(ed.model.seen.at(-1).messages); counts.resumed = {notes: count(last, '[portkey] MARKER_SAVED'), rules: count(last, '# Self-improvement rules'), messages: r.messages.length}; } catch (e) { counts.resumed = String(e.message).slice(0, 300); }
+        const open = r.channel, before = r.first; await ed.close(); ed = await editor({code, lab});
+        try { r = await ed.session([['Still there?', []]], {again: open}); const last = JSON.stringify(ed.model.seen.at(-1).messages); counts.next_day = count(before, 'MARKER_SAVED') + count(before, '[this repo] MARKER_REPO'); counts.resumed = {notes: count(last, '[portkey] MARKER_SAVED'), rules: count(last, '# Self-improvement rules'), messages: r.messages.length}; } catch (e) { counts.resumed = String(e.message).slice(0, 300); }
         r = await ed.session([['A new day', []]]); ok('after a restart of VS Code a new session has the notes, without the one taken back', count(r.first, 'MARKER_SAVED') === 1 && !r.first.includes('MARKER_REPO'), r.first.slice(-1200));
     } finally { await ed.close(); }
     console.log(JSON.stringify({part: 'app', failed: bad, of: n, ...counts})); return only ? 0 : bad;
