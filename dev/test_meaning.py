@@ -59,7 +59,7 @@ def filled(plugin, words=None):
         f.write_text("<!-- managed by self-improve -->\n# Topic\n" + "".join(f"- {x} (2026-11, told by user)\n" for x in notes[topic]), encoding="utf-8")
         os.utime(f, (time.time() - 9000 + n * 60,) * 2)      # a fixed order, which decides between topics that fit equally well
         if words: lines += [line(topic, w, x) for w, x in zip(words[topic], notes[topic])]
-    if words: (home.c / "self-improve/related").write_text("".join(lines), encoding="utf-8")
+    if words: (home.c / "self-improve/related.txt").write_text("".join(lines), encoding="utf-8")
     home.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": home.proj.as_posix()}))
     assert len(list((home.c / "self-improve/notes").glob("*.md"))) == len(notes), "not every topic was moved out"
     return home
@@ -97,7 +97,7 @@ def behaviour(plugin):
     ok("the note is listed as one without words", h.run("related") == f"vpn\t{fact}\n", h.run("related"))
     out = h.note("vpn", fact, *W)
     ok("a note that is there gets its words, and is not written again", out.startswith("Already saved, nothing written but its related words") and h.text("self-improve/notes/vpn.md").count("Gatekeeper") == 1, out)
-    ok("the words are kept as filled() writes them", h.text("self-improve/related") == line("vpn", {"alone": W[1], "with": W[3]}, fact), h.text("self-improve/related"))
+    ok("the words are kept as filled() writes them", h.text("self-improve/related.txt") == line("vpn", {"alone": W[1], "with": W[3]}, fact), h.text("self-improve/related.txt"))
     ok("then the list is empty", h.run("related").startswith("Every note"), h.run("related"))
     ok("three supporting words name it, in other forms", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
     ok("a telling word and a supporting one name it", NAMED.findall(h.ask("does WireGuard run on my laptop")) == ["vpn"])
@@ -108,23 +108,26 @@ def behaviour(plugin):
     h.note("vpn", "The vpn drops every connection at midnight", "--with", "night disconnect session kick")
     ok("words of two notes of a topic do not add up", not NAMED.search(h.ask("kick the freelancer out of the laptop pool")))
     out = h.note("vpn", "Contractors get vpn access from the Harbor desk", "--replace", "Gatekeeper form", "--alone", "openvpn", "--with", "supplier visit badge")
-    ok("a replaced note takes its words with it", "wireguard" not in h.text("self-improve/related").lower() + h.text("self-improve/notes/.related").lower() and NAMED.findall(h.ask("the supplier forgot the badge for the visit")) == ["vpn"], out)
+    ok("a replaced note takes its words with it", "wireguard" not in h.text("self-improve/related.txt").lower() + h.text("self-improve/notes/.related").lower() and NAMED.findall(h.ask("the supplier forgot the badge for the visit")) == ["vpn"], out)
     h.run("undo")
-    ok("undo leaves no words of the note it took back", "openvpn" not in h.text("self-improve/related") + h.text("self-improve/notes/.related"), h.text("self-improve/related"))
+    ok("undo leaves no words of the note it took back", "openvpn" not in h.text("self-improve/related.txt") + h.text("self-improve/notes/.related"), h.text("self-improve/related.txt"))
     h.run("note", "vpn", "--remove", "midnight")
-    ok("a removed note leaves none either", "midnight" not in h.text("self-improve/related") and "disconnect" not in h.text("self-improve/notes/.related"), h.text("self-improve/related"))
+    ok("a removed note leaves none either", "midnight" not in h.text("self-improve/related.txt") and "disconnect" not in h.text("self-improve/notes/.related"), h.text("self-improve/related.txt"))
     p = h.c / "self-improve/notes/printer.md"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(h.text("self-improve/notes/printer.md").replace("driver nine", "driver ten"))
     h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
-    ok("a note changed by hand loses its words at the next session start, and no empty file stays", h.text("self-improve/related") == h.text("self-improve/notes/.related") == "", h.text("self-improve/related"))
+    ok("a note changed by hand loses its words at the next session start, and no empty file stays", h.text("self-improve/related.txt") == h.text("self-improve/notes/.related") == "", h.text("self-improve/related.txt"))
     notes, w = read("notes.json"), read("words-opus.json"); some = [(x, i) for x in sorted(notes)[::6] for i in (0, 3)]
     for x, i in some: h.note(x, notes[x][i], "--alone", w[x][i]["alone"], "--with", w[x][i]["with"])
-    ok("ten notes of the set are kept as filled() writes them", sorted(h.text("self-improve/related").splitlines(True)) == sorted(line(x, w[x][i], notes[x][i]) for x, i in some), h.text("self-improve/related"))
+    ok("ten notes of the set are kept as filled() writes them", sorted(h.text("self-improve/related.txt").splitlines(True)) == sorted(line(x, w[x][i], notes[x][i]) for x, i in some), h.text("self-improve/related.txt"))
     for x, i in some: h.run("note", x, "--remove", notes[x][i])
     secret = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
     out = h.note("vpn", "The vpn gateway is called lighthouse", "--alone", "wireguard " + secret)
-    ok("a secret among the words is refused", out.startswith("Not saved:") and "lighthouse" not in h.text("self-improve/notes/vpn.md") and secret not in h.text("self-improve/related"), out)
+    ok("a secret among the words is refused", out.startswith("Not saved:") and "lighthouse" not in h.text("self-improve/notes/vpn.md") and secret not in h.text("self-improve/related.txt"), out)
+    f = h.c / "self-improve/related.txt"; f.write_text("vpn\t " + secret + " \t \tx\n")
+    p = subprocess.run([BASH, (h.plugin / "hooks/secret-guard.sh").as_posix(), "--scan"], capture_output=True, env={**os.environ, "HOME": str(h.dir), "USERPROFILE": str(h.dir)}, cwd=h.proj); out = p.stdout.decode("utf-8", "replace")
+    ok("the guard's scan reads the words too, and shows no value", "related.txt:1" in out and secret not in out, out); f.unlink()
     out = h.note("repo", "The vpn config of this repo lives in ops", *W)
-    ok("a repo's own note keeps no words: it is always loaded there", out.startswith("Saved:") and not h.text("self-improve/related"), out)
+    ok("a repo's own note keeps no words: it is always loaded there", out.startswith("Saved:") and not h.text("self-improve/related.txt"), out)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
