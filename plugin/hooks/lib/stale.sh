@@ -16,7 +16,7 @@ function stem(w) {
   else if (length(w) > 3 && w ~ /[^s]s$/) w = substr(w, 1, length(w) - 1)
   if (length(w) > 4 && w ~ /e$/) w = substr(w, 1, length(w) - 1)
   if (length(w) > 4 && w ~ /([bdgklmnprt])$/ && substr(w, length(w), 1) == substr(w, length(w) - 1, 1)) w = substr(w, 1, length(w) - 1)
-  return (w in same) ? same[w] : w
+  return (w in same && w != "ship") ? same[w] : w
 }
 function lastday(y, m) { return m == 2 ? (y % 4 ? 28 : 29) : (m == 4 || m == 6 || m == 9 || m == 11) ? 30 : 31 }
 function ymd(y, m, d) { return sprintf("%04d-%02d-%02d", y, m, d) }
@@ -53,7 +53,7 @@ function expired(i,   s, day, all, yearly) {
 function take(i,   s, w, n, j, t, l, p, prev, before, gone, was, last) {
   s = " " tolower(text[i]) " "; gsub(/[,.;:!?()]/, " ", s)
   neg[i] = s ~ / (never|not|no|don.?t|doesn.?t|shouldn.?t|mustn.?t|can.?t|cannot|aren.?t|isn.?t|avoid|stop|stopped|without|skip) /
-  cue[i] = s ~ / (now|moved|switched|changed|renamed|replace[ds]?|no longer|any ?more|instead|upgraded|archived|retired|left|dropped|migrated|new|stopped|gone|again|from now on|became|raised|lowered|bumped|since|took over|takes over) /
+  cue[i] = s ~ / (now|moved|switched|changed|renamed|replace[ds]?|no longer|any ?more|instead|upgraded|archived|retired|left|dropped|migrated|new|stopped|gone|again|from now on|became|raised|lowered|bumped|since|took over|takes over|correction|corrected|cancell?ed|these days|got rid of|scrapped|closed|by now) /
   s = text[i]; gsub(/[^A-Za-z0-9:#@._\/\047<>-]/, " & ", s); n = split(s, w, /[ \t]+/); prev = "."; before = gone = was = last = ""
   for (j = 1; j <= n; j++) {
     t = w[j]; if (t == "") continue
@@ -64,7 +64,7 @@ function take(i,   s, w, n, j, t, l, p, prev, before, gone, was, last) {
     else if (l ~ /^(mon|tues|wednes|thurs|fri|satur|sun)days?$/) { sub(/s$/, "", l); value(i, "day", l) }
     else if (l ~ /^(hourly|daily|weekly|monthly|quarterly|yearly)$/ && !(tolower(w[j + 1]) ~ /^[a-z]/ && !(tolower(w[j + 1]) in stop))) value(i, "often", l)
     else if (l in mon && l != "may") value(i, "month", mon[l])
-    else if (l ~ /^v?[0-9][0-9.,]*(ms|s|m|h|kb|mb|gb|k|th|st|nd|rd|%)?$/) value(i, "num", l)
+    else if (l ~ /^v?[0-9][0-9.,]*(ms|s|m|h|kb|mb|gb|k|th|st|nd|rd|%)?$/) value(i, "num" unit(l " " tolower(w[j + 1])), l)
     else if (l ~ /^#[a-z]/) value(i, "chan", l)
     else if (l ~ /^(gone|archived|retired|deprecated|removed|banned|dead)$/ && was != "" && tolower(w[j + 1]) !~ /^(in|after|to|every|by|at|on)$/) off[i, was] = 1
     else if (l in stop) { if ((l in drops) && !(l == "not" && last == "but") && !(l == "from" && !moved(i))) gone = 1; else if (l !~ /^(the|a|an|to|of|on|in|use|using|for|with|as)$/) gone = ""; if (l !~ /^(the|a|an|our|your)$/) before = "" }
@@ -72,7 +72,7 @@ function take(i,   s, w, n, j, t, l, p, prev, before, gone, was, last) {
       l = stem(l)
       if (l in stop) { before = ""; continue }
       word(i, l)
-      if (t ~ /^[A-Z]/) { if (prev !~ /^[.:;!?]$/) name[i, l] = 1; else open[i, l] = 1 } else if (l ~ /[a-z0-9][.\/_<][a-z0-9]|[a-z]-[a-z0-9-]*[0-9]/) name[i, l] = 1
+      if (t ~ /^[A-Z]/) { if (prev !~ /^[.:;!?]$/) name[i, l] = 1; else open[i, l] = 1 } else if (l ~ /[a-z0-9][.\/_<][a-z0-9]|[a-z]-[a-z0-9-]*[0-9]/) { name[i, l] = 1; value(i, "path", l) }
       if (before != "") pre[i, l] = before
       if (gone) { off[i, l] = 1; gone = "" }
       before = was = l
@@ -80,6 +80,7 @@ function take(i,   s, w, n, j, t, l, p, prev, before, gone, was, last) {
     prev = "-"; last = l; if (p) { prev = "."; before = gone = "" }
   }
 }
+function unit(s) { return s ~ /(ms|[0-9]s|[0-9]h| (second|minute|hour|day|week|month|year)s?)$/ ? "t" : s ~ /[kmgt]b$/ ? "b" : s ~ / (euros?|dollars?|pounds?|eur|usd)$/ ? "m" : s ~ /(%| percent)$/ ? "p" : "" }
 function clock(l, half,   h, m) {
   if (l == "noon") return "12:00"; if (l == "midnight") return "0:00"
   if (l ~ /m$/) { half = substr(l, length(l) - 1); l = substr(l, 1, length(l) - 2) }
@@ -87,47 +88,51 @@ function clock(l, half,   h, m) {
 }
 function value(i, type, v) { if (!((i, type, v) in has)) { has[i, type, v] = 1; VAL[i, ++nv[i]] = type SUBSEP v } }
 function word(i, l) { if (!((i, l) in W)) { W[i, l] = ++nw[i]; SUB[i, nw[i]] = l } }
-function other(a, b, type,   j, x) { for (j = 1; j <= nv[a]; j++) { split(VAL[a, j], x, SUBSEP); if (x[1] == type && !((b, x[1], x[2]) in has)) return 1 }; return 0 }
+function other(a, b, type, any,   j, x) { for (j = 1; j <= nv[a]; j++) { split(VAL[a, j], x, SUBSEP); if (x[1] == type && (any || !((b, x[1], x[2]) in has))) return 1 }; return 0 }
+function sharedvalues(a, b,   j, n) { for (j = 1; j <= nv[a]; j++) if ((b, VAL[a, j]) in has) n++; return n + 0 }
 function plain(i, l) { return !((i, l) in name) && !((i, l) in open) }
 # what one note is about and the other is not: "payments incidents" and "checkout incidents", staging and prod, over and under
 function apart(a, b,   j, l, x, y) {
   for (j = 1; j <= nw[a]; j++) {
     l = SUB[a, j]
     if (((a, l) in pre) && ((b, l) in pre)) { x = pre[a, l]; y = pre[b, l]; if (x != y && !((b, x) in W) && !((a, y) in W) && (((a, x) in name) == ((b, y) in name)) && !(cue[b] && ((a, x) in name))) return 1 }
-    else if (!cue[b] && ((b, l) in pre) && !((a, pre[b, l]) in W) && !((b, pre[b, l]) in name)) return 1           # a narrower thing, not a change: "urgent support tickets"
+    else if (!cue[b] && ((b, l) in pre) && !((a, pre[b, l]) in W) && pre[b, l] != "prod" && !((b, pre[b, l]) in name)) return 1           # a narrower thing, not a change: "urgent support tickets"
     if ((l in side) && !((b, l) in W)) for (x = 1; x <= nw[b]; x++) { y = SUB[b, x]; if ((y in side) && side[y] == side[l] && !((a, y) in W)) return 1 }
   }
   x = " " tolower(text[a]) " "; y = " " tolower(text[b]) " "
   return x ~ / (over|above|more than) / && y ~ / (under|below|less than|up to) / || y ~ / (over|above|more than) / && x ~ / (under|below|less than|up to) / || x ~ / during / && y ~ / after / || x ~ / before / && y ~ / after / || x ~ / after / && y ~ / (before|during) /
 }
-function about(a, b,   j, l, seen) {      # is one of the first two things a speaks of in b? A name that b does not have may be what changed
-  for (j = 1; j <= nw[a] && seen < 2; j++) { l = SUB[a, j]; if ((b, l) in W) return 1; if (plain(a, l)) seen++ }
+function about(a, b, first,   j, l, seen) {      # is one of the first things a speaks of in b? A name that b does not have may be what changed
+  for (j = 1; j <= nw[a] && seen < first; j++) { l = SUB[a, j]; if ((b, l) in W) return 1; if (plain(a, l)) seen++ }
   return 0
 }
-function against(a, b,   j, l, sh, na, nb, va, vb, ea, eb, kind) {      # does the newer note b say otherwise than a?
-  sh = na = nb = va = vb = 0; ea = eb = kind = ""
-  for (j = 1; j <= nw[a]; j++) { l = SUB[a, j]; if ((b, l) in W) { sh++; na++; if (((b, l) in off) && !((a, l) in off)) kind = "off" } else if (!plain(a, l)) va++; else { na++; if ((l in side) && side[l] == 1) ea = l } }
-  for (j = 1; j <= nw[b]; j++) { l = SUB[b, j]; if ((a, l) in W) nb++; else if (!plain(b, l)) vb++; else { nb++; if ((l in side) && side[l] == 1) eb = l } }
-  if (sh < 2 || ea != "" || eb != "" || !about(a, b) || !about(b, a) || apart(a, b)) return 0
-  if (kind == "off") return sh >= 0.5 * na
+function against(a, b,   gonename, j, l, sh, na, nb, va, vb, ea, eb, kind) {      # does the newer note b say otherwise than a?
+  sh = na = nb = va = vb = 0; ea = eb = kind = ""; gonename = 0
+  for (j = 1; j <= nw[a]; j++) { l = SUB[a, j]; if ((b, l) in W) { sh++; na++; if (((b, l) in off) && !((a, l) in off)) { kind = "off"; if ((a, l) in name) gonename = 1 } } else if (!plain(a, l)) va++; else { na++; if ((l in side) && side[l] == 1) ea = l } }
+  for (j = 1; j <= nw[b]; j++) { l = SUB[b, j]; if ((a, l) in W) nb++; else if (!plain(b, l)) vb++; else { nb++; if ((l in side) && side[l] == 1 && l != "prod") eb = l } }
+  l = sharedvalues(a, b); sh += l; na += l; nb += l
+  if (sh < 2 || ea != "" || eb != "" || apart(a, b)) return 0
+  if (gonename && where[a] == where[b]) return 1
+  if (!about(a, b, 2) || !about(b, a, cue[b] ? 4 : 2)) return 0
+  if (kind == "off") return sh >= 0.4 * na
   if (cue[b] && neg[b] && !neg[a] && sh >= 0.6 * na) return 1
-  for (j = 1; j <= 6; j++) if (other(a, b, TY[j]) && other(b, a, TY[j])) kind = "value"
-  if (kind == "value") return cue[b] ? sh >= 0.5 * na : sh >= 0.6 * na && sh >= 0.5 * nb
-  if (va && vb) return cue[b] ? sh >= 0.7 * na : sh >= 0.8 * na && sh >= 0.6 * nb
-  if (neg[a] != neg[b]) return sh >= 0.7 * (na + va) && (cue[b] || sh >= 0.6 * (nb + vb))
-  return moved(b) && sh >= 0.6 * na && na > sh
+  for (j = 1; j <= 11; j++) if (other(a, b, TY[j], moved(b)) && other(b, a, TY[j])) kind = "value"
+  if (kind == "value" && (cue[b] ? sh >= 0.5 * na : sh >= 0.55 * na && sh >= 0.5 * nb)) return 1
+  if (va && vb && (cue[b] ? sh >= 0.7 * na : sh >= 0.8 * na && sh >= 0.6 * nb)) return 1
+  if (neg[a] != neg[b] && sh >= 0.7 * (na + va) && (cue[b] || sh >= 0.6 * (nb + vb))) return 1
+  return moved(b) && na > sh && about(a, b, 1) && tolower(text[b]) !~ / (since|because) / && (sh >= 0.6 * na || sh >= 3 && sh >= 0.5 * na)
 }
-function moved(b) { return (" " tolower(text[b]) " ") ~ / (now|moved|switched|changed to|replaced|no longer|any ?more|instead|dropped|from now on|took over|takes over|migrated) / }
+function moved(b,   s) { s = " " tolower(text[b]) " "; gsub(/[,.;:!?()]/, " ", s); return s ~ / (now|moved|switched|changed to|replaced|no longer|any ?more|instead|dropped|from now on|took over|takes over|migrated|correction|cancell?ed|these days|got rid of|scrapped) / }
 BEGIN {
-  n = split("a an and any all also are as at be been before after below by but can could did do does each else ever every for from get gets go goes going has have he held her here his how if in into is it its just keep keeps kept let like live lives made make makes may me more most must my need needs new newer no nor not now of off old older on once one only or other our out over own per please put puts run runs running said she should so some still such take takes than that the their them then there these they this those through to too two under until up us use used uses using very via want wants was way we were what when where which while who will with within without would you your always never don\047t doesn\047t cannot can\047t again any anymore instead longer since moved move change changed switch switched left dropped stopped stop avoid skip add adds write written include send sent give given set start starts got come comes thing things day days week weeks am pm first", x, " ")
+  n = split("a an and any all also are as at be been before after below by but can could did do does each else ever every for from get gets go goes going has have he held her here his how if in into is it its just keep keeps kept let like live lives made make makes may me more most must my need needs new newer no nor not now of off old older on once one only or other our out over own per please put puts run runs running said she should so some still such take takes than that the their them then there these they this those through to too two under until up us use used uses using very via want wants was way we were what when where which while who will with within without would you your always never don\047t doesn\047t cannot can\047t again any anymore instead longer since moved move change changed switch switched left dropped stopped stop avoid skip cancelled canceled scrapped correction corrected add adds write written include send sent give given set start starts got come comes thing things day days week weeks am pm first i i\047m i\047ve nothing anything everything something someone everyone place look looks fine enough straight plain same kept sure happen happens higher bigger open opens did doing done", x, " ")
   for (i = 1; i <= n; i++) stop[x[i]] = 1
-  n = split("not no instead longer replaces replaced from never without avoid stopped dropped than", x, " "); for (i = 1; i <= n; i++) drops[x[i]] = 1
-  n = split("database db production prod configuration config repository repo documentation docs javascript js typescript ts", x, " "); for (i = 1; i <= n; i += 2) same[x[i]] = x[i + 1]
+  n = split("not no instead longer replaces replaced from never without avoid stopped dropped than cancelled canceled scrapped retired archived", x, " "); for (i = 1; i <= n; i++) drops[x[i]] = 1
+  n = split("database db production prod configuration config repository repo documentation doc javascript js typescript ts ship releas ships releas shipped releas", x, " "); for (i = 1; i <= n; i += 2) same[x[i]] = x[i + 1]
   n = split("two three four five six seven eight nine ten twelve", x, " "); for (i = 1; i <= n; i++) num[x[i]] = i < 10 ? i + 1 : 12
   n = split("staging prod dev test qa sandbox local demo|frontend backend|internal external|inbound outbound|public private|ios android web mobile|monthly weekly daily quarterly yearly nightly hourly|unit integration", y, "|")
   for (j = 1; j <= n; j++) { m = split(y[j], x, " "); for (i = 1; i <= m; i++) side[x[i]] = side[stem(x[i])] = j }
   n = split("january february march april may june july august september october november december", x, " "); for (i = 1; i <= n; i++) { mon[x[i]] = i; if (x[i] != "may") mon[substr(x[i], 1, 3)] = i }; mon["sept"] = 9
-  split("time day often month num chan", TY, " ")
+  split("time day often month num numt numb numm nump chan path", TY, " ")
 }
 { sub(/\r$/, "") }
 k == "rec" && FNR == 1 { since = $3; next }

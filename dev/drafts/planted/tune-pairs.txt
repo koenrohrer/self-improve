@@ -61,3 +61,23 @@ Keep commit messages under 72 characters | Write commit messages in the present 
 The search index is rebuilt every night | The search index has three replicas since May
 Feature flags are named by team and feature | Old feature flags are removed after 90 days
 Don't restart the queue worker during imports | Restart the queue worker after a config change
+The billing service writes its logs as JSON | The billing service now has three replicas in every region
+The invoice job reads from the table orders_raw | The invoice job was moved to the night shift queue since it blocks the table orders_raw
+Deploys to production need two approvals | Since the outage, deploys to production also need a green smoke test
+Laura is the contact for the printer contract | Laura is now also the contact for the coffee machine
+The API gateway rejects bodies over 5 MB | The API gateway logs are kept for 14 days now
+Customer names are never written to the logs | We stopped writing customer addresses to the logs too
+Use Vitest for unit tests in the shop repo | The shop repo switched to Playwright for browser tests
+The warehouse report is sent on Mondays | The warehouse report has a new column for returns
+Holiday requests go to Peter | Peter moved to the second floor
+The staging database is copied from production every Sunday | The production database is backed up every hour now
+The iOS app supports iOS 16 and up | The Android app now supports Android 12 and up
+Migrations are reviewed by the data team | Migrations no longer run by themselves at startup
+Meeting notes go into the team wiki | The team wiki moved to a new server, the addresses stayed
+We bill in euros | We bill monthly now
+Answers to customers are signed with the first name | Answers to customers get a ticket number since June
+Kafka topics are named team.event | Kafka is upgraded once a year, in August
+The product photos are 1200 pixels wide | The product photos are taken by Nils since the studio closed
+Write SQL keywords in upper case | Don't write SQL in the controllers, it belongs in the repository classes
+The CI runs on self-hosted runners | The CI cache is cleared on Sundays
+The onboarding checklist is in the handbook | New hires get a buddy instead of a tour, see the onboarding checklist

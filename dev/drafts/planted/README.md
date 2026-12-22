@@ -1,10 +1,12 @@
 # Planted notes for "stale or contradicted notes get offered for removal"
 
-Three sets, each 20 notes that should be offered and 40 good ones that should not.
+Four sets, each 20 notes that should be offered and 40 good ones that should not.
 
 - `tune.json`: written by the session that wrote the script, used while writing it.
 - `held-a.json` and `held-b.json`: written by another agent from this page alone, before the script existed. The session that wrote the script does not read them:
   it scores `held-a.json` once the script is finished. `held-b.json` is for the counted experiment; nobody scores it before.
+- `held-c.json`: by the same other agent, written after the script had missed its line on `held-a.json` (12 of 20, commit 27789b8). From then on `held-a.json` is tuning material too, and `held-c.json` is the unseen one.
+- `tune-pairs.txt`, `tune-dates.txt`: short tuning material, scored by `pairs.py`.
 
 ## What a set is
 
