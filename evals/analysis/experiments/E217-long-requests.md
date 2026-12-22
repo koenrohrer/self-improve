@@ -31,3 +31,9 @@ user's Mac: 12 runs.
 ## What this cannot show
 
 How often requests are that long in daily use was not counted. The other hooks are given such texts too; they were not part of this.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51098500457) and on the user's Mac, after the plan was pushed (`data/e217_long_requests.json`). **Not released: condition 3 does not hold.** The longest request took 2.76 to 4.64 s with v on Ubuntu in the three runs (limit 2) and 2.64 to 4.05 s on Windows (limit 4, one of three over it). r took 2.81 to 4.73 and 2.73 to 4.17 s there: v changes nothing on these systems, and the plan had taken for granted that they are fast.
+
+On the Macs the longest took 0.15 to 0.9 s with v. All other conditions hold in all 12 runs: the short requests got the same answer, and no topic was named by only one version. Experiment 218 is the second attempt.

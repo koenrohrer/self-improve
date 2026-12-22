@@ -13163,6 +13163,17 @@
     "of": 20
    },
    "decision": "released as 0.2.128"
+  },
+  "E217": {
+   "question": "is a long request looked at in time on a Mac, with the same result",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.128",
+   "longest_s_ubuntu": {
+    "before": 4.73,
+    "after": 4.64
+   },
+   "decision": "not released: long requests are slow on Linux and Windows for another reason; second attempt planned"
   }
  }
 }
