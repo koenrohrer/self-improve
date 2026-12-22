@@ -49,7 +49,7 @@ undo_counts() {  # does change j, made after change i in the same file, still co
   [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HUND[$j]}" -le "$want" ] && [[ $HGONE != *" ${HID[$j]} "* ]]
 }
 mode_undo() {  # undo [ID]: take back one change; the undo is a change of its own, so it can be undone as well
-  local want="${1:-}" i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new
+  local want="${1:-}" i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new ops=()
   [[ $want =~ ^[0-9]*$ ]] || { echo "Use: undo, or undo <number> with a number that history shows."; return 2; }
   today; T0="$T"
   note_lock || { echo "Not undone: another session is writing notes and did not finish. Try again."; return 1; }
@@ -70,6 +70,7 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
     [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
   done
   HNEW=(); HMAX=$((HMAX + 1))
+  track_write "$HERE"
   for i in "${ids[@]}"; do                               # the last line of the command first
     undo_file "${HWHERE[$i]}"
     # where the line stands now: later changes to the same file have moved it
@@ -92,6 +93,9 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
         hist_add remove "$k" "$want" "${HWHERE[$i]}" "$OLD" "" ;;
       replace)
         W=("${cur[@]}"); W[$k]="$old"
+        n=-1; line="${HUND[$i]}"                         # the correction is taken back; when the change was itself an undo, it counts again
+        for (( j = i - 1; j >= 0; j-- )); do [ "${HID[$j]}" = "$line" ] && [ "$line" != 0 ] && { n=$((-n)); line="${HUND[$j]}"; }; done
+        ops+=("$n" "$new" "$old")
         write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
         hist_add replace "$k" "$want" "${HWHERE[$i]}" "$OLD" "$old" ;;
       remove)
@@ -113,7 +117,7 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
     esac
     printf '%s\n' "- $T0 $name: undid change $want ($n)" >> "$LOG" 2>/dev/null
   done
-  hist_save; layer_notes; note_unlock
+  hist_save; layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"; note_unlock
   for line in "${done_[@]}"; do echo "$line"; done
 }
 hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file
