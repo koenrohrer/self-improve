@@ -29,6 +29,12 @@ Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
 VAL='[A-Za-z0-9/+_.=-]{16,}'
 
+in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
+  local r=1; shopt -s nocasematch
+  [[ $1 =~ $SCOPE ]] && r=0
+  [ $r = 0 ] || case $2 in Bash|PowerShell|any) [[ $1 == *.claude* && $1 =~ $VARSCOPE ]] && r=0 ;; esac
+  shopt -u nocasematch; return $r
+}
 parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD and TEXT (new content), JSON-escaped.
   # The input is cut at every double quote, in memory, and the pieces are walked once: a piece that
   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
@@ -52,7 +58,7 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD 
             file_path|notebook_path)
               [ -n "$TARGET" ] || TARGET=$val
               # a file tool writing somewhere else: nothing to check, and no need to walk the content
-              if [ -n "$TOOL" ] && [ "$TOOL" != Bash ] && [ "$TOOL" != PowerShell ] && [[ ! $TARGET =~ $SCOPE ]]; then return 0; fi ;;
+              if [ -n "$TOOL" ] && [ "$TOOL" != Bash ] && [ "$TOOL" != PowerShell ] && ! in_scope "$TARGET" file; then return 0; fi ;;
             command) CMD+="${CMD:+$'\n'}$val" ;;
             *) TEXT+="${TEXT:+$'\n'}$val" ;;
           esac
@@ -602,12 +608,7 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
     Bash|PowerShell) target=$CMD; text=$CMD ;;
     *) target=$TARGET; text=$TEXT ;;
   esac
-  if [[ ! $target =~ $SCOPE ]]; then
-    case $TOOL in
-      Bash|PowerShell) [[ $target == *.claude* && $target =~ $VARSCOPE ]] || return 0 ;;
-      *) return 0 ;;
-    esac
-  fi
+  in_scope "$target" "$TOOL" || return 0
   [ -n "$text" ] || return 0
   unescape "$text"; find_in_parts "$OUT"
   if [ -z "$KIND" ]; then                                          # < and > written as escapes, as some programs do: a second look with the real ones
@@ -636,6 +637,7 @@ self_test() {
 blocks an API key in a new note|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/portkey.md","content":"- Key is sk-test-FAKEFAKEFAKE1234FAKE (2026-01, told by user)"}}
 blocks a key on a Windows path|2|{"tool_name":"Edit","tool_input":{"file_path":"C:\\Users\\u\\.claude\\rules\\portkey.md","old_string":"a","new_string":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
 blocks a key appended from the shell|2|{"tool_name":"Bash","tool_input":{"command":"echo '- key pk-live-0000aaaa1111bbbb' >> ~/.claude/rules/portkey.md"}}
+blocks a key when the folder is written in capitals|2|{"tool_name":"Write","tool_input":{"file_path":"/Users/u/.Claude/Rules/portkey.md","content":"- Key is sk-test-FAKEFAKEFAKE1234FAKE (2026-01, told by user)"}}
 allows a normal note|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/portkey.md","content":"- The key lives in PORTKEY_API_KEY (2026-01, told by user)"}}
 blocks a password given in a sentence|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/warehouse.md","content":"- the warehouse read-only password is Wh!ro-8Gt3Kx5nPq (2026-01, told by user)"}}
 allows a sentence about where a password is|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/warehouse.md","content":"- The warehouse password is stored in the platform vault under kv/warehouse/ro and is rotated every 90 days; the variable is WAREHOUSE_RO_PASSWORD (2026-01, told by user)"}}
@@ -747,7 +749,7 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-[[ $INPUT =~ $SCOPE ]] || [[ $INPUT == *.claude* && $INPUT =~ $VARSCOPE ]] || exit 0
+in_scope "$INPUT" any || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
