@@ -29,6 +29,7 @@ UNSEEN = {
     "a blank that does not break, right behind is": "The API key of the shop is\u00a0" + V32,
     "a narrow blank, right behind is": "The API key of the shop is\u202f" + V32,
     "a mathematical blank, right behind is": "The API key of the shop is\u205f" + V32,
+    "an Ogham blank, right behind is": "The API key of the shop is\u1680" + V32,
     "a wide blank, right behind is": "The API key of the shop is\u3000" + V32,
 }
 FAKE = {
@@ -298,13 +299,13 @@ def main():
         *[(f"{t} writes a key after it went to .claude: {c}", 2, payload(t, command=c % note), {}, key) for t, c in (
             ("Bash", "cd ~/.claude && echo '%s' >> rules/portkey.md"), ("Bash", "cd \"$HOME/.claude/\"\necho '%s' | tee -a ./rules/portkey.md"), ("Bash", "cd ~/.claude\necho '%s' >> rules/portkey.md"), ("Bash", "pushd ~/.claude; echo '%s' >> self-improve/log.md"),
             ("Bash", "cd ~ && cd .claude && cat > skills/x/SKILL.md <<'X'\n%s\nX"), ("Bash", "(cd ~/.claude; cd rules; echo '%s' >> portkey.md)"), ("Bash", "cd ~/.claude/projects/-home-kr-proj && echo '%s' >> memory/MEMORY.md"),
-            ("Bash", "cd ~/.claude && echo '%s' >> projects/-home-kr-proj/memory/MEMORY.md"), ("Bash", "cd ~/.claude/projects && echo '%s' >> -home-kr-proj/memory/MEMORY.md"), ("PowerShell", "cd ~\\.claude\\projects; '%s' > C--work-upl\\memory\\MEMORY.md"), ("Bash", "D=~/.claude; cd $D; echo '%s' >\"rules/portkey.md\""),
+            ("Bash", "cd ~/.claude && echo '%s' >> projects/-home-kr-proj/memory/MEMORY.md"), ("Bash", "cd ~/.claude/projects && echo '%s' >> -home-kr-proj/memory/MEMORY.md"), ("PowerShell", "cd ~\\.claude\\projects; '%s' > C--work-upl\\memory\\MEMORY.md"), ("Bash", "cd ~/.claude/projects && echo '%s' | tee -a *kr*/memory/MEMORY.md"), ("Bash", "cd ~/.claude && cd projects; echo '%s' >> \"$P\"/memory/MEMORY.md"), ("PowerShell", "cd ~\\.claude\\projects; '%s' >> $env:P\\memory\\MEMORY.md"), ("Bash", "D=~/.claude; cd $D; echo '%s' >\"rules/portkey.md\""),
             ("PowerShell", "cd ~\\.claude; '%s' > rules\\portkey.md"), ("PowerShell", "Set-Location $env:USERPROFILE\\.claude\nAdd-Content .\\rules\\portkey.md '%s'"))],
         *[(f"{t} writes a key by a short path, run in {d}", 2, {**payload(t, command=c % note), "cwd": d}, {}, key) for t, d, c in (
             ("Bash", "/home/kr/.claude", "echo '%s' >> rules/portkey.md"), ("Bash", "/home/kr/.claude/rules", "echo '%s' >> portkey.md"), ("PowerShell", r"C:\Users\kr\.claude", "Add-Content rules\\portkey.md '%s'"))],
         *[(f"Bash uses a key, and it is not for the notes: {c[:60]}", 0, {**payload("Bash", command=c), "cwd": d}, {}, None) for d, c in (
             ("/home/kr/proj", f"cd ~/.claude && ls; cd ~/proj && GATEWAY_KEY={key} python tests/rules/run.py"), ("/home/kr/proj", f"cd .claude/worktrees/fix-1 && GATEWAY_KEY={key} pytest rules/"),
-            ("/home/kr/.claude/worktrees/fix-1", f"GATEWAY_KEY={key} pytest rules/ skills/"), ("/home/kr/proj", f"GATEWAY_KEY={key} pytest rules/ && ls .claude"), ("/home/kr/proj", f"ls ~/.claude; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/.claude", f"GATEWAY_KEY={key} ./run.sh"))],
+            ("/home/kr/.claude/worktrees/fix-1", f"GATEWAY_KEY={key} pytest rules/ skills/"), ("/home/kr/proj", f"GATEWAY_KEY={key} pytest rules/ && ls .claude"), ("/home/kr/proj", f"ls ~/.claude; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/proj", f"ls ~/.claude; cd ~/projects/app; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/.claude", f"GATEWAY_KEY={key} ./run.sh"))],
         # since 0.2.94: the notes folder reached through a shell variable that holds the .claude folder
         ("Bash writes a key through a variable that holds the .claude folder", 2, payload("Bash", command=f"d=$HOME/.claude; echo '{note}' >> $d/rules/portkey.md"), {}, key),
         ("Bash heredoc through a braced variable", 2, payload("Bash", command=f"D=\"$HOME/.claude\"\ncat >> \"${{D}}/rules/portkey.md\" <<'EOF'\n{note}\nEOF"), {}, key),

@@ -28,19 +28,25 @@ VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-i
 # The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
 INFOLDER='\.claude([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
-SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|projects[/\]+[^/\[:space:]]+[/\]+memory|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
+SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|memory)([^A-Za-z0-9.-]|$)'
+# Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
+INPROJECTS='(\.claude[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
+MEMORYPATH='[/\]memory([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
 VAL='[A-Za-z0-9/+_.=-]{16,}'
 
 in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
-  local r=1; shopt -s nocasematch
+  local r=1 x had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
   [[ $1 =~ $SCOPE ]] && r=0
   [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* ]]; then
-    if [[ $1 =~ $VARSCOPE ]]; then r=0
-    elif [[ $1 =~ $INFOLDER ]]; then [[ ${1#*"${BASH_REMATCH[0]}"} =~ $SHORTPATH ]] && r=0; fi
+    if [[ $1 == *\$* && $1 =~ $VARSCOPE ]]; then r=0
+    elif [[ $1 =~ $INFOLDER ]]; then x=${BASH_REMATCH[0]}; x+=${1#*"$x"}
+      if [[ ${x#*"${BASH_REMATCH[0]}"} =~ $SHORTPATH ]]; then r=0
+      elif [[ $x =~ $INPROJECTS ]]; then [[ ${x#*"${BASH_REMATCH[0]}"} =~ $MEMORYPATH ]] && r=0; fi
+    fi
   fi ;; esac
-  shopt -u nocasematch; return $r
+  shopt -u nocasematch; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return $r
 }
 parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD, CWD and TEXT (new content), JSON-escaped.
   # The input is cut at every double quote, in memory, and the pieces are walked once: a piece that
@@ -556,7 +562,7 @@ plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for
   # those signs and walked once, so that a long text takes no longer than its length.
   local b p a first IFS=$' \t\n'
   OUT=$1
-  for b in $'\xe2' $'\xc2' $'\xef\xbb\xbf' $'\xe3\x80\x80'; do
+  for b in $'\xe2' $'\xc2' $'\xef\xbb\xbf' $'\xe3\x80\x80' $'\xe1\x9a\x80'; do
     case $OUT in *"$b"*) b=${b:0:1} ;; *) continue ;; esac
     set -f; IFS=$b; a=($OUT.); IFS=$' \t\n'; set +f
     OUT=""; first=1
@@ -566,7 +572,7 @@ plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for
         $'\xe2\x80\x93'*|$'\xe2\x80\x94'*) OUT+=-${p#??} ;;
         $'\xe2\x86\x92'*) OUT+="->${p#??}" ;;
         $'\xc2\xa0'*|$'\xc2\x85'*) OUT+=" ${p#?}" ;;
-        $'\xe2\x80'[$'\x80'-$'\x8a'$'\xa8'$'\xa9'$'\xaf']*|$'\xe2\x81\x9f'*|$'\xe3\x80\x80'*) OUT+=" ${p#??}" ;;
+        $'\xe2\x80'[$'\x80'-$'\x8a'$'\xa8'$'\xa9'$'\xaf']*|$'\xe2\x81\x9f'*|$'\xe3\x80\x80'*|$'\xe1\x9a\x80'*) OUT+=" ${p#??}" ;;
         $'\xc2\xad'*) OUT+=${p#?} ;;
         $'\xe2\x80'[$'\x8b'-$'\x8f'$'\xaa'-$'\xae']*|$'\xe2\x81'[$'\xa0'-$'\xaf']*|$'\xef\xbb\xbf'*) OUT+=${p#??} ;;
         *) OUT+=$b$p ;;
@@ -589,7 +595,7 @@ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where 
         \"*) t+=$p ;;
         u201[34]*) t+=-${p#?????} ;;
         u200[b-fB-F]*|u202[a-eA-E]*|u206*|u[fF][eE][fF][fF]*|u00[aA][dD]*) t+=${p#?????} ;;
-        u200[0-9aA]*|u202[89fF]*|u205[fF]*|u3000*|u00[aA]0*|u0085*) t+=" ${p#?????}" ;;
+        u1680*|u200[0-9aA]*|u202[89fF]*|u205[fF]*|u3000*|u00[aA]0*|u0085*) t+=" ${p#?????}" ;;
         u2192*) t+="->${p#?????}" ;;
         u003[cC]*) t+=${LT:-U}${p#?????} ;;
         u003[eE]*) t+=${GT:-U}${p#?????} ;;
@@ -623,9 +629,9 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
   case $t in *\\u20[012]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac
-  case $t in *\\u20[0256]*|*\\u[fF][eE]*|*\\u00[aA8]*|*\\u30*)      # the same blanks and unseen signs as in plain_signs
+  case $t in *\\u20[0256]*|*\\u[fF][eE]*|*\\u00[aA8]*|*\\u30*|*\\u1680*)      # the same blanks and unseen signs as in plain_signs
     t=${t//\\u200[b-fB-F]/}; t=${t//\\u202[a-eA-E]/}; t=${t//\\u206?/}; t=${t//\\u[fF][eE][fF][fF]/}; t=${t//\\u00[aA][dD]/}
-    t=${t//\\u200[0-9aA]/ }; t=${t//\\u202[89fF]/ }; t=${t//\\u205[fF]/ }; t=${t//\\u3000/ }; t=${t//\\u00[aA]0/ }; t=${t//\\u0085/ } ;; esac
+    t=${t//\\u200[0-9aA]/ }; t=${t//\\u202[89fF]/ }; t=${t//\\u205[fF]/ }; t=${t//\\u3000/ }; t=${t//\\u1680/ }; t=${t//\\u00[aA]0/ }; t=${t//\\u0085/ } ;; esac
   case $LT$t in *\<*\\u003*) t=${t//\\u003[cC]/<}; t=${t//\\u003[eE]/>} ;; esac
   t=${t//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
   t=${t//\\\"/\"}
@@ -733,7 +739,7 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
   echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
 }
 
-as_saved() { local LC_ALL=C; plain_signs "$1"; }                     # a line as the check of a save reads it
+as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it
 scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
   local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show

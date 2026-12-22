@@ -120,7 +120,7 @@ def verdicts(what, lines, tmp, turns=False):
     f = tmp / "texts.txt"; f.write_bytes("\n".join(lines).encode() + b"\n"); o = tmp / f"{what}.out"
     if what == "bash":
         s = tmp / "b.sh"; src = tg.GUARD.read_bytes().split(b"\nself_test() {")[0]
-        if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/")      # see both()
+        if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/").replace(b'[ "${#p}" -ge 16 ] && return 1; continue; fi', b'[ "${#p}" -ge 16 ] && return 1; fi')      # see both()
         s.write_bytes(src + b"""
 while IFS= read -r line; do SECONDS=0; unescape "$line"; find_in_parts "$OUT"
   if [ -z "$KIND" ]; then case $line in *\\\\u003[cCeE]*) LT="<"; GT=">"; unescape "$line"; LT=""; GT=""; find_in_parts "$OUT" ;; esac; fi
@@ -150,7 +150,7 @@ def both():
         with tempfile.TemporaryDirectory() as d:
             t = {}; got = {}
             for w in ("bash", *SHELLS): t0 = time.time(); got[w] = verdicts(w, lines, Path(d)); t[w] = round(time.time() - t0, 1)
-            # Why PowerShell alone refuses a text: it has a blank that is not a plain one; or bash does not count the turns between letters and digits in name_by_parts, because its "d" for a digit is then taken for a small letter
+            # Why PowerShell alone refuses a text: it has a blank that is not a plain one; or bash does not count the turns between letters and digits in name_by_parts, because its "d" for a digit is then taken for a small letter, or takes 12 to 15 hex digits for a hash without counting
             alone = [l for l, b, *p in zip(lines, *got.values()) if any(p) and not b]; put = lambda a: [re.sub("(\\\\u00a0|[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000])", " ", l) for l in a]
             left = [l for l, k in zip(alone, verdicts("bash", put(alone), Path(d))) if not k] if alone else []; why = verdicts("bash", put(left), Path(d), turns=True) if left else []
             print(f"{what}: {len(alone)} refused by PowerShell only: {len(alone) - len(left)} for a blank of another kind, {sum(map(bool, why))} for turns between letters and digits"); COUNT[f"{what}, by PowerShell only"] = {"a blank of another kind": len(alone) - len(left), "turns between letters and digits": sum(map(bool, why)), "no known reason": len(left) - sum(map(bool, why))}; ok(f"{what}: a known reason for each", all(why), [l for l, k in zip(left, why) if not k][:5])
