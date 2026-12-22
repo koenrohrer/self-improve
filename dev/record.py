@@ -1,7 +1,6 @@
 """dev/record.py SPEC.json: write one experiment's result into the repo's record. Every anchor is checked before anything is written.
 spec: n, doc, result_md, changelog, golden_row, analysis_para, evals_sentence, sessions, turns, results (dict), version,
-      edits: [[path, old, new], ...] (README limits, ROADMAP), released (bool, default false: bullet goes under 'Since <version>'),
-      topic (one of evals/data/topics.json, for evals/experiments.html)"""
+      edits: [[path, old, new], ...] (README limits, ROADMAP), released (bool, default false: bullet goes under 'Since <version>')"""
 import json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]           # the repo this script sits in
@@ -49,10 +48,6 @@ if not S.get("released"):
 for p, old, new in S.get("edits", []): E(p, old, new)
 j = json.loads((R / "evals/data/results.json").read_text()); assert f"E{n}" not in j["experiments"] and j["plugin_version"] in (ver, S.get("prev_version", ver))
 j["plugin_version"] = ver; j["experiments"][f"E{n}"] = S["results"]
-topics = R / "evals/data/topics.json"; tp = topics.read_text(encoding="utf-8")
-if n not in [x for l in json.loads(tp)["topics"].values() for x in l]:
-    tp, hits = re.subn(r'("%s": \[[\d, ]*)\]' % re.escape(S["topic"]), r"\g<1>, %d]" % n, tp); assert hits == 1, "topic: one of " + ", ".join(json.loads(tp)["topics"])
-    topics.write_text(tp, encoding="utf-8")
 for p, t in texts.items(): (R / p).write_text(t)
 (R / "evals/data/results.json").write_text(json.dumps(j, indent=1, ensure_ascii=False) + "\n")
 print("recorded E%d: %d files; sessions %s, turns %s" % (n, len(texts) + 1, fmt(s0 + ses), fmt(t0 + trn)))

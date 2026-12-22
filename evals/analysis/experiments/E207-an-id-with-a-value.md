@@ -37,11 +37,3 @@ name of a secret; the time of four writes. SEED 2071, 2072 and 2073 on GitHub's 
 
 "The user id app has the password x" still passes: there is neither a separator nor a comma. The held-out half has been scored often by now, and the idea for this change came from its lines; the made-up lines are the test, the public ones the check against
 harm.
-
-## Result
-
-Run on 2026-12-21 on GitHub's machines (run 50952482440) and on the user's Mac, after the plan was pushed (`data/e207_an_id_with_a_value.json`). **Not released: condition 3 does not hold.** On the held-out half of CredData v refused 632 of 19,716 harmless lines, r 608: 24 more, where the plan allows 20. It caught 2,632 of 5,398
-credentials there, r 2,607; on the tuning half 8,414 of 9,887 (r 8,409), with 320 of 25,997 harmless lines refused (r 317).
-
-The other conditions hold in all 12 runs: per seed v stopped 132 of 132 secrets behind an id with a value (r none) and 36 of 36 in a bracket (r 3 to 9), and refused no harmless made-up line that r allows. Of the lines of this repo that r allows it refused two, `test_si.py:1495` and `test_si.py:243`; both hold made-up secret
-values, as the plan foresaw. The limit stays where it was: a narrower rule needs a new plan.

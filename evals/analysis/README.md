@@ -1387,8 +1387,6 @@ Experiment 205 (`experiments/E205-a-page-that-opens-second-attempt.md`): on a Ma
 
 Experiment 206 (`experiments/E206-the-whole-input.md`): on a Mac the secret guard and the helper dropped everything after the first kilobyte when one letter in it was not ASCII; now all of it is read.
 
-Experiment 207 (`experiments/E207-an-id-with-a-value.md`): `User ID=app, password=...` passes the secret guard since 0.2.105. A repair stopped all made-up lines of this kind but refused 24 harmless lines more on the held-out half of CredData, over the limit of 20. Not released.
-
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

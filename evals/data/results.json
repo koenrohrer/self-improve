@@ -12931,64 +12931,6 @@
     "of": 24
    },
    "decision": "released as 0.2.124"
-  },
-  "E207": {
-   "question": "does an id that has its own value still cover the secret behind it",
-   "sessions": 0,
-   "turns": 0,
-   "plugin": "0.2.124",
-   "stopped_behind_an_id": {
-    "before": 0,
-    "after": 132,
-    "of": 132
-   },
-   "creddata": {
-    "held": {
-     "r": {
-      "caught": [
-       2607,
-       5398
-      ],
-      "false alarms": [
-       608,
-       19716
-      ]
-     },
-     "v": {
-      "caught": [
-       2632,
-       5398
-      ],
-      "false alarms": [
-       632,
-       19716
-      ]
-     }
-    },
-    "tune": {
-     "r": {
-      "caught": [
-       8409,
-       9887
-      ],
-      "false alarms": [
-       317,
-       25997
-      ]
-     },
-     "v": {
-      "caught": [
-       8414,
-       9887
-      ],
-      "false alarms": [
-       320,
-       25997
-      ]
-     }
-    }
-   },
-   "decision": "not released: 24 more harmless lines refused on the held-out half, 20 allowed"
   }
  }
 }
