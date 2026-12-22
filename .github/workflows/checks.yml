@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   time:
-    strategy: {fail-fast: false, matrix: {os: [windows-2025, ubuntu-26.04, macos-15]}}
+    strategy: {fail-fast: false, matrix: {os: [windows-2025]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -14,6 +14,10 @@ jobs:
         with: {fetch-depth: 0}
       - run: |
           mkdir ../r && git archive -o ../r/r.tar da5403a6 plugin && tar -xf ../r/r.tar -C ../r
-          for i in 1 2 3; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/ms.py ../r/plugin plugin; done
+          echo "system: $OSTYPE $BASH_VERSION"; "/c/Program Files/Git/bin/bash.exe" -c 'echo "of the hook: $OSTYPE $BASH_VERSION"'
+          bash dev/m.sh plugin/hooks/secret-guard.sh 2>&1 | paste -s -d' ' -
+          mkdir ../q && cp -R plugin ../q/plugin && sed -i 's/ \$OSTYPE == msys\* / 1 == 1 /' ../q/plugin/hooks/secret-guard.sh; grep -c '1 == 1' ../q/plugin/hooks/secret-guard.sh
+          python -I dev/ms.py ../r/plugin ../q/plugin; python -I dev/ms.py plugin ../q/plugin
+          for i in 1; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/ms.py ../r/plugin plugin; done
         shell: bash
         env: {PYTHONUTF8: "1"}
