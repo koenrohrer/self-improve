@@ -11,5 +11,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: for i in 1 2; do for l in C.UTF-8 C; do echo "== $l"; LC_ALL=$l bash dev/m.sh plugin/hooks/secret-guard.sh || true; done; echo "== none"; bash dev/m.sh plugin/hooks/secret-guard.sh || true; done
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r && git archive -o ../r/r.tar da5403a6 plugin && tar -xf ../r/r.tar -C ../r
+          for i in 1 2 3; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/ms.py ../r/plugin plugin; done
         shell: bash
+        env: {PYTHONUTF8: "1"}
