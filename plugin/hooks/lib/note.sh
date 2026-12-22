@@ -97,7 +97,7 @@ mode_note() {
   local facts=() line
   if [ -z "$remove" ]; then
     while IFS= read -r line || [ -n "$line" ]; do
-      line="${line%$'\r'}"
+      line="${line%$'\r'}"; line="${line#$'\xEF\xBB\xBF'}"      # PowerShell puts a byte order mark in front of what it pipes
       line="${line#"${line%%[![:space:]]*}"}"; line="${line%"${line##*[![:space:]]}"}"
       [ -n "$line" ] || continue
       fact_text "$line"; [ -n "$FT" ] && facts+=("$FT")

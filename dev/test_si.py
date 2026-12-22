@@ -2406,6 +2406,7 @@ for app in ("copilot",) if NT else ("codex", "copilot"):      # saving from ther
     b.run("repo-off", str(b.proj)); rc, out, err = save("portkey", "Not here."); ok(f"save from {app}: a repo where saving is off stays off", out.startswith("Not saved: saving is switched off for this repo") and "Not here." not in b.read("rules/portkey.md"), out + err); b.run("repo-on", str(b.proj))
     b.run("agents", "on", app); rc, out, err = save("portkey", "Read only now."); tell = said(app, start(b, app, first)[1])
     ok(f"save from {app}: back to read only, nothing is saved from there and nobody is told how", out.startswith(f"Not saved: saving from {name} is off") and "Read only now." not in b.read("rules/portkey.md") and "Do not edit or save these notes" in tell and "TOPIC" not in tell, out + tell[:300])
+b = Box(); rc, out, err = b.run("note", "portkey", stdin="\ufeffIt listens on 8787\r\n"); ok("note: the mark that PowerShell puts in front of a text is not saved", out.startswith("Saved: It listens on 8787 ->") and "\ufeff" not in b.read("rules/portkey.md"), repr(out))
 b = agent_box(); shutil.rmtree(b.c / "rules"); b.run("agents", "save", "copilot"); out = start(b, "copilot", "new")[1]
 ok("save from copilot: also a user without any notes is told how", "TOPIC" in said("copilot", out) if out else False, out)
 if NT:      # Codex: the switch says itself that it does not work on Windows yet
