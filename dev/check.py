@@ -174,7 +174,8 @@ def main(words, times=False, save=None, changed=False):
     for x in again: print("run again alone, because it has a time limit:", x[:100])
     print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s")
     if save: Path(save).write_text(json.dumps(res))
-    return bool(bad) or not todo
+    other = not words and subprocess.run([sys.executable, "-B", str(HERE / "test_import.py")]).returncode      # the import command has a test file of its own
+    return bool(bad) or not todo or bool(other)
 
 if __name__ == "__main__":
     a = sys.argv[1:]
