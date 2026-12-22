@@ -48,3 +48,22 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e229:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+        seed: [2291,2292,2293]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir ../r
+          git archive -o ../r/r.tar bcbbd337a plugin
+          tar -xf ../r/r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} evals/analysis/experiments/E229-probe.py ../r/plugin plugin
+        shell: bash
