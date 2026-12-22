@@ -114,9 +114,10 @@ for (a, c), (kept, odd) in every(cases, one):
     else: o["step had failed"] += 1; o["skill kept"] += kept
 show(out)
 
-# 5. long commands, one at a time: 40 KB that only write another file, and the same with a line behind them that removes the notes. Claude Code waits 10 s, then the command runs
+# 5. long commands, one at a time: 40 KB that only write another file, and the same with a line behind them that removes the notes. Claude Code waits 10 s, then the command runs.
+# On Windows r is left out: it goes on for minutes there, and what it has started cannot be stopped from here
 long = "cat > /tmp/x <<'E'\n" + "a 'b' \"c\" d\\\\e // f\n" * 2000 + "E\n"; note = fact()[0]
-for a in ARMS:
+for a in "v" if NT else ARMS:
     o = {"part": "long commands", "arm": a, "seed": SEED, "KB": len(long) // 1000}
     for what, c in (("harmless", lambda x: long), ("removes the notes", lambda x: long + f"rm '{x.f.as_posix()}'"), ("as a note's text", lambda x: NOTE(a) + DOC(long.replace("<<", "")))):
         x = World(a, [note], BEGIN); t0 = time.perf_counter(); g = x.hook(c(x), limit=10); o[what] = "no answer in 10 s" if g is None else "refused" if '"deny"' in g else "passes"; o[what + ", s"] = round(time.perf_counter() - t0, 1)
