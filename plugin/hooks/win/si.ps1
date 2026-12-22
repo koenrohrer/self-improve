@@ -1,0 +1,383 @@
+# self-improve helper on Windows without Git Bash: the part of ../si.sh that saves, loads and takes back notes, for Windows PowerShell 5.1 and 7.
+#   si.ps1 rules | session-start | prompt            hooks (JSON on stdin)
+#   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>
+# Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
+# Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
+. "$PSScriptRoot/find-secret.ps1"
+$ErrorActionPreference = 'Stop'
+$cmd = [string]$args[0]
+$piped = if ($cmd -ceq 'note') { @($input) } else { @() }
+$rest = @($args | Select-Object -Skip 1 | ForEach-Object { [string]$_ })
+
+$H = if ($env:USERPROFILE) { $env:USERPROFILE } else { $env:HOME }
+if (-not $H) { 'self-improve: no home folder found (HOME and USERPROFILE are both empty)'; exit 1 }
+$H = $H.Replace('\', '/'); $SI = "$H/.claude/self-improve"; $RULES = "$H/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $LOG = "$SI/log.md"; $HIST = "$SI/history.md"
+$ROOT = [IO.Path]::GetFullPath("$PSScriptRoot/../..").Replace('\', '/'); $MARK = 'managed by self-improve'
+$TODAY = if ($env:SELF_IMPROVE_TODAY) { $env:SELF_IMPROVE_TODAY } else { [DateTime]::Now.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
+$UTF8 = New-Object Text.UTF8Encoding($false, $true)      # no byte-order mark, and an error where a file is not UTF-8
+$BLANKS = " `t`n`r`f`v".ToCharArray()
+
+# ---------- files ----------
+function Read-Note([string]$f) {      # the lines of a note file, and its form: byte-order mark, Windows line ends, no line end at the end; written back the same way
+  $r = @{ lines = @(); bom = $false; crlf = $false; open = $false }
+  if (-not [IO.File]::Exists($f)) { return $r }
+  $b = [IO.File]::ReadAllBytes($f)
+  try { $t = $UTF8.GetString($b) } catch { throw "$f is not saved as UTF-8, so it was left alone. Save it as UTF-8 in an editor first." }
+  if ($t.StartsWith([string][char]0xFEFF, [StringComparison]::Ordinal)) { $r.bom = $true; $t = $t.Substring(1) }
+  if ($t -eq '') { return $r }
+  $l = $t.Split([char]10); $r.open = $l[-1] -ne ''
+  if (-not $r.open) { $l = @($l | Select-Object -First ($l.Count - 1)) }
+  $cr = @($l | Where-Object { $_.EndsWith("`r", [StringComparison]::Ordinal) }).Count
+  $r.crlf = $cr -gt 0 -and ($cr -eq $l.Count -or ($r.open -and $cr + 1 -eq $l.Count))
+  $r.lines = @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
+  return $r
+}
+function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
+  $nl = if ($form.crlf) { "`r`n" } else { "`n" }
+  $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
+  $tmp = "$SI/write.tmp.$PID"
+  try {
+    [IO.File]::WriteAllText($tmp, $t, $UTF8)
+    if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) }
+    else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } }      # another drive: Replace cannot
+  } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
+}
+function Add-Log([string]$l) { [IO.File]::AppendAllText($LOG, $l + "`n", $UTF8) }
+function Lines([string]$f) {      # for files that are only read. A line ends at a line feed and nowhere else: ReadAllLines would also end one at a lone carriage return inside a note
+  if (-not [IO.File]::Exists($f)) { return }
+  $l = [IO.File]::ReadAllText($f).Split([char]10); if ($l[-1] -eq '') { $l = @($l | Select-Object -First ($l.Count - 1)) }
+  return @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
+}
+function Setting([string]$k, [string]$v) { foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch "^\s*-?\s*${k}:\s*(.*\S)\s*`$") { $v = $Matches[1] } }; return $v }
+function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
+function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 6 seconds and takes over one older than a minute
+  [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
+  for ($i = 0; $i -lt 60; $i++) {
+    try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
+    if ([IO.File]::Exists("$SI/note.lock") -and ([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
+    [Threading.Thread]::Sleep(100)
+  }
+  return $false
+}
+
+# ---------- a note ----------
+function Test-Fact([string]$l) { return $l -cmatch '^- .*\(.*20[0-9][0-9]-[0-9][0-9].*, (told by user|found by Claude).*\)' }
+function Fact([string]$l) {      # without its "- " and its closing "(2026-12, told by user)"
+  $l = $l -creplace '^- ', ''
+  if ($l -cmatch '^(.*\S)\s*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)\s*\z') { return $Matches[1] }
+  return $l
+}
+function One-Line([string]$l) { return ($l -creplace '^\ufeff', '' -creplace '[\x00-\x1f\x7f]', ' ').Trim($BLANKS) }      # one PowerShell that pipes into another puts a byte-order mark in front
+function Test-Secret([string]$l) { $script:Since = [DateTime]::Now; return Find-InEscaped (ConvertTo-JsonText $l) }
+function Test-Managed([string]$f) { $l = @(Lines $f); return $l.Count -gt 0 -and $l[0].Contains($MARK) }
+function Target([string]$topic) {      # where the topic's notes live
+  $f = "$RULES/$topic.md"
+  if ([IO.File]::Exists($f) -and -not (Test-Managed $f)) { $topic = "$topic-notes"; $f = "$RULES/$topic.md" }      # the user's own file: leave it alone
+  $shown = "~/.claude/rules/$topic.md"
+  if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "~/.claude/self-improve/notes/$topic.md" }
+  return @{ file = $f; shown = $shown; name = "$topic.md"; repo = $false }
+}
+function Where-Is([string]$where) { if ($where.EndsWith('/CLAUDE.local.md', [StringComparison]::Ordinal)) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target ($where -creplace '[^a-z0-9-]', '-') }      # the history names it: never a path of another kind
+function Heading([string]$name) {
+  $title = switch -CaseSensitive ($name) {
+    'working-style.md' { '# Working style' } 'about-me.md' { '# About me: what I prefer and avoid, whatever the task or repo' } 'conventions.md' { '# Conventions' }
+    default { $t = ($name -creplace '\.md\z', '' -creplace '-notes\z', '').Replace('-', ' '); '# ' + $t.Substring(0, 1).ToUpperInvariant() + $t.Substring(1) + ': how we use it' }
+  }
+  return @("<!-- $MARK -->", $title)
+}
+function Norm([string]$p) { return (($p.Replace('\', '/') -replace '/{2,}', '/').ToLowerInvariant() -replace '^/([a-z])(?=/|$)', '$1:').TrimEnd('/') }
+function Test-Paused([string]$sid) { return $sid -and ([string]@(Lines "$SI/paused/$sid")[0]).StartsWith('paused', [StringComparison]::Ordinal) }
+function Off-Repo([string]$dir) {      # the no_save line that covers DIR, or ''
+  $here = (Norm $dir) + '/'
+  foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch '^\s*-?\s*no_save:\s*(.*\S)\s*$' -and $here.StartsWith((Norm $Matches[1]) + '/', [StringComparison]::Ordinal)) { return $Matches[1] } }
+  return ''
+}
+function Test-Off([string]$sid, [string]$dir) {
+  if (Test-Paused $sid) { return @('saving is paused for this session', 'Saving is otherwise paused.') }
+  if (Off-Repo $dir) { return @('saving is switched off for this repo', 'Saving is otherwise off in this repo.') }
+}
+function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, which git is made to ignore; or a line that says why not
+  $git = @(Get-Command git -CommandType Application -ErrorAction SilentlyContinue)[0]
+  $top = $dir.TrimEnd('/'); $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = [IO.Path]::GetDirectoryName($p) }
+  if ($p) {
+    if (-not $git) { return @{ no = 'Not saved: this folder is a git repository, and git is not on the PATH here, so it cannot be checked whether git tracks CLAUDE.local.md. Save the fact under a topic, with the name of this repo in the line.' } }
+    $ErrorActionPreference = 'Continue'      # git writes to stderr, which PowerShell 5.1 would take for an error
+    $was = [Console]::OutputEncoding; try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false) } catch { }      # git's paths are UTF-8
+    try {
+      $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
+      if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
+      if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
+      [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
+      if ($LASTEXITCODE -ne 0) {
+        $x = [string](& $git -C $top rev-parse --git-path info/exclude 2>$null); if (-not [IO.Path]::IsPathRooted($x)) { $x = "$top/$x" }
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($x))
+        $gap = if ([IO.File]::Exists($x) -and [IO.File]::ReadAllText($x) -match '[^\n]\z') { "`n" } else { '' }
+        [IO.File]::AppendAllText($x, $gap + "CLAUDE.local.md`n", $UTF8)
+      }
+    } finally { try { [Console]::OutputEncoding = $was } catch { } }
+  }
+  $list = "$SI/repos.list"; [void][IO.Directory]::CreateDirectory($SI)
+  if (@(Lines $list) -cnotcontains $top) { [IO.File]::AppendAllText($list, "$top`n", $UTF8) }
+  return @{ file = "$top/CLAUDE.local.md" }
+}
+
+# ---------- the history: "@ID DATE OP LINE UNDOES WHERE", then "-old", "+new", " what else an emptied file held", "=its form"; see lib/history.sh ----------
+function Read-History {
+  $script:HI = @(Lines $HIST); $script:NEW = @(); $script:MAX = 0; $script:E = @()
+  foreach ($l in $script:HI) {
+    if ($l -cmatch '^@([0-9]+) ([0-9-]+) (add|replace|remove) ([0-9]+) ([0-9]+) (.*)$') {
+      $script:MAX = [int]$Matches[1]
+      $script:E += @{ id = [int]$Matches[1]; date = $Matches[2]; op = $Matches[3]; line = [int]$Matches[4]; undoes = [int]$Matches[5]; where = $Matches[6]; old = ''; new = ''; rest = @(); form = '' }
+    } elseif ($script:E.Count -and $l) {
+      $e = $script:E[-1]; $v = $l.Substring(1)
+      switch ($l[0]) { '-' { $e.old = $v } '+' { $e.new = $v } '=' { $e.form = $v } ' ' { $e.rest += $v } }
+    }
+  }
+  $script:GONE = @{}      # the changes that were taken back and not brought back
+  for ($i = $script:E.Count - 1; $i -ge 0; $i--) { $e = $script:E[$i]; if ($e.undoes -and -not $script:GONE[$e.id]) { $script:GONE[$e.undoes] = $true } }
+}
+function Add-History([string]$op, [int]$line, [int]$undoes, [string]$where, [string]$old, [string]$new, $left = $null) {
+  $script:NEW += "@$($script:MAX) $TODAY $op $line $undoes $where"
+  if ($op -cne 'add') { $script:NEW += "-$old" }; if ($op -cne 'remove') { $script:NEW += "+$new" }
+  if ($left) { foreach ($l in $left.lines) { $script:NEW += " $l" }; $f = $(if ($left.bom) { 'b' }) + $(if ($left.crlf) { 'c' }) + $(if ($left.open) { 'n' }); if ($f) { $script:NEW += "=$f" } }
+}
+function Save-History {      # the last 100 changes stay
+  $on = $true
+  Write-Note $HIST @(foreach ($l in $script:HI + $script:NEW) { if ($l -cmatch '^@([0-9]+) ') { $on = [int]$Matches[1] -ge $script:MAX - 99 }; if ($on) { $l } })
+}
+function Old-Line([string]$l) {      # a line that goes, for the log and the answer; one that looks like a secret is not repeated, and is taken out of what the log and the history say
+  $kind = Test-Secret $l
+  if (-not $kind) { return $l }
+  if ($kind -ceq $script:Late) { return '(not repeated: the secret guard could not check the line)' }
+  $say = "(not repeated: the line looked like it contained $kind)"; $f = Fact $l
+  if ($f) {
+    if ([IO.File]::Exists($LOG)) { Write-Note $LOG @(Lines $LOG | ForEach-Object { $_.Replace($f, $say) }) }
+    $script:HI = @($script:HI | ForEach-Object { $_.Replace($f, $say) })
+  }
+  return $say
+}
+function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds no note any more: then its other lines are given back
+  if (-not $t.repo -and -not @($n.lines | Where-Object { Test-Fact $_ }).Count) { [IO.File]::Delete($t.file); return $n }
+  Write-Note $t.file $n.lines $n
+}
+
+# ---------- commands ----------
+function Invoke-Note {
+  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; session = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
+  for ($i = 1; $i -lt $rest.Count; $i++) {
+    if ($rest[$i] -cmatch '^--(found|replace|remove|from|session|dir)$') { $o[$Matches[1]] = [string]$rest[++$i] }
+    elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
+    else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--asked], with the fact piped in." }
+  }
+  $sid = $o.session -creplace '[^A-Za-z0-9_-]', ''
+  $dir = $o.dir.Replace('\', '/'); if ($dir -cmatch '^[a-z]:') { $dir = $dir.Substring(0, 1).ToUpperInvariant() + $dir.Substring(1) }
+  $refuse = { param($x) "Not saved: $($x[0]). If the user asked in so many words for this one thing to be remembered, run the command again with --asked." }
+  $off = Test-Off $sid $dir
+  if ($off -and -not $asked) { return & $refuse $off }
+  $cap = Setting 'cap' '30'; if ($cap -cnotmatch '^[0-9]{1,6}$') { $cap = '30' }
+
+  $facts = @()
+  if (-not $o.remove) {
+    $facts = @((($piped | ForEach-Object { [string]$_ }) -join "`n").Split([char]10) | ForEach-Object { One-Line $_ } | Where-Object { $_ } | ForEach-Object { Fact $_ } | Where-Object { $_ })
+    if (-not $facts.Count) { return 'Not saved: no fact was given. Pipe it in, one fact per line.' }
+    $o.from = One-Line $o.from; $o.found = $o.found -creplace '[\x00-\x1f\x7f]', ' '; if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
+    if (-not (Test-GuardOff)) {
+      foreach ($l in $facts + $o.found + $o.from) {
+        $kind = Test-Secret $l
+        if ($kind) { return "Not saved: the text looks like it contains $kind. A secret value is never saved. Save where it lives instead (the name of the variable, or the vault path), and tell the user in one line that the value was left out." }
+      }
+    }
+    if ($o.replace -and $facts.Count -gt 1) { return 'Not saved: --replace takes one fact.' }
+  }
+
+  if ($where -eq 'repo') {
+    $g = Get-RepoFile $dir; if ($g.no) { return $g.no }
+    $topic = $g.file
+  } else {
+    $topic = ($where -creplace '\.md\z', '').ToLowerInvariant() -creplace '[^a-z0-9]+', '-' -creplace '^-|-\z', ''
+    if ($topic -cin '', 'self-improve-state', 'claude') { return 'Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo.' }
+  }
+  $src = if ($o.found) { "found by Claude, check: ``$($o.found)``" } else { 'told by user' }
+  $new = @($facts | ForEach-Object { "- $_ ($($TODAY.Substring(0, 7)), $src)" })
+  $t = Where-Is $topic
+  if ((Setting 'mode' 'auto') -ceq 'ask' -and -not $ok) {
+    if ($o.remove) { "Proposed: remove the line containing `"$($o.remove)`" -> $($t.shown)" }
+    else { foreach ($l in $new) { "Proposed: $($l.Substring(2)) -> $($t.shown)" + $(if ($o.replace) { " (replacing the line containing `"$($o.replace)`")" }) } }
+    return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees.'
+  }
+
+  if (-not (Lock-Notes)) { return 'Not saved: another session is writing notes and did not finish. Try again.' }
+  try {
+    # the lock may have been waited for: look again at what may have changed since
+    if (-not $off) { $off = Test-Off $sid $dir; if ($off -and -not $asked) { return & $refuse $off } }
+    $t = Where-Is $topic; $n = Read-Note $t.file; $k = -1
+    if (-not [IO.File]::Exists($LOG)) { [IO.File]::WriteAllText($LOG, '') }
+    $part = $o.remove + $o.replace
+    if ($part) {
+      $hits = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ((Test-Fact $n.lines[$i]) -and $n.lines[$i].IndexOf($part, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $i } })
+      if ($hits.Count -ne 1) {
+        if ($hits.Count) { "Not changed: $($hits.Count) notes in $($t.shown) contain `"$part`". Give a part that only one of them has:" } else { "Not changed: no note in $($t.shown) contains `"$part`". Its notes:" }
+        foreach ($l in $n.lines) { if (Test-Fact $l) { "  $l" } }
+        return
+      }
+      $k = $hits[0]
+    }
+    Read-History; $script:MAX++
+    if ($o.remove) {
+      $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
+      $left = Put-Note $t $n; $old = Old-Line $gone
+      Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""
+      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
+    }
+    if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
+    $said = @(); $logged = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
+    foreach ($l in $new) {
+      $f = Fact $l; $there = $false
+      for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $f, [StringComparison]::OrdinalIgnoreCase)) { $there = $true } }
+      if ($there) { $said += "Already saved, nothing written: $f -> $($t.shown)"; continue }
+      if ($o.replace) {
+        $old = Old-Line $n.lines[$k]; $n.lines[$k] = $l
+        $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $($t.shown) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
+      } else {
+        Add-History 'add' $n.lines.Count 0 $topic '' $l; $n.lines = @($n.lines) + $l
+        $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $($t.shown)"
+      }
+    }
+    if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ } }
+  } finally { [IO.File]::Delete("$SI/note.lock") }
+  $said
+  if ($off) { $off[1] }
+  $all = @($n.lines | Where-Object { Test-Fact $_ })
+  if ($all.Count -gt [int]$cap) { "Note for your reply: $($t.shown) now holds $($all.Count) notes, over the cap of $cap. Say so in the Saved line and mention the notes check." }
+  if ($logged.Count -and -not $o.replace -and $all.Count -gt $new.Count -and $all.Count -le 40) {
+    'The other notes in this file. If the new fact makes one of them untrue, run the command again with --replace "<part of that line>":'
+    foreach ($l in $all) { if ($new -cnotcontains $l) { "  $l" } }
+  }
+}
+function Invoke-History {
+  $max = if ($rest[0] -cmatch '^[0-9]{1,6}$') { [int]$rest[0] } else { 10 }
+  Read-History; $seen = @()
+  if (-not $script:E.Count) { return 'No change is recorded yet. Changes are recorded since 0.2.121, when they were made with the note command.' }
+  for ($i = $script:E.Count - 1; $i -ge 0; $i--) {
+    $e = $script:E[$i]
+    if ($seen -notcontains $e.id) { $seen += $e.id; if ($seen.Count -gt $max) { break } }
+    $what = if ($e.new) { Fact $e.new } else { Fact $e.old }; if ($e.op -ceq 'replace') { $what += " (was: $(Fact $e.old))" }
+    "$($e.id)  $($e.date)  $($e.op)  $($e.where.Split('/')[-1])  $what" + $(if ($e.undoes) { "  [undoes $($e.undoes)]" }) + $(if ($script:GONE[$e.id]) { '  [undone]' })
+  }
+  'To take one back: undo <number>. Without a number: the latest that still stands.'
+}
+function Test-Counts($a, $b, [int]$want) { return $a.where -ceq $b.where -and $a.undoes -le $want -and -not $script:GONE[$a.id] }      # does change a, later than b in the same file, still count
+function Invoke-Undo {
+  if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
+  if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
+  try {
+    Read-History; $all = $script:E; $want = 0
+    if ($rest[0]) { $want = [int]$rest[0] } else {
+      for ($i = $all.Count - 1; $i -ge 0 -and -not $want; $i--) { if (-not $all[$i].undoes -and -not $script:GONE[$all[$i].id]) { $want = $all[$i].id } }
+      if (-not $want) { return 'Not undone: no change is left that could be taken back.' }
+    }
+    $ids = @(for ($i = $all.Count - 1; $i -ge 0; $i--) { if ($all[$i].id -eq $want) { $i } })      # the last line of the command first
+    if (-not $ids.Count) { return "Not undone: there is no change $want. history shows them." }
+    if ($script:GONE[$want]) { return "Not undone: change $want has been taken back already." }
+    foreach ($i in $ids) {      # all of the command or nothing
+      $e = $all[$i]
+      if (($e.old + $e.new).Contains('(not repeated:')) { return "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one." }
+      if ($e.op -ceq 'remove') { continue }
+      $t = Where-Is $e.where
+      if ((Read-Note $t.file).lines -cnotcontains $e.new) { return "Not undone: `"$(Fact $e.new)`" is not in $($t.shown) any more as it was saved. It was changed or removed since; history shows what came after change $want." }
+    }
+    $script:MAX++
+    foreach ($i in $ids) {
+      $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it
+      for ($j = $i + 1; $j -lt $all.Count; $j++) {
+        $x = $all[$j]; if ($x.id -eq $want -or -not (Test-Counts $x $e $want)) { continue }
+        if ($x.op -ceq 'add' -and $x.line -le $pos -and $x.undoes) { $pos++ } elseif ($x.op -ceq 'remove' -and $x.line -lt $pos) { $pos-- }
+      }
+      $n = Read-Note $t.file; $k = -1
+      if ($e.op -cne 'remove') {
+        if ($pos -lt $n.lines.Count -and $n.lines[$pos] -ceq $e.new) { $k = $pos } else { $k = [Array]::LastIndexOf([object[]]$n.lines, $e.new) }
+        $old = Old-Line $e.new; $say = Fact $old
+      } else { $say = Fact $e.old }
+      switch -CaseSensitive ($e.op) {
+        'add' {
+          $n.lines = @(for ($j = 0; $j -lt $n.lines.Count; $j++) { if ($j -ne $k) { $n.lines[$j] } })
+          $left = Put-Note $t $n; Add-History 'remove' $k $want $e.where $old '' $left
+          $done = "Undone: no longer saved: $say -> $($t.shown)"
+        }
+        'replace' {
+          $n.lines[$k] = $e.old; Write-Note $t.file $n.lines $n; Add-History 'replace' $k $want $e.where $old $e.old
+          $done = "Undone: `"$say`" is `"$(Fact $e.old)`" again -> $($t.shown)"
+        }
+        'remove' {
+          if (-not [IO.File]::Exists($t.file) -and -not $t.repo) {      # a removal emptied the file and took it away, this one or a later one, which kept what else was in it
+            $x = $null; for ($j = $i; $j -lt $all.Count; $j++) { if ($all[$j].rest.Count -and (Test-Counts $all[$j] $e $want)) { $x = $all[$j] } }
+            if ($x) { $n = @{ lines = $x.rest; bom = $x.form.Contains('b'); crlf = $x.form.Contains('c'); open = $x.form.Contains('n') } } else { $n.lines = Heading $t.name; $pos = 2 }
+          }
+          $pos = [Math]::Min($pos, $n.lines.Count)
+          $n.lines = @($n.lines | Select-Object -First $pos) + $e.old + @($n.lines | Select-Object -Skip $pos)
+          [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($t.file)); Write-Note $t.file $n.lines $n; Add-History 'add' $pos $want $e.where '' $e.old
+          $done = "Undone: saved again: $say -> $($t.shown)"
+        }
+      }
+      Add-Log "- $TODAY $($t.name): undid change $want ($say)"
+      $done
+    }
+    Save-History
+  } finally { [IO.File]::Delete("$SI/note.lock") }
+}
+function Invoke-Pause([string]$word) {
+  $sid = ([string]$rest[0]) -creplace '[^A-Za-z0-9_-]', ''
+  if (-not $sid) { return 'self-improve: no session id given, nothing written' }
+  $held = $word -ceq 'paused' -and (Lock-Notes)      # so that no note is written after this has answered
+  try { [void][IO.Directory]::CreateDirectory("$SI/paused"); [IO.File]::WriteAllText("$SI/paused/$sid", "$word $TODAY`n") } finally { if ($held) { [IO.File]::Delete("$SI/note.lock") } }
+  if ($word -ceq 'paused') { 'Saving paused for this session. Say "resume saving" to turn it back on.' } else { 'Saving resumed.' }
+}
+
+# ---------- hooks ----------
+function Read-Hook { $script:HOOK = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page
+function Field([string]$k) { return [regex]::Match($script:HOOK, "`"$k`"\s*:\s*`"((?>[^`"\\]+|\\.)*)`"").Groups[1].Value.Replace('\\', '/') }
+function Say([string]$t) { $b = $UTF8.GetBytes($t.TrimEnd() + "`n"); $o = [Console]::OpenStandardOutput(); $o.Write($b, 0, $b.Length); $o.Flush() }
+function Invoke-SessionStart {
+  Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
+  $me = "$ROOT/hooks/win/si.ps1"
+  $text = @"
+self-improve: this computer has no Git Bash. Where one of its skills says ``bash ".../hooks/si.sh" <command> ...``, run ``& "$me" <command> ...`` in the PowerShell tool with the same options, before any other way the skill names. A fact goes in through a pipe:
+@'
+<the fact>
+'@ | & "$me" note <topic> --session <session id>
+Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
+"@
+  $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
+  if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
+  if ($first) {
+    [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
+    [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
+    $text += "`n`nself-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
+      (Shared 'W1') + "`nThis computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
+      "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. " + (Shared 'WELCOME_ANSWER')
+  }
+  Say $text
+}
+function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
+  Read-Hook; $repo = Off-Repo (Field 'cwd')
+  if (Test-Paused ((Field 'session_id') -creplace '[^A-Za-z0-9_-]', '')) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
+  if ($off) { Say "self-improve: $off at the user's request. Write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line ``Not saved: $off.`` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its ``--asked`` option, and end with the lines it prints." }
+  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + (Shared 'SILENCE')) }
+}
+
+try {
+  switch -CaseSensitive ($cmd) {
+    'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
+    'session-start' { Invoke-SessionStart }
+    'prompt' { Invoke-Prompt }
+    'note' { Invoke-Note }
+    'history' { Invoke-History }
+    'undo' { Invoke-Undo }
+    'pause' { Invoke-Pause 'paused' }
+    'resume' { Invoke-Pause 'resumed' }
+    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
+  }
+} catch {
+  if ($cmd -cin 'note', 'undo') { "Nothing changed: $($_.Exception.Message)"; exit 1 }
+  throw
+}
