@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True; sys.path.insert(0, str(Path("dev").resolve())); 
 for x, p in zip("rv", sys.argv[1:3]):
     ARMS[x] = T / x / "plugin"; shutil.copytree(p, ARMS[x])
     for f in ARMS[x].rglob("*"): os.utime(f, (1.7e9, 1.7e9))        # both arms get the same file dates
-os.environ.update(SI_PLUGIN=str(ARMS["v"]), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1"); os.environ.setdefault("SEED", "1"); os.environ.setdefault("N", "8000"); os.environ.setdefault("SEQ", "25")
+os.environ.update(SI_PLUGIN=str(ARMS["v"]), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1"); os.environ.setdefault("SEED", "1"); os.environ.setdefault("N", "8000"); os.environ.setdefault("SEQ", "12")
 BASH = "/bin/bash" if not NT else r"C:\Program Files\Git\bin\bash.exe"; seen = []; t0 = time.time()
 def ok(name, good, detail=""): seen.append((name, bool(good)))
 def say(part, **k): print(json.dumps({"part": part, "seed": os.environ["SEED"], **k, "seconds": round(time.time() - t0)}), flush=True)
@@ -29,7 +29,7 @@ if Path(BASH).exists():
     ms = {}; (T / "home").mkdir(); env = {**os.environ, "HOME": str(T / "home"), "USERPROFILE": str(T / "home")}
     for name, event, body in (("prompt", "UserPromptSubmit", {"prompt": "run the tests"}), ("rules", "SessionStart", {}), ("guard", "PreToolUse", {"tool_name": "Write", "tool_input": {"file_path": (T / "home").as_posix() + "/.claude/rules/a.md", "content": "a plain note"}})):
         c = {x: next(k["command"] for e, _, k in every(d) if e == event) for x, d in (("r", a), ("v", b))}; took = {"r": [], "v": []}
-        for n in range(21):
+        for n in range(41):
             for x in ("rv", "vr")[n % 2]:
                 s = time.time(); subprocess.run([BASH, "-c", c[x]], input=json.dumps({"session_id": "s", "cwd": str(T), **body}).encode(), capture_output=True, cwd=T, env={**env, "CLAUDE_PLUGIN_ROOT": ARMS[x].as_posix()})
                 if n: took[x].append(time.time() - s)

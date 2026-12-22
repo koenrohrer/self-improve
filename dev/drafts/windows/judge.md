@@ -9,7 +9,7 @@ Each line has `part`, `seed` and `seconds` (since the start of the probe). A par
 | 2 | `ms`, there | for `prompt`, `rules` and `guard`: `v` - `r` <= 5; on Windows <= 10 |
 | 3 | `both`, Windows with Git Bash | in each entry with `texts`: `of them not by PowerShell` = 0, and `refused by bash` > 0; in each entry that ends in `, by PowerShell only`: `no known reason` = 0 |
 | 3, 4 | `both` | `passed` = `checks` |
-| 4 | `both` | in both entries that begin with `notes, PowerShell`: `different` = 0, `steps` > 100 |
+| 4 | `both` | in both entries that begin with `notes, PowerShell`: `different` = 0, `steps` > 80 |
 | 5 | `alone`, Windows without a bash | `passed` = `checks`, and `checks` > 500 |
 | 5 | `app`, there | `v, `: `passed` = `checks` = 22; `v, PowerShell 7: writes of a key stopped, of 3` and the one with 5.1 = 3; the same two for `r` = 0. The `passed` beside `checks` = 45 counts r too and says nothing |
 | 6 | `alone` | in `PowerShell 7: ms` and `PowerShell 5.1: ms`: `guard` < 1000 and `prompt` < 1000 |

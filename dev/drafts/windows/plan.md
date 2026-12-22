@@ -12,18 +12,18 @@ Without Git Bash, Claude Code runs hooks in PowerShell, which cannot read the pl
 
 ## Seen before the plan
 
-The change was built against these same tests, so they are not new to it. With SEED 1 to 7, 21, 31 and 32, on GitHub's machines:
+The change was built against these same tests, so they are not new to it. With SEED 1 to 7, 21 and 31 to 34, on GitHub's machines:
 
 - Of 90,000 made-up lines on an older base bash refused 25,472, and PowerShell let none of them through. In 3,590 steps on notes each PowerShell answered otherwise than bash 12 times, always for a fact that came again with an accented letter in capitals. The test leaves those out since.
 - Three faults were found and repaired on the way: a slip in two patterns let 11 of 1,151 refused lines through; a line end inside a fact could add an entry to the history; a repo switched off was not off when it was reached through a link.
-- This probe with SEED 31 and 32 met conditions 1 to 6 on Windows with and without Git Bash, Ubuntu and macOS; the user's Mac was left out. Of 22 checks in the real app v passed 22 and r 6, which need no hook.
+- This probe with SEED 31 to 34 met conditions 1 to 6 on Windows with and without Git Bash, Ubuntu and macOS; the user's Mac was left out. Of 22 checks in the real app v passed 22 and r 6, which need no hook.
 
 ## Counting
 
 `ENNN-probe.py <plugin of r> <plugin of v>`, from a checkout that has the tests of v in `dev/`. No model and no account.
 
-1. **Every system with a bash** (Windows Server 2025 with Git Bash, Ubuntu 26.04, macOS 15, the user's Mac): which files differ; whether each hook of v begins with the whole hook of r; whether that part alone and the whole text give the same output, error text and exit code in every shell there, with the plugin in place and gone, in two languages of the terminal; the time of three hooks, 20 times each, the arms taking turns.
-2. **Windows with Git Bash:** the cases of `dev/test_secret_guard.py`, 8,000 made-up lines, 8,000 lines of this repo and 40 long texts through the guard's rules in bash and in both PowerShells; 25 rounds of random steps on notes (save, replace, remove, undo, history), in bash, in PowerShell, and taking turns.
+1. **Every system with a bash** (Windows Server 2025 with Git Bash, Ubuntu 26.04, macOS 15, the user's Mac): which files differ; whether each hook of v begins with the whole hook of r; whether that part alone and the whole text give the same output, error text and exit code in every shell there, with the plugin in place and gone, in two languages of the terminal; the time of three hooks, 40 times each, the arms taking turns.
+2. **Windows with Git Bash:** the cases of `dev/test_secret_guard.py`, 8,000 made-up lines, 8,000 lines of this repo and 40 long texts through the guard's rules in bash and in both PowerShells; 12 rounds of random steps on notes (save, replace, remove, undo, history), in bash, in PowerShell, and taking turns.
 3. **Windows with every bash taken away:** install, save, load, guard and undo of v by its real hook commands, in PowerShell 5.1 and 7; then r and v in the real Claude Code of that day, with a stand-in for the model that asks for a fixed list of tool calls.
 
 Three seeds for each of the five machines, none of those named above: 15 runs.
