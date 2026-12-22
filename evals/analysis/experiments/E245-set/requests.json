@@ -1,0 +1,502 @@
+[
+ {
+  "topic": "git",
+  "note": 0,
+  "request": "I'm picking up OPS-4412, the coupon rounding thing, check out something fresh off main for it"
+ },
+ {
+  "topic": "git",
+  "note": 1,
+  "request": "The device folks' long-running line is 60 behind main, replay it on top so the history is linear"
+ },
+ {
+  "topic": "git",
+  "note": 2,
+  "request": "New starter on a hand-me-down ThinkPad can't get any code up to the remote, it errors before anything leaves the machine. What's wrong?"
+ },
+ {
+  "topic": "git",
+  "note": 3,
+  "request": "save my invoice rounding changes with a decent message and open the PR"
+ },
+ {
+  "topic": "jenkins",
+  "note": 0,
+  "request": "The Windows setup .exe job died with \"disk full\", can you kick it off again?"
+ },
+ {
+  "topic": "jenkins",
+  "note": 1,
+  "request": "Add a retry option to the deploy() helper that all our pipelines import"
+ },
+ {
+  "topic": "jenkins",
+  "note": 3,
+  "request": "CI has been stuck for 40 minutes pushing the zip to storage, kill it and go again"
+ },
+ {
+  "topic": "gradle",
+  "note": 0,
+  "request": "Compiles fine on my laptop, but on CI the Android app can't fetch anything from Maven Central, it just times out. Can you fix that?"
+ },
+ {
+  "topic": "gradle",
+  "note": 1,
+  "request": "Android Studio keeps nagging that our build tool is outdated, move us to the latest"
+ },
+ {
+  "topic": "gradle",
+  "note": 3,
+  "request": "Add okhttp 5 to the courier Android app so I can use it in the login screen"
+ },
+ {
+  "topic": "webpack",
+  "note": 0,
+  "request": "Switch our frontend to modern-only JS output and drop the IE-era polyfills, nobody needs those anymore"
+ },
+ {
+  "topic": "webpack",
+  "note": 1,
+  "request": "Add a country picker with flags to the registration form, some npm library is fine"
+ },
+ {
+  "topic": "webpack",
+  "note": 2,
+  "request": "Compiling the frontend takes 9 minutes on every pull request, can you speed it up?"
+ },
+ {
+  "topic": "webpack",
+  "note": 3,
+  "request": "Prod errors from the frontend are minified gibberish, get me readable stack traces"
+ },
+ {
+  "topic": "graphql",
+  "note": 1,
+  "request": "Past purchases page does two round trips to load everything, collapse it into one"
+ },
+ {
+  "topic": "graphql",
+  "note": 2,
+  "request": "rip customer.faxNumber out of the schema, the iOS and Android clients stopped asking for it yesterday"
+ },
+ {
+  "topic": "graphql",
+  "note": 3,
+  "request": "Let clients query what shipping cost on each basket, so add it to the schema and the resolver"
+ },
+ {
+  "topic": "sentry",
+  "note": 0,
+  "request": "Set up a ping in chat for when exceptions on the payment page spike"
+ },
+ {
+  "topic": "sentry",
+  "note": 1,
+  "request": "There are 300 unresolved crashes from the Galaxy Tab 4s, start fixing the top ones"
+ },
+ {
+  "topic": "sentry",
+  "note": 2,
+  "request": "We barely see any traces for slow requests, crank up tracesSampleRate so I get more"
+ },
+ {
+  "topic": "vault",
+  "note": 0,
+  "request": "Refund worker gets a 403 pulling the Stripe key from the secret store, sort out its policy"
+ },
+ {
+  "topic": "vault",
+  "note": 1,
+  "request": "My soak run on staging died after about 60 minutes with \"database credentials denied\", what happened?"
+ },
+ {
+  "topic": "vault",
+  "note": 2,
+  "request": "Store the SMTP password for the newsletter worker alongside our other secrets"
+ },
+ {
+  "topic": "vault",
+  "note": 3,
+  "request": "Every service says the secret store is locked since last night's patching, can you get it open again?"
+ },
+ {
+  "topic": "argo-cd",
+  "note": 0,
+  "request": "Merged the bookkeeping fix two hours ago and the cluster still has the old image, why hasn't it rolled out?"
+ },
+ {
+  "topic": "argo-cd",
+  "note": 1,
+  "request": "Bump the memory limit for the invoice pods to 2Gi"
+ },
+ {
+  "topic": "argo-cd",
+  "note": 2,
+  "request": "The product lookup deployment has been yellow with a diff for days, get it green"
+ },
+ {
+  "topic": "argo-cd",
+  "note": 3,
+  "request": "New pricing image looks fine on the dev cluster, roll it out to production this afternoon"
+ },
+ {
+  "topic": "swagger",
+  "note": 0,
+  "request": "The online reference resellers use says the default limit is 50 but it's 100. Correct it please"
+ },
+ {
+  "topic": "swagger",
+  "note": 1,
+  "request": "Document the new POST /returns call in our OpenAPI reference"
+ },
+ {
+  "topic": "swagger",
+  "note": 2,
+  "request": "I added /ops/flush-cache to the backend, regenerate the OpenAPI file and publish it"
+ },
+ {
+  "topic": "swagger",
+  "note": 3,
+  "request": "A reseller says the orders they created from the interactive OpenAPI page yesterday are gone, did we lose data?"
+ },
+ {
+  "topic": "poetry",
+  "note": 1,
+  "request": "Pulled the latest and there are <<<<<<< markers all over the pinned Python package hashes, sort them out"
+ },
+ {
+  "topic": "poetry",
+  "note": 2,
+  "request": "Setting up the Python project from home and our own libraries just time out, the PyPI ones are fine"
+ },
+ {
+  "topic": "poetry",
+  "note": 3,
+  "request": "Move numpy to 2.x in the pricing model, pyproject is still on 1.26"
+ },
+ {
+  "topic": "sonarqube",
+  "note": 1,
+  "request": "Static analysis flagged this line as SQL injection but it's a constant, just dismiss it"
+ },
+ {
+  "topic": "sonarqube",
+  "note": 2,
+  "request": "I pushed a fix to the embedded C code yesterday and static analysis still shows the old problem. Is something broken?"
+ },
+ {
+  "topic": "sonarqube",
+  "note": 3,
+  "request": "Static analysis shows 4,000 copy-paste issues, start cleaning up the worst files"
+ },
+ {
+  "topic": "figma",
+  "note": 0,
+  "request": "Code up the returns screen from the designer's mockups"
+ },
+ {
+  "topic": "figma",
+  "note": 1,
+  "request": "Gaps between the cards look off compared with the mockup, set them to the standard 8/16/24"
+ },
+ {
+  "topic": "figma",
+  "note": 3,
+  "request": "Grab the new basket and lorry pictograms from the mockups and add them to the self-service terminals"
+ },
+ {
+  "topic": "jira",
+  "note": 0,
+  "request": "Close out PAY-318 for me, the fix is live"
+ },
+ {
+  "topic": "jira",
+  "note": 1,
+  "request": "The pickers say the pack list prints twice, can you write that up as an issue for someone?"
+ },
+ {
+  "topic": "jira",
+  "note": 3,
+  "request": "Raise an issue for the blurry logo on receipts, I looked at the sprint overview and nobody has mentioned it"
+ },
+ {
+  "topic": "slack",
+  "note": 1,
+  "request": "Marta okayed dropping the old CSV export in a private chat this morning, so go ahead and remove it"
+ },
+ {
+  "topic": "slack",
+  "note": 2,
+  "request": "I need a throwaway login to try the gift card flow, where do I find one?"
+ },
+ {
+  "topic": "slack",
+  "note": 3,
+  "request": "Post something to the whole company that the lift is broken, and make sure everyone gets notified"
+ },
+ {
+  "topic": "zendesk",
+  "note": 1,
+  "request": "The shopper in case 88213 wants to know why their parcel label was blank, write back and explain the bug"
+ },
+ {
+  "topic": "zendesk",
+  "note": 2,
+  "request": "Someone has been waiting three weeks for their money back, send them the canned apology"
+ },
+ {
+  "topic": "zendesk",
+  "note": 3,
+  "request": "A primary teacher wrote in about a missing delivery and I can't find the case in the main inbox, where is it?"
+ },
+ {
+  "topic": "netsuite",
+  "note": 0,
+  "request": "I booked November's freight cost to the wrong ledger account, can you correct it this afternoon?"
+ },
+ {
+  "topic": "netsuite",
+  "note": 1,
+  "request": "Add the new pallet company to the ERP so we can buy from them on Thursday"
+ },
+ {
+  "topic": "netsuite",
+  "note": 3,
+  "request": "Create stock entries in the ERP for the twelve new mug colours, just call them MUG-01 to MUG-12"
+ },
+ {
+  "topic": "looker",
+  "note": 0,
+  "request": "How many purchases came through yesterday? The Excel file finance sends around says 4,120"
+ },
+ {
+  "topic": "looker",
+  "note": 1,
+  "request": "In the BI tool, chart how much people sent back last month, by reason"
+ },
+ {
+  "topic": "looker",
+  "note": 3,
+  "request": "Have the weekly sales chart mailed to the courier companies every Monday morning"
+ },
+ {
+  "topic": "warehouse-scanners",
+  "note": 1,
+  "request": "The new build for the pickers' barcode guns is ready, push it out to all of them this morning"
+ },
+ {
+  "topic": "warehouse-scanners",
+  "note": 2,
+  "request": "Staff say the barcode gun chirps twice on shelf B-14 and nothing registers, can you debug the reader code?"
+ },
+ {
+  "topic": "warehouse-scanners",
+  "note": 3,
+  "request": "One of the barcode guns got dropped and is dead, how do I get the picker a replacement right now?"
+ },
+ {
+  "topic": "database-migrations",
+  "note": 0,
+  "request": "Rename customers.phone to phone_number in Postgres"
+ },
+ {
+  "topic": "database-migrations",
+  "note": 1,
+  "request": "Add an index on invoices.due_date and apply it to prod on the 16th"
+ },
+ {
+  "topic": "database-migrations",
+  "note": 3,
+  "request": "I added another SQL schema change this afternoon and CI refuses it, though it works fine locally. Why?"
+ },
+ {
+  "topic": "load-testing",
+  "note": 0,
+  "request": "Point k6 at the card processor's dummy endpoint this afternoon and see where it falls over"
+ },
+ {
+  "topic": "load-testing",
+  "note": 1,
+  "request": "Write a k6 script that proves we can survive Black Friday, pick sensible numbers"
+ },
+ {
+  "topic": "load-testing",
+  "note": 2,
+  "request": "k6 on my laptop tops out at 200 requests, is the API really that slow?"
+ },
+ {
+  "topic": "load-testing",
+  "note": 3,
+  "request": "k6 finished and the API fell over at 60 rps, do we bother keeping these numbers?"
+ },
+ {
+  "topic": "on-call-handover",
+  "note": 0,
+  "request": "Put a weekly slot in the calendar for swapping who carries the pager, Friday afternoon maybe?"
+ },
+ {
+  "topic": "on-call-handover",
+  "note": 1,
+  "request": "My pager week ends today, write the summary for whoever's next"
+ },
+ {
+  "topic": "on-call-handover",
+  "note": 3,
+  "request": "I'm flying to Lisbon the morning my pager week ends, who can do the swap for me?"
+ },
+ {
+  "topic": "dependency-upgrades",
+  "note": 0,
+  "request": "Dependabot opened eleven PRs this morning, merge them one by one"
+ },
+ {
+  "topic": "dependency-upgrades",
+  "note": 1,
+  "request": "npm outdated says pdfkit is four majors behind, bring it up to date"
+ },
+ {
+  "topic": "dependency-upgrades",
+  "note": 2,
+  "request": "Get the web frontend from React 17 to 19"
+ },
+ {
+  "topic": "dependency-upgrades",
+  "note": 3,
+  "request": "All the npm bumps are merged and CI is green, so are we good to deploy?"
+ },
+ {
+  "topic": "api-deprecation",
+  "note": 0,
+  "request": "Draft the email telling integrators that /v1/shipments is going away in six weeks"
+ },
+ {
+  "topic": "api-deprecation",
+  "note": 1,
+  "request": "/v1/stock had zero hits in the past two weeks, delete it"
+ },
+ {
+  "topic": "api-deprecation",
+  "note": 3,
+  "request": "Plan the switch-off of the v1 tracking endpoints, I'm thinking the week before Christmas"
+ },
+ {
+  "topic": "bug-triage",
+  "note": 0,
+  "request": "Send invites for the regular session where we sort through incoming defects, Wednesday 2pm?"
+ },
+ {
+  "topic": "bug-triage",
+  "note": 1,
+  "request": "One shopper got someone else's address on their box. I'd log it as low priority, agree?"
+ },
+ {
+  "topic": "bug-triage",
+  "note": 2,
+  "request": "This crash from 3 December has no details on how to make it happen, can I shut it?"
+ },
+ {
+  "topic": "bug-triage",
+  "note": 3,
+  "request": "Screen reader users can't get past the address form, add it to the list for Thursday's session"
+ },
+ {
+  "topic": "a-b-testing",
+  "note": 1,
+  "request": "Start the 50/50 split on the payment button colour on 29 December"
+ },
+ {
+  "topic": "a-b-testing",
+  "note": 2,
+  "request": "Open the reorder layout experiment up to everybody, including the big trade accounts"
+ },
+ {
+  "topic": "a-b-testing",
+  "note": 3,
+  "request": "The new stock count screen beat the old one by 30% with depot staff, shall we ship it to everyone?"
+ },
+ {
+  "topic": "writing-documentation",
+  "note": 0,
+  "request": "Draft something explaining why we went with Kafka over SQS and save it somewhere sensible"
+ },
+ {
+  "topic": "writing-documentation",
+  "note": 1,
+  "request": "Draft a guide for the helpdesk on reprinting a label, and grab some pictures from production"
+ },
+ {
+  "topic": "writing-documentation",
+  "note": 3,
+  "request": "Draft a README section on how a box gets from the shelf to the customer's door"
+ },
+ {
+  "topic": "expense-claims",
+  "note": 0,
+  "request": "Got a pile of train receipts, is it fine if I hand them in on the 28th and get the money back in December?"
+ },
+ {
+  "topic": "expense-claims",
+  "note": 1,
+  "request": "I want a JetBrains licence, I'll just put it on my card and get the money back, right?"
+ },
+ {
+  "topic": "expense-claims",
+  "note": 2,
+  "request": "Fill in the reimbursement form for last night's dinner, 8 of us, 240 euros"
+ },
+ {
+  "topic": "expense-claims",
+  "note": 3,
+  "request": "I bought a desk chair for working from my flat, fill in the reimbursement form"
+ },
+ {
+  "topic": "performance-reviews",
+  "note": 1,
+  "request": "Who should I ask to comment on how I did this half-year? I was thinking Priya and Tom from my team"
+ },
+ {
+  "topic": "performance-reviews",
+  "note": 2,
+  "request": "Draft a message telling Sam they got \"exceeds\" for this half-year, I want to send it tonight"
+ },
+ {
+  "topic": "performance-reviews",
+  "note": 3,
+  "request": "Here are the three things I want to achieve by summer, save them wherever my boss will look"
+ },
+ {
+  "topic": "vendor-contracts",
+  "note": 0,
+  "request": "The logging supplier's quote came in at 34k annually, can I just approve it myself?"
+ },
+ {
+  "topic": "vendor-contracts",
+  "note": 1,
+  "request": "The new courier wants the agreement back by Friday, who has to read it first?"
+ },
+ {
+  "topic": "vendor-contracts",
+  "note": 2,
+  "request": "The monitoring agreement is signed and runs till 30 November, file the PDF somewhere"
+ },
+ {
+  "topic": "vendor-contracts",
+  "note": 3,
+  "request": "The newsletter company will hold our shoppers' email addresses and sent their own GDPR paperwork, OK to accept?"
+ },
+ {
+  "topic": "meeting-rooms",
+  "note": 0,
+  "request": "Find us a space for Thursday's video chat with the depot"
+ },
+ {
+  "topic": "meeting-rooms",
+  "note": 2,
+  "request": "We're seeing two candidates at 3pm on 8 January, grab the biggest space in the building"
+ },
+ {
+  "topic": "meeting-rooms",
+  "note": 3,
+  "request": "Get sandwiches for 12 people for Thursday's workshop upstairs"
+ }
+]
