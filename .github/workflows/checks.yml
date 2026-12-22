@@ -48,3 +48,11 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+
+  language:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env: {LANG: en_US.UTF-8, LC_ALL: en_US.UTF-8, SYNC_SEED: "18"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: /bin/bash -c 'case Q in [a-z]) echo "capitals count into a-z here";; esac'; python3 dev/test_sync.py
