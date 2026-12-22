@@ -101,6 +101,11 @@ FAKE = {
     "holds as the separator": "Azure DevOps variable group secret SONAR_TOKEN holds " + V32,
     "stored as the separator": "The webhook signing secret is stored as " + V32,
     "a secret late in a sentence, behind a verb": "n8n instance login for the admin account uses the password " + V32,
+    # a value next to an ordinary word: a change between a letter and a digit counts (experiment 233)
+    "letters and digits by turns, before a word": "the token for staging is k4m7" "q2x9c5t8w3n6-deployment",
+    "letters and digits by turns, behind words": "API key: staging-gateway-k4m7" "q2x9c5t8w3n6",
+    "small letters and digits, before a word": "client_secret=x7k2mq94tz" "8wb3nv6hp5cj2r-billing",
+    "capitals and digits, before a word": "the deploy token is K4M7Q2X9" "C5T8W3N6R4PZ_checkout",
 }
 
 SAFE = {
@@ -156,6 +161,9 @@ SAFE = {
     "hash parameters": "The password hash for the new tenant: argon2id-m65536-t3-p4",
     "node name": "The token endpoint for CI is aks-nodepool1-12345678-vmss000002",
     "backup file with a timestamp": "The API key rotation log is gateway-backup-20261130T0300Z.tar.gz",
+    "a hash in a name": "the token is kept in docker-registry-3b5f7a9c1d2e-layer",
+    "a name with a date and a build": "the API key is in release-2026-12-08-build17",
+    "a name with versions": "the secret is used by python3.12-slim-bookworm-arm64v8",
     "curve name in a file name": "The signing key file (staging) is billing-staging-prime256v1-2026.pfx",
     "wheel file": "The token service version of the exporter = ingest_0.26.20-cp311-abi3-manylinux_2_28_x86_64",
     "camel-case column names": "The partition key for the events topic is customerId_regionCode_v2",
