@@ -104,6 +104,8 @@ ok("what is said: the user is asked which line holds, the line stays until then,
 
 # ---------- two sessions open at once ----------
 w = World({"conventions.md": A}); w.start("a"); w.done("a"); w.start("b"); w.done("b"); w.merge({"conventions.md": B}); w.start("c"); w.done("c"); x, y = until(lambda: (w.c / "self-improve/sessions/a.team-new").exists()) and w.ask("a"), w.ask("b")
+r = World({"conventions.md": A}); r.start("a"); r.done("a"); put(r.proj / "CLAUDE.local.md", f"# Notes for this repo\n- {OLD} here (2026-11, told by user)\n"); r.merge({"conventions.md": B}); r.start("b"); r.done("b"); o = r.ask("b")
+ok("a note of the user's own about this repo is shown too", f"  CLAUDE.local.md: - {OLD} here (2026-11, told by user)" in o, o)
 ok("two sessions already open are both told, once", NEW in str(x) and NEW in y and NEW not in w.ask("a") + w.ask("b"), (x, y))
 w.merge({"conventions.md": A}); w.cmd("pause", "a"); w.cmd("team-update"); x = w.ask("a"); w.cmd("resume", "a"); y = w.ask("a")
 ok("a paused session is told when it is resumed, not before", "team has changed" not in x and "team has changed" in y, (x, y))

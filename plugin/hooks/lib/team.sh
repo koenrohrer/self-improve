@@ -100,9 +100,9 @@ team_news() {  # team_news COMMIT SINCE: the lines that changed from COMMIT to H
   [ -n "$rest" ] && printf '\n%s\n' "More changed than is shown here, among it: $rest. Read the files of $TDIR again when your task is about it."
   # the user's own notes on the same thing: found by their words, compared by Claude, decided by the user
   shopt -s nocasematch
-  for f in "$RULES"/*.md "$COLD"/*.md; do
+  for f in "$RULES"/*.md "$COLD"/*.md "${CLAUDE_PROJECT_DIR:-$HERE}/CLAUDE.local.md"; do
     [ -f "$f" ] || continue
-    read_lines "$f"; [[ ${L[0]:-} == *"$MARK"* ]] || continue
+    read_lines "$f"; [[ $f == */CLAUDE.local.md || ${L[0]:-} == *"$MARK"* ]] || continue
     for line in "${L[@]}"; do
       [ "$ownn" -lt 20 ] && is_fact "$line" || continue
       fact_text "$line"
