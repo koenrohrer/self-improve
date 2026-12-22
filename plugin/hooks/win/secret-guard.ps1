@@ -14,14 +14,21 @@ $RScope = Rx "\.claude$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|\.clau
 $RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
 $RDotClaude = Rx '\.claude' -i
 # The folder itself, and behind it a path that begins inside: "cd ~\.claude; ... > rules\x.md". The folder the command runs in counts too.
-$RInFolder = Rx '\.claude([/\\]+projects[/\\]+[^/\\ \t\n\r\f\v]+)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' -i
-$RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|projects[/\\]+[^/\\ \t\n\r\f\v]+[/\\]+memory|memory)$END" -i
+$RInFolder = Rx '\.claude([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' -i
+$RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|memory)$END" -i
+# Into the folder of the projects: behind it every ...\memory counts, however the project's own folder is written (a star, a variable, in quotes).
+$RInProjects = Rx "(\.claude[/\\]+|(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*)projects$END" -i; $RMemoryPath = Rx "[/\\]memory$END" -i
 function Test-Scope([string]$t) {      # does a command, or the whole input, name one of the plugin's folders
-  if ($RScope.IsMatch($t)) { return $true }
-  if (-not $RDotClaude.IsMatch($t)) { return $false }
-  if ($RVarScope.IsMatch($t)) { return $true }
-  $x = $RInFolder.Match($t)
-  return $x.Success -and $RShortPath.IsMatch($t.Substring($x.Index + $x.Length))
+  try {
+    if ($RScope.IsMatch($t)) { return $true }
+    if (-not $RDotClaude.IsMatch($t)) { return $false }
+    if ($RVarScope.IsMatch($t)) { return $true }
+    $x = $RInFolder.Match($t)
+    if (-not $x.Success) { return $false }
+    if ($RShortPath.IsMatch($t.Substring($x.Index + $x.Length))) { return $true }
+    $y = $RInProjects.Match($t, $x.Index)
+    return $y.Success -and $RMemoryPath.IsMatch($t.Substring($y.Index + $y.Length))
+  } catch { return $true }      # took too long: then the text is checked
 }
 # The input as a row of JSON strings: a name we look for with its value, or any other string.
 $RString = New-Object Text.RegularExpressions.Regex('"(tool_name|file_path|notebook_path|cwd|command|content|new_string|new_source)"[ \t\r\n]*:[ \t\r\n]*"((?>[^"\\]+|\\.)*)"|"(?>[^"\\]+|\\.)*"', 'Singleline')

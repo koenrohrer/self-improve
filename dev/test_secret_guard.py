@@ -25,6 +25,12 @@ UNSEEN = {
     "a soft hyphen in the name": "the deploy to\u00adken: " + V32,
     "a blank that does not break": "client secret:\u00a0" + V32,
     "a mark that turns the direction": "the deploy token: \u202a" + V32,
+    "a mark that keeps the direction apart, in the name": "the deploy to\u2066ken: " + V32,
+    "a blank that does not break, right behind is": "The API key of the shop is\u00a0" + V32,
+    "a narrow blank, right behind is": "The API key of the shop is\u202f" + V32,
+    "a mathematical blank, right behind is": "The API key of the shop is\u205f" + V32,
+    "an Ogham blank, right behind is": "The API key of the shop is\u1680" + V32,
+    "a wide blank, right behind is": "The API key of the shop is\u3000" + V32,
 }
 FAKE = {
     "anthropic-style key": "sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd",
@@ -293,13 +299,13 @@ def main():
         *[(f"{t} writes a key after it went to .claude: {c}", 2, payload(t, command=c % note), {}, key) for t, c in (
             ("Bash", "cd ~/.claude && echo '%s' >> rules/portkey.md"), ("Bash", "cd \"$HOME/.claude/\"\necho '%s' | tee -a ./rules/portkey.md"), ("Bash", "cd ~/.claude\necho '%s' >> rules/portkey.md"), ("Bash", "pushd ~/.claude; echo '%s' >> self-improve/log.md"),
             ("Bash", "cd ~ && cd .claude && cat > skills/x/SKILL.md <<'X'\n%s\nX"), ("Bash", "(cd ~/.claude; cd rules; echo '%s' >> portkey.md)"), ("Bash", "cd ~/.claude/projects/-home-kr-proj && echo '%s' >> memory/MEMORY.md"),
-            ("Bash", "cd ~/.claude && echo '%s' >> projects/-home-kr-proj/memory/MEMORY.md"), ("Bash", "D=~/.claude; cd $D; echo '%s' >\"rules/portkey.md\""),
+            ("Bash", "cd ~/.claude && echo '%s' >> projects/-home-kr-proj/memory/MEMORY.md"), ("Bash", "cd ~/.claude/projects && echo '%s' >> -home-kr-proj/memory/MEMORY.md"), ("PowerShell", "cd ~\\.claude\\projects; '%s' > C--work-upl\\memory\\MEMORY.md"), ("Bash", "cd ~/.claude/projects && echo '%s' | tee -a *kr*/memory/MEMORY.md"), ("Bash", "cd ~/.claude && cd projects; echo '%s' >> \"$P\"/memory/MEMORY.md"), ("PowerShell", "cd ~\\.claude\\projects; '%s' >> $env:P\\memory\\MEMORY.md"), ("Bash", "D=~/.claude; cd $D; echo '%s' >\"rules/portkey.md\""),
             ("PowerShell", "cd ~\\.claude; '%s' > rules\\portkey.md"), ("PowerShell", "Set-Location $env:USERPROFILE\\.claude\nAdd-Content .\\rules\\portkey.md '%s'"))],
         *[(f"{t} writes a key by a short path, run in {d}", 2, {**payload(t, command=c % note), "cwd": d}, {}, key) for t, d, c in (
             ("Bash", "/home/kr/.claude", "echo '%s' >> rules/portkey.md"), ("Bash", "/home/kr/.claude/rules", "echo '%s' >> portkey.md"), ("PowerShell", r"C:\Users\kr\.claude", "Add-Content rules\\portkey.md '%s'"))],
         *[(f"Bash uses a key, and it is not for the notes: {c[:60]}", 0, {**payload("Bash", command=c), "cwd": d}, {}, None) for d, c in (
             ("/home/kr/proj", f"cd ~/.claude && ls; cd ~/proj && GATEWAY_KEY={key} python tests/rules/run.py"), ("/home/kr/proj", f"cd .claude/worktrees/fix-1 && GATEWAY_KEY={key} pytest rules/"),
-            ("/home/kr/.claude/worktrees/fix-1", f"GATEWAY_KEY={key} pytest rules/ skills/"), ("/home/kr/proj", f"GATEWAY_KEY={key} pytest rules/ && ls .claude"), ("/home/kr/.claude", f"GATEWAY_KEY={key} ./run.sh"))],
+            ("/home/kr/.claude/worktrees/fix-1", f"GATEWAY_KEY={key} pytest rules/ skills/"), ("/home/kr/proj", f"GATEWAY_KEY={key} pytest rules/ && ls .claude"), ("/home/kr/proj", f"ls ~/.claude; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/proj", f"ls ~/.claude; cd ~/projects/app; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/.claude", f"GATEWAY_KEY={key} ./run.sh"))],
         # since 0.2.94: the notes folder reached through a shell variable that holds the .claude folder
         ("Bash writes a key through a variable that holds the .claude folder", 2, payload("Bash", command=f"d=$HOME/.claude; echo '{note}' >> $d/rules/portkey.md"), {}, key),
         ("Bash heredoc through a braced variable", 2, payload("Bash", command=f"D=\"$HOME/.claude\"\ncat >> \"${{D}}/rules/portkey.md\" <<'EOF'\n{note}\nEOF"), {}, key),
@@ -413,7 +419,8 @@ def main():
         extra += 1
         if os.name != "nt" and (p.returncode != 0 or "permissionDecision" in p.stdout):      # Git Bash always has cat
             fails += 1; print("FAIL without cat a long input is let through, not blocked or crashed:", p.returncode, p.stdout[:80])
-    big = [("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
+    big = [("200 KB of short paths behind the folder", 0, payload("Bash", command="cd ~/.claude; echo " + ",-" * 100000)), ("a key behind 200 KB of short paths", 2, payload("Bash", command="cd ~/.claude; echo " + ",-" * 100000 + f"; echo '{note}' >> rules/a.md")),
+           ("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
            ("250 KB skill full of escaped quotes", 0, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}))),
            ("200 KB heredoc into a notes file", 0, payload("Bash", command="cat > ~/.claude/rules/big.md <<'EOF'\n" + '- a line with a "quoted" word and a path C:\\Users\\x (2026-12)\n' * 3000 + "EOF")),
            ("key at the end of a 250 KB skill", 2, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + FAKE["github token"])),

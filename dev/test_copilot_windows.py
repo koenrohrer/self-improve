@@ -50,7 +50,7 @@ def same_cases(proj):
         if not isinstance(i, dict): continue
         if t == "Write" and "content" in i and "file_path" in i: c = call("create", {"path": i["file_path"], "file_text": i["content"]}, proj)
         elif t == "Edit" and "new_string" in i and "file_path" in i: c = call("edit", {"path": i["file_path"], "old_str": i.get("old_string", ""), "new_str": i["new_string"]}, proj)
-        elif t in ("Bash", "PowerShell") and "command" in i: c = call("powershell", {"command": i["command"], "description": "x"}, proj)
+        elif t in ("Bash", "PowerShell") and "command" in i: c = call("powershell", {"command": i["command"], "description": "x"}, d.get("cwd") or proj)
         else: continue
         if all(isinstance(v, str) for v in c["toolArgs"].values()): out.append((name, want, c, secret, raw))
     return out

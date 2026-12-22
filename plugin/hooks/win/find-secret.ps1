@@ -296,7 +296,7 @@ function Find-InParts([string]$t) {      # part after part, so that the time gro
 function Unescape([string]$t, [bool]$brackets) {      # what a JSON-escaped text stands for, near enough for the rules: other escapes become a letter
   $t = $t.Replace('\n', "`n").Replace('\r', ' ').Replace('\t', ' ') -creplace '\\u201[34]', '-'
   $t = $t.Replace('\u2192', '->').Replace([string][char]0x2014, '-').Replace([string][char]0x2013, '-').Replace([string][char]0x2192, '->')
-  $t = $t -replace '\\u(200[b-f]|feff|00ad)', '' -creplace '[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]', ''      # what nobody sees
+  $t = $t -replace '\\u(200[b-f]|202[a-e]|206.|feff|00ad)', '' -replace '\\u(200[0-9a]|202[89f]|205f|1680|3000|00a0|0085)', ' ' -creplace '[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]', ''      # what nobody sees
   if ($brackets) { $t = $t -creplace '\\u003[cC]', '<' -creplace '\\u003[eE]', '>' }
   $t = ($t -creplace '\\u[0-9a-fA-F]{4}', 'U').Replace('\"', '"').Replace('\\', '\')
   return $t -creplace '[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]', ' '      # every kind of blank is a blank
