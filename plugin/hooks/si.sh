@@ -1600,6 +1600,9 @@ undo_file() {  # undo_file WHERE -> f, shown, name of the caller: the file a cha
   if [[ $1 == */* ]]; then f="$1"; shown="CLAUDE.local.md"; name="CLAUDE.local.md"
   else note_target "$1"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
 }
+undo_counts() {  # does change j, made after change i in the same file, still count? One that was taken back since, and the undo of it, cancel out (i, j and want of the caller)
+  [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HUND[$j]}" -le "$want" ] && [[ $HGONE != *" ${HID[$j]} "* ]]
+}
 mode_undo() {  # undo [ID]: take back one change; the undo is a change of its own, so it can be undone as well
   local want="${1:-}" i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new
   [[ $want =~ ^[0-9]*$ ]] || { echo "Use: undo, or undo <number> with a number that history shows."; return 2; }
@@ -1627,8 +1630,7 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
     # where the line stands now: later changes to the same file have moved it
     pos="${HLINE[$i]}"
     for (( j = i + 1; j < ${#HID[@]}; j++ )); do
-      [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HID[$j]}" != "$want" ] || continue
-      [ "${HUND[$j]}" -gt "$want" ] || [[ $HGONE == *" ${HID[$j]} "* ]] && continue      # that change and its undo cancel out
+      [ "${HID[$j]}" != "$want" ] && undo_counts || continue
       case "${HOP[$j]}" in add) [ "${HLINE[$j]}" -le "$pos" ] && [ "${HUND[$j]}" != 0 ] && pos=$((pos + 1)) ;; remove) [ "${HLINE[$j]}" -lt "$pos" ] && pos=$((pos - 1)) ;; esac
     done
     file_form "$f"; read_lines "$f"; cur=("${L[@]}"); old="${HOLD[$i]}"; new="${HADD[$i]}"; k=-1
@@ -1648,7 +1650,11 @@ mode_undo() {  # undo [ID]: take back one change; the undo is a change of its ow
         write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
         hist_add replace "$k" "$want" "${HWHERE[$i]}" "$OLD" "$old" ;;
       remove)
-        if [ ! -f "$f" ] && [ -n "${HREST[$i]}" ]; then cur=(); while IFS= read -r line; do cur+=("$line"); done <<< "${HREST[$i]%$'\n'}"; pos="${HLINE[$i]}"; FORM="${HFORM[$i]}"; fi
+        if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then      # a removal emptied the file and took it away: this one or a later one, which kept what else was in it
+          k=-1; for (( j = i; j < ${#HID[@]}; j++ )); do [ -n "${HREST[$j]}" ] && undo_counts && k="$j"; done
+          if [ "$k" = -1 ]; then note_head "$name"; cur=("${HEADING[@]}"); pos="${#cur[@]}"
+          else cur=(); while IFS= read -r line; do cur+=("$line"); done <<< "${HREST[$k]%$'\n'}"; FORM="${HFORM[$k]}"; fi
+        fi
         [ "$pos" -gt "${#cur[@]}" ] && pos="${#cur[@]}"
         W=("${cur[@]:0:$pos}" "$old" "${cur[@]:$pos}")
         mkdir -p "${f%/*}" 2>/dev/null; write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
@@ -1694,6 +1700,18 @@ forget() {  # forget LINE: takes a secret's line out of what the log and the his
   [ "${#W[@]}" -gt 0 ] && write_file "$LOG"
   for (( i = 0; i < ${#HI[@]}; i++ )); do l="${HI[$i]}"; [[ $l == *"$FT"* ]] && HI[$i]="${l%%"$FT"*}$OLD${l#*"$FT"}"; done
   return 0
+}
+note_head() {  # note_head FILENAME -> HEADING: the first lines of a new topic file
+  local title
+  case "$1" in
+    working-style.md) title="# Working style" ;;
+    about-me.md)      title="# About me: what I prefer and avoid, whatever the task or repo" ;;
+    conventions.md)   title="# Conventions" ;;
+    *) title="${1%.md}"; title="${title%-notes}"; title="${title//-/ }"
+       if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; else title="$(printf '%s' "${title:0:1}" | tr '[:lower:]' '[:upper:]')${title:1}"; fi
+       title="# $title: how we use it" ;;
+  esac
+  HEADING=("<!-- $MARK -->" "$title")
 }
 mode_note() {
   local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
@@ -1821,15 +1839,7 @@ mode_note() {
     layer_notes; note_unlock; return 0
   fi
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
-    case "$name" in
-      working-style.md) title="# Working style" ;;
-      about-me.md)      title="# About me: what I prefer and avoid, whatever the task or repo" ;;
-      conventions.md)   title="# Conventions" ;;
-      *) title="${name%.md}"; title="${title%-notes}"; title="${title//-/ }"
-         if (( BASH_VERSINFO[0] >= 4 )); then title="${title^}"; else title="$(printf '%s' "${title:0:1}" | tr '[:lower:]' '[:upper:]')${title:1}"; fi
-         title="# $title: how we use it" ;;
-    esac
-    cur=("<!-- $MARK -->" "$title")
+    note_head "$name"; cur=("${HEADING[@]}")
   fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1))
   for line in "${new[@]}"; do
