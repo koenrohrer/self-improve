@@ -6,12 +6,12 @@ description: >
   "turn off the weekly digest", "turn the secret guard off", "show self-improve
   settings", "reset self-improve settings", or runs /self-improve:settings, and when the user says
   where their team keeps the notes it shares and wants them used or loaded (that is the company_notes
-  setting, not a note), or asks to use their notes in Codex or Copilot, or to stop that. It shows or
-  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, steer, loaded_notes, pin, company_notes, codex_notes, copilot_notes, weekly
+  setting, not a note), or asks to "keep the team notes up to date", to use their notes in Codex or Copilot, to save to them from there, or to stop that. It shows or
+  changes the self-improve settings (mode, cap, page_refresh, secret_guard, found_nudge, fact_cues, steer, loaded_notes, pin, company_notes, company_update, codex_notes, copilot_notes, weekly
   digest), which live in the user's personal folder. To pause saving for a session or switch
   it off for one repo, use the pause skill.
 metadata:
-  version: "0.2.125"
+  version: "0.2.133"
 ---
 
 # Settings
@@ -30,7 +30,8 @@ Show or change how the self-improve plugin saves. Settings live in one file, `~/
 | `loaded_notes` | whole number; `0` switches it off | `3000` | How many characters of notes may load in every session from `~/.claude/rules`. When the notes outgrow it, the plugin moves whole topics, the one written longest ago first, to `~/.claude/self-improve/notes/`; an index lists them and they are read when a request needs them. Working style and conventions always stay loaded. |
 | `pin` | a topic name, one line per topic | none | A topic that stays loaded whatever the budget (`pin: terraform`). To unpin, remove the line. |
 | `company_notes` | a folder path | none | A folder of notes the user's team shares, for example a clone of a team repo. Its `.md` files, except a README and the like, are shown at the start of every session, up to 3,000 characters, the rest by name. The plugin never writes there, and the user's own notes win where they disagree. Whatever is in that folder is followed like the user's own notes: before setting it, say so in one line. To stop, remove the line. |
-| `codex_notes`, `copilot_notes` | `on`, `off` | `off` | New Codex or Copilot sessions start with the user's notes, read only. Changed with the command under "Notes in Codex or Copilot", never by editing the line. |
+| `company_update` | `on`, `off` | `off` | Keeps the `company_notes` folder up to date by itself when it is the top folder of a git clone: every session start fetches it in the background and moves it forward to what the team has merged. A session is not held up; what changed is told with the next request. It never asks for a password and leaves a folder alone that has changed files or is on another branch than the remote's main one. |
+| `codex_notes`, `copilot_notes` | `on`, `save`, `off` | `off` | New Codex or Copilot sessions start with the user's notes: `on` read only, `save` so that what the user says there is saved into the same notes. Changed with the command under "Notes in Codex or Copilot", never by editing the line. |
 | `digest` | `on`, `off` | `on` | The weekly digest at the end of a reply. A digest on request works either way. |
 | `no_save` | a repo path, one line per repo | none | Repos where nothing is saved. The pause skill adds and removes these lines; show them, do not edit them here. |
 
@@ -60,12 +61,13 @@ A settings request is a direct instruction, so write it straight away in either 
 
 ## Notes in Codex or Copilot
 
-Only when the user asks for it; do not suggest it. The notes then also go to the company behind the model used in that app. Run the one that fits, from any folder:
+Only when the user asks for it; do not suggest it. When they ask to use their notes there and do not speak of saving, take the first two, and say in one line that saving from there can be switched on too. The notes then also go to the company behind the model used in that app. Run the one that fits, from any folder:
 
 | The user wants | Command |
 |---|---|
 | their notes in new Codex sessions | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" agents on codex` |
 | their notes in new Copilot sessions (its CLI, and its chat in VS Code) | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" agents on copilot` |
+| to save from there too ("save to my notes from Copilot too") | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" agents save copilot` (or `codex`); it includes the reading |
 | to stop either | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" agents off codex` (or `copilot`) |
 | to know how it stands | `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" agents status` |
 
@@ -78,4 +80,5 @@ Tell the user everything the command prints, the step that is theirs included. I
 - A cap above 60 is allowed, but mention once that every notes file loads in every session.
 - Turning `secret_guard` off removes a safety net, not the rule: secret values are still never saved. Say that in the confirmation line. It exists for the case where the guard blocks something that is not a secret.
 - `company_notes` takes effect from the next session. If the folder does not exist, say so and write the line anyway only if the user confirms the path.
+- `company_update` is switched on only when the user asks for it ("keep the team notes up to date"). It uses the network, and what colleagues merge is then followed without anyone here looking at it first: say so in one line. After writing `on`, run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" team-update` once and pass on the line it prints: it shows whether the remote can be reached without a password. When `company_notes` is set to a git clone, name this setting in the confirmation line, and leave it off.
 - A line in the file with an unknown key or an invalid value is ignored and the default is used; point it out when showing settings.

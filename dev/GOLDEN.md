@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 212 (0.2.47 to 0.2.125)
+## Experiments 1 to 220 (0.2.47 to 0.2.133)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -875,6 +875,14 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E210 | what is particular to Codex and Copilot in a file per app; 720 random commands, three seeds on four systems; no sessions | the same on three systems; on GitHub's macOS a name in capitals was accepted, and 4 to 10 of 720 answers differed | not released, second attempt planned |
 | E211 | a file per app, with only the exact names accepted; 720 random commands, three seeds on four systems; no sessions | every command the same in all 12 runs; one seed had 17 starts with notes and not the 20 asked for | not released: the test held too little; third attempt planned |
 | E212 | a file per app, with a probe that always holds enough starts; 780 commands, three seeds on four systems; no sessions | every command the same in all 12 runs; one of 991 script checks on Windows failed, a call of 3.0 s where 3 is the limit | not released: a speed check failed; fourth attempt planned |
+| E213 | what is particular to Codex and Copilot in a file per app; 780 commands, three seeds on four systems; no sessions | every command the same; 0.2 ms more per command, on Windows 0.2 | **released as 0.2.126** |
+| E214 | notes saved from Codex and Copilot by a command the session is told; 576 saves, twelve runs on four systems; no sessions, no app run | all as in Claude Code byte for byte; 96 of 96 histories undone; 0 of 384 secrets written or shown | **released as 0.2.127**, off by default |
+| E215 | secrets written to the plugin's folders in other capitals, and a line break in a check; twelve runs on four systems, and the real app with a stand-in for the model on three; no sessions | 0 of 720 refused before, all after; planted lines 180 before, 0 after | **released as 0.2.128** |
+| E216 | long requests when some topics wait outside the session; 60 per seed, three seeds on four systems; no sessions | on Macs 13.0 s for 6,000 letters before, over the hook's 5; now at most 0.3 s for 40,000, the same topics named | **released as 0.2.129** |
+| E217 | second try at the id rule: made-up lines and sentences, three seeds on four systems, and CredData; no sessions | secrets behind an id stopped 0 of 132 before, 132 after; harmless sentences refused 0 before, 1 after; CredData held-out 2,607 -> 2,607 of 5,398 credentials, 608 -> 608 of 19,716 harmless lines | **released as 0.2.130** |
+| E218 | rule files that exist already, for Claude Code, Codex, Copilot and Cursor, brought in as a list; 60 made-up repos on each of four systems; no sessions | 0 of 15,750 lines lost or doubled, 960 of 960 chosen notes saved, 0 of 321 secrets shown | **released as 0.2.131** |
+| E219 | a correction merged in the team's shared notes; 20 per seed, ten kinds of clone in use, three remotes, three seeds on four systems; no sessions | 20 of 20 reached the next session, before 0; no own note or unfinished work touched; 18 of 20 contradicted own notes shown, 1 of 40 others | **released as 0.2.132** |
+| E220 | the secret guard gives no answer, broken in five ways; 40 made-up secrets and 240 other commands per seed, three seeds on four systems; no sessions | saved unchecked: 40 of 40 before, 0 now; every other command the same | **released as 0.2.133** |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

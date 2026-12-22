@@ -29,6 +29,12 @@ Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
 VAL='[A-Za-z0-9/+_.=-]{16,}'
 
+in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
+  local r=1; shopt -s nocasematch
+  [[ $1 =~ $SCOPE ]] && r=0
+  [ $r = 0 ] || case $2 in Bash|PowerShell|any) [[ $1 == *.claude* && $1 =~ $VARSCOPE ]] && r=0 ;; esac
+  shopt -u nocasematch; return $r
+}
 parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD and TEXT (new content), JSON-escaped.
   # The input is cut at every double quote, in memory, and the pieces are walked once: a piece that
   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
@@ -52,7 +58,7 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD 
             file_path|notebook_path)
               [ -n "$TARGET" ] || TARGET=$val
               # a file tool writing somewhere else: nothing to check, and no need to walk the content
-              if [ -n "$TOOL" ] && [ "$TOOL" != Bash ] && [ "$TOOL" != PowerShell ] && [[ ! $TARGET =~ $SCOPE ]]; then return 0; fi ;;
+              if [ -n "$TOOL" ] && [ "$TOOL" != Bash ] && [ "$TOOL" != PowerShell ] && ! in_scope "$TARGET" file; then return 0; fi ;;
             command) CMD+="${CMD:+$'\n'}$val" ;;
             *) TEXT+="${TEXT:+$'\n'}$val" ;;
           esac
@@ -288,13 +294,21 @@ modifier_of_other() { # modifier_of_other <text before the name of a secret> <fr
   # ("Passphrase for the SSH key: x").
   local seg=${1##*[,;:!?($'\n']} rc=1 line=${1##*$'\n'} head two whole
   local OTHER='id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
+  local PRE='((api|access|account|client|secret|private|auth)[ _-]?)?' QT='[]"'"'"'`*_[:space:]]{0,3}' OWN='[A-Za-z0-9][^[:space:],;&"'"'"']*' HASOWN COMMA
+  HASOWN="^([[:space:]]*\\([^)]{1,40}\\))?$QT((=>|:=|=)$QT$OWN[[:space:],;&\"']|(:|[[:space:]]is[[:space:]])$QT$OWN([,;&\"']|[[:space:]]+(and|with|[-/|])[[:space:]]))"
+  COMMA="([,;/][[:space:]]*|^$QT(:|[[:space:]]is[[:space:]])$QT$OWN[[:space:]]+)$PRE\$"
+  local BEHIND="^[^A-Za-z]*$PRE(key|secret|token|passw(or)?d|passphrase|pwd)[^A-Za-z0-9[:space:]]?[[:space:]]*(:|=|is[[:space:]])?[[:space:]]*[^[:space:]]+\$"
   seg=${seg##*". "}; line=${line##*". "}
   shopt -s nocasematch
   # A line that opens with an id is about that id, wherever the name of a secret comes later:
   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
-  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
+  # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids), and not when the id has
+  # a value of its own that is complete: "User ID=app;Password=x", "user id is jdoe and the password is x". "The tenant id is the one that
+  # the token service uses: ..." and "id: used by the token service: ..." have none, "id == other" and "id=$ID" neither. Behind a comma, or
+  # right behind the id's value, it is enough that the secret's value follows its name at once: "user id app, password x", "id: jdoe password: x".
   if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
-    head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
+    head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; whole=${line#"$head$two"}; lower_head
+    [[ $whole =~ $HASOWN || ( $whole =~ $COMMA && $2 =~ $BEHIND ) ]] && two=" key"
     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
     case "$head $two" in
@@ -473,7 +487,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
       # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...")
       v=${rest%%"$m"*}; v=${v##*\)}
-      case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
+      case $v in *\(*) case $m in *\)*) rest=${rest#*"${m:0:5}"}; continue ;; esac ;; esac      # with its value outside of the bracket; in "Portal (API token: x)" it is inside
       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
       # ("Key Vault secret is x"). A public key is not a secret either.
       shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch
@@ -596,12 +610,7 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
     Bash|PowerShell) target=$CMD; text=$CMD ;;
     *) target=$TARGET; text=$TEXT ;;
   esac
-  if [[ ! $target =~ $SCOPE ]]; then
-    case $TOOL in
-      Bash|PowerShell) [[ $target == *.claude* && $target =~ $VARSCOPE ]] || return 0 ;;
-      *) return 0 ;;
-    esac
-  fi
+  in_scope "$target" "$TOOL" || return 0
   [ -n "$text" ] || return 0
   unescape "$text"; find_in_parts "$OUT"
   if [ -z "$KIND" ]; then                                          # < and > written as escapes, as some programs do: a second look with the real ones
@@ -630,6 +639,7 @@ self_test() {
 blocks an API key in a new note|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/portkey.md","content":"- Key is sk-test-FAKEFAKEFAKE1234FAKE (2026-01, told by user)"}}
 blocks a key on a Windows path|2|{"tool_name":"Edit","tool_input":{"file_path":"C:\\Users\\u\\.claude\\rules\\portkey.md","old_string":"a","new_string":"token: 8f14e45fceea167a5a36dedd4bea2543"}}
 blocks a key appended from the shell|2|{"tool_name":"Bash","tool_input":{"command":"echo '- key pk-live-0000aaaa1111bbbb' >> ~/.claude/rules/portkey.md"}}
+blocks a key when the folder is written in capitals|2|{"tool_name":"Write","tool_input":{"file_path":"/Users/u/.Claude/Rules/portkey.md","content":"- Key is sk-test-FAKEFAKEFAKE1234FAKE (2026-01, told by user)"}}
 allows a normal note|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/portkey.md","content":"- The key lives in PORTKEY_API_KEY (2026-01, told by user)"}}
 blocks a password given in a sentence|2|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/warehouse.md","content":"- the warehouse read-only password is Wh!ro-8Gt3Kx5nPq (2026-01, told by user)"}}
 allows a sentence about where a password is|0|{"tool_name":"Write","tool_input":{"file_path":"/home/u/.claude/rules/warehouse.md","content":"- The warehouse password is stored in the platform vault under kv/warehouse/ro and is rotated every 90 days; the variable is WAREHOUSE_RO_PASSWORD (2026-01, told by user)"}}
@@ -741,7 +751,7 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-[[ $INPUT =~ $SCOPE ]] || [[ $INPUT == *.claude* && $INPUT =~ $VARSCOPE ]] || exit 0
+in_scope "$INPUT" any || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"

@@ -2,48 +2,59 @@
 
 # ---------- the team's shared notes ----------
 # A folder named by the setting `company_notes` (a clone of a team repo, say) holds notes the whole team shares.
-# The plugin reads it at the start of a session and never writes to it: a change goes in the way the team
-# changes that repo. What fits in 3,000 characters is shown; the other files are named.
+# The plugin reads it at the start of a session and never puts anything into it: a change goes in the way the team
+# changes that repo. Keeping the clone up to date is lib/team.sh, only when the user has switched that on. What fits in 3,000 characters is shown; the other files are named.
 company_block() {
-  local dir f name body cut total=0 shown=0 rest=""
-  setting company_notes ""; dir="$V"
-  [ -n "$dir" ] || return 0
-  case "$dir" in "~"|"~/"*) dir="$H${dir#\~}" ;; esac
-  dir="${dir//\\//}"; dir="${dir%/}"
-  [ -d "$dir" ] || return 0
+  local dir f name body cut total=0 shown=0 rest="" auto=0 line
+  team_dir || return 0
+  dir="$TDIR"; HEAD_AT=""
+  if [ -n "${1:-}" ] && team_auto; then
+    auto=1; team_head; rm -f "$SI/sessions/$1.team-new" 2>/dev/null      # what this session is about to read
+    [ -n "$HEAD_AT" ] && mkdir -p "$SI/sessions" 2>/dev/null && printf '%s\n' "$HEAD_AT" > "$SI/sessions/$1.team" 2>/dev/null
+  fi
   for f in "$dir"/*.md; do
     [ -f "$f" ] || continue
+    [ "$auto" = 1 ] && [ -L "$f" ] && continue      # what comes from a remote on its own cannot point at another file of this computer
     name="${f##*/}"
-    # a repo's own papers are not notes: in the first real team repo the README was shown as a company note
-    shopt -s nocasematch
-    case "$name" in readme.md|contributing.md|license.md|changelog.md|code_of_conduct.md|security.md) shopt -u nocasematch; continue ;; esac
-    shopt -u nocasematch
+    team_paper "$name" && continue
     body=""; cut=0; IFS= read -r -d '' -n 12001 body < "$f" && cut=1     # a huge file costs nothing: 3,000 characters have at most 12,000 bytes, and the bash of a Mac counts bytes here
     body="${body%$'\n'}"
     if [ "$cut" = 0 ] && [ $((total + ${#body})) -le 3000 ]; then
       [ "$shown" = 0 ] && printf '%s\n' "self-improve: company notes, shared by the user's team and kept in $dir. They hold like the user's own notes; where one of the user's own notes says otherwise, the user's own note wins, except a note whose brackets say \"shared with the team\": the user gave that one to the team, so where a company note now says otherwise about the same thing, the company note holds: use it, say so in one line, and replace the user's line with the company note's wording through the note command's --replace. That folder is the team's: do not change it in place. A change reaches it only as a branch for a pull request, which the share-notes skill makes when the user asks. If the user states something that differs from a company note, save it as their own note in the usual way and say in one line that the company note says otherwise."
-      printf '\n[%s]\n%s\n' "$name" "$body"
+      if [ "$auto" = 1 ]; then
+        [ "$shown" = 0 ] && printf '%s\n' "These files come from the team's remote by themselves. What stands behind a | $TEAM_WORDS"
+        team_plain "$name"; printf '\n[%s]\n' "$PLAIN"
+        while IFS= read -r line; do team_plain "${line%$'\r'}"; printf '| %s\n' "$PLAIN"; done <<< "$body"
+      else printf '\n[%s]\n%s\n' "$name" "$body"; fi
       total=$((total + ${#body})); shown=$((shown + 1))
     else
+      [ "$auto" = 1 ] && { team_plain "$name"; name="$PLAIN"; }
       rest+="${rest:+, }$name"
     fi
   done
   [ -n "$rest" ] && printf '\n%s\n' "More company notes, not shown here: $rest. Read one from that folder when your task is about it."
-  company_stale "$dir"
+  company_stale "$dir" "$auto"
+  [ -n "$HEAD_AT" ] && team_start
   return 0
 }
 
 # A clone that nobody updates goes on showing what the team has since changed. The plugin does not update it:
 # it says so, at most once a week, and Claude updates it when the user says so. Two things tell: the branch is
 # behind what was last fetched (git knows that without the network), or the file git writes at every fetch (in a
-# clone never fetched since, the one written when it was cloned) is more than two weeks old.
+# clone never fetched since, the one written when it was cloned) is more than two weeks old. With `company_update: on`
+# the second is the day since when the update has not gone through.
 company_stale() {
-  local dir="$1" stamp told="" behind="" why=""
+  local dir="$1" stamp="" told="" behind="" why=""
   [ -d "$dir/.git" ] || return 0
   command -v git >/dev/null 2>&1 && behind="$(git -C "$dir" rev-list --count 'HEAD..@{upstream}' 2>/dev/null)"
   case "$behind" in ''|*[!0-9]*) behind=0 ;; esac
   if [ "$behind" -gt 0 ]; then
     why="The folder $dir is behind its remote: $behind commit(s) that git has already fetched are not in it, so the company notes above are out of date."
+  elif [ "$2" = 1 ]; then
+    [ -s "$SI/team-notes.failed" ] && IFS= read -r stamp < "$SI/team-notes.failed"
+    is_date "$stamp" || return 0
+    add_days "$stamp" 14; [[ $T < $OUT ]] && return 0
+    why="The folder $dir could not be updated from its remote since $stamp, so the company notes above may be out of date."
   else
     stamp="$dir/.git/FETCH_HEAD"; [ -f "$stamp" ] || stamp="$dir/.git/refs/remotes/origin/HEAD"
     [ -f "$stamp" ] || return 0                                   # no remote: nothing to be behind
@@ -124,7 +135,7 @@ mode_session_start() {
 
   jfield transcript_path; own_memory "$DIR" "$V"
   if [ "$AM" = on ] && ! repo_off "$DIR"; then printf '%s\n' "$AM_LINE"; fi
-  company_block
+  company_block "$msid"
 
   if [ "$first_run" = 0 ]; then
     jfield source

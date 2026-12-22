@@ -101,6 +101,16 @@ FAKE = {
     "holds as the separator": "Azure DevOps variable group secret SONAR_TOKEN holds " + V32,
     "stored as the separator": "The webhook signing secret is stored as " + V32,
     "a secret late in a sentence, behind a verb": "n8n instance login for the admin account uses the password " + V32,
+    # an id with a complete value of its own does not cover the secret behind it (second try, after experiment 207)
+    "a password behind a user id": "User ID=app, password=" + V32,
+    "a password in a connection string": "Server=db01;Database=shop;User ID=app;Password=" + V32 + ";",
+    "a client secret behind a client id": "client_id=portal client_secret=" + V32,
+    "a client secret behind a client id, JSON": '{"client_id": "portal", "client_secret": "' + V32 + '"}',
+    "a client secret behind a client id, arrows": "'client_id' => 'portal', 'client_secret' => '" + V32 + "'",
+    "a password behind a user id, in a sentence": "user id is jdoe and the password is " + V32,
+    "a password right behind the id's value": "login id: jdoe password: " + V32,
+    "a token behind an id, no separators": "client id app, token " + V32,
+    "a secret in a bracket": "Portal (API token: " + V32 + ")",
 }
 
 SAFE = {
@@ -182,6 +192,14 @@ SAFE = {
     "a secret's name in camel case": "The secret name is gatewayOauth2ClientSecretV3",
     "a subscription behind a vault": "Subscription that holds the shared Key Vault for secrets: 0a83e5c2-6f14-47d9-bb30-c5e1928d7a46",
     # since 0.2.105: a UUID that is an id, and a public key (experiments 152 and 153)
+    # an id without a value of its own: the line stays about the id (second try, after experiment 207)
+    "an id and what uses it": "The tenant id is the one the token service uses: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "an id, a colon and what uses it": "Request id: used by the token service: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "an id and when it is returned": "The request id is returned when the password reset fails: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "an id, a colon and an article": "Workspace id: the credential scanner reports into it: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "an id behind a comma, then a sentence": "Correlation id from the gateway, token refresh failed: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "an id that is compared": "if (id == other) token: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
+    "a remark in a bracket": "API key id (not the key value) is 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
     "a line that opens with an id": "Request id returned when the old API key was revoked: 4c8f2a1d-9e3b-4d70-a5c6-1b7e9f0d2a34",
     "an id and a clause with credentials": "Workspace id the credential scanner reports into: 7e8f9a0b-1c2d-4e3f-a4b5-c6d7e8f9a0b1",
     "an object id behind keys": "Object id of the managed identity allowed to read the SSH keys: 6f5e4d3c-2b1a-4098-8765-4321fedcba09",
@@ -240,6 +258,10 @@ def main():
         ("Windows path, Write", 2, payload("Write", file_path=WIN, content=note), {}, key),
         ("Windows path, safe text", 0, payload("Write", file_path=WIN, content=SAFE["env var name"]), {}, None),
         ("Windows path with forward slashes", 2, payload("Write", file_path="C:/Users/kr/.claude/rules/portkey.md", content=note), {}, key),
+        *[(f"the folder in other capitals: {p}", 2, payload("Write", file_path=f"/Users/kr/{p}", content=note), {}, key) for p in (".Claude/Rules/portkey.md", ".CLAUDE/rules/portkey.md", ".claude/Skills/deploy/SKILL.md", "proj/claude.local.md")],
+        ("the folder in other capitals, Edit on Windows", 2, payload("Edit", file_path=r"C:\Users\KR\.Claude\Rules\portkey.md", old_string="x", new_string=note), {}, key),
+        ("the folder in other capitals, from the shell", 2, payload("Bash", command=f"echo '{note}' >> ~/.Claude/Rules/portkey.md", description="save note"), {}, key),
+        ("the folder in other capitals, safe text", 0, payload("Write", file_path="/Users/kr/.Claude/Rules/portkey.md", content=SAFE["env var name"]), {}, None),
         ("CLAUDE.local.md in a repo", 2, payload("Write", file_path="/home/kr/proj/CLAUDE.local.md", content=note), {}, key),
         ("CLAUDE.local.md on Windows", 2, payload("Edit", file_path=r"C:\work\upl\CLAUDE.local.md", old_string="x", new_string=note), {}, key),
         ("a personal skill", 2, payload("Write", file_path="/home/kr/.claude/skills/deploy/SKILL.md", content=f"---\nname: deploy\n---\n1. Run `curl -H 'Authorization: Bearer {key}' https://x`\n"), {}, key),
