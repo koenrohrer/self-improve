@@ -752,6 +752,10 @@ ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", a
 with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...
     w = Box(); w.proj = Path(d); (w.proj / "CLAUDE.local.md").write_text("- x (2026-12, told by user)\n"); w.run("page"); at = page_data(w)[0]["repo"]["path"]
     ok("page: the current folder has a name the system knows (0.2.119)", Path(at).exists() and (not NT or at[1:3] == ":/"), at)
+lb = Box(); seen = lambda p: "this request may state a fact" in lb.hook("prompt", prompt=p)[1]
+ok("a statement on a line of its own is seen (0.2.122)", all(seen("run the tests" + j + "from now on use pnpm") and seen("run the tests" + j + "we tag releases by hand") for j in ("\n", "\n\n", "\n- ", "\r\n")))
+ok("two plain requests on two lines are no statement", not seen("run the tests\nshow me the diff") and not seen("open C:\\new\\remote.txt\nand print it"))
+t0 = time.time(); lb.hook("prompt", prompt=("x" * 37 + "\n") * 1000); ok("a thousand lines are read in time", time.time() - t0 < 4, f"{time.time() - t0:.1f}s")
 sp = Box(); sp.proj = sp.root / "my client repo"; (sp.proj / ".git").mkdir(parents=True); sp.run("repo-off", str(sp.proj)); long_ = [sp.run("prompt", stdin=json.dumps({"session_id": "s1", "cwd": str(sp.proj), "prompt": p}, separators=(",", ":")))[1] for p in ("fyi we always squash-merge", "A" * 90000, "A" * 90000 + " fyi we always squash-merge")]
 ok("large paste: in a repo where saving is off, its folder's name with blanks in it, a paste without any blank changes nothing", all("saving is switched off for this repo" in x for x in long_), str([x[:200] for x in long_]))
 ok("large paste: the end of a long prompt is still read", out.startswith(MAYBE + "state a fact"), out[:120])
