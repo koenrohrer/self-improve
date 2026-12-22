@@ -68,7 +68,7 @@ if ($Mode -ceq '--self-test') {
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
 $json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
-if (-not $why -and $json -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -cmatch 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh')) {      # lines the user told, in ask mode: own.ps1
+if (-not $why -and $json -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh')) {      # lines the user told, in ask mode: own.ps1
   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
   if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
 }

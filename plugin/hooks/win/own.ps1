@@ -171,7 +171,8 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
   if ($shell) {
     # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
     $cmd = Own-Bare (& $at $json 'command')
-    if (($cmd -cmatch 'si\.(sh|ps1)' -and $cmd -cmatch "CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(\A|[^A-Za-z])env$O_S") -or $cmd.Contains('agent-notes.sh')) {
+    $names = "CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(\A|[^A-Za-z])env$O_S"      # PowerShell takes them in any capitals
+    if (($cmd.Contains('si.sh') -and $cmd -cmatch $names) -or ((Has $cmd 'si\.ps1') -and (Has $cmd $names)) -or $cmd.Contains('agent-notes.sh')) {
       return 'not run. Ask mode is on. In Claude Code notes are changed with "si.sh note", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save.'
     }
     $dir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR.Replace('\', '/') } else { (& $at $json 'cwd').Replace('\\', '/') }
@@ -183,7 +184,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
   } else { $files = @((& $at $json 'file_path').Replace('\\', '/')) }
   foreach ($f in $files) {
     $name = $f.Substring($f.LastIndexOf('/') + 1); if (-not $f -or -not [IO.File]::Exists($f)) { continue }
-    $all = @(Lines $f); if ($name -cne 'CLAUDE.local.md' -and -not ($all.Count -and $all[0].Contains($MARK))) { continue }
+    $all = @(Lines $f); if ($name -ne 'CLAUDE.local.md' -and -not ($all.Count -and $all[0].Contains($MARK))) { continue }
     if ($shell) {
       if (Own-Late) { return $late }
       $d = if ($f.StartsWith("$RULES/", [StringComparison]::Ordinal)) { '.claude/rules' } elseif ($f.StartsWith("$COLD/", [StringComparison]::Ordinal)) { 'self-improve/notes' } else { '' }

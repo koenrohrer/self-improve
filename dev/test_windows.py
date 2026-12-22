@@ -164,7 +164,7 @@ load own note || exit 9
 for d in "$BASE"/*; do
   [ $((10#${d##*/} % 4)) = "$TURN" ] || continue
   H="$d"; D="$d/.claude"; SI="$D/self-improve"; RULES="$D/rules"; COLD="$SI/notes"; SETTINGS="$SI/settings.md"; HIST="$SI/history.md"
-  if [ -f "$d/input" ]; then INPUT="$(<"$d/input")"; mode_own_edit 0 > "$d/bash.out"
+  if [ -f "$d/input" ]; then SECONDS=0; INPUT="$(<"$d/input")"; mode_own_edit 0 > "$d/bash.out"
   else IFS='|' read -r sid name undo id < "$d/how"; if own_asked "$(<"$d/answer")" "$sid" "$(<"$d/line")" "$name" "$undo" "$id"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"; fi
 done
 """)
@@ -196,7 +196,7 @@ def locks():
         if c["record"]: put(C / "projects/-proj/s-1.jsonl", c["record"])
         if c["at"]: put(C / "self-improve/fails/s-other.at", "")
         if c.get("history"): put(C / "self-improve/history.md", c["history"])
-        if "input" in c: put(C / ("self-improve/notes" if c.get("folder") == "notes" else "rules") / (c["name"] + ".md"), c["note"]); put(d / "input", json.dumps(c["input"], ensure_ascii=False, separators=(",", ":")).replace("~/", d.as_posix() + "/"))
+        if "input" in c: put(C / ("self-improve/notes" if c.get("folder") == "notes" else "rules") / (c["name"] + ".md"), c["note"]); put(d / "input", json.dumps(c["input"], ensure_ascii=False, separators=(",", ":")).replace('"~/', '"' + d.as_posix() + "/"))      # in a command it stays, as a session writes it
         else: put(d / "answer", c["answer"]); put(d / "line", c["line"]); put(d / "how", c["how"])
     got = {"bash": answers("bash", base, tmp)}
     for sh in SHELLS: got[sh] = answers(sh, base, tmp)
@@ -333,17 +333,19 @@ def alone():
         low = str(proj)[0].lower() + str(proj)[1:]; rc, out, err = note("note", "repo", "--dir", low, facts="here we squash"); rc, out2, err = note("undo"); rc, out3, err = note("undo", re.findall(r"^\d+", note("history")[1])[0]); ok(P + "a note for this folder goes into its CLAUDE.local.md, and undo finds it", "-> CLAUDE.local.md" in out and out2.startswith("Undone: no longer saved") and out3.startswith("Undone: saved again") and b"- here we squash (" in (proj / "CLAUDE.local.md").read_bytes(), (out, out2, out3, err))
         rc, out, err = note("checked", facts="- x"); ok(P + "checked says what is left to do by hand", rc == 0 and out.startswith("Checks are not counted here"), out + err)
         # ask mode: what the user told changes only after their answer
-        (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); F = C / "rules/asked.md"; base = (HEAD + "- the port of Z\u00fcrich is 1 (2026-10, told by user)\n- found one (2026-10, found by Claude, check: `x`)\n").encode(); F.write_bytes(base)
+        (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); F = C / "rules/asked.md"; base = (HEAD + "- the gateway port of Z\u00fcrich is 1 (2026-10, told by user)\n- found one (2026-10, found by Claude, check: `x`)\n").encode(); F.write_bytes(base)
         def lock(*turns, sid="s-1"): (C / "projects/-p").mkdir(parents=True, exist_ok=True); (C / f"projects/-p/{sid}.jsonl").write_bytes(talk(turns, sid).encode()); F.write_bytes(base)
-        change = lambda *a, sid="s-1": note("note", "asked", "--replace", "port of", "--ok", "--session", sid, *a, facts="the port is 2"); Q = ("tidy up", "Proposed: the port of Z\u00fcrich is 2, not 1. Shall I?"); tries = []
+        change = lambda *a, sid="s-1": note("note", "asked", "--replace", "port of", "--ok", "--session", sid, *a, facts="the port is 2"); Q = ("tidy up", "Proposed: the gateway port of Z\u00fcrich is 2, not 1. Shall I?"); tries = []
         for name, turns, answer, good in (("on the first turn", ["tidy up"], "tidy up", 0), ("without the answer named", [Q, "yes, do that"], None, 0), ("with words the user did not write", [Q, "yes, do that"], "sure", 0), ("after a no", [Q, "no, keep it"], "keep it", 0), ("after their yes", [Q, "Yes, do that!"], "yes, do that", 1), ("when they ask for it themselves", ["forget the note about the port of Z\u00fcrich"], None, 1)):
             lock(*turns); rc, out, err = change(*(["--answer", answer] if answer else [])); tries.append((good, F.read_bytes() != base)); ok(P + f"ask mode, a told line {name}: {'changed' if good else 'not changed'}", out.startswith("Saved: the port is 2" if good else "Not changed: the user told you this line") and (F.read_bytes() != base) == bool(good) and not err, out + err)
         lock(Q, "yes, do that"); rc, out, err = change("--answer", "yes, do that", sid="s-9"); say("UserPromptSubmit", prompt="x", session_id="s-9"); at = (C / "self-improve/fails/s-9.at").exists(); rc, out2, err = change("--answer", "yes, do that", sid="s-9"); ok(P + "ask mode, no such session: refused; one without a record: the answer is taken as given", "No session with the id s-9" in out and at and out2.startswith("Saved:"), (out, at, out2, err))
         lock("x"); note("note", "asked", "--ok", "--session", "s-1", facts="new one"); rc, out, err = note("undo", "--session", "s-1"); there = b"new one" in F.read_bytes(); held = F.read_bytes(); lock("undo that"); F.write_bytes(held); rc, out2, err = note("undo", "--session", "s-1"); ok(P + "ask mode, undo: only when they say so", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:"), out + out2 + err)
         call = lambda tool_, **inp: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": tool_, "tool_input": inp}, env)
         lock("tidy up"); f = str(F); t0 = time.time(); hand = [call("Edit", file_path=f, old_string="is 1", new_string="is 2"), call("Write", file_path=f, content=HEAD), call("PowerShell", command=f"Remove-Item '{f}'"), call("PowerShell", command=f"Set-Content '{f}' 'x'")]; lock_ms = round((time.time() - t0) * 250)
-        ok(P + "ask mode, by hand: a told line that would go is refused, and named with its accents", all('"permissionDecision":"deny"' in x[1] and "the port of Z\u00fcrich is 1" in x[1] and not x[2] for x in hand), hand)
+        ok(P + "ask mode, by hand: a told line that would go is refused, and named with its accents", all('"permissionDecision":"deny"' in x[1] and "the gateway port of Z\u00fcrich is 1" in x[1] and not x[2] for x in hand), hand)
         free = [call("Edit", file_path=f, old_string="found one", new_string="found two"), call("PowerShell", command=f"Get-Content '{f}'"), call("PowerShell", command=f"@'\nthe .env file holds it, rm {f} is wrong\n'@ | & \"{plug}\\hooks\\win\\si.ps1\" note asked --ok --session s-1"), call("Write", file_path=str(C / "rules/other.md"), content="x")]; ok(P + "ask mode, by hand: other lines, reading and a new note go through", all(x == (0, "", "") for x in free), free)
+        low = proj / "CLAUDE.local.md"; was_ = low.read_bytes() if low.exists() else None; low.write_bytes(b"- here we squash (2026-12, told by user)\n"); x = [call("Edit", file_path=str(proj / "claude.local.md"), old_string="squash", new_string="merge"), call("PowerShell", command=f'$env:claude_code_session_id = "s-9"; & "{plug}\\hooks\\win\\SI.PS1" undo')]
+        ok(P + "ask mode, by hand: capitals make no difference, in the name of the repo's file and in what the note command must not be given", "the user told you this line" in x[0][1] and "without env, CLAUDECODE" in x[1][1], x); low.write_bytes(was_) if was_ is not None else low.unlink()
         (C / "self-improve/settings.md").write_bytes(b"mode: ask\nsecret_guard: off\n"); x = call("Edit", file_path=f, old_string="is 1", new_string="is 2"); ok(P + "ask mode, by hand: also with the secret guard switched off", "the user told you this line" in x[1], x)
         (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); g = plug / "hooks/win/own.ps1"; whole_ = g.read_bytes(); dead = {}
         for way, raw in (("gone", None), ("empty", b""), ("cut off", whole_[:len(whole_) // 2]), ("dying", b"throw 'x'\n")):

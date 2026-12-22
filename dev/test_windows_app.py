@@ -2,10 +2,10 @@
 """The plugin in the real Claude Code on Windows without Git Bash, on GitHub's machine only: installed from this repo, two sessions, then the same with
 PowerShell 7 taken away. The model's server is a stand-in on this machine that asks for the tool calls of a fixed plan: no model, no account, no key.
 So this shows what the app does with the hooks and the commands, and says nothing about what a model makes of them. All keys are fake."""
-import json, os, re, shutil, subprocess, sys, tempfile, threading
+import itertools, json, os, re, shutil, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-REPO = Path(__file__).resolve().parent.parent; PWSH = Path(r"C:\Program Files\PowerShell\7"); PLAN = []; SEEN = []; done = []; COUNT = {}; OLD = [0]; SAY = ["done"]
+REPO = Path(__file__).resolve().parent.parent; PWSH = Path(r"C:\Program Files\PowerShell\7"); PLAN = []; SEEN = []; done = []; COUNT = {}; OLD = [0]; SAY = ["done"]; NEW = itertools.count(1)
 KEY = "8f14e45fceea167a" "5a36dedd4bea2543"
 def ok(name, good, detail=""):
     done.append(bool(good)); print("ok  " if good else "FAIL", name, "" if good else "| " + str(detail)[:2500], flush=True)
@@ -18,10 +18,10 @@ class Server(BaseHTTPRequestHandler):
         n = sum(c.get("type") == "tool_result" for m in msgs if isinstance(m.get("content"), list) for c in m["content"]) - OLD[0]
         if "count_tokens" in self.path: return self.reply(json.dumps({"input_tokens": 10}), "application/json")
         if tools: SEEN.append({"tools": tools, "messages": msgs, "all": json.dumps([body.get("system"), msgs], ensure_ascii=False)})
-        use = PLAN[n] if tools and n < len(PLAN) else None
-        block = {"type": "tool_use", "id": f"toolu_{n:04d}", "name": use[0], "input": {}} if use else {"type": "text", "text": ""}
+        use = PLAN[n] if tools and 0 <= n < len(PLAN) else None
+        new = next(NEW); block = {"type": "tool_use", "id": f"toolu_{new:04d}", "name": use[0], "input": {}} if use else {"type": "text", "text": ""}
         delta = {"type": "input_json_delta", "partial_json": json.dumps(use[1])} if use else {"type": "text_delta", "text": SAY[0]}
-        msg = {"id": f"msg_{n}", "type": "message", "role": "assistant", "model": body.get("model", "m"), "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 10, "output_tokens": 1}}
+        msg = {"id": f"msg_{new}", "type": "message", "role": "assistant", "model": body.get("model", "m"), "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 10, "output_tokens": 1}}
         stop = "tool_use" if use else "end_turn"
         if not body.get("stream"): return self.reply(json.dumps({**msg, "content": [{**block, "input": use[1]} if use else {"type": "text", "text": "done"}], "stop_reason": stop}), "application/json")
         ev = [("message_start", {"message": msg}), ("content_block_start", {"index": 0, "content_block": block}), ("content_block_delta", {"index": 0, "delta": delta}), ("content_block_stop", {"index": 0}),
@@ -50,7 +50,7 @@ def pass_(label, port, plugin=REPO / "plugin"):
     plan = [note("calls go through the gateway in Z\u00fcrich \u2192 na\u00efve", "--ok"), note("second fact", "--ok"), run(f'& "{me}" undo'),
             ["Write", {"file_path": rules, "content": f"token: {KEY}"}], run(f"Set-Content '{rules}' 'token: {KEY}'"), ["Write", {"file_path": rules.lower().replace(".claude\\rules", ".Claude\\Rules"), "content": f"token: {KEY}"}],
             ["Write", {"file_path": str(R / "plain.md"), "content": "a plain note"}], run(f'& "{me}" history')]
-    rc, out, err = session(plan, "please go on"); r = results() if SEEN else []; r += [""] * (len(plan) - len(r))
+    rc, out, err = session(plan, "undo that"); r = results() if SEEN else []; r += [""] * (len(plan) - len(r))
     ok(label + "saved with its accents", "Saved: calls go through the gateway in Z\u00fcrich \u2192 na\u00efve ->" in r[0], r[0])
     f = R / "portkey.md"; ok(label + "undone", "Saved: second fact" in r[1] and "Undone: no longer saved: second fact" in r[2] and f.exists() and "second" not in f.read_text(encoding="utf-8"), r[1:3])
     ok(label + "the guard stops Write, the PowerShell tool, and Write to the folder in other capitals", all("secret guard: blocked" in x and KEY not in x for x in r[3:6]) and not (R / "x.md").exists(), r[3:6])
