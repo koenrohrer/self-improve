@@ -1,4 +1,8 @@
-# Results of the judged run, 2026-12-21
+# Results
+
+The run that counts is the last one, COUNTED. What is above it is how it came to that.
+
+## First judged run, 2026-12-21, seeds 1 to 3
 
 On b6c6758, `windows-2025`, VS Code 1.151.1, seeds 1 to 3, r = the port alone (f2dceeb). Judged run: https://github.com/koenrohrer/self-improve/actions/runs/50967890698. All checks: https://github.com/koenrohrer/self-improve/actions/runs/50967886506.
 After that commit only the drafts and one sentence of the guide (the measured time) changed.
@@ -42,3 +46,12 @@ Runs: [1](https://github.com/koenrohrer/self-improve/actions/runs/51069929956), 
 
 **What follows.** The driver now answers "Take Over", as a person would. Since then the chat went on in 25 of 25 cases that had it (24 made, 1 by itself), and in this part the notes were in it exactly once in 8 of 8. So the condition does not have to be loosened to a comparison with "no plugin": condition 9 asks that every chat goes on.
 A person can see this question after a crash of VS Code or of Windows, with or without the plugin.
+
+## Two counted runs that did not hold (2026-12-22)
+
+**Seeds 91 to 93**, https://github.com/koenrohrer/self-improve/actions/runs/51073098041: condition 3 failed, 1 of 360 made-up texts "missed" (seed 91, PowerShell 5.1). Everything else held. The guard refuses, to be safe, what it cannot check within 7 seconds of its start
+("too long to be checked for secrets in time"). The port's form refused a harmless text here and Copilot's form let it through. Afterwards the same 60 texts were refused alike by both forms every time (22 of 60, 12 rounds in all on both shells), and on a machine made far too busy
+(40 at once) harmless texts were refused in both forms, nearly always when a check had taken more than 7 seconds. The probe had not kept the reason, so for that one text it is a conclusion. The test and the probe now ask again after this answer and count it as `late`.
+
+**Seeds 101 to 103**, https://github.com/koenrohrer/self-improve/actions/runs/51074493652: condition 3 failed again, and this time it was a fault of this part: 1 text of 180 refused in Copilot's form only, in both shells (seed 102). It was `DB_PASSWORD in use = <0694549>`.
+This part wrote `<` as an escape for the guard, which first reads an escape as a letter and so saw the value `U0694549>`. It now passes the sign as it is, with three fixed cases in `dev/test_copilot_windows.py`.
