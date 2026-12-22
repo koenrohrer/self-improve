@@ -16,10 +16,10 @@ You can now change, remove and undo notes on the notes page itself.
 - Script checks: (count).
 ```
 
-## README.md (895 words before, 896 after)
+## README.md (one word less than before; with the 899 of `READY.md` that is 898)
 
 Old: ``| `/self-improve:notes-page` | Everything it knows, on one page. |``
-New: ``| `/self-improve:notes-page` | Everything it knows, on one page; change it there. |``
+New: ``| `/self-improve:notes-page` | Everything it knows, on one editable page. |``
 
 Old: `Open one to see where it came from, or to copy a request that changes it.`
 New: `Open one to see where it came from, or to change or remove it.`
@@ -60,3 +60,8 @@ Old: `| 28 | Edit on the notes page | view and copy | change, remove and undo on
 New: `| 28 | Edit on the notes page | view and copy | change, remove and undo on the page reach the files through the guard and the log; works offline; no server left running | **done** in 0.2.N (experiment NNN) |`
 
 New row (the number is yours): `| .. | The last letter in the change log on Windows | a note that ended in "נ" (its last byte is A0) lost that byte in its log line; the note was right; other such letters were not tried | the log line has the letter, on all four systems | open |`
+
+## dev/RELEASING.md
+
+Old: ``    `python3 dev/test_page.py` when the notes page changed.``
+New: ``    `python3 dev/test_page.py` and `python3 dev/test_page_edit.py` when the notes page changed.``

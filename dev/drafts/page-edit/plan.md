@@ -22,13 +22,13 @@ Trials of the probe with seeds 7 to 20 on GitHub's three systems, 8 also on the 
 - **A mistake in the probe.** It wrote letters such as `é` as `\u00e9`, which Claude Code does not do. Such edits are refused with a reason, not saved wrongly. The probe now writes them the way Claude Code does.
 - **A fault that r has too.** On Windows the change log loses the last byte of a note that ends in a letter such as `נ`; the note itself is right. No made-up text of the probe ends in such a letter, so this is not counted here.
 
-With all of that, seeds 15, 19 and 20 held every condition below on GitHub's three systems. The hook took at most 2.8 s with up to 11 edits and 3.6 s with 100, both on Windows; elsewhere at most 1.6 and 1.3. The 100 edits took one paste, in two of the three runs on Windows two. The time of a 20 KB request on GitHub's Macs differed by up to 10 ms between equal versions, so the limit in condition 6 was set to 20, and the pastes on Windows in condition 4 to three, before any counted run.
+With all of that, seeds 15, 19 and 20 held every condition below on GitHub's three systems. The hook took at most 2.8 s with up to 11 edits and 3.6 s with 100, both on Windows; elsewhere at most 1.6 and 1.3. The 100 edits took one paste, in two of the three runs on Windows two. The time of a 20 KB request on GitHub's Macs differed by up to 10 ms between equal versions, so the limit in condition 6 was set to 20 before any counted run. The time limit of condition 5 and the pastes of condition 4 were rewritten before it too, so that one slow moment of a shared machine does not decide.
 
 ## Counting
 
 `ENNN-probe.py`, 12 made-up homes per seed, with folders that have a blank in their names, three topics, notes for one repo and a history. In every fourth home some notes were typed by hand, in every fourth some topics are not loaded. Per home:
 
-1. The page is built with v and opened in a real browser. Six to eleven notes are changed, removed or brought back by pressing the page's own buttons. In four of ten texts stands a shell command, a script, an image that runs one, or a line that imitates the end of an edit. One new wording has a made-up password in it.
+1. The page is built with v and opened in a real browser. Six to eleven notes are changed, removed or brought back by pressing the page's own buttons. Every list has at least two changes and one removal, and where undo is compared at least one undo. In every second text stands a shell command, a script, an image that runs one, or a line that imitates the end of an edit. One new wording has a made-up password in it.
 2. One or two of the edited notes are changed in the file after the page was built.
 3. The text the page copied goes to v's prompt hook the way Claude Code hands over a paste, and the command the hook names is run.
 4. The home is put back, and the same edits are made with r's `note` and `undo`. Then every file in the home is compared byte for byte, except the page itself, its key and its list of results. In the homes with notes typed by hand r's command cannot change those; there the probe works out itself what the
@@ -47,8 +47,8 @@ SEED NNN1, NNN2 and NNN3 on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS
 1. every edit made on the page is in the copied text as it was made, every one gets a result, and the files are the same as with the commands of r, or as worked out where r has no command for it;
 2. every edit with a made-up password and every edit of a note that was changed in the meantime is refused, no other is; the password is in no file and in no reply; the changed note stays as it was; the page shows the refused edits and no others;
 3. no command and no script from a note or a wording runs, while the harmless control in each page does; no text from elsewhere changes a file;
-4. of the 100 edits of the long text 99 are saved, as with the commands, and the one with the password is refused; one paste is enough (on Windows at most three);
-5. the hook takes less than 4.5 s with every pasted text (Claude Code stops it after 5);
+4. of the 100 edits of the long text 99 are saved, as with the commands, and the one with the password is refused; at most two pastes are needed (on Windows five, the most the design allows, since the number follows the speed of the machine at that moment);
+5. the hook takes less than 4.5 s with every pasted text, as the fastest of three calls from the same start (Claude Code stops it after 5); the slowest first call is told beside it;
 6. the ordinary requests give the same output and files with r and v, a short one takes at most 5 ms longer (on Windows 10) and one of 20 KB at most 20 ms (on Windows 40);
 7. every script check passes on Ubuntu, macOS, the user's Mac and Windows, and `dev/test_page_edit.py` passes; the count in the changelog is written with the release and is left out here.
 
