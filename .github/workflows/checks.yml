@@ -1,117 +1,37 @@
-# Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 name: checks
-on:
-  push:
-    branches: [main, "ci/**"]
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+on: {push: {branches: ["ci/**"]}}
+permissions: {contents: read}
 jobs:
-  scripts:
+  timing:
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try, test_sync, test_meaning]
-    runs-on: ${{ matrix.os }}
+      matrix: {sh: ["5.1", "7"], run: [1, 2, 3]}
+    runs-on: windows-2025
     timeout-minutes: 15
+    env: {PYTHONUTF8: "1", SH: "${{ matrix.sh }}", RUN: "${{ matrix.run }}"}
     steps:
       - uses: actions/checkout@v5
-      - run: python3 dev/${{ matrix.part }}.py
-  hook-text:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/test_hook_text.py
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard, test_sync]      # check runs every section of test_si side by side
-    runs-on: windows-2025
-    timeout-minutes: 30      # test_sync takes 16
-    env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}      # of the 100 random series of test_sync: a program takes long to start there
-    steps:
-      - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  windows-without-git-bash:      # both and locks: Git Bash is there, bash and PowerShell side by side. alone and app: every bash is taken away first
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [both, locks, alone, app]      # locks: ask mode, side by side; app: the real Claude Code with a stand-in for the model's server
-    runs-on: windows-2025
-    timeout-minutes: 40
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - if: matrix.part == 'app'
-        shell: pwsh
-        run: npm install -g @anthropic-ai/claude-code
-      - if: matrix.part == 'alone' || matrix.part == 'app'
-        shell: pwsh
+        with: {fetch-depth: 0}
+      - shell: bash
         run: |
-          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
-          $wsl = 'C:\Windows\System32\bash.exe'      # not Git Bash, but it has the name
-          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-      - if: matrix.part != 'app'
-        shell: pwsh
-        run: python dev/test_windows.py ${{ matrix.part }}
-      - if: matrix.part == 'app'
-        shell: powershell
-        run: python dev/test_windows_app.py
-  copilot-windows:      # VS Code's Copilot without Git Bash and without Claude Code. app: VS Code itself with a stand-in for the model, no login
-    strategy:
-      fail-fast: false
-      matrix:
-        part: ["hooks 5.1", "hooks 7", app, app-without-pwsh]
-    runs-on: windows-2025
-    timeout-minutes: 30
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - if: matrix.part == 'hooks 7'
-        shell: cmd
-        run: python dev\test_copilot_windows.py tracked
-      - if: startsWith(matrix.part, 'app')
-        shell: pwsh
-        run: |
-          npm install --no-save --no-audit --no-fund ws@8 | Out-Host
-          Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
-          Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
-      - shell: pwsh
-        run: |
-          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
-          $wsl = 'C:\Windows\System32\bash.exe'
-          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-      - if: matrix.part == 'app-without-pwsh'
-        shell: powershell
-        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
-      - shell: cmd
-        run: python dev\test_copilot_windows.py ${{ startsWith(matrix.part, 'app') && 'app C:\vscode' || matrix.part }}
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
-      - run: /tmp/v/bin/python dev/test_page_edit.py | tee /tmp/edit && grep -q passed /tmp/edit
-        shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+          mkdir ../a ../b && git archive da5403a6 plugin | tar -xf - -C ../a && git archive HEAD~2 plugin | tar -xf - -C ../b
+          cat > ../timing.py <<'PYEND'
+          import json, os, random, shutil, statistics as st, sys, tempfile, time
+          from pathlib import Path
+          sys.path.insert(0, "dev"); import test_windows as t
+          SH, N = os.environ["SH"], 24; T = Path(tempfile.mkdtemp()).resolve(); homes = {}; rnd = random.Random(int(os.environ["RUN"]))
+          for m in ("auto", "ask"):
+              h = homes[m] = T / m; (h / ".claude/rules").mkdir(parents=True); (h / ".claude/self-improve").mkdir(); (h / ".claude/self-improve/settings.md").write_text(f"mode: {m}\n")
+          arms = {a: Path(p).resolve() for a, p in zip(("0.2.132", "limit", "limit and lock"), sys.argv[1:])}; ms = {(a, m): [] for a in arms for m in homes}
+          for i in range(N + 2):
+              k = list(ms); rnd.shuffle(k)
+              for a, m in k:
+                  d = {"session_id": "abc", "hook_event_name": "PreToolUse", "tool_name": "Write", "tool_input": {"file_path": str(homes[m] / ".claude/rules/new.md"), "content": f"- the order is red then blue {i}\n"}}
+                  env = t.env_for(homes[m], arms[a]); b = time.perf_counter(); r = t.guard(SH, d, env); x = 1000 * (time.perf_counter() - b); assert r[0] == 0 and r[1] == 0, r
+                  if i > 1: ms[a, m].append(x)
+          for m in homes:
+              base = ms["0.2.132", m]
+              for a in arms: v = ms[a, m]; print("TIMING", json.dumps({"shell": SH, "mode": m, "arm": a, "n": len(v), "median ms": round(st.median(v)), "quarter": [round(q) for q in st.quantiles(v, n=4)[::2]], "median of the pairs' difference": round(st.median(y - x for x, y in zip(base, v)))}))
+          shutil.rmtree(T, ignore_errors=True)
+          PYEND
+          python ../timing.py ../a/plugin ../b/plugin plugin
