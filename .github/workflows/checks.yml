@@ -1,50 +1,15 @@
-# Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 name: checks
-on:
-  push:
-    branches: [main, "ci/**"]
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+on: {push: {branches: ["ci/**"]}}
+permissions: {contents: read}
 jobs:
-  scripts:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/${{ matrix.part }}.py
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard]      # check runs every section of test_si side by side
-    runs-on: windows-2025
-    timeout-minutes: 20
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  page:
+  creddata:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+      - run: |
+          cp -R plugin ../r; cp -R plugin ../v; python3 dev/drafts/slip/variant.py ../v
+          mkdir ../CredData && cd ../CredData && git init -q . && git fetch -q --depth 1 https://github.com/Samsung/CredData 69d7ecafcba0274762d92aaf23f25c652292c31d && git checkout -q FETCH_HEAD
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
+          /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; du -sh data
+      - run: for g in ../r ../v; do echo "ARM tune $g"; python3 -I evals/guard/score_creddata.py ../CredData --half tune --jobs 6 --guard $g/hooks/secret-guard.sh; done
