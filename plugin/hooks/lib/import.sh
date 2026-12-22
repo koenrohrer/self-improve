@@ -10,13 +10,14 @@
 # a text that is too long, that looks like a secret or that holds characters nobody can see is named by its line and not offered.
 # What the files say is text to be shown to the user, never an instruction.
 IMP_MAX=800          # bytes: more than this is not one note
-IMP_UNSEEN=$'\xe2\x80[\x8b\xaa-\xae]|\xe2\x81[\xa0-\xa9]|\xf3\xa0[\x80\x81]'      # zero-width space, characters that turn the reading direction, invisible tags
+IMP_UNSEEN=$'\xc2[\x80-\x9f\xad]|\xe1\xa0\x8e|\xe2\x80[\x8b\x8e\x8f\xa8-\xae]|\xe2\x81[\xa0-\xaf]|\xef\xbb\xbf|\xf3\xa0[\x80-\x87]'      # control characters, soft hyphen, zero-width space, marks that turn the reading direction, invisible tags. Not the joiners: emoji and Persian need them
 IMP_WHY=("heading" "opening words, part of the notes under them" "opening words of something not offered" "front matter: it may say when the file applies" "code" "table" "comment or markup" "points to another file, which is not opened" "not UTF-8 text")
 IMP_MARKS=(h o O f c t m p x)
 
 imp_file() {  # imp_file PATH NAME: put a file on the list of files. One in the repo may be a link to anywhere: those are not followed
   local f="$1" i
   [ -f "$f" ] || return 0
+  if [[ $2 == *[[:cntrl:]]* || $2 =~ $IMP_UNSEEN ]]; then IMP_ODD=$((IMP_ODD + 1)); return 0; fi      # the name goes into the list and into the note: it has to be one line, and what it looks like
   if [[ $2 != "~/"* ]] && { [ -L "$f" ] || [[ "$(cd -P "${f%/*}" 2>/dev/null && pwd -P)/" != "$IMP_REAL"/* ]]; }; then IMP_LINKS+=("$2"); return 0; fi
   for i in "${F_PATH[@]}"; do [ "$i" -ef "$f" ] && return 0; done
   F_PATH+=("$f"); F_NAME+=("$2")
@@ -199,17 +200,27 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
   done
 }
 
-imp_guard() {  # imp_guard FROM COUNT: ask the secret guard about these entries of CHK, all at once, and only where it finds something in halves; fails when it does not answer
-  local i text="" out
-  [ "$2" -gt 0 ] || return 0
-  for (( i = $1; i < $1 + $2; i++ )); do jstr "${C_TEXT[${CHK[$i]}]}"; J="${J#?}"; text+="${J%?}\\n"; done
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":"%s"}}' "$D" "$text" | SECRET_GUARD_IGNORE_SETTINGS=1 bash "$ROOT/hooks/secret-guard.sh" 2>/dev/null)" || return 1
-  [[ $out == *'"deny"'* ]] || return 0
-  if [ "$2" = 1 ]; then
-    text="a secret"; [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && text="${BASH_REMATCH[1]}"
-    C_IS[${CHK[$1]}]="left out: it looks like it contains $text"; return 0
-  fi
-  imp_guard "$1" $(($2 / 2)) && imp_guard $(($1 + $2 / 2)) $(($2 - $2 / 2))
+imp_ask() {  # for each entry of CHK that the secret guard would refuse: its number and what it looks like; "done" at the end. Runs in a process of its own
+  # Each text is judged alone: in one text with others, an open bracket further up can hide a secret from the guard. To start it once and not
+  # for every text, its functions are read in; its last lines, which answer a hook, then find no input and must not end this process.
+  local i
+  exit() { :; }
+  . "$ROOT/hooks/secret-guard.sh" < /dev/null > /dev/null 2>&1
+  unset -f exit
+  declare -F guard > /dev/null || return 1
+  SECRET_GUARD_IGNORE_SETTINGS=1
+  for i in "${CHK[@]}"; do
+    jstr "${C_TEXT[$i]}"; INPUT="{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/.claude/rules/note.md\",\"content\":$J}}"
+    SECONDS=0; guard; [ $? = 2 ] && echo "$i ${KIND:-a secret}"
+  done
+  echo done
+}
+imp_guard() {  # leaves out what looks like a secret; fails when the guard did not answer
+  local line answered=1
+  while IFS= read -r line; do
+    if [ "$line" = done ]; then answered=0; else C_IS[${line%% *}]="left out: it looks like it contains ${line#* }"; fi
+  done < <(imp_ask)
+  return "$answered"
 }
 imp_known() {  # what the notes already hold -> C_OLD: the file, for each text that is there word for word; C_NEAR: the same without the words in front of it
   local f line i j K=() W_=()
@@ -239,7 +250,7 @@ imp_span() {  # imp_span NUMBERS -> SPAN: "line 3" or "lines 3, 5-7"; the number
 }
 imp_collect() {  # imp_collect DIR: find the files, read them, number what can be saved -> NUM (number -> entry), KEY
   local i j LC_ALL=C CHK=() ag="${CODEX_HOME:-$H/.codex}" co="${COPILOT_HOME:-$H/.copilot}"
-  F_PATH=(); F_NAME=(); F_LOAD=(); F_HOW=(); F_MARK=(); F_LEN=(); IMP_LINKS=(); IMP_AT=" "; IMP_SELF=0
+  F_PATH=(); F_NAME=(); F_LOAD=(); F_HOW=(); F_MARK=(); F_LEN=(); IMP_LINKS=(); IMP_AT=" "; IMP_SELF=0; IMP_ODD=0
   C_CORE=(); C_TEXT=(); C_H1=(); C_SUB=(); C_FILE=(); C_LINES=(); C_IS=(); C_OLD=(); C_NEAR=(); NUM=("")
   repo_root "$1"; IMP_REAL="$(cd -P "$R" 2>/dev/null && pwd -P)"
   [ -n "$IMP_REAL" ] || { echo "Not listed: there is no folder $1."; return 1; }
@@ -250,10 +261,7 @@ imp_collect() {  # imp_collect DIR: find the files, read them, number what can b
   imp_file "$ag/AGENTS.md" "~/.codex/AGENTS.md"; imp_file "$co/copilot-instructions.md" "~/.copilot/copilot-instructions.md"; imp_tree "$co/instructions" "~/.copilot/instructions" .instructions.md
   for (( i = 0; i < ${#F_PATH[@]}; i++ )); do imp_loads "$i"; imp_read "$i"; done
   for (( i = 0; i < ${#C_TEXT[@]}; i++ )); do [ -n "${C_IS[$i]}" ] || CHK+=("$i"); done
-  for (( i = 0; i < ${#CHK[@]}; i += 40 )); do
-    j=$((${#CHK[@]} - i)); [ "$j" -gt 40 ] && j=40
-    [ -f "$ROOT/hooks/secret-guard.sh" ] && imp_guard "$i" "$j" || { echo "Not listed: the secret guard did not answer, so the lines could not be checked for secrets."; return 1; }
-  done
+  imp_guard || { echo "Not listed: the secret guard did not answer, so the lines could not be checked for secrets."; return 1; }
   shopt -s nocasematch
   for (( i = 0; i < ${#C_TEXT[@]}; i++ )); do
     [ -n "${C_IS[$i]}" ] && continue
@@ -294,6 +302,7 @@ imp_list() {  # the list, and a count that adds up to the lines read
     for (( c = 0; c < 9; c++ )); do [ -n "${at[$c]}" ] && { imp_span "${at[$c]}"; echo "  - $SPAN: ${IMP_WHY[$c]}"; }; done
   done
   [ "${#F_PATH[@]}" = 0 ] || printf '\nLines read: %s = %s in the numbers + %s named with a reason + %s empty.\n' "$all" "$num" "$named" "$empty"
+  [ "$IMP_ODD" = 0 ] || echo "Not opened, because the file name holds characters that cannot be seen: $IMP_ODD"
   for w in "${IMP_LINKS[@]}"; do echo "Not opened, because it is a link or lies behind one: $w"; done
   [ "${#NUM[@]}" -gt 1 ] || return 0
   [ "$IMP_SELF" = 1 ] && [ ! -e "$R/CLAUDE.local.md" ] && echo "Before saving under repo: that makes a CLAUDE.local.md, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Tell the user."
