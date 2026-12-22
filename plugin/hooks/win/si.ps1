@@ -203,7 +203,7 @@ function Invoke-Note {
   if (-not $o.remove) {
     $facts = @((($piped | ForEach-Object { [string]$_ }) -join "`n").Split([char]10) | ForEach-Object { One-Line $_ } | Where-Object { $_ } | ForEach-Object { Fact $_ } | Where-Object { $_ })
     if (-not $facts.Count) { return 'Not saved: no fact was given. Pipe it in, one fact per line.' }
-    $o.from = One-Line $o.from; $o.found = $o.found -creplace '[\x00-\x1f\x7f]', ' '; if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
+    $o.from = One-Line $o.from; $o.found = $o.found -creplace '[\x00-\x1f\x7f-\x9f\u2028-\u202e]', ' '; if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
     $unguarded = try { Test-GuardOff } catch { (Setting 'secret_guard' 'on') -ceq 'off' }
     if (-not $unguarded) {
       foreach ($l in $facts + $o.found + $o.from) {

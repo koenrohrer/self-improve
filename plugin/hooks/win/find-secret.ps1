@@ -67,6 +67,7 @@ function Test-NameByParts([string]$v) {
     if ($p -match '[0-9]' -and $p -cmatch '[A-Za-z]') { $mixed++ }
     if ($RPlain.IsMatch($p)) { $plain += $p.Length; continue }
     if ($p.Length -lt 12) { continue }
+    if ($p.Length -ge 16 -and $p -cmatch '^[0-9a-f]+\z') { return $false }      # shorter: the hash of a commit, an image or a layer in a name
     $t = 0      # how often letters, capitals and digits take turns; a small letter behind a capital does not count
     foreach ($w in '[a-z][0-9]', '[0-9][a-z]', '[a-z][A-Z]', '[A-Z][0-9]', '[0-9][A-Z]') { $t += [regex]::Matches($p, $w).Count }
     if ($t -ge 4 -and $t * 5 -ge $p.Length) { return $false }
@@ -295,6 +296,7 @@ function Find-InParts([string]$t) {      # part after part, so that the time gro
 function Unescape([string]$t, [bool]$brackets) {      # what a JSON-escaped text stands for, near enough for the rules: other escapes become a letter
   $t = $t.Replace('\n', "`n").Replace('\r', ' ').Replace('\t', ' ') -creplace '\\u201[34]', '-'
   $t = $t.Replace('\u2192', '->').Replace([string][char]0x2014, '-').Replace([string][char]0x2013, '-').Replace([string][char]0x2192, '->')
+  $t = $t -replace '\\u(200[b-f]|feff|00ad)', '' -creplace '[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]', ''      # what nobody sees
   if ($brackets) { $t = $t -creplace '\\u003[cC]', '<' -creplace '\\u003[eE]', '>' }
   $t = ($t -creplace '\\u[0-9a-fA-F]{4}', 'U').Replace('\"', '"').Replace('\\', '\')
   return $t -creplace '[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]', ' '      # every kind of blank is a blank

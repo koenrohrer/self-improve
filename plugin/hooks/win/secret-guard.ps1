@@ -13,25 +13,36 @@ $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
 $RScope = Rx "\.claude$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|\.claude${E}projects$E[^/\\ \t\n\r\f\v]+${E}memory$END" -i
 $RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
 $RDotClaude = Rx '\.claude' -i
+# The folder itself, and behind it a path that begins inside: "cd ~\.claude; ... > rules\x.md". The folder the command runs in counts too.
+$RInFolder = Rx '\.claude([/\\]+projects[/\\]+[^/\\ \t\n\r\f\v]+)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' -i
+$RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|projects[/\\]+[^/\\ \t\n\r\f\v]+[/\\]+memory|memory)$END" -i
+function Test-Scope([string]$t) {      # does a command, or the whole input, name one of the plugin's folders
+  if ($RScope.IsMatch($t)) { return $true }
+  if (-not $RDotClaude.IsMatch($t)) { return $false }
+  if ($RVarScope.IsMatch($t)) { return $true }
+  $x = $RInFolder.Match($t)
+  return $x.Success -and $RShortPath.IsMatch($t.Substring($x.Index + $x.Length))
+}
 # The input as a row of JSON strings: a name we look for with its value, or any other string.
-$RString = New-Object Text.RegularExpressions.Regex('"(tool_name|file_path|notebook_path|command|content|new_string|new_source)"[ \t\r\n]*:[ \t\r\n]*"((?>[^"\\]+|\\.)*)"|"(?>[^"\\]+|\\.)*"', 'Singleline')
+$RString = New-Object Text.RegularExpressions.Regex('"(tool_name|file_path|notebook_path|cwd|command|content|new_string|new_source)"[ \t\r\n]*:[ \t\r\n]*"((?>[^"\\]+|\\.)*)"|"(?>[^"\\]+|\\.)*"', 'Singleline')
 
 function Get-Refusal([string]$json) {      # the reason to refuse the call, or ''
-  if (-not ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)))) { return '' }      # most calls never mention these files
-  $tool = ''; $target = ''; $text = New-Object Collections.Generic.List[string]; $cmd = New-Object Collections.Generic.List[string]
+  if (-not (Test-Scope $json)) { return '' }      # most calls never mention these files
+  $tool = ''; $target = ''; $cwd = ''; $text = New-Object Collections.Generic.List[string]; $cmd = New-Object Collections.Generic.List[string]
   foreach ($x in $RString.Matches($json)) {
     if (-not $x.Groups[1].Success) { continue }
     $v = $x.Groups[2].Value
     switch -CaseSensitive ($x.Groups[1].Value) {
       'tool_name' { if (-not $tool) { $tool = $v } }
       { $_ -ceq 'file_path' -or $_ -ceq 'notebook_path' } { if (-not $target) { $target = $v } }
+      'cwd' { if (-not $cwd) { $cwd = $v } }
       'command' { $cmd.Add($v) }
       { $_ -clike 'content' -or $_ -clike 'new_*' } { $text.Add($v) }
     }
   }
   if ($tool -ceq 'Bash' -or $tool -ceq 'PowerShell') {
     $all = $cmd -join "`n"
-    if (-not ($RScope.IsMatch($all) -or ($RDotClaude.IsMatch($all) -and $RVarScope.IsMatch($all)))) { return '' }
+    if (-not (Test-Scope ($cwd + "`n" + $all))) { return '' }
   } else {
     if (-not $RScope.IsMatch($target)) { return '' }
     $all = $text -join "`n"

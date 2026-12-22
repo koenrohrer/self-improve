@@ -106,7 +106,8 @@ mode_note() {
     shift
   done
   dir="${dir//\\//}"
-  [[ $check == *[[:cntrl:]]* ]] && check="$(LC_ALL=C; printf '%s' "${check//[[:cntrl:]]/ }")"      # one fact, one line: a line break in the check would write a second one. As bytes, see jstr
+  [[ $check == *[[:cntrl:]]* || $check == *[![:ascii:]]* ]] && check="$(LC_ALL=C; c="${check//[[:cntrl:]]/ }"; c="${c//$'\xc2'[$'\x80'-$'\x9f']/ }"; printf '%s' "${c//$'\xe2\x80'[$'\xa8'-$'\xae']/ }")"
+    # one fact, one line: a line break in the check would write a second one, nor may it steer a terminal or turn the reading direction. As bytes, see jstr
   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
   load_settings
   # saving is off: nothing is saved, except the one thing the user asked for in so many words (--asked)

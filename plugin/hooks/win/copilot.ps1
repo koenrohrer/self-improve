@@ -5,7 +5,8 @@
 function As-Claude([string]$tool, [string]$path, [string]$text) {
   # not ConvertTo-JsonText: that writes < as an escape, which the guard first reads as a letter, and then <0000000> looks like a value
   $j = @($path, $text | ForEach-Object { $_.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t').Replace("`n", '\n') -creplace '[\x00-\x1f\x7f]', ' ' })
-  return '{"tool_name":"' + $tool + '","file_path":"' + $j[0] + '","' + $(if ($tool -ceq 'PowerShell') { 'command' } else { 'content' }) + '":"' + $j[1] + '"}'
+  $k = if ($tool -ceq 'PowerShell') { 'cwd', 'command' } else { 'file_path', 'content' }      # for a command PATH is the folder it runs in
+  return '{"tool_name":"' + $tool + '","' + $k[0] + '":"' + $j[0] + '","' + $k[1] + '":"' + $j[1] + '"}'
 }
 function Add-Values($x, [string]$name) {      # every text in the tool's input: where it writes, and what
   if ($x -is [string]) {
@@ -21,7 +22,7 @@ function ConvertFrom-Copilot([string]$json) {
   $script:Paths = @(); $script:Texts = @(); Add-Values $a 'input'
   $text = $script:Texts -join "`n"
   $tool = "$($x.toolName)$($x.tool_name)"
-  if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' '' $text }
+  if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' ([string]$x.cwd) $text }
   if ($tool -match 'patch') {      # the files it names, and the lines it adds
     $l = $text.Split([char]10)
     $script:Paths += @($l | ForEach-Object { if ($_ -match '^\*\*\* (?:(?:Add|Update) File|Move to): (.*\S)') { $Matches[1] } })

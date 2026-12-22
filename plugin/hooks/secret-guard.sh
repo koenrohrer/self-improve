@@ -27,7 +27,7 @@ SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CL
 VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)'
 # The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
-INFOLDER='\.claude([/\]+projects[/\]+[^]/\[:space:]"'"'"';&|)[]+)?[/\]*(\[nrt"]|[^A-Za-z0-9_./\-]|$)'
+INFOLDER='\.claude([/\]+projects[/\]+[^/\[:space:]]+)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
 SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|projects[/\]+[^/\[:space:]]+[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
 Q="[\"'\`*]"       # the quoting characters that may surround a value
 NQ="[^[:space:]\"'\`*]"
@@ -588,7 +588,7 @@ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where 
         [rt]*) t+=" ${p#?}" ;;
         \"*) t+=$p ;;
         u201[34]*) t+=-${p#?????} ;;
-        u200[b-fB-F]*|u[fF][eE][fF][fF]*) t+=${p#?????} ;;
+        u200[b-fB-F]*|u[fF][eE][fF][fF]*|u00[aA][dD]*) t+=${p#?????} ;;
         u2192*) t+="->${p#?????}" ;;
         u003[cC]*) t+=${LT:-U}${p#?????} ;;
         u003[eE]*) t+=${GT:-U}${p#?????} ;;
@@ -621,7 +621,7 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
   if (( BASH_VERSINFO[0] < 4 )); then unescape_old "$t"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return; fi
   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
-  case $t in *\\u20[012]*|*\\u21*|*\\u[fF][eE]*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->}; t=${t//\\u200[b-fB-F]/}; t=${t//\\u[fF][eE][fF][fF]/} ;; esac
+  case $t in *\\u20[012]*|*\\u21*|*\\u[fF][eE]*|*\\u00[aA]*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->}; t=${t//\\u200[b-fB-F]/}; t=${t//\\u[fF][eE][fF][fF]/}; t=${t//\\u00[aA][dD]/} ;; esac
   case $LT$t in *\<*\\u003*) t=${t//\\u003[cC]/<}; t=${t//\\u003[eE]/>} ;; esac
   t=${t//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
   t=${t//\\\"/\"}
