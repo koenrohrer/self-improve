@@ -312,6 +312,8 @@ def main():
             ok("every note gone at once is not passed on: it stops and asks", "Every note on this computer is gone (9 notes)" in o and a.lines() == before, o)
             o = b.sync("now", "--take-back"); ok("--take-back brings them back", b.lines() == before, o)
             shutil.rmtree(b.c / "rules"); b.sync("now", "--remove-all"); a.sync(); ok("--remove-all removes them everywhere", a.lines() == {}, a.lines())
+            shim = root / "shim"; shim.write_bytes(f'comm() {{ mv "{(root / "share").as_posix()}" "{(root / "away").as_posix()}"; command comm "$@"; }}\n'.encode()); a.quiet(False); a.note("portkey", "while it goes"); a.quiet(True); o = a.sync(BASH_ENV=shim.as_posix())
+            ok("a folder that goes away in the middle of a sync is not made anew", "could not be written" in o and not (root / "share").exists(), o); shutil.rmtree(root / "share", ignore_errors=True); (root / "away").rename(root / "share"); a.sync(); b.sync(); ok("and the note goes once it is back", "while it goes" in str(b.lines()), b.lines())
             shutil.rmtree(root / "share"); o = a.sync(); ok("a folder that is gone is said, and nothing changes", "is not there" in o and a.rc == 1, o)
             ok("the next session hears of it", "is not there" in a.run("session-start", stdin="{}"))
         with Box() as root:      # a sync that is killed at each of the moves of a file, before it and after it
@@ -480,6 +482,10 @@ def main():
 
     # ---- what the plugin does besides: the text of conflicts, the track record, ask mode, the team's notes, Windows without Git Bash
     if section("beside the rest"):
+        def calm(h):      # the sync that a session start sent to the background is over
+            h.quiet(False); time.sleep(.5); t0 = time.time()
+            while (h.c / "self-improve/sync/lock").exists() and time.time() - t0 < 60: time.sleep(.1)
+            h.quiet(True)
         def pieces(root, name, guard):
             p = root / name; shutil.copytree(PLUGIN, p); (p / "hooks/secret-guard.sh").unlink()
             if guard: (p / "hooks/secret-guard.sh").write_bytes(guard)
@@ -490,9 +496,9 @@ def main():
             settle(a, b, c); was = a.plugin
             a.plugin = pieces(root, "knows", b'i=0 n=0; while IFS= read -r l; do i=$((i + 1)); case "$l" in *9two*) n=$((n + 1)); echo "$2:$i: a made-up kind" ;; esac; done < "$2"\nif [ "$n" = 0 ]; then echo "secret guard scan: nothing that looks like a secret in 1 files."; else echo "secret guard scan: $n places that look like a secret, in 1 files."; fi\n')
             o = a.sync() + a.sync("status") + a.sync("keep", "nowhere") + a.run("session-start", stdin=json.dumps({"session_id": "s", "source": "startup"}))
-            ok("a conflict whose text the guard would refuse by now is told without its text, the other with it", "9two" not in o and "9one" not in o and o.count("portkey: changed on two computers: (not repeated: ") == 4 and o.count("door xone") == 4, o)
+            ok("a conflict whose text the guard would refuse by now is told without its text, the other with it", "9two" not in o and "9one" not in o and o.count("portkey: changed on two computers: (not repeated: ") == 4 and o.count("door xone") == 4, o); calm(a)
             a.plugin = pieces(root, "silent", b""); (root / "share").rename(root / "away"); o = a.sync() + a.sync("keep", "nowhere") + a.sync("status") + a.run("session-start", stdin=json.dumps({"session_id": "s2", "source": "startup"}))
-            ok("a guard that does not answer: no text of a conflict is shown", "9one" not in o and "door x" not in o and o.count("(not repeated: ") == 8, o); (root / "away").rename(root / "share"); a.plugin = was
+            ok("a guard that does not answer: no text of a conflict is shown", "9one" not in o and "door x" not in o and o.count("(not repeated: ") == 8, o); calm(a); (root / "away").rename(root / "share"); a.plugin = was
             o = a.sync("keep", "vault"); ok("a conflict can be named by its topic", "Settled" in o and len(a.conflicts(o)) == 2 - 1, o)
         with Box() as root:
             a, b, c = pair(root, "folder"); rec = lambda h: {l.split("\t")[5]: l.split("\t")[:5] for l in (h.c / "self-improve/track.tsv").read_text(encoding="utf-8").split("\n") if l.count("\t") > 4}; new = lambda h: h.c / "self-improve/track.new"

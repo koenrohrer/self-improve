@@ -373,7 +373,7 @@ sync_publish() {  # this computer's own file in the folder, only when it would c
 }
 sync_place() {  # put that file in the folder, whole or not at all
   local x
-  [ -d "$SHARE" ] || mkdir -p "$SHARE" 2>/dev/null; [ ! -L "$SHARE" ] || return 1
+  [ -d "$SHARE" ] || mkdir "$SHARE" 2>/dev/null; [ ! -L "$SHARE" ] || return 1      # not its parent: a drive that was taken out is not made anew
   for x in "$OWN" "$OWN.tmp"; do [ ! -L "$SHARE/$x" ] || rm -f "$SHARE/$x" 2>/dev/null; done      # nothing is written through a link that someone put there
   rm -f "$SHARE/$OWN.tmp" 2>/dev/null; [ ! -d "$SHARE/$OWN" ] || return 1
   ( set -C; cat "$SY/out" > "$SHARE/$OWN.tmp" ) 2>/dev/null && mv -f "$SHARE/$OWN.tmp" "$SHARE/$OWN" 2>/dev/null

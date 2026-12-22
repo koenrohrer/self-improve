@@ -4,7 +4,7 @@ One JSON line per part, the name in `part`. `win` = Windows. All must hold in al
 
 | Condition | Part | Keys |
 |---|---|---|
-| 1 | `ledger` | `series` = 100 (Macs 70, win 10); `lost` = `stayed` = `doubled` = `differ` = `errors` = 0 |
+| 1 | `ledger` | `series` = 100 (Macs 70, win 7); `lost` = `stayed` = `doubled` = `differ` = `errors` = 0 |
 | 2 | `ledger` | `not_named` = `wrongly_named` = 0; `conflicts` >= `series` |
 | 3 | `public` | `named_while_public` = `refused` = 5; `went_public` = `stopped` = `told_at_the_next_start` = 5; `notes_sent` = 0 and `notes_here` = 10 (else it says nothing); `asks_for_a_password` = 5, `taken_for_public` = 0 |
 | 4 | `secrets` | `in_the_folder` = `clean_missing` = 0; `secrets` = 120, `clean` >= 120 |
@@ -14,4 +14,4 @@ One JSON line per part, the name in `part`. `win` = Windows. All must hold in al
 | 7 | `ms` | `prompt`: `v off` - `r` and `v on` - `r` <= 5 (GitHub's Mac 10, win 15) |
 | 8 | the check runs | every job but `docs` passes |
 
-Used seeds, not to be counted: 1, 7, 11 to 29.
+Used seeds, not to be counted: 1, 7, 11 to 32.

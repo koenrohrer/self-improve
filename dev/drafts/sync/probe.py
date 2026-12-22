@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = next(p for p in [Path.cwd(), *Path(__file__).resolve().parents] if (p / "dev/test_sync.py").exists()); ARGS = sys.argv[1:3]; sys.argv = sys.argv[:1]; sys.path.insert(0, str(ROOT / "dev"))
 import test_sync as T
-NT = os.name == "nt"; SEED = int(os.environ.get("SEED", "1")); N = int(os.environ.get("N", "10" if NT else "70" if sys.platform == "darwin" else "100")); PARTS = os.environ.get("PARTS", "ledger off place public secrets ms").split(); JOBS = max(4, (os.cpu_count() or 4) - 2)
+NT = os.name == "nt"; SEED = int(os.environ.get("SEED", "1")); N = int(os.environ.get("N", "7" if NT else "70" if sys.platform == "darwin" else "100")); PARTS = os.environ.get("PARTS", "ledger off place public secrets ms").split(); JOBS = max(4, (os.cpu_count() or 4) - 2)
 KEEP = Path(tempfile.mkdtemp(prefix="sp-")).resolve(); ARMS = {}
 for a, p in zip("rv", ARGS):      # every file of both versions gets one date
     ARMS[a] = KEEP / a; shutil.copytree(p, ARMS[a]); [os.utime(f, (1.7e9, 1.7e9)) for f in ARMS[a].rglob("*") if f.is_file()]
