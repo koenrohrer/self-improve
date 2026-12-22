@@ -52,6 +52,7 @@ assert '__LIGHT__' not in t and '__DARK__' not in t
 import re
 t=re.sub(r'(?m)^[ \t]*/\*(?!!).*?\*/[ \t]*\n|[ \t]+/\*(?!!)[^\n]*?\*/(?=\n)','',t,flags=re.S)      # nor does it carry the source's comments
 t=re.sub(r'\n[ \t]+','\n',t)      # the source is indented, the page every user gets is not
+t=re.sub(r'(?s)(<style>)(.*?)(</style>)',lambda m:m[1]+re.sub(r'[ \t]*([{};,])[ \t]*',r'\1',m[2])+m[3],t)      # nor are there blanks between its styles
 assert t.count('__DATA__')==1 and t.isascii()
 import sys
 # python3 build.py --to DIR writes the template into a copy of the plugin (an experiment's variant) and leaves the repo's alone
