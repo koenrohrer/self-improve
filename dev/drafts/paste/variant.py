@@ -4,26 +4,28 @@ a=t[t.index("  jfield prompt; prompt=\"$V\"\n"):t.index("  # The text still has 
 assert a.count("40000")==1
 b='''  # A long paste: only its start and its end are looked at, each up to a space, so that no escape is cut in two. Git Bash
   # takes ten seconds for 500 KB, and the hook is stopped after five. Session and folder come from the whole input, above.
+  # Its patterns need 30 to 50 ms each for 32,000 characters, so there it looks at half as much.
+  local part=16000; [[ $OSTYPE == msys* || $OSTYPE == cygwin* ]] && part=8000
   long_prompt || { jfield prompt; prompt="$V"; }
-  if [ "${#prompt}" -gt 40000 ]; then
-    local head="${prompt:0:16000}" tail="${prompt:$((${#prompt} - 16000))}"
+  if [ "${#prompt}" -gt $((part * 5 / 2)) ]; then
+    local head="${prompt:0:$part}" tail="${prompt:$((${#prompt} - part))}"
     prompt="${head% *} \\\\n ${tail#* }"
   fi
 '''
 t=t.replace(a,b)
 f='''long_prompt() {  # sets prompt for a long paste, without a look at its middle; fails when the plain way has to do it
-  # The pattern of jfield walks over every character: Git Bash needs 0.9 s for 500 KB. After a space no escape is open, so
+  # The pattern of jfield walks over every character: Git Bash needs 0.9 s for 500 KB, a Mac 0.03, so this is for Git Bash. After a space no escape is open, so
   # the first bare quote behind one, in the last part of the input, is where a string ends. It is the request if no other
   # string began before: inside a string a quote never follows a comma or a space, it has a backslash in front.
   local rest end re='^([^"\\\\]|\\\\.)*'
-  [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \\"prompt\\"[[:space:]]*:[[:space:]]*\\" ]] || return 1
+  [ "$part" = 8000 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \\"prompt\\"[[:space:]]*:[[:space:]]*\\" ]] || return 1
   rest="${INPUT#*"${BASH_REMATCH[0]}"}"
   [ "${#rest}" -gt 90000 ] || return 1
   end="${rest:$((${#rest} - 40000))}"; end="${end#* }"
   [[ ${rest:0:$((${#rest} - ${#end}))} != *[,[:space:]]\\"* ]] || return 1
   [[ $end =~ $re ]] && end="${BASH_REMATCH[0]}"
-  [ "${#end}" -ge 16000 ] || return 1
-  end="${end:$((${#end} - 16000))}"; rest="${rest:0:16000}"
+  [ "${#end}" -ge "$part" ] || return 1
+  end="${end:$((${#end} - part))}"; rest="${rest:0:$part}"
   prompt="${rest% *} \\\\n ${end#* }"
 }
 '''

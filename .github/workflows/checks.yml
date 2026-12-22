@@ -12,12 +12,11 @@ jobs:
       - run: |
           for a in r v; do mkdir ../$a; git archive f884a0e plugin | tar -x -C ../$a; done
           python dev/drafts/paste/variant.py ../v/plugin
-          python dev/drafts/paste/paste.py ../r/plugin ../v/plugin
-          python dev/drafts/paste/same.py ../r/plugin ../v/plugin
+          python dev/drafts/paste/probe.py ../r/plugin ../v/plugin
         shell: bash
         env: {SEED: "${{ matrix.n }}", PYTHONUTF8: "1"}
   writers:
-    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, windows-2025], load: [0, 40, 120]}}
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, windows-2025], load: [40, 200]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
