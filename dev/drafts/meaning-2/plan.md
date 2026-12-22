@@ -14,19 +14,22 @@ Does the prompt hook find at least 70 of 100 such notes, and bring up no more wr
 
 ## Seen before the plan
 
-All on the tuning set (`tune/`, now also `dev/meaning/`): 120 notes, 120 requests by Opus, 100 by Sonnet, 200 ordinary requests of 12 words and 100 of 16 words on average, 60 requests that share words, 50 long ones, each six ordinary requests in one. Counted by the hook itself.
+All on the tuning set (`dev/meaning/`; r's lists for it are in `tune/`): 120 notes, 120 requests by Opus, 100 by Sonnet, 200 ordinary requests of 12 words and 100 of 16 words on average, 60 requests that share words, 50 long ones, each six ordinary requests in one. Counted by the hook itself, in a trial of the probe with this set in place of the new one (`ci/meaning5-trial`, seeds 51 to 53, Windows Server 2025, Ubuntu 26.04, macOS 15): the counts were the same in all nine runs. An ordinary request took 2.0 ms less than with r on Windows, 0.8 to 1.0 less on Ubuntu, 0.6 to 0.9 less on macOS; without words 0.2 to 0.8 more. The long request was 0.03 to 0.11 s faster. By `judge.py` conditions 1 to 8 held there, with 70 of 120 for the first.
 
 | | found, of 120 by Opus | found, of 100 by Sonnet | ordinary, of 200 short | of 100 longer | six in one, of 50 | wrong | same, of 60 |
 |---|---|---|---|---|---|---|---|
 | without words (r and s) | 1 | 0 | 26 | 21 | 40 | 37 | 41 |
-| r, words by Opus | 48 (40%) | 36 | 9 | 12 | see below | 13 | 52 |
-| r, words by Sonnet | 38 (32%) | 29 | 11 | 12 | see below | 16 | 55 |
+| r, words by Opus | 48 (40%) | 36 | 9 | 12 | 47 | 13 | 52 |
+| r, words by Sonnet | 38 (32%) | 29 | 11 | 12 | 44 | 16 | 55 |
 | s, words by Opus | 86 (72%) | 48 | 4 | 16 | 20 | 7 | 54 |
 | s, words by Sonnet | 89 (74%) | 63 | 7 | 13 | 21 | 9 | 57 |
+| s with the lists of r, Opus | 58 (48%) | 41 | 12 | 9 | 15 | 14 | 50 |
+| s with the lists of r, Sonnet | 52 (43%) | 36 | 6 | 12 | 15 | 7 | 56 |
 
 - **No rule over the two lists of words reaches 70.** Tried: weights by rarity, adding up the notes of a topic, the length of a list, other thresholds, and a model with 24 weights fitted to this very set, which found about 50 at 8% ordinary requests.
 - **The wording matters as much as the rule.** One wording of the instruction (`two of the eight by someone who is not an expert`) found 67 and 59% under a slightly looser rule, the present one 77 and 76% under that same rule. Each wording was written out once by each writer, so part of that is chance. **Expect the new set to give less than this table**, and with one writer perhaps less than 70.
 - **A model finds its own requests more easily.** Opus's words find 72% of Opus's requests and 48% of Sonnet's. Real people are neither.
+- **Notes with the lists of 0.2.132** are found more often right after the update. With Opus's lists three more of the 200 short ordinary requests bring one up, and two fewer of the 60 that share words do, until the notes check has renewed them.
 - **Long requests** were a fault of 0.2.132 that nobody had measured: with six ordinary requests in one, about 80 words, it named a note for 94% and 90% of 200, 75% without words. The same 200 give 30% and 32% with s.
 
 ## Material
