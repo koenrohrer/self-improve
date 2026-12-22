@@ -378,23 +378,26 @@ mode_prompt() {
   shopt -u nocasematch
 
   # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
-  # The same when it says it in other words: those kept beside a note (layers.sh) count two each when they are telling, one when they
-  # are not, and three within one note are enough. The topic that fits best is named, two only when they fit equally well.
+  # The same when it says it in other words: those kept beside a note (related_notes in layers.sh) count two each when they are telling, one
+  # when they are not, and three within one note are enough. The topic that fits best is named, two only when they fit equally well.
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
     local kl=() kline kname kwords kw khits kdone flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
-    local rel="" rw rhits=() rline ra rb rs rbest=" " kbest=2 knames=()
-    read_lines "$COLD/.keys"; kl=("${L[@]}")
+    local rel="" rline rw rp rre rs=() rbest=" " kbest=2 knames=()
     shopt -s nocasematch
     if [ -f "$COLD/.related" ]; then
-      read_lines "$COLD/.related"; rel=" ${L[*]}"
       stems "${prompt:0:2000}"
-      for rw in $OUT; do [[ $rel == *" $rw "* ]] && rhits+=("$rw"); done
-      [ "${#rhits[@]}" -ge 2 ] && for rline in "${L[@]}"; do
-        ra="${rline#*$'\t'}"; rb="${ra#*$'\t'}"; ra="${ra%%$'\t'*}"; rs=0
-        for rw in "${rhits[@]}"; do if [[ $ra == *" $rw "* ]]; then rs=$((rs + 2)); elif [[ $rb == *" $rw "* ]]; then rs=$((rs + 1)); fi; done
-        [ "$rs" -ge 3 ] && rbest+="${rline%%$'\t'*}:$rs "
-      done
+      { IFS= read -r rel
+        while IFS= read -r rline; do
+          [[ $OUT == *" ${rline%% *}"* ]] || continue
+          for rw in $OUT; do
+            [[ $rw == "${rline%% *}"* ]] || continue
+            rre=" $rw=([^;]*);"; [[ $rline =~ $rre ]] || continue
+            for rp in ${BASH_REMATCH[1]}; do if [[ $rp == *+ ]]; then rp="${rp%+}"; rs[$rp]=$((${rs[$rp]:-0} + 2)); else rs[$rp]=$((${rs[$rp]:-0} + 1)); fi; done
+          done
+        done; } < "$COLD/.related"
+      kl=($rel); for rp in "${!rs[@]}"; do [ "${rs[$rp]}" -ge 3 ] && rbest+="${kl[$rp]}:${rs[$rp]} "; done
     fi
+    read_lines "$COLD/.keys"; kl=("${L[@]}")
     for kline in "${kl[@]}"; do
       kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
       [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] || continue
@@ -409,7 +412,7 @@ mode_prompt() {
         done
       fi
       # a topic with such words needs three of its own as well: two everyday words ("table", "column") named it too easily
-      if [ "$khits" -lt 99 ]; then if [[ $rel == *" $kname"$'\t'* ]]; then khits=$((khits >= 3 ? 3 : 0)); elif [ "$khits" -gt 2 ]; then khits=2; fi; fi
+      if [ "$khits" -lt 99 ]; then if [[ $rel == *" $kname "* ]]; then khits=$((khits >= 3 ? 3 : 0)); elif [ "$khits" -gt 2 ]; then khits=2; fi; fi
       [[ $rbest == *" $kname:"* ]] && for rw in $rbest; do [ "${rw%:*}" = "$kname" ] && [ "${rw##*:}" -gt "$khits" ] && khits="${rw##*:}"; done
       [ "$khits" -gt "$kbest" ] && { kbest="$khits"; knames=(); }
       [ "$khits" = "$kbest" ] && [ "${#knames[@]}" -lt 2 ] && knames+=("$kname")

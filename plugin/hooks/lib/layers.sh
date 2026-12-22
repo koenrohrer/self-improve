@@ -68,7 +68,17 @@ write_index() {  # rewrite the index of topics that are not loaded; no such topi
 }
 # Other words for a note, given when it is saved: what a request may say that needs the note and shares no word with it.
 # They stand beside the notes and never in them. A line goes when its note goes, however that happened, so nothing of a removed note stays.
-related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note is gone, and write $COLD/.related: the lines of the topics that are not loaded, for the prompt hook
+# The prompt hook has a few milliseconds, so it does not read these lines but an index of the topics that are not loaded, $COLD/.related: first the
+# topic of each note, then a line per first letter with, for each word, the numbers of its notes, a + behind the number where the word is a telling one.
+# A supporting word that stands beside more than ten topics says nothing and is left out.
+RELATED_INDEX='BEGIN { FS = "\t" }
+{ names = names " " $1; for (p = 2; p <= 3; p++) { m = split(tolower($p), w, " "); for (i = 1; i <= m; i++) { k = w[i]
+    if ((k, NR) in had) continue
+    had[k, NR] = 1; if (!((k, $1) in of)) { of[k, $1] = 1; topics[k]++ }
+    if (p == 2) at[k] = at[k] " " NR - 1 "+"; else with[k] = with[k] " " NR - 1 } } }
+END { print names " "; for (k in topics) { s = at[k] (topics[k] > 10 ? "" : with[k]); if (s != "") line[substr(k, 1, 1)] = line[substr(k, 1, 1)] " " k "=" s ";" }
+  for (c in line) print c line[c] }'
+related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note is gone, and write the index
   [ -f "$RELATED" ] || [ "${#RNEW[@]}" -gt 0 ] || return 0
   local tab=$'\t' line name fact new last="" body="" old=() keep=() cold=()
   read_lines "$RELATED"; old=("${L[@]}")
@@ -83,7 +93,8 @@ related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note 
     keep+=("$line"); [ -f "$RULES/$name.md" ] || cold+=("${line%"$tab$fact"}")
   done
   if [ "${#keep[@]}" = 0 ]; then rm -f "$RELATED" 2>/dev/null; elif [ "${#RNEW[@]}" -gt 0 ] || [ "${#keep[@]}" != "${#old[@]}" ]; then W=("${keep[@]}"); write_file "$RELATED"; fi
-  if [ "${#cold[@]}" = 0 ]; then rm -f "$COLD/.related" 2>/dev/null; else W=("${cold[@]}"); write_file "$COLD/.related"; fi
+  if [ "${#cold[@]}" -gt 0 ] && printf '%s\n' "${cold[@]}" | awk "$RELATED_INDEX" > "$SI/write.tmp.$$" 2>/dev/null; then mv -f "$SI/write.tmp.$$" "$COLD/.related" 2>/dev/null
+  else rm -f "$COLD/.related" "$SI/write.tmp.$$" 2>/dev/null; fi
   RNEW=()
 }
 mode_related() {  # the notes that are not loaded and have no such words yet, for the notes check
