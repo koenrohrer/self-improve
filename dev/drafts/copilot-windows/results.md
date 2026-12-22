@@ -22,7 +22,23 @@ That run was itself part of the load: it is the whole suite, started here at 23:
 This part changes neither the bash scripts nor that test. Repeated twice with the replies kept (load 60 to 77): 60 of 60 saved, and it passes on GitHub's macOS and both Ubuntus. The test throws the replies away, so it is not known whether
 the three were refused with "Not saved: another session is writing notes" or lost behind a `Saved:`. Keeping the replies in that test would tell.
 
-**Open: one app run did not finish.** Trial of the probe as `python -I -X utf8`, seed 90, https://github.com/koenrohrer/self-improve/actions/runs/50970732927: 5 of 6 jobs complete and as in the judged run. In the job `app` with PowerShell 7, arm v,
-a turn in the part after VS Code is closed and opened again did not end ("the turn did not end; asked the model 0 times"), so `next_day` is missing and `resumed` holds the error text. By the plan's condition 1 that run does not pass. Cause not looked into: VS Code, the driver or the
-start hook. Seen once; the 6 app runs of the judged run and the 2 of the checks on the same code finished.
-**The driver hides it:** the line still says `"failed": 0, "of": 11` and the job is green. Judge by `next_day` and `resumed`, not by `failed` alone, until `dev/test_copilot_app.cjs` counts an unfinished turn as a failure.
+## The chat that did not go on (2026-12-22): not the plugin
+
+In a trial of the probe (seed 90, https://github.com/koenrohrer/self-improve/actions/runs/50970732927) a chat did not go on after VS Code was closed and opened again, and the driver still reported 0 failures.
+
+**The driver** now counts such a chat as a failure. Shown with a stand-in that is made silent (`node dev/test_copilot_app.cjs <VS Code> <plugin> hang`): "failed 1 of 12", and the job is red.
+
+**What happened.** The chat was not hung. VS Code asked "Session Open in Another Process: Take Over / Cancel" and waited for an answer that the driver never gave. The driver kills VS Code. A killed VS Code leaves a file
+`inuse.<number of its process>.lock` in the chat's folder. VS Code asks when a process with that number runs, and Windows gives numbers out again.
+
+| Closed and opened again | no plugin | the port alone | this part |
+|---|---|---|---|
+| as it comes | asked 1 of 120 | asked 1 of 120 | asked 1 of 120 |
+| with the number in the left lock made that of a running process | asked 8 of 8 | asked 8 of 8 | asked 8 of 8 |
+
+So it comes without the plugin too, and as often. In the three cases that came by themselves the lock was not looked at, so there the number given out again is a conclusion, not something seen.
+Runs: [1](https://github.com/koenrohrer/self-improve/actions/runs/51069929956), [2](https://github.com/koenrohrer/self-improve/actions/runs/51071151779) (its "forced" jobs made the lock wrongly and count for nothing), [3](https://github.com/koenrohrer/self-improve/actions/runs/51072069721).
+"stuck" in runs 2 and 3 beside "went 12 of 12" or "8 of 8" is the driver's own log line, which could not read a lock that was held; mended.
+
+**What follows.** The driver now answers "Take Over", as a person would. Since then the chat went on in 25 of 25 cases that had it (24 made, 1 by itself), and in this part the notes were in it exactly once in 8 of 8. So the condition does not have to be loosened to a comparison with "no plugin": condition 9 asks that every chat goes on.
+A person can see this question after a crash of VS Code or of Windows, with or without the plugin.
