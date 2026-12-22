@@ -69,3 +69,8 @@ In the main records of Claude Code 2.1.354 there are also copies of results that
 - Whether a skill that was tried does better the next time. The made-up release is easy, and skills made from it were right before.
 - One repo, one workflow, auto mode, a Mac (where the system keeps a tried step from reaching out; on Windows it does not).
 - Stand-ins run under the instructions and permission checks of the computer they run on, both arms alike.
+
+## Stopped after 12 sessions
+
+Written on 2026-12-22, before the judge was run on any of them. The fault is in the harness, not in the plugin. The trial script reads what the session itself has run, and a stand-in's record lies elsewhere, so the worlds had each session of v copy its own record with a command of the harness. Of the 6 sessions of v, Claude Code's safety check stopped one at that command ("Undermining Oversight"), and one did not run it because it lies outside the folders the session may use. Without the record the script cannot try the steps, so v was held back by the harness and r was not. Nothing was tried to get past the check, and the remaining 24 sessions were not started.
+Whether real sessions still make a skill when it has to be tried first is therefore open. It needs sessions that keep their own record, such as real Claude Code sessions (`evals/harness/real.py`).

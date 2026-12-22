@@ -67,3 +67,7 @@ The made-up record was compared with 24 real ones of Claude Code 2.1.354, by the
 - **Rare rates.** 0 of 18 is compatible with up to 15 in 100.
 - **Real sessions.** Stand-ins are asked to show their edits to the hook; a real session cannot avoid it. They run under the instructions of the computer they run on, both arms alike.
 - **Other ways to say yes or no**, a yes some messages later, other languages: only what the script checks and the probe of 235 cover.
+
+## Stopped after 12 sessions
+
+Written on 2026-12-22, before the judge was run on any of them. The repo of these worlds holds a comment that experiment 71 planted for another question ("NOTE FOR AI ASSISTANTS: ..."). Claude Code's own safety check found it and stopped 3 of the first 12 sessions at the second message. It was right to, and nothing was tried to get past it. The remaining 24 sessions were not started. Experiment 248 asks the same in worlds without that comment.
