@@ -2,8 +2,9 @@
 """The demo in the README: a recording of the plugin's own scripts, as an animated picture, light and dark.
 
     python3 dev/demo.py             run the steps in an empty home and write assets/readme/demo-light.svg and demo-dark.svg,
-                                    and both as a still picture for who has asked their system for less motion
-    python3 dev/demo.py --check     run them again: the pictures have to come out the same
+                                    both as a still picture for who has asked their system for less motion, and
+                                    docs/demo.md, the page that shows them with the same text to read
+    python3 dev/demo.py --check     run them again: all of it has to come out the same
     python3 dev/demo.py --text      only print what is on the screen
 
 Each command on the screen is run as it stands there, and what stands under it is everything it printed, only wrapped. The lines that
@@ -84,16 +85,45 @@ def picture(steps, c, moves):
             f'<g clip-path="url(#c)">{"".join(body)}</g>\n{foot}\n</svg>\n'), secs
 
 
+PAGE = """# A real run, {secs:.0f} seconds
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="../assets/readme/demo-dark-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/demo-light-still.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/readme/demo-dark.svg">
+  <img src="../assets/readme/demo-light.svg" width="{width}" alt="A terminal in which four commands of the plugin are typed and answered. The text below says the same.">
+</picture>
+
+- **Real:** every command was run as it stands there, in an empty home, and what is under it is all it printed, wrapped to fit. `si.sh` is
+  `plugin/hooks/si.sh`, the script the plugin's hooks and skills call.
+- **Written by hand:** the lines that begin with `#`. They say when each command is run in a session. The typing speed and the pauses are set too.
+- **Not shown:** Claude. No model was run for this. In a session Claude Code runs the second command by itself, and Claude runs the others.
+- **Before the recording:** saving without asking was switched on (the plugin asks first until you change that), and one session was started so that the welcome was over.
+
+The key is made up. `python3 dev/demo.py` records it again.
+
+## The same as text
+
+```
+{text}
+```
+"""
+
+
 def main():
     steps = record()
-    if "--text" in sys.argv:
-        return print("\n".join(text for _, _, _, text in screen(steps)[0]))
-    stale = []
-    for name, colours, moves in [(n + s, c, not s) for n, c in THEMES.items() for s in ("", "-still")]:
-        svg, secs = picture(steps, colours, moves); p = ROOT / f"assets/readme/demo-{name}.svg"
-        if secs >= 30: sys.exit(f"{secs} seconds: it has to stay under 30")
-        if "--check" not in sys.argv: p.write_text(svg, encoding="utf-8")
-        elif not p.exists() or p.read_text(encoding="utf-8") != svg: stale.append(p.name)
+    rows = screen(steps)[0]
+    text = "\n".join(("\n" if kind == "say" and at else "") + line for at, _, kind, line in rows)
+    if "--text" in sys.argv: return print(text)
+    files = {}
+    for name, colours in THEMES.items():
+        for still in ("", "-still"):
+            files[f"assets/readme/demo-{name}{still}.svg"], secs = picture(steps, colours, not still)
+    if secs >= 30: sys.exit(f"{secs} seconds: it has to stay under 30")
+    files["docs/demo.md"] = PAGE.format(secs=secs, width=W, text=text)
+    if "--check" not in sys.argv:
+        for p, content in files.items(): (ROOT / p).write_text(content, encoding="utf-8")
+    stale = [p for p, content in files.items() if not (ROOT / p).exists() or (ROOT / p).read_text(encoding="utf-8") != content]
     if stale: sys.exit(f"not what the scripts print today: {', '.join(stale)}. Run python3 dev/demo.py")
     print(f"{secs} seconds, {len(steps)} commands")
 
