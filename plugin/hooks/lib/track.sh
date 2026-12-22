@@ -2,7 +2,7 @@
 
 # ---------- the track record ----------
 # The prompt hook adds one line to track.new for a request that notes came up for: the day, the topics it was about, and "=" with a note it quoted.
-# Everything else happens here, at the end of a turn, when a note is saved, taken back or re-checked and at the start of a session: the lines go into track.tsv, one line per
+# Everything else happens here, at the end of a turn and when a note is changed, taken back or re-checked: the lines go into track.tsv, one line per
 # note with a count: times it came up, last day, corrections, re-checks, last day, the note's words. A note is known by its words, without its
 # bracket: a file with another name, a topic that moves out of the session and a new month change nothing, and the same sentence in two places has one
 # record. A record goes when its note is in no file and in none of the last 100 changes, so it holds no words the notes and the history do not hold.

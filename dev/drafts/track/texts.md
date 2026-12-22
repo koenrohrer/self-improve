@@ -13,7 +13,7 @@ Every note now has a track record: how often you needed it. Ask "which of my not
 - **The notes check** also keeps count of what it compared, so a note that was looked at last week is known to be right.
 - **The evidence.** Experiment NNN on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: 200 random steps per seed (requests, new, corrected, moved, removed and undone notes, renamed files), and all X counts were those of a separate model. 200 requests got the same answer as before. An ordinary request takes Y ms longer, on Windows Z.
 - **Not covered.** Codex, Copilot and Windows without Git Bash: nothing is counted there. A paused session, a repo where saving is off and a request to the plugin itself do not count. If you reword a note by hand, its count starts again. The same sentence in two places shares one count.
-- Script checks: (the usual line), and 20 for the track record (17 on Windows).
+- Script checks: (the usual line), and 22 for the track record (19 on Windows).
 
 ## docs/limits.md, a new line in front of the one that begins "- The notes check (`/self-improve:notes-cleanup`) was tested on thirteen seeded notes"; no old line changes
 

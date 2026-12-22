@@ -1,6 +1,6 @@
 # What a script has to find, for each condition of the plan
 
-`probe.py` prints five JSON lines per run. 12 runs: seeds 5101, 5102 and 5103 on three systems of GitHub's and on the owner's Mac. A run without all five lines, or fewer than 12 runs, is a "no".
+`probe.py` prints six JSON lines per run. 12 runs: seeds 5101, 5102 and 5103 on three systems of GitHub's and on the owner's Mac. A run without all six lines, or fewer than 12 runs, is a "no".
 
 | Condition | Part | Key | Has to be |
 |---|---|---|---|
@@ -20,7 +20,7 @@
 
 The lower limits hold for every seed by the way the events are drawn: 200 events of fixed kinds, never fewer than four notes a request can be about, ten comparisons, each right after such a request. A run below one of them did not do what the plan says.
 
-Reported, not judged: `undo refused`, the medians `r` and `v`, and the part `other prompts, ms, median of pairs`.
+Reported, not judged: `undo refused`, the medians `r` and `v`, and the parts `other prompts, ms, median of pairs` and `other calls, ms, median of pairs`.
 
 ```python
 def holds(d, windows):       # d: part -> the JSON of one run
