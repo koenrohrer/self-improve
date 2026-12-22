@@ -223,7 +223,7 @@ index 0000000..7dcdf56
 +  "license": "MIT"
 +}
 diff --git a/skills/doctor/SKILL.md b/skills/doctor/SKILL.md
-index 25cbb3c..5ce9c4e 100644
+index 43a35a0..5ce9c4e 100644
 --- a/skills/doctor/SKILL.md
 +++ b/skills/doctor/SKILL.md
 @@ -16,6 +16,8 @@ Verify that the self-improve plugin works on this machine and report a short pas
@@ -235,3 +235,15 @@ index 25cbb3c..5ce9c4e 100644
  ## Checks
  
  Run all nine, in order, even when one fails.
+@@ -69,9 +71,9 @@ Offer the fallback and wait for the user's OK; never do it unasked: append the c
+ 
+ ## If the secret guard failed
+ 
+-The guard is a bash script; on Windows without Git Bash a PowerShell script takes its place. It is built to fail open: whatever goes wrong, writes go through and only the safety net is missing. Say which part failed:
++The guard is a bash script, so on Windows it needs Git Bash, which comes with Git for Windows. It is built to fail open: whatever goes wrong, writes go through and only the safety net is missing. Say which part failed:
+ 
+-- `bash` not found, and the test line was written: neither script runs. PowerShell scripts may be blocked on this computer. Installing Git for Windows fixes it. Do not edit the plugin's files to silence it: the plugin folder is Claude Code's own copy and is replaced on every update.
++- `bash` not found: Git Bash is missing or Claude Code cannot find it. The guard is not running. Installing Git for Windows fixes it. Until then Claude Code may show a "hook failed" notice on writes. Do not edit the plugin's files to silence it: the plugin folder is Claude Code's own copy and is replaced on every update.
+ - The self-test printed `this script has Windows line endings`: the file was converted on the way in and is not running. Tell the user to reinstall: `claude plugin uninstall self-improve@koenrohrer`, then the install command from the README. If it comes back, it is a packaging bug to report in the plugin's repo.
+ - The self-test passed but the test write went through: the script works and the hook is not registered. `/hooks` shows whether a PreToolUse hook from self-improve is listed. Start a new session and try again; an administrator may also block hooks from plugins. Since 0.2.20 the hook is also filtered to the plugin's own files (an `if` condition per handler in `hooks/hooks.json`); if a test write goes through on a current Claude Code, that filter did not match the path on this machine. Ask the user to report it in the plugin's repository together with the path that was written and the Claude Code version (`claude --version`).
+ - The self-test reported a failed case: show the line and offer to look into the script after the user's OK.

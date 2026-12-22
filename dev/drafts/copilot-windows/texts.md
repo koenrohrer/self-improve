@@ -1,7 +1,7 @@
 # Texts for the release, NNN = the experiment's number, 0.2.N = the version
 
 The old lines are those of `side/next-base` (55798c4). If the entry of 212 (saving from other apps, 211 before the numbers moved) has changed one of them by then, keep its words and add the new sentence.
-**Order: the Windows port (`side/windows-2`) first, or in the same release.** This part calls its scripts and does nothing without them.
+**Order: the Windows port (`side/windows-3`) first, or in the same release.** This part calls its scripts and does nothing without them.
 
 ## CHANGELOG.md
 
