@@ -43,10 +43,10 @@ index 28d708e..2e8b93e 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_try.py b/dev/test_try.py
 new file mode 100644
-index 0000000..af7faec
+index 0000000..aefa07b
 --- /dev/null
 +++ b/dev/test_try.py
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,100 @@
 +#!/usr/bin/env python3
 +"""Tests for si.sh try-skill: a new skill's steps are run once in a throwaway copy. Run: python3 dev/test_try.py"""
 +import json, os, re, shutil, subprocess, sys, tempfile
@@ -126,6 +126,7 @@ index 0000000..af7faec
 +b = Box().ran(*RUN); b.draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W); b.draft(["Set the version in `VERSION`.", GOOD[1]]); o = b.run("--next"); ok("--next does not go on with another draft", o.startswith("Not tried: there is no try of this draft"), o)
 +b = Box().ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W); b.run(*W); ok("a new start takes the old copy away", len(b.left()) == 1, b.left())
 +# the copy
++b = Box().ran(*RUN).draft(GOOD); old, new = b.tmp / "si-try.aaaaaa", b.tmp / "si-try.bbbbbb"; [(x / "copy").mkdir(parents=True) for x in (old, new)]; os.utime(old, (1e9, 1e9)); o = b.run(*W); ok("a copy left behind by a try that was given up goes after a day, a new one stays", o.startswith("Saved:") and b.left() == ["si-try.bbbbbb"], o + str(b.left()))
 +b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1"}); ok("a step that takes too long is stopped and noted", o.startswith("Saved:") and "stopped after 1 seconds" in o, o)
 +b = Box().ran("bin/env").draft(["Run `bin/env`"]); o = b.run(*W, env={"DEPLOY_REGION": "eu"}); ok("one that wants a variable of the user's is noted, not called broken", o.startswith("Saved:") and "it needs the variable DEPLOY_REGION" in o, o)
 +b = Box().ran("bin/away").draft(["Run `bin/away`"]); away = Path("/tmp/si-try-away-test"); o = b.run(*W); ok("the home folder is not the user's, nor is anything written elsewhere where the system can keep it", not (b.home / "away.txt").exists() and not (sys.platform == "darwin" and away.exists()), o)
