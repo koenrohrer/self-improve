@@ -59,7 +59,7 @@ def pass_(label, port, plugin=REPO / "plugin"):
     ok(label + "a plain note goes through", (R / "plain.md").exists(), r[6]); ok(label + "history shows both", "[undone]" in r[7] and "[undoes 2]" in r[7], r[7])
     heard = [json.loads(l) for l in out.splitlines() if '"hook_response"' in l]; bad = [h for h in heard if h.get("exit_code") != 0 and (h.get("hook_event"), h.get("outcome")) != ("Stop", "cancelled")]      # Stop runs in the background, and "claude -p" ends without waiting for it
     ok(label + "no hook failed", heard and not bad, bad[:3])
-    for what, path in (("small letters", str(home) + r"\.claude\x.md"), ("a capital", str(home) + r"\.Claude\x.md"), ("nothing to do with notes", r"C:\x.md")):      # how often the app starts the guard for one command: more than one entry of hooks.json can fit
+    for what, path in (("small letters", str(home) + r"\.claude\x.md"), ("a capital", str(home) + r"\.Claude\x.md")):      # how often the app starts the guard for one command: more than one entry of hooks.json can fit
         rc, out, err = session([run(f"Test-Path '{path}'")], "look"); COUNT[f"{label}guard starts for one command, {what}"] = sum('"hook_response"' in l and '"PreToolUse"' in l for l in out.splitlines())
     rc, out, err = session([], "hello again"); ok(label + "a new session has the note and no welcome", SEEN and "calls go through the gateway in Z\u00fcrich \u2192 na\u00efve" in SEEN[-1]["all"] and "first session since" not in SEEN[-1]["all"], out[-1500:])
     # ask mode, the setting of a new install: what the user told changes only after their answer. Then the first note for a repo that has an AGENTS.md

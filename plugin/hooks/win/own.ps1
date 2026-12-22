@@ -32,7 +32,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     while ($null -ne ($l = $r.ReadLine())) {
       $k = if ($l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
       if ($k -lt 0 -or ($k -gt 0 -and $l.IndexOf('"type":"text"', $k, [StringComparison]::Ordinal) -lt 0)) { continue }
-      if ($l.Contains('"isSidechain":true') -or $l.Contains('"isMeta":true') -or $l.Contains('"isCompactSummary":true')) { continue }
+      if ($l.Contains('"isSidechain":true') -or $l.Contains('"isMeta":true') -or $l.Contains('"isCompactSummary":true') -or $l.Contains('"type":"api-request-blob"')) { continue }      # the last one: newer records keep copies of earlier messages in between
       if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"')) { continue }
       $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
     }
@@ -44,11 +44,13 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     if ($l.Contains('"toolUseResult":{"questions"')) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
       $a = $l.Substring($l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal) + 28); [void]$said.Append(" $a"); $v = ''
       $k = $a.IndexOf('"answers":{', [StringComparison]::Ordinal); if ($k -ge 0) { $a = $a.Substring($k + 11) }
-      while (($m = [regex]::Match($a, "\A,?$O_STR`:(\[?$O_STR(?:,$O_STR)*\]?)", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $a = $a.Substring($m.Length) }
+      while (($m = [regex]::Match($a, "\A,?$O_STR`:($O_STR|\[(?:$O_STR(?:,$O_STR)*)?\])", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $a = $a.Substring($m.Length) }
       $v = $v.Replace('[', ' ').Replace(']', ' ')
     } else {
-      $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); if (-not $m.Success) { $m = [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline') }
-      $v = $m.Groups[1].Value
+      $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value
+      if (-not $m.Success) {      # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
+        foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $a = $m.Groups[1].Value; if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cnotmatch '\A<') { $v += $(if ($v) { ' ' }) + $a } }
+      }
     }
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
     $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear()
@@ -127,12 +129,14 @@ function Own-Has([string]$t, [string]$l) {      # does TEXT, as it stands in JSO
 function Own-Fits([string]$name, [string]$glob) {      # bash's wildcards
   try { return Has $name ('\A' + ([regex]::Escape($glob).Replace('\*', '.*').Replace('\?', '.').Replace('\[!', '[^').Replace('\[\^', '[^').Replace('\[', '[')) + '\z') } catch { if ($_.Exception.GetBaseException() -is [ArgumentException]) { return $false }; throw }      # an open [ stands for itself: no notes file has one
 }
-function Own-Bare([string]$c) { return $c -creplace "\A(?:$O_S|\\[nrt])*@'(?:\\r)?\\n(?:(?!\\n'@).)*\\n'@(?=$O_S*\|$O_S*&$O_S*(?:\\`")?[^;&|]*si\.ps1(?:\\`")?$O_S+note$O_S)", '' }      # a command, in JSON, without the facts that are piped into the note command
-function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command write over, move or remove the notes file N in folder D? The usual ways only
+function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as PowerShell gets it, line ends as ";", where a note command it begins with has lost the fact piped into it and its options:
+  # PowerShell takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at. A curly quote ends a text there like a straight one
+  $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $end = "[\r\n][$one]@"; $str = "'[^$one]*'|`"[^$two``$]*`""
+  $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+(?:[A-Za-z0-9_./~:%+=-]+|$str)(?=[ \t\r\n;|]|\z))*", '& si.ps1 note'
+  return ($c.Trim("`n") -creplace '\n+', ';') + ';'
+}
+function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
   $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
-  $c = $c.Replace('\n', ';').Replace('\t', ' ').Replace('\"', '"')
-  $m = [regex]::Match($c, "\Abash$O_S+[^;&|]*si\.sh$q$O_S+(note|agent-save)$O_S[^;&|]*<<[`"']([A-Za-z]+)[`"'];")
-  if ($m.Success) { $k = $c.IndexOf(";$($m.Groups[2].Value)", [StringComparison]::Ordinal); if ($k -ge 0) { $c = $c.Substring(0, $c.IndexOf('<<', [StringComparison]::Ordinal)) + $c.Substring($k + 1 + $m.Groups[2].Length) } }      # without the note command's own text
   for ($i = 0; $i -lt 8; $i++) {      # names set in the same command: F=...; rm "$F", for f in ...; do
     if (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;&|(])([A-Za-z_][A-Za-z0-9_]*)=$q([^ \t\n\r\f\v;&|`"']+)")).Success) { $o = "$($m.Groups[2].Value)="; $to = "$($m.Groups[2].Value) " }
     elseif (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;])for$O_S+([A-Za-z_][A-Za-z0-9_]*)$O_S+in$O_S+([^;]+);")).Success) { $o = 'for'; $to = 'each' }
@@ -142,7 +146,7 @@ function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this comma
   }
   $in = { param($a) $c.IndexOf($a, [StringComparison]::OrdinalIgnoreCase) -ge 0 }
   if ((& $in $n) -and (Has $c '(write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|["'']w[b+]?["''])')) { return $true }
-  $c = $c.Replace('"', '').Replace("'", '').Replace('\', '/') -creplace '/{2,}', '/'; while ($c.Contains('/./')) { $c = $c.Replace('/./', '/') }
+  $c = @($c.Replace('"', '').Replace("'", '').Split([char[]]'\/') | Where-Object { $_ -cne '' -and $_ -cne '.' }) -join '/'
   $D_ = [regex]::Escape($d); $N_ = [regex]::Escape($n)
   if ($d -and (& $in $d)) {      # a wildcard that takes in the file counts as its name
     foreach ($w in $c.Split([char[]]' ', [StringSplitOptions]::RemoveEmptyEntries)) {
@@ -157,7 +161,7 @@ function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this comma
   # the file itself, not one of the same name elsewhere: a path with its folder in it, or one that does not begin at / or ~
   $y = '[^ \t\n\r\f\v;&|<>]*'; $p = if ($d) { "($y$D_/($y/)?|([^/~ \t\n\r\f\v;&|<>]$y/)?)$N_" } else { "$y$N_" }
   return (Has $c "$w_(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)$O_S([^;&|]*$O_S)?$p") -or (Has $c "(sed|perl)($O_S.*)?$O_S(-[a-zA-Z0-9]*i|--in-place).*$O_S$p") -or
-    (Has $c "(\A|[^>])>\|?$O_S*$p") -or (Has $c "$w_(cp|rsync|install|ln)$O_S[^;&|]*$O_S$p$q$O_S*(\z|[;&|)#]|[12]?>)") -or (Has $c "${w_}tee$O_S+([^- \t\n\r\f\v;&|][^;&|]*$O_S)?$p")
+    (Has $c "(\A|[^>])>\|?$O_S*$p") -or ($d -and (Has $c "(\A|[^>])>\|?$O_S*[^;&|<>]*$D_/($y/)?$N_")) -or (Has $c "$w_(cp|rsync|install|ln)$O_S[^;&|]*$O_S$p$q$O_S*(\z|[;&|)#]|[12]?>)") -or (Has $c "${w_}tee$O_S+([^- \t\n\r\f\v;&|][^;&|]*$O_S)?$p")
 }
 function Own-Late {      # true when the hook's time is nearly over
   return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 7

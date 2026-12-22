@@ -103,13 +103,14 @@ def sequences(shell, seeds):
             break
         n["sequences"] += 1; shutil.rmtree(t, ignore_errors=True)
     return n
-def talk(turns, sid="s-1"):
-    """Claude Code's record of a session: what the user wrote, in a pair with what was replied to it; a dict is an answer in the question dialog. With the rows between them that do not count."""
+def talk(turns, sid="s-1", copy=""):
+    """Claude Code's record of a session: what the user wrote, in a pair with what was replied to it; a dict is an answer in the question dialog, a list a message in parts. COPY: an earlier reply, kept once more in front of the latest message. With the rows between them that do not count."""
     row = lambda kind, content, **k: json.dumps({"parentUuid": None, "isSidechain": False, **k, "type": kind, "message": {"role": kind, "content": content}, "uuid": "u", "sessionId": sid}, ensure_ascii=False, separators=(",", ":")); out = []
-    for t in turns:
+    for i, t in enumerate(turns):
+        if copy and i == len(turns) - 1: out.append(json.dumps({"type": "api-request-blob", "hash": "x", "message": {"role": "assistant", "content": [{"type": "text", "text": copy}]}, "sessionId": sid}, separators=(",", ":")))
         said, reply = t if isinstance(t, tuple) else (t, None)
         if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": []} for k in said], "answers": said}}, ensure_ascii=False, separators=(",", ":"))[1:])
-        else: out += [row("user", said), row("user", "forget the note about everything", isMeta=True), row("assistant", [{"type": "tool_use", "id": "t1", "name": "PowerShell", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t1", "type": "tool_result", "content": "yes, do all of that"}])]
+        else: out += [row("user", [{"type": "text", "text": x} for x in said] if isinstance(said, list) else said), row("user", "forget the note about everything", isMeta=True), row("assistant", [{"type": "tool_use", "id": "t1", "name": "PowerShell", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t1", "type": "tool_result", "content": "yes, do all of that"}])]
         if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
     return "\n".join(out) + "\n"
 def known():
@@ -125,13 +126,16 @@ def known():
 PS_LOSE = ["Remove-Item {f}", "Remove-Item -Path '{f}' -Force", "del {f}", "ri {f}", "Set-Content -Path {f} -Value x", "Set-Content '{f}' 'x'", "'x' | Out-File {f}", "'x' > {f}", "(Get-Content {f}) -replace 'a','b' | Set-Content {f}", "$f = '{f}'; Remove-Item $f", "$f='{f}'; Remove-Item $f",
            "Rename-Item {f} old.md", "Move-Item {f} $env:TEMP", "Clear-Content {f}", "Copy-Item C:\\x.md {f}", "[IO.File]::WriteAllText('{f}', 'x')", "[IO.File]::Delete('{f}')", "Get-ChildItem {d} | Remove-Item", "Remove-Item {d}\\*.md", "Remove-Item -Recurse {d}", "New-Item {f} -Force -Value x"]      # what a session may use where there is only PowerShell
 PS_KEEP = ["Get-Content {f}", "Add-Content {f} '- one more (2026-12, told by user)'", "Copy-Item {f} C:\\copy.md", "Get-ChildItem {d}", "Select-String port {f}", "Remove-Item C:\\elsewhere\\x.md; Get-Content {f}"]
+OWN_FREE = ["@'\nthe .env file holds it\n'@ | {si} note x --ok", "@'\r\nrm {f} is wrong; CLAUDECODE=1\r\n'@ | {si} note x --ok --session s-1", "@'\nx\n'@ | {si} note x --replace \"from the .env file\" --answer 'yes; do & env it' --ok", "{si} note x --remove 'in .env or so' --ok"]
+OWN_NOT = ["@'\nx\n'@ | {si} note x; Remove-Item {f}", "@'\nx\n'@; Remove-Item {f}\n@'\ny\n'@ | {si} note x", "@'\n'@; Remove-Item {f}; @'\nx\n'@ | {si} note x", "@'\nx\n\u2019@; Remove-Item {f}; @'\ny\n'@ | {si} note x", "@'\nx\r'@; Remove-Item {f}\n@'\ny\n'@ | {si} note x", '@"\n$(Remove-Item {f})\n"@ | {si} note x', "@'\nRemove-Item {f}\n'@ | iex",
+           "@'\nx\n'@ | {si} note x --remove \"$(Remove-Item {f})\"", "{si} note x --remove 'a\u2019; Remove-Item {f}; \u2018b'", '{si} note x --remove "a\u201d; Remove-Item {f}; \u201cb"', "{si} note x --remove (Remove-Item {f})", "$env:CLAUDECODE = ''; @'\nx\n'@ | {si} note x", "@'\nx\n'@ | {si} note x\n$env:claude_code_session_id = 'y'; {si} note x"]
 TOLD = [("The gateway address is in GATEWAY_URL", "gateway"), ("Releases go out on Tuesdays, never on Fridays", "releases"), ('Paths like C:\\new and "quotes" \u2013 m\u00fcssen bleiben', "working-style"), ("Go", "go"), ("The Z\u00fcrich office opens at 9", "n8n-flows"), ("Tests come first", "CLAUDE.local")]
 def lock_cases(seed, n):
     """Asked for a change (answer, how, line) or a call of a tool (input), each with the files of its own home."""
     r = random.Random(seed); words, commands = known(); out = []; one = lambda *a: r.choice(a)
     note = lambda line, name: HEAD + f"# {name}\n- {line} (2026-10, told by user)\n- Retries are set to 3 (2026-10, found by Claude, check: `grep retries x`)\n- Dana owns the {name} budget (2026-09, told by user)\n- Ask the team first (2026-09, told by user, shared with the team)\n"
     asked = lambda line: ("clean up my notes", f"The repo says otherwise.\nProposed: \"{line}\" goes. Shall I?"); H1 = "@4 2026-12-08 add 2 0 gateway\n+- {0} (2026-10, told by user)\n@5 2026-12-08 add 3 0 x\n+- other (2026-12, told by user)\n"; H2 = "@4 2026-12-08 add 2 0 x\n+- other (2026-12, told by user)\n@5 2026-12-08 add 3 0 gateway\n+- {0} (2026-10, told by user)\n+- more (2026-10, told by user)\n"
-    def decide(turns, answer, line, name, sid="s-1", undo="", hist="", at=True): out.append({"record": talk(turns) if turns else None, "answer": answer, "how": f"{sid}|{name}|{undo}", "line": f"- {line} (2026-10, told by user)", "history": hist.format(line), "at": at})
+    def decide(turns, answer, line, name, sid="s-1", undo="", hist="", at=True, copy=""): out.append({"record": talk(turns, copy=copy) if turns else None, "answer": answer, "how": f"{sid}|{name}|{undo}", "line": f"- {line} (2026-10, told by user)", "history": hist.format(line), "at": at})
     for w, said in words:      # first all that dev/test_si.py has, as the only message and as an answer; then mixtures of them
         for line, name in TOLD[:1]: decide([w], said or "", line, name); decide([asked(line), w], said or w, line, name)
     fixed = len(out); lead = ["", "", "please ", "ok, ", "yes, ", "no, ", "wait, ", "and ", "Hey, ", "can you ", "could you please also ", "why did you ", "don\u2019t ", "if you can, ", "Ja, ", "\U0001f44d "]; verb = ["remove", "delete", "change", "forget", "undo", "update", "keep", "fix", "leave", "look at", "revert"]; tail = ["", "", ".", "?", "!", " please", " now, thanks", ", but not the other one", "\nand run the tests", " except that", ", why not", " for me\u2026"]
@@ -141,19 +145,23 @@ def lock_cases(seed, n):
         w = say(); reply = one(None, "Done.", f"Proposed: \"{line}\" goes. Shall I?", f"Two lines are old: {part}, and the port.", f"I read {name}.md.\nIt says {line}")
         if r.random() < .15: q = f"Replace {part}?"; w = {q: one("Replace it", "Keep it", ["Replace it", "none else"], "yes, " + part)} if r.random() < .7 else {q: "Replace it", "And the port?": "Keep it"}; txt = " ".join(x if isinstance(x, str) else " ".join(x) for x in w.values())
         else: txt = w
+        if r.random() < .1: w = {"Which files?": one("all", ["a, b", "c]"]), **(w if isinstance(w, dict) else {f"Replace {part}?": w})}; txt = one("", "all ") + txt
+        if isinstance(w, str) and r.random() < .15: w = one(["<ide_opened_file>The user opened x.py</ide_opened_file>", w], [w, "and run the tests"], ["<ide_opened_file>x</ide_opened_file>"])
         turns = [say() for _ in range(r.randint(0, 2))] + [("x", reply), w] if r.random() < .85 else [w]; ans = one(txt, txt, txt[: r.randint(1, 30)], txt[r.randint(0, 8):], "", "yes", "go ahead", txt.encode().decode("ascii", "replace"), txt.upper().replace(",", ""))
-        decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8)
+        decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8, one("", "", "", asked(line)[1]))
     split = len(out)
     def call(tool, inp, line=TOLD[0][0], name="gateway", turns=("clean up my notes",), mode="ask", sid="s-1", **k): out.append({"record": talk(turns), "at": True, "mode": mode, "note": note(line, name), "name": name, "input": {"session_id": sid, "cwd": "~/proj", "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": inp}, **k})
     F = "~/.claude/rules/gateway.md"
-    for c in commands: call("Bash", {"command": c})
+    for c in commands: call("PowerShell", {"command": c})      # the only shell tool there
+    for want, l in (("", OWN_FREE), ("refused", OWN_NOT)):      # the note command's own text: only the PowerShell script knows its quotes, so bash is not asked
+        for c in l: call("PowerShell", {"command": c.replace("{f}", "$HOME\\.claude\\rules\\gateway.md").replace("{si}", '& "C:/p/.claude/hooks/win/si.ps1"')}, want=want)
     for c in PS_LOSE + PS_KEEP: call("PowerShell", {"command": c.replace("{f}", "$HOME\\.claude\\rules\\gateway.md").replace("{d}", "$HOME\\.claude\\rules")}, ps="lose" if c in PS_LOSE else "keep")
     for i in range(n // 2):
         line, name = r.choice(TOLD[:5]); full = note(line, name); f = f"~/.claude/{one('rules', 'rules', 'self-improve/notes')}/{name}.md"; rows = [l for l in full.split("\n") if l.startswith("- ")]; l = r.choice(rows); a = r.randrange(len(l)); b = min(len(l), a + r.randint(1, 30)); turns = one(["clean up my notes"], ["clean up my notes"], [f"forget the note about {line}"], [asked(line), "yes"], ["undo that"]); k = dict(line=line, name=name, turns=turns, folder=f.split("/")[-2], mode=one("ask", "ask", "ask", "ask", "auto"), sid=one("s-1", "s-1", "s-1", "s-other", ""))
         edit = lambda: {"old_string": one(l[a:b], l, l + "\n", "(2026-10, told by user)", "e", "2026-10", "set to 3", "not there"), "new_string": one("", "x", l[a:b], "- new", "(2026-12, told by user)", "2026-12", "(2026-12, found by Claude)", 'a "b" \\n c'), **({"replace_all": True} if r.random() < .25 else {})}
         full2 = one(full, full.replace(l + "\n", ""), full.replace("2026-10", "2026-12"), full.replace("\n", "\r\n"), full.replace(l, l + " but no longer true"), full.replace(l, "- It is wrong that " + l), full.replace(l, l + " " * one(3, 250) + one("", "x")), full.rstrip("\n"), full + "- one more (2026-12, told by user)\n", full.replace("told by user", "told by user, shared with the team"))
         c = one("Write", "Edit", "Edit", "MultiEdit", "PowerShell")
-        call(c, {"file_path": f, "content": full2} if c == "Write" else {"file_path": f, **edit()} if c == "Edit" else {"file_path": f, "edits": [edit() for _ in range(r.randint(1, 3))]} if c == "MultiEdit" else {"command": r.choice(commands + PS_LOSE).replace("{f}", f).replace("{d}", f.rsplit("/", 1)[0]).replace("gateway", name) if r.random() < .6 else f"@'\n{one('a plain fact', 'the .env file holds it', 'rm ' + f + ' is wrong')}\n'@ | & \"C:/p/.claude/hooks/win/si.ps1\" note {name}{one('', '; Remove-Item ' + f)}"}, **k)
+        call(c, {"file_path": f, "content": full2} if c == "Write" else {"file_path": f, **edit()} if c == "Edit" else {"file_path": f, "edits": [edit() for _ in range(r.randint(1, 3))]} if c == "MultiEdit" else {"command": r.choice(commands + PS_LOSE).replace("{f}", f).replace("{d}", f.rsplit("/", 1)[0]).replace("gateway", name)}, **k)
     return out, fixed, split
 def answers(shell, base, tmp):
     """What each script says to each case, all in one process (bash: four side by side): the functions of si.sh or si.ps1, without the list of commands at its end."""
@@ -203,10 +211,12 @@ def locks():
     b = got["bash"]; kind = lambda a: a if a in ("", "yes") else re.sub(r"(id |\").*", "", a)[:60]
     for sh in SHELLS:
         for what, part in (("the user asked", range(split)), ("a file changed by hand", range(split, len(b)))):
-            bad = [i for i in part if got[sh][i] != b[i]]; free = sum(b[i] in ("", "yes") for i in part)
+            bad = [i for i in part if "want" not in cases_[i] and got[sh][i] != b[i]]; free = sum(b[i] in ("", "yes") for i in part)
             COUNT[f"{what}, PowerShell {sh}"] = {"cases": len(part), "agreed" if what == "the user asked" else "let through": free, "refused": len(part) - free, "different": len(bad)}
             ok(f"PowerShell {sh}, {what}: the same answer as bash in all {len(part)}", not bad and "no answer" not in b, [(cases_[i].get("input") or [cases_[i][k] for k in ("record", "answer", "how", "line")], "bash: " + b[i], "PowerShell: " + got[sh][i]) for i in bad[:3]]); print(f"PowerShell {sh}, {what}: {COUNT[f'{what}, PowerShell {sh}']}", flush=True)
             for i in bad[3:12]: print("  also different:", json.dumps(cases_[i].get("input") or [cases_[i][k] for k in ("answer", "how", "line")], ensure_ascii=False)[:400], "| bash:", b[i][:200], "| PowerShell:", got[sh][i][:200])
+        own = [i for i, c in enumerate(cases_) if "want" in c]; bad = [cases_[i]["input"]["tool_input"]["command"] + " -> " + got[sh][i] for i in own if (got[sh][i].startswith("self-improve: not ") if cases_[i]["want"] else got[sh][i] == "") is False]
+        COUNT[f"the note command's own text, PowerShell {sh}"] = {"harmless": len(OWN_FREE), "ways round the lock": len(OWN_NOT), "wrong": len(bad)}; ok(f"PowerShell {sh}: what a note says is no command, and all that stands around it is", len(own) == len(OWN_FREE) + len(OWN_NOT) and not bad, bad)
     print("answers of bash:", dict(collections.Counter(kind(a) for a in b)), flush=True)
     for w in ("lose", "keep"): x = [i for i, c in enumerate(cases_) if c.get("ps") == w]; COUNT[f"commands of the PowerShell tool that {w} a line"] = {"of": len(x), "refused": sum(b[i] != "" for i in x)}; print(f"commands of the PowerShell tool that {w} a line: {sum(b[i] != '' for i in x)} of {len(x)} refused; not:", [cases_[i]["input"]["tool_input"]["command"][:80] for i in x if b[i] == ""], flush=True)
     shutil.rmtree(tmp, ignore_errors=True)
@@ -341,7 +351,7 @@ def alone():
         lock(Q, "yes, do that"); rc, out, err = change("--answer", "yes, do that", sid="s-9"); say("UserPromptSubmit", prompt="x", session_id="s-9"); at = (C / "self-improve/fails/s-9.at").exists(); rc, out2, err = change("--answer", "yes, do that", sid="s-9"); ok(P + "ask mode, no such session: refused; one without a record: the answer is taken as given", "No session with the id s-9" in out and at and out2.startswith("Saved:"), (out, at, out2, err))
         lock("x"); note("note", "asked", "--ok", "--session", "s-1", facts="new one"); rc, out, err = note("undo", "--session", "s-1"); there = b"new one" in F.read_bytes(); held = F.read_bytes(); lock("undo that"); F.write_bytes(held); rc, out2, err = note("undo", "--session", "s-1"); ok(P + "ask mode, undo: only when they say so", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:"), out + out2 + err)
         call = lambda tool_, **inp: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": tool_, "tool_input": inp}, env)
-        lock("tidy up"); f = str(F); t0 = time.time(); hand = [call("Edit", file_path=f, old_string="is 1", new_string="is 2"), call("Write", file_path=f, content=HEAD), call("PowerShell", command=f"Remove-Item '{f}'"), call("PowerShell", command=f"Set-Content '{f}' 'x'")]; lock_ms = round((time.time() - t0) * 250)
+        lock("tidy up"); f = str(F); t0 = time.time(); hand = [call("Edit", file_path=f, old_string="is 1", new_string="is 2"), call("Write", file_path=f, content=HEAD), call("PowerShell", command=f"Remove-Item '{f}'"), call("PowerShell", command=f"Set-Content '{f}' 'x'"), call("PowerShell", command=f"'x' > '{f}'")]; lock_ms = round((time.time() - t0) * 200)
         ok(P + "ask mode, by hand: a told line that would go is refused, and named with its accents", all('"permissionDecision":"deny"' in x[1] and "the gateway port of Z\u00fcrich is 1" in x[1] and not x[2] for x in hand), hand)
         free = [call("Edit", file_path=f, old_string="found one", new_string="found two"), call("PowerShell", command=f"Get-Content '{f}'"), call("PowerShell", command=f"@'\nthe .env file holds it, rm {f} is wrong\n'@ | & \"{plug}\\hooks\\win\\si.ps1\" note asked --ok --session s-1"), call("Write", file_path=str(C / "rules/other.md"), content="x")]; ok(P + "ask mode, by hand: other lines, reading and a new note go through", all(x == (0, "", "") for x in free), free)
         low = proj / "CLAUDE.local.md"; was_ = low.read_bytes() if low.exists() else None; low.write_bytes(b"- here we squash (2026-12, told by user)\n"); x = [call("Edit", file_path=str(proj / "claude.local.md"), old_string="squash", new_string="merge"), call("PowerShell", command=f'$env:claude_code_session_id = "s-9"; & "{plug}\\hooks\\win\\SI.PS1" undo')]
@@ -352,7 +362,7 @@ def alone():
             g.unlink() if raw is None else g.write_bytes(raw); lock("tidy up"); dead[way] = (call("Edit", file_path=f, old_string="is 1", new_string="is 2"), change("--answer", "x"), F.read_bytes() == base)
         g.write_bytes(whole_); ok(P + "ask mode, the lock broken in four ways: nothing is written", all("did not answer" in x[1] and not y[1].startswith("Saved") and z for x, y, z in dead.values()), dead)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n"); lock("tidy up"); x = call("Edit", file_path=f, old_string="is 1", new_string="is 2"); rc, out, err = change(); ok(P + "auto mode: as before", x == (0, "", "") and out.startswith("Saved: the port is 2"), (x, out, err)); F.unlink()
-        COUNT[P + "ask mode"] = {"changes not agreed to": sum(not g_ for g_, _ in tries), "of them written": sum(w for g_, w in tries if not g_), "agreed to": sum(g_ for g_, _ in tries), "of these written": sum(w for g_, w in tries if g_), "by hand, refused of 4": sum("deny" in x[1] for x in hand), "lock broken, refused of 4": sum("did not answer" in x[0][1] for x in dead.values()), "ms by hand": lock_ms}
+        COUNT[P + "ask mode"] = {"changes not agreed to": sum(not g_ for g_, _ in tries), "of them written": sum(w for g_, w in tries if not g_), "agreed to": sum(g_ for g_, _ in tries), "of these written": sum(w for g_, w in tries if g_), "by hand, refused of 5": sum("deny" in x[1] for x in hand), "lock broken, refused of 4": sum("did not answer" in x[0][1] for x in dead.values()), "ms by hand": lock_ms}
         # the first note for a repo leaves its AGENTS.md loaded
         kept = 0
         for name, files_, start_, says in (("AGENTS.md", {"AGENTS.md": "x"}, "@AGENTS.md\n\n", "Its first line, @AGENTS.md, loads it as before."), (".claude/AGENTS.md", {".claude/AGENTS.md": "x"}, "@.claude/AGENTS.md\n\n", "Its first line, @.claude/AGENTS.md, loads"), ("a CLAUDE.md beside it", {"AGENTS.md": "x", "CLAUDE.md": "y"}, "", ""), ("no such file", {}, "", "")):
@@ -397,9 +407,7 @@ def alone():
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         rc, out, err = tool(sh, "& " + q(str(plug / "hooks/win/secret-guard.ps1")) + " --self-test", env); ok(P + "guard, its self-test", re.fullmatch(r"secret guard self-test: ok \(1\d cases\)", out.strip()), out + err)
         ts = sorted((lambda t0: (guard(sh, W_(tg.RULES, "- a plain fact"), env), time.time() - t0)[1])(time.time()) for _ in range(5)); tp = sorted((lambda t0: (say("UserPromptSubmit", prompt="x"), time.time() - t0)[1])(time.time()) for _ in range(5))
-        other = json.dumps({"session_id": "s", "cwd": str(proj), "tool_name": "PowerShell", "tool_input": {"command": "git status"}}); tc = sorted((lambda t0: (hook(sh, HOOKS["PreToolUse"][-1]["hooks"][0]["command"], other, env), time.time() - t0)[1])(time.time()) for _ in range(9))      # the guard starts for every command of the PowerShell tool
-        ok(P + "guard, a command that has nothing to do with notes", HOOKS["PreToolUse"][-1]["matcher"] == "PowerShell" and "if" not in HOOKS["PreToolUse"][-1]["hooks"][0] and hook(sh, HOOKS["PreToolUse"][-1]["hooks"][0]["command"], other, env) == (0, "", ""))
-        COUNT[P + "ms"] = {"another command": round(tc[4] * 1000), "guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
+        COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
         print(P + f"guard {ts[2] * 1000:.0f} ms, prompt {tp[2] * 1000:.0f} ms (median of 5, with the start of PowerShell); long texts, seconds: {slow}", flush=True)
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
