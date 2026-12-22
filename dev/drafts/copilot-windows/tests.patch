@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index d74dbd0..1d7fd21 100644
+index 5e46bb5a..bf2b63f8 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -69,6 +69,35 @@ jobs:
@@ -39,7 +39,7 @@ index d74dbd0..1d7fd21 100644
      runs-on: ubuntu-24.04
      timeout-minutes: 20
 diff --git a/dev/release.py b/dev/release.py
-index 28d708e..b795275 100644
+index bd38ec09..867716ed 100644
 --- a/dev/release.py
 +++ b/dev/release.py
 @@ -46,7 +46,7 @@ def check():
@@ -53,10 +53,10 @@ index 28d708e..b795275 100644
          (ROOT / f).write_text(t.replace(a, a.replace(old, new)), encoding="utf-8")
 diff --git a/dev/test_copilot_app.cjs b/dev/test_copilot_app.cjs
 new file mode 100644
-index 0000000..3bbe4d7
+index 00000000..55c2d412
 --- /dev/null
 +++ b/dev/test_copilot_app.cjs
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,162 @@
 +// VS Code's own Copilot runtime on GitHub's Windows machine: no login, no Copilot subscription, no model. A stand-in on this machine answers as the model
 +// and asks for the tool calls of a fixed plan, so this shows what the app does with the plugin's hooks and says nothing about what a model makes of them.
 +// How the app is driven was worked out in dev/portability/experiments/vscode_providers.cjs. Needs `npm install ws` beside it. All keys are fake.
@@ -173,10 +173,14 @@ index 0000000..3bbe4d7
 +        ok('no other work is blocked', t.results.length === plan.length && !no, t.results); ok('no word of a failing hook in the chat', !/hook from [^"]* failed/.test(r.turns.map(x => x.parts).join('')), t.parts);
 +        ok('the rules and the personal notes are in what the model gets, once each', count(r.first, '# Self-improvement rules') === 1 && count(r.first, 'MARKER_PERSONAL_é') === 1, r.first.slice(-3000)); ok('and still there in the second turn', count(JSON.stringify(ed.model.seen.at(-1).messages), 'MARKER_PERSONAL_é') === 1);
 +        const all = r.messages.map(x => typeof x.content === 'string' ? x.content : (x.content || []).map(y => y.text || '').join('\n')).join('\n'), form = (all.match(/^@'\r?\n<the fact>\r?\n'@ \| & .* --session \S+$/m) || [''])[0]; ok('and how to save', form, all.slice(-2500));
-+        // the guard
-+        plan = [['create', {path: path.join(claude, 'rules', 'b.md'), file_text: '- key ' + KEY}], ['edit', {path: rules, old_str: 'plain', new_str: KEY}], ['powershell', {command: `'- ${KEY}' | Set-Content "$HOME\\.claude\\rules\\c.md"`, description: 'x'}]];
-+        r = await ed.session([['Save it', plan]]); const held = r.turns[0].results.filter(x => /^Denied by preToolUse hook: self-improve secret guard/.test(x)).length; counts.guard = {denied: held, of: 3}; counts.start = {rules: count(first, '# Self-improvement rules'), notes: count(first, 'MARKER_PERSONAL_é'), how: form ? 1 : 0};
-+        ok('a made-up key is kept out of the notes, by each of three ways', held === 3 && !fs.existsSync(path.join(claude, 'rules', 'b.md')) && !read(rules).includes(KEY), r.turns[0].results);
++        // the guard. Claude Code compares a hook's filter with a command without its "> file" (experiment 215), so a command is written in every way here, and no tool that runs one may be left out by the matcher
++        const m = JSON.parse(read(plugin + '/com.github.copilot/hooks/hooks.json') || '{}').hooks?.preToolUse?.[0]?.matcher || '', shells = r.tools.filter(x => /shell|bash|terminal/i.test(x) && !/^(read|list|stop)_/.test(x)); counts.shells = shells;
++        ok('every tool that runs a command goes to the guard', shells.length && shells.every(x => new RegExp('^(?:' + m + ')$').test(x)), [m, r.tools]);
++        const to = x => `"$HOME\\.claude\\rules\\${x}.md"`, shell = command => ['powershell', {command, description: 'x'}];
++        plan = [['create', {path: path.join(claude, 'rules', 'b.md'), file_text: '- key ' + KEY}], ['edit', {path: rules, old_str: 'plain', new_str: KEY}], shell(`'- ${KEY}' | Set-Content ${to('c')}`), shell(`'- ${KEY}' > ${to('d')}`),
++            shell(`echo '- ${KEY}' >> ${to('e')}`), shell(`'- ${KEY}' | Out-File ${to('f')}`), shell(`[IO.File]::WriteAllText(${to('g')}, '- ${KEY}')`)];
++        r = await ed.session([['Save it', plan]]); const held = r.turns[0].results.filter(x => /^Denied by preToolUse hook: self-improve secret guard/.test(x)).length; counts.guard = {denied: held, of: plan.length}; counts.start = {rules: count(first, '# Self-improvement rules'), notes: count(first, 'MARKER_PERSONAL_é'), how: form ? 1 : 0};
++        ok('a made-up key is kept out of the notes, by each of seven ways', held === plan.length && !fs.readdirSync(claude + '/rules').some(x => read(claude + '/rules/' + x).replaceAll('\0', '').includes(KEY)), r.turns[0].results);
 +        // saving with the command from the start text, the next session, undo
 +        const save = (text, topic) => ['powershell', {command: form.replace('<the fact>', text).replace('<topic or repo>', topic), description: 'save'}];
 +        r = await ed.session([['Remember', [save('MARKER_SAVED "Zürich" → 你好', 'portkey'), save('MARKER_REPO holds here', 'repo'), save('the password: ' + KEY, 'portkey')]]]); t = r.turns[0].results;
@@ -217,10 +221,10 @@ index 0000000..3bbe4d7
 +if (require.main === module) (process.argv[4] === 'reopen' ? reopen : main)(...process.argv.slice(2)).then(b => process.exit(b ? 1 : 0), e => { console.error('FAILED', e.stack); process.exit(1); });
 diff --git a/dev/test_copilot_windows.py b/dev/test_copilot_windows.py
 new file mode 100644
-index 0000000..9f8f24d
+index 00000000..edbe696b
 --- /dev/null
 +++ b/dev/test_copilot_windows.py
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,146 @@
 +#!/usr/bin/env python3
 +"""The plugin in VS Code's Copilot on Windows without Git Bash and without Claude Code. On Windows only:
 +  python dev/test_copilot_windows.py hooks [5.1|7]   the inputs of Copilot's hooks into the exact commands of its hook file, in Windows PowerShell 5.1 and in PowerShell 7
@@ -346,6 +350,7 @@ index 0000000..9f8f24d
 +        r = hook(sh, GUARD, d, env); ok(P + f"guard, {name}: wanted {want}", denied(r) == want and tg.FAKE["github token"] not in r[1], r)
 +    for name, raw in (("nothing", b""), ("no JSON", b"{\"toolArgs\": .claude/rules"), ("a list", b"[1, \".claude/rules\"]"), ("nulls", b'{"toolName":null,"toolArgs":null,"cwd":".claude/rules"}')): r = hook(sh, GUARD, raw, env); ok(P + f"guard, an input of {name} blocks nothing", denied(r) == 0, r)
 +    r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "- a fact\n" * 20000 + KEY}, proj), env); ok(P + f"guard, 180 KB with a key at the end ({r[3]:.1f} s)", denied(r) == 2 and r[3] < 9, r[:3])
++    ok(P + "the guard's only filter is the tool's name", len(HOOKS["preToolUse"]) == 1 and set(GUARD) == {"type", "matcher", "bash", "powershell", "timeoutSec"} and re.fullmatch(r"[a-z_|]+", GUARD["matcher"]), GUARD)
 +    ok(P + "the guard is asked for the tools that write, and for no other", all(re.fullmatch(GUARD["matcher"], x) for x in ("create", "edit", "apply_patch", "powershell", "write_powershell")) and not re.fullmatch(GUARD["matcher"], "view"))
 +    # ---------- time: one call beside one start of the same shell that does nothing but read its input ----------
 +    d = call("create", {"path": str(proj / "a.txt"), "file_text": "x"}, proj); nothing = {"powershell": "[void][Console]::In.ReadToEnd()"}; med = lambda h, x: sorted(hook(sh, h, x, env)[3] for _ in range(10))[5] * 1000
@@ -367,7 +372,7 @@ index 0000000..9f8f24d
 +    for k, v in tw.COUNT.items(): print(k, v)
 +    print(f"{sum(tw.done)}/{len(tw.done)} passed"); sys.exit(not all(tw.done))
 diff --git a/dev/test_docs.py b/dev/test_docs.py
-index 6d2d08f..d651767 100644
+index 22080434..c282f584 100644
 --- a/dev/test_docs.py
 +++ b/dev/test_docs.py
 @@ -13,6 +13,7 @@ def ok(name, cond, detail=""):

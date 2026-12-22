@@ -1,9 +1,9 @@
 diff --git a/docs/copilot-windows.md b/docs/copilot-windows.md
 new file mode 100644
-index 0000000..1d697ab
+index 00000000..9503917c
 --- /dev/null
 +++ b/docs/copilot-windows.md
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,73 @@
 +# Your notes in VS Code Copilot on Windows
 +
 +For a Windows computer with VS Code and Copilot. You do not need Claude Code, and you do not need Git Bash.
@@ -67,6 +67,8 @@ index 0000000..1d697ab
 +There is no way around that, and please do not look for one. Ask your IT department:
 +
 +> I would like to use the plugin "self-improve" in VS Code Copilot. It keeps my own notes as text files in my user folder. It starts two PowerShell scripts, one when a chat starts and one before Copilot changes a file or runs a command. It sends nothing anywhere by itself; the notes become part of the Copilot chat. The source is public: https://github.com/koenrohrer/self-improve. Could you allow the plugin and its hooks? The settings are ChatPluginsEnabled, ChatHooks, ChatAllowManagedHooksOnly and ChatStrictMarketplaces.
++
++**VS Code asks "Session Open in Another Process".** This can happen when VS Code was closed the hard way, for example by a crash, and you go on with an old chat. It happens without this plugin too. If the chat is not open in another window, choose **Take Over**, and the chat goes on.
 +
 +**Copilot is slower than before.** Before each file change and each command the plugin looks whether a password is about to be written into your notes. On the machines it was tested on that took between 0.2 and 0.6 seconds each time.
 +
