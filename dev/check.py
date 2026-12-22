@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TEST = Path(os.environ.get("CHECK_TEST") or HERE / "test_si.py")
 MEMORY = HERE / ".check.json"                           # not in git: which functions each section runs, and how long it took
-SCRIPTS = ("plugin/hooks/si.sh", "plugin/hooks/secret-guard.sh")
+SCRIPTS = tuple(f.relative_to(HERE.parent).as_posix() for f in sorted((HERE.parent / "plugin/hooks").rglob("*.sh")))
 FUNC = re.compile(r"^([a-z_]+)\(\) \{", re.M)
 
 def flow(node):
