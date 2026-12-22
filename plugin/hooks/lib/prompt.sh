@@ -1,6 +1,11 @@
 # self-improve helper, one part: the reminder on a request, only when the request calls for one. si.sh loads it and says for which commands.
 
 # ---------- UserPromptSubmit ----------
+flat_words() {  # flat2 = the request as plain words between blanks. Word by word on a Mac: replacing in the whole text takes its old bash 11 s at 6 KB
+  local w IFS=$' \t\n'
+  [ "${BASH_VERSINFO[0]}" -gt 3 ] && { flat2=" ${prompt//[^A-Za-z0-9_-]/ } "; return; }
+  set -f; flat2=" "; for w in $prompt; do flat2+="${w//[^A-Za-z0-9_-]/ } "; done; set +f
+}
 mode_prompt() {
   read_input
   local sid cwd prompt extra="" once_clause=""
@@ -379,7 +384,7 @@ mode_prompt() {
 
   # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
-    local kl=() kline kname kwords kw khits kdone kn=0 flat2=" ${prompt//[^A-Za-z0-9_-]/ } "
+    local kl=() kline kname kwords kw khits kdone kn=0 flat2; flat_words
     read_lines "$COLD/.keys"; kl=("${L[@]}")
     shopt -s nocasematch
     for kline in "${kl[@]}"; do
