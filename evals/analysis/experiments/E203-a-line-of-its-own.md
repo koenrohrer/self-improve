@@ -41,3 +41,11 @@ Mac: 12 runs.
 ## What this cannot show
 
 The reminder is a line in the context; whether Claude then saves more was measured in earlier experiments for statements it does see, not here. No session was run.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50940896239) and on the user's Mac, after the plan was pushed (`data/e203_a_line_of_its_own.json`). Of 603 messages 103 are seen as a statement alone and 79 to 82 behind a request on the same line. On the next line r
+saw 46 to 51, v 79 to 82, and v missed none that was seen on the same line, in all four forms. Every message on one line got the same answer; no pair of plain requests was seen on two lines and not on one. The longest answer took 2,487 ms. Script checks:
+1002 on Ubuntu, 995 with bash 3.2, 959 on Windows; the guard's 256 everywhere.
+
+All five conditions hold: released as 0.2.122.

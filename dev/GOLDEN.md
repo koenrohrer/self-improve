@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 202 (0.2.47 to 0.2.121)
+## Experiments 1 to 203 (0.2.47 to 0.2.122)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -865,6 +865,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E200 | a note with a secret is removed or replaced: is the value gone; three seeds on four systems; no sessions | 129 of 129 still in a file before, 0 of 129 now; ordinary notes unchanged | **released as 0.2.120** |
 | E201 | history of the last 100 changes and undo of any one; three seeds on four systems; no sessions | 100 of 102 sequences back byte for byte; a heading lost in two | not released, second attempt planned |
 | E202 | second attempt: history of the last 100 changes and undo of any one; a removed secret with the guard off; three seeds on four systems; no sessions | 102 of 102 sequences back byte for byte; secrets left 72 of 72 before, 0 now | **released as 0.2.121** |
+| E203 | a rule on a line of its own behind a task; 603 messages of earlier experiments; three seeds on four systems; no sessions | noticed on the next line 46 to 51 before, 79 to 82 now, as many as on the same line; no new false alarm | **released as 0.2.122** |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

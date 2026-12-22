@@ -449,6 +449,11 @@ mode_prompt() {
     local head="${prompt:0:16000}" tail="${prompt:$((${#prompt} - 16000))}"
     prompt="${head% *} \\n ${tail#* }"
   fi
+  # The text still has its JSON escapes. Without a blank behind it the n of a line end sticks to the first word of the next
+  # line ("nfrom now on"). sed, because a Mac's bash needs seconds to replace a thousand of them itself.
+  if [[ $prompt == *'\n'* ]]; then
+    V="$(printf '%s' "$prompt" | sed 's/\\n/\\n /g' 2>/dev/null)"; [ -n "$V" ] && prompt="$V"
+  fi
   today
   load_settings
 

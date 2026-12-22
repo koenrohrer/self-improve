@@ -455,6 +455,7 @@ step behind its own experiment with the plan committed first:
      Experiment 200: a removed secret stayed in the change log; now it is gone. **0.2.120.**
      Experiment 201: a history of changes, and undo. Not released.
      Experiment 202: the second attempt. **0.2.121.**
+     Experiment 203: a rule on a line of its own is noticed. **0.2.122.**
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.121",
+ "plugin_version": "0.2.122",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -12833,6 +12833,30 @@
     "mac-": 22
    },
    "decision": "released as 0.2.121"
+  },
+  "E203": {
+   "question": "is a statement on a line of its own noticed as often as on the same line",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.121",
+   "checks": [
+    1002,
+    1002
+   ],
+   "checks_bash_3_2": [
+    995,
+    995
+   ],
+   "checks_windows": [
+    959,
+    959
+   ],
+   "seen_on_the_next_line": {
+    "r": "46 to 51",
+    "v": "79 to 82",
+    "same_line": "79 to 82"
+   },
+   "decision": "released as 0.2.122"
   }
  }
 }

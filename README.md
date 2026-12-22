@@ -72,7 +72,7 @@ One HTML file on your computer. A ring is a notes file and a wire is a note. Ope
 
 <sub>Each pair is one experiment (171, 159, 48, 134, 143, 162): the plugin with a feature against the same plugin without it.</sub>
 
-It has been through 202 controlled experiments, more than 13,900 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
+It has been through 203 controlled experiments, more than 13,900 turns. Each was planned in writing before it ran, and about two in three changed nothing. [Every result](evals/README.md), starting with where it fails.
 
 **Where it is weak.** All of this comes from scripted sessions: it has not been measured in real use, or in Claude Code on Windows. With many topics, a note that is not loaded is easily missed when your request names neither the tool nor the subject; pinning the topic fixes that. Codex and Copilot can read your notes, checked by script only. [All limits](docs/limits.md)
 

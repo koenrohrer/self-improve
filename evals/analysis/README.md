@@ -1379,6 +1379,8 @@ Experiment 201 (`experiments/E201-undo.md`): undo brought 100 of 102 random sequ
 
 Experiment 202 (`experiments/E202-undo-second-attempt.md`): every change to a note can be taken back, 102 of 102 random sequences byte for byte on each of four systems, and a removed secret is kept nowhere, also with the guard switched off.
 
+Experiment 203 (`experiments/E203-a-line-of-its-own.md`): a rule on the line after a task was noticed 46 to 51 times and is now noticed 79 to 82 times, as often as on the same line.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

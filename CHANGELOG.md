@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.122
+A rule you type on a line of its own is noticed.
+
+- **What was wrong.** If you wrote a task and put a rule on the next line ("run the tests", new line, "from now on use pnpm"), the plugin often did not notice the rule, and Claude got no reminder to save it.
+- **Now** a rule is noticed on the next line whenever it is noticed on the same line: after a line break, an empty line or in a list.
+- **On purpose not:** "no ..." or "when you ..." at the start of a later line. Behind a task such words mostly belong to that task only.
+- **The evidence.** Experiment 203 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each, with 603 messages of earlier experiments. Of 103 rules noticed on their own, 79 to 82 were noticed behind a task on the same line; on the next line it was 46 to 51 before and is 79 to 82 now. No ordinary request was taken for a rule because of it, and every one-line message got the same answer as before.
+- **Speed.** A pasted text of 39 KB with a thousand lines took 599 ms on a Mac and takes 124 now. On Windows a request with several lines takes up to 54 ms longer.
+- **Not covered.** Whether Claude saves more because of it; no session was run.
+- Script checks: 995 with bash 3.2; 1002 with a newer bash. 3 new ones.
+
 ## 0.2.121
 Every change to your notes can be listed and taken back.
 
