@@ -138,7 +138,7 @@ mode_agent_save() {  # agent-save APP TOPIC [--replace PART | --remove PART] [--
     [Rr][Ee][Pp][Oo]) echo "Not saved: a fact about one repo is saved in Claude Code, not from here."; return 0 ;;
     [Aa][Bb][Oo][Uu][Tt]*[Mm][Ee]*) echo "Not saved: what is about the user personally stays in Claude Code and is not given to other apps. Tell the user to say it there."; return 0 ;;
   esac
-  shift 2
+  shift 2; local OWN_APP=1      # no record of that session is here
   for a in "$@"; do case "$a" in --found|--from|--dir|--session) echo "Not saved: $a cannot be used from here."; return 2 ;; esac; done
   out="$(mode_note "$topic" --from "$APP_NAME" "$@")"; a=$?
   while IFS= read -r line; do

@@ -6,8 +6,8 @@
 # lock, so two sessions that add to one file at the same moment both keep their line. Claude decides
 # what is worth a note and which topic it belongs to; the rest is here, where it cannot be got wrong.
 #
-#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
-#   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--session ID] [--dir DIR]
+#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+#   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]
 note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
   OTHERWISE=""
   if paused "$1"; then
@@ -67,7 +67,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
 }
 
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
+  local where="${1:-}" check="" replace="" remove="" from="" answer="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -75,11 +75,12 @@ mode_note() {
       --replace) replace="${2:-}"; shift ;;
       --remove)  remove="${2:-}"; shift ;;
       --from)    from="${2:-}"; shift ;;
+      --answer)  answer="${2:-}"; shift ;;
       --ok)      okd=1 ;;
       --asked)   asked=1 ;;
       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
       --dir)     dir="${2:-}"; shift ;;
-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok] [--asked], with the fact on stdin."; return 2 ;;
+      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok] [--answer \"<the user's words>\"] [--asked], with the fact on stdin."; return 2 ;;
     esac
     shift
   done
@@ -147,7 +148,7 @@ mode_note() {
   if [ "$mode" = ask ] && [ "$okd" = 0 ]; then
     if [ -n "$remove" ]; then echo "Proposed: remove the line containing \"$remove\" -> $shown"
     else for line in "${new[@]}"; do echo "Proposed: ${line#- } -> $shown${replace:+ (replacing the line containing \"$replace\")}"; done; fi
-    echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees."
+    echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees$([ -n "$replace$remove" ] && echo ', and with --answer "<their words>" when the old line is one they told you')."
     return 0
   fi
 
@@ -180,6 +181,10 @@ mode_note() {
       note_unlock; return 0
     fi
     k="${hits[0]}"
+    if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}"; then
+      fact_text "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
+      note_unlock; return 0
+    fi
   fi
   if [ -n "$remove" ]; then
     W=()

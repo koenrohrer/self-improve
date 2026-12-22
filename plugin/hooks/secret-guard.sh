@@ -507,6 +507,13 @@ guard_off() { # true when the user switched the guard off in settings.md
   return 1
 }
 
+ask_mode() { # true when the user wants to be asked before a note is written
+  local line r=1
+  [ -f "${HOME:-${USERPROFILE:-}}/.claude/self-improve/settings.md" ] || return 1
+  while IFS= read -r line || [ -n "$line" ]; do [[ $line =~ ^[^A-Za-z]*mode:[[:space:]]*(.*[^[:space:]]) ]] && { [ "${BASH_REMATCH[1]}" = ask ]; r=$?; }; done < "${HOME:-${USERPROFILE:-}}/.claude/self-improve/settings.md"
+  return $r
+}
+
 LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
 LATE="more than could be checked in time"
 find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part after the other, so that the time grows with its length and
@@ -747,5 +754,7 @@ in_scope "$INPUT" any || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
+elif ask_mode; then      # lines the user told, in ask mode: lib/own.sh
+  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit 2>/dev/null
 fi
 exit 0

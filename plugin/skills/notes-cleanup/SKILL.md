@@ -35,7 +35,7 @@ Then tidy each file: merge lines that say the same thing, and bring the file to 
 ## Applying the changes
 
 - **Auto mode:** apply the changes. The user asked for this cleanup, so removing stale lines from notes files needs no further OK.
-- **Ask mode:** run the checks, then list every proposed removal, merge and month update per file and wait for the user's OK before writing anything.
+- **Ask mode:** run the checks, then list every proposed removal, merge and month update per file and wait for the user's OK before writing anything. After it, change a line the user told you with the note command (`--replace` or `--remove`, with `--ok --answer "<their words>"`; see capture-knowledge), not by editing the file.
 
 ## State file
 
