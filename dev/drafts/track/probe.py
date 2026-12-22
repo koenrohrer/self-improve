@@ -46,7 +46,7 @@ def drop(t, n): said("Removed: ", "note", t, "--remove", short(n))
 def spare(t): return t == TOPICS[-1] or sum(len(files[x]) for x in files if x != TOPICS[-1]) > 4          # four notes a request can be about are always left
 def fits(c): return spare(c[2]) if c[1] == "add" else c[3] not in files.get(c[2], [])          # a sentence stands in a topic once, as the note command has it
 # How often each kind comes is fixed, only the order is random, so that every seed tries enough. Before each comparison there is a request about a topic with notes. What is not possible at its turn becomes a request too
-kinds = [k for k, n in {"ask": 52, "add": 26, "replace": 17, "remove": 9, "undo": 17, "check": 14, "rename": 6, "budget": 8, "start": 8, "day": 8, "move": 7, "other": 10}.items() for _ in range(n)]; rnd.shuffle(kinds); kinds = iter(kinds)
+kinds = [k for k, n in {"ask": 52, "add": 26, "replace": 17, "remove": 9, "undo": 17, "check": 14, "rename": 6, "budget": 8, "start": 8, "day": 8, "move": 7, "other": 10}.items() for _ in range(n)]; rnd.shuffle(kinds); kinds = iter(kinds); budgets = iter([200, 0, 1500, 600] * 2)          # 200 characters are less than four notes, so topics always move out; 0 brings all back
 kinds = ["add"] * 5 + ["ask", "replace", "undo"] + ["ask" if e % 20 == 19 else next(kinds) for e in range(8, 200)]
 start()
 for e, kind in enumerate(kinds):
@@ -80,7 +80,7 @@ for e, kind in enumerate(kinds):
         t = rnd.choice(notes)[0]; u = next((x for x in TOPICS[:-1] if not files.get(x)), None)
         if not u or t == TOPICS[-1] or any((h.c / d / f"{u}.md").exists() for h in (R, V) for d in ("rules", "self-improve/notes")): continue
         each(lambda h: [p.rename(p.with_name(f"{u}.md")) for d in ("rules", "self-improve/notes") if (p := h.c / d / f"{t}.md").exists()]); files[u] = files.pop(t); past = [c for c in past if c[2] not in (t, u)]; start()
-    elif kind == "budget": b = rnd.choice([0, 600, 1500, 3000]); each(lambda h: h.put("self-improve/settings.md", f"mode: auto\nloaded_notes: {b}\n")); start(); O["topics outside the session"] = max(O["topics outside the session"], sum(map(cold, TOPICS)))
+    elif kind == "budget": b = next(budgets); each(lambda h: h.put("self-improve/settings.md", f"mode: auto\nloaded_notes: {b}\n")); start(); O["topics outside the session"] = max(O["topics outside the session"], sum(map(cold, TOPICS)))
     elif kind == "start": start()
     elif kind == "day": d = f"{2026 + (int(V.day[5:7]) == 12)}-{int(V.day[5:7]) % 12 + 1:02d}-{rnd.randrange(1, 28):02d}"; each(lambda h: setattr(h, "day", d)); start()
     if e % 20 == 19:
