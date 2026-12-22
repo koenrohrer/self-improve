@@ -58,7 +58,7 @@ if ($Mode -ceq '--self-test') {
   exit 0
 }
 
-$script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
+$script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
 if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
 if ($json -and -not (Test-GuardOff)) {
   $why = Get-Refusal $json

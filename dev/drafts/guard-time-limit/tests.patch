@@ -1,0 +1,14 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 270d6b19..268f3802 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -1185,7 +1185,8 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
+    all(f"{t}(//**/{q})" in conds for t in ("Edit", "Write") for q in (".claude/rules/**", ".claude/skills/**", ".claude/self-improve/**", "CLAUDE.local.md"))
+    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
+    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
+-ok("hook config: every guard handler keeps its timeout and never blocks on failure", all(h.get("timeout") == 10 and h.get("onFailure") == "continue" for g in HOOKS["PreToolUse"] for h in g["hooks"]), "")
++ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer, and never blocks on failure; no other hook got longer",
++   all(h.get("timeout") == 30 and h.get("onFailure") == "continue" for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
+ pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
+ for words in ["every job prints one summary line at the end, job=<name> rows=<n>. add it to the jobs we have", "each service exposes /healthz on port 8081, add it where it is missing", "every route carries a cost center"]:
+     rc, out, err = pb.hook("prompt", prompt=words)
