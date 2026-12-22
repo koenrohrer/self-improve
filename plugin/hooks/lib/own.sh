@@ -31,20 +31,22 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
   done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' | sed -e '/"toolUseResult":{"questions"/b' -e '/"tool_use_id"/d' | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
   return 0
 }
-own_names() {  # own_names TEXT LINE FILE: does TEXT use a telling word of the line, or name its topic file?
-  local k FT KW=() r=1
+own_names() {  # own_names TEXT LINE FILE [N]: does TEXT use N telling words of the line or its topic (all there are, when fewer)?
+  local k FT KW=() n=0 N
   fact_text "$2"; told_words "$FT ${3//-/ }"
+  [ "${#KW[@]}" -gt 0 ] || KW=("${3//-/ }")
+  own_plain "$1"
   shopt -s nocasematch
-  for k in "${KW[@]+"${KW[@]}"}" "$3"; do [ -n "$k" ] && [[ $1 == *"$k"* ]] && { r=0; break; }; done
+  for k in "${KW[@]}"; do [[ $N == *" $k"* ]] && n=$((n + 1)); done
   shopt -u nocasematch
-  return $r
+  [ "$n" -ge "${4:-1}" ] || [ "$n" = "${#KW[@]}" ]
 }
 own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest message itself ask for LINE to be changed, removed or taken back?
   local m="${TK_LAST:0:2000}" bare=1 r=1 l id="" last=""
   shopt -s nocasematch
   if [[ $m =~ (not|n.?t|never)[[:space:]]+(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert) ]]; then :
   elif [[ $m =~ ^[[:space:]]*((please|pls|ok|okay|no|actually)[,[:space:]]+)*(undo|revert|forget|take)([[:space:]]+(that|it|this|the[[:space:]]last[[:space:]](one|change|thing|note)))?([[:space:]]+back)?[[:space:].!]*$ ]]; then bare=0
-  elif [ -n "${3:-}" ] && [[ $m =~ (^|[^a-z])(undo|revert|take|roll)([^a-z]|$) && $m =~ (^|[^0-9])"${4:-}"([^0-9]|$) ]]; then r=0
+  elif [ -n "${4:-}" ] && [[ $m =~ (^|[^a-z])(undo|revert)[[:space:]]+([a-z]+[[:space:]]+){0,3}"$4"([^0-9]|$) ]]; then r=0
   elif [[ $m =~ ^[[:space:]]*(Remove[[:space:]]this[[:space:]]note[[:space:]]from|Change[[:space:]]this[[:space:]]note[[:space:]]in)[[:space:]] \
      || $m =~ (^|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)[[:space:]]+(the|that|this|my|your)[[:space:]]+([^[:space:]]+[[:space:]]+){0,3}note([^a-z]|$) \
      || $m =~ (^|[^a-z])forget[[:space:]]+(that|this|it|about|the|what|my)([^a-z]|$) ]]; then r=2; fi
@@ -72,11 +74,13 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
   own_plain "$TK_LAST"; last="$N"; no="$N"
   [[ $last == *"$said"* ]] || { WHY="--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return 1; }
   for w in problem worries objection objections; do no="${no#" no $w"}"; done
-  if [[ $no =~ ^\ (no|nope|nah|don\ t|dont|do\ not|not|never|stop|wait|keep|leave|cancel|skip|nein|nicht)\  ]]; then
-    WHY="Their latest message begins with a refusal, so the line stays. $ask"; return 1; fi
-  if [[ $no =~ \ (no|not|don\ t|dont|never|keep|leave|except|but|nein|nicht)\  && $said != "$last" ]]; then
-    WHY="Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer."; return 1; fi
-  own_names "$TK_SAID" "$3" "$4" && return 0
+  if [[ $no =~ \ (no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|keep|leave|stay|stays|unchanged|cancel|skip|except|but|nein|nicht|kein|keine|lass|bleibt|non|pas)\  ]]; then
+    WHY="Their latest message says no to something, and it cannot be told to what. Ask about this line alone, and wait."
+    [[ $no =~ ^\ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go\ ahead)\  && ! $no =~ ^\ [a-z]+\ (no|nope|nah|not|don\ t|dont|do\ not|never|stop|wait|keep|leave|cancel|skip|nein|nicht)\  ]] || return 1
+    own_names "$last" "$3" "$4" && return 1
+    [ "$said" = "$last" ] || { WHY="Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer."; return 1; }
+  fi
+  own_names "$TK_SAID" "$3" "$4" 2 && return 0
   WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return 1
 }
@@ -84,15 +88,15 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
 # ---------- PreToolUse, after the secret guard: the same for a file edited by hand ----------
 own_json() { local v="$1"; [[ $v == *'\'* ]] && jsub '\' '\\'; [[ $v == *'"'* ]] && jsub '"' '\"'; [[ $v == *$'\t'* ]] && jsub $'\t' '\t'; N="$v"; }      # N = the text as it stands in the hook's JSON
 own_has() {  # own_has TEXT LINE: does TEXT, as it stands in JSON, still have LINE, whole and marked as it was? The month may differ
-  local rest="$1" re='^(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*[^[:space:]])[[:space:]]*$' N a b
+  local rest="$1" re='^(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*[^[:space:]])[[:space:]]*$' N FT a b
   [[ $2 =~ $re ]] || return 1
   a="${BASH_REMATCH[1]}"; b="${BASH_REMATCH[2]}"; own_json "$a"; a="$N"; own_json "$b"; b="$N"
   while [[ $rest == *"$a"* ]]; do
     rest="${rest#*"$a"}"
     [[ $rest == 20[0-9][0-9]-[0-9][0-9]* ]] || continue
     case "${rest:7}" in "$b"|"$b"[[:space:]]*|"$b"\\[nr]*) return 0 ;; esac
-    # marking it as given to the team is no loss where there is such a team
-    [ -n "$OWN_TEAM" ] && [[ ${rest:7} == "${b%)}, shared with the team)"* ]] && return 0
+    # marking it as given to the team is no loss once it was given: the text stands on a branch of the team's folder
+    [ -n "$OWN_TEAM" ] && [[ ${rest:7} == "${b%)}, shared with the team)"* ]] && { fact_text "$2"; [ -n "$(git -C "$OWN_TEAM" log --branches -1 --format=%h -S"$FT" 2>/dev/null)" ]; } && return 0
   done
   return 1
 }
@@ -103,7 +107,7 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
 own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
   local c="$1" n="$2" d="$3" i w b ws=() q="[\"']?" e
   c="${c//\\n/;}"; c="${c//\\t/ }"; c="${c//\\\"/\"}"; e="($|[[:space:];&|)])"
-  [[ $c =~ ^[^\;\&\|]*si\.sh$q[[:space:]]+(note|agent-save)[[:space:]][^\;\&\|]*\<\<$q([A-Za-z]+)$q\; ]] && [[ $c == *";${BASH_REMATCH[2]}"* ]] && c="${c#*";${BASH_REMATCH[2]}"}"      # the note command's own text
+  [[ $c =~ ^bash[[:space:]]+[^\;\&\|]*si\.sh$q[[:space:]]+(note|agent-save)[[:space:]][^\;\&\|]*\<\<$q([A-Za-z]+)$q\; ]] && [[ $c == *";${BASH_REMATCH[2]}"* ]] && c="${c%%<<*}${c#*";${BASH_REMATCH[2]}"}"      # without the note command's own text
   for (( i = 0; i < 8; i++ )); do                          # names set in the same command: F=...; rm "$F", for f in ...; do
     if [[ $c =~ (^|[[:space:]\;\&\|\(])([A-Za-z_][A-Za-z0-9_]*)=$q([^[:space:]\;\&\|\"\']+) ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/$w=/$w }"
     elif [[ $c =~ (^|[[:space:]\;])for[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]+in[[:space:]]+([^\;]+)\; ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/for/each}"
@@ -129,13 +133,19 @@ own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, m
      || $c =~ (Set-Content|Out-File[[:space:]]+[^-]|write_text|writeFile|writelines|WriteAll|\.write\(|[\"\']w[b+]?[\"\']) ]]
 }
 mode_own_edit() {  # the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
-  local tool f files=() line text old new rest sid name lost="" dir N OWN_TEAM=""
+  local tool f files=() line text old new rest sid name lost="" dir N FT no="" OWN_TEAM=""
   load_settings; setting mode auto; [ "$V" = ask ] || return 0
-  setting company_notes ""; OWN_TEAM="$V"
+  setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
   jfield session_id; clean_id "$V"; sid="$ID"
   jfield tool_name; tool="$V"
   case "$tool" in
-    Bash|PowerShell) hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
+    Bash|PowerShell)
+      # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
+      jfield command
+      if [[ $V == *si.sh* && $V =~ (CLAUDECODE|CLAUDE_CODE_SESSION_ID|agent-save) ]]; then
+        own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without setting CLAUDECODE or CLAUDE_CODE_SESSION_ID and without agent-save, which is for other apps."; return 0
+      fi
+      hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
     *) jfield file_path; files=("${V//\\\\//}") ;;
   esac
   for f in "${files[@]}"; do
@@ -160,12 +170,14 @@ mode_own_edit() {  # the hook's JSON in INPUT: prints a refusal when a line the 
           else text="${text%%"$old"*}$new${text#*"$old"}"; fi
         done ;;
     esac
-    for line in "${L[@]}"; do own_line "$line" && ! own_has "$text" "$line" && { lost="$line"; break; }; done
-    [ -n "$lost" ] && break
+    for line in "${L[@]}"; do                              # each line that would go has to be one the user asked about
+      own_line "$line" && ! own_has "$text" "$line" || continue
+      [ -n "$no" ] || { no=1; [ -n "$sid" ] && own_talk "$sid" && no=0; }
+      [ "$no" = 0 ] && own_request "$line" "${name%.md}" || { lost="$line"; break 2; }
+    done
   done
   [ -n "$lost" ] || return 0
-  [ -n "$sid" ] && own_talk "$sid" && own_request "$lost" "${name%.md}" && return 0
   fact_text "$lost"
-  jstr "self-improve: not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: \"$FT\". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer \"<their words>\". Other lines of the file can still be edited."
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":%s}}\n' "$J"
+  own_deny "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: \"$FT\". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer \"<their words>\". Other lines of the file can still be edited."
 }
+own_deny() { jstr "self-improve: $1"; printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":%s}}\n' "$J"; }

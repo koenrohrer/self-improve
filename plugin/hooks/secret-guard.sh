@@ -512,7 +512,7 @@ ask_mode() { # true when the user wants to be asked before a note is written
   for home in "${HOME:-}" "${USERPROFILE:-}"; do
     [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
     m=""
-    while IFS= read -r line || [ -n "$line" ]; do [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
     [ "$m" = ask ] && return 0
   done
   return 1
@@ -754,7 +754,7 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-in_scope "$INPUT" any || exit 0
+in_scope "$INPUT" any || [[ $INPUT == *si.sh* && $INPUT =~ (CLAUDECODE|CLAUDE_CODE_SESSION_ID|agent-save) ]] || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
