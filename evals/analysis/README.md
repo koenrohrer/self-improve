@@ -1395,6 +1395,8 @@ Experiment 209 (`experiments/E209-in-parts-again.md`): the helper script was cut
 
 Experiment 210 (`experiments/E210-an-adapter-per-app.md`): one file per app gave the same answers on three systems, but on GitHub's macOS it accepted `Codex` with a capital, because `a-z` can mean capitals there. Not released.
 
+Experiment 211 (`experiments/E211-an-adapter-per-app-again.md`): with the names repaired every command gave the same answer in all 12 runs, but one seed held 17 starts with notes where the plan asked for 20. Not released; the probe left that number to chance.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -13039,6 +13039,16 @@
     711
    ],
    "decision": "not released: a name in capitals was accepted on macOS; second attempt"
+  },
+  "E211": {
+   "question": "can what is particular to an app go into a file of its own with everything else the same",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.125",
+   "commands": 720,
+   "same_answers": 720,
+   "starts_with_notes_seed_2116": 17,
+   "decision": "not released: one seed held too few starts with notes; third attempt with a better probe"
   }
  }
 }
