@@ -1379,11 +1379,13 @@ tr = Box(); git(tr.proj, "init", "-q"); (tr.proj / "CLAUDE.local.md").write_text
 rc, out, err = note(tr, "repo", "This repo has a rule")
 ok("note repo: a CLAUDE.local.md that git tracks is not written", out.startswith("Not saved: git tracks CLAUDE.local.md") and (tr.proj / "CLAUDE.local.md").read_text() == "team text\n", out)
 pw = Box(); pw.write("self-improve/settings.md", "cap: 500\n")
-procs = [subprocess.Popen([BASH, "-c", f'for i in 1 2 3 4 5 6 7 8 9 10; do echo "writer {w} fact $i holds for the gateway" | bash "{SI}" note gateway > /dev/null; done'],
+procs = [subprocess.Popen([BASH, "-c", f'for i in 1 2 3 4 5 6 7 8 9 10; do for try in 1 2 3 4 5; do out=$(echo "writer {w} fact $i holds for the gateway" | bash "{SI}" note gateway); case "$out" in "Not saved: another session"*) ;; *) break ;; esac; done; echo "$out" | head -n 1; done'], stdout=subprocess.PIPE, text=True, encoding="utf-8",
                           env={"HOME": str(pw.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(PLUGIN), "PATH": os.environ["PATH"]}, cwd=pw.proj) for w in range(6)]
-for p_ in procs: p_.wait()
+said = [l for p_ in procs for l in p_.communicate()[0].splitlines()]
 body = pw.read("rules/gateway.md") or pw.read("self-improve/notes/gateway.md") or ""
 ok("note: the file is in one folder only after the parallel writes", (pw.read("rules/gateway.md") is None) != (pw.read("self-improve/notes/gateway.md") is None), "")
+gone = [l for l in said if l.startswith("Saved: ") and "- " + l[7:].split(" holds")[0] + " holds" not in body]
+ok("note: with six sessions writing at once every note that was called saved is in the file", len(said) == 60 and not gone, [len(said), gone, [l for l in said if not l.startswith("Saved: ")]])
 ok("note: six sessions writing ten notes each to one file lose none", body.count("\n- writer") == 60 and len(set(body.splitlines())) == 62 and pw.read("self-improve/log.md").count("added") == 60 and not (pw.c / "self-improve/note.lock").exists(), f"{body.count(chr(10) + '- writer')} lines")
 (pw.c / "self-improve/note.lock").mkdir(); os.utime(pw.c / "self-improve/note.lock", (time.time() - 300, time.time() - 300))
 rc, out, err = note(pw, "gateway", "A lock left behind by a session that died is taken over")
