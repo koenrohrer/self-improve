@@ -1,7 +1,8 @@
 # How the conditions are judged
 
-`probe.py` prints one JSON line for each part. The run: `python probe.py <plugin of r> <plugin of v>` on `windows-2025`, every bash away, three seeds (1, 2, 3), and once more with PowerShell 7 taken
-away and `PARTS="app" SHELLS="5.1"`. The job is in `ci/copilot-probe-*`; `.github/workflows` of that branch shows the setup.
+`probe.py` prints one JSON line for each part. The run: `python -I -X utf8 probe.py <plugin of r> <plugin of v>` on `windows-2025`, every bash away, three seeds (1, 2, 3 and 90 are used: take others), and once more with PowerShell 7 taken
+away and `PARTS="app" SHELLS="5.1"`. `probe.yml` here is the whole setup: one job for each seed, part and shell, about 6 minutes side by side. It needs r in `probe-r/plugin`.
+It runs on Windows only: on another system the probe prints one line that says so, since nothing of this change runs there.
 
 | Condition | Line | Holds when |
 |---|---|---|

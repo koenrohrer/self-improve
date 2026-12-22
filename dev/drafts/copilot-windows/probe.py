@@ -1,6 +1,6 @@
 """Experiment NNN: the notes in VS Code Copilot on Windows. python probe.py <plugin of r> <plugin of v>, from the top of a checkout with v's tests in it.
 Windows, with every bash and Claude Code taken away, VS Code unpacked in VSCODE (C:\\vscode) and `npm install ws` done. SEED picks the made-up texts, N how many.
-One JSON line for each part: counts and times only, never a text. All keys are fake."""
+Run it as `python -I -X utf8`. One JSON line for each part: counts and times only, never a text. All keys are fake."""
 import json, os, random, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -9,8 +9,9 @@ for arm, src in zip("rv", sys.argv[1:3]):
     arms[arm] = tmp / arm; shutil.copytree(src, arms[arm])
     for f in [arms[arm], *arms[arm].rglob("*")]: os.utime(f, (1790000000, 1790000000))      # the same dates in both arms
 os.environ["PLUGIN"] = str(arms["v"]); sys.path.insert(0, str(Path("dev").resolve()))
-import test_windows as tw, test_copilot_windows as t
 def say(part, **k): print(json.dumps({"part": part, "seed": SEED, **k}), flush=True)
+if os.name != "nt": say("not Windows, nothing to measure"); shutil.rmtree(tmp); sys.exit()
+import test_windows as tw, test_copilot_windows as t
 def app(arm, name):
     q = subprocess.run(["node", "dev/test_copilot_app.cjs", os.environ.get("VSCODE", r"C:\vscode"), str(arms[arm]), "count"], capture_output=True, text=True, encoding="utf-8"); l = [x for x in q.stdout.splitlines() if x.startswith("{")]
     say("app", arm=arm, shell=name, **({k: v for k, v in json.loads(l[-1]).items() if k != "part"} if l else {"broken": True}))

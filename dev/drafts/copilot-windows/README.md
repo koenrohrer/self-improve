@@ -7,7 +7,7 @@
 | `plugin.patch` | this part of `plugin/`, against the port: `git apply --directory=plugin plugin.patch` |
 | `tests.patch` | `dev/` without drafts, and `.github/` |
 | `docs.patch` | the guide, `docs/copilot-windows.md` |
-| `plan.md`, `judge.md`, `probe.py` | the experiment; the conditions were written before the variant |
+| `plan.md`, `judge.md`, `probe.py`, `probe.yml` | the experiment; the conditions were written before the variant |
 | `texts.md` | changelog, limits, reference, README, work list |
 | `results.md` | the judged run |
 | `notes.md` | the documentation with pages and date, what was seen, decisions, what is open |
