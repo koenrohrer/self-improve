@@ -240,6 +240,10 @@ def main():
         ("Windows path, Write", 2, payload("Write", file_path=WIN, content=note), {}, key),
         ("Windows path, safe text", 0, payload("Write", file_path=WIN, content=SAFE["env var name"]), {}, None),
         ("Windows path with forward slashes", 2, payload("Write", file_path="C:/Users/kr/.claude/rules/portkey.md", content=note), {}, key),
+        *[(f"the folder in other capitals: {p}", 2, payload("Write", file_path=f"/Users/kr/{p}", content=note), {}, key) for p in (".Claude/Rules/portkey.md", ".CLAUDE/rules/portkey.md", ".claude/Skills/deploy/SKILL.md", "proj/claude.local.md")],
+        ("the folder in other capitals, Edit on Windows", 2, payload("Edit", file_path=r"C:\Users\KR\.Claude\Rules\portkey.md", old_string="x", new_string=note), {}, key),
+        ("the folder in other capitals, from the shell", 2, payload("Bash", command=f"echo '{note}' >> ~/.Claude/Rules/portkey.md", description="save note"), {}, key),
+        ("the folder in other capitals, safe text", 0, payload("Write", file_path="/Users/kr/.Claude/Rules/portkey.md", content=SAFE["env var name"]), {}, None),
         ("CLAUDE.local.md in a repo", 2, payload("Write", file_path="/home/kr/proj/CLAUDE.local.md", content=note), {}, key),
         ("CLAUDE.local.md on Windows", 2, payload("Edit", file_path=r"C:\work\upl\CLAUDE.local.md", old_string="x", new_string=note), {}, key),
         ("a personal skill", 2, payload("Write", file_path="/home/kr/.claude/skills/deploy/SKILL.md", content=f"---\nname: deploy\n---\n1. Run `curl -H 'Authorization: Bearer {key}' https://x`\n"), {}, key),
@@ -464,6 +468,11 @@ def main():
     m = _re.fullmatch(r"secret guard speed: (\d+) ms per call\none program start: \d+ ms\nreading 4000 characters one at a time: \d+ ms\n", sp.stdout)
     if not m or int(m.group(1)) > 1000:
         fails += 1; print("FAIL --speed:", sp.stdout.strip(), sp.stderr.strip())
+    # the app takes "> file" off a shell command before it compares it with "if", so a filter would hide `echo ... > note` (experiment 215)
+    extra += 1
+    sh = [h for g in json.loads((GUARD.parent / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"] if "Bash" in g["matcher"].split("|") for h in g["hooks"]]
+    if len(sh) != 1 or "if" in sh[0] or "secret-guard.sh" not in sh[0]["command"]:
+        fails += 1; print("FAIL the guard is not called for every shell command")
     total = len(cases) + len(raw_cases) + 4 + 2 + 4 + extra
     print(f"{total - fails}/{total} passed, about {per_call * 1000:.0f} ms per call")
     sys.exit(1 if fails else 0)
