@@ -41,7 +41,8 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
   RAN=()
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -n "$1" ] && [ -f "$f" ] || return 1
-  while IFS= read -r id; do good+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -v -e '"is_error":true' -e '"isSidechain":true' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
+  # api-request-blob: newer records keep a copy of some results, without the word that it failed
+  while IFS= read -r id; do good+="$id "; done < <(grep -h '"type":"tool_result"' -- "$f" 2>/dev/null | grep -v -e '"is_error":true' -e '"isSidechain":true' -e '"type":"api-request-blob"' | grep -o '"tool_use_id":"[A-Za-z0-9_-]*"' | cut -d'"' -f4)
   while IFS= read -r line; do
     while [[ $line == *'"type":"tool_use"'* ]]; do
       line="${line#*\"type\":\"tool_use\"}"; INPUT="$line"

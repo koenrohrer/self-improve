@@ -19,20 +19,24 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
 }
 own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
 own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; fails without a record
-  local f INPUT V said="" a re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?"([^"\\]|\\.)*":(\[?"([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*\]?)'
+  local f INPUT V said="" a re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?"([^"\\]|\\.)*":("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -f "$f" ] || return 1
+  # api-request-blob: newer records keep copies of earlier messages in between; an old reply would pass for the latest one
   while IFS= read -r INPUT; do
     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
       a="${INPUT##*\"toolUseResult\":\{\"questions\"}"; said+=" $a"; a="${a#*\"answers\":\{}"; V=""
       while [[ $a =~ $qa ]]; do V+=" ${BASH_REMATCH[2]}"; a="${a:${#BASH_REMATCH[0]}}"; done
       V="${V//[\[\]]/ }"
-    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"; else jfield text; fi
+    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"
+    else                                                     # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
+      a="$INPUT"; V=""; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; case "${BASH_REMATCH[1]}" in "<command-"*) V+="${BASH_REMATCH[1]}" ;; "<"*) ;; *) V+="${V:+ }${BASH_REMATCH[1]}" ;; esac; done
+    fi
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""
-  done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' | sed -e '/"toolUseResult":{"questions"/b' -e '/"tool_use_id"/d' | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
+  done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' -e '"type":"api-request-blob"' | sed -e '/"toolUseResult":{"questions"/b' -e '/"tool_use_id"/d' | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
   return 0
 }
 own_names() {  # own_names TEXT LINE FILE [N]: does TEXT use N telling words of the line or its topic (all there are, when fewer)?
@@ -127,10 +131,29 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
   local s o
   for s in "\$$1" "\${$1}"; do o=""; while [[ $c == *"$s"* ]]; do o+="${c%%"$s"*}$2"; c="${c#*"$s"}"; done; c="$o$c"; done
 }
-own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
+own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";", where the note commands it begins with have lost their
+  # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at; PowerShell quotes in another way, there all of it does
+  local v m end body out="" parts=() nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
+  # no ${v//}: bash 3.2 needs 26 s for it at 40 KB. %b leaves the backslash in front of a quote, and in JSON every quote has one
+  printf -v v '%b' "$1"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}"
+  in="([^\"\\\`\$]|\\\\.|$var)*"; w="([A-Za-z0-9_./~:@%+=,-]|\"$in\"|'[^']*'|$var)+"
+  pre="^[[:space:]]*((cd[[:blank:]]+$w|[A-Za-z_][A-Za-z0-9_]*=($w)?)[[:blank:]]*(&&|;|$nl)[[:space:]]*)*"
+  note="^bash[[:blank:]]+(\"${in}si\\.sh\"|'[^']*si\\.sh'|([A-Za-z0-9_./~:-]|$var)*si\\.sh)[[:blank:]]+note([[:blank:]]+$w)*"
+  doc="^[[:blank:]]*<<[[:blank:]]*(\"[A-Za-z_]+\"|'[A-Za-z_]+')(([[:blank:];&|>][A-Za-z0-9_./~:;&|>=, -]*)?)$nl"
+  while [ "$2" = Bash ] && [[ ${v:0:4000} =~ $pre ]] && m="${BASH_REMATCH[0]}" && out+="$m" && v="${v:${#m}}" && [[ ${v:0:4000} =~ $note ]]; do
+    out+="bash si.sh note"; v="${v:${#BASH_REMATCH[0]}}"
+    if [[ ${v:0:4000} =~ $doc ]]; then                     # what stands behind it on the same line is a command, the text begins below
+      m="${BASH_REMATCH[2]}"; end="$nl${BASH_REMATCH[1]:1:${#BASH_REMATCH[1]}-2}$nl"; body="$nl${v:${#BASH_REMATCH[0]}}$nl"
+      [[ $body == *"$end"* ]] || break
+      v="${body%%"$end"*}"; v="${body:${#v}+${#end}}"; out+="$m$nl"
+    elif [[ ${v:0:9} =~ ^[[:blank:]]*(\;|\&\&|\|\||$nl) ]]; then out+="${BASH_REMATCH[0]}"; v="${v:${#BASH_REMATCH[0]}}"
+    else break; fi
+  done
+  IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
+}
+own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
   local c="$1" n="$2" d="$3" i w b p ws=() q="[\"']?" e
-  c="${c//\\n/;}"; c="${c//\\t/ }"; c="${c//\\\"/\"}"; e="($|[[:space:];&|)])"
-  [[ $c =~ ^bash[[:space:]]+[^\;\&\|]*si\.sh$q[[:space:]]+(note|agent-save)[[:space:]][^\;\&\|]*\<\<[\"\']([A-Za-z]+)[\"\']\; ]] && [[ $c == *";${BASH_REMATCH[2]}"* ]] && c="${c%%<<*}${c#*";${BASH_REMATCH[2]}"}"      # without the note command's own text
+  e="($|[[:space:];&|)])"
   for (( i = 0; i < 8; i++ )); do                          # names set in the same command: F=...; rm "$F", for f in ...; do
     if [[ $c =~ (^|[[:space:]\;\&\|\(])([A-Za-z_][A-Za-z0-9_]*)=$q([^[:space:]\;\&\|\"\']+) ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/$w=/$w }"
     elif [[ $c =~ (^|[[:space:]\;])for[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]+in[[:space:]]+([^\;]+)\; ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/for/each}"
@@ -139,9 +162,10 @@ own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, m
   done
   shopt -s nocasematch                                    # only from here on, as the caller knows: a variable's name has its capitals
   [[ $c == *"$n"* && $c =~ (write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|[\"\']w[b+]?[\"\']) ]] && return 0
-  c="${c//[\"\']/}"; while [[ $c == *'\'* ]]; do c="${c%%'\'*}/${c#*'\'}"; done; while [[ $c == *//* ]]; do c="${c%%//*}/${c#*//}"; done; while [[ $c == */./* ]]; do c="${c%%/./*}/${c#*/./}"; done
+  IFS="\"'" read -r -d '' -a ws <<< "$c"; printf -v c '%s' "${ws[@]}"      # quotes out, "\", "//" and "/./" to "/"; split and joined, as ${c//} and a loop take minutes on a long command
+  IFS='\/' read -r -d '' -a ws <<< "$c"; for i in "${!ws[@]}"; do case "${ws[i]}" in ""|.) unset "ws[i]" ;; esac; done; printf -v c '%s/' "${ws[@]}"; c="${c%/}"
   if [ -n "$d" ] && [[ $c == *"$d"* ]]; then              # a wildcard that takes in the file counts as its name
-    IFS=' ' read -r -a ws <<< "$c"
+    IFS=$' \t\r' read -r -a ws <<< "$c"
     for w in "${ws[@]}"; do
       [[ $w == *[*?[]* ]] || continue
       b="${w%%[;&|)]*}"; b="${b##*/}"; b="${b//[\"\']/}"
@@ -154,10 +178,10 @@ own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, m
   # the file itself, not one of the same name elsewhere: a path with its folder in it, or one that does not begin at / or ~
   p="([^[:space:];&|<>]*${d//./\\.}/([^[:space:];&|<>]*/)?|([^/~[:space:];&|<>][^[:space:];&|<>]*/)?)${n//./\\.}"; [ -n "$d" ] || p="[^[:space:];&|<>]*${n//./\\.}"
   [[ $c =~ (^|[^A-Za-z0-9_-])(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)[[:space:]]([^\;\&\|]*[[:space:]])?$p || $c =~ (sed|perl)([[:space:]].*)?[[:space:]](-[a-zA-Z0-9]*i|--in-place).*[[:space:]]$p \
-     || $c =~ (^|[^>])\>\|?[[:space:]]*$p || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
+     || $c =~ (^|[^>])\>\|?[[:space:]]*$p || ( -n "$d" && $c =~ (^|[^>])\>\|?[[:space:]]*[^\;\&\|\<\>]*"$d"/([^[:space:]\;\&\|\<\>]*/)?"$n" ) || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
 }
 mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
-  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i OWN_TEAM=""
+  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM=""
   load_settings; setting mode auto; [ "$V" = ask ] || return 0
   [ "${#INPUT}" -le 500000 ] || { own_late now; return 0; }
   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
@@ -170,8 +194,8 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
   case "$tool" in
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
-      jfield command
-      if [[ $V == *si.sh* && $V =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $V == *agent-notes.sh* ]]; then
+      jfield command; own_bare "$V" "$tool"; cmd="$N"
+      if [[ $cmd == *si.sh* && $cmd =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $cmd == *agent-notes.sh* ]]; then
         own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save."; return 0
       fi
       hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
@@ -185,7 +209,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
     case "$tool" in
       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules" ;; "$COLD"/*) dir="self-improve/notes" ;; esac
         own_late && return 0
-        jfield command; own_shell "$V" "$name" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
+        own_shell "$cmd" "$name" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
       Write) jfield content; text="$V" ;;
       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
         text=""
