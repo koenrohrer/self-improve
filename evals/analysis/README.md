@@ -1375,6 +1375,8 @@ Experiment 199 (`experiments/E199-in-time-on-windows-third-attempt.md`) removed 
 
 Experiment 200 (`experiments/E200-a-removed-secret.md`) found and closed a leak: a secret taken out of the notes stayed in the change log in 129 of 129 cases, and in none since 0.2.120.
 
+Experiment 201 (`experiments/E201-undo.md`): undo brought 100 of 102 random sequences of changes back byte for byte. Not released: in two, a file that had been emptied came back without its heading.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
