@@ -16,3 +16,7 @@ After that commit only the drafts and one sentence of the guide (the measured ti
 The six ordinary calls together took 3.9 to 6.4 s in v and 14.7 to 24.6 s in r, because r starts the guard once for each of its entries.
 
 Red in both arms: `docs`, one check of 25, "the script-check count of the newest entry". The number is written at the release (r: "says 1006, ran 1071"; v: "says 1036, ran 1072").
+
+**One failure outside this part, not explained.** `dev/check.py` on the owner's Mac, 1063 of 1064: "six sessions writing ten notes each to one file lose none" found 57 lines of 60, with a load of about 100 from other work.
+This part changes neither the bash scripts nor that test. Repeated twice with the replies kept (load 60 to 77): 60 of 60 saved, and it passes on GitHub's macOS and both Ubuntus. The test throws the replies away, so it is not known whether
+the three were refused with "Not saved: another session is writing notes" or lost behind a `Saved:`. Keeping the replies in that test would tell.
