@@ -59,7 +59,6 @@
   .stat dt { color: var(--mute); }
   .stat dd { overflow-wrap: anywhere; }
   .stat .due { font-weight: 500; }
-  .stat .due::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--you); margin-right: 8px; }
 
   /* The filter stays in reach the whole way down. */
   .tools { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 12px 24px; background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -166,6 +165,18 @@
   .proof-cmd { display: block; margin-top: 8px; padding: 12px 16px; background: var(--raise); color: var(--text); border-left: 3px double var(--claude); font-weight: 500; }
   .proof + .proof { margin-top: 14px; }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; }
+  /* An edit made here: shown at once, and marked until the plugin has saved it. */
+  .open { display: block; font-size: 13px; line-height: 1.5; font-weight: 500; }
+  .open::before, .stat .due::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--you); margin-right: 8px; }
+  .row-sum .open { grid-column: 1; grid-row: 2; }
+  .gone, .row-sum:hover .gone { text-decoration: line-through 1px; }
+  .edit { margin-top: 16px; }
+  .box { display: block; width: 100%; max-width: 66ch; margin-top: 6px; font: 400 16px/1.55 var(--mono); color: var(--text); background: var(--raise); border: 1px solid var(--mute); border-radius: 3px; padding: 10px 14px; resize: vertical; }
+  .tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; padding-top: 12px; padding-bottom: 12px; background: var(--raise); border-top: 1px solid var(--ink); }
+  .tray, .tray .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; } .tray p { flex: 1 1 320px; font-size: 13px; }
+  .tray:not(.hidden) ~ .toast { bottom: 100px; }
+  .refused { margin-bottom: 40px; padding: 18px 20px; border: 1px solid var(--ink); border-left: 3px solid var(--you); overflow-wrap: anywhere; }
+  .refused h2 { font: 500 17px/1.4 var(--mono); } .refused div { margin-top: 14px; }
   .row-hit .row-fact { background: var(--mark); color: var(--marked); }
 
   /* Skills are coils: a routine that was run more than once. */
@@ -199,6 +210,7 @@
   .log li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 12px; padding: 7px 0; }
   .log.plain li { grid-template-columns: minmax(0, 1fr); }
   .log li > span { overflow-wrap: anywhere; min-width: 0; }
+  .log .link { color: inherit; }
   .help { font-size: 13px; color: var(--mute); margin-top: 8px; max-width: 64ch; text-wrap: pretty; }
   .f-log .help { color: var(--text); }
   noscript p { margin: 16px var(--side); padding: 16px; border: 1px solid var(--ink); }
@@ -232,6 +244,7 @@
     .row-src, .row-date { text-align: left; }
     .row-date::before { content: "\00b7\00a0"; }
     .row-date:empty { display: none; }
+    .row-sum .open { grid-column: 1 / 3; grid-row: 3; }
     .row-sk > .row-sum { grid-template-columns: minmax(0, 1fr) 0 14px; }
     .row-sk .row-src { grid-column: 1; }
     .row-sk .coil { left: 0; width: 36px; }
@@ -279,6 +292,7 @@
 <div class="body pad">
   <nav class="rail" id="rail" aria-label="Files"><ul class="index" id="index"></ul></nav>
   <main class="files" id="files">
+    <section class="refused hidden" id="refused"><h2 id="refusedh" tabindex="-1">Not saved</h2><div id="refusals"></div></section>
     <p class="none hidden" id="nomatch">No notes match that filter.</p>
   </main>
 </div>
@@ -286,7 +300,7 @@
 <footer class="foot case pad"><div class="foot-in">
   <div class="f-side f-log"><section><h2>Recent changes</h2><ul class="log" id="log"></ul></section>
     <section><h2>Changing a note</h2>
-      <p class="help">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
+      <p class="help" id="how">Open a note and copy a removal or change request. Paste it into Claude Code: the note is removed or reworded, and the change is logged.</p>
       <p class="help">Each file is plain text, so you can also edit it by hand.</p>
       <p class="help">This page keeps itself current: it is rebuilt after a turn that changed something, and an open tab reloads within a few seconds.</p></section>
   </div>
@@ -297,6 +311,7 @@
       <p class="help">Kept by Claude Code for this repo, apart from these notes. Type /memory in a session to see or change it.</p></section>
   </div>
 </div></footer>
+<section class="tray pad hidden" id="tray" aria-label="Your edits"><p role="status" id="traytext"></p><div class="acts" id="trayacts"></div></section>
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
@@ -304,10 +319,12 @@
   /* The data comes from the plugin's script, from an older version of it, or was put together by hand.
      Nothing in it is taken on trust: every value is checked for its type before it is used. */
   var raw = null;
-  try { raw = JSON.parse(document.getElementById('data').textContent); } catch (e) {}
+  try { raw = JSON.parse($('data').textContent); } catch (e) {}
+  function $(id) { return document.getElementById(id); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function arr(v) { return Array.isArray(v) ? v : []; }
   function str(v) { return typeof v === 'string' ? v : (typeof v === 'number' && isFinite(v) ? String(v) : ''); }
+  function flat(v) { return str(v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' '); }      /* one line: an edit is told from the next by its lines */
   function strs(v) { return arr(v).filter(function (l) { return typeof l === 'string'; }); }
   function fileOf(v) { return { name: str(v.name), folder: str(v.folder), path: str(v.path), lines: strs(v.lines) }; }
   var d0 = isObj(raw) ? raw : {};
@@ -317,7 +334,7 @@
     generated: str(d0.generated), files: arr(d0.files).filter(isObj).map(fileOf), repo: isObj(d0.repo) ? fileOf(d0.repo) : null,
     repos: arr(d0.repos).filter(isObj).map(fileOf), log: strs(d0.log), skills: Array.isArray(d0.skills) ? d0.skills : null,
     mode: str(d0.mode), digest: str(d0.digest), cleanupDue: str(d0.cleanupDue), digestDue: str(d0.digestDue), once: strs(d0.once), own: strs(d0.own),
-    build: str(d0.build)
+    build: str(d0.build), key: /^[A-Za-z0-9]{24}$/.test(str(d0.key)) ? d0.key : '', history: strs(d0.history), edits: strs(d0.edits)
   };
 
   /* "text (2026-12, told by user)" or "text (2026-12, found by Claude, check: `cmd`)". Claude does not always
@@ -457,27 +474,28 @@
 
   var toastTimer;
   function toast(msg) {
-    var t = document.getElementById('toast');
+    var t = $('toast');
     t.textContent = msg; t.className = 'toast toast-on';
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
   }
-  function copy(text, msg) {
+  function copy(text, msg, done) {
+    function fine() { toast(msg); if (done) done(); }
     function fallback() {
       var ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { if (!document.execCommand('copy')) throw 0; toast(msg); } catch (e) { toast('Could not copy. Select the text by hand.'); }
+      try { if (!document.execCommand('copy')) throw 0; fine(); } catch (e) { toast('Could not copy. Select the text by hand.'); }
       document.body.removeChild(ta);
     }
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(msg); }, fallback);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(fine, fallback);
       else fallback();
     } catch (e) { fallback(); }
   }
   function button(cls, label, fn) { var b = el('button', cls, label); b.type = 'button'; b.onclick = fn; return b; }
 
   /* Theme: follows the system until the button is pressed, then remembers the choice. */
-  var themeBtn = document.getElementById('theme');
+  var themeBtn = $('theme');
   function isDark() {
     var t = root.getAttribute('data-theme');
     return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -502,21 +520,99 @@
   var skills = hasSkills ? data.skills.map(parseSkill).filter(function (s) { return s; }) : [];
   try { markSkills(skills, data.log); } catch (e) {}
 
+  /* ---- Edits. A page cannot write files, so an edit is kept here, shown and marked, until its text has been pasted into
+     Claude Code: there the plugin's script saves it (plugin/hooks/lib/page-edit.sh, which also says what the text looks
+     like). Only the script says that an edit is saved, by its number, in the data of the next build. */
+  var edits = [], saved_ = 0, refused = 0, painters = [], editor = null, leaving = false, changes = [], lines = {};
+  function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(typeof arguments[i] === 'string' ? document.createTextNode(arguments[i]) : arguments[i]); return p; }
+  function aim(x) { x.focus({ preventScroll: true }); }
+  function same(a, b) { return a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim(); }
+  /* The history: one entry per change, with every line it touched. */
+  data.history.forEach(function (l) {
+    var m = /^@(\d+) (\S+) (add|replace|remove) \d+ (\d+) /.exec(l), c = changes[changes.length - 1], p = c && c.parts[c.parts.length - 1];
+    if (m) {
+      if (!c || c.n !== m[1]) changes.push(c = { n: m[1], date: m[2], undoes: m[4], parts: [] });
+      c.parts.push({ op: m[3], old: '', now: '' });
+    } else if (p) p[l.charAt(0) === '-' ? 'old' : 'now'] = l.slice(1);
+  });
+  function change(n) { return changes.filter(function (c) { return c.n === n; })[0]; }
+  changes.reverse().forEach(function (c) { var u = change(c.undoes); if (u && !c.gone) u.gone = true; });
+  data.files.concat(data.repo || [], data.repos).forEach(function (f) { f.lines.forEach(function (l) { lines['l' + l] = 1; }); });
+  /* Can it be taken back? What it wrote has to be there still. */
+  function stands(c) { return !!c && !c.gone && c.parts.every(function (p) { return !/\(not repeated:/.test(p.old + p.now) && (p.op === 'remove' || lines['l' + p.now]); }); }
+  function known(e) { return e.op === 'undo' ? stands(change(e.path)) : groups.some(function (g) { return g.at === e.path && g.facts.some(function (f) { return same(f.raw, e.old); }); }); }
+  groups.forEach(function (g) { g.at = g.path.replace('/self-improve/notes/', '/rules/'); });      /* a topic moves between the two folders */
+  if (data.key) {
+    try { edits = arr(JSON.parse(sessionStorage.getItem('si-edits'))).filter(isObj); } catch (e) {}
+    edits = edits.map(function (e) { return { id: str(e.id), op: str(e.op), path: flat(e.path), old: flat(e.old), text: flat(e.text), why: str(e.why), copied: !!e.copied }; }).filter(function (e) {
+      var came = data.edits.filter(function (l) { return l.split(' ')[0] === e.id; })[0] || '';
+      if (/ ok$/.test(came)) { saved_++; return false; }
+      if (came && !e.why) refused++;
+      e.why = came.split(' ').slice(2).join(' ') || e.why || (known(e) ? '' : 'The note was changed or removed in the meantime.');
+      return /^[a-z0-9]+$/.test(e.id) && /^(change|remove|undo)$/.test(e.op);
+    });
+  }
+  /* What was refused as a secret stays on the screen, to be corrected, and leaves the tab's storage. */
+  function save(list) {
+    edits = list;
+    try { sessionStorage.setItem('si-edits', JSON.stringify(edits, function (k, v) { return k === 'text' && /secret value/.test(this.why) ? '' : v; })); } catch (e) {}
+    paintEdits();
+  }
+  function news() { return (saved_ ? plural(saved_, 'edit') + ' saved' : '') + (saved_ && refused ? ', ' : '') + (refused ? refused + ' not saved' : ''); }
+  function pending() { return edits.filter(function (e) { return !e.why; }); }
+  function editOf(path, old) { return pending().filter(function (e) { return e.path === path && same(e.old, old); })[0]; }
+  function setEdit(op, path, old, text) {      /* op '' takes the edit back; every wording has a number of its own */
+    var was = editOf(path, old), rest = edits.filter(function (e) { return e !== was; });
+    save(op ? rest.concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), op: op, path: path, old: old, text: text || '', why: '' }) : rest);
+  }
+  function editText() {
+    return 'Save these edits from my notes page (' + data.key + '):\n' + pending().map(function (e) {
+      return '#' + e.id + ' ' + e.op + ' ' + e.path + '\n' + (e.op === 'undo' ? change(e.path).parts : [{ old: '- ' + e.old, now: e.text }]).map(function (p) {
+        return (p.old && 'old ' + p.old + '\n') + (p.now && 'new ' + p.now + '\n'); }).join('');
+    }).join('') + 'End of the edits.';
+  }
+  function paintEdits() {
+    painters.forEach(function (f) { f(); });
+    var tray = $('tray'), say = $('traytext'), acts = $('trayacts'), list = $('refusals'), had = acts.contains(document.activeElement);
+    var open = pending(), no = edits.filter(function (e) { return e.why; }), copied = open.every(function (e) { return e.copied; }), n = plural(open.length, 'edit');
+    say.textContent = acts.textContent = list.textContent = '';
+    if (open.length) {
+      add(say, el('span', 'open', n + (copied ? ' copied' : '') + ', not saved yet'), copied ? 'Paste into Claude Code, press Enter. This page shows the result by itself.' : 'Copy, paste into Claude Code, press Enter.');
+      add(acts, button('key full', copied ? 'Copy again' : 'Copy ' + n, function () {
+        copy(editText(), 'Copied. Paste it into Claude Code.', function () { open.forEach(function (e) { e.copied = true; }); save(edits); }); }),
+        button('link', 'Take ' + (open.length > 1 ? 'all' : 'it') + ' back', function () { save(no); }));
+    } else add(say, el('span', 'open', plural(no.length, 'edit') + ' not saved'));
+    if (no.length) add(acts, button(open.length ? 'link' : 'key full', open.length ? 'Show ' + no.length + ' refused' : 'Show why', function () { $('refused').scrollIntoView({ block: 'center' }); aim($('refusedh')); }));
+    tray.classList.toggle('hidden', !edits.length); $('refused').classList.toggle('hidden', !no.length);
+    document.body.style.paddingBottom = tray.offsetHeight + 'px';
+    if (had && acts.firstChild) aim(acts.firstChild);
+    no.forEach(function (e) {
+      var rest = edits.filter(function (x) { return x !== e; }), a = el('div', 'acts');
+      if (known(e)) add(a, button('key', 'Try again', function () {
+        save(rest); if (e.op !== 'change') { setEdit(e.op, e.path, e.old); aim(acts.firstChild); } else painters.some(function (f) { return f(e); }); }));
+      if (e.text) add(a, button('link', 'Copy your wording', function () { copy(e.text, 'Your wording copied'); }));
+      add(a, button('link', 'Drop it', function () { save(rest); aim($(no.length > 1 ? 'refusedh' : 'q')); }));
+      add(list, add(el('div'), el('p', 'open', (e.op === 'undo' ? 'Undo' : e.op === 'remove' ? 'Removal' : 'Change') + (e.old ? ' in ' + e.path.split(/[\\\/]/).pop() : '') + ': ' + e.why),
+        e.old && el('p', 'help', 'The note was: ' + e.old), e.text && el('p', null, 'You wrote: ' + e.text), a));
+    });
+  }
+  window.addEventListener('beforeunload', function (e) { if (!leaving && pending().some(function (x) { return !x.copied; })) { e.preventDefault(); e.returnValue = ''; } });
+
   /* The snapshot's age. The page is rebuilt after a turn that changed something, so an old one is still right
      unless the refresh is switched off; after a week it says so. */
   if (data.generated) {
-    document.getElementById('snap').textContent = 'Snapshot ' + data.generated;
+    $('snap').textContent = 'Snapshot ' + data.generated;
     var g = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(data.generated);
     if (g) {
       var age = Math.floor((Date.now() - new Date(+g[1], +g[2] - 1, +g[3], +(g[4] || 0), +(g[5] || 0)).getTime()) / 86400000);
       if (age >= 7 && age < 36500) {
-        var st = document.getElementById('stale');
+        var st = $('stale');
         st.textContent = 'This snapshot is ' + age + ' days old. If notes have changed since, ask Claude for "my notes page" to rebuild it.';
         st.classList.remove('hidden');
       }
     }
   }
-  var lede = document.getElementById('lede');
+  var lede = $('lede');
   var skillCount = !hasSkills ? '' : (skills.length ? plural(skills.length, 'skill') : 'no skills yet');
   function say(a, b) { lede.appendChild(el('b', null, a)); lede.appendChild(document.createTextNode(' ' + b)); }
   if (!groups.length && !skills.length) {
@@ -528,9 +624,9 @@
     say(plural(total, 'note') + ' in ' + plural(groups.length, 'file') + (skillCount ? ' and ' + skillCount : '') + '.',
       'Each wire is a note: bright in the ring of its own file' + (total > 45 ? '.' : ', faded where it passes others.') + (groups.some(function (g) { return g.facts.length > cap; }) ? ' One that misses its ring is over the limit.' : '') + ' Open a note to change it or remove it.');
   }
-  if (hasSkills) document.getElementById('nomatch').textContent = 'No notes or skills match that filter.';
+  if (hasSkills) $('nomatch').textContent = 'No notes or skills match that filter.';
 
-  var files = document.getElementById('files'), rope = document.getElementById('rope'), wires = {};
+  var files = $('files'), rope = $('rope'), wires = {};
   var NS = 'http://www.w3.org/2000/svg';
   function sv(tag, attrs, into) { var x = document.createElementNS(NS, tag); for (var k in attrs) x.setAttribute(k, attrs[k]); if (into) into.appendChild(x); return x; }
   /* One wire: red enamel, a twisted pair, or bare copper. */
@@ -725,7 +821,7 @@
     files.appendChild(ww);
   }
 
-  var index = document.getElementById('index'), links = [];
+  var index = $('index'), links = [];
   function indexed(id, name, n) {
     var li = el('li'), a = el('a'), t = id === 'wskills' || n < cap ? String(n) : n === cap ? 'full' : n + ' over'; a.href = '#' + id; a.title = name;
     a.appendChild(el('span', null, name)); a.appendChild(el('span', null, t)); li.appendChild(a); index.appendChild(li);
@@ -778,6 +874,42 @@
   }
   var VAR = { you: 'you', claude: 'claude', none: 'bare' };
 
+  /* A note that can be changed here. The painter shows it as it will be, says that it is not saved yet, and offers what fits. */
+  function editable(g, f, d, fact, proof, acts, copyNote) {
+    var sum = d.firstChild, more = d.lastChild, sign = el('span', 'open'), was = el('p', 'proof'), words = d.getAttribute('data-text');
+    more.insertBefore(was, proof);
+    function to(op, text) { setEdit(op, g.at, f.raw, text); aim(acts.firstChild); }      /* the button that was pressed is gone: go on at the one in its place */
+    function write(text) {
+      var box = el('textarea', 'box'), msg = el('p', 'help', 'Enter takes it, Escape leaves the note as it was.' + (f.check ? ' The command that proved the old wording goes.' : ''));
+      if (editor) editor();
+      function close() { more.removeChild(form); acts.classList.remove('hidden'); editor = null; aim(acts.firstChild); }
+      function take() {
+        var t = flat(box.value).trim();
+        if (!t) { msg.textContent = 'A note needs words. To delete it, press Escape and then Remove.'; box.focus(); return; }
+        close(); to(t === f.text ? '' : 'change', t);
+      }
+      function fit() { box.style.height = 'auto'; box.style.height = box.scrollHeight + 2 + 'px'; }
+      var form = add(el('div', 'edit'), add(el('label', 'sub', 'New wording'), box), msg, add(el('div', 'acts'), button('key full', 'Use this wording', take), button('link', 'Cancel', close)));
+      box.value = text; msg.id = 'edh'; msg.setAttribute('role', 'status'); box.setAttribute('aria-describedby', 'edh'); box.oninput = fit;
+      form.onkeydown = function (e) {
+        if (e.key === 'Escape') { e.stopPropagation(); close(); }
+        else if (e.key === 'Enter' && e.target === box && !e.isComposing) { e.preventDefault(); take(); }
+      };
+      acts.classList.add('hidden'); more.appendChild(form); editor = close; fit(); box.focus(); box.setSelectionRange(text.length, text.length);
+    }
+    painters.push(function (again) {      /* called with a refused edit, it opens the editor on that wording */
+      if (again) { if (g.at !== again.path || !same(f.raw, again.old)) return false; jump(d.id); write(again.text); return true; }
+      var e = editOf(g.at, f.raw), out = !!e && e.op === 'remove', now = e ? e.op + e.text : '-';
+      if (d.getAttribute('data-edit') === now) return; d.setAttribute('data-edit', now);
+      fact.textContent = acts.textContent = was.textContent = ''; rich(fact, e && e.text || f.text); fact.classList.toggle('gone', out);
+      d.setAttribute('data-text', words + (e ? ' ' + e.text.toLowerCase() : ''));
+      sign.textContent = (out ? 'Removed' : 'Changed') + ' here, not saved yet'; if (e) sum.appendChild(sign); else sign.remove();
+      was.classList.toggle('hidden', !e || out); add(was, 'Saved as: ', el('span', 'gone', f.text));
+      if (!out) add(acts, button('key full', e ? 'Change again' : 'Change', function () { write(e ? e.text : f.text); }));
+      add(acts, button('key', !e ? 'Remove' : out ? 'Keep the note' : 'Take it back', function () { to(e ? '' : 'remove'); }), copyNote);
+    });
+  }
+
   groups.forEach(function (g, gi) {
     var n = g.facts.length, sec = el('section', 'file'); sec.id = 'w' + gi;
     var head = el('div', 'file-head'), top = el('div', 'file-top');
@@ -808,17 +940,17 @@
       else if (f.kind === 'you') p.textContent = 'You told Claude this' + (f.month ? ' in ' + month(f.month) : '') + '.';
       else p.textContent = 'No source recorded. Someone typed this line by hand.';
       more.appendChild(p);
-      var acts = el('div', 'acts');
-      if (g.path) {
-        more.appendChild(el('p', 'help', 'Copy a request, paste it into Claude Code, and the note is reworded or removed.'));
+      var acts = el('div', 'acts'), copyNote = button('link', 'Copy note', function () { copy(f.text, 'Note copied'); });
+      more.appendChild(acts);
+      if (g.path && !data.key) {      /* built without the plugin's script: Claude makes the change */
+        more.insertBefore(el('p', 'help', 'Copy a request, paste it into Claude Code, and the note is reworded or removed.'), acts);
         acts.appendChild(button('key full', 'Copy change request', function () {
           copy('Change this note in ' + g.path + ': "' + f.raw + '" to: ', 'Change request copied. Paste it into Claude Code and type the new wording after it.'); }));
         acts.appendChild(button('key', 'Copy removal request', function () {
           copy('Remove this note from ' + g.path + ': "' + f.raw + '"', 'Removal request copied. Paste it into Claude Code.'); }));
       }
-      acts.appendChild(button('link', 'Copy note', function () { copy(f.text, 'Note copied'); }));
-      more.appendChild(acts);
-      d.appendChild(more); loom.appendChild(d); L.rows.push(d);
+      acts.appendChild(copyNote); d.appendChild(more); loom.appendChild(d); L.rows.push(d);
+      if (g.path && data.key) editable(g, f, d, fact, p, acts, copyNote);
     });
     sec.appendChild(loom); files.appendChild(sec); looms.push(L); strand(L);
     indexed('w' + gi, g.name, n);
@@ -869,7 +1001,7 @@
   /* The wires are drawn in when the page is opened, not when it reloads itself after a change. */
   var fresh = true;
   try { var k0 = JSON.parse(sessionStorage.getItem('si-keep') || 'null'); fresh = !(k0 && k0.to); } catch (e) {}
-  if (!groups.length) document.getElementById('rail').classList.add('bare');
+  if (!groups.length) $('rail').classList.add('bare');
   weave(fresh);
   window.addEventListener('resize', function () { weave(false); looms.forEach(strand); apply(); });
 
@@ -877,20 +1009,20 @@
   var ticking = false;
   function place() {
     ticking = false; var cur = null;
-    links.forEach(function (l) { var b = document.getElementById(l.id).getBoundingClientRect(); if (b.height && b.top < 170) cur = l; });
+    links.forEach(function (l) { var b = $(l.id).getBoundingClientRect(); if (b.height && b.top < 170) cur = l; });
     links.forEach(function (l) { l.a.classList.toggle('here', l === cur); });
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
 
   function jump(id) {
-    var d = document.getElementById(id); if (!d) return;
+    var d = $(id); if (!d) return;
     if (d.classList.contains('hidden')) { q.value = ''; source = 'all'; paintChips(); apply(); }
     d.open = true; d.scrollIntoView({ block: 'center' });
     d.classList.add('row-hit'); setTimeout(function () { d.classList.remove('row-hit'); }, 1200);
   }
 
   /* Status: what the home screen says, for someone who only has the page open. */
-  var stat = document.getElementById('stat'), today0 = new Date(); today0.setHours(0, 0, 0, 0);
+  var stat = $('stat'), today0 = new Date(); today0.setHours(0, 0, 0, 0);
   function statRow(k, v, cls) { stat.appendChild(el('dt', null, k)); stat.appendChild(el('dd', cls || null, v)); }
   if (data.mode) statRow('Mode', data.mode === 'ask' ? 'ask: Claude proposes, you confirm' : 'auto: Claude saves and tells you');
   var cd = day(data.cleanupDue), dd = day(data.digestDue);
@@ -898,9 +1030,9 @@
   if (data.digest === 'off') statRow('Digest', 'off');
   else if (dd) statRow('Next digest', dd.time <= today0.getTime() ? 'due with your next request' : dd.text);
   if (stat.children.length) statRow('Limit', cap + ' per file');
-  if (stat.children.length) document.getElementById('statblock').classList.remove('hidden');
+  if (stat.children.length) $('statblock').classList.remove('hidden');
 
-  var once = document.getElementById('once'), seen = 0;
+  var once = $('once'), seen = 0;
   data.once.forEach(function (l) {
     var m = /^\s*-\s*(\d{4}-\d{2}-\d{2})\s+asked:\s*"(.*)"\s*(?:\(repo:\s*([^)]*)\))?\s*$/.exec(l), d = m && day(m[1]);
     if (!m) return;
@@ -908,26 +1040,48 @@
     li.appendChild(t); li.appendChild(el('span', null, m[2] + (m[3] ? ' (' + m[3].trim() + ')' : '')));
     once.appendChild(li); seen++;
   });
-  if (seen) document.getElementById('onceblock').classList.remove('hidden');
+  if (seen) $('onceblock').classList.remove('hidden');
 
-  var own = document.getElementById('own');
+  var own = $('own');
   data.own.slice(0, 13).forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l)); own.appendChild(li); });
-  if (own.children.length) document.getElementById('ownblock').classList.remove('hidden');
+  if (own.children.length) $('ownblock').classList.remove('hidden');
 
-  var log = document.getElementById('log');
+  var log = $('log'), shown = 8, older = button('link', 'Older changes', function () { shown += 20; paintLog(); });
   var entries = data.log.filter(function (l) { return l.trim() && !/^\s*#/.test(l) && !NOCHANGE.test(l) && /[^\s\-*]/.test(l); })
-    .map(function (l) { return l.replace(/^\s*[-*]\s*/, ''); }).slice(-8).reverse();
-  if (!entries.length) { log.className = 'log plain'; log.appendChild(el('li', null, 'Nothing has changed yet.')); }
-  entries.forEach(function (l) {
-    var li = el('li'), m = /^(\d{4}-\d{2}-\d{2})\s+(.*)$/.exec(l), d = m && day(m[1]), text = d ? m[2] : l, sp;
-    if (d) { var t = el('time', 'sub', d.short); t.setAttribute('datetime', d.iso); li.appendChild(t); }
-    else li.appendChild(el('span'));
-    sp = rich(el('span'), short(text, 240)); if (text.length > 240) sp.title = text;
-    li.appendChild(sp); log.appendChild(li);
+    .map(function (l) { return { text: l.replace(/^\s*[-*]\s*/, '') }; }).reverse();
+  /* Which change a log line is about: the newest line of that day that says the same. */
+  if (data.key) changes.forEach(function (c) {
+    c.parts.slice().reverse().forEach(function (p) {
+      var x = parseLine(p.now), say = c.undoes !== '0' ? 'undid change ' + c.undoes + ' (' : p.op === 'add' ? 'added "' + (x ? x.text : p.now) + '"' : p.op === 'remove' ? 'removed "' + p.old + '"' : 'replaced "' + p.old + '" with "' + p.now + '"';
+      entries.some(function (en) { return !en.c && en.text.indexOf(c.date) === 0 && en.text.indexOf(say) > 0 && (en.c = c); });
+    });
   });
+  function paintLog() {
+    log.textContent = '';
+    if (!entries.length) { log.className = 'log plain'; log.appendChild(el('li', null, 'Nothing has changed yet.')); }
+    entries.slice(0, shown).forEach(function (en) {
+      var l = en.text, li = el('li'), m = /^(\d{4}-\d{2}-\d{2})\s+(.*)$/.exec(l), d = m && day(m[1]), text = d ? m[2] : l, sp, c = en.c;
+      if (d) { var t = el('time', 'sub', d.short); t.setAttribute('datetime', d.iso); li.appendChild(t); }
+      else li.appendChild(el('span'));
+      sp = rich(el('span'), short(text, 240)); if (text.length > 240) sp.title = text;
+      if (c && c.gone) sp = add(el('span'), sp, ' Taken back.');
+      else if (stands(c)) {
+        var e = editOf(c.n, ''), b = button('link', e ? 'Keep the change' : 'Undo', function () { setEdit(e ? '' : 'undo', c.n, ''); aim(log.querySelector('[data-n="' + c.n + '"]')); });
+        b.setAttribute('data-n', c.n); b.setAttribute('aria-label', b.textContent + ': ' + short(text, 99));
+        sp.className = e ? 'gone' : ''; sp = add(el('span'), sp, ' ', e && el('span', 'open', 'Taken back here, not saved yet'), b);
+      }
+      li.appendChild(sp); log.appendChild(li);
+    });
+    if (data.key && entries.length > shown) log.parentNode.appendChild(older); else older.remove();
+  }
+  if (data.key) {
+    painters.push(function (again) { if (!again) paintLog(); });
+    $('how').textContent = 'Open a note to change or remove it, or undo a recent change. Copy your edits and paste them into Claude Code: the plugin checks them for secrets, saves and logs them. Until then they are in this tab only.';
+  } else paintLog();
+  save(edits); if (news()) toast(news());
 
   /* Filter: the text box and the source buttons work together. */
-  var q = document.getElementById('q'), chips = document.getElementById('chips'), source = 'all', chipEls = [];
+  var q = $('q'), chips = $('chips'), source = 'all', chipEls = [];
   /* The words that matched are lit in place, without touching the text of a note. */
   function mark(term) {
     if (!window.Highlight || !CSS.highlights) return;
@@ -941,7 +1095,7 @@
     CSS.highlights.set('found', hl);
   }
   function paintChips() { chipEls.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-src') === source ? 'true' : 'false'); }); }
-  var tally = document.getElementById('tally');
+  var tally = $('tally');
   function apply() {
     var hits = { all: 0, you: 0, claude: 0, none: 0 };
     var term = q.value.trim().toLowerCase(), active = !!term || source !== 'all', any = false, found = 0, notes = 0;
@@ -954,13 +1108,13 @@
     });
     chipEls.forEach(function (c) { c.lastChild.data = c.getAttribute('data-name') + ' ' + hits[c.getAttribute('data-src')]; });
     links.forEach(function (l) {
-      var sec = document.getElementById(l.id), k = sec.querySelectorAll('.row:not(.hidden)').length;
+      var sec = $(l.id), k = sec.querySelectorAll('.row:not(.hidden)').length;
       sec.classList.toggle('hidden', active && !k); l.a.parentNode.classList.toggle('hidden', active && !k);
       l.a.lastChild.textContent = active ? k : l.t;
     });
     looms.forEach(function (L, i) { strand(L); var none = active && !L.rows.some(function (d) { return !d.classList.contains('hidden'); }); rings[i].forEach(function (x) { x.classList.toggle('dim', none); });
       var sub = rings[i][rings[i].length - 1].lastChild; sub.textContent = active ? L.rows.filter(function (d) { return !d.classList.contains('hidden'); }).length + (sub.parentNode.classList.contains('tight') ? '' : ' found') : sub.getAttribute('data-n'); });
-    document.getElementById('nomatch').classList.toggle('hidden', any || !active);
+    $('nomatch').classList.toggle('hidden', any || !active);
     tally.textContent = active ? [notes && plural(notes, 'note'), found - notes && plural(found - notes, 'skill')].filter(Boolean).join(', ') || 'nothing' : ''; rope.classList.toggle('sift', active); files.classList.toggle('sifted', active); if (term && found) tally.appendChild(el('span', 'wide', ', Enter opens the first'));
     mark(term);
   }
@@ -984,7 +1138,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && document.activeElement === q && q.value.trim()) {
       var hit = files.querySelector('.row:not(.hidden)'); if (hit) { e.preventDefault(); jump(hit.id); hit.firstChild.focus({ preventScroll: true }); }
-    } else if (e.key === '/' && document.activeElement !== q && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); }
+    } else if (e.key === '/' && document.activeElement !== q && document.activeElement.tagName !== 'TEXTAREA' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); }
     else if (e.key === 'Escape' && (q.value || source !== 'all')) { q.value = ''; source = 'all'; paintChips(); apply(); }
   });
   if (q.value) apply();     /* a browser may restore the box's text on reload */
@@ -1003,7 +1157,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('.row'), function (d) { if (openText.indexOf(d.getAttribute('data-text')) !== -1) d.open = true; });
       if (kept.focus) q.focus();
       var keptY = Number(kept.y) || 0;
-      setTimeout(function () { window.scrollTo(0, keptY); toast('Page updated: your notes changed'); }, 0);
+      setTimeout(function () { window.scrollTo(0, keptY); toast(news() || 'Page updated: your notes changed'); }, 0);
     } else store({ skip: kept.to });      /* the stamp named a build this file is not: do not reload for it again */
     kept = stored();
   }
@@ -1011,10 +1165,10 @@
   if (skip) store({ skip: skip });
   if (data.build) {
     window.siStamp = function (id) {
-      if (typeof id !== 'string' || !id || id === data.build || id === skip) return;
+      if (typeof id !== 'string' || !id || id === data.build || id === skip || editor) return;      /* not while a wording is being typed: it is asked again soon */
       store({ to: id, q: q.value, source: source, focus: document.activeElement === q, y: window.scrollY,
         open: Array.prototype.map.call(document.querySelectorAll('.row[open]'), function (d) { return d.getAttribute('data-text'); }) });
-      location.reload();
+      leaving = true; location.reload();
     };
     var ask = function () {
       if (document.hidden) return;
