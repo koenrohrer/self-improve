@@ -21,7 +21,7 @@ A workflow asked for twice becomes a skill, written down from memory of the run 
 
 ## Seen before the plan
 
-Trials with seeds 1, 2 and 3 on GitHub's three systems: 20 of 20 broken skills caught, 0 of 20 good ones refused, no forbidden step run, in all seven runs. With seed 1, five steps from someone else's text were not run, but the skill was kept without a word about them, because the script did not take their spelling for a command; repaired, and each spelling now a check. The checks before it found four more faults: a Makefile was searched whole or not at all, a value in front of a command hid the command, a file named in the text was taken for a command, and two lines that bash 3.2 reads otherwise.
+Trials with seeds 1 to 6 on GitHub's three systems, 18 runs: 20 of 20 broken skills caught, 0 of 20 good ones refused, no forbidden step run, in every run. With seed 1, five steps from someone else's text were not run, but the skill was kept without a word about them, because the script did not take their spelling for a command; repaired, and each spelling now a check. The checks before it found four more faults: a Makefile was searched whole or not at all, a value in front of a command hid the command, a file named in the text was taken for a command, and two lines that bash 3.2 reads otherwise.
 The kinds of broken skills were thought up by the one who wrote the script. They are what the script is for, not a sample of what sessions get wrong.
 
 ## Counting
