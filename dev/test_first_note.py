@@ -10,10 +10,12 @@ def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
 
 class User:
     """Someone who has never used the plugin. steps: what they had to do themselves."""
+    n = 0
     def __init__(self):
+        User.n += 1; self.lang = {} if User.n % 2 else {"LANG": "en_US.UTF-8"}      # every other one as in a Mac's own terminal, where the old bash counts letters and not bytes
         self.d = Path(tempfile.mkdtemp(dir=TOP)); self.home = self.d / "home"; self.home.mkdir(); self.proj = self.d / "work"; self.proj.mkdir(); self.steps = []; self.c = self.home / ".claude"; self.n = 0; self.bad = ""
     def run(self, args, text):
-        e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **({"USERPROFILE": str(self.home)} if NT else {}), **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}}
+        e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **self.lang, **({"USERPROFILE": str(self.home)} if NT else {}), **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}}
         p = subprocess.run([BASH, *args], input=text, capture_output=True, text=True, encoding="utf-8", env=e, cwd=self.proj); self.bad += p.stderr + ("" if p.returncode == 0 else f" exit {p.returncode}"); return p.stdout
     def hooks(self, event, **f):
         return "".join(self.run(["-c", h["command"]], json.dumps({"session_id": f"s{self.n}", "cwd": self.proj.as_posix(), **f})) for g in json.loads((self.plugin / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"][event] for h in g["hooks"] if not h.get("async"))

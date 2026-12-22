@@ -172,9 +172,10 @@ def main(words, times=False, save=None, changed=False):
         for x in sorted(out, key=lambda x: -x["seconds"]): print(f"{x['seconds']:7.2f} s {len(x['results']):4d} checks, {x['repeated']:3d} statements repeated  {p.title[x['section']][:90]}")
     for n, _, d in bad: print("FAIL", n, "\n    ", d.strip())
     for x in again: print("run again alone, because it has a time limit:", x[:100])
-    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s")
+    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
     if save: Path(save).write_text(json.dumps(res))
-    return bool(bad) or not todo
+    other = not words and subprocess.run([sys.executable, "-B", str(HERE / "test_first_note.py")]).returncode      # the way to a first note has a test file of its own
+    return bool(bad) or not todo or bool(other)
 
 if __name__ == "__main__":
     a = sys.argv[1:]
