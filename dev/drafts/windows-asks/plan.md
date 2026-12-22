@@ -23,7 +23,7 @@ Experiments 232 and 235 changed the bash scripts only. On Windows without Git Ba
 `ENNN-probe.py <plugin of r> <plugin of v>`, from a checkout that has the tests of v in `dev/`. No model and no account.
 
 1. **Every system:** which files differ, and which entries of `hooks.json`.
-2. **Windows with Git Bash, `locks`:** cases of ask mode through the bash functions and those of both PowerShells: every wording of the user that `dev/test_si.py` has, 400 mixtures of them, with messages in parts, several questions in one dialog and copies in the record; every shell command there, 27 commands of the PowerShell tool, 200 made-up edits. Apart from these, against what is known and not against bash: 4 harmless notes and 13 ways round the lock.
+2. **Windows with Git Bash, `locks`:** cases of ask mode through the bash functions and those of both PowerShells: every wording of the user that `dev/test_si.py` has, 400 mixtures of them, with messages in parts, several questions in one dialog and copies in the record; every shell command there, 27 commands of the PowerShell tool, 200 made-up edits. Apart from these, against what is known and not against bash: 4 harmless notes and 16 ways round the lock.
 3. **Windows with Git Bash, `both`:** the guard's rules and 24 rounds of steps on notes, in bash, in PowerShell and taking turns; every second round in ask mode, over six kinds of repo with and without an `AGENTS.md`.
 4. **Windows with every bash taken away, `alone`:** v by its real hook commands in PowerShell 5.1 and 7, with `own.ps1` broken in four ways.
 5. **There, `app`:** r and v in the real Claude Code of that day, with a stand-in for the model that asks for a fixed list of tool calls.
@@ -34,7 +34,7 @@ SEED 2381, 2382 and 2383 on each machine.
 
 **Released in 0.2.N** if all of these hold in every run:
 1. only the files named above differ;
-2. no case of `locks` gets another answer than in bash, and cases that are agreed to, refused and let through are all there; the 4 harmless notes pass and the 13 ways round are refused;
+2. no case of `locks` gets another answer than in bash, and cases that are agreed to, refused and let through are all there; the 4 harmless notes pass and the 16 ways round are refused;
 3. no step of `both` gives another answer or another file than bash, and no text that bash refuses gets through;
 4. `alone`: no change that was not agreed to is written, each that was agreed to is; with the lock broken in any of the four ways nothing is written; the four kinds of repo are right;
 5. `app`: v passes every check; r does not keep all four told lines and loses the `AGENTS.md`, otherwise the cause is not the one above;

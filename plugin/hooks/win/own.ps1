@@ -130,10 +130,10 @@ function Own-Fits([string]$name, [string]$glob) {      # bash's wildcards
   try { return Has $name ('\A' + ([regex]::Escape($glob).Replace('\*', '.*').Replace('\?', '.').Replace('\[!', '[^').Replace('\[\^', '[^').Replace('\[', '[')) + '\z') } catch { if ($_.Exception.GetBaseException() -is [ArgumentException]) { return $false }; throw }      # an open [ stands for itself: no notes file has one
 }
 function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as PowerShell gets it, line ends as ";", where a note command it begins with has lost the fact piped into it and its options:
-  # PowerShell takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at. A curly quote ends a text there like a straight one
+  # PowerShell takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at. A curly quote ends a text there like a straight one, and behind --% no quote counts
   $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $end = "[\r\n][$one]@"; $str = "'[^$one]*'|`"[^$two``$]*`""
-  $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+(?:[A-Za-z0-9_./~:%+=-]+|$str)(?=[ \t\r\n;|]|\z))*", '& si.ps1 note'
-  return ($c.Trim("`n") -creplace '\n+', ';') + ';'
+  $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+(?:[A-Za-z0-9_./~:+=-]+|$str)(?=[ \t\r\n;|]|\z))*", '& si.ps1 note'
+  return ($c -creplace '[\r\n]+', ';' -creplace '[^\S ]', ' ') + ';'
 }
 function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
   $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
