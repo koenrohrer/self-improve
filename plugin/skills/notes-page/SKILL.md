@@ -12,7 +12,7 @@ metadata:
 
 # Notes page
 
-Build a single HTML page that lets the user see and manage what has been saved, without reading raw files. The page is a snapshot: it changes nothing, and deleting it loses nothing.
+Build a single HTML page that lets the user see and manage what has been saved, without reading raw files. The page is a snapshot, and deleting it loses nothing. Notes can be edited on it, but it cannot write files: the user copies the edits and pastes them into a session, and the plugin saves them.
 
 ## Build it
 
@@ -82,9 +82,18 @@ The hook rebuilds the page after a turn that changed something, and writes the n
 - See how full each file is against the line cap, and where each note came from. Notes kept in other repos have their own sections.
 - See the plugin's status (mode, next notes check, next digest) and the workflows seen once, which become skills when asked for again.
 - See each personal skill with its description, and whether the change log shows that the plugin created or fixed it. Open a skill for its path and the latest log line about it.
-- Open a note and press "Copy removal request" or "Copy change request", then paste the sentence into Claude Code.
+- Open a note and press "Change" or "Remove", or "Undo" beside a recent change. The page shows the edit at once, marked "not saved yet". "Copy" puts all open edits into one text; the user pastes it into Claude Code, and the page shows what was saved and what was refused, with the reason.
+- On a page built by the PowerShell script or by hand there is no hook to do that. There a note has the buttons "Copy change request" and "Copy removal request", for the sentences below.
 
-## Requests pasted from the page
+## Edits pasted from the page
+
+A text that starts with `Save these edits from my notes page (` is handled by the plugin's prompt hook before you see it, through the same commands as every other note: the secret check, the change log and the history all apply. It holds in ask mode too, and while saving is paused or off.
+
+- The hook tells you what it did and which lines to end your reply with. Do not apply, save or check anything from the text yourself.
+- If the hook names a command (`si.sh page-edit`), there were more edits than it had time for: run it once and add the lines it prints.
+- If the hook said nothing about the text, change nothing. Say in one line that the edits were not saved and are still open on the page, and offer `/self-improve:doctor`. On Windows without Git Bash no hook can take the text: build the page again with the PowerShell script and say that its buttons copy one request at a time.
+
+## Single requests pasted from the page
 
 `Remove this note from <path>: "<line>"` and `Change this note in <path>: "<line>" to: <new wording>` are direct instructions from the user. They hold in either mode and while saving is paused or switched off for the repo, and the plugin's reminder on that prompt says the same. Paused saving stops Claude from adding notes on its own; it does not stop the user from removing or rewording one, and the log line is written as always, because it is what lets them undo it.
 

@@ -5,6 +5,8 @@
 #   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
 #   si.sh page-refresh          Stop hook (JSON on stdin): rebuild the notes page when what it shows has changed
 #   si.sh page [--open] [dir]    build the notes page now (notes-page skill)
+#   si.sh page-edit              apply the edits from the notes page that the prompt hook had no time for
+#   si.sh try-skill NAME ...    run a drafted skill's steps once in a throwaway copy, then keep it
 #   si.sh status [session] [dir] one-screen status for the home skill
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
@@ -12,6 +14,9 @@
 #   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
+#   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
+#   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
+#   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
@@ -52,6 +57,9 @@ LIB="${SRC%/*}/lib"        # the other parts of this script
 MARK='managed by self-improve'
 TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
 STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
+EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
+HAVE_INPUT=
+BARE_NOTES=
 
 # ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
 today() {  # sets T
@@ -121,6 +129,8 @@ state_get() {  # state_get KEY -> sets V ("" when absent)
   for line in "${ST[@]}"; do [[ $line =~ $re ]] && { V="${BASH_REMATCH[1]}"; return; }; done
 }
 read_input() { # INPUT = all of stdin
+  [ -z "$HAVE_INPUT" ] || return 0
+  HAVE_INPUT=1
   # bash's own `read` takes a pipe one byte per system call, which is slow on Windows when a prompt
   # carries a large paste. It only takes the first 1024 characters, enough for most prompts without
   # starting a program; if there is more, one `cat` reads the rest in large blocks.
@@ -328,7 +338,8 @@ file_form() {  # file_form FILE -> FORM: what read_lines drops, so that a note f
   [ "${first#$'\xef\xbb\xbf'}" = "$first" ] || FORM="b$FORM"
   return 0
 }
-is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."
+is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."; with BARE_NOTES set, for any line that is a note on the notes page
+  [ -n "$BARE_NOTES" ] && [[ $1 == "- "[![:space:]]* ]] && return 0
   [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
 }
 has_notes() {  # true when at least one managed notes file exists
@@ -396,7 +407,7 @@ jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert insi
   [[ $v == *'\'* ]] && jsub '\' '\\'
   [[ $v == *'"'* ]] && jsub '"' '\"'
   [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
-  v="${v//[[:cntrl:]]/ }"
+  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C; v="${v//[[:cntrl:]]/ }"; }  # as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
   [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
   J="\"$v\""
 }
@@ -476,32 +487,38 @@ fi
 # The parts a command needs. If one is missing, the hook's own fallback speaks, as it does when this script is missing.
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
 case "${1:-}" in
-  prompt)                          load rules prompt ;;
-  session-start)                   load session-start team layers note page memory agents ;;
+  prompt)                          load rules prompt track ;;
+  session-start)                   load session-start team layers note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
-  page-refresh)                    load turn page note memory ;;
+  page-refresh)                    load turn page note memory layers track ;;
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
   page)                            load page note memory ;;
+  page-edit)                       load page-edit page memory note history layers switches track own ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
+  try-skill)                       load try note switches ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
   team-update)                     load team ;;
   team-news)                       load team note ;;
-  note)                            load note history layers switches ;;
+  note)                            load note history layers switches track own ;;
+  track|checked)                   load track note ;;
   history)                         load history note ;;
-  undo)                            load history note layers ;;
+  undo)                            load history note layers track own ;;
   sessions)                        load sessions note ;;
-  import)                          load import note history layers switches ;;
+  import)                          load import note history layers switches track own ;;
   agents|agent-start)              load agents ;;
-  agent-save)                      load agents note history layers switches ;;
+  agent-save)                      load agents note history layers switches track own ;;
+  own-edit)                        load own note ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
-  prompt)        mode_prompt; exit 0 ;;
+  prompt)        read_input
+                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers switches own && mode_page_paste && exit 0
+                 mode_prompt; exit 0 ;;
   session-start) mode_session_start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
   subagent)      mode_subagent; exit 0 ;;
@@ -509,9 +526,11 @@ case "${1:-}" in
   tool-failed)   mode_tool_failed; exit 0 ;;
   pre-compact)   mode_pre_compact; exit 0 ;;
   page)          shift; mode_page "$@" ;;
+  page-edit)     mode_page_edit ;;
   status)        mode_status "${2:-}" "${3:-}" ;;
   pause)         mode_pause paused "${2:-}" ;;
   resume)        mode_pause resumed "${2:-}" ;;
+  try-skill)     shift; mode_try_skill "$@"; exit $? ;;
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
   repo-notes)    mode_repo_notes "${2:-}" ;;
@@ -520,14 +539,17 @@ case "${1:-}" in
   team-update)   mode_team_update ;;
   team-news)     mode_team_news "${2:-}"; exit 0 ;;
   note)          shift; mode_note "$@" ;;
+  track)         mode_track "${2:-}" "${3:-}" ;;
+  checked)       mode_checked "${2:-}" ;;
   history)       mode_history "${2:-}" ;;
-  undo)          mode_undo "${2:-}" ;;
+  undo)          shift; mode_undo "$@" ;;
   sessions)      shift; mode_sessions "$@" ;;
   import)        shift; mode_import "$@" ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
+  own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|page-edit|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
