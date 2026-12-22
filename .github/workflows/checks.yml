@@ -84,3 +84,43 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e232:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+        seed: [2321,2322,2323]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir ../r
+          git archive -o ../r/r.tar 5c3d995a5 plugin
+          tar -xf ../r/r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} evals/analysis/experiments/E232-probe.py ../r/plugin plugin
+        shell: bash
+  app:
+    name: e232 app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v5
+        with: {node-version: 22}
+      - run: npm install -g @anthropic-ai/claude-code@2.1.354
+      - run: |
+          mkdir ../r
+          git archive -o ../r/r.tar 5c3d995a5 plugin
+          tar -xf ../r/r.tar -C ../r
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} evals/analysis/experiments/E232-probe.py ../r/plugin plugin app
+        shell: bash
