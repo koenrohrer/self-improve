@@ -30,11 +30,13 @@ mode_prompt() {
   fi
   jfield cwd; cwd="${V//\\\\//}"
   local LC_ALL=C      # bytes, not characters: for 40,000 letters the patterns below take 0.1 s instead of 4 on Linux, 1 instead of 4 in Git Bash
-  jfield prompt; prompt="$V"
   # A long paste: only its start and its end are looked at, each up to a space, so that no escape is cut in two. Git Bash
   # takes ten seconds for 500 KB, and the hook is stopped after five. Session and folder come from the whole input, above.
+  # Its patterns need 30 to 50 ms each for 32,000 characters, so there it looks at less.
+  local part=16000; [[ $OSTYPE == msys* || $OSTYPE == cygwin* ]] && part=6000
+  long_prompt || { jfield prompt; prompt="$V"; }
   if [ "${#prompt}" -gt 40000 ]; then
-    local head="${prompt:0:16000}" tail="${prompt:$((${#prompt} - 16000))}"
+    local head="${prompt:0:$part}" tail="${prompt:$((${#prompt} - part))}"
     prompt="${head% *} \\n ${tail#* }"
   fi
   # The text still has its JSON escapes. Without a blank behind it the n of a line end sticks to the first word of the next
@@ -44,6 +46,7 @@ mode_prompt() {
   fi
   today
   load_settings
+  [ -n "$sid" ] && [ -f "$SI/sessions/$sid.team-new" ] && ! paused "$sid" && bash "$SRC" team-news "$sid"      # the team's notes changed while this session was open (lib/team.sh)
 
   shopt -s nocasematch
   # A request copied from the notes page. It is the user's own instruction about one saved line, so it

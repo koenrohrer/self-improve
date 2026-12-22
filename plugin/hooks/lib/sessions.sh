@@ -154,10 +154,10 @@ mode_sessions() {
   # secrets: one check of everything; only when that finds something, message by message
   local joined
   printf -v joined '%s\n' "${out[@]}"
-  if note_secret "$joined"; then
+  if unproven "$joined"; then
     for (( i = 0; i < ${#out[@]}; i++ )); do
       [[ ${out[$i]} == "- "* ]] || continue
-      note_secret "${out[$i]}" && out[$i]="- [a message that looked like it held a secret was left out]"
+      unproven "${out[$i]}" && out[$i]="- [a message that looked like it held a secret was left out]"
     done
   fi
   echo "# What the user typed, $cutoff to $T: $n messages in $nsess sessions"
@@ -179,7 +179,7 @@ mode_sessions() {
       if [ "${#dig}" -ge 3 ] && [ "${#let}" -ge 3 ]; then text="${text//"$tok"/[long value left out]}"
       else text="${text//"$tok"/${tok:0:10} ${tok:10}}"; fi
     done
-    note_secret "$text" && text="[a command pair that looked like it held a secret was left out]"
+    unproven "$text" && text="[a command pair that looked like it held a secret was left out]"
     [ "$wd|${wr##*/}" != "$wlast" ] && { wlast="$wd|${wr##*/}"; wout+=("" "## $wd, repo: ${wr##*/}"); }
     wout+=("- $text"); wn=$((wn + 1))
   done

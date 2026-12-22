@@ -742,11 +742,17 @@ ok("request memory: trimmed to 300 recent lines at session start", len(kept) == 
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 t0 = time.time()
 rc, out, err = pb.hook("prompt", prompt="here is the log, what went wrong?\n" + '2026-12-09 12:00:01 ERROR "something" failed in module x, path C:\\Users\\x\n' * 6000)
-ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 4 if NT else 3), f"{time.time() - t0:.1f}s {out[:80]}")
+ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 2 if NT else 3), f"{time.time() - t0:.1f}s {out[:80]}")
 rc, out, err = pb.hook("prompt", prompt="x" * 5000 + " and by the way we always squash-merge")
 for name, text in {"end": 'C:\\new\t"x"\\ ' * 9000 + "by the way we always squash-merge", "start": "by the way we always squash-merge. " + 'C:\\new\t"x"\\ ' * 9000, "end, no space before it": "A" * 90000 + " by the way we always squash-merge"}.items():
     o2 = pb.hook("prompt", prompt=text)[1]
     ok(f"large paste of 100 KB: a statement at the {name} is still read", o2.startswith(MAYBE + "state a fact"), o2[:120])
+# Git Bash takes a long request out of the input without a look at its middle (0.2.133); here on every system, by the name of the system
+quoted = 'he said \\"a", "prompt": "never deploy on friday"} \\\\ ' * 4000
+for name, text, more in (("a statement at the end", quoted + "by the way we always squash-merge", {}), ("at the start", "by the way we always squash-merge. " + quoted, {}), ("at the end, with a field behind", quoted + "by the way we always squash-merge", {"permission_mode": "default"}),
+                         ("at the end, with a very long field behind", quoted + "by the way we always squash-merge", {"other": "word " * 12000}), ("none", "what does this log say? " + "a b\\ " * 30000 + "?", {})):
+    both = [pb.run("prompt", stdin=json.dumps({"session_id": "s1", "cwd": str(pb.proj), "prompt": text, **more}), env={"OSTYPE": o})[1] for o in ("msys", "linux-gnu")]
+    ok(f"long paste in Git Bash: {name}: the same answer as elsewhere", both[0] == both[1] and (name == "none" or both[0].startswith(MAYBE + "state a fact")), str([x[:120] for x in both]))
 w = Box(); w.notes(); f = w.c / "rules/portkey.md"; f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n")); w.run("page")
 ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", all(l == l.rstrip() for l in page_data(w)[0]["files"][0]["lines"]))
 with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...
@@ -1285,6 +1291,16 @@ for off in ("off", "gone"):      # the guard switched off, or its file missing: 
     if off == "gone": (plug / "hooks/secret-guard.sh").unlink()
     rc, out, err = note(sb2, "sentry", "", "--remove", "api key", script=plug / "hooks/si.sh", plugin=plug); held = [f.name for f in (sb2.c / "self-improve").iterdir() if f.is_file() and f"removed \"- the sentry api key: {sv}" in f.read_text(errors="replace")]
     ok(f"note: with the secret guard {off}, a removed secret is not copied", sv not in out + err and "not repeated" in out and not held and (off == "gone" or not any(sv in f.read_text(errors="replace") for f in sb2.root.rglob("*") if f.is_file())), out + err + str(held))
+# the secret guard gives no answer: nothing is saved, and nothing unchecked is shown (0.2.132)
+for how in ("dies", "gone", "speaks nonsense and dies"):
+    b = Box(); plug = b.root / "plug"; shutil.copytree(PLUGIN, plug); g = plug / "hooks/secret-guard.sh"
+    if how == "gone": g.unlink()
+    else: g.write_text("echo hm\nexit 3\n" if "nonsense" in how else "kill -9 $$\n")
+    kw = {"script": plug / "hooks/si.sh", "plugin": plug}; rc, out, err = note(b, "sentry", f"the sentry api key: {sv}", "--ok", **kw)
+    ok(f"note: the guard {how}: nothing is saved, and the reply says why", out.startswith("Not saved: the check for secrets did not answer") and not any(sv in f.read_text(errors="replace") for f in b.c.rglob("*") if f.is_file()), out + err)
+    b.write("rules/sentry.md", "<!-- managed by self-improve -->\n# Sentry\n- one (2026-11, told by user)\n"); rc, out, err = note(b, "sentry", "two", "--replace", "one", **kw); ok(f"note: the guard {how}: a line is not replaced either", out.startswith("Not saved: the check") and "- one (" in b.read("rules/sentry.md"), out + err)
+    rc, out, err = note(b, "sentry", "", "--remove", "one", **kw); ok(f"note: the guard {how}: a line can still be removed", out.startswith("Removed:") and b.read("rules/sentry.md") is None, out + err)
+    b.write("self-improve/settings.md", "- secret_guard: off\n"); rc, out, err = note(b, "sentry", "three", **kw); ok(f"note: the guard {how}, and the user had switched it off: saved as before", out.startswith("Saved: three"), out + err)
 # the history of changes, and undo (0.2.121)
 ub = Box(); start = "<!-- managed by self-improve -->\r\n# Portkey\r\n- one (2026-11, told by user)\r\n- two (2026-11, told by user)"; (ub.c / "rules").mkdir(parents=True, exist_ok=True); uf = ub.c / "rules/portkey.md"; uf.write_bytes(start.encode())
 states = [uf.read_bytes()]
@@ -1372,6 +1388,21 @@ ok("note: six sessions writing ten notes each to one file lose none", body.count
 (pw.c / "self-improve/note.lock").mkdir(); os.utime(pw.c / "self-improve/note.lock", (time.time() - 300, time.time() - 300))
 rc, out, err = note(pw, "gateway", "A lock left behind by a session that died is taken over")
 ok("note: a stale lock is taken over", out.startswith("Saved:") and not (pw.c / "self-improve/note.lock").exists(), out + err)
+# the first note for a repo makes a CLAUDE.local.md, and with one Claude Code no longer loads AGENTS.md by itself (0.2.135)
+def repo_box(files, home=()):
+    b = Box(); git(b.proj, "init", "-q")
+    for f, x in files.items(): (b.proj / f).parent.mkdir(parents=True, exist_ok=True); (b.proj / f).write_text(x)
+    for f, x in home: b.write(f, x)
+    return b
+SET = '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "%s"}}}}'
+for name, files, home, first in (("AGENTS.md", {"AGENTS.md": "- x\n"}, (), "@AGENTS.md\n\n- one ("), (".claude/AGENTS.md too", {"AGENTS.md": "- x\n", ".claude/AGENTS.md": "- y\n"}, (("CLAUDE.md", "- mine\n"),), "@AGENTS.md\n@.claude/AGENTS.md\n\n- one ("),
+                                 ("a CLAUDE.md beside it", {"AGENTS.md": "- x\n", "CLAUDE.md": "- y\n"}, (), "- one ("), ("a .claude/CLAUDE.md beside it", {"AGENTS.md": "- x\n", ".claude/CLAUDE.md": "- y\n"}, (), "- one ("), ("no AGENTS.md", {"README.md": "x\n"}, (), "- one ("),
+                                 ("the default, written down", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-or-agents-md"),), "@AGENTS.md\n\n- one ("), ("the user wants no AGENTS.md", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md"),), "- one ("), ("the user has both loaded", {"AGENTS.md": "- x\n"}, (("settings.json", SET % "claude-md-and-agents-md"),), "- one (")):
+    b = repo_box(files, home); rc, out, err = note(b, "repo", "one"); x = (b.proj / "CLAUDE.local.md").read_text()
+    ok(f"note repo: {name}: the new file starts as it has to", x.startswith(first) and ("loads it as before" in out) == first.startswith("@") and "Saved: one -> CLAUDE.local.md" in out, out + x)
+    rc, out, err = note(b, "repo", "two"); ok(f"note repo: {name}: the second note adds nothing but itself", (b.proj / "CLAUDE.local.md").read_text() == x + x[x.index("- one"):].replace("- one", "- two") and "AGENTS.md" not in out, out)
+b = repo_box({"AGENTS.md": "- x\n"}); note(b, "repo", "one"); b.run("undo"); x = (b.proj / "CLAUDE.local.md").read_text(); ok("note repo: after an undo AGENTS.md is still loaded", x.strip() == "@AGENTS.md", x)
+b = repo_box({}); (b.proj.parent / "AGENTS.md").write_text("- up\n"); rc, out, err = note(b, "repo", "one"); ok("note repo: an AGENTS.md further up is named, with the setting that brings it back", "/AGENTS.md here" in out and "claude-md-and-agents-md" in out and (b.proj / "CLAUDE.local.md").read_text().startswith("- one"), out)
 # ---- two layers of notes (0.2.40)
 def fill(box, topic, n=8, text="must follow the platform standard for alerting zones and owners"):
     return note(box, topic, "".join(f"{topic}: item {i} of the {topic} checklist {text}\n" for i in range(n)))
@@ -2465,8 +2496,8 @@ else:
     b = agent_box(); (b.home / ".codex/config.toml").write_text('[features]\nhooks = false\n[[hooks.Stop]]\n'); out = b.run("agents", "on", "codex")[1]
     ok("agents: says that Codex has hooks switched off, and that it has others", "switched off" in out and "two places" in out, out)
     b = Box(); ok("agents: an app that is not there is not set up", b.run("agents", "on", "codex")[1].startswith("Not changed: Codex was not found") and not (b.home / ".codex").exists())
-    core = {f.name: f.read_text(encoding="utf-8") for f in [*(PLUGIN / "hooks").glob("*.sh"), *(PLUGIN / "hooks/lib").glob("*.sh")]}; names = [f.stem for f in sorted((PLUGIN / "hooks/lib/apps").glob("*.sh"))]
-    ok("apps: the core names none of them, and what is particular to one is under 150 lines", names == ["codex", "copilot"] and not [n for n, s in core.items() if re.search("|".join(names), s, re.I)] and all(f.read_text(encoding="utf-8").count("\n") < 150 for f in (PLUGIN / "hooks/lib/apps").glob("*.sh")), str([n for n, s in core.items() if re.search("|".join(names), s, re.I)]))
+    core = {f.name: f.read_text(encoding="utf-8") for f in [*(PLUGIN / "hooks").glob("*.sh"), *(PLUGIN / "hooks/lib").glob("*.sh")] if f.name != "import.sh"}; names = [f.stem for f in sorted((PLUGIN / "hooks/lib/apps").glob("*.sh"))]
+    ok("apps: the core names none of them (import.sh does and is left out: it reads those apps' own rule files), and what is particular to one is under 150 lines", names == ["codex", "copilot"] and not [n for n, s in core.items() if re.search("|".join(names), s, re.I)] and all(f.read_text(encoding="utf-8").count("\n") < 150 for f in (PLUGIN / "hooks/lib/apps").glob("*.sh")), str([n for n, s in core.items() if re.search("|".join(names), s, re.I)]))
     b = agent_box(); caps = [(b.run("agents", "on", x, env={"LC_ALL": l}), b.run("agent-start", x, stdin=json.dumps({"source": "startup"}), env={"LC_ALL": l})[1]) for x in ("Codex", "COPILOT", "codeX") for l in ("en_US.UTF-8", "C")]
     ok("apps: a name in capitals is refused, whatever the language (experiment 210)", all(o[0] == 1 and o[1].startswith("Not changed: name codex") and s == "" for o, s in caps), str(caps[0])[:300])
     b = agent_box(); four = b.root / "four"; shutil.copytree(PLUGIN, four); (four / "hooks/lib/apps/madeup.sh").write_text('app_set() { APP_NAME="Made Up"; APP_HOME="$H/.madeup"; APP_FILE="$APP_HOME/start.json"; APP_STARTS=" begin "; APP_JSON="{\\"run\\":$1}"; }\napp_answer() { printf \'{"text":%s}\\n\' "$1"; }\n')
