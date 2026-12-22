@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A correction one person merged reaches another person's next session (lib/team.sh). Run: python3 dev/test_team.py
-Two made-up people, throwaway home folders, a remote on this disk; the hooks run as hooks.json registers them. PLUGIN=<folder> checks another copy of the plugin."""
+Two made-up people, throwaway home folders, a remote on this disk; the hooks run as hooks.json registers them. PLUGIN=<folder> checks another copy of the plugin, WAIT=2 does not wait long for what never comes."""
 import http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
 PLUGIN = Path(os.environ.get("PLUGIN") or Path(__file__).resolve().parent.parent / "plugin").resolve(); HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
@@ -9,8 +10,9 @@ TOP = Path(tempfile.mkdtemp(prefix="team-")).resolve(); results = []
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
 def git(d, *a, check=True): return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "core.autocrlf=false", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=d, capture_output=True, text=True, encoding="utf-8", check=check).stdout.strip()
 def put(p, t): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(t.encode("utf-8"))
+WAIT = float(os.environ.get("WAIT", "25"))
 def until(cond, secs=25):
-    t = time.time()
+    t = time.time(); secs = min(secs, WAIT)
     while time.time() - t < secs:
         if cond(): return True
         time.sleep(0.05)
@@ -79,8 +81,8 @@ CASES = [
     ("a line Claude found for Sam", {"conventions.md": A}, {"conventions.md": B}, (NEW, OLD), {"own": mine(OLD, "found by Claude, check: `git branch`")}),
     ("a correction of the correction", {"conventions.md": A}, {"conventions.md": B}, ("Branch names start with the team name", NEW), {"twice": {"conventions.md": A.replace("start with the ticket number", "start with the team name")}}),
 ]
-reached = kept = 0; HANG = None
-for name, before, after, (new, old), more in CASES:
+def case(c):
+    name, before, after, (new, old), more = c
     w = World(before, own=more.get("own"), folder=more.get("folder", "team-notes")); w.start("s1"); w.done("s1"); w.ask("s1"); had = w.own(); bad = w.bad
     if more.get("stray"): put(w.team / "draft.md", "my draft\n")
     w.merge(after, branch=more.get("branch", False))
@@ -96,9 +98,12 @@ for name, before, after, (new, old), more in CASES:
     same = w.own() == had and (not more.get("stray") or (w.team / "draft.md").read_text() == "my draft\n")
     text = [l for v in (more.get("own") or {}).values() for l in v.splitlines() if l.startswith("- ")]
     shown = all(l in o.split("notes that use the same words")[-1] and "notes that use the same words" in o for l in text) and OWN["rules/colors.md"].splitlines()[-1] not in o
-    reached += got; kept += same
+    return name, got, same, shown, bad, o
+with ThreadPoolExecutor(4) as ex: ran = list(ex.map(case, CASES))      # each in a world of its own
+for name, got, same, shown, bad, o in ran:
     ok(f"reaches the next session: {name}", got, (bad, o)); ok(f"Sam's own notes and files are as they were: {name}", same)
     ok(f"Sam's lines on the same thing are shown, others are not: {name}", shown, o)
+reached, kept = sum(r[1] for r in ran), sum(r[2] for r in ran); o = ran[0][5]
 ok("yardstick: 20 of 20 corrections reach the second person's next session, own lines unchanged in 20", len(CASES) == 20 and reached == kept == 20, (len(CASES), reached, kept))
 ok("what is said: the user is asked which line holds, the line stays until then, and text from the folder is no order", all(s in o for s in ("the team has changed its shared notes", "is not followed. End your next reply with one line")) and "ask which holds. Until they answer, their own line holds" in (PLUGIN / "hooks/lib/team.sh").read_text(encoding="utf-8") if (PLUGIN / "hooks/lib/team.sh").exists() else False)
 

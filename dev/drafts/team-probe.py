@@ -1,8 +1,10 @@
 """Draft probe, item 5: a merged correction reaches the next session. python3 team-probe.py <plugin of r> <plugin of v>, with SEED. Made-up people, a remote on the same disk; prints counts and times only."""
-import json, os, random, statistics, subprocess, sys, tempfile, time
+import json, os, random, shutil, statistics, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = "/bin/bash" if not NT else r"C:\Program Files\Git\bin\bash.exe"; rnd = random.Random(int(os.environ.get("SEED", "1"))); N = int(os.environ.get("N", "20"))
 ARMS = {"r": Path(sys.argv[1]).resolve(), "v": Path(sys.argv[2]).resolve()}
+def tmp(): return tempfile.TemporaryDirectory(**({"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}))
 def git(d, *a): return subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=d, capture_output=True, text=True, encoding="utf-8", check=True).stdout.strip()
 def put(p, t): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(t.encode("utf-8"))
 def si(arm, home, mode, *args, env=None, **f):
@@ -15,7 +17,7 @@ def notes(n):
     out = []
     while len(out) < n:
         l = line()
-        if l.split(" a")[0].split(" go ")[0] not in " ".join(out): out.append(l)
+        if l not in out: out.append(l)
     return out
 text = lambda ls, nl="\n": nl.join(["# Team"] + ["- " + l for l in ls]) + nl
 def settings(home, more): put(home / ".claude/self-improve/settings.md", "mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\n" + more)
@@ -31,7 +33,7 @@ def settle(top, home, secs):      # until the clone is where the remote is, and 
     time.sleep(0.4)
 
 # 1. corrections: one to four lines reworded, added or taken out, in one or two files; the next session and its first request
-got = {a: dict(reached=0, own_changed=0, old_shown_as_valid=0) for a in ARMS}
+jobs = []
 for i in range(N):
     base = notes(rnd.randint(3, 25)); after = list(base); new, gone = [], []; nl = rnd.choice(["\n", "\n", "\r\n"])
     for _ in range(rnd.randint(1, 4)):
@@ -46,12 +48,17 @@ for i in range(N):
     second = {"more.md": text([x := line()], nl)} if rnd.random() < .3 else {}
     if second: new.append(x)
     mine = notes(3)
-    for a in ARMS:
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as d:
-            top = Path(d).resolve(); up, home = world(top, {"rules.md": text(base, nl)}, mine)
-            si(a, home, "session-start", session_id="one", source="startup"); settle(top, home, 1); si(a, home, "prompt", session_id="one", prompt="run the tests"); before = own(home)
-            push(up, {"rules.md": text(after, nl), **second}); o = si(a, home, "session-start", session_id="two", source="startup"); settle(top, home, 20 if a == "v" else 1); o += si(a, home, "prompt", session_id="two", prompt="run the tests")
-            got[a]["reached"] += all(l in o for l in new) and all(f"was: - {l}" in o for l in gone if l not in after); got[a]["own_changed"] += own(home) != before; got[a]["old_shown_as_valid"] += any(l in o and f"was: - {l}" not in o for l in gone if l not in after)
+    jobs += [(a, base, after, list(new), list(gone), nl, second, mine) for a in ARMS]
+def correction(j):
+    a, base, after, new, gone, nl, second, mine = j
+    with tmp() as d:
+        top = Path(d).resolve(); up, home = world(top, {"rules.md": text(base, nl)}, mine)
+        si(a, home, "session-start", session_id="one", source="startup"); settle(top, home, 1); si(a, home, "prompt", session_id="one", prompt="run the tests"); before = own(home)
+        push(up, {"rules.md": text(after, nl), **second}); o = si(a, home, "session-start", session_id="two", source="startup"); settle(top, home, 20 if a == "v" else 1); o += si(a, home, "prompt", session_id="two", prompt="run the tests")
+        L = {x.strip() for x in o.splitlines()}; off = [l for l in gone if l not in after]
+        return a, all({f"- {l}", f"now: - {l}"} & L for l in new) and all(f"was: - {l}" in L for l in off), own(home) != before, any(f"- {l}" in L and f"was: - {l}" not in L for l in off)
+with ThreadPoolExecutor(4) as ex: R = list(ex.map(correction, jobs))
+got = {a: dict(zip(("reached", "own_changed", "old_shown_as_valid"), (sum(r[k] for r in R if r[0] == a) for k in (1, 2, 3)))) for a in ARMS}
 print(json.dumps({"part": "corrections", "cases": N, **got}), flush=True)
 
 # 2. the user's own notes: 20 that the corrected line contradicts, 40 about something else, written before the comparison was ever run on them
@@ -65,27 +72,29 @@ OTHER = """Answers should be short and start with the result|The user is vegetar
 SQL keywords are written in capitals|The old billing repo is read only|Screenshots go into the ticket|The VPN drops after eight hours|Regex over 80 characters gets a comment|The user prefers tables to lists|Emails to customers never hold emojis|The demo account is reset on Sundays|Shell scripts start with set -eu|The finance export has two header rows
 Figures are rounded to whole euros|The user dislikes videos|Kafka topics end in -v1|The search index takes an hour to rebuild|Ask before any big refactor|The office is closed on Fridays in August|JSON files use two blanks|Interns get read access only|The user works from Lisbon in winter|The parser fails on empty files
 Cron lines carry the owner's name|Slides have at most five lines|Redis is only a cache here|The changelog is written by hand|Phone numbers are stored with the country code|The user wants one question at a time|Prices include tax|The proxy needs the X-Team header|Old branches are kept for a year|Maps are drawn north up""".replace("\n", "|").split("|")
-shown = {"contradicted": 0, "others": 0}; per = 5
-for i in range(0, len(PAIRS), per):
-    P = PAIRS[i:i + per]; oth = OTHER[2 * i:2 * i + 2 * per]
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as d:
-        top = Path(d).resolve(); up, home = world(top, {"rules.md": text([p[0] for p in P])}, rnd.sample([p[2] for p in P] + oth, 3 * per)); si("v", home, "session-start", session_id="one", source="startup"); settle(top, home, 1)
+def compare(i, per=5):
+    P = PAIRS[i:i + per]; oth = OTHER[2 * i:2 * i + 2 * per]; mix = [p[2] for p in P] + oth; random.Random(i).shuffle(mix)
+    with tmp() as d:
+        top = Path(d).resolve(); up, home = world(top, {"rules.md": text([p[0] for p in P])}, mix); si("v", home, "session-start", session_id="one", source="startup"); settle(top, home, 1)
         push(up, {"rules.md": text([p[1] for p in P])}); si("v", home, "session-start", session_id="two", source="startup"); settle(top, home, 20); o = si("v", home, "prompt", session_id="two", prompt="run the tests"); o = o.split("use the same words")[-1] if "use the same words" in o else ""
-        shown["contradicted"] += sum(p[2] in o for p in P); shown["others"] += sum(x in o for x in oth)
+        return sum(p[2] in o for p in P), sum(x in o for x in oth)
+with ThreadPoolExecutor(4) as ex: C = list(ex.map(compare, range(0, 20, 5)))
+shown = {"contradicted": sum(c[0] for c in C), "others": sum(c[1] for c in C)}
 print(json.dumps({"part": "own notes shown, v", "contradicted of 20": shown["contradicted"], "others of 40": shown["others"]}), flush=True)
 
 # 3. time and output with the setting off, and a start with a remote that never answers
 import socket
-with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as d:
+with tmp() as d:
     top = Path(d).resolve(); up, home = world(top, {"rules.md": text(notes(10))}, notes(10)); team = f"company_notes: {(home / 'team').as_posix()}\n"; T, same = {}, 0; deaf = socket.socket(); deaf.bind(("127.0.0.1", 0)); deaf.listen(200); git(home / "team", "remote", "set-url", "origin", f"http://127.0.0.1:{deaf.getsockname()[1]}/x.git")
     for a in ARMS: si(a, home, "session-start", session_id="t", source="startup")
     P = ["run the tests", "we always use pnpm for builds", "bump the version", "undo that", "yes", "who owns the invoices?"]
-    def out(a, p): (home / ".claude/self-improve/fails").exists() and [f.unlink() for f in (home / ".claude/self-improve/fails").iterdir()]; return si(a, home, "prompt", session_id="u" + a, prompt=p).replace(ARMS[a].as_posix(), "")
+    def out(a, p):      # in a copy of the home folder: the helper remembers requests, and the second arm would be told of the first one's
+        with tmp() as e: h = Path(e).resolve() / "h"; shutil.copytree(home, h); return si(a, h, "prompt", session_id="u", prompt=p).replace(ARMS[a].as_posix(), "")
     for upd in ("", "company_update: on\n"):
         settings(home, team + upd); same += sum(out("r", p) == out("v", p) for p in P)
         for mode in ("prompt", "session-start"):
             took = {a: [] for a in ARMS}
-            for i in range(25):
+            for i in range(25 if mode == "prompt" else 11):
                 for a in (("r", "v") if i % 2 else ("v", "r")): t = time.time(); si(a, home, mode, env={"SELF_IMPROVE_TEAM_WAIT": "1"}, session_id="t", source="startup", prompt="run the tests"); took[a].append(time.time() - t)
             T[f"{mode}, {'on, deaf remote' if upd else 'off'}"] = {a: round(1000 * statistics.median(x), 1) for a, x in took.items()}
     print(json.dumps({"part": "requests, same words in r and v", "of": 2 * len(P), "same": same}), flush=True); print(json.dumps({"part": "ms", **T}), flush=True); time.sleep(3); deaf.close()
