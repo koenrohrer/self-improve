@@ -478,8 +478,10 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [[ $m =~ ^[[:space:]][Kk][Ee][Yy][[:space:]]*[:=] ]]; then rest=${rest#*"$m"}; continue; fi
       shopt -s nocasematch; [[ $m =~ $PRINT || ( $m =~ $ENDSID && ! $m =~ $SECRETID ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
-      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...")
+      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...");
+      # with a quote right behind the bracket it is a call, write('- token is x'), and no remark
       v=${rest%%"$m"*}; v=${v##*\)}
+      case $v in *\([\"\'\`]*|*\([a-zA-Z][\"\']*) v=${v//\([\"\'\`]/}; v=${v//\([a-zA-Z][\"\']/} ;; esac
       case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
       # ("Key Vault secret is x"). A public key is not a secret either.

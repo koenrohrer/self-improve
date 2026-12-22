@@ -106,6 +106,9 @@ FAKE = {
     "letters and digits by turns, behind words": "API key: staging-gateway-k4m7" "q2x9c5t8w3n6",
     "small letters and digits, before a word": "client_secret=x7k2mq94tz" "8wb3nv6hp5cj2r-billing",
     "capitals and digits, before a word": "the deploy token is K4M7Q2X9" "C5T8W3N6R4PZ_checkout",
+    # a program inside a command: a quote right behind a bracket is a call, not a remark (experiment 237)
+    "a note written by a call": "open('gateway.md', 'a').write('the token is " + V32 + "')",
+    "a note written by a call, with an f-string": 'f.write(f"client secret is ' + V32 + '")',
 }
 
 SAFE = {
@@ -161,6 +164,8 @@ SAFE = {
     "hash parameters": "The password hash for the new tenant: argon2id-m65536-t3-p4",
     "node name": "The token endpoint for CI is aks-nodepool1-12345678-vmss000002",
     "backup file with a timestamp": "The API key rotation log is gateway-backup-20261130T0300Z.tar.gz",
+    "a remark in a bracket": "The API key id (not the key value) is " + V32,
+    "a call that names a variable": "write('- the token is read from GATEWAY_TOKEN_STAGING_2026')",
     "a hash in a name": "the token is kept in docker-registry-3b5f7a9c1d2e-layer",
     "a name with a date and a build": "the API key is in release-2026-12-08-build17",
     "a name with versions": "the secret is used by python3.12-slim-bookworm-arm64v8",
