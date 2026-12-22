@@ -39,7 +39,7 @@ index 0d253e7c..e8d4bff0 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_try.py b/dev/test_try.py
 new file mode 100644
-index 00000000..f68e9fcd
+index 00000000..761df618
 --- /dev/null
 +++ b/dev/test_try.py
 @@ -0,0 +1,125 @@
@@ -120,9 +120,9 @@ index 00000000..f68e9fcd
 +b = Box().ran("git log --oneline -3").draft(["Look: `git log --oneline --no-merges -5 | head -3` and `git diff --stat HEAD~0`"]); o = b.run(*W); ok("a look with the usual switches is still one", o.startswith("Saved:") and "Not tried" not in o, o)
 +for tool, good in (("slow", 0), ("check", 1)):
 +    b = Box().ran("bash bin/check").draft(["Run `bash bin/<tool>`"], inputs="<tool>, the script"); o = b.run("--with", f"tool={tool}"); ok(f"an input that names the program is run only as the session ran it: {tool}", o.startswith("Saved:" if good else "Broken: step 1 is not what worked"), o)
-+for c in ("env X=1 bin/<tool>", "timeout 5 bin/<tool>", "cd bin && ./<tool>", "true; bin/<tool>", "bash -c 'bin/<tool>'", "X=1 bin/<tool>", '"bin/<tool>"', "true; 'bin/<tool>'", "echo $(bin/<tool>)", "nice -n 5 bin/<tool>", "> /dev/null bin/<tool>", "{ bin/<tool>; }", "bash -c 'true; bin/<tool>'", "bash -o pipefail bin/<tool>", "bash -o pipefail -c 'bin/<tool>'", "2>&1 bin/<tool>", ">| /dev/null bin/<tool>", 'echo \\"; bin/<tool>', "true # it's\nbin/<tool>", "true;# it's\nbin/<tool>", "bin/\\\n<tool>", ">& /dev/null bin/<tool>", "<&- bin/<tool>", "cat <<E\nit's\nE\nbin/<tool>"):
++for c in ("env X=1 bin/<tool>", "timeout 5 bin/<tool>", "cd bin && ./<tool>", "true; bin/<tool>", "bash -c 'bin/<tool>'", "X=1 bin/<tool>", '"bin/<tool>"', "true; 'bin/<tool>'", "echo $(bin/<tool>)", "nice -n 5 bin/<tool>", "> /dev/null bin/<tool>", "{ bin/<tool>; }", "bash -c 'true; bin/<tool>'", "bash -o pipefail bin/<tool>", "bash -o pipefail -c 'bin/<tool>'", "2>&1 bin/<tool>", ">| /dev/null bin/<tool>", 'echo \\"; bin/<tool>', "true # it's\nbin/<tool>", "true;# it's\nbin/<tool>", "bin/\\\n<tool>", ">& /dev/null bin/<tool>", "<&- bin/<tool>", "2>&1- bin/<tool>", "cat <<E\nit's\nE\nbin/<tool>"):
 +    b = Box().ran(c.replace("<tool>", "check")).draft([f"Run `{c}`" if "\n" not in c else "Run:\n\n   ```\n   " + c.replace("\n", "\n   ") + "\n   ```\n"], inputs="<tool>, the script"); o = b.run("--with", "tool=slow"); ok(f"nor behind other words: {c}", o.startswith("Broken: step 1 is not what worked") or "Not tried: step 1" in o, o)
-+for c in ("git add -A && git commit --allow-empty -m \"Release; (v<version>)\"", "git tag -f v<version>", "make VERSION=<version> check", "X=1 bin/build <version>", "true && bin/build \"<version>\"", "bash bin/build <version>", "if true; then bin/build <version>; fi", "echo one\nbin/build <version>", "bin/build \\\n<version>", "bin/check 2>&1 && bin/build <version>"):
++for c in ("git add -A && git commit --allow-empty -m \"Release; (v<version>)\"", "git tag -f v<version>", "make VERSION=<version> check", "X=1 bin/build <version>", "true && bin/build \"<version>\"", "bash bin/build <version>", "if true; then bin/build <version>; fi", "echo one\nbin/build <version>", "bin/build \\\n<version>", "bin/check 2>&1 && bin/build <version>", "mkdir -p dist && printf '%s\\n' \"v<version>\" > dist/note.txt", 'echo "a \\"b\\"; c" && bin/build <version>'):
 +    b = Box().ran(c.replace("<version>", "1.1.0")).draft([f"Run `{c}`" if "\n" not in c else f"Run:\n\n   ```\n   {c}\n   ```\n".replace("\nbin", "\n   bin")]); o = b.run(*W); ok(f"an input that is no program is one still: {c}", o.startswith("Saved:") and "Not tried" not in o, o)
 +b = Box().ran("PATH=bin:/usr/bin:/bin check").draft(["Run `PATH=<version>:/usr/bin:/bin check`"]); o = b.run(*W); ok("an input is no setting in front of a program", o.startswith("Broken: step 1 is not what worked") or "Not tried: step 1" in o, o)
 +b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1.2.0 --force"); ok("a value with a switch in it is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
