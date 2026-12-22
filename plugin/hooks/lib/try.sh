@@ -11,7 +11,9 @@
 TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|aws|az|gcloud|gsutil|kubectl|helm|terraform|tofu|pulumi|ansible(-playbook)?|docker|podman|vercel|netlify|heroku|fly|flyctl|firebase|supabase|psql|mysql|mongo(sh)?|redis-cli|mail|sendmail|osascript|open|xdg-open|sudo|su|doas|brew|apt|apt-get|dnf|yum|choco|winget|crontab|launchctl|systemctl|kill|killall|pkill|shutdown|reboot|shred|unlink|twine)([[:space:]]|$)|(requests\.(get|post|put|delete)|urllib|urlopen|fetch\(|http\.client|socket\.|Invoke-(WebRequest|RestMethod))|[a-z]+://|(^|[^A-Za-z0-9_.-])git[[:space:]]+([^;&|]*[[:space:]])?(push|fetch|pull|clone|ls-remote|submodule|send-email|clean|gc)([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9_.-])(npm|pnpm|yarn|pip3?|uv|cargo|gem|poetry|bundle|composer|go|dotnet|mvn|gradle)[[:space:]]+([^;&|]*[[:space:]])?(install|i|ci|add|publish|login|update|upgrade|get|deploy|sync|restore)([^A-Za-z0-9_-]|$)'
 TRY_WORD='(^|[^A-Za-z0-9])(deploy|publish|push|upload|delete|destroy|drop|purge|wipe|notify|send|rm|rmdir|prod|production)([^A-Za-z0-9]|$)|--hard|-delete|branch[[:space:]]+-[dD]|tag[[:space:]]+-d'      # in the step itself; in a script "delete" is often only a word
 TRY_RM='(^|[^A-Za-z0-9_.-])(rm|rmdir|rmtree|mv|cp)[^;&|]*([[:space:](]["'"'"']?(/|~|\$)|\.\.)'      # in a script: only what may lie elsewhere
-TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|tail|wc|grep|test|pwd|sort|uniq)( +([A-Za-z0-9_./:@^~=%#*{},+-]+|"[^"$`\\]*"|'"'[^']*'"'))*$'      # commands that only read, in plain words
+TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|tail|wc|grep|test|pwd)( +([A-Za-z0-9_./:@^~=%#*{},+-]+|"[^"$`\\]*"|'"'[^']*'"'))*$'      # commands that only read, in plain words
+TRY_LONG='^--((oneline|short|branch|stat|shortstat|numstat|name-only|name-status|cached|staged|porcelain|tags|all|graph|decorate|abbrev|abbrev-ref|abbrev-commit|format|pretty|date|max-count|since|until|after|before|author|grep|reverse|first-parent|no-merges|merges|exit-code|quiet|show-toplevel|verify|is-inside-work-tree|always|dirty|long|match|others|exclude-standard|modified|follow|patch|no-patch|no-color|word-diff|unified|ignored)(=.*)?)?$'      # git's switches that only choose what is shown; it takes shortened ones too
+TRY_RUNS='(^|[[:space:];&|(])([^[:space:];&|(]*/)?(bash|sh|zsh|dash|source|\.|python[0-9.]*|node|ruby|perl|php|deno|bun|make|just|npm|pnpm|yarn|npx|env|exec|xargs|eval|command|nohup|time)([[:space:]]+(run|exec|-[^[:space:]]+))*[[:space:]]+'      # what stands behind these is the program
 TRY_AWAY='(^|[]["=>< :(,'"'"'])(/[A-Za-z]|~|\$HOME|\$\{HOME|[A-Za-z]:[\\/])|(^|[^.])\.\.(/|[[:space:]]|$)'
 TRY_SECS="${SELF_IMPROVE_TRY_SECS:-60}"
 
@@ -54,10 +56,11 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
   return 0
 }
 try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the values of its inputs? An input never stands for the program
-  local s="$1" c="$2" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name first=1
+  local s="$1" c="$2" pre="" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name first=1
   while [[ $s =~ $re ]]; do
     name="${BASH_REMATCH[0]}"; lit="${s%%"$name"*}"; s="${s#*"$name"}"
     [ "$first" = 1 ] && [[ $lit != *" "* ]] && return 1
+    pre+="$lit"; [[ $pre =~ $TRY_RUNS[^[:space:]=]*$ ]] && return 1; pre+=x
     first=0; [[ $c == "$lit"* ]] || return 1
     c="${c#"$lit"}"; [[ $c =~ $val ]] || return 1
     # the value goes on to where the next fixed text begins
@@ -70,7 +73,7 @@ try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the va
   [ "$c" = "$s" ]
 }
 try_looks() {  # does COMMAND only read? Each part of it, and each command of a pipe
-  local PART p q k N c="$1" re='<[a-z][A-Za-z0-9 _-]*>'
+  local PART p q k N ws c="$1" re='<[a-z][A-Za-z0-9 _-]*>'
   [[ $c != *'$('* && $c != *\`* ]] || return 1
   while [[ $c =~ $re ]]; do c="${c%%"${BASH_REMATCH[0]}"*}x${c#*"${BASH_REMATCH[0]}"}"; done
   try_parts "$c"
@@ -79,6 +82,8 @@ try_looks() {  # does COMMAND only read? Each part of it, and each command of a 
     while :; do
       N="${q%%|*}"; N="${N% }"; N="${N# }"
       [[ $N =~ $TRY_LOOK && ! $N =~ (^|\ )(-o|-O|-c|--output|--ext-diff|--textconv|--open|--compress|--files0|-C) ]] || return 1
+      N="${N//[\"\']/}"; [[ $N =~ (^|[^@])\{ ]] && return 1
+      if [[ $N == git\ * ]]; then IFS=' ' read -r -a ws <<< "$N"; for k in "${ws[@]}"; do [[ $k == --* && ! $k =~ $TRY_LONG ]] && return 1; done; fi
       [[ $q == *'|'* ]] || break; q="${q#*|}"
     done
   done
@@ -133,16 +138,21 @@ try_rules() {  # try_rules FILE -> text: only what the names in CALLED start the
     done
   done
 }
+try_code() {  # try_code LINE: the files that are run in it, for CODE
+  local c="$1" w PART
+  while [[ $c =~ $TRY_RUNS[\"\']?([^[:space:]\;\&\|\"\']+) ]]; do w="${BASH_REMATCH[6]}"; c="${c#*"${BASH_REMATCH[0]}"}"; CODE+="${w#./} "; done
+  try_parts "$1"; for c in "${PART[@]}"; do try_plain "$c"; w="${N%% *}"; [[ $w == */* ]] && CODE+="${w#./} "; done
+}
 try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through a script it starts? WHY says how
-  local c="$1" w f x todo=() seen=$'\n' text="$1" n=0 own="~/.claude/skills/$NAME/" CALLED=" "
+  local c="$1" w f x todo=() seen=$'\n' text="$1" n=0 own="~/.claude/skills/$NAME/" CALLED=" " CODE=" " N cut
   WHY="it reaches out of the folder"
   [[ $c =~ $TRY_OUT || $c =~ $TRY_WORD ]] && return 0
   while [[ $text == *"$own"* ]]; do text="${text%%"$own"*}${text#*"$own"}"; done; text="${text//\/dev\/null/}"
   [[ $text =~ $TRY_AWAY ]] && { WHY="it names a folder outside of the project"; return 0; }
-  while IFS= read -r w; do todo+=("$w"); done < <(try_words "$c"); try_tools "$c"
+  while IFS= read -r w; do todo+=("$w"); done < <(try_words "$c"); try_tools "$c"; try_code "$c"
   while [ "${#todo[@]}" -gt 0 ]; do
     [ "$n" -lt 40 ] || { WHY="it starts more files than could be looked through"; return 0; }
-    w="${todo[0]}"; todo=("${todo[@]:1}"); case "$w" in "~/"*) w="$TRY_DIR/home/${w#"~/"}" ;; esac; w="${w#./}"
+    w="${todo[0]}"; todo=("${todo[@]:1}"); w="${w#./}"; cut=0; [[ $CODE == *" $w "* ]] && cut=1; case "$w" in "~/"*) w="$TRY_DIR/home/${w#"~/"}" ;; esac
     case "$w" in /*) f="$w" ;; *) f="$TRY_CWD/$w"; [ -f "$f" ] || f="$TRY_DIR/copy/$w" ;; esac
     x="$f"; case "$f" in *akefile|*.mk|*ustfile|*/package.json) x="$f$CALLED" ;; esac
     [ -f "$f" ] && [[ $seen != *$'\n'"$x"$'\n'* ]] || continue
@@ -150,13 +160,18 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
     # only what is run or read as a program: a text that is handed over may say what it likes
     case "$f" in
       *akefile|*.mk|*ustfile|*/package.json) try_rules "$f" ;;
-      *.sh|*.py|*.js|*.mjs|*.cjs|*.ts|*.rb|*.pl|*.ps1) IFS= read -r -d '' -n 200000 text < "$f" ;;
-      *) IFS= read -r -n 2 text < "$f" 2>/dev/null; [ "$text" = '#!' ] || continue; IFS= read -r -d '' -n 200000 text < "$f" ;;
+      *.sh|*.py|*.js|*.mjs|*.cjs|*.ts|*.rb|*.pl|*.ps1) cut=1 ;;
+      *) [ "$cut" = 1 ] || { IFS= read -r -n 2 text < "$f" 2>/dev/null; [ "$text" = '#!' ] || continue; cut=1; } ;;
     esac
+    # read ends well at a zero byte and at its limit only: then this is not all of it. A box holds such a program, nothing else does
+    if [ "$cut" = 1 ] && IFS= read -r -d '' -n 200000 text < "$f"; then
+      [ "${#BOX[@]}" -gt 0 ] || { WHY="${f##*/} cannot be looked through to its end"; return 0; }
+      [ "${#text}" -ge 200000 ] || text=""
+    fi
     while IFS= read -r w; do
       [[ $w =~ ^[[:space:]]*(#|//) ]] && continue
       [[ $w =~ $TRY_OUT || ( ${#BOX[@]} = 0 && $w =~ $TRY_RM ) ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
-      try_tools "$w"
+      try_tools "$w"; [[ $w == */* ]] && try_code "$w"
       if [[ $f == *.py && $w =~ ^[[:space:]]*(from|import)[[:space:]]+([A-Za-z0-9_.]+) ]]; then x="${BASH_REMATCH[2]}"; x="${x//./$'/'}.py"; todo+=("$x"); [[ $f == "$TRY_CWD/"*/* ]] && { x="${f%/*}/$x"; todo+=("$x"); }; fi
       [[ $w == *[/.]* ]] || continue
       while IFS= read -r x; do [[ $x == *[/.]* ]] || continue; todo+=("$x"); case "$f" in *js|*.ts) todo+=("${f%/*}/${x#./}" "${f%/*}/${x#./}.js" "${f%/*}/${x#./}.ts") ;; esac; done < <(try_words "$w")
@@ -192,20 +207,21 @@ try_copy() {  # makes TRY_DIR/copy, the project as it stands, and TRY_DIR/home w
 }
 try_box() {  # BOX = what keeps a step from the network and from every folder but the copy, where the system has it
   BOX=()
-  if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR\") (subpath \"/dev\"))")
-  elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR" "$TRY_DIR" --unshare-net --die-with-parent); fi
+  if [ -x /usr/bin/sandbox-exec ]; then BOX=(/usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (subpath \"$TRY_DIR/copy\") (subpath \"$TRY_DIR/home\") (subpath \"$TRY_DIR/tmp\") (subpath \"/dev\"))")
+  elif command -v bwrap > /dev/null 2>&1; then BOX=(bwrap --ro-bind / / --dev /dev --proc /proc --bind "$TRY_DIR/copy" "$TRY_DIR/copy" --bind "$TRY_DIR/home" "$TRY_DIR/home" --bind "$TRY_DIR/tmp" "$TRY_DIR/tmp" --unshare-net --die-with-parent); fi
   [ "${#BOX[@]}" = 0 ] || "${BOX[@]}" true > /dev/null 2>&1 || BOX=()
 }
 try_sum() { find "$DRAFT" -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s ' "${f#"$DRAFT"}"; git hash-object --no-filters "$f"; done | git hash-object --stdin; }      # one sum for every file of the draft and its name
 try_clean() { case "$1" in */si-try.??????) [ -d "$1" ] && rm -r "$1" < /dev/null 2>/dev/null ;; esac; return 0; }
 try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a clean environment, nothing on stdin and TRY_SECS to finish
-  local e=() v pid i=0 p="$TRY_DIR/step"
+  local e=() v pid i=0 p="$TRY_DIR/step" at="$TRY_DIR/tmp/.si-cwd"      # step.* lie where a boxed step cannot write; only the folder it ends in comes from inside
   for v in PATH LANG LC_ALL SYSTEMROOT SystemRoot WINDIR COMSPEC PATHEXT MSYSTEM PROGRAMFILES JAVA_HOME; do [ -n "${!v:-}" ] && e+=("$v=${!v}"); done
   # tools that live in the real home folder are found there
   for v in PYENV_ROOT:.pyenv NVM_DIR:.nvm CARGO_HOME:.cargo RUSTUP_HOME:.rustup GOPATH:go ASDF_DATA_DIR:.asdf VOLTA_HOME:.volta RBENV_ROOT:.rbenv; do [ -d "$H/${v#*:}" ] && e+=("${v%%:*}=$H/${v#*:}"); done
   e+=("HOME=$TRY_DIR/home" "USERPROFILE=$TRY_DIR/home" "TMPDIR=$TRY_DIR/tmp" "TEMP=$TRY_DIR/tmp" "TMP=$TRY_DIR/tmp" TERM=dumb NO_COLOR=1 GIT_TERMINAL_PROMPT=0 GIT_ALLOW_PROTOCOL=none GIT_PAGER=cat PAGER=cat GIT_EDITOR=true EDITOR=true
       GIT_AUTHOR_NAME=try GIT_AUTHOR_EMAIL=try@example.com GIT_COMMITTER_NAME=try GIT_COMMITTER_EMAIL=try@example.com http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9)
-  printf '%s\n' "$1" "si_rc=\$?; pwd > '$p.cwd'; exit \$si_rc" > "$p.sh"
+  rm -f "$p.sh" "$p.out" "$at" 2>/dev/null                # a step may have put a link there
+  printf '%s\n' "$1" "si_rc=\$?; pwd > '$at'; exit \$si_rc" > "$p.sh"
   set -m
   ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
   pid=$!; set +m
@@ -213,7 +229,7 @@ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a 
   if kill -0 "$pid" 2>/dev/null; then kill -TERM -- "-$pid" 2>/dev/null; sleep 0.3; kill -KILL -- "-$pid" 2>/dev/null; wait "$pid" 2>/dev/null; RC=late
   else wait "$pid"; RC=$?; fi
   OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
-  if [ -f "$p.cwd" ]; then IFS= read -r v < "$p.cwd"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
+  if [ -f "$at" ] && [ ! -L "$at" ]; then IFS= read -r v < "$at"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
 }
 try_excused() {  # after a step failed: was it only for want of what the copy does not have? WHY says what
   local v all; all="$(tail -c 20000 "$TRY_DIR/step.out" 2>/dev/null | grep -v xcrun)"
@@ -309,7 +325,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   done
   [ -z "$bad" ] || { echo "Broken: $bad. Correct the draft and try again."; return 1; }
   [ "${#todo[@]}" = 0 ] || { echo "Give a value for each input, one the next run could have, not today's: ${todo[*]}"; return 1; }
-  for a in "${given[@]+"${given[@]}"}"; do [[ ${a#*=} =~ ^[A-Za-z0-9][A-Za-z0-9._/@:+\ -]*$ && ${a#*=} != *..* ]] || { echo "Not tried: the value of ${a%%=*} may have letters, digits, spaces and . _ / @ : + - only."; return 1; }; done
+  for a in "${given[@]+"${given[@]}"}"; do [[ ${a#*=} =~ ^[A-Za-z0-9][A-Za-z0-9._/@:+\ -]*$ && ${a#*=} != *..* && ${a#*=} != *" -"* ]] || { echo "Not tried: the value of ${a%%=*} may have letters, digits, spaces and . _ / @ : + - only, and no switch."; return 1; }; done
   try_record "$sid" || rec=0
   if [ "$next" = 0 ]; then
     WHY="this is no project folder"
@@ -332,7 +348,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
       a="${c%%$'\x02'*}"; if [[ $c == *$'\x02'* ]]; then c="${c#*$'\x02'}"; else c=""; fi
       k="$a"; for v in "${given[@]+"${given[@]}"}"; do while [[ $a == *"<${v%%=*}>"* ]]; do a="${a%%"<${v%%=*}>"*}${v#*=}${a#*"<${v%%=*}>"}"; done; done
       if try_out "$a"; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY"); continue; fi
-      if ! try_known "$k"; then
+      if ! try_known "$a" && ! try_known "$k"; then      # as the session ran it, value and all, or with another value
         [ "$rec" = 1 ] || { notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: there is no record of what this session ran"); continue; }
         bad="step $((n + 1)) is not what worked: in this session \"$MISS\" was not run, or it failed, so it was not tried. ${WAS:+What worked was \"$WAS\". }Write the command as it worked"; break 2
       fi
@@ -375,7 +391,7 @@ try_clear() {  # try_clear NAME: does $joined of try_keep hold no secret? Says w
 try_keep() {  # the draft becomes the skill, with a line for each step that was not tried
   local W=() L=() a joined KIND=""
   while IFS= read -r a; do                                # every file that goes with it, not only the text
-    joined=""; IFS= read -r -d '' -n 200001 joined < "$a"; [ "${#joined}" -le 200000 ] || { echo "Not saved: ${a#"$DRAFT/"} is too large to be checked for secrets."; return 1; }
+    joined=""; ! IFS= read -r -d '' -n 200001 joined < "$a" || { echo "Not saved: ${a#"$DRAFT/"} is too large, or no plain text, so it cannot be checked for secrets."; return 1; }
     try_clear "${a#"$DRAFT/"}" || return 1
   done < <(find "$DRAFT" -type f)
   read_lines "$DRAFT/SKILL.md"; W=("${L[@]}")
