@@ -26,6 +26,7 @@ A hook cannot notice a policy that switches hooks off, because then no hook runs
 - Input at the start: `{"sessionId","timestamp","cwd","source":"new","initialPrompt"}`. Before a tool: `{"sessionId","timestamp","cwd","toolCallId","toolName","toolArgs":{...}}`; `create` has `path`, `file_text`; `edit` has `path`, `old_str`, `new_str`; `powershell` has `command`.
 - In the Agent Plugins form only the top-level `permissionDecision` counts; the nested form is passed over without harm. Both are printed, for the older kind of session.
 - The start text is there once, stays in later turns, and is still there once after VS Code was closed and the chat opened again.
+- `cwd` can come in the short form of Windows (`c:\Users\RUNNER~1\...`) and with a small drive letter, in the same window where it was long a minute before.
 - Installing: `koenrohrer/self-improve` alone fails ("No plugin.json found in repository"), `koenrohrer/self-improve:plugin` works. Both need git on the PATH. A local folder does not. The folder is copied to `~/.copilot/installed-plugins/_direct/<name>-<hash>`, and the mark of a downloaded file is copied with it.
 - **The scripts and Windows' own rule for scripts.** With PowerShell 7 they run. With 5.1 alone and no policy set by anyone, which is how a new Windows laptop comes, the rule is `Restricted` and nothing runs: the start then says so in one line, and no call is blocked. After `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` they run; files still marked as downloaded do not.
 

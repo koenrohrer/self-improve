@@ -30,7 +30,7 @@ def made_up(sh):      # texts nobody looked at before: the guard in Copilot's fo
             n["texts"] += 1; n["refused in Claude Code's form"] += was == 2; n["missed"] += was == 2 and got != 2; n["false alarms"] += was == 0 and got == 2; n["broken"] += got not in (0, 2)
     say("made-up texts", arm="v", shell=sh, **n)
     c = t.context(t.begin(sh, env, proj)[1]); form = re.search(r"^@'\n<the fact>\n'@ \| & .*$", c, re.M)[0]; facts = ["note %d %s" % (i, " ".join(r.choice(tw.WORDS) for _ in range(r.randint(3, 12)))) for i in range(12)]
-    saved = tw.tool(sh, form.replace("<the fact>", "\n".join(facts)).replace("<topic or repo>", "odd signs"), env, proj)[1]; c = t.context(t.begin(sh, env, proj)[1])
+    saved = tw.tool(sh, form.replace("<the fact>", "\n".join(facts)).replace("<topic or repo>", "odd-signs"), env, proj)[1]; c = t.context(t.begin(sh, env, proj)[1])
     say("facts", arm="v", shell=sh, saved=sum(f"Saved: {f} -> " in saved for f in facts), read_back=sum(c.count(f"- [odd-signs] {f} (") == 1 for f in facts), of=len(facts))
 for part in os.environ.get("PARTS", "app hooks made-up").split():
     if part == "app": [app(a, "7" if shutil.which("pwsh") else "5.1") for a in "rv"]      # one after the other: two VS Codes at once would take each other's time
