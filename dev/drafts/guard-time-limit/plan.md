@@ -18,7 +18,7 @@ keep a key out of the notes on a computer that needs more than 10, without costi
 - Trial of this probe with seed 51, on six machines (Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, with PowerShell 7 and with 5.1), slowed by 13 and 20 seconds: keys stopped in r 0 of 36, in v 36 of 36; harmless notes written in both 36 of 36. Slowed by 36 seconds: every write went through in both.
 - Trial of the probe as it is now with seed 52, on the same machines: the same counts, and a harmless note with the word "token" was written in 18 of 18 slowed tries in v. The guard took 26 and 24, 159 and 161, 680 and 707, 21 and 20, 17 and 17, 664 and 675 ms in r and v. A run took 3 to 4 minutes.
 - With seed 51, an ordinary write: the guard took as long in v as in r (14 and 14, 16 and 16, 22 and 24, 142 and 146, 956 and 815, 670 and 666 ms).
-- For the record, the same with `"onFailure": "block"`, which Claude Code knows since 2.1.295: past 30 seconds it stopped every write, 12 keys and 12 harmless notes. It is not in v. The guard sees every shell command, so with it a guard that does not start would block all of them. That is for the owner to decide.
+- For the record, the same with `"onFailure": "block"`, which Claude Code knows since 2.1.295: past 30 seconds it stopped every write, 12 keys and 12 harmless notes. It is not in v. The guard sees every shell command, so with it a guard that does not start would block all of them. The owner decided on 2026-12-22 to leave it out.
 
 ## What is slowed
 
