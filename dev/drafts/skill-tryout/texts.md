@@ -42,4 +42,8 @@ New: `| script part released in 0.2.N (experiment NNN): at least X of 20 broken 
 
 ## Where it meets other changes
 
-`dev/check.py`, `dev/release.py` and `checks.yml` name `test_try` in the same three places in which the import (item 8) names `test_import`; keep both. Item 6 changes no line that this one changes, but both add a row to the table of parts in `si.sh`.
+Items 6 and 8 and this one can be merged in any order; `plugin/` has no conflict. `test_import` (item 8) and `test_try` are named on the same three lines of the checks. With both:
+
+- `.github/workflows/checks.yml`: `part: [test_si, test_secret_guard, test_import, test_try]`
+- `dev/release.py`: behind `"test_import": py("test_import.py"),` add `"test_try": py("test_try.py"),`
+- `dev/check.py`: `other = not words and any([subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode for f in ("test_import.py", "test_try.py")])      # these commands have test files of their own`

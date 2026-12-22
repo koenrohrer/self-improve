@@ -5,6 +5,7 @@
 #   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
 #   si.sh page-refresh          Stop hook (JSON on stdin): rebuild the notes page when what it shows has changed
 #   si.sh page [--open] [dir]    build the notes page now (notes-page skill)
+#   si.sh try-skill NAME ...    run a drafted skill's steps once in a throwaway copy, then keep it
 #   si.sh status [session] [dir] one-screen status for the home skill
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
@@ -12,7 +13,6 @@
 #   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
-#   si.sh try-skill NAME ...    run a drafted skill's steps once in a throwaway copy, then keep it
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
@@ -470,6 +470,7 @@ case "${1:-}" in
   page)                            load page note memory ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
+  try-skill)                       load try note switches ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
@@ -479,7 +480,6 @@ case "${1:-}" in
   sessions)                        load sessions note ;;
   agents|agent-start)              load agents ;;
   agent-save)                      load agents note history layers switches ;;
-  try-skill)                       load try note switches ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
@@ -494,6 +494,7 @@ case "${1:-}" in
   status)        mode_status "${2:-}" "${3:-}" ;;
   pause)         mode_pause paused "${2:-}" ;;
   resume)        mode_pause resumed "${2:-}" ;;
+  try-skill)     shift; mode_try_skill "$@"; exit $? ;;
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
   repo-notes)    mode_repo_notes "${2:-}" ;;
@@ -506,8 +507,7 @@ case "${1:-}" in
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
-  try-skill)     shift; mode_try_skill "$@"; exit $? ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|try-skill|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
