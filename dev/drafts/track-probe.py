@@ -34,7 +34,7 @@ for name, text in PROMPTS.items():
         for arm in (("old", "new") if i % 2 else ("new", "old")): ms, got[arm] = runs[arm]("prompt", prompt=text); t[arm].append(ms); c[arm].append(runs[arm].cpu)
         diff += got["old"] != got["new"]
     a, b = st.median(t["old"]), st.median(t["new"]); worst = max(worst, b - a); same &= not diff
-    print(f"{name:22} old {a:6.1f} ms, new {b:6.1f} ms, {b - a:+5.1f}; processor {st.median(c['old']):6.1f}, {st.median(c['new']):6.1f}, {st.median(c['new']) - st.median(c['old']):+5.1f}; other text in {diff} of {rounds}", flush=True)
+    print(f"{name:22} old {a:6.1f} ms, new {b:6.1f} ms, {b - a:+5.1f}, in pairs {st.median(y - x for x, y in zip(t['old'], t['new'])):+5.1f}; processor {st.median(c['old']):6.1f}, {st.median(c['new']):6.1f}, {st.median(c['new']) - st.median(c['old']):+5.1f}; other text in {diff} of {rounds}", flush=True)
 if len(sys.argv) < 5:
     said = [m["text"] for m in json.loads((Path(__file__).resolve().parents[2] / "evals/analysis/data/heldout.json").read_text(encoding="utf-8"))]; other = sum(runs["old"]("prompt", prompt=x)[1] != runs["new"]("prompt", prompt=x)[1] for x in said)
     same &= not other; print(f"independent messages with another text: {other} of {len(said)}")
