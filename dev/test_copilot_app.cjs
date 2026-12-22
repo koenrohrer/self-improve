@@ -74,7 +74,7 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
         const chat = (await state(channel)).defaultChat, out = [], had = (await state(chat)).turns || []; m.before = again ? null : 0;
         for (const [j, [text, plan]] of turns.entries()) {
             const i = had.length + j;
-            m.plan = plan; const turnId = crypto.randomUUID(), answered = new Set(), t0 = Date.now(); let turn;
+            m.plan = plan; const turnId = crypto.randomUUID(), answered = new Set(), t0 = Date.now(); let turn, took = false;
             dispatch(chat, {type: 'chat/turnStarted', turnId, startedAt: new Date().toISOString(), message: {origin: {kind: 'user'}, model: {id: chosen.id}, text}});
             while (!turn && Date.now() - t0 < wait) {
                 await delay(200); const s = await state(chat); turn = s.turns?.[i];
@@ -82,10 +82,14 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
                     answered.add(c.toolCallId); const o = c.options?.find(o => o.kind === 'approve');
                     dispatch(chat, {type: 'chat/toolCallConfirmed', turnId, toolCallId: c.toolCallId, approved: true, confirmed: 'user-action', ...(o ? {selectedOptionId: o.id} : {})});
                 }
+                // a chat of a VS Code that was killed can still count as open in it: "Session Open in Another Process". The user clicks "Take Over"
+                for (const {kind, request: a} of s.activeTurn?.responseParts || []) if (kind === 'inputRequest' && a.questions?.[0]?.id === 'sessionInUse' && !answered.has(a.id)) {
+                    answered.add(a.id); took = true; dispatch(chat, {type: 'chat/inputCompleted', requestId: a.id, response: 'accept', answers: {sessionInUse: {state: 'submitted', value: {kind: 'selected', value: 'takeOver'}}}});
+                }
             }
             if (!turn) throw Error('the turn did not end; asked the model ' + m.seen.length + ' times; ' + JSON.stringify((await state(chat)).activeTurn?.responseParts).slice(0, 4000));
             const last = m.seen.at(-1)?.messages || [], results = last.filter(x => x.role === 'tool').slice(m.before).map(x => typeof x.content === 'string' ? x.content : JSON.stringify(x.content));
-            m.before += results.length; out.push({state: turn.state, results, asked: answered.size, ms: Date.now() - t0, parts: JSON.stringify(turn)});
+            m.before += results.length; out.push({state: turn.state, results, asked: answered.size, took, ms: Date.now() - t0, parts: JSON.stringify(turn)});
         }
         const s = await state(channel), first = m.seen[0]; if (!keep) await request('disposeSession', {channel});
         return {channel, turns: out, first: first ? JSON.stringify(first.messages) : '', tools: first?.tools || [], messages: first?.messages || [], customizations: s.customizations || [], heard: heard.slice(from)};
@@ -123,26 +127,32 @@ async function main(code, from, only) {
         // the same chat after VS Code was closed
         const open = r.channel, before = r.first; await ed.close(); ed = await editor({code, lab});
         counts.next_day = count(before, 'MARKER_SAVED') + count(before, '[this repo] MARKER_REPO'); ed.model.silent = only === 'hang';
-        try { r = await ed.session([['Still there?', []]], {again: open, ...(only === 'hang' ? {wait: 20000} : {})}); const last = JSON.stringify(ed.model.seen.at(-1).messages); counts.resumed = {notes: count(last, '[portkey] MARKER_SAVED'), rules: count(last, '# Self-improvement rules'), messages: r.messages.length}; } catch (e) { counts.resumed = String(e.message); }
+        try { r = await ed.session([['Still there?', []]], {again: open, ...(only === 'hang' ? {wait: 20000} : {})}); const last = JSON.stringify(ed.model.seen.at(-1).messages); counts.resumed = {notes: count(last, '[portkey] MARKER_SAVED'), rules: count(last, '# Self-improvement rules'), messages: r.messages.length, taken_over: r.turns[0].took}; } catch (e) { counts.resumed = String(e.message); }
         ok('the chat goes on after VS Code was closed', typeof counts.resumed === 'object', counts.resumed); ed.model.silent = false;
         r = await ed.session([['A new day', []]]); ok('after a restart of VS Code a new session has the notes, without the one taken back', count(r.first, 'MARKER_SAVED') === 1 && !r.first.includes('MARKER_REPO'), r.first.slice(-1200));
     } finally { await ed.close(); }
     console.log(JSON.stringify({part: 'app', failed: bad, of: n, ...counts})); return only === 'count' ? 0 : bad;
 }
 // only the closing and the opening again, TIMES over: node test_copilot_app.cjs <VS Code> <plugin or none> reopen <TIMES>
-async function reopen(code, from, _, times) {
+async function reopen(code, from, _, times, forced) {
     const lab = fs.mkdtempSync(path.join(os.tmpdir(), 'si ')), claude = path.join(lab, 'Zoë Ü', '.claude'); let plugin;
     if (from !== 'none') { plugin = path.join(lab, 'plug'); fs.cpSync(from, plugin, {recursive: true}); }
     for (const d of ['self-improve', 'rules']) fs.mkdirSync(path.join(claude, d), {recursive: true}); fs.writeFileSync(claude + '/self-improve/settings.md', 'mode: auto\n'); fs.writeFileSync(claude + '/rules/a.md', '<!-- managed by self-improve -->\n# T\n- MARKER (2026-12, told by user)\n');
-    let ed = await editor({code, lab, plugin}), went = 0; const stuck = [];
+    let ed = await editor({code, lab, plugin}), went = 0; const stuck = [], taken = [], wrong = [];
+    const locks = () => { const out = [], walk = d => { for (const x of fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}) : []) { const f = path.join(d, x.name); if (x.isDirectory()) walk(f); else if (/lock|in-?use/i.test(x.name)) { const pid = (x.name.match(/\d{2,}/) || [])[0]; let who = ''; try { who = pid ? execFileSync('tasklist', ['/fi', 'PID eq ' + pid, '/fo', 'csv', '/nh']).toString().trim() : ''; } catch {} out.push([f, fs.readFileSync(f, 'utf8').slice(0, 200), pid, who]); } } }; walk(path.join(lab, 'Zoë Ü', '.copilot')); return out; };
     try {
         console.log('VS Code', ed.version());
         for (let i = 0; i < times; i++) {
-            const {channel} = await ed.session([['Hello', [['powershell', {command: 'echo ok', description: 'x'}]]]], {keep: true}); await ed.close(); ed = await editor({code, lab}); const t0 = Date.now();
-            try { const r = await ed.session([['Still there?', []]], {again: channel, wait: 60000}); went++; console.log('went on', i, r.turns[0].ms, 'ms'); } catch (e) { stuck.push(i); console.log('STUCK', i, Date.now() - t0, 'ms', e.message); }
+            const {channel} = await ed.session([['Hello', [['powershell', {command: 'echo ok', description: 'x'}]]]], {keep: true}); await ed.close(); const l = locks();
+            if (forced) for (const [f, , pid] of l) if (channel.includes(path.basename(path.dirname(f)))) fs.writeFileSync(f.replace(pid, process.pid), fs.readFileSync(f, 'utf8').replaceAll(pid, process.pid));      // as if Windows had given the number to a new process
+            ed = await editor({code, lab}); if (!i) console.log('LOCKS', JSON.stringify([channel, l]));
+            try {
+                const r = await ed.session([['Still there?', []]], {again: channel, wait: 60000}), last = JSON.stringify(ed.model.seen.at(-1).messages), k = last.split('MARKER').length - 1; went++; if (k !== (from.endsWith('none') || from.includes('probe-r') ? 0 : 1)) wrong.push([i, k]);
+                if (r.turns[0].took) { taken.push(i); console.log('TAKEN', i, 'notes', k, r.turns[0].ms, 'ms; before', JSON.stringify(l.filter(x => channel.includes(path.basename(path.dirname(x[0]))))), 'now', JSON.stringify(locks())); }
+            } catch (e) { stuck.push(i); console.log('STUCK', i, e.message); }
         }
     } finally { await ed.close(); }
-    console.log(JSON.stringify({part: 'reopen', of: +times, went, stuck})); return 0;
+    console.log(JSON.stringify({part: 'reopen', of: +times, went, stuck, taken, wrong})); return 0;
 }
 module.exports = {editor};
 if (require.main === module) (process.argv[4] === 'reopen' ? reopen : main)(...process.argv.slice(2)).then(b => process.exit(b ? 1 : 0), e => { console.error('FAILED', e.stack); process.exit(1); });
