@@ -1,31 +1,50 @@
-"""Experiment 205: can the notes page be read. python3 E205-probe.py <plugin of r> <plugin of v>, with SEED. Made-up homes in random states; prints counts only."""
-import json, os, random, re, shutil, subprocess, sys, tempfile
+"""Experiment 206: the helper script in parts. python3 E206-probe.py <plugin of r> <plugin of v>, with SEED, from the top of the repo. Random commands on made-up homes, both arms the same; prints counts and times only."""
+import json, os, random, re, shutil, statistics, subprocess, sys, tempfile, time
 from pathlib import Path
-NT = os.name == "nt"; BASH = r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash"
-ARMS = {"r": Path(sys.argv[1]).resolve(), "v": Path(sys.argv[2]).resolve()}; SEED = int(os.environ.get("SEED", "1")); N = int(os.environ.get("N", "40"))
-OUT = {"part": "page", "homes": N, "notes on in Codex or Copilot": 0, "pages built": {"r": 0, "v": 0}, "data cannot be read": {"r": 0, "v": 0}, "of these with the notes on in another app": {"r": 0, "v": 0}, "a note just saved is missing": {"r": 0, "v": 0}, "page and stamp differ": {"r": 0, "v": 0}, "homes where r is readable": 0, "of these the same but for number and time": 0}
+BASH = "/bin/bash" if os.name != "nt" else r"C:\Program Files\Git\bin\bash.exe"; NT = os.name == "nt"
+ARMS = {"r": Path(sys.argv[1]).resolve(), "v": Path(sys.argv[2]).resolve()}; SEED = int(os.environ.get("SEED", "1")); N = int(os.environ.get("N", "12")); TURNS = int(os.environ.get("TURNS", "15"))
+MSG = [x["text"] for x in json.loads(Path("evals/analysis/data/batch2.json").read_text(encoding="utf-8"))]; TOPICS = ["portkey", "grafana", "releases", "working-style", "about-me", "repo", "jenkins"]
+START = int(time.time()) - 5000; PLACE = Path(tempfile.mkdtemp()).resolve()        # both arms live in the same folders, one after the other, so that no path differs
+def clean(s): return re.sub(r"\b1[78]\d{8}\b", "NOW", re.sub(r"20\d\d-\d\d-\d\d \d\d:\d\d", "NOW", re.sub(r'("build":|siStamp\()"[^"]*"', r"\1NOW", s)))       # the real clock, and the page's build number, which has it in it
+class Home:
+    def __init__(self, arm):
+        for x in ("home", "plugin"): shutil.rmtree(PLACE / x, ignore_errors=True)
+        shutil.copytree(ARMS[arm], PLACE / "plugin"); self.h = PLACE / "home"; self.p = self.h / "proj"; self.p.mkdir(parents=True); (self.h / ".claude/rules").mkdir(parents=True); (self.h / ".codex").mkdir(); (self.h / ".claude/self-improve").mkdir()
+        subprocess.run(["git", "init", "-q", str(self.p)], check=True, capture_output=True); (self.p / "README.md").write_text("Releases go out on friday. Deploys need the staging vault.\n"); self.log = self.h / ".claude/projects/x/s1.jsonl"; self.log.parent.mkdir(parents=True)
+    def run(self, a, stdin, day):
+        q = subprocess.run([BASH, (PLACE / "plugin/hooks/si.sh").as_posix(), *a], input=stdin.replace("@H", self.h.as_posix()).encode(), capture_output=True, cwd=self.p, env={**os.environ, "HOME": str(self.h), "USERPROFILE": str(self.h), "CLAUDE_PLUGIN_ROOT": str(PLACE / "plugin"), "SELF_IMPROVE_TODAY": day})
+        return q.returncode, clean(q.stdout.decode("utf-8", "replace")), re.sub(r"\S*\.sh: line \d+", "line", q.stderr.decode("utf-8", "replace"))
+    def tick(self, u):          # what this command wrote gets a time of its own: whether two commands fall into one second is not left to chance
+        for f in self.h.rglob("*"):
+            if ".git" not in f.parts and f.exists() and f.stat().st_mtime > START + 10 * u - 5: os.utime(f, (START + 10 * u, START + 10 * u))
+    def files(self): return {str(f.relative_to(self.h)): hash(clean(f.read_bytes().decode("utf-8", "replace"))) for f in self.h.rglob("*") if f.is_file() and ".git" not in f.parts}
+def step(rnd, u):
+    j = lambda **k: json.dumps({"session_id": rnd.choice(["s1", "s1", "s2"]), "cwd": "@H/proj", "transcript_path": "@H/.claude/projects/x/s1.jsonl", **k}); t = rnd.choice(TOPICS); fact = f"u{u} " + " ".join(rnd.choice("deploys go through staging vault friday never always squash merge first green cluster".split()) for _ in range(6))
+    return rnd.choice([(["prompt"], j(prompt=rnd.choice(MSG)))] * 5 + [(["note", t, "--ok"], fact + "\n")] * 4 + [(["note", t], fact + "\n")] + [(["note", t, "--replace", "u", "--ok"], fact + "\n"), (["note", t, "--remove", "u", "--ok"], ""), (["history"], ""), (["undo"], ""), (["undo", "2"], ""), (["session-start"], j(source=rnd.choice(["startup", "resume", "compact", "clear"]), model="claude-haiku-5-5")), (["session-start"], j(source="startup")),
+        (["rules"], j(model=rnd.choice(["claude-haiku-5-5", "claude-opus-5-6"]))), (["subagent"], j(agent_type=rnd.choice(["Explore", "general-purpose"]))), (["tool-failed"], j(tool_name="Bash", error="exit 1")), (["pre-compact"], j()), (["page-refresh"], j()), (["page"], ""), (["status", "s1"], ""), (["pause", "s2"], ""), (["resume", "s2"], ""),
+        (["repo-off"], ""), (["repo-on"], ""), (["repo-notes"], ""), (["own-memory"], ""), (["told"], ""), (["sessions"], ""), (["sessions", "--worked"], ""), (["agents", "status"], ""), (["agents", "on", "codex"], ""), (["agents", "off", "codex"], ""), (["agent-start", "codex"], j(source="startup")), (["--self-test"], ""), (["nonsense"], "")])
+C = {"lives": N, "commands": 0, "same exit, output and errors": 0, "same files afterwards": 0, "commands with an error text": 0}; kinds = {}; odd = []
 for s in range(N):
-    got = {}
+    rnd = random.Random(SEED * 1000 + s); settings = rnd.choice(["", "- mode: auto\n", "- mode: auto\n- loaded_notes: 300\n", "- steer: full\n", "- secret_guard: off\n"]); lines = "".join(json.dumps({"type": "user", "sessionId": "s1", "timestamp": "2026-12-07T10:00:00Z", "message": {"role": "user", "content": m}}) + "\n" + json.dumps({"type": "assistant", "sessionId": "s1", "message": {"role": "assistant", "model": rnd.choice(["claude-haiku-5-5", "claude-opus-5-6"]), "content": [{"type": "text", "text": "It fails unless STAGE is set. Got it."}]}}) + "\n" for m in rnd.sample(MSG, 5))
+    todo = [(*step(rnd, u), f"2026-12-{8 + u // 4:02d}") for u in range(60)]; seen = {}
     for arm in ARMS:
-        rnd = random.Random(SEED * 1000 + s); apps = [] if NT else rnd.choice([[], ["codex"], ["copilot"], ["codex", "copilot"]]); OUT["notes on in Codex or Copilot"] += bool(apps) and arm == "v"
-        with tempfile.TemporaryDirectory() as d:
-            h = Path(d).resolve() / "home"; plug = Path(d).resolve() / rnd.choice(["plugin", "a plugin", "a région" if NT else "it's"]); shutil.copytree(ARMS[arm], plug); (h / "proj").mkdir(parents=True); [(h / x).mkdir() for x in (".claude", ".codex", ".copilot")]
-            env = {**os.environ, "HOME": str(h), "USERPROFILE": str(h), "CLAUDE_PLUGIN_ROOT": str(plug), "SELF_IMPROVE_TODAY": "2026-12-21"}
-            run = lambda *a, i="": subprocess.run([BASH, (plug / "hooks/si.sh").as_posix(), *a], input=i.encode(), capture_output=True, cwd=h / "proj", env=env)
-            J = json.dumps({"session_id": "s1", "cwd": (h / "proj").as_posix(), "source": "startup"}); run("session-start", i=J); pages = []; html = h / ".claude/self-improve/notes.html"
-            def look():
-                t = html.read_text(encoding="utf-8"); raw = t.split('id="data">', 1)[1].split("</script>", 1)[0]; OUT["pages built"][arm] += 1
-                try: n = json.loads(raw)["build"]
-                except ValueError: OUT["data cannot be read"][arm] += 1; OUT["of these with the notes on in another app"][arm] += bool(apps); pages.append("broken"); return
-                OUT["page and stamp differ"][arm] += f'("{n}")' not in (html.parent / "notes.stamp.js").read_text(encoding="utf-8")
-                OUT["a note just saved is missing"][arm] += last not in raw
-                raw = re.sub(r'"(build|generated)":"[^"]*"', "", raw); pages.append(re.sub(r"tmp\w{8}", "tmp", raw))
-            last = "deploys go through staging"; run("note", "portkey", "--ok", i="deploys go through staging\n"); run("page"); look()
-            for x in apps: run("agents", "on", x)
-            for u in range(4):
-                last = f"fact {u} "
-                run("note", rnd.choice(["portkey", "grafana", "about-me"]), "--ok", i=f"fact {u} \"quoted\" & <b>\n"); how = rnd.choice(["session-start", "session-start", "page", "page-refresh"]); os.utime(html, (1, 1)); run(how, i="" if how == "page" else J)
-                if html.stat().st_mtime > 1: look()
-            got[arm] = pages
-    if "broken" not in got["r"]: OUT["homes where r is readable"] += 1; OUT["of these the same but for number and time"] += got["r"] == got["v"]
-print(json.dumps(OUT), flush=True)
+        h = Home(arm); h.log.write_text(lines, encoding="utf-8"); seen[arm] = []
+        if settings: (h.h / ".claude/self-improve/settings.md").write_text(settings)
+        h.tick(0)
+        for u, (a, i, day) in enumerate(todo): o = h.run(a, i, day); h.tick(u + 1); seen[arm].append((o, h.files()))
+    for (a, _, _), (o, f), (o2, f2) in zip(todo, seen["r"], seen["v"]):
+        C["commands"] += 1; kinds[a[0]] = kinds.get(a[0], 0) + 1; C["same exit, output and errors"] += o == o2; C["same files afterwards"] += f == f2; C["commands with an error text"] += bool(o2[2]) and a[0] != "nonsense"
+        if (o != o2 or f != f2) and len(odd) < 4: odd.append([a[0], o == o2, [k for k in {**f, **f2} if f.get(k) != f2.get(k)][:3]])
+shutil.rmtree(PLACE, ignore_errors=True)
+print(json.dumps({"part": "the same", **C, "kinds of command": len(kinds), "first differences": odd}), flush=True)
+T = {}
+with tempfile.TemporaryDirectory() as d:
+    J = lambda **k: json.dumps({"session_id": "s1", "cwd": Path(d).as_posix(), **k})
+    for name, a, i in [("prompt", ["prompt"], J(prompt="run the tests")), ("rules", ["rules"], J()), ("session-start", ["session-start"], J(source="startup")), ("subagent", ["subagent"], J(agent_type="general-purpose")), ("tool-failed", ["tool-failed"], J(tool_name="Bash", error="exit 1")), ("page-refresh", ["page-refresh"], J()), ("note", ["note", "about-me"], "I work in Utrecht"), ("status", ["status", "s1"], ""), ("history", ["history"], "")]:
+        took = {x: [] for x in ARMS}
+        for k in range(TURNS + 1):
+            for x in (("r", "v") if k % 2 else ("v", "r")):
+                t0 = time.time(); subprocess.run([BASH, (ARMS[x] / "hooks/si.sh").as_posix(), *a], input=i, capture_output=True, text=True, cwd=d, env={**os.environ, "HOME": d, "USERPROFILE": d, "CLAUDE_PLUGIN_ROOT": str(ARMS[x])})
+                if k: took[x].append(time.time() - t0)
+        T[name] = {x: round(1000 * statistics.median(took[x]), 1) for x in ARMS}
+print(json.dumps({"part": "ms", **T}), flush=True)
