@@ -200,10 +200,9 @@ mode_note() {
   fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
   [ -n "$topic" ] || { alone=""; with=""; }      # a repo's own notes are always loaded there
-  stems "$alone"; alone="$OUT"; stems "$with"; with="$OUT"
   for line in "${new[@]}"; do
     fact_text "$line"; low="$FT"
-    [ "$alone$with" = "  " ] || RNEW+=("${name%.md}"$'\t'"$alone"$'\t'"$with"$'\t'"$low")
+    [ -z "$alone$with" ] || related_add "${name%.md}" "$alone" "$with" "$low"
     # already there, word for word?
     n=0
     shopt -s nocasematch

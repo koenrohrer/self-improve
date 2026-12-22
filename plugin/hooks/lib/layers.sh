@@ -68,6 +68,16 @@ write_index() {  # rewrite the index of topics that are not loaded; no such topi
 }
 # Other words for a note, given when it is saved: what a request may say that needs the note and shares no word with it.
 # They stand beside the notes and never in them. A line goes when its note goes, however that happened, so nothing of a removed note stays.
+related_add() {  # related_add TOPIC TELLING SUPPORTING NOTE: one line for RNEW. The note's own words support it as well, so that a request may mix them with the others
+  local w own="" a
+  shopt -s nocasematch
+  for w in ${4//[^A-Za-z0-9_]/ }; do
+    [ "${#w}" -ge 4 ] && ! [[ $w =~ ^[0-9_]+$ || $STOP_WORDS == *" $w "* || " $1 ${1//-/ } " =~ \ (${w%s}|${w}s?)\  ]] && own+=" $w"
+  done
+  shopt -u nocasematch
+  stems "$2"; a="$OUT"; stems "$3$own"
+  RNEW+=("$1"$'\t'"$a"$'\t'"$OUT"$'\t'"$4")
+}
 # The prompt hook has a few milliseconds, so it does not read these lines but an index of the topics that are not loaded, $COLD/.related: first the
 # topic of each note, then a line per first letter with, for each word, the numbers of its notes, a + behind the number where the word is a telling one.
 # A supporting word that stands beside more than ten topics says nothing and is left out.

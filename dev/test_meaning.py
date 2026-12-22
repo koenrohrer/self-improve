@@ -2,7 +2,8 @@
 """Is the right note found when the request shares no word with it? Run: python3 dev/test_meaning.py
 The material, who wrote it and in which order: dev/meaning/README.md. Every note is saved and every request asked through the scripts themselves.
 
-  --plugin DIR   score another plugin folder (the version before, say); it saves without the words when it does not know them
+  --plugin DIR   score another plugin folder (the version before, say); one that does not know the words is scored without them
+  --set DIR      another set of material, laid out as dev/meaning is; only its numbers are printed
   --part dev     only that half of the set: dev or held
   --show         name each request that missed its note and each wrong note
   --speed        what the words cost an ordinary prompt: the same calls with and without them, in turn"""
@@ -44,6 +45,12 @@ def stems(text):
         w = w[:len(w) - len(end)]
         if w not in out: out.append(w)
     return "".join(f" {w}" for w in out) + " "
+STOP = set(re.search(r"STOP_WORDS='([^']*)'", (HERE.parent / "plugin/hooks/lib/layers.sh").read_text(encoding="utf-8")).group(1).split())
+def line(topic, w, fact):
+    """One line of the words file, as related_add writes it."""
+    parts = {p[:-1] if p.endswith("s") else p for p in [topic, *topic.split("-")]}
+    own = [q for q in re.sub(r"[^A-Za-z0-9_]", " ", fact).split() if len(q) >= 4 and not re.fullmatch(r"[0-9_]+", q) and q.lower() not in STOP and (q[:-1] if q.lower().endswith("s") else q).lower() not in parts]
+    return "\t".join((topic, stems(w["alone"]), stems(" ".join([w["with"], *own])), fact)) + "\n"
 def filled(plugin, words=None):
     """All 120 notes, with the words of one writer or without: the files as the note command writes them (behaviour() compares), the rest made by one session start."""
     home = Home(plugin); notes = read("notes.json"); lines = []
@@ -51,8 +58,8 @@ def filled(plugin, words=None):
         f = home.c / "rules" / f"{topic}.md"; f.parent.mkdir(exist_ok=True)
         f.write_text("<!-- managed by self-improve -->\n# Topic\n" + "".join(f"- {x} (2026-11, told by user)\n" for x in notes[topic]), encoding="utf-8")
         os.utime(f, (time.time() - 9000 + n * 60,) * 2)      # a fixed order, which decides between topics that fit equally well
-        if words: lines += ["\t".join((topic, stems(w["alone"]), stems(w["with"]), x)) for w, x in zip(words[topic], notes[topic])]
-    if words: (home.c / "self-improve/related").write_text("".join(x + "\n" for x in lines), encoding="utf-8")
+        if words: lines += [line(topic, w, x) for w, x in zip(words[topic], notes[topic])]
+    if words: (home.c / "self-improve/related").write_text("".join(lines), encoding="utf-8")
     home.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": home.proj.as_posix()}))
     assert len(list((home.c / "self-improve/notes").glob("*.md"))) == len(notes), "not every topic was moved out"
     return home
@@ -60,8 +67,8 @@ def filled(plugin, words=None):
 def score(home, topics, show=False):
     """found: requests without a shared word whose topic is named; beside: other topics named there; ordinary: ordinary requests with any topic named; same: found among the requests that do share words"""
     asks = [a for a in read("requests.json") if a["topic"] in topics]; same = [a for a in read("same-words.json") if a["topic"] in topics]
-    plain = read("ordinary.json"); split = read("split.json")
-    if len(topics) < 30: plain = plain[::2] if topics == set(split["dev"]) else plain[1::2]
+    plain = read("ordinary.json")
+    if len(topics) < 30: plain = plain[::2] if topics == set(read("split.json")["dev"]) else plain[1::2]
     with ThreadPoolExecutor(4) as pool: got = list(pool.map(lambda x: NAMED.findall(home.ask(x[1], f"s{x[0]}")), enumerate([a["request"] for a in asks + same] + plain)))
     n, m = len(asks), len(asks) + len(same)
     if show:
@@ -90,7 +97,7 @@ def behaviour(plugin):
     ok("the note is listed as one without words", h.run("related") == f"vpn\t{fact}\n", h.run("related"))
     out = h.note("vpn", fact, *W)
     ok("a note that is there gets its words, and is not written again", out.startswith("Already saved, nothing written but its related words") and h.text("self-improve/notes/vpn.md").count("Gatekeeper") == 1, out)
-    ok("the words are kept as filled() writes them", h.text("self-improve/related") == "\t".join(("vpn", stems(W[1]), stems(W[3]), fact)) + "\n", h.text("self-improve/related"))
+    ok("the words are kept as filled() writes them", h.text("self-improve/related") == line("vpn", {"alone": W[1], "with": W[3]}, fact), h.text("self-improve/related"))
     ok("then the list is empty", h.run("related").startswith("Every note"), h.run("related"))
     ok("three supporting words name it, in other forms", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
     ok("a telling word and a supporting one name it", NAMED.findall(h.ask("does WireGuard run on my laptop")) == ["vpn"])
@@ -106,9 +113,13 @@ def behaviour(plugin):
     ok("undo leaves no words of the note it took back", "openvpn" not in h.text("self-improve/related") + h.text("self-improve/notes/.related"), h.text("self-improve/related"))
     h.run("note", "vpn", "--remove", "midnight")
     ok("a removed note leaves none either", "midnight" not in h.text("self-improve/related") and "disconnect" not in h.text("self-improve/notes/.related"), h.text("self-improve/related"))
-    p = h.c / "self-improve/notes/printer.md"; p.write_text(p.read_text().replace("driver nine", "driver ten"))
+    p = h.c / "self-improve/notes/printer.md"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(h.text("self-improve/notes/printer.md").replace("driver nine", "driver ten"))
     h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
     ok("a note changed by hand loses its words at the next session start, and no empty file stays", h.text("self-improve/related") == h.text("self-improve/notes/.related") == "", h.text("self-improve/related"))
+    notes, w = read("notes.json"), read("words-opus.json"); some = [(x, i) for x in sorted(notes)[::6] for i in (0, 3)]
+    for x, i in some: h.note(x, notes[x][i], "--alone", w[x][i]["alone"], "--with", w[x][i]["with"])
+    ok("ten notes of the set are kept as filled() writes them", sorted(h.text("self-improve/related").splitlines(True)) == sorted(line(x, w[x][i], notes[x][i]) for x, i in some), h.text("self-improve/related"))
+    for x, i in some: h.run("note", x, "--remove", notes[x][i])
     secret = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
     out = h.note("vpn", "The vpn gateway is called lighthouse", "--alone", "wireguard " + secret)
     ok("a secret among the words is refused", out.startswith("Not saved:") and "lighthouse" not in h.text("self-improve/notes/vpn.md") and secret not in h.text("self-improve/related"), out)
@@ -117,8 +128,8 @@ def behaviour(plugin):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--plugin", default=HERE.parent / "plugin"); ap.add_argument("--part", choices=("dev", "held")); ap.add_argument("--show", action="store_true"); ap.add_argument("--speed", action="store_true")
-    a = ap.parse_args(); writers = sorted(f.stem[6:] for f in SET.glob("words-*.json"))
+    ap.add_argument("--plugin", default=HERE.parent / "plugin"); ap.add_argument("--set", type=Path); ap.add_argument("--part", choices=("dev", "held")); ap.add_argument("--show", action="store_true"); ap.add_argument("--speed", action="store_true")
+    a = ap.parse_args(); SET = a.set or SET; writers = sorted(f.stem[6:] for f in SET.glob("words-*.json"))
     if a.speed: speed(a.plugin, writers[0]); sys.exit()
     topics = set(read("split.json")[a.part]) if a.part else set(read("notes.json"))
     knows = "--alone" in (Path(a.plugin) / "hooks/lib/note.sh").read_text(encoding="utf-8")
@@ -126,4 +137,17 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(3) as pool: homes = list(pool.map(lambda w: filled(a.plugin, None if w == "no words" else read(f"words-{w}.json")), arms))
     scores = {}
     for w, h in zip(arms, homes): scores[w] = score(h, topics, a.show); print(f"{w:10}", scores[w], flush=True)
-    if a.part or a.show: sys.exit()
+    if a.part or a.show or a.set: sys.exit()
+    # What this version reaches on this set, less a little: the set was tuned on, so this holds a level and proves none (dev/meaning/README.md).
+    none = scores["no words"]
+    ok("the set: 100 requests over 30 topics, none sharing a word with its note", len(read("requests.json")) == 100 and not [x for x in read("requests.json") if shared(x["request"], x["topic"], read("notes.json")[x["topic"]][x["note"]])])
+    ok("without words hardly any is found", none["found"] <= 2, none)
+    for w, least in (("opus", 68), ("sonnet", 63)):
+        s = scores.get(w, none)
+        ok(f"with the words of {w} at least {least} of 100 are found", s["found"] >= least, s)
+        ok(f"with the words of {w} no request that shares words with its note is served worse", s["same"] >= none["same"] and s != none, s)
+        ok(f"with the words of {w} no more ordinary requests get a note than when this was written", s["ordinary"] <= {"opus": 16, "sonnet": 21}[w], s)
+    behaviour(a.plugin)
+    bad = [x for x in results if not x[1]]
+    for name, _, detail in bad: print("FAILED:", name, "|", str(detail)[:600])
+    print(f"{len(results) - len(bad)} passed, {len(bad)} failed"); sys.exit(bool(bad))

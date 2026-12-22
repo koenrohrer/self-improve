@@ -1,0 +1,182 @@
+{
+  "git": [
+    "In git, branch names start with the squad tag, like otter/ or heron/, followed by the ticket number.",
+    "Never rebase the git branch called longhaul, because the field hardware team builds nightly images straight from its commits.",
+    "Our git pre-push hook fails on the old office laptops unless you first run the setup script in tools/bootstrap.",
+    "Git commits that touch the billing folder need a trailer naming the finance reviewer, or the merge bot rejects them."
+  ],
+  "jenkins": [
+    "The Jenkins agent labelled bigmem-02 is the only one that can build the desktop installer without running out of space.",
+    "Ask the Basalt team before editing any Jenkins shared library, since they own it even though everyone calls it.",
+    "Jenkins jobs under the sandbox folder are wiped every Sunday night, so never keep anything important there.",
+    "When a Jenkins build hangs at artifact upload, cancel it and rerun from the package stage rather than from the start."
+  ],
+  "gradle": [
+    "Gradle builds must resolve dependencies from our internal mirror called pantry, because public repositories are blocked on the build network.",
+    "Bump the Gradle wrapper only in the first week of a month, so the mobile folks can test it calmly.",
+    "The Gradle module named legacy-sync has to be built with its cache disabled or it silently ships stale classes.",
+    "Put new Gradle dependency versions in the shared catalog file, never directly in a module's build script."
+  ],
+  "webpack": [
+    "Our webpack config keeps a separate entry for the kiosk screens, which still run a very old embedded browser.",
+    "The webpack bundle size limit is 400 kilobytes for the signup page, and marketing watches that number closely.",
+    "Do not turn on webpack persistent caching in CI, because it once served last week's translations to customers.",
+    "Source maps from webpack get uploaded to the internal crash viewer named lantern, never to the public CDN."
+  ],
+  "graphql": [
+    "New GraphQL fields need an entry in the schema changelog before the gateway team will approve them.",
+    "Our GraphQL gateway caps query depth at seven, so the order history screen fetches line items in a second call.",
+    "Deprecated GraphQL fields stay for two full mobile app versions before anyone is allowed to delete them.",
+    "In GraphQL, money is always the custom Amount type with minor units, never a float."
+  ],
+  "sentry": [
+    "Sentry alerts for the checkout project go to the channel named till-noise, not the general engineering channel.",
+    "Mark Sentry issues from the old Android tablets as ignored, since the warehouse replaces those devices next spring.",
+    "Sentry performance sampling is kept at five percent because we blew through the event quota last March.",
+    "Every Sentry release tag must match the version string in the About screen, or crash grouping falls apart."
+  ],
+  "vault": [
+    "Read access to Vault paths under payments needs sign-off from the Granite team lead, requested by ticket.",
+    "Vault leases in the rehearsal environment expire after one hour, so long load tests must renew them.",
+    "Our Vault folder layout goes environment first, then service name, then purpose, and reviewers enforce that order.",
+    "When Vault is sealed after maintenance, only the two people on the infrastructure rota can unseal it."
+  ],
+  "argo-cd": [
+    "Argo CD auto-sync is switched off for the ledger service, so someone must press sync after approval.",
+    "Argo CD application manifests live in the repo called harbor-manifests, separate from the service code.",
+    "If Argo CD shows the search app permanently out of sync, it is the autoscaler changing replicas and safe to ignore.",
+    "Promote through Argo CD from sandbox to rehearsal to live, waiting a full day in rehearsal."
+  ],
+  "swagger": [
+    "Our Swagger page for partner APIs is generated from the contracts repo, so edit the spec there, not by hand.",
+    "Every Swagger endpoint description needs an example error response, because partner support reads those more than anything.",
+    "Hide internal admin routes from the public Swagger docs by tagging them backstage.",
+    "The Swagger try-it-out button only works against the demo tenant, which resets itself at midnight."
+  ],
+  "poetry": [
+    "Run Poetry with the Python version pinned in the repo root, since the forecasting code breaks on newer ones.",
+    "Poetry lock file conflicts are resolved by regenerating the lock on main's copy, never by hand editing.",
+    "Private packages installed by Poetry come from the source named quarry, which only answers on the office network.",
+    "The data science group, called Kestrel, has to approve any Poetry upgrade to numerical libraries."
+  ],
+  "sonarqube": [
+    "SonarQube blocks a merge if new code coverage drops under seventy percent, except in the prototypes folder.",
+    "Only Priority Desk leads may mark a SonarQube finding as a false positive, and they want a written reason.",
+    "SonarQube scans of the firmware project run weekly rather than per commit because they take three hours.",
+    "Exclude the generated API clients from SonarQube, otherwise duplication warnings bury everything real."
+  ],
+  "figma": [
+    "Only Figma frames on the page titled Ready To Build count as final; everything else is still exploration.",
+    "Spacing in our Figma files follows a six point grid, which differs from what most design kits assume.",
+    "Ask the design systems crew in the channel pixel-desk before detaching any Figma component.",
+    "Export icons from Figma as SVG with strokes outlined, or they render hairline thin on the kiosks."
+  ],
+  "jira": [
+    "Jira tickets cannot move to Done until the field called Verified By has a name other than the assignee.",
+    "Bugs reported by the warehouse go into the Jira project coded DOCK, not the general product backlog.",
+    "Jira story points are only used by the Heron squad; everyone else sizes tickets as small, medium, large.",
+    "The Jira board hides anything untouched for sixty days, so search by filter before filing a duplicate."
+  ],
+  "slack": [
+    "Production changes are announced in the Slack channel ship-log before they happen, with a rollback owner named.",
+    "Slack direct messages are not considered decisions here; anything agreed must be repeated in the team channel.",
+    "The Slack bot named quartermaster hands out temporary test accounts if you type the word borrow.",
+    "Do not use the Slack here mention in all-hands-chat; only the office manager is allowed to."
+  ],
+  "zendesk": [
+    "Zendesk tickets tagged wholesale get answered within four hours because those contracts promise it.",
+    "Engineers never reply to customers directly in Zendesk; they leave private notes for the support agent.",
+    "The Zendesk macro for refund delays is outdated, so copy the wording from the support handbook instead.",
+    "Zendesk tickets from schools are routed to the old pilot queue, now named classroom, which Team Juniper watches."
+  ],
+  "netsuite": [
+    "NetSuite periods close on the third working day, and no journal edits are accepted after noon that day.",
+    "New suppliers in NetSuite need a tax form attached before procurement can raise their first purchase order.",
+    "The NetSuite sandbox is refreshed from live each quarter, which wipes any test customisations we left there.",
+    "Our NetSuite item codes begin with a two letter warehouse prefix that the pick-list report depends on."
+  ],
+  "looker": [
+    "The Looker dashboard called Morning Pulse is the official source for daily orders, not any spreadsheet copy.",
+    "Looker explores built on the returns model double count exchanges unless you filter out swap records.",
+    "Changes to shared Looker measures go through the insights team, who batch them on Wednesdays.",
+    "Scheduled Looker emails to external partners must be reviewed by legal before the first send."
+  ],
+  "warehouse-scanners": [
+    "The handheld warehouse scanners drop wifi near aisle thirty, so apps must queue scans while offline.",
+    "Warehouse scanners get firmware updates only on Friday evenings, after the last lorry has left.",
+    "A double beep from the warehouse scanners means the bin label is retired, not that the scan failed.",
+    "Spare warehouse scanners are kept in the cage by loading bay two, signed out on a paper sheet."
+  ],
+  "database-migrations": [
+    "Database migrations here ship in two steps: add the new column first, remove the old one a week later.",
+    "No database migrations run between the fifteenth and eighteenth, when the monthly statements are being generated.",
+    "Any database migration touching the orders table must be rehearsed on the copy environment named mirrorball first.",
+    "Database migrations are numbered by date, and the script folder rejects two files with the same day suffix."
+  ],
+  "load-testing": [
+    "Load testing against the payment sandbox needs a day's notice to the provider liaison in the Granite team.",
+    "Our load testing target is three times last December's peak, which works out near ninety orders a second.",
+    "Run load testing only from the runners in the rehearsal network, or the firewall throttles the traffic.",
+    "Load testing results get written up on the wiki page called Stress Diary, including runs that failed."
+  ],
+  "on-call-handover": [
+    "On-call handover happens Tuesdays at ten, so weekend problems are still fresh with the person who saw them.",
+    "The on-call handover note must list every silenced alert and the date each silence runs out.",
+    "During on-call handover, pass along the spare phone kept in the drawer under the printer.",
+    "Anyone skipping their on-call handover because of leave asks the rota owner, Basalt's lead, to cover it."
+  ],
+  "dependency-upgrades": [
+    "Dependency upgrades are grouped into one pull request per fortnight, except urgent security fixes.",
+    "Skip dependency upgrades to the PDF library; newer versions break the layout of customs forms.",
+    "Major framework dependency upgrades need a named owner and a written rollback plan in the ticket.",
+    "After dependency upgrades, print a test shipping label, because no automated check covers the printer driver."
+  ],
+  "api-deprecation": [
+    "API deprecation needs ninety days written notice to partners, sent by the partnerships team rather than engineering.",
+    "Before API deprecation, check the gateway logs for the reseller integration that calls only once a month.",
+    "During API deprecation we add a sunset header first and only later start returning errors.",
+    "No API deprecation takes effect in November or December, since partners freeze their systems for the holidays."
+  ],
+  "bug-triage": [
+    "Bug triage runs Monday and Thursday mornings, chaired by whichever squad had the fewest incidents.",
+    "In bug triage, anything that mislabels a parcel is top severity even if only one customer hit it.",
+    "Bug triage closes reports without reproduction steps after two weeks, unless a wholesale account raised them.",
+    "Accessibility defects skip the normal bug triage queue and go straight to the web squad, Otter."
+  ],
+  "a-b-testing": [
+    "Every A/B testing plan must name one deciding metric before launch, or the insights team refuses to read results.",
+    "A/B testing on the checkout page is banned during the last two weeks of each quarter.",
+    "Wholesale customers are excluded from all A/B testing because their contracts promise a stable interface.",
+    "Our A/B testing tool assigns by device, not account, so shared warehouse tablets skew the numbers."
+  ],
+  "writing-documentation": [
+    "When writing documentation, put how-to pages in the wiki and design decisions in the repo under decisions.",
+    "Writing documentation for support staff means plain language and screenshots from the demo tenant, never live data.",
+    "Each documentation page needs an owner line at the top, and unowned pages get archived in July.",
+    "In our documentation, say parcel rather than package, because package confuses the developers reading it."
+  ],
+  "expense-claims": [
+    "Expense claims must be filed by the twenty-fifth to be paid in that month's salary run.",
+    "Any expense claim for software needs the line manager's approval before buying, not after.",
+    "Expense claims for team meals list every attendee, and finance rejects ones that just say team.",
+    "Home office equipment goes on an expense claim under cost code HOMEKIT, capped once every two years."
+  ],
+  "performance-reviews": [
+    "Performance reviews run in April and October, with self assessments due a week before the manager conversation.",
+    "For performance reviews, peer feedback comes from three people, at least one outside your own squad.",
+    "Performance review ratings are calibrated by all leads together before anyone is told their result.",
+    "Goals written during performance reviews live in the shared folder named Compass, not in the HR portal."
+  ],
+  "vendor-contracts": [
+    "Vendor contracts above twenty thousand a year need two signatures, one of them from the finance director.",
+    "Legal wants vendor contracts at least ten working days before the signing date, or they will not look.",
+    "Each vendor contract renewal date goes into the operations calendar with a reminder ninety days ahead.",
+    "Vendor contracts involving customer data need the privacy addendum from our own template, not the supplier's."
+  ],
+  "meeting-rooms": [
+    "The meeting room called Lighthouse has the only working camera for calls with the Eastgate warehouse.",
+    "Meeting room bookings are released automatically if nobody taps the door panel within ten minutes.",
+    "Friday afternoons the large meeting room is reserved for demos, so book elsewhere for interviews.",
+    "Catering for a meeting room must be ordered through reception by Tuesday for anything that same week."
+  ]
+}

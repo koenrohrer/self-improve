@@ -1,4 +1,4 @@
-"""What "shares no word" means for the test set of item 7. python3 dev/meaning/words.py checks requests.json against notes.json and names each request that breaks it."""
+"""What "shares no word" means for the test set of item 7. python3 dev/meaning/words.py [folder] checks requests.json there against notes.json and names each request that breaks it."""
 import json, re, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -15,6 +15,7 @@ def stem(w):
 def words(text): return {stem(w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in SMALL}
 def shared(request, topic, note): return words(request) & words(topic + " " + note)
 if __name__ == "__main__":
+    if len(sys.argv) > 1: HERE = Path(sys.argv[1])
     notes, bad = json.loads((HERE / "notes.json").read_text()), 0
     asks = json.loads((HERE / "requests.json").read_text())
     for a in asks:
