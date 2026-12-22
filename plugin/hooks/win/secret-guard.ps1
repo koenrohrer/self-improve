@@ -5,6 +5,11 @@
 # In ask mode it also refuses a call that would lose a line the user told, without their answer: own.ps1.
 #   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
 param([string]$Mode)
+# Read and written as bytes: the console's own encoding is an old code page on most machines.
+if ($Mode -cne '--self-test') {
+  $json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
+  if ($json -notmatch '\.claude|CLAUDE\.local\.md|si\.(sh|ps1)|agent-notes\.sh') { exit 0 }      # most commands never mention these files: the rules are not even read then
+}
 . "$PSScriptRoot/find-secret.ps1"
 
 $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
@@ -64,9 +69,7 @@ if ($Mode -ceq '--self-test') {
   exit 0
 }
 
-# Read and written as bytes: the console's own encoding is an old code page on most machines.
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
-$json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
 if (-not $why -and $json -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh')) {      # lines the user told, in ask mode: own.ps1
   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
