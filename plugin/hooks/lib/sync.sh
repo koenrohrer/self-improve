@@ -296,7 +296,7 @@ sync_safe() {  # the clone has only settings of its own that cannot name a comma
     case "$k" in
       core.repositoryformatversion|core.filemode|core.bare|core.logallrefupdates|core.ignorecase|core.precomposeunicode|core.symlinks|core.autocrlf|core.eol|core.safecrlf|core.longpaths|core.hidedotfiles|extensions.objectformat|extensions.refstorage) ;;
       remote.*.url|remote.*.pushurl|remote.*.fetch|remote.*.tagopt|remote.*.gh-resolved|branch.*.remote|branch.*.merge|branch.*.rebase|branch.*.vscode-merge-base|user.name|user.email|user.signingkey) ;;
-      credential.username|credential.*.username|pull.rebase|pull.ff|push.default|fetch.prune|gui.*|gc.*|maintenance.auto|maintenance.strategy|submodule.active) ;;
+      credential.username|credential.*.username|pull.rebase|pull.ff|push.default|fetch.prune|gc.auto|gc.autodetach|gc.pruneexpire|maintenance.auto|maintenance.strategy|submodule.active) ;;
       *) ODDKEY="${k%%.*}.${k##*.}"; return 1 ;;
     esac
   done < <(sync_ask config --local --includes --name-only --list)
@@ -326,13 +326,14 @@ sync_attr() {  # how git treats the files of the sync, in the clone's own list: 
   [ ! -L "$f" ] || return 1
   grep -qxF -- "$line" "$f" 2>/dev/null || { mkdir -p "${f%/*}" && printf '%s\n' "$line" >> "$f"; } 2>/dev/null
 }
+sync_local() { [[ $1 == file:* || $1 =~ ^[A-Za-z]:[/\\] || ! $1 =~ ^[^/]*: ]] || [[ ${OSTYPE:-} == msys* && $1 =~ ^[A-Za-z]: ]]; }      # another folder on this computer, by git's own rule
 sync_public() {  # true when the remote lets anyone in: the same address is pulled from without a name, a password or the user's settings, and nothing is kept. 2: could not be found out
   local u="$URL" rc
+  ! sync_local "$u" || return 1
   case "$u" in
     git://*) return 0 ;;
     http://*|https://*|ssh://*) [[ $u =~ ^([a-z]+)://([^/@]*@)?([^/]*)(/.*)$ ]] || return 2
       u="${BASH_REMATCH[1]}"; [ "$u" = ssh ] && { u=https; BASH_REMATCH[3]="${BASH_REMATCH[3]%:*}"; }; u="$u://${BASH_REMATCH[3]}${BASH_REMATCH[4]}" ;;
-    /*|./*|../*|file://*|[A-Za-z]:[/\\]*) return 1 ;;            # another folder on this computer
     *:*) u="${u#*@}"; u="https://${u%%:*}/${u#*:}" ;;
     *) return 1 ;;
   esac
@@ -455,11 +456,13 @@ sync_place() {  # put that file in the folder, whole or not at all
   ( set -C; cat "$SY/out" > "$SHARE/$OWN.tmp" ) 2>/dev/null && mv -f "$SHARE/$OWN.tmp" "$SHARE/$OWN" 2>/dev/null
 }
 sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; prints what happened
-  local try rc=0 ahead pub
+  local try rc=0 ahead pub recv=git-receive-pack
   PROBLEM=""; IN_N=0; OUT_N=0; IN_T=""; SENT_N=0; SENT=0; HELD=0; HELD_IN=0; BAD=0; ODD=0; STAY=""; SKIP=" "; CF=()
   setting sync_folder off
   sync_folder "$V" || { sync_told; return 1; }
   [ -z "$URL" ] || sync_attr || { PROBLEM="The clone in $FOLDER could not be prepared."; sync_told; return 1; }
+  # a repo on this computer has hooks and settings of its own, and git would run them here
+  ! sync_local "$URL" || recv="GIT_NO_LAZY_FETCH=1 git -c core.hooksPath=/dev/null -c core.alternateRefsCommand=true -c receive.autogc=false -c receive.denyCurrentBranch=refuse receive-pack"
   SECONDS=0
   for try in 1 2 3 4; do
     if [ -n "$URL" ]; then
@@ -489,7 +492,7 @@ sync_run() {  # sync_run [--take-back|--remove-all]: one sync from end to end; p
     [ "$CHANGED" = 0 ] || sync_place || { PROBLEM="$SHARE could not be written."; rc=1; break; }
     sync_git add -f -- "self-improve-sync/$OWN"; sync_git commit -q --no-verify -m "Notes" -- "self-improve-sync/$OWN"
     sync_ask diff --quiet HEAD -- "self-improve-sync/$OWN" || { PROBLEM="git could not commit in $FOLDER. To see why: git -C \"$FOLDER\" status"; rc=1; break; }
-    sync_git push -q --receive-pack=git-receive-pack "$REMOTE" "HEAD:refs/heads/$THERE" && break
+    sync_git push -q --receive-pack="$recv" "$REMOTE" "HEAD:refs/heads/$THERE" && break
     [ "$try" -lt 4 ] && [ "$SECONDS" -lt 90 ] || { PROBLEM="git could not push from $FOLDER. What was changed here goes with the next sync. To see why: git -C \"$FOLDER\" push"; rc=1; break; }
   done
   sync_told

@@ -422,6 +422,12 @@ def main():
         with Box() as root:      # a shared folder in which somebody puts a clone before the second computer is switched on
             a, b, c = pair(root, "folder", init=False); hit = (root / "hit").as_posix(); a.on(root / "share") if not a.folder else None; share = Path(a.folder); git("init", "-q", "--bare", root / "x.git"); git("clone", "-q", root / "x.git", root / "x"); shutil.copytree(root / "x/.git", share / ".git"); git("config", "remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack", cwd=share)
             z = Home(root, "z"); z.note("portkey", "mine"); o = z.on(share); ok("a clone whose settings name a command is refused when sync is switched on", "Not changed" in o and "remote.uploadpack" in o and not os.path.exists(hit), o)
+        with Box() as root:      # the same, but the clone's settings are harmless and its remote is a repo in that folder, with hooks and settings that name commands
+            share = root / "share"; share.mkdir(); bare = share / ".x.git"; hit = (root / "hit").as_posix(); git("init", "-q", "--bare", bare); (bare / "hooks").mkdir(exist_ok=True)
+            for n in ("pre-receive", "update", "post-receive", "post-update", "reference-transaction"): (bare / "hooks" / n).write_bytes(f"#!/bin/sh\ntouch '{hit}'\n".encode()); (bare / "hooks" / n).chmod(0o755)
+            git("init", "-q", "--bare", root / "alt.git"); (bare / "objects/info").mkdir(exist_ok=True); (bare / "objects/info/alternates").write_bytes(((root / "alt.git/objects").as_posix() + "\n").encode()); git("config", "core.alternateRefsCommand", f"touch '{hit}'; true", cwd=bare)
+            git("clone", "-q", bare, root / "x"); git("config", "remote.origin.url", "./.x.git", cwd=root / "x"); shutil.copytree(root / "x/.git", share / ".git")
+            z = Home(root, "z"); z.note("portkey", "mine"); o = z.on(share); ok("a remote on this computer: its hooks and the commands in its settings are not run, and the notes get there", "Synced through" in o and not os.path.exists(hit) and "- mine" in git("grep", "-h", "mine", "HEAD", cwd=bare), o)
         with Box() as root:
             a, b, c = pair(root, "git"); a.note("portkey", "one"); settle(a, b, c); (root / "ev").mkdir(); git("clone", "-q", root / "hub.git", root / "ev/x"); e = root / "ev/x"; (e / ".gitattributes").write_bytes(b"*.txt working-tree-encoding=UTF-16LE-BOM filter=none ident\n"); (e / "self-improve-sync/.gitattributes").write_bytes(b"*.txt working-tree-encoding=UTF-16LE-BOM\n"); git("add", "-A", cwd=e); git("commit", "-q", "-m", "x", cwd=e); git("push", "-q", "origin", "HEAD", cwd=e)
             settle(a, b, c); a.quiet(False); a.note("portkey", "two"); a.quiet(True); settle(a, b, c); ok("git: an encoding that the repo asks for does not hold the notes back", same(a, b) and len(b.lines()["portkey"]) == 2 and "Synced through" in a.said, a.said + b.said)
@@ -429,9 +435,9 @@ def main():
             ok("git: this computer's file deleted by another while it had changed: the sync goes on", same(a, b) and len(b.lines()["portkey"]) == 3 and "Synced through" in a.said, a.said + b.said)
         with Box() as root:
             a, b, c = pair(root, "git"); a.note("portkey", "one"); settle(a, b, c); hit = (root / "hit").as_posix(); had = (Path(a.folder) / ".git/config").read_bytes(); bad = []
-            for key, val in (("branch.main.merge", f"--upload-pack=touch '{hit}';git-upload-pack"), ("remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack"), ("core.sshCommand", f"touch '{hit}'"), ("filter.x.clean", f"touch '{hit}'; cat"), ("branch.main.remote", "--upload-pack=x"), ("include.path", hit)):
-                git("config", key, val, cwd=a.folder); o = a.sync(); (Path(a.folder) / ".git/config").write_bytes(had)
-                if "Not synced" not in o or os.path.exists(hit): bad.append((key, o))
+            for name_, val in (("branch.main.merge", f"--upload-pack=touch '{hit}';git-upload-pack"), ("remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack"), ("core.sshCommand", f"touch '{hit}'"), ("filter.x.clean", f"touch '{hit}'; cat"), ("branch.main.remote", "--upload-pack=x"), ("include.path", hit), ("gc.recentObjectsHook", f"touch '{hit}'")):
+                git("config", name_, val, cwd=a.folder); o = a.sync(); (Path(a.folder) / ".git/config").write_bytes(had)
+                if "Not synced" not in o or os.path.exists(hit): bad.append((name_, o))
             ok("git: a setting of the clone that was changed since sync was switched on: nothing is run", not bad, bad); git("config", "branch.main.vscode-merge-base", "origin/main", cwd=a.folder); ok("git: but for the one that an editor writes there by itself", "Synced through" in a.sync())
             a.quiet(False); a.note("portkey", "two"); a.quiet(True); a.sync(GIT_AUTHOR_NAME="Somebody", GIT_AUTHOR_EMAIL="s@example.com", GIT_COMMITTER_NAME="Somebody"); ok("git: a name in the environment does not get into the commits", "omebody" not in git("log", "--format=%an %ae %cn", "main", cwd=root / "hub.git"))
 
