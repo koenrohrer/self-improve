@@ -186,9 +186,9 @@ function Put-Note($t, $n) {      # write the lines, or take a topic file away th
 
 # ---------- commands ----------
 function Invoke-Note {
-  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; session = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
-  for ($i = 1; $i -lt $rest.Count; $i++) {
-    if ($rest[$i] -cmatch '^--(found|replace|remove|from|session|dir)$') { $o[$Matches[1]] = [string]$rest[++$i] }
+  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
+  for ($i = 1; $i -lt $rest.Count; $i++) {      # --answer is known, so that the command runs; it is not compared here
+    if ($rest[$i] -cmatch '^--(found|replace|remove|from|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
     elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
     else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--asked], with the fact piped in." }
   }
@@ -293,6 +293,7 @@ function Invoke-History {
 }
 function Test-Counts($a, $b, [int]$want) { return $a.where -ceq $b.where -and $a.undoes -le $want -and -not $script:GONE[$a.id] }      # does change a, later than b in the same file, still count
 function Invoke-Undo {
+  $left = @(); for ($i = 0; $i -lt $rest.Count; $i++) { if ($rest[$i] -cmatch '^--(session|answer)$') { $i++ } else { $left += [string]$rest[$i] } }; $rest = $left
   if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
   if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
   try {
@@ -400,6 +401,8 @@ try {
     'undo' { Invoke-Undo }
     'pause' { Invoke-Pause 'paused' }
     'resume' { Invoke-Pause 'resumed' }
+    'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
+    'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
     default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
   }
 } catch {
