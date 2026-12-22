@@ -33,3 +33,11 @@ the notes cannot be switched on in another app), Ubuntu 26.04 and macOS 15 and o
 ## What this cannot show
 
 Codex and Copilot were not run. How many people had the notes switched on in one of them is not known.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50943431987) and on the user's Mac, after the plan was pushed (`data/e204_a_page_that_opens.json`). **Not released: three of the 12 runs, those on Windows, gave no counts.** The probe puts the plugin into a folder
+whose name can have a quote in it and starts bash with that path on the command line. On Windows the quote gets lost on the way ("it's" became "its"), so there was no script to run and the probe stopped. Hooks are not started that way: they get the path from a
+variable. The other nine runs hold every condition: on the two Macs 56 to 84 of 200 pages per seed could not be read with r, all with the notes on in another app, and none with v; on Ubuntu none with either; every other page was the same.
+
+Experiment 205 is the declared second attempt, with the same patch.

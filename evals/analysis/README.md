@@ -1381,6 +1381,8 @@ Experiment 202 (`experiments/E202-undo-second-attempt.md`): every change to a no
 
 Experiment 203 (`experiments/E203-a-line-of-its-own.md`): a rule on the line after a task was noticed 46 to 51 times and is now noticed 79 to 82 times, as often as on the same line.
 
+Experiment 204 (`experiments/E204-a-page-that-opens.md`): on Macs with the notes on in Codex or Copilot, 56 to 84 of 200 notes pages could not be read, and none with the fix. Not released: the probe stopped on Windows.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
