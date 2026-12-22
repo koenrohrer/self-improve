@@ -135,21 +135,22 @@ index c1a6e0c4..ecd56810 100644
    printf '%s\n' "$line$extra$idnote$toldcue$wblock$late"
    return 0
 diff --git a/hooks/lib/session-start.sh b/hooks/lib/session-start.sh
-index 64d668d1..d2243fbe 100644
+index 64d668d1..aa2340b6 100644
 --- a/hooks/lib/session-start.sh
 +++ b/hooks/lib/session-start.sh
-@@ -117,7 +117,7 @@ mode_session_start() {
+@@ -117,7 +117,8 @@ mode_session_start() {
    done
  
    # Notes that outgrew what should load in every session move out, under the same lock as a note being written.
 -  if note_lock; then layer_notes; note_unlock; fi
-+  if note_lock; then layer_notes; track_write "$here" tidy "" ""; ( track_keys "$here" ); note_unlock; fi
++  if note_lock; then layer_notes; ( track_keys "$here" ); note_unlock; fi
++  printf '%s\n' "$T" >> "$SI/track.new" 2>/dev/null      # a day and no topic: the end of this turn, which nobody waits for, counts and lets go of notes that are gone
  
    # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
    hook_dir; refresh_page "$DIR"
 diff --git a/hooks/lib/track.sh b/hooks/lib/track.sh
 new file mode 100644
-index 00000000..535fb696
+index 00000000..990b1677
 --- /dev/null
 +++ b/hooks/lib/track.sh
 @@ -0,0 +1,163 @@
@@ -157,7 +158,7 @@ index 00000000..535fb696
 +
 +# ---------- the track record ----------
 +# The prompt hook adds one line to track.new for a request that notes came up for: the day, the topics it was about, and "=" with a note it quoted.
-+# Everything else happens here, at the end of a turn, when a note is saved, taken back or re-checked and at the start of a session: the lines go into track.tsv, one line per
++# Everything else happens here, at the end of a turn and when a note is changed, taken back or re-checked: the lines go into track.tsv, one line per
 +# note with a count: times it came up, last day, corrections, re-checks, last day, the note's words. A note is known by its words, without its
 +# bracket: a file with another name, a topic that moves out of the session and a new month change nothing, and the same sentence in two places has one
 +# record. A record goes when its note is in no file and in none of the last 100 changes, so it holds no words the notes and the history do not hold.

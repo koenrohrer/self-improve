@@ -35,10 +35,10 @@ index 28d708ed..82cb46f7 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_track.py b/dev/test_track.py
 new file mode 100644
-index 00000000..a37ae3a0
+index 00000000..7709c7e5
 --- /dev/null
 +++ b/dev/test_track.py
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,176 @@
 +#!/usr/bin/env python3
 +"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N] [--first SEED]
 +
@@ -61,8 +61,9 @@ index 00000000..a37ae3a0
 +    def read(self, rel): p = self.c / rel; return p.read_bytes().decode() if p.exists() else ""
 +    def run(self, *args, **k):
 +        out = self.call(*args, **k)
-+        if args[0] in ("note", "undo"): self.call("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": self.proj.as_posix()}))          # the turn in which something was saved ends, as every turn does
++        if args[0] in ("note", "undo"): self.turn_ends()          # the turn in which something was saved ends, as every turn does
 +        return out
++    def turn_ends(self): return self.call("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": self.proj.as_posix()}))
 +    def call(self, *args, stdin="", env=None):
 +        e = {"HOME": str(self.root / "home"), "USERPROFILE": str(self.root / "home"), "SELF_IMPROVE_TODAY": self.day, "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
 +             "SELF_IMPROVE_STEER": "full", "PATH": os.environ["PATH"], **({"LANG": "en_US.UTF-8"} if sys.platform == "darwin" else {}), **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}, **(env or {})}
@@ -182,8 +183,14 @@ index 00000000..a37ae3a0
 +    if not NT: (b.root / "link").symlink_to(b.proj); b.put(b.c / "self-improve/repos.list", f"{b.root}/link\n{b.proj}\n"); ok("a repo that is also reached through a link is listed once", b.run("track").count(F) == 1, b.run("track"))
 +    # a secret that somebody wrote into a note by hand is not kept here once the note is gone
 +    word = "hunter" + "2Zq9xKp42LmW8"; b.put(b.c / "rules/vault.md", MARK + f"# Vault\n- The admin password is {word} (2026-12, told by user)\n- The vault is read by the platform team (2026-12, told by user)\n")
-+    b.start(); b.ask("who reads the vault"); b.start("s2"); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
++    b.start(); b.ask("who reads the vault"); b.turn_ends(); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
 +    ok("a removed line that held a secret leaves no trace in the record", was and not [p for p in (b.c / "self-improve").glob("track*") if word in p.read_text(errors="replace")], b.read("self-improve/track.tsv"))
++    # what others would wait for is done at the end of the turn
++    b.put(b.c / "rules/hand.md", MARK + "# Hand\n- Hand made notes go too (2026-12, told by user)\n- The hand book is blue (2026-12, told by user)\n"); b.start(); b.ask("look at the hand notes"); b.turn_ends(); T, KEYS = (b.c / "self-improve" / x for x in ("track.tsv", "track.keys"))
++    for p in (T, KEYS): os.utime(p, (1.7e9, 1.7e9))
++    b.call("note", "gateway", stdin="A new key is announced on Monday\n"); ok("a save neither counts nor reads the telling words again when nothing came up", T.stat().st_mtime == KEYS.stat().st_mtime == 1.7e9)
++    b.put(b.c / "rules/hand.md", MARK + "# Hand\n- The hand book is blue (2026-12, told by user)\n"); was = "Hand made" in T.read_text(encoding="utf-8"); b.start(); same = T.stat().st_mtime == 1.7e9; b.turn_ends()
++    ok("a line removed by hand leaves the record at the end of the next session's first turn, not at its start", was and same and "Hand made" not in T.read_text(encoding="utf-8") and "The hand book" in T.read_text(encoding="utf-8"), T.read_text(encoding="utf-8"))
 +    # no text in the session, and a long request in time
 +    b.put(b.c / "self-improve/notes/ledger.md", MARK + "# L\n- Every ledger row has a tenant (2026-12, told by user)\n"); b.start(); asks = ["add a flag to the export", "look at the gateway", "fix the ledger", "fyi the budget is monthly"]
 +    was = {p: p.read_bytes() for p in b.c.rglob("*") if p.is_file()}; said = [b.ask(x) for x in asks]; got = b.read("self-improve/track.new")
