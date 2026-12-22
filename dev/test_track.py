@@ -135,7 +135,7 @@ def cases():
     b.put(b.c / "self-improve/notes/ledger.md", MARK + "# L\n- Every ledger row has a tenant (2026-12, told by user)\n"); b.start(); asks = ["add a flag to the export", "look at the gateway", "fix the ledger", "fyi the budget is monthly"]
     was = {p: p.read_bytes() for p in b.c.rglob("*") if p.is_file()}; said = [b.ask(x) for x in asks]; got = b.read("self-improve/track.new")
     for p in [p for p in b.c.rglob("*") if p.is_file()]: p.write_bytes(was[p]) if p in was else p.unlink()
-    (b.c / "self-improve/track.keys").unlink(); ok("the record adds no text to a session", said == [b.ask(x) for x in asks] and got.count("\n") >= 3, (said, got))
+    (b.c / "self-improve/track.keys").unlink(missing_ok=True); ok("the record adds no text to a session", said == [b.ask(x) for x in asks] and got.count("\n") >= 3, (said, got))
     t = time.time(); out = b.ask("what went wrong? " + "2026-12-09 12:00:01 ERROR module x, status 7: failed (again) " * 200 + " in the ledger"); t = time.time() - t
     ok("a request of 12 KB with notes that wait is answered within the hook's 5 seconds", t < 5 and "notes on ledger" in out, f"{t:.1f} s")
 

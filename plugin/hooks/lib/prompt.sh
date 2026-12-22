@@ -514,7 +514,7 @@ mode_prompt() {
   return 0
 }
 
-flat_words() { local w; set -f; flat2=" "; for w in $prompt; do flat2+="${w//[^A-Za-z0-9_-]/ } "; done; set +f; }      # flat2 = the request as plain words between blanks. Word by word: a Mac's bash needs 40 seconds for 12 KB when it replaces in the whole text at once
+flat_words() { local w; [ "${BASH_VERSINFO[0]}" -gt 3 ] && { flat2=" ${prompt//[^A-Za-z0-9_-]/ } "; return; }; set -f; flat2=" "; for w in $prompt; do flat2+="${w//[^A-Za-z0-9_-]/ } "; done; set +f; }      # flat2 = the request as plain words between blanks. Word by word on a Mac: its old bash needs 40 seconds for 12 KB when it replaces in the whole text
 topic_hit() {  # is the request (flat2) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
   # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
   local kw khits=0 kdone=" "
