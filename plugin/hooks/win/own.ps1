@@ -172,6 +172,8 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
   if ($json.Length -gt 500000) { return $late }
   $at = { param($t, $k) [regex]::Match($t, "`"$k`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value }
   $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
+  # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
+  if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
   if ($shell) {
     # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
     $cmd = Own-Bare (& $at $json 'command')
