@@ -1,6 +1,6 @@
 diff --git a/hooks/lib/try.sh b/hooks/lib/try.sh
 new file mode 100644
-index 00000000..ff5629ff
+index 00000000..156272c5
 --- /dev/null
 +++ b/hooks/lib/try.sh
 @@ -0,0 +1,423 @@
@@ -64,13 +64,13 @@ index 00000000..ff5629ff
 +try_arg() {  # try_arg TEXT: is what stands next, behind TEXT, surely an argument of a program, and not the program, a script it runs or a setting? In doubt it is not
 +  local z="$1" re=\"[^\"]*\"\|\'[^\']*\' s w nl=$'\n' on=$'\\\n' runs='^(bash|sh|zsh|dash|ksh|fish|python[0-9.]*|node|tsx|ts-node|ruby|perl|php|lua|Rscript|java|deno|bun|just|npm|pnpm|yarn|npx|make)$'
 +  local wraps='^(env|exec|command|builtin|nohup|time|nice|ionice|xargs|eval|timeout|setsid|stdbuf|chroot|find|parallel|watch|flock|script|strace|arch|caffeinate|unshare|busybox|trap|source|\.|for|case|select|function|coproc|if|while|until)$'
-+  while [[ $z == *"$on"* ]]; do z="${z%%"$on"*} ${z#*"$on"}"; done                                       # a line that goes on
++  while [[ $z == *"$on"* ]]; do z="${z%%"$on"*}${z#*"$on"}"; done                                       # a line that goes on
 +  [[ $z != *'\'* && $z != *\`* && $z != *'$('* && $z != *'<('* && $z != *'>('* ]] || return 1
 +  while [[ $z =~ $re ]]; do z="${z%%"${BASH_REMATCH[0]}"*}Q${z#*"${BASH_REMATCH[0]}"}"; done
 +  while [[ $z =~ [0-9]*\>\&[0-9-] ]]; do z="${z%%"${BASH_REMATCH[0]}"*} ${z#*"${BASH_REMATCH[0]}"}"; done
-+  [[ ! $z =~ (^|[[:space:]])# && $z != *'>|'* && $z != *'&>'* ]] || return 1
++  [[ ! $z =~ (^|[][[:space:]\;\&\|\(\)])# && ! $z =~ \>\||\&\>|[\<\>]\&|\<\< ]] || return 1
 +  z="${z%%[\"\']*}"                                       # an open quote: where it begins is what counts
-+  while [[ $z == *"$nl"* ]]; do z="${z%%"$nl"*};${z#*"$nl"}"; done; s="${z##*[;&|(]}"
++  while [[ $z == *"$nl"* ]]; do z="${z%%"$nl"*};${z#*"$nl"}"; done; s="${z##*[;&|(]}"; [[ $s != *[\<\>]* ]] || return 1
 +  while [[ $s =~ ^[[:space:]]*(do|then|else|!|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+ ]]; do s="${s#"${BASH_REMATCH[0]}"}"; done
 +  [[ $s =~ ^[[:space:]]*(\[|[A-Za-z0-9_./-]+)[[:space:]]+(.*)$ ]] || return 1
 +  w="${BASH_REMATCH[1]##*/}"; s="${BASH_REMATCH[2]}"
