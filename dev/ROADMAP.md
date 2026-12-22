@@ -471,6 +471,7 @@ step behind its own experiment with the plan committed first:
      Experiment 216: the notes folder in any capitals, and a line break in a check. **0.2.128.**
      Experiment 217: long requests on a Mac. Not released: on Linux and Windows they are slow for another reason; 218 is the second attempt.
      Experiment 218: long requests on every system, and curly apostrophes. **0.2.129.**
+     Experiment 219: a password next to a user id, second try. Not released: too many harmless lines refused; the limit stays.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

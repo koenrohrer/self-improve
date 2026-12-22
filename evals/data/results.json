@@ -13201,6 +13201,69 @@
     "v, up to 40,000 letters": 0.31
    },
    "decision": "released as 0.2.129"
+  },
+  "E219": {
+   "question": "does an id with a complete value of its own still cover the secret behind it",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.129",
+   "stopped_behind_an_id": {
+    "before": 0,
+    "after": 132,
+    "of": 132
+   },
+   "harmless_sentences_refused": {
+    "before": 0,
+    "after": 10,
+    "of": 192
+   },
+   "creddata": {
+    "held": {
+     "r": {
+      "caught": [
+       2607,
+       5398
+      ],
+      "false alarms": [
+       608,
+       19716
+      ]
+     },
+     "v": {
+      "caught": [
+       2632,
+       5398
+      ],
+      "false alarms": [
+       630,
+       19716
+      ]
+     }
+    },
+    "tune": {
+     "r": {
+      "caught": [
+       8409,
+       9887
+      ],
+      "false alarms": [
+       317,
+       25997
+      ]
+     },
+     "v": {
+      "caught": [
+       8412,
+       9887
+      ],
+      "false alarms": [
+       318,
+       25997
+      ]
+     }
+    }
+   },
+   "decision": "not released: over the limits for false alarms; the known limit stays"
   }
  }
 }

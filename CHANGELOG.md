@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.129 (no new version: nothing a session loads has changed)
+
+- **Experiment 219, not released: a password next to a user id.** The second repair stops all made-up lines of this kind, but refuses too many harmless ones: 22 more on public code, and 10 of 192 made-up sentences. The limit stays and is described in `docs/limits.md`.
+
 ## 0.2.129
 **Long requests are looked at in time, and a curly apostrophe counts.**
 

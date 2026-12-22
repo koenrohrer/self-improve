@@ -42,7 +42,8 @@ ok("every experiment has its plan in evals/analysis/experiments", not missing, m
 no_result = [k for k in exps if k in docs and "## Result" not in docs[k].read_text()]
 ok("every recorded experiment's plan ends in a result", not no_result, no_result)
 planned = sorted(k for k in docs if k > n)
-ok("at most one experiment is planned and not yet recorded", len(planned) <= 1, planned)
+waiting = re.findall(r"\*\*Last experiment:\*\* \d+\. Planned and waiting: ([\d, ]+)\.", T("dev/HANDOFF.md")); waiting = [int(x) for x in waiting[0].split(",")] if waiting else []
+ok("every experiment that is planned and has no result yet is named in the handover, and no other", planned == waiting, f"planned {planned}, named {waiting}")
 cl = T("CHANGELOG.md"); road = T("dev/ROADMAP.md"); ana = T("evals/analysis/README.md")
 recent = [k for k in exps if k >= 89]   # the record was kept this way from experiment 89 on
 for name, text in (("changelog", cl), ("roadmap", road), ("analysis README", ana)):

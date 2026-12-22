@@ -82,3 +82,13 @@ the variant of 207 did. The tuning half cannot tell: it has only two harmless li
 - Still let through, as today: "AWS account id 4411, secret access key: ...", `client_id=$ID client_secret=...`, "user id - jdoe, password - ...", "The user id app has the password ...".
 - The harmless sentences all end in a UUID. Whether people write such notes, and how often, is not known.
 - The trial wordings were made up by the session that made n; the counted ones too, before n was scored but by the same hand.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51109079107) and on the user's Mac, after the plan was pushed (`data/e219_an_id_with_a_complete_value.json`). **Not released: conditions 3, 4 and 5 do not hold.**
+
+- Condition 3: in the counted wordings n stopped 95 or 96 of 96 secrets (r 0), but refused 10 of 192 harmless sentences in every run (r 0); 2 in 100 were allowed, which is 3.
+- Condition 4: on the held-out half of CredData n caught 2,632 of 5,398 credentials (r 2,607) and refused 630 harmless lines (r 608): 22 more, 20 were allowed. The plan had named this as doubtful.
+- Condition 5: in one run of twelve, on GitHub's Mac, the 4 KB write took 17 ms longer; 5 were allowed. In the other two runs there it took less time or as much.
+
+Conditions 1 and 2 hold: all 132 secrets behind an id were stopped in every run (r 0). As the plan says, the limit stays and nothing is released. This was the second attempt after experiment 207; no third one is planned, because 25 credentials more for 22 harmless lines more is a poor trade.

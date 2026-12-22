@@ -1,0 +1,70 @@
+--- a/hooks/lib/import.sh
++++ b/hooks/lib/import.sh
+@@ -40,6 +40,7 @@
+     [ "$c" -ef "$f" ] && { F_LOAD[$1]="Claude Code loads it as CLAUDE.md"; return 0; }
+   done
+   [[ $IMP_AT == *" $name "* ]] && { F_LOAD[$1]="Claude Code loads it, because CLAUDE.md names it with @"; return 0; }
++  [ -f "$R/CLAUDE.local.md" ] && [[ $'\n'"$(<"$R/CLAUDE.local.md")"$'\n' == *$'\n@'"$name"$'\n'* ]] && { F_LOAD[$1]="Claude Code loads it, because CLAUDE.local.md names it with @"; return 0; }
+   [ "$name" = AGENTS.md ] || return 0
+   [ -f "$D/settings.json" ] && set="$(<"$D/settings.json")"
+   [[ $set == *'"claude-md-and-agents-md"'* ]] && { F_LOAD[$1]="Claude Code loads it, by the user's settings"; return 0; }
+@@ -307,7 +308,7 @@
+   [ "$IMP_ODD" = 0 ] || echo "Not opened, because the file name holds characters that cannot be seen: $IMP_ODD"
+   for w in "${IMP_LINKS[@]}"; do echo "Not opened, because it is a link or lies behind one: $w"; done
+   [ "${#NUM[@]}" -gt 1 ] || return 0
+-  [ "$IMP_SELF" = 1 ] && [ ! -e "$R/CLAUDE.local.md" ] && echo "Before saving under repo: that makes a CLAUDE.local.md, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Tell the user."
++  [ "$IMP_SELF" = 1 ] && [ ! -e "$R/CLAUDE.local.md" ] && echo "Before saving under repo: that makes a CLAUDE.local.md. With one, Claude Code no longer loads this repo's AGENTS.md by itself, so the save adds a line that does. Tell the user."
+   echo "To save what the user chose: import save <topic|repo> <numbers, such as 1,3,5-8, or all> --list $KEY --ok"
+ }
+ 
+@@ -358,6 +359,5 @@
+   [ -n "$out" ] && echo "$out"
+   echo "Chosen: $n. Saved: $saved."
+   [ -n "$twice" ] && echo "Say so in your reply: these lines are now in the notes and in $twice, which Claude Code loads as well. In this repo they load twice."
+-  [ "$IMP_SELF" = 1 ] && [ -f "$R/CLAUDE.local.md" ] && [[ "$(<"$R/CLAUDE.local.md")" != *@AGENTS.md* ]] && echo "Say so in your reply: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads its AGENTS.md by itself. A line @AGENTS.md in CLAUDE.local.md should bring it back (from the documentation, not tried); offer to add it."
+   return 0
+ }
+--- a/hooks/lib/note.sh
++++ b/hooks/lib/note.sh
+@@ -54,6 +54,23 @@
+   return 0
+ }
+ unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
++agents_md() {  # agents_md DIR, before the first CLAUDE.local.md there: with one, Claude Code no longer loads AGENTS.md by itself. AG = the lines that load it again, ABOVE = one in a folder further up
++  local d="$1" s re='"instructionFiles"[[:space:]]*:[[:space:]]*"([^"]*)"'
++  AG=(); ABOVE=""
++  while :; do
++    for s in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do      # one of these: it was not loaded before either. ~/.claude/CLAUDE.md does not count
++      [ -f "$d/$s" ] && ! [ "$d/$s" -ef "$D/CLAUDE.md" ] && { AG=(); ABOVE=""; return 0; }
++    done
++    for s in AGENTS.md .claude/AGENTS.md; do
++      [ -f "$d/$s" ] || continue
++      if [ "$d" = "$1" ]; then AG+=("@$s"); else ABOVE="${ABOVE:-$d/$s}"; fi
++    done
++    [[ $d == */* ]] && d="${d%/*}" || break
++    [ -n "$d" ] || break
++  done
++  [ -n "${AG[*]}$ABOVE" ] && [ -f "$D/settings.json" ] && [[ $(<"$D/settings.json") =~ $re ]] && [ "${BASH_REMATCH[1]}" != claude-md-or-agents-md ] && { AG=(); ABOVE=""; }      # the user chose which of the two files load
++  return 0
++}
+ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user), NT_NAME (file name): where the topic's notes live
+   local name="$1" first=""
+   NT_FILE="$RULES/$name.md"
+@@ -203,6 +220,8 @@
+   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
+     note_head "$name"; cur=("${HEADING[@]}")
+   fi
++  local AG=() ABOVE=""
++  if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
+   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1))
+   for line in "${new[@]}"; do
+     fact_text "$line"; low="$FT"
+@@ -241,6 +260,8 @@
+     fi
+   done
+   for line in "${said[@]}"; do echo "$line"; done
++  [ "${#AG[@]}" -gt 0 ] && echo "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, ${AG[*]}, loads it as before."
++  [ -n "$ABOVE" ] && echo "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $ABOVE here. In /config, Project instructions: claude-md-and-agents-md loads both."
+   [ -n "$otherwise" ] && echo "$otherwise"
+   for mv in "${MOVED_OUT[@]}"; do
+     echo "Moved: $mv.md -> ~/.claude/self-improve/notes/$mv.md. The notes that load in every session passed $LAYER_BUDGET characters, so this topic is now read only when a task is about it. Say so in one line of your reply and give this place, not the old one: a \`Saved:\` line printed earlier for $mv.md shows the old place, so where your reply repeats such a line, write it with the new place. A line \`pin: $mv\` in the settings keeps a topic loaded."
