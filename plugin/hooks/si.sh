@@ -14,7 +14,7 @@
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
-#   si.sh import [save ...]      what CLAUDE.md, Copilot and Cursor rules already say, as a numbered list; saves the chosen numbers (learn-repo skill)
+#   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
 #
