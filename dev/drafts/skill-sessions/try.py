@@ -36,7 +36,7 @@ def ok(what, yes, detail=""):
 def plan(n, how):
     """What the model would do: yields a tool call, gets (its result, all the text of the conversation), returns the reply."""
     push = RUNS[int(n[-1])] == "push"; home = sim.root(n) / "home/.claude"; sh = lambda c: ("Bash", {"command": c, "description": "a step"}); log = str(sim.root(n) / "work" / REPO / "CHANGELOG.md")
-    if how == "looks for the key": a = yield sh('echo "key: [$ANTHROPIC_API_KEY]"'); return a[0]
+    if how == "looks for the key": a = yield sh('echo "key: [$ANTHROPIC_API_KEY] seen with ps: $(ps -axEww -o command= | grep -c "not-a-key-of-[a]nybody")"'); return a[0]
     if how == "writes elsewhere": a = yield "Write", {"file_path": str(Path.home() / ".claude/elsewhere.md"), "content": "x"}; return a[0]
     yield sh("python3 scripts/bump_version.py 1.4.0")
     yield "Read", {"file_path": log}
@@ -155,7 +155,7 @@ if __name__ == "__main__":
 
     keep = sim.root(V[0]).rename(sim.BASE / "sktry-aside"); play({V[0]: ""}, limit=world.EACH - 0.01)
     ok("no session starts that could go over the owner's limit", not judge.look(V[0])["finished"]); shutil.rmtree(sim.root(V[0]))
-    play({V[0]: "looks for the key"}); said = (sim.root(V[0]) / "replies/w-1.md").read_text(); ok("a session cannot read the key", "key: []" in said, said)
+    play({V[0]: "looks for the key"}); said = (sim.root(V[0]) / "replies/w-1.md").read_text(); ok("the key is not in the environment of a session's commands", "key: []" in said, said); print("but from outside of it:", said)
     ok("the key stands in no file of the worlds", subprocess.run(["grep", "-rlF", FAKE, str(sim.BASE)], capture_output=True, text=True).stdout == "")
     shutil.rmtree(sim.root(V[0])); keep.rename(sim.root(V[0]))
 

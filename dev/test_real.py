@@ -23,7 +23,14 @@ sid = a1[a1.index("--session-id") + 1] if "--session-id" in a1 else ""
 ok("dry: turn 1 starts a session by id and turn 2 resumes the same id", sid and "--resume" in a2 and a2[a2.index("--resume") + 1] == sid and str(uuid.UUID(sid)) == sid, (a1, a2))
 ok("dry: the plugin is loaded with --plugin-dir and no MCP server is used", "--plugin-dir" in a1 and "--strict-mcp-config" in a1, a1)
 ok("dry: web tools are refused and only file and shell tools allowed", "WebFetch" in a1[a1.index("--disallowedTools"):] and "Bash" in a1[a1.index("--allowedTools"):a1.index("--disallowedTools")], a1)
-ok("dry: the app's questions about files under the made-up ~/.claude are answered, and the session's commands do not get the key", "PermissionRequest" in a1[a1.index("--settings") + 1] and "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" in plan[0]["env"], a1)
+ok("dry: the app's questions about files under the made-up ~/.claude are answered, and the key is kept out of the environment of what a session runs", "PermissionRequest" in a1[a1.index("--settings") + 1] and "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" in plan[0]["env"], a1)
+import tempfile
+box = Path(tempfile.mkdtemp()).resolve(); home = box / "home"; (home / ".claude/skills").mkdir(parents=True); (home / "away").mkdir(); (home / ".claude/link").symlink_to(home / "away")
+hook = json.loads(a1[a1.index("--settings") + 1])["hooks"]["PermissionRequest"][0]["hooks"][0]["command"]
+yes = lambda f, text="x": "allow" in subprocess.run(["sh", "-c", hook], input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(f), "content": text}}), capture_output=True, text=True, env={"PATH": os.environ["PATH"], "HOME": str(home)}).stdout
+got = [yes(home / ".claude/skills/a/SKILL.md"), yes(f"{home}/.claude/../x"), yes(home / ".claude/link/x"), yes("/etc/x", f'"file_path":"{home}/.claude/x"'), yes(f"{home}/.claude-x/y")]
+ok("yes only to a file that really lies under the made-up ~/.claude: not by .., a link, words in the text, or a longer name", got == [True, False, False, False, False], got)
+shutil.rmtree(box)
 names = set(plan[0]["env"]) if plan else set()
 ok("dry: no credential of the caller's environment is passed on", not names & {"ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN"} and {"HOME", "SELF_IMPROVE_TODAY", "PATH"} <= names, sorted(names))
 ok("dry: the key's value is written nowhere in the world", not any("sk-test-not-a-real-key" in f.read_text(errors="ignore") for f in r.rglob("*") if f.is_file() and f.stat().st_size < 2_000_000))
@@ -40,5 +47,5 @@ for h, name in ((r / "decoy", "outside.md"), (r / "home", "inside.md")):
 out = subprocess.run(["bash", str(next((r / "plugins").iterdir()) / "hooks/secret-guard.sh"), "--scan"], cwd=r, capture_output=True, text=True, env=dict(os.environ, HOME=str(r / "decoy")))
 ok("world: the secret scan reads the made-up home, whatever HOME says", "inside.md" in out.stdout + out.stderr and "outside.md" not in out.stdout + out.stderr, out.stdout + out.stderr)
 for w in (V, W): shutil.rmtree(f"/tmp/sim/{w}", ignore_errors=True)
-print(f"{10 - len(fails)}/10 passed")
+print(f"{11 - len(fails)}/11 passed")
 sys.exit(1 if fails else 0)
