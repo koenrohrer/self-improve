@@ -1,0 +1,133 @@
+# self-improve helper, one part: which notes are loaded in every session and which wait until they are needed. si.sh loads it and says for which commands.
+
+# ---------- two layers of notes ----------
+# Every file in the rules folder is loaded into every session, so what sits there has a budget
+# (`loaded_notes`, 3,000 characters; 0 switches this off). When the notes outgrow it, whole topic files
+# move to $COLD, the one written longest ago first. Working style, conventions and about-me stay: they apply to
+# every request. An index in the rules folder lists what was moved, with a few words per topic, and the
+# prompt hook names a topic's file when a request mentions the topic. A `pin: <topic>` line in the
+# settings keeps a topic loaded.
+STOP_WORDS=' about above after again always also another before being below between both cannot could does doing done down during each either every from have having here into just like more most must need needs never only other over same should some such than that their them then there these they this those through under until very were what when where which while with without would your will goes gets only uses used using make makes made named name names called lives comes come holds hold file files line lines told user found claude check repo repos rule rules '
+topic_keys() {  # topic_keys FILE TOPIC -> KEYS = up to 10 telling words from the file's notes, NFACTS = how many notes
+  local line w n low picked seen=" $2 ${2//-/ } "
+  KEYS=""; NFACTS=0
+  read_lines "$1"
+  for line in "${L[@]}"; do
+    is_fact "$line" || continue
+    NFACTS=$((NFACTS + 1))
+    fact_text "$line"
+    if (( BASH_VERSINFO[0] >= 4 )); then low="${FT,,}"; else low="$(printf '%s' "$FT" | tr '[:upper:]' '[:lower:]')"; fi
+    low="${low//[^a-z0-9_]/ }"
+    picked=0
+    for w in $low; do
+      [ "${#w}" -ge 4 ] || continue
+      [[ $w =~ ^[0-9_]+$ ]] && continue
+      [[ $STOP_WORDS == *" $w "* || $seen == *" $w "* ]] && continue
+      # the singular and the plural of one word are one word: keeping both spends two of the ten on it, and a
+      # request that holds it once would count as holding two of the topic's words
+      [[ $seen == *" ${w}s "* || $seen == *" ${w%s} "* ]] && continue
+      seen+="$w "; KEYS+="${KEYS:+ }$w"; picked=$((picked + 1))
+      [ "$picked" -ge 3 ] && break
+    done
+  done
+  n=0; low=""
+  for w in $KEYS; do n=$((n + 1)); [ "$n" -le 10 ] && low+="${low:+ }$w"; done
+  KEYS="$low"
+}
+write_index() {  # rewrite the index of topics that are not loaded; no such topics, no index
+  # The index loads in every session too, so it has a bound of its own: the topics written most recently get
+  # a line with their count and a few words, up to about 1,200 characters of such lines; the rest are listed
+  # by name. The prompt hook still knows every topic's words (the .keys file), whatever the index spells out.
+  local f first name W2=() keys=() short n w order line full=0 rest=""
+  order="$(ls -t "$COLD" 2>/dev/null)"       # newest first
+  while IFS= read -r line; do
+    line="${line%$'\r'}"
+    [[ $line == *.md ]] || continue
+    f="$COLD/$line"
+    [ -f "$f" ] || continue
+    IFS= read -r first < "$f" || true
+    [[ $first == *"$MARK"* ]] || continue
+    name="${line%.md}"
+    topic_keys "$f" "$name"
+    [ "$NFACTS" -gt 0 ] || { rm -f "$f" 2>/dev/null; continue; }
+    keys+=("$name"$'\t'"$KEYS")
+    if [ "$full" -le 1200 ]; then
+      short=""; n=0
+      for w in $KEYS; do n=$((n + 1)); [ "$n" -le 5 ] && short+="${short:+, }$w"; done
+      line="- $name ($NFACTS): $short"
+      W2+=("$line"); full=$((full + ${#line} + 1))
+    else
+      rest+="${rest:+, }$name"
+    fi
+  done <<< "$order"
+  if [ "${#W2[@]}" = 0 ]; then rm -f "$INDEX" "$COLD/.keys" 2>/dev/null; return 0; fi
+  [ -n "$rest" ] && W2+=("" "Saved longer ago, listed by name only: $rest.")
+  W=("$INDEX_MARK" "# More of your notes, kept out of the session until needed" "Each line is a topic with saved notes: its name, how many, and a few of their words; topics saved longer ago are listed by name only, at the end. Before you work on one of these topics, read \`~/.claude/self-improve/notes/<topic>.md\` (\`%USERPROFILE%\\.claude\\...\` on Windows). Those notes hold like the ones that are loaded." "" "${W2[@]}")
+  write_file "$INDEX"
+  W=("${keys[@]}"); write_file "$COLD/.keys"
+}
+layer_notes() {  # move topics out of, or back into, the folder that loads in every session
+  local budget f first name total=0 names=() sizes=() body pins=" " line i order re='^[[:space:]]*-?[[:space:]]*pin:[[:space:]]*([A-Za-z0-9_-]+)'
+  setting loaded_notes 3000; budget="$V"
+  [[ $budget =~ ^[0-9]{1,6}$ ]] || budget=3000
+  budget=$((10#$budget))
+  MOVED_OUT=(); LAYER_BUDGET="$budget"      # for the caller: which topics this call moved out of the loaded notes
+  for line in "${SET[@]}"; do [[ $line =~ $re ]] && pins+="${BASH_REMATCH[1]} "; done
+  # a pinned topic, and every topic when the budget is switched off, comes back
+  for f in "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    name="${f##*/}"; name="${name%.md}"
+    if { [ "$budget" = 0 ] || [[ $pins == *" $name "* ]]; } && [ ! -e "$RULES/$name.md" ]; then mv -f "$f" "$RULES/$name.md" 2>/dev/null; fi
+  done
+  local a b
+  for f in "$COLD"/*.md; do
+    [ -f "$f" ] || continue
+    name="${f##*/}"
+    [ -f "$RULES/$name" ] || continue
+    IFS= read -r first < "$RULES/$name" || true
+    [[ $first == *"$MARK"* ]] || continue
+    read_lines "$RULES/$name"; a=("${L[@]}")
+    read_lines "$f"; b=("${L[@]}")
+    W=("${a[@]}")
+    for line in "${b[@]}"; do
+      is_fact "$line" || continue
+      i=0; for body in "${a[@]}"; do [ "$body" = "$line" ] && i=1; done
+      [ "$i" = 0 ] && W+=("$line")
+    done
+    write_file "$RULES/$name" && rm -f "$f" 2>/dev/null
+  done
+  if [ "$budget" -gt 0 ]; then
+    for f in "$RULES"/*.md; do
+      [ -f "$f" ] || continue
+      IFS= read -r first < "$f" || true
+      [[ $first == *"$MARK"* ]] || continue
+      body="$(<"$f")"; total=$((total + ${#body}))
+      name="${f##*/}"; name="${name%.md}"
+      case "$name" in working-style|working-style-notes|conventions|conventions-notes|about-me|about-me-notes) continue ;; esac
+      [[ $pins == *" $name "* ]] && continue
+      [ -e "$COLD/$name.md" ] && continue
+      names+=("$name"); sizes+=("${#body}")
+    done
+    if [ -f "$INDEX" ]; then body="$(<"$INDEX")"; total=$((total + ${#body})); fi
+    if [ "$total" -gt "$budget" ] && [ "${#names[@]}" -gt 0 ]; then
+      mkdir -p "$COLD" 2>/dev/null
+      order="$(ls -tr "$RULES" 2>/dev/null)"       # oldest first
+      while IFS= read -r line; do
+        [ "$total" -gt "$budget" ] || break
+        line="${line%$'\r'}"; name="${line%.md}"
+        for (( i = 0; i < ${#names[@]}; i++ )); do
+          if [ "${names[$i]}" = "$name" ]; then
+            mv -f "$RULES/$name.md" "$COLD/$name.md" 2>/dev/null && { total=$((total - ${sizes[$i]})); MOVED_OUT+=("$name"); }
+            break
+          fi
+        done
+      done <<< "$order"
+    fi
+  fi
+  if [ -d "$COLD" ] || [ -f "$INDEX" ]; then
+    local keepW=("${W[@]}") keepL=("${L[@]}")
+    write_index
+    W=("${keepW[@]}"); L=("${keepL[@]}")
+  fi
+  return 0
+}
