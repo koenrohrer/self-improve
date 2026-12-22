@@ -35,3 +35,10 @@ Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the user's Mac: 12 runs.
 ## What this cannot show
 
 How often the guard gives no answer in daily use is not known; the doctor finds a broken one. A guard that runs and wrongly says "clean" is not part of this.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51122284306) and on the user's Mac, after the plan was pushed (`data/e229_no_check_no_save.json`). With a broken guard r saved 40 of 40 and showed the password from the old session in 20 of 20 homes; v saved and showed none, said so 40 times, lost no old line and still took lines out. With a working guard all 240 commands were
+the same. A save took 7 to 18 ms less with v, on Windows 105 to 126. Script checks: 1090 on Ubuntu, 1082 with bash 3.2, 1027 on Windows; the guard's 291 everywhere.
+
+Every condition holds: released in 0.2.131. The plan names 0.2.132. The owner has since asked for several changes in one version, so what was tested side by side (this one and experiments 228, 230, 231, 232, 233) comes out together.

@@ -1429,6 +1429,18 @@ Experiment 226 (`experiments/E226-agents-md-stays-loaded.md`): not released. The
 
 Experiment 227 (`experiments/E227-next-to-a-word.md`): not released. Nearly all keys next to a word were stopped, before about half, but one run was 7 ms slower, where 5 were allowed; repeated as experiment 233.
 
+Experiment 228 (`experiments/E228-a-merged-correction.md`): with `company_update: on` a correction a colleague merged reaches the next session without a command (20 of 20, before 0), and a folder somebody is working in is left alone.
+
+Experiment 229 (`experiments/E229-no-check-no-save.md`): when the secret guard ended with an error or was missing, notes were saved unchecked (40 of 40). Now nothing is saved or shown that could not be checked.
+
+Experiment 230 (`experiments/E230-a-long-paste.md`): one pattern over the whole input took up to 0.9 s in Git Bash; without it, and with less looked at there, a 500 KB paste takes 0.7 to 0.9 s instead of 2.1 to 2.9.
+
+Experiment 231 (`experiments/E231-windows-without-git-bash.md`): without Git Bash neither the rules nor the secret guard ran on Windows. Now both do, in PowerShell: 22 of 22 checks in the real app, 6 before.
+
+Experiment 232 (`experiments/E232-agents-md-stays-loaded.md`): the first note for a repo made a `CLAUDE.local.md`, and with one Claude Code stops loading `AGENTS.md`. The new file now loads it itself.
+
+Experiment 233 (`experiments/E233-next-to-a-word.md`): the guard's test for names never counted a change between a letter and a digit. Repaired: 175 to 177 of 180 made-up keys next to a word stopped, 67 to 93 before.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

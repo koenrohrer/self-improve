@@ -35,3 +35,10 @@ With `app`, on Ubuntu 24.04, macOS 15 and Windows Server 2025: the real Claude C
 ## What this cannot show
 
 Whether Claude passes the sentence on to the user. Notes for a repo that were saved before this version are not changed: whoever has such a `CLAUDE.local.md` has to add the line. On Windows without Git Bash the PowerShell script does not add the line yet.
+
+## Result
+
+Run on GitHub's machines (run 51122308288) and on the user's Mac, after the plan was pushed (`data/e232_agents_md_stays_loaded.json`). Where a save would switch the file off, v kept it loaded or said so in 20 of 20 repos, r in 0; in the 20 others both left the same file. In Claude Code 2.1.354 on Ubuntu, macOS and Windows the text of `AGENTS.md` was sent without a note, not with r's, and again with v's in all four kinds of repo that have the file themselves. Script checks: 1113 on Ubuntu, 1105 with bash 3.2,
+1050 on Windows; the guard's 291 everywhere.
+
+Every condition holds: released in 0.2.131. The plan names 0.2.135. The owner has since asked for several changes in one version, so what was tested side by side (this one and experiments 228, 229, 230, 231, 233) comes out together.

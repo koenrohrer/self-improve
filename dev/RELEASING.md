@@ -58,7 +58,9 @@ too.
 
 12. **Bump the version in one place of meaning.** (`python3 dev/release.py bump`.) The third number goes up by one, in the manifest and in
     every skill, by exact replacement of the old version string and never by a blanket replace. A first
-    or second number changes only on the owner's word. *Today:* `plugin/.claude-plugin/plugin.json` and
+    or second number changes only on the owner's word. Changes that are tested side by side
+    come out as one version, with one changelog entry that names every experiment; a change that does not
+    hold is left out (the owner's word, 2026-12-22). *Today:* `plugin/.claude-plugin/plugin.json` and
     each `plugin/skills/*/SKILL.md`.
 
 13. **Update every doc in the same commit as the plugin.** None is left for later:

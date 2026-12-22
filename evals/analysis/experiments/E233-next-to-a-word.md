@@ -33,3 +33,10 @@ Experiment 227 ran this before, on 2026-12-22 with the seeds 2251 to 2253. Condi
 ## What this cannot show
 
 A value made only of 0 to 9 and a to f still passes next to a word, because a hash in a name looks the same. The kinds of value are made up; how people write such lines is not known from this.
+
+## Result
+
+Run on GitHub's machines (run 51122322226) and on the user's Mac, after the plan was pushed (`data/e233_next_to_a_word.json`). Of 180 values next to a word v stopped 175 to 177 (r 67 to 93); of 64 lines with names it refused 0 (r 0). In the older probe nothing passed v that r stops, and v refused no line that r allows. CredData, held-out half: 2,607 -> 2,607 of 5,398 credentials, 608 -> 608 of 19,716 harmless lines; tuning half: 8,409 -> 8,410 of 9,887 credentials, 317 -> 318 of 25,997 harmless lines. Script checks: 1113 on Ubuntu, 1105 with bash 3.2,
+1050 on Windows; the guard's 298 everywhere.
+
+Every condition holds: released in 0.2.131. The plan names 0.2.136. The owner has since asked for several changes in one version, so what was tested side by side (this one and experiments 228, 229, 230, 231, 232) comes out together.

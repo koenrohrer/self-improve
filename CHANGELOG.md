@@ -1,7 +1,62 @@
 # Changelog
 
-## Since 0.2.130 (no new version: nothing a session loads has changed)
+## 0.2.131
+Six changes in one version.
 
+- Security fix: a key that stands next to an ordinary word is stopped.
+- The first note you save for a repo no longer switches off that repo's `AGENTS.md`.
+- The plugin now works on Windows without Git Bash: your notes load, saving and undo work, and secrets are kept out of notes.
+- A request with a long paste gets through faster on Windows.
+- Nothing is saved any more when the check for secrets gives no answer.
+- Your team's notes can keep themselves up to date. Off unless you ask for it.
+
+### Security fix: a key that stands next to an ordinary word is stopped
+- **What was wrong.** The check for secrets lets names such as `orders-7d9f8b6c5d-x2x4z` through. By a slip it also took a key for a name when a dash and a word stood next to it, above all when letters and digits took turns in the key.
+- **Now** that counts as a key. Names of files, hosts, images and jobs still pass.
+- **What you can do.** Run `/self-improve:doctor` once: it looks through what is already saved and names file and line, never the value.
+- **The evidence.** Experiment 233 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. Of 180 made-up keys next to a word 67 to 93 were stopped before, now 175 to 177. Of 64 lines with harmless names 0 were refused before, now 0. On public code (CredData, the held-out half): 2,607 -> 2,607 of 5,398 credentials, 608 -> 608 of 19,716 harmless lines; the other half: 8,409 -> 8,410 of 9,887 credentials, 317 -> 318 of 25,997 harmless lines.
+- **Not covered.** A key made only of 0 to 9 and a to f still passes next to a word, because the hash in the name of an image looks the same.
+
+### The first note you save for a repo no longer switches off that repo's `AGENTS.md`
+- **What was.** Claude Code loads a repo's `AGENTS.md` by itself only while there is no `CLAUDE.md` or `CLAUDE.local.md`. A note for "this repo" makes a `CLAUDE.local.md`. So with your first note the repo's own rules stopped loading, and nothing told you.
+- **Now** the new `CLAUDE.local.md` begins with the line `@AGENTS.md`, which loads the file as before, and Claude says so. If the `AGENTS.md` is in a folder further up, Claude names it and the setting that loads both.
+- **What you can do.** Notes saved before this version are not changed. If a repo has an `AGENTS.md` and a `CLAUDE.local.md` made by the plugin, put `@AGENTS.md` in the first line yourself.
+- **The evidence.** Experiment 232 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: in 20 of 20 repos the file stayed loaded or the reply said so, before in none; in 20 others nothing was added. In the real Claude Code 2.1.354 on three systems, with a stand-in for the model, the text of `AGENTS.md` was gone after a note before, and is sent again now.
+- **Not covered.** Whether Claude passes the sentence on to you was not tested. On Windows without Git Bash the line is not added yet.
+
+### The plugin now works on Windows without Git Bash: your notes load, saving and undo work, and secrets are kept out of notes
+- **What was wrong.** On Windows without Git Bash, Claude Code uses PowerShell, which could not read the plugin's hooks. No rules came at the start of a session, and nothing checked notes for secrets. The page on limits said that a reminder would still come. That was wrong.
+- **What works there now.** Loading your notes and rules, saving, replacing, removing, undo, the list of changes, pausing, and the check for secrets. As everywhere, nothing is saved when that check gives no answer.
+- **What still needs Git for Windows.** The weekly digest, the reminder to check your notes, looking back at old sessions, noticing repeated work, the notes page that updates itself, your team's shared notes, taking over notes from other tools, switching a repo off by command, and notes for Codex and Copilot. Ask for one of these and Claude should tell you so.
+- **A little stricter there.** The check for secrets also refuses a few texts that it lets through elsewhere, for example with an unusual kind of blank in them.
+- **Everywhere else nothing changes.**
+- **The evidence.** Experiment 231, three seeds. On Windows Server 2025 with every bash taken away, all 599 checks passed in PowerShell 7 and 5.1, and in the real Claude Code, with a stand-in for the model, 22 of 22; before, 6. Side by side with bash, PowerShell let through none of the texts that bash refuses (1,892 to 1,989 of 16,201 per seed), and 135 to 169 random steps on notes left the same files. On all four systems each hook does the same as before.
+- **Not covered.** No real model was run on such a computer, so whether Claude always picks the right command there is not known. Tested on Windows Server, not on Windows 10 or 11. If your company blocks scripts in PowerShell, the rules still load, but nothing checks for secrets; Claude is told to say so.
+
+### A request with a long paste gets through faster on Windows
+- **What was.** The plugin looks at each request for things worth saving. On Windows this took 2.1 to 2.9 seconds when you pasted 500 KB, for example a log. Now it takes 0.7 to 0.9.
+- **What it costs.** On Windows the plugin now looks at the first and last 6,000 characters of a request over 40,000 characters; it was 16,000. A rule you write further inside such a paste gets no reminder to save it. Claude still reads it.
+- **On a Mac and on Linux nothing changes.**
+- **The evidence.** Experiment 230 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: all 40 requests per seed got the same answer as before, 30 of them with a log of 110 to 520 KB in the middle.
+- **Not covered.** GitHub's machines are servers; a laptop may be slower or faster.
+
+### Nothing is saved any more when the check for secrets gives no answer
+- **What was.** Every note is checked for secrets before it is saved. When that check broke down, for example because its file was damaged or missing, the note was saved all the same and the reply said "Saved". This was so in every version up to now. A password from an old session could be repeated in the same way.
+- **Now** the reply is "Not saved: the check for secrets did not answer", and `/self-improve:doctor` finds the cause. Taking a note out still works. If you have switched the check off yourself, nothing changes.
+- **If you want to be sure about older notes,** run `/self-improve:doctor`: it looks through what is saved and names lines that look like a secret.
+- **The evidence.** Experiment 229 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: with the check broken in five ways, 40 of 40 made-up secrets were saved before and none now. With a working check all 240 other commands did the same as before. A save is 7 to 18 ms quicker, on Windows 105 to 126, because empty fields are no longer checked.
+- **Not covered.** How often the check breaks down in daily use is not known. No session with Claude was run for this.
+
+### Your team's notes can keep themselves up to date
+- **What was.** If your team shares its notes in a git folder, your copy was as old as your last pull. When a colleague corrected a line, you went on with the old one until somebody updated the folder.
+- **Now** you can say "keep the team notes up to date". Each new session then looks for changes in the background, and you do not wait for it. When something has changed, Claude is given the old and the new line with your next request. If a note of your own says something else, your own note still counts. Your own notes are never changed by this.
+- **Your own work in that folder is safe.** If you have changed a file there, saved a commit, or are on another branch, the folder stays as it is. You are never asked for a password; if the folder needs one, the update does not happen, and after two weeks a session tells you.
+- **Before you switch it on:** what colleagues merge is then used without you looking at it first. Lines from the team are marked as theirs, and Claude is told not to follow one that gives it orders. That lowers the risk and does not remove it, so use it only with a folder whose changes somebody reviews.
+- **The evidence.** Experiment 228 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: all 20 corrections per seed arrived in the next session, before none. Ten kinds of unfinished work in the folder were left alone. A session started 10 to 30 ms later, on Windows 80 to 154, also with a server that never answers.
+- **Not covered.** No session with Claude was run for this, so what it does with the news is not measured. Nor was a real server such as GitHub: the test used folders and small servers on the same computer. If you write before the update has arrived, that answer still uses the old line. Codex and Copilot do not get this.
+
+### Checks and what did not make it
+- Script checks: 1105 with bash 3.2; 1113 with a newer bash. The guard's: 298, 7 of them new; the team notes have a test file of their own.
 - **Experiment 227, not released: a key next to an ordinary word.** one of twelve runs was over the time limit; counted again as experiment 233.
 - **Experiment 226, not released: a repo's `AGENTS.md` stays loaded.** one of twelve runs was over the time limit, and one Windows check failed on a slow machine; counted again as experiment 232.
 - **Experiment 225, not released: Windows without Git Bash.** it held, but stood on experiment 221, which did not; counted again as experiment 231.

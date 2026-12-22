@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.130",
+ "plugin_version": "0.2.131",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -13379,6 +13379,227 @@
    "turns": 0,
    "plugin": "0.2.130",
    "decision": "not released: one of twelve runs was over the time limit; counted again as experiment 233."
+  },
+  "E228": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130",
+   "checks": [
+    1078,
+    1078
+   ],
+   "checks_bash_3_2": [
+    1070,
+    1070
+   ],
+   "checks_windows": [
+    1015,
+    1015
+   ],
+   "decision": "released as 0.2.131",
+   "question": "does a merged correction reach the next session without a command",
+   "corrections_reached": {
+    "before": 0,
+    "after": 20,
+    "of": 20
+   },
+   "ms_more_per_start": {
+    "unix": "10 to 30",
+    "windows": "80 to 154"
+   }
+  },
+  "E229": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130 with the changes of experiment 228",
+   "checks": [
+    1090,
+    1090
+   ],
+   "checks_bash_3_2": [
+    1082,
+    1082
+   ],
+   "checks_windows": [
+    1027,
+    1027
+   ],
+   "decision": "released as 0.2.131",
+   "question": "is a note saved when the secret guard gives no answer",
+   "saved_unchecked": {
+    "before": 40,
+    "after": 0,
+    "of": 40
+   },
+   "other_commands_the_same": 240,
+   "ms_less_per_save": {
+    "unix": "7 to 18",
+    "windows": "105 to 126"
+   }
+  },
+  "E230": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130 with the changes of experiments 228, 229",
+   "checks": [
+    1095,
+    1095
+   ],
+   "checks_bash_3_2": [
+    1087,
+    1087
+   ],
+   "checks_windows": [
+    1032,
+    1032
+   ],
+   "decision": "released as 0.2.131",
+   "question": "how long does the hook take for a request with a 500 KB paste in Git Bash",
+   "seconds_before": "2.1 to 2.9",
+   "seconds_now": "0.7 to 0.9",
+   "answers_the_same": 40,
+   "of": 40
+  },
+  "E231": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130 with the changes of experiments 228, 229, 230",
+   "checks": [
+    1095,
+    1095
+   ],
+   "checks_bash_3_2": [
+    1087,
+    1087
+   ],
+   "checks_windows": [
+    1032,
+    1032
+   ],
+   "decision": "released as 0.2.131",
+   "question": "do the rules, saving, undo and the secret guard work on Windows without Git Bash",
+   "app_checks": {
+    "before": [
+     6,
+     6,
+     6
+    ],
+    "after": [
+     22,
+     22,
+     22
+    ],
+    "of": 22
+   },
+   "texts_let_through_that_bash_refuses": 0
+  },
+  "E232": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130 with the changes of experiments 228, 229, 230, 231",
+   "checks": [
+    1113,
+    1113
+   ],
+   "checks_bash_3_2": [
+    1105,
+    1105
+   ],
+   "checks_windows": [
+    1050,
+    1050
+   ],
+   "decision": "released as 0.2.131",
+   "question": "does the first note for a repo leave its AGENTS.md loaded",
+   "loaded_or_said": {
+    "before": 0,
+    "after": 20,
+    "of": 20
+   },
+   "nothing_added": [
+    20,
+    20
+   ],
+   "real_app_systems": 3
+  },
+  "E233": {
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130 with the changes of experiments 228, 229, 230, 231, 232",
+   "checks": [
+    1113,
+    1113
+   ],
+   "checks_bash_3_2": [
+    1105,
+    1105
+   ],
+   "checks_windows": [
+    1050,
+    1050
+   ],
+   "decision": "released as 0.2.131",
+   "question": "is a key next to an ordinary word told from a name",
+   "stopped": {
+    "before": "67 to 93",
+    "after": "175 to 177",
+    "of": 180
+   },
+   "names_refused": {
+    "before": "0",
+    "after": "0",
+    "of": 64
+   },
+   "creddata": {
+    "held": {
+     "r": {
+      "caught": [
+       2607,
+       5398
+      ],
+      "false alarms": [
+       608,
+       19716
+      ]
+     },
+     "v": {
+      "caught": [
+       2607,
+       5398
+      ],
+      "false alarms": [
+       608,
+       19716
+      ]
+     }
+    },
+    "tune": {
+     "r": {
+      "caught": [
+       8409,
+       9887
+      ],
+      "false alarms": [
+       317,
+       25997
+      ]
+     },
+     "v": {
+      "caught": [
+       8410,
+       9887
+      ],
+      "false alarms": [
+       318,
+       25997
+      ]
+     }
+    }
+   },
+   "checks_guard": [
+    291,
+    298
+   ]
   }
  }
 }

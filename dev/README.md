@@ -19,6 +19,9 @@ What those run, each also on its own:
 
     python3 test_si.py             # the hook script, in order in one process: the reference check.py is measured against
     python3 test_secret_guard.py   # the secret guard
+    python3 test_hook_text.py      # each hook's text does the same in every shell of this computer
+    python test_windows.py both    # on Windows only: PowerShell beside bash; `alone` where there is no bash
+    python test_windows_app.py     # on GitHub's Windows machine only: the real Claude Code without a bash
     python3 test_page.py           # the notes page in a real browser
     python3 test_experiments_page.py   # every number on evals/experiments.html against the repo; --bite changes 114 numbers one at a time
     python3 demo.py --check            # the demo shows what the scripts print today

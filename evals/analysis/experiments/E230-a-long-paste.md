@@ -39,3 +39,10 @@ SEED 2301, 2302 and 2303 on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS
 ## What this cannot show
 
 A rule that stands between 6,000 and 16,000 characters from either end of a long request was noticed on Windows before and no longer is; Claude still reads it. How often that happens was not counted. GitHub's machines are servers; a laptop may be slower or faster.
+
+## Result
+
+Run on GitHub's machines (run 51122290726) and on the user's Mac, after the plan was pushed (`data/e230_a_long_paste.json`). On Windows the median for a 500 KB paste went from 2.1 to 2.9 s to 0.7 to 0.9 s; elsewhere it stayed. All 48 requests per seed were taken out of the input alike, and all 40 requests got the same answer. Script checks: 1095 on Ubuntu, 1087 with bash 3.2,
+1032 on Windows; the guard's 291 everywhere.
+
+Every condition holds: released in 0.2.131. The plan names 0.2.133. The owner has since asked for several changes in one version, so what was tested side by side (this one and experiments 228, 229, 231, 232, 233) comes out together.

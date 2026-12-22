@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 227 (0.2.47 to 0.2.130)
+## Experiments 1 to 233 (0.2.47 to 0.2.131)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -890,6 +890,12 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E225 | install, save, load, guard and undo in PowerShell with every bash gone, and both shells side by side; 15 runs; no sessions | all conditions hold, PowerShell lets nothing through that bash refuses | held, not released: it stood on E221; again as E231 |
 | E226 | the first note for a repo with an `AGENTS.md`; three seeds on four systems, and the real Claude Code on three; no sessions | loaded or said so in 20 of 20, before 0; one run of twelve 20 ms slower, 15 allowed | not released: over the time limit; again as E232 |
 | E227 | keys next to ordinary words; 180 values and 64 names per seed, three seeds on four systems, and CredData; no sessions | 64 to 90 of 180 stopped before, 174 to 176 after; one run of twelve 7 ms slower, 5 allowed | not released: over the time limit; again as E233 |
+| E228 | a correction merged in the team's shared notes; 20 per seed, ten kinds of clone in use, three remotes, three seeds on four systems; no sessions | 20 of 20 reached the next session, before 0; no own note or unfinished work touched | **released as 0.2.131** |
+| E229 | the secret guard gives no answer, broken in five ways; 40 made-up secrets and 240 other commands per seed, three seeds on four systems; no sessions | saved unchecked: 40 of 40 before, 0 now; every other command the same | **released as 0.2.131** |
+| E230 | a request with a long paste in Git Bash; 48 inputs and 40 requests per seed, three seeds on four systems; no sessions | 500 KB on Windows: 2.1 to 2.9 s before, 0.7 to 0.9 now; every answer the same | **released as 0.2.131** |
+| E231 | Windows with every bash taken away, scripts and the real Claude Code with a stand-in for the model; bash and PowerShell side by side; the hooks on four systems, three seeds; no sessions | 22 of 22 in the app, 6 before; no text that bash refuses gets through in PowerShell | **released as 0.2.131** |
+| E232 | the first note for a repo with an `AGENTS.md`; 40 made-up repos per seed, three seeds on four systems, and the real Claude Code with a stand-in for the model on three; no sessions | loaded or said: 0 of 20 before, 20 now; nothing added in 20 others | **released as 0.2.131** |
+| E233 | made-up keys next to ordinary words and names of images, hosts and files; three seeds on four systems, and CredData; no sessions | stopped 67 to 93 of 180 before, 175 to 177 after; names refused 0 of 64 before, 0 after; CredData held-out 2,607 -> 2,607 of 5,398 credentials, 608 -> 608 of 19,716 harmless lines | **released as 0.2.131** |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

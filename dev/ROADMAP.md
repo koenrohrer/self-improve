@@ -4,7 +4,8 @@
 
 Where the plugin goes after 0.2.36, and how each step is judged. The steps come from reading
 Anthropic's 2026 engineering posts on agent memory and on prompts for current models against
-this plugin's own eval results (see `evals/README.md`). One release per step. A step ships only
+this plugin's own eval results (see `evals/README.md`). One experiment per step (until 0.2.130 also
+one release per step; since then steps tested side by side come out together). A step ships only
 when its test below passes; if the test fails, the step is changed or dropped, and the result is
 written up either way.
 
@@ -480,6 +481,12 @@ step behind its own experiment with the plan committed first:
      Experiment 225: the plugin on Windows without Git Bash. Held, not released: it stood on 221.
      Experiment 226: the first note for a repo leaves its AGENTS.md loaded. Not released: over the time limit in one run of twelve.
      Experiment 227: a key that stands next to an ordinary word. Not released: over the time limit in one run of twelve.
+     Experiment 228: a merged correction reaches the next session, off by default. **0.2.131.**
+     Experiment 229: nothing is saved when the secret guard gives no answer. **0.2.131.**
+     Experiment 230: a long paste on Windows is looked at in under a second. **0.2.131.**
+     Experiment 231: the plugin works on Windows without Git Bash. **0.2.131.**
+     Experiment 232: the first note for a repo leaves its AGENTS.md loaded. **0.2.131.**
+     Experiment 233: a key next to an ordinary word is stopped. **0.2.131.**
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

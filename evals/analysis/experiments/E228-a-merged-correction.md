@@ -49,3 +49,10 @@ experiment. This is it. The comparison, its condition and its checks are taken o
 - A real host, real sign-ins, ssh, a slow real network. The remotes are a folder on the same disk and two small servers in the probe.
 - The probe waits for the update before it sends the first request. A request sent sooner is answered without the correction, which then comes with the next one.
 - A Mac's key chain and other credential helpers may show a window of their own. The probe shuts them out.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51122278916) and on the user's Mac, after the plan was pushed (`data/e228_a_merged_correction.json`). v reached 20 of 20 corrections in every run, r none; no own note changed and no old line was shown as valid. All ten clones in use were fetched and left alone. No password was asked for;
+a start took 10 to 30 ms longer, on Windows 80 to 154. All 18 lines that speak to Claude carried the team's mark. With the setting off all 21 calls gave the same words. Script checks: 1078 on Ubuntu, 1070 with bash 3.2, 1015 on Windows; the guard's 291 everywhere.
+
+Every condition holds: released in 0.2.131. Together with experiments 229, 230, 231, 232, 233, which were tested side by side with it: the owner has asked for several changes in one version.

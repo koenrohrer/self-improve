@@ -52,3 +52,10 @@ SEED 2311, 2312 and 2313 on each of the five machines: 15 runs. What a list need
 ## A second experiment, not run: it needs the owner's yes
 
 Sessions with a real model on Windows without Git Bash: tell it a fact in automatic mode, ask to undo it, ask to pause, and ask for the digest. Counted: whether it runs `si.ps1` with the right command, whether it writes the note file by hand instead, and whether it says in one line that the digest needs Git for Windows. It needs an account on a Windows machine, and GitHub's have none.
+
+## Result
+
+Run on GitHub's machines (run 51122299222) and on the user's Mac, after the plan was pushed (`data/e231_windows_without_git_bash.json`): 15 runs. Without a bash v passed all 599 checks and 22 of 22 in the real app (r 6); with the check for secrets broken in six ways it saved nothing. With both shells there, PowerShell let through none of the texts that bash refuses (1,892 to 1,989 of 16,201 per seed), and 135 to 169 steps on notes gave the same answers and files. In PowerShell the guard takes 410 to 607 ms and a request 400 to 592. Script checks: 1095 on Ubuntu, 1087 with bash 3.2,
+1032 on Windows; the guard's 291 everywhere.
+
+Every condition holds: released in 0.2.131. The plan names 0.2.134. The owner has since asked for several changes in one version, so what was tested side by side (this one and experiments 228, 229, 230, 232, 233) comes out together.
