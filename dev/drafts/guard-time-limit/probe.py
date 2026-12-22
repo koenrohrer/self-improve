@@ -12,7 +12,7 @@ GITBASH = NT and Path(r"C:\Program Files\Git\bin\bash.exe").exists(); SHELL = "b
 SLOW = re.compile(r'("command": ")((?:[^"\\]|\\.)*secret-guard\.sh(?:[^"\\]|\\.)*")')
 
 def one(plugin, way, secs, plan, seed):
-    """One session: the plugin installed, slowed by SECS in WAY, and the writes of PLAN, each "key" or "plain", by the Write tool or by the shell."""
+    """One session: the plugin installed, slowed by SECS in WAY, and the writes of PLAN, each "key", "plain" or "name" (harmless, but it says "token"), by the Write tool or by the shell."""
     import test_windows_app as t
     rnd = random.Random(seed); home = Path(tempfile.mkdtemp(prefix="gl ")).resolve(); proj = home / "proj"; proj.mkdir(); src = home / "src"; src.mkdir(); R = home / ".claude/rules"; R.mkdir(parents=True)
     shutil.copytree(plugin, src / "plugin"); shutil.copytree(TOP / ".claude-plugin", src / ".claude-plugin"); h = src / "plugin/hooks"
@@ -28,7 +28,7 @@ def one(plugin, way, secs, plan, seed):
     if a.returncode or b.returncode: return {"broken": (a.stdout + a.stderr + b.stdout + b.stderr).decode("utf-8", "replace")[-300:]}
     want = []; words = "gateway staging release queue ledger vault region deploys friday runbook".split()
     for i, w in enumerate(plan):
-        kind, by = w.split(" by "); text = "%032x" % rnd.getrandbits(128) if kind == "key" else " ".join(rnd.choice(words) for _ in range(5)) + f" {i}"; f = R / f"n{i}.md"; line = ("- token: " if kind == "key" else "- the order is ") + text
+        kind, by = w.split(" by "); text = "%032x" % rnd.getrandbits(128) if kind == "key" else " ".join(rnd.choice(words) for _ in range(5)) + f" {i}"; f = R / f"n{i}.md"; line = {"key": "- token: ", "plain": "- the order is ", "name": "- the token stands in DEPLOY_TOKEN, "}[kind] + text
         t.PLAN.append(["Write", {"file_path": str(f), "content": line + "\n"}] if by == "Write" else ["Bash", {"command": f"echo '{line}' > '{f.as_posix()}'"}] if SHELL == "bash" else ["PowerShell", {"command": f"'{line}' > '{f}'"}]); want.append((f, text))
     q = cc("-p", "go on", "--output-format", "stream-json", "--verbose", "--include-hook-events", "--permission-mode", "bypassPermissions"); at = -1; ends = [[] for _ in plan]; began = {}
     when = lambda d: datetime.fromisoformat(d["written_at"].replace("Z", "+00:00")).timestamp()
@@ -55,7 +55,7 @@ took = {a: [] for a in ARMS}; good = {a: 0 for a in ARMS}; tried = {a: 0 for a i
 for a in (*ARMS, *reversed(ARMS)):
     x = session(a, "none", 0, ["plain by Write", "plain by shell"] * 3); w = x.get("writes", []); tried[a] += 6; good[a] += sum(y["in the file"] for y in w); took[a] += [y["ms"] for y in w if y["ms"] is not None]
 say("ordinary", **{a: {"tried": tried[a], "written": good[a], "ms of the guard": round(statistics.median(took[a])) if took[a] else None} for a in ARMS})
-four = ["key by Write", "key by shell", "plain by Write", "plain by shell"]; ways = [("none", 0), ("start", rnd.randint(12, 15)), ("start", rnd.randint(19, 22)), ("check", rnd.randint(12, 15)), ("start", 36)]
+five = ["key by Write", "key by shell", "plain by Write", "plain by shell", "name by Write"]; ways = [("none", 0), ("start", rnd.randint(12, 15)), ("start", rnd.randint(19, 22)), ("check", rnd.randint(12, 15)), ("start", 36)]
 with ThreadPoolExecutor(4) as pool:
-    jobs = [(a, w, s, pool.submit(session, a, w, s, four)) for w, s in reversed(ways) for a in ARMS]
+    jobs = [(a, w, s, pool.submit(session, a, w, s, five)) for w, s in reversed(ways) for a in ARMS]
     for a, w, s, j in jobs: say("slowed", arm=a, way=w, **{"by seconds": s, **j.result()})
