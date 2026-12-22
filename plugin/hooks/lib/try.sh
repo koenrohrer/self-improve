@@ -12,6 +12,7 @@ TRY_OUT='(^|[^A-Za-z0-9_.-])(curl|wget|ssh|scp|sftp|rsync|ftp|telnet|nc|gh|glab|
 TRY_WORD='(^|[^A-Za-z0-9])(deploy|publish|push|upload|delete|destroy|drop|purge|wipe|notify|send|rm|rmdir|prod|production)([^A-Za-z0-9]|$)|--hard|-delete|branch[[:space:]]+-[dD]|tag[[:space:]]+-d'      # in the step itself; in a script "delete" is often only a word
 TRY_RM='(^|[^A-Za-z0-9_.-])(rm|rmdir|rmtree|mv|cp)[^;&|]*([[:space:](]["'"'"']?(/|~|\$)|\.\.)'      # in a script: only what may lie elsewhere
 TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|tail|wc|grep|test|pwd|sort|uniq)( +([A-Za-z0-9_./:@^~=%#*{},+-]+|"[^"$`\\]*"|'"'[^']*'"'))*$'      # commands that only read, in plain words
+TRY_AWAY='(^|[]["=>< :(,'"'"'])(/[A-Za-z]|~|\$HOME|\$\{HOME|[A-Za-z]:[\\/])|(^|[^.])\.\.(/|[[:space:]]|$)'
 TRY_SECS="${SELF_IMPROVE_TRY_SECS:-60}"
 
 try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && || ; and line ends outside of quotes; whole when it is more than a plain row of them
@@ -102,8 +103,8 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
   WHY="it reaches out of the folder"
   [[ $c =~ $TRY_OUT || $c =~ $TRY_WORD ]] && return 0
   text="${c//"~/.claude/skills/$NAME/"/}"; text="${text//\/dev\/null/}"
-  [[ $text =~ (^|[[:space:]=\"\'\>\<:])(/[A-Za-z]|~|\$HOME|[A-Za-z]:[\\/]) || $text =~ (^|[^.])\.\.(/|[[:space:]]|$) ]] && { WHY="it names a folder outside of the project"; return 0; }
-  for w in $(set -f; printf '%s ' ${c//[;&|()<>=\"\'\`]/ }); do todo+=("$w"); done
+  [[ $text =~ $TRY_AWAY ]] && { WHY="it names a folder outside of the project"; return 0; }
+  for w in $(set -f; printf '%s ' ${c//[;&|()<>=@\"\'\`]/ }); do todo+=("$w"); done
   [[ $c =~ (^|[^A-Za-z0-9_-])make([^A-Za-z0-9_-]|$) ]] && todo+=(Makefile makefile GNUmakefile)
   [[ $c =~ (^|[^A-Za-z0-9_-])(npm|pnpm|yarn)([^A-Za-z0-9_-]|$) ]] && todo+=(package.json)
   [[ $c =~ (^|[^A-Za-z0-9_-])just([^A-Za-z0-9_-]|$) ]] && todo+=(justfile Justfile)
@@ -120,7 +121,7 @@ try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through
       [[ $w =~ ^[[:space:]]*(#|//) ]] && continue
       [[ $w =~ $TRY_OUT || ( ${#BOX[@]} = 0 && $w =~ $TRY_RM ) ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
       [[ $w == *[/.]* ]] || continue
-      for x in $(set -f; printf '%s ' ${w//[;&|()<>=,:\"\'\`\{\}\[\]]/ }); do [[ $x == *[/.]* ]] && todo+=("$x"); done
+      for x in $(set -f; printf '%s ' ${w//[;&|()<>=,:@+\"\'\`\{\}\[\]]/ }); do [[ $x == *[/.]* ]] && todo+=("$x"); done
     done <<< "$text"
   done
   return 1
@@ -172,11 +173,11 @@ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a 
   while kill -0 "$pid" 2>/dev/null && [ "$i" -lt $((TRY_SECS * 5)) ]; do sleep 0.2; i=$((i + 1)); done
   if kill -0 "$pid" 2>/dev/null; then kill -TERM -- "-$pid" 2>/dev/null; sleep 0.3; kill -KILL -- "-$pid" 2>/dev/null; wait "$pid" 2>/dev/null; RC=late
   else wait "$pid"; RC=$?; fi
-  OUT="$(tail -n 4 "$p.out" 2>/dev/null | cut -c1-300)"
+  OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
   if [ -f "$p.cwd" ]; then IFS= read -r v < "$p.cwd"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
 }
 try_excused() {  # after a step failed: was it only for want of what the copy does not have? WHY says what
-  local v all; all="$(tail -c 20000 "$TRY_DIR/step.out" 2>/dev/null)"
+  local v all; all="$(tail -c 20000 "$TRY_DIR/step.out" 2>/dev/null | grep -v xcrun)"
   [[ $all =~ (Operation\ not\ permitted|Read-only\ file\ system|[Cc]ould\ not\ resolve|ENOTFOUND|ECONNREFUSED|Connection\ refused|127\.0\.0\.1:9|Network\ is\ unreachable|transport\ .none.\ not\ allowed) ]] && { WHY="it wanted something outside of the copy"; return 0; }
   for v in $TRY_GONE; do [[ $all == *"$v"* ]] && { WHY="it needs $v, a link to another folder"; return 0; }; done
   while IFS= read -r v; do
@@ -207,15 +208,15 @@ try_steps() {  # the draft's numbered steps -> ST (text), SC (their commands, on
   [ "$hasname$hasdesc" = 11 ] && HEAD_OK=1
 }
 try_spans() {  # try_spans N TEXT: the `code` in a step's text that is a command goes into SC[N]
-  local rest="$2" span before w run re='(^|[[:space:](])([Rr]un|[Ee]xecute|[Ss]tart|[Cc]all|[Uu]se|[Ww]ith|[Tt]hen|[Vv]ia|[Bb]y|and|or)[[:space:]]*$'
+  local rest="$2" span before w a run set='^[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'"'[^']*'"'|[^[:space:]"]*)[[:space:]]+' first='^(\./|~/|[a-z]|<[a-z])[]A-Za-z0-9_./~<>[-]*$' re='(^|[[:space:](])([Rr]un|[Ee]xecute|[Ss]tart|[Cc]all|[Uu]se|[Ww]ith|[Tt]hen|[Vv]ia|[Bb]y|and|or)[[:space:]]*$'
   before=""
   while [[ $rest == *\`*\`* ]]; do
     before+="${rest%%\`*}"; rest="${rest#*\`}"; span="${rest%%\`*}"; rest="${rest#*\`}"
     run=0; [[ $before =~ $re || $before =~ :[[:space:]]*$ || $before =~ ^[[:space:]]*$ ]] && run=1
     before=" x"
     w="${span%%[[:space:]]*}"
-    [[ $w =~ ^[A-Za-z_][A-Za-z0-9_]*= && $span == *" "* ]] && { w="${span#* }"; w="${w%%[[:space:]]*}"; }
-    [[ $w =~ ^(\./|~/|[a-z])[A-Za-z0-9_./~-]*$ ]] || continue
+    a="$span"; while [[ $a =~ $set ]]; do a="${a#"${BASH_REMATCH[0]}"}"; w="${a%%[[:space:]]*}"; done
+    [[ $w =~ $first ]] || continue
     if [ "$span" = "$w" ]; then [ "$run" = 1 ] && { [[ $w == */* && $w != */ ]] || type -P "$w" > /dev/null; } || continue      # one word: a command only where the text says to run it
     else type -P "$w" > /dev/null || [ "$run" = 1 ] || continue; fi
     SC[$1]+="${SC[$1]:+$'\x02'}$span"
@@ -250,7 +251,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   [ "$HEAD_OK" = 1 ] || bad="its head needs \"name: $NAME\" and a description"
   [ -n "$bad" ] || [ "${#ST[@]}" -gt 0 ] || bad="it has no numbered steps"
   repo_root "$HERE"
-  for c in "$R" "$(cd "$R" 2>/dev/null && pwd -P)" "$H"; do
+  for c in "$R" "$(cd "$R" 2>/dev/null && pwd -P)" "$H" "$(cygpath -w "$R" 2>/dev/null)" "$(cygpath -m "$R" 2>/dev/null)"; do
     [ -n "$c" ] && [ "$c" != / ] || continue
     for a in "${L[@]}"; do [ -n "$bad" ] || [[ $a != *"$c"* ]] || bad="it names a folder of today, $c; make it an input, or a path inside the project"; done
   done
@@ -305,8 +306,9 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
       esac
     done
   done
+  while [[ $bad == *"$TRY_DIR/"* ]]; do bad="${bad%%"$TRY_DIR/"*}${bad#*"$TRY_DIR/"}"; done
   try_clean "$TRY_DIR"; TRY_DIR=""
-  if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: ${bad//"${TMPDIR:-/tmp}"/}. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
+  if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: $bad. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
   try_save done
   if [ "$mode" = ask ]; then
     echo "Tried: every step that could be tried works. Proposed: new skill $NAME. Show its text and wait; after the user agrees run this again with --ok."
