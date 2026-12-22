@@ -1373,6 +1373,8 @@ Experiment 198 (`experiments/E198-in-time-on-windows-second-attempt.md`) kept th
 
 Experiment 199 (`experiments/E199-in-time-on-windows-third-attempt.md`) removed four faults that the first runs on Windows had shown: a request with a 480 KB paste is answered in at most 3.0 seconds there, 20.6 before.
 
+Experiment 200 (`experiments/E200-a-removed-secret.md`) found and closed a leak: a secret taken out of the notes stayed in the change log in 129 of 129 cases, and in none since 0.2.120.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

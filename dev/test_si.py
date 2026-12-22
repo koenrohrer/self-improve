@@ -1234,6 +1234,12 @@ rc, out, err = note(nb, "portkey", "", "--remove", "x-team")
 ok("note: --remove takes out the line and logs it", "X-Team" not in nb.read("rules/portkey.md") and out.startswith("Removed: Webhooks return 401") and 'removed "- Webhooks return 401' in nb.read("self-improve/log.md"), out)
 note(nb, "portkey", "", "--remove", "never call providers"); rc, out, err = note(nb, "portkey", "", "--remove", "gateway_url")
 ok("note: removing the last note removes the file", nb.read("rules/portkey.md") is None and "the file held nothing else and is gone" in out, out)
+# a line that holds a secret goes for good: not into the log, not into the reply (0.2.120)
+sv = "a7" + "Vq3Zk9Lm2Xw8" * 2 + "Q9"      # made up, and put together here
+for how, opts, fact in (("--remove", ("--remove", "api key"), ""), ("--replace", ("--replace", "api key"), "The key for sentry lives in the vault under ops/sentry")):
+    sb = Box(); sb.write("rules/sentry.md", f"<!-- managed by self-improve -->\n# Sentry\n- the sentry api key: {sv} (2026-11, told by user)\n- releases are tagged by hand (2026-11, told by user)\n"); rc, out, err = note(sb, "sentry", fact, *opts)
+    ok(f"note: {how} of a line with a secret leaves the value in no file and does not repeat it", sv not in out + err and "not repeated: the line looked like it contained" in out and "not repeated" in sb.read("self-improve/log.md") and not any(sv in f.read_text(errors="replace") for f in sb.root.rglob("*") if f.is_file()), out + err)
+rc, out, err = note(sb, "sentry", "", "--remove", "tagged by hand"); ok("note: an ordinary line that goes is still in the log and in the reply", 'removed "- releases are tagged by hand' in sb.read("self-improve/log.md") and out.startswith("Removed: releases are tagged by hand ->"), out)
 nb.write("rules/terraform.md", "# my own terraform notes\n- mine\n")
 rc, out, err = note(nb, "terraform", "Terraform modules pin provider versions exactly")
 ok("note: a file of the user's own is left alone; the note goes to <topic>-notes.md", nb.read("rules/terraform.md") == "# my own terraform notes\n- mine\n" and "pin provider versions" in (nb.read("rules/terraform-notes.md") or "") and "terraform-notes.md" in out, out)

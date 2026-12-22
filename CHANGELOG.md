@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.120
+A secret you take out of your notes no longer stays in the change log.
+
+- **What was wrong.** When you removed or replaced a note that held a password or a key, the whole old line went into the change log on your machine, and Claude's reply repeated it. So the value left the note and stayed in another file.
+- **Now** the log and the reply say that a line was removed and what kind of secret it looked like, without the value. Ordinary notes are still logged word for word, so they can be restored.
+- **If you removed a secret with an older version:** say "check self-improve". The doctor names the line in the log. Change the secret where it is used as well.
+- **The evidence.** Experiment 200 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each, the same 144 made-up secrets on each. Of the 129 the guard knows, 129 were still in a file before, and none is now. All 72 ordinary notes gave the same log and the same reply as before.
+- **Not covered.** With the secret guard switched off (`secret_guard: off`) or missing, the old line is still logged as it was; found after the counted run, and next to be fixed. The other 15 of the 144 are secrets the guard does not recognize; removing those still leaves them in the log. A backup made earlier keeps the value. No session was run.
+- Script checks: 981 with bash 3.2; 988 with a newer bash. 3 new ones.
+
 ## 0.2.119
 Tested on Windows for the first time, and four faults found there are gone.
 

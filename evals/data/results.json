@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.119",
+ "plugin_version": "0.2.120",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -12755,6 +12755,39 @@
     "v_max": 7.0
    },
    "decision": "released as 0.2.119"
+  },
+  "E200": {
+   "question": "is a secret gone from every file and from the reply when its note is removed or replaced",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.119",
+   "checks": [
+    988,
+    988
+   ],
+   "checks_bash_3_2": [
+    981,
+    981
+   ],
+   "checks_windows": [
+    945,
+    945
+   ],
+   "left_in_a_file": {
+    "r": [
+     129,
+     129
+    ],
+    "v": [
+     0,
+     129
+    ]
+   },
+   "not_known_to_the_guard": [
+    15,
+    144
+   ],
+   "decision": "released as 0.2.120"
   }
  }
 }

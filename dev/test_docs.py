@@ -54,6 +54,7 @@ ONES = "one two three four five six seven eight nine ten eleven twelve thirteen 
 TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 def words(k):
     if k < 20: return ONES[k - 1]
+    if k >= 200: return str(k)
     if k < 100: return TENS[k // 10 - 2] + ("-" + ONES[k % 10 - 1] if k % 10 else "")
     return "a hundred" + (" and " + words(k - 100) if k > 100 else "")
 ok("README: the number of controlled experiments", f"{words(n)} controlled experiments" in T("README.md"), words(n))

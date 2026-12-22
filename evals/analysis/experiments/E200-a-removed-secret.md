@@ -35,3 +35,13 @@ How many of the 48 the guard does not know is counted and told, and is no condit
 
 What an older version has already put into a log stays there until the doctor or the monthly check names it. Nothing is overwritten on the disk itself, and a backup made earlier still has the value. A secret that was saved has to be changed where
 it is used. No session was run.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50930801612) and on the user's Mac, after the plan was pushed (`data/e200_a_removed_secret.json`). The seeds give the same 144 made-up secrets on every system; the guard knew 129 of them on each. With r 129 were still in a file after the note had
+been taken out or replaced, with v none, and none was repeated in the reply. 72 of 72 ordinary notes gave the same log and reply. Script checks: 988 on Ubuntu, 981 with bash 3.2, 945 on Windows; the guard's
+256 everywhere.
+
+Found after the run, by a review of the change and then by hand: with the secret guard switched off in the settings, or its file missing, the old line is still logged with its value. The plan had not asked about it.
+
+All four conditions hold: released as 0.2.120. The 15 secrets the guard did not know stay in the log as before; which wordings they are is open.
