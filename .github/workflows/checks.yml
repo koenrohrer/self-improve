@@ -48,3 +48,41 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - shell: bash
+        run: |
+          mkdir old && git archive e550c745b2a545f9fd60fb2bf0b7509565b49191 plugin | tar -x -C old
+          py=python3; [ "$RUNNER_OS" = Windows ] && py=python
+          $py dev/drafts/track-probe.py old/plugin plugin 40
+      - shell: bash
+        if: always()
+        run: |
+          py=python3; [ "$RUNNER_OS" = Windows ] && py=python
+          set +e; cp -R dev old/; cd old; { $py dev/test_track.py --seeds 1 2>&1 | grep -E "^FAIL|passed|Error" | cut -c1-140 | sort | uniq -c | sort -rn | head -60; true; }
+  windows-ordinary:
+    strategy: {fail-fast: false, matrix: {run: [1, 2, 3]}}
+    runs-on: windows-2025
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir old && git archive e550c745b2a545f9fd60fb2bf0b7509565b49191 plugin | tar -x -C old; cp -R old same
+          for i in 1 2; do echo "old and new"; python dev/drafts/track-probe.py old/plugin plugin 100 ordinary; echo "old and a copy of old"; python dev/drafts/track-probe.py old/plugin same/plugin 100 ordinary; done
+  same:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash same.sh
