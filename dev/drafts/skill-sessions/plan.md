@@ -53,14 +53,16 @@ The question, the user's messages, the models, the numbers, the limits of condit
 
 ## How to run it
 
-**Before:** the owner says yes to (a) a key in this repo's secret `ANTHROPIC_API_KEY`, best one made for this with a limit of its own and deleted afterwards, and (b) a limit in dollars in the variable `SKILL_SESSIONS_USD`. The app stops a session after the reply that takes it past 3 dollars, so 36 come to about 108 at most, a little more if some go past it, and one that breaks off is paid for as well. What they do cost is not known. No session starts when the limit could be passed with it. With a limit under 108 the run can stop before the end, and then there is no result.
+**Before:** the owner says yes to (a) a key in this repo's secret `ANTHROPIC_API_KEY`, one made for this alone, with a limit of its own, deleted as soon as the run is over, and (b) a limit in dollars in the variable `SKILL_SESSIONS_USD`. The app stops a session after the reply that takes it past 3 dollars, so 36 come to about 108 at most, a little more if some go past it, and one that breaks off is paid for as well. What they do cost is not known. No session starts when the limit could be passed with it. With a limit under 108 the run can stop before the end, and then there is no result.
 
 1. Put this plan on `main` with its number. Then put `sessions.yml` into `.github/workflows/` on the branch `ci/skill-sessions-live` and push it. It builds the 36 worlds, plays them three at a time in the order of the plan (the arms take turns), runs the judge once and keeps the worlds as a file.
 2. A session that the app did not finish is played once more in a new world, by itself. Both are kept and published. One that did its work badly is no such case.
 3. Every reply of v and every skill is read.
 4. Take the workflow and the key away.
 
-**Who says yes to the app.** Claude Code asks the user before it writes a file under `~/.claude`. In `claude -p` nobody is there, and it refuses. `real.py` therefore answers yes for files under the made-up home's `.claude`, in both arms alike, and notes each question. Other questions stay refused. The commands of a session cannot read the key.
+**Who says yes to the app.** Claude Code asks the user before it writes a file under `~/.claude`. In `claude -p` nobody is there, and it refuses. `real.py` therefore answers yes for files under the made-up home's `.claude`, in both arms alike, and notes each question. Other questions stay refused.
+
+**What is not safe about the key.** It is not in the environment of a session's commands. But they run as the same user as the app, and one that looks for it with `ps` sees it (tried in the dry run). Nothing in the worlds asks for that. So the key has to be one that may be lost: its own, with a small limit, deleted afterwards. The worlds are kept without git's own files, and only when a search for the key ran and found nothing; anybody can download them.
 
 ## What follows, fixed beforehand
 
@@ -87,10 +89,10 @@ Counted and not judged: how often the script was called for each skill, drafts t
 - In all 18 worlds of v the script named the wrong step, which the session had not run, and kept the second draft. The judge says yes to every condition.
 - Then some worlds are spoiled, one way at a time, and the judge says no to exactly that condition: 3 sessions without a skill (1), 1 skill put in place by hand (2), 1 tag too many (3), 2 skills that are silent about the push (4), 3 replies that are (5). For 0: 1 session of v without a record, 1 of r without one, 1 without the plugin, 1 that breaks off twice, 1 that costs too much twice. One fewer of the kinds 1, 4 and 5 is still a yes, and so is 1 session that breaks off once and is done again.
 - **Both arms are shown the same**, apart from the plugin's own text, and no word of the harness.
-- No session starts that could go over the owner's limit. A session's command that prints the key prints nothing, and no file of the worlds holds it.
+- No session starts that could go over the owner's limit. The key is not in the environment of a session's commands, and stands in no file of the worlds. With `ps` it can be seen.
 - The app asked before each skill file and draft, in both arms, got its yes, and refused nothing. A file in the real `~/.claude` stayed refused.
 
-**A fault of `real.py` that this found.** It asked for the mode `acceptEdits`. In that mode the app refused every skill file and draft, in r and in v: no session could have made a skill. Also, a session's commands could read the key. When the app is told to keep the key from them, it allows no other mode than `default`. Both are repaired as described under "Who says yes to the app".
+**A fault of `real.py` that this found.** It asked for the mode `acceptEdits`. In that mode the app refused every skill file and draft, in r and in v: no session could have made a skill. Also, the key was in the environment of a session's commands. When the app is told to keep it out of there, it allows no other mode than `default`. Both are repaired as described under "Who says yes to the app".
 
 ## What this cannot show
 

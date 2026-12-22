@@ -17,7 +17,7 @@ working directory, and the round's plugin (PLUGIN_DIR, else the repo's plugin/) 
 hooks run as they do for a user: nothing is rendered by the harness. Do not run `sim.py day` for a round played here; the
 stand-in path runs the hooks itself and would spend the once-a-week lines before the real session sees them.
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, uuid
+import argparse, hashlib, json, os, shlex, shutil, subprocess, sys, uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,9 +29,12 @@ TOOLS = "Bash Read Edit Write Glob Grep"          # file and shell tools only, a
 NO_TOOLS = "WebFetch WebSearch"
 # Claude Code asks the user before it writes a file under ~/.claude, in every mode but bypassPermissions, and "claude -p" refuses when nobody answers.
 # This answers yes as the user would, for files under the made-up home's .claude alone, and keeps what was asked in <world>/asked.jsonl.
-YES = json.dumps({"hooks": {"PermissionRequest": [{"matcher": "Write|Edit", "hooks": [{"type": "command", "command":
-    """i="$(cat)"; case "$i" in *'"file_path":"'"$HOME/.claude/"*|*'"file_path":"/private'"$HOME/.claude/"*) printf '%s\\n' "$i" >> "$HOME/../asked.jsonl"; """
-    """echo '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}' ;; esac"""}]}]}})
+SAY_YES = """import json, os, sys
+d = json.load(sys.stdin); home = os.path.realpath(os.environ["HOME"]); f = os.path.realpath(d["tool_input"]["file_path"])
+if f.startswith(home + "/.claude/"):
+    open(home + "/../asked.jsonl", "a").write(json.dumps(d) + "\\n")
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": {"behavior": "allow"}}}))"""
+YES = json.dumps({"hooks": {"PermissionRequest": [{"matcher": "Write|Edit", "hooks": [{"type": "command", "command": f"python3 -c {shlex.quote(SAY_YES)}"}]}]}})
 
 
 def session_uuid(rnd, sid):
@@ -46,7 +49,7 @@ def env_for(R, s, home, live=False):
     """The CLI's environment, built from nothing: no variable of the caller's leaks in but PATH (and the key, live)."""
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "SELF_IMPROVE_TODAY": R.DAYS[s["day"] - 1],
            "LANG": "C.UTF-8", "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-           "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}      # the commands of a session do not get the key; with it the app allows no other mode than default
+           "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}      # the key is not in the environment of a session's commands; with this the app allows no other mode than default
     if not getattr(R, "AUTO_MEMORY", False):
         env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     if getattr(R, "STEER", "full") != "auto":
