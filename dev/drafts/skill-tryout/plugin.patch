@@ -1,9 +1,9 @@
 diff --git a/hooks/lib/try.sh b/hooks/lib/try.sh
 new file mode 100644
-index 0000000..07dd653
+index 00000000..e43aed86
 --- /dev/null
 +++ b/hooks/lib/try.sh
-@@ -0,0 +1,382 @@
+@@ -0,0 +1,390 @@
 +# self-improve helper, one part: a new skill's steps are run once in a throwaway copy before it is kept. si.sh loads it and says for which commands.
 +
 +# ---------- try-skill ----------
@@ -350,7 +350,7 @@ index 0000000..07dd653
 +        *) if [ "$RC" = 1 ] && [ -z "$OUT" ] && [ "$changed" = 0 ] && try_looks "$k"; then :      # a look beforehand that found nothing
 +           elif [ "${#notes[@]}" -gt 0 ]; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: it failed, and a step before it was not tried")
 +           elif try_excused; then notes+=("step $((n + 1)), \`${k%%$'\n'*}\`: $WHY")
-+           else note_secret "$OUT" && OUT="(its output looked like it held a secret and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
++           else unproven "$OUT" && OUT="(its output looked like it held a secret, or could not be checked, and is left out)"; bad="step $((n + 1)), \`$a\`, ended with $RC in a fresh copy: ${OUT//$'\n'/ / }"; break 2; fi ;;
 +      esac
 +    done
 +  done
@@ -370,16 +370,24 @@ index 0000000..07dd653
 +  for l in "${L[@]:5}"; do case "$l" in "with "*) given+=("${l#with }") ;; "note "*) notes+=("${l#note }") ;; esac; done
 +  [[ $at =~ ^[0-9]+$ || $at = done ]]
 +}
++try_clear() {  # try_clear NAME: does $joined of try_keep hold no secret? Says why not; nothing is saved unchecked
++  note_secret "$joined"
++  case $? in
++    0) echo "Not saved: $1 looks like it contains $KIND. Name where the value lives instead."; return 1 ;;
++    2) echo "Not saved: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause."; return 1 ;;
++  esac
++  return 0
++}
 +try_keep() {  # the draft becomes the skill, with a line for each step that was not tried
 +  local W=() L=() a joined KIND=""
 +  while IFS= read -r a; do                                # every file that goes with it, not only the text
 +    joined=""; IFS= read -r -d '' -n 200001 joined < "$a"; [ "${#joined}" -le 200000 ] || { echo "Not saved: ${a#"$DRAFT/"} is too large to be checked for secrets."; return 1; }
-+    note_secret "$joined"; [ $? = 1 ] || { echo "Not saved: ${a#"$DRAFT/"} looks like it contains ${KIND:-a secret}, or could not be checked. Name where the value lives instead."; return 1; }
++    try_clear "${a#"$DRAFT/"}" || return 1
 +  done < <(find "$DRAFT" -type f)
 +  read_lines "$DRAFT/SKILL.md"; W=("${L[@]}")
 +  if [ "${#notes[@]}" -gt 0 ]; then W+=("" "Not tried when this skill was made:"); for a in "${notes[@]}"; do W+=("- $a"); done; fi
 +  printf -v joined '%s\n' "${W[@]}"
-+  if note_secret "$joined"; then echo "Not saved: the skill looks like it contains $KIND. Name where the value lives instead."; return 1; fi
++  try_clear "the skill" || return 1
 +  mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: ~/.claude/skills/$NAME could not be written."; return 1; }
 +  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: tried in a copy, ${#notes[@]} commands not tried"
 +  echo "Saved: new skill $NAME -> ~/.claude/skills/$NAME/SKILL.md"
@@ -387,7 +395,7 @@ index 0000000..07dd653
 +  [ "${#notes[@]}" = 0 ] || echo "Tell the user in one line which steps were not tried."
 +}
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 851e734..6f09993 100644
+index fa4a71f0..72d190ce 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -5,6 +5,7 @@
@@ -398,7 +406,7 @@ index 851e734..6f09993 100644
  #   si.sh status [session] [dir] one-screen status for the home skill
  #   si.sh pause|resume <session> pause or resume saving for one session
  #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
-@@ -469,6 +470,7 @@ case "${1:-}" in
+@@ -471,6 +472,7 @@ case "${1:-}" in
    page)                            load page note memory ;;
    status)                          load status memory ;;
    pause|resume)                    load switches note ;;
@@ -406,7 +414,7 @@ index 851e734..6f09993 100644
    repo-off|repo-on|repo-notes)     load switches ;;
    own-memory)                      load memory ;;
    told)                            load told note ;;
-@@ -492,6 +494,7 @@ case "${1:-}" in
+@@ -497,6 +499,7 @@ case "${1:-}" in
    status)        mode_status "${2:-}" "${3:-}" ;;
    pause)         mode_pause paused "${2:-}" ;;
    resume)        mode_pause resumed "${2:-}" ;;
@@ -415,7 +423,7 @@ index 851e734..6f09993 100644
    repo-on)       mode_repo on "${2:-}" ;;
    repo-notes)    mode_repo_notes "${2:-}" ;;
 diff --git a/skills/skill-upkeep/SKILL.md b/skills/skill-upkeep/SKILL.md
-index 9837f93..8750e47 100644
+index 72cd52f3..f6a25623 100644
 --- a/skills/skill-upkeep/SKILL.md
 +++ b/skills/skill-upkeep/SKILL.md
 @@ -18,7 +18,7 @@ Keep skills correct and grow new ones from repeated work. Skills that are not ma

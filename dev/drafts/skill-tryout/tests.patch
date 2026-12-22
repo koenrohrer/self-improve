@@ -1,52 +1,48 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index 57311b2..14dd8a8 100644
+index a09e4c83..b53b9e83 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -16,7 +16,7 @@ jobs:
        fail-fast: false
        matrix:
          os: [ubuntu-26.04, ubuntu-24.04, macos-15]
--        part: [test_si, test_secret_guard]
-+        part: [test_si, test_secret_guard, test_try]
+-        part: [test_si, test_secret_guard, test_import, test_team]
++        part: [test_si, test_secret_guard, test_import, test_team, test_try]
      runs-on: ${{ matrix.os }}
      timeout-minutes: 15
      steps:
 diff --git a/dev/check.py b/dev/check.py
-index e77e6e5..a64dc62 100644
+index 33566363..a6429bf4 100644
 --- a/dev/check.py
 +++ b/dev/check.py
-@@ -172,9 +172,10 @@ def main(words, times=False, save=None, changed=False):
-         for x in sorted(out, key=lambda x: -x["seconds"]): print(f"{x['seconds']:7.2f} s {len(x['results']):4d} checks, {x['repeated']:3d} statements repeated  {p.title[x['section']][:90]}")
-     for n, _, d in bad: print("FAIL", n, "\n    ", d.strip())
+@@ -174,7 +174,7 @@ def main(words, times=False, save=None, changed=False):
      for x in again: print("run again alone, because it has a time limit:", x[:100])
--    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s")
-+    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
+     print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
      if save: Path(save).write_text(json.dumps(res))
--    return bool(bad) or not todo
-+    other = not words and subprocess.run([sys.executable, "-B", str(HERE / "test_try.py")]).returncode      # try-skill has a test file of its own
-+    return bool(bad) or not todo or bool(other)
+-    other = not words and max([subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode for f in ("test_import.py", "test_team.py")])      # parts with a test file of their own
++    other = not words and max([subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode for f in ("test_import.py", "test_team.py", "test_try.py")])      # parts with a test file of their own
+     return bool(bad) or not todo or bool(other)
  
  if __name__ == "__main__":
-     a = sys.argv[1:]
 diff --git a/dev/release.py b/dev/release.py
-index 28d708e..2e8b93e 100644
+index 0d253e7c..e8d4bff0 100644
 --- a/dev/release.py
 +++ b/dev/release.py
 @@ -37,7 +37,7 @@ def page():
  def check():
      py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))
      cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
--    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
-+    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_try": py("test_try.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
++    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_try": py("test_try.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
              "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
      def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_try.py b/dev/test_try.py
 new file mode 100644
-index 0000000..aefa07b
+index 00000000..7bdbec8b
 --- /dev/null
 +++ b/dev/test_try.py
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,107 @@
 +#!/usr/bin/env python3
 +"""Tests for si.sh try-skill: a new skill's steps are run once in a throwaway copy. Run: python3 dev/test_try.py"""
 +import json, os, re, shutil, subprocess, sys, tempfile
@@ -77,9 +73,9 @@ index 0000000..aefa07b
 +        for f, s in files.items(): p = d / f; p.parent.mkdir(exist_ok=True); p.write_bytes(s.encode())
 +        head = head if head is not None else f"---\nname: {name}\ndescription: Releases it. Use when the user asks to release.\n---\n"
 +        (d / "SKILL.md").write_bytes((head + f"\n# Release\n\nInputs: {inputs}\n\n" + "".join(f"{n}. {s}\n" for n, s in enumerate(steps, 1))).encode()); return self
-+    def run(self, *a, name="release", sid=SID, env={}):
++    def run(self, *a, name="release", sid=SID, env={}, si=SI):
 +        e = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")} if NT else {"PATH": os.environ["PATH"]}
-+        p = subprocess.run([BASH, SI.as_posix(), "try-skill", name, *a, *(["--session", sid] if sid else [])], capture_output=True, cwd=self.proj, env={**e, "HOME": str(self.home), "USERPROFILE": str(self.home), "TMPDIR": self.tmp.as_posix(), "CLAUDE_PLUGIN_ROOT": SI.parent.parent.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-08", **env}, stdin=subprocess.DEVNULL)
++        p = subprocess.run([BASH, si.as_posix(), "try-skill", name, *a, *(["--session", sid] if sid else [])], capture_output=True, cwd=self.proj, env={**e, "HOME": str(self.home), "USERPROFILE": str(self.home), "TMPDIR": self.tmp.as_posix(), "CLAUDE_PLUGIN_ROOT": SI.parent.parent.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-08", **env}, stdin=subprocess.DEVNULL)
 +        self.err = p.stderr.decode("utf-8", "replace"); return p.stdout.decode("utf-8", "replace")
 +    def kept(self, name="release"): f = self.c / f"skills/{name}/SKILL.md"; return f.read_text(encoding="utf-8") if f.exists() else ""
 +    def state(self): return subprocess.run(["git", "-C", str(self.proj), "status", "--porcelain"], capture_output=True, text=True).stdout + subprocess.run(["git", "-C", str(self.proj), "log", "--all", "--oneline", "--decorate"], capture_output=True, text=True).stdout
@@ -141,6 +137,13 @@ index 0000000..aefa07b
 +b = Box("ask").ran(*RUN).draft(GOOD, files={"x/a.txt": "one"}); b.run(*W); (b.c / "self-improve/drafts/release/x/a.txt").write_text("two"); o = b.run(*W, "--ok"); ok("ask mode: nor for another file beside it", not b.kept(), o)
 +key = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": f"token {key}\n"}); o = b.run(*W); ok("a secret in a file beside the skill is not kept, nor shown", o.startswith("Not saved: conf.txt") and not b.kept() and key not in o, o.replace(key, "<key>"))
 +b = Box().ran(*RUN).draft(GOOD); (b.c / f"self-improve/paused").mkdir(); (b.c / f"self-improve/paused/{SID}").write_text("paused\n"); o = b.run(*W); o2 = b.run(*W, "--asked"); ok("while saving is paused nothing is tried or kept, but with --asked", o.startswith("Not saved: saving is paused") and o2.startswith("Saved:"), o + o2)
++# the check for secrets gives no answer: at once, or only for the finished text
++BAD = "exit 3\n"; LATE = 'n="$HOME/asked"; echo x >> "$n"; [ "$(grep -c x "$n")" -ge 2 ] && exit 3\nexit 0\n'
++for how, text in (("never", BAD), ("not for the finished text", LATE)):
++    b = Box().ran(*RUN).draft(GOOD); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(text.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})
++    ok(f"the check for secrets answers {how}: the skill is not kept, and the reply says why", o.startswith("Not saved: the check for secrets did not answer") and not b.kept(), o)
++b = Box().ran(*RUN, "cat docs/none.md").draft([*GOOD[:1], "Read `cat docs/none.md`."]); plug = b.root / "plug"; shutil.copytree(SI.parent.parent, plug); (plug / "hooks/secret-guard.sh").write_bytes(BAD.encode()); o = b.run(*W, si=plug / "hooks/si.sh", env={"CLAUDE_PLUGIN_ROOT": plug.as_posix()})
++ok("nor is the output of a failed step shown then", o.startswith("Broken:") and "No such file" not in o and "left out" in o, o)
 +b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
 +b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept(), o + b.err)
 +b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
