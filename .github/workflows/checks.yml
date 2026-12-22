@@ -28,7 +28,7 @@ jobs:
       matrix:
         part: [check, test_secret_guard, test_sync]      # check runs every section of test_si side by side
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 30      # test_sync takes 16
     env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}      # of the 100 random series of test_sync: a program takes long to start there
     steps:
       - uses: actions/checkout@v5

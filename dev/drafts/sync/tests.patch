@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index a09e4c83..3a8d0987 100644
+index a09e4c83..66ed356d 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -16,7 +16,7 @@ jobs:
@@ -18,8 +18,9 @@ index a09e4c83..3a8d0987 100644
 -        part: [check, test_secret_guard]      # check runs every section of test_si side by side
 +        part: [check, test_secret_guard, test_sync]      # check runs every section of test_si side by side
      runs-on: windows-2025
-     timeout-minutes: 20
+-    timeout-minutes: 20
 -    env: {PYTHONUTF8: "1"}
++    timeout-minutes: 30      # test_sync takes 16
 +    env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}      # of the 100 random series of test_sync: a program takes long to start there
      steps:
        - uses: actions/checkout@v5
