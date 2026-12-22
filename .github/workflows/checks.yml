@@ -73,13 +73,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [hooks, app, app-without-pwsh]
+        part: ["hooks 5.1", "hooks 7", app, app-without-pwsh]
     runs-on: windows-2025
     timeout-minutes: 30
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - if: matrix.part != 'hooks'
+      - if: matrix.part == 'hooks 7'
+        shell: cmd
+        run: python dev\test_copilot_windows.py tracked
+      - if: startsWith(matrix.part, 'app')
         shell: pwsh
         run: |
           npm install --no-save --no-audit --no-fund ws@8 | Out-Host
@@ -94,7 +97,7 @@ jobs:
         shell: powershell
         run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
       - shell: cmd
-        run: python dev\test_copilot_windows.py ${{ matrix.part == 'hooks' && 'hooks' || 'app C:\vscode' }}
+        run: python dev\test_copilot_windows.py ${{ startsWith(matrix.part, 'app') && 'app C:\vscode' || matrix.part }}
   page:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
