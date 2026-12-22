@@ -110,7 +110,7 @@ def times(text, arms, rounds):
     for i in range(rounds):
         for a in arms[i % len(arms):] + arms[:i % len(arms)]: t[a].append(min((H[a].run("prompt", prompt=text), H[a].ms)[1] for _ in range(3)))          # the best of three calls: one slow moment of a shared machine is not the plugin's
     return t
-t = times(ASK["ordinary"], ["r", "v", "c"], 40); pairs = lambda a, b: round(st.median(y - x for x, y in zip(t[a], t[b])), 1)
+t = times(ASK["ordinary"], ["r", "v", "c"], 40 if NT else 120); pairs = lambda a, b: round(st.median(y - x for x, y in zip(t[a], t[b])), 1)
 T = {"part": "ordinary prompt, ms", "seed": SEED, "r": round(st.median(t["r"]), 1), "v": round(st.median(t["v"]), 1), "v - r, median of pairs": pairs("r", "v"), "r - r, median of pairs": pairs("r", "c")}
 U = {"part": "other prompts, ms, median of pairs", "seed": SEED}
 for name, text in list(ASK.items())[1:]: t = times(text, ["r", "v"], 10); U[name] = pairs("r", "v")
