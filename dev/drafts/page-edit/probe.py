@@ -72,8 +72,12 @@ def parts(text):
 def results():
     f = SELF / "page-edits.done"; return dict(l.split(" ", 1) for l in f.read_text(encoding="utf-8").split("\n") if " " in l) if f.exists() else {}
 def paste(text):
-    """the hook, then the command it names, as often as it asks for it"""
-    out = prompt("v", wrap(text)); hook = si.s; runs = 0; said = out
+    """the hook, three times from the same start (the fastest counts, the last one stays), then the command it names, as often as it asks for it"""
+    keep("before"); tries = []
+    for k in range(3):
+        if k: back("before")
+        out = prompt("v", wrap(text)); tries.append(si.s)
+    hook = min(tries); first.append(tries[0]); runs = 0; said = out
     while "page-edit`" in out[-9000:] or "run the same command again" in out:
         out = si("v", "page-edit"); runs += 1; said += out
         if runs > 9: break
@@ -89,16 +93,16 @@ def fresh(settings):
     (SELF / "settings.md").write_bytes(settings.encode()); (HOME / "plain.txt").write_bytes(b"- keep me\n"); (PROJ / "README.md").write_bytes(b"- keep me\n")
 def topic(name, rows): (HOME / f".claude/rules/{name}.md").write_bytes("\n".join([MARK, f"# {name}", "", *rows, ""]).encode())
 for x, p in ARMS.items(): shutil.copytree(p, PLACE / x)
-C = {k: 0 for k in ("homes", "edits made", "edits the page did not offer", "edits in the text as they were made", "homes compared with the commands", "of them the same in every file", "notes typed by hand, edits", "of them as worked out", "edits with a result", "refusals expected", "refused", "refused without cause", "notes changed meanwhile", "of them left alone", "made-up secrets typed", "found in a file or a reply", "page shows the refused ones and no others", "same text in r changes a note")}
+C = {k: 0 for k in ("homes", "edits made", "change", "remove", "undo", "edits the page did not offer", "edits in the text as they were made", "homes compared with the commands", "of them the same in every file", "notes typed by hand, edits", "of them as worked out", "edits with a result", "refusals expected", "refused", "refused without cause", "notes changed meanwhile", "of them left alone", "made-up secrets typed", "found in a file or a reply", "page shows the refused ones and no others", "same text in r changes a note")}
 H = {k: 0 for k in ("notes and wordings with commands or markup", "commands run", "pages that ran a script", "pages in which the control ran", "pages", "imitated texts", "of them changed something")}
-odd = []; hooks = []; more = 0
+odd = []; hooks = []; first = []; more = 0
 for s in range(N):
     rnd = random.Random(SEED * 1000 + s); hand = s % 4 == 3; cold = s % 4 == 1; n = 0; C["homes"] += 1
     fresh(f"- mode: {rnd.choice(['auto', 'ask'])}\n- loaded_notes: {4 if cold else 0}\n"); T = ["portkey", "grafana", "releases"]
     for t in T:
         rows = []
         for _ in range(rnd.randint(4, 7)):
-            n += 1; bad = rnd.random() < .4; H["notes and wordings with commands or markup"] += bad; w = flat(words(rnd, n, bad)); rows.append(f"- {w}" if hand and rnd.random() < .6 else f"- {w} (2026-11, told by user)" if rnd.random() < .6 else f"- {w} (2026-11, found by Claude, check: `grep -n x{n} a.py`)")
+            n += 1; bad = n % 2; H["notes and wordings with commands or markup"] += bad; w = flat(words(rnd, n, bad)); rows.append(f"- {w}" if hand and rnd.random() < .6 else f"- {w} (2026-11, told by user)" if rnd.random() < .6 else f"- {w} (2026-11, found by Claude, check: `grep -n x{n} a.py`)")
         topic(t, rows)
     for _ in range(0 if hand else 5):        # changes with a history, made with r
         n += 1; si("r", "note", rnd.choice(T), "--ok", stdin=words(rnd, n) + "\n")
@@ -111,14 +115,15 @@ for s in range(N):
     if not cold:                                       # the undo command does not look at loaded_notes; there the two would differ for that reason
         for i, _, l in rnd.sample(hist, min(2, len(hist))):
             if [x for x in pool if x[1] == l]: pool = [x for x in pool if x[1] != l]; todo.append({"op": "undo", "n": i, "line": l})
-    for t, l in pool[:rnd.randint(6, 9)]:
-        e = {"op": "remove" if rnd.random() < .35 else "change", "id": re.match(r"- (u\d+)", l)[1], "topic": t, "line": l}; n += 1
-        if e["op"] == "change": bad = rnd.random() < .4; H["notes and wordings with commands or markup"] += bad; e["text"] = words(rnd, n, bad) + rnd.choice(["", "", "\nand a second line", "  "])
+    for j, (t, l) in enumerate(pool[:rnd.randint(6, 9)]):        # what the judge counts is in every list by the way it is built: two changes, a removal, and where undo is compared, an undo
+        e = {"op": ["change", "change", "remove"][j] if j < 3 else "remove" if rnd.random() < .35 else "change", "id": re.match(r"- (u\d+)", l)[1], "topic": t, "line": l}; n += 1
+        if e["op"] == "change": bad = n % 2; H["notes and wordings with commands or markup"] += bad; e["text"] = words(rnd, n, bad) + rnd.choice(["", "", "\nand a second line", "  "])
         todo.append(e)
     rnd.shuffle(todo); changes = [e for e in todo if e["op"] == "change"]; secret = secrets.token_hex(12)
-    if changes: changes[0]["text"] = f"u{n} the staging password: {secret}"; changes[0]["no"] = True; C["made-up secrets typed"] += 1
+    changes[0]["text"] = f"u{n} the staging password: {secret}"; changes[0]["no"] = True; C["made-up secrets typed"] += 1
     late = [e for e in todo if e["op"] != "undo" and "no" not in e][:1 + s % 2]
     keep("start"); si("v", "page", PROJ.as_posix()); o = page([{k: v for k, v in e.items() if k in ("op", "id", "text", "n")} for e in todo]); P = parts(o["text"])
+    for e in todo: C[e["op"]] += 1
     C["edits made"] += len(todo); C["edits the page did not offer"] += len(o["missing"]); good = lambda p, e: p[0] == e["op"] and (p[1] == e["n"] and e["line"] in p[3] if e["op"] == "undo" else flat(p[2][0]) == flat(e["line"]) and [flat(x) for x in p[3]] == ([flat(e["text"])] if e["op"] == "change" else []))
     C["edits in the text as they were made"] += sum(map(good, P, todo)) if len(P) == len(todo) else 0
     def meanwhile():
@@ -176,5 +181,5 @@ for name, m in (("short", "run the tests"), ("20 KB", "run the tests\n" + "2026-
     for k in range(TURNS + 1):
         for x in (("r", "v") if k % 2 else ("v", "r")): prompt(x, m); d[x] += [si.s] if k else []
     took[name] = {x: round(1000 * statistics.median(v), 1) for x, v in d.items()}
-print(json.dumps({"part": "ms", **took, "hook with up to 11 edits, longest": round(1000 * max(hooks)), "times the command was needed for the rest": more, **starts}), flush=True)
+print(json.dumps({"part": "ms", **took, "hook with up to 11 edits, longest": round(1000 * max(hooks)), "longest first try, the long list too": round(1000 * max(first)), "times the command was needed for the rest": more, **starts}), flush=True)
 shutil.rmtree(PLACE, ignore_errors=True)
