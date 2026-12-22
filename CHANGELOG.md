@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.120 (no new version: nothing a session loads has changed)
+
+- **Experiment 201, not released: a history of changes, and undo.** 100 of 102 random sequences came back byte for byte on each of four systems. In the other two a note came back without the heading of its file. The second attempt is experiment 202.
+
 ## 0.2.120
 A secret you take out of your notes no longer stays in the change log.
 

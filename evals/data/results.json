@@ -12788,6 +12788,17 @@
     144
    ],
    "decision": "released as 0.2.120"
+  },
+  "E201": {
+   "question": "can any of the last 100 changes to the notes be taken back exactly",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.120",
+   "sequences_byte_for_byte": [
+    100,
+    102
+   ],
+   "decision": "not released: a heading is lost in 2 of 102 sequences; second attempt"
   }
  }
 }

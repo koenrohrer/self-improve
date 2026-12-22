@@ -39,3 +39,16 @@ back and brings it back three times per sequence, then undoes everything in orde
 
 Whether Claude uses the command when someone says "undo that": the skill still tells it to remove the line, and that sentence is changed only with sessions that measure it. Changes made by hand, on the notes page or with an editor are not recorded, and
 neither are those of the monthly check that edits files directly. A file whose lines end in both ways is written with one.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50933224204) and on the user's Mac, after the plan was pushed (`data/e201_undo.json`). **Not released: conditions 1, 3 and 5 do not hold.** The same on each of the four systems:
+
+- Conditions 1 and 3: 100 of 102 sequences came back byte for byte, and 304 of 306 single changes. When the last note of a file goes, the file goes too, and the record of that removal keeps its heading. Taking back an *earlier* removal then brought
+  the line back without the heading, and the plugin no longer knew the file as its own.
+- Condition 2 holds (838 of 838 changes with the same notes and reply) and so does condition 4 (of 72 secrets saved with the guard off, 72 left in a file by r, none by v).
+- Condition 5: 100 changes are kept, but the median save took up to 614 ms longer, on two of four systems and not in every run. The probe timed the arms minutes apart, so this measures the machine as much as the change; on the user's Mac other tests
+  ran at the same time during the last seed.
+- Condition 6: every script check passed on every system.
+
+Experiment 202 is the declared second attempt.
