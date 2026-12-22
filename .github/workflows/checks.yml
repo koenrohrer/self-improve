@@ -48,3 +48,30 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+
+  syncprobe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: mkdir -p ../r && git archive 76e25d3 plugin | tar -x -C ../r
+      - run: |
+          if [ "$RUNNER_OS" = Windows ]; then PY=python; else PY=python3; fi; $PY dev/drafts/sync-probe.py ../r/plugin plugin
+        env:
+          SEED: "16"
+          N: "100"
+          PYTHONUTF8: "1"
+      - run: |
+          if [ "$RUNNER_OS" = Windows ]; then PY=python; else PY=python3; fi; $PY dev/test_sync.py random
+        env:
+          SYNC_SEED: "16"
+          PYTHONUTF8: "1"
