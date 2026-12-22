@@ -2,6 +2,7 @@
 
 ## Since 0.2.124 (no new version: nothing a session loads has changed)
 
+- **Experiment 208, not released: the helper script in parts.** On one of four systems the notes page differed in 110 of 2,160 comparisons. The measuring script had given the two versions different file dates. The second attempt is experiment 209.
 - **Experiment 207, not released: a password next to a user id.** `User ID=app, password=...` still passes the secret guard. The repair stopped all 132 made-up lines of this kind, but on public code it refused 24 more harmless lines, and the plan allowed 20. A narrower one is being worked on. Until then, do not rely on the guard for a line that names an id and a password together.
 - **A demo.** [A real run of the scripts](docs/demo.md) in 28 seconds: a rule saved, the reminder in the next session, a key refused, an undo. No model is run in it.
 - **Every experiment on one page.** `evals/experiments.html` lists all of them, with a search. It is a file in the repo, not a site yet.

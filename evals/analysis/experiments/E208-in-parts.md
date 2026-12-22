@@ -32,3 +32,11 @@ turns. SEED 2081, 2082 and 2083 on GitHub's Windows Server 2025, Ubuntu 26.04 an
 ## What this cannot show
 
 Time was measured on idle machines with small homes. A command that no random step reached is covered by the script checks only.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50955798833) and on the user's Mac, after the plan was pushed (`data/e208_in_parts.json`). **Not released: condition 1 does not hold.** On the user's Mac the files in the home were the same after 690, 700 and 660 of 720 commands;
+the differences noted were all in the notes page. In the nine runs on GitHub's machines they were the same after all 720. Exit status, output and error text were the same everywhere, and condition 2 holds in all 12 runs: every timed command was faster with v.
+
+Looked into afterwards: the cause is the probe, not the parts. It copied the two versions with their files' own dates, and on the user's Mac v's page template was older than the made-up pages and r's newer, so only r built them again. r against itself with that one date changed gives the same
+three numbers. Experiment 209 is the declared second attempt, with the same patch and a probe that gives both versions the same dates.

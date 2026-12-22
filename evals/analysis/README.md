@@ -1389,6 +1389,8 @@ Experiment 206 (`experiments/E206-the-whole-input.md`): on a Mac the secret guar
 
 Experiment 207 (`experiments/E207-an-id-with-a-value.md`): `User ID=app, password=...` passes the secret guard since 0.2.105. A repair stopped all made-up lines of this kind but refused 24 harmless lines more on the held-out half of CredData, over the limit of 20. Not released.
 
+Experiment 208 (`experiments/E208-in-parts.md`): the helper script in parts gave the same answers as one file, but on one of four systems the notes page differed, because the probe gave the two versions different file dates. Not released.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
