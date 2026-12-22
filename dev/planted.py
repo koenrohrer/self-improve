@@ -35,7 +35,7 @@ def notes(w, home, code):
 def score(path, plugin=PLUGIN):
     """-> (stale notes named, good notes named, all of them, the script's text)"""
     w = json.loads(Path(path).read_text(encoding="utf-8")); root = Path(tempfile.mkdtemp(prefix="pl-")).resolve(); home = root / "home"; home.mkdir()
-    env = {"HOME": str(home), "USERPROFILE": str(home), "SELF_IMPROVE_TODAY": w["today"], "CLAUDE_PLUGIN_ROOT": Path(plugin).as_posix(), "PATH": os.environ["PATH"], **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}}
+    env = {"HOME": str(home), "USERPROFILE": str(home), "SELF_IMPROVE_TODAY": w["today"], "CLAUDE_PLUGIN_ROOT": Path(plugin).as_posix(), "PATH": os.environ["PATH"], **({"LANG": "en_US.UTF-8"} if sys.platform == "darwin" else {}), **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}}
     for name in w["repos"]: repo(w, name, root / "code" / name)
     notes(w, home, root / "code")
     p = subprocess.run([BASH, (Path(plugin) / "hooks/si.sh").as_posix(), "stale"], capture_output=True, env=env, cwd=root / "code" / w["session_repo"]); out = (p.stdout + p.stderr).decode("utf-8", "replace").replace("\r\n", "\n")

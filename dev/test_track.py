@@ -20,7 +20,7 @@ class Box:
     def read(self, rel): p = self.c / rel; return p.read_bytes().decode() if p.exists() else ""
     def run(self, *args, stdin="", env=None):
         e = {"HOME": str(self.root / "home"), "USERPROFILE": str(self.root / "home"), "SELF_IMPROVE_TODAY": self.day, "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
-             "SELF_IMPROVE_STEER": "full", "PATH": os.environ["PATH"], **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}, **(env or {})}
+             "SELF_IMPROVE_STEER": "full", "PATH": os.environ["PATH"], **({"LANG": "en_US.UTF-8"} if sys.platform == "darwin" else {}), **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}, **(env or {})}
         p = subprocess.run([BASH, (self.plugin / "hooks/si.sh").as_posix(), *args], input=stdin.encode(), capture_output=True, env=e, cwd=self.proj)
         if p.stderr: ok("nothing on stderr: " + " ".join(args)[:60], False, p.stderr.decode("utf-8", "replace"))
         return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
@@ -45,7 +45,8 @@ def replay(seed, events=200):
     rec = {}              # a note's words -> [came up, corrected, re-checked]
     past = []             # changes that still stand or are undos: [id, kind, topic, old, new, sign]
     checks = {}; ids = 0; done = {}
-    def fresh(): return "The " + " ".join(next(words) for _ in range(4)) + f" rule {rnd.randrange(10**6)}"
+    def short(n): return re.match(r".* rule \d+", n)[0]
+    def fresh(): return "The " + " ".join(next(words) for _ in range(4)) + f" rule {rnd.randrange(10**6)}" + rnd.choice(["", "", " für Köln", " – 5 €"])
     def carry(a, b, d):   # a was corrected to b (1), or that was taken back (-1): the record goes along. Where the same sentence still stands in another topic, it keeps its own
         x = [max(i, j) for i, j in zip(rec.get(a, [0, 0, 0]), rec.get(b, [0, 0, 0]))]; x[1] = max(x[1] + d, 0); rec[b] = x
         if not any(a in files[t] for t in files): rec.pop(a, None)
@@ -75,13 +76,13 @@ def replay(seed, events=200):
             if "Saved: " not in out: checks.setdefault("bad", f"seed {seed}: add said {out}")
             files.setdefault(t, []).append(n); past.append([ids, "add", t, None, n, 0])
         elif kind == "replace":
-            t, n = rnd.choice(notes); m = fresh(); out = b.save(t, m, "--replace", n); ids += 1
+            t, n = rnd.choice(notes); m = fresh(); out = b.save(t, m, "--replace", short(n)); ids += 1
             if "(replaced: " not in out: checks.setdefault("bad", f"seed {seed}: replace said {out}")
             files[t][files[t].index(n)] = m; carry(n, m, 1); past.append([ids, "replace", t, n, m, 1])
         elif kind == "remove":
-            t, n = rnd.choice(notes); b.run("note", t, "--remove", n); ids += 1; files[t].remove(n); past.append([ids, "remove", t, n, None, 0])
+            t, n = rnd.choice(notes); b.run("note", t, "--remove", short(n)); ids += 1; files[t].remove(n); past.append([ids, "remove", t, n, None, 0])
         elif kind == "move":                  # to another topic, as the notes check does it: removed here, saved there
-            t, n = rnd.choice(notes); u = rnd.choice([x for x in TOPICS if x != t]); b.run("note", t, "--remove", n); b.save(u, n); ids += 2; files[t].remove(n); files.setdefault(u, []).append(n)
+            t, n = rnd.choice(notes); u = rnd.choice([x for x in TOPICS if x != t]); b.run("note", t, "--remove", short(n)); b.save(u, n); ids += 2; files[t].remove(n); files.setdefault(u, []).append(n)
             past += [[ids - 1, "remove", t, n, None, 0], [ids, "add", u, None, n, 0]]
         elif kind == "undo":
             if not past: continue

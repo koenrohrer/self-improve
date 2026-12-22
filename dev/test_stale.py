@@ -48,13 +48,15 @@ def stale():
     b = Box(); b.day = "2026-12-21"; rnd = random.Random(5)
     for i in range(20): b.put(b.c / f"rules/t{i}.md", MARK + f"# T{i}\n" + "".join(f"- The {' '.join(rnd.sample(WORDS, 5))} goes to queue {i * 20 + j} (2026-{rnd.randrange(1, 12):02d}, told by user)\n" for j in range(20)))
     t = time.time(); out = b.run("stale"); t = time.time() - t; ok("stale: 400 notes in 20 files are looked through within 20 seconds, and 30 older ones at most are shown", t < 20 and 1 <= ("\n" + out).count("\n[") <= 30, f"{t:.1f} s"); print(f"stale on 400 notes: {t:.1f} s")
+    b = Box(); b.start(); planted.repo({"notes": [], "repos": {"p": {"files": {"a.py": "x = 1\n"}, "deleted": {"b.py": "ledger = newCheckout(1)\n"}}}}, "p", b.proj)
+    b.put(b.proj / "CLAUDE.local.md", "- The report keeps a `ledger` of its own (2026-11, told by user)\n- Orders go through `newCheckout` (2026-11, told by user)\n"); out = b.run("stale")
+    ok("stale: a name of the code that is gone is named, an ordinary word in backticks is not (on a Mac with LANG set)", "newCheckout is no longer in" in out and "ledger is no longer" not in out, out)
     b = Box(); b.start(); out = b.run("stale"); ok("stale: with no notes it says so", out.startswith("No note has run out"), out)
     skill = (PLUGIN / "skills/notes-cleanup/SKILL.md").read_text(encoding="utf-8")
     ok("notes-cleanup skill: starts from the script's list, and nothing goes without a yes, in auto mode too", 'hooks/si.sh" stale` from the repo' in skill and "**Nothing is removed without the user's yes, in auto mode too.**" in skill and "remove the line." not in skill and "keep the line, however old" in skill)
 def sets(name):
     s, g, notes, out = planted.score(PLUGIN.parent / f"dev/planted/{name}.json"); plain = sum(n["label"] == "stale" and n["kind"] != "contradicted" for n in notes)
     return name, len(s), sum(n["paired"] for n in notes), len(g), plain, out
-
 
 if __name__ == "__main__":
     with ThreadPoolExecutor(4) as ex:

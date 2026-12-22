@@ -14,7 +14,7 @@ class Home:
     def __init__(self, arm, name): self.plug, self.root = PLUG[arm], TMP / name; self.c, self.proj = self.root / "home/.claude", self.root / "proj"; self.day = "2026-12-01"; self.proj.mkdir(parents=True); self.put("self-improve/settings.md", "mode: auto\n")
     def put(self, rel, text): p = self.c / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text.encode())
     def run(self, *a, stdin="", **f):
-        env = {"HOME": str(self.root / "home"), "USERPROFILE": str(self.root / "home"), "SELF_IMPROVE_TODAY": self.day, "CLAUDE_PLUGIN_ROOT": self.plug.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "PATH": os.environ["PATH"], **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}}
+        env = {"HOME": str(self.root / "home"), "USERPROFILE": str(self.root / "home"), "SELF_IMPROVE_TODAY": self.day, "CLAUDE_PLUGIN_ROOT": self.plug.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "PATH": os.environ["PATH"], **({"LANG": "en_US.UTF-8"} if sys.platform == "darwin" else {}), **{x: os.environ[x] for x in ("TEMP", "TMP", "SYSTEMROOT") if x in os.environ}}
         data = (json.dumps({"session_id": "s1", "cwd": self.proj.as_posix(), **f}) if f else stdin).encode(); t = time.perf_counter()
         q = subprocess.run([BASH, (self.plug / "hooks/si.sh").as_posix(), *a], input=data, capture_output=True, env=env, cwd=self.proj); self.ms = (time.perf_counter() - t) * 1000
         text = lambda b: b.decode("utf-8", "replace").replace("\r\n", "\n").replace(self.plug.as_posix(), "<P>").replace(self.root.as_posix(), "<H>").replace(str(self.root), "<H>"); return q.returncode, text(q.stdout), text(q.stderr)
@@ -30,7 +30,8 @@ def shown():
         if m := re.match(r"- (.*) \(20\d\d-\d\d, (?:told|found).*\) \[([^\[]*)\]$", l): got[m[1]] = [n("came up", m[2]), n("corrected", m[2]), n("re-checked", m[2])]
     return got
 files, rec, past, ids, words = {}, {}, [], 0, iter(rnd.sample(WORDS * 9, len(WORDS) * 9))
-fresh = lambda: "The " + " ".join(next(words) for _ in range(4)) + f" rule {rnd.randrange(10**6)}"; cold = lambda t: (V.c / f"self-improve/notes/{t}.md").exists(); start = lambda: both("session-start", source="startup")
+short = lambda n: re.match(r".* rule \d+", n)[0]          # the part of a note without letters that a command line on Windows may change
+fresh = lambda: "The " + " ".join(next(words) for _ in range(4)) + f" rule {rnd.randrange(10**6)}" + rnd.choice(["", "", " für Köln", " – 5 €"]); cold = lambda t: (V.c / f"self-improve/notes/{t}.md").exists(); start = lambda: both("session-start", source="startup")
 def carry(a, b, d):          # a was corrected to b (d = 1), or that was taken back (-1): the record goes along. Where the same sentence still stands in another topic, it keeps its own
     x = [max(i, j) for i, j in zip(rec.get(a, [0, 0, 0]), rec.get(b, [0, 0, 0]))]; x[1] = max(x[1] + d, 0); rec[b] = x
     if not any(a in files[t] for t in files): rec.pop(a, None)
@@ -52,9 +53,9 @@ for e in range(200):
         if w == 1: both("prompt", prompt=f"/self-improve:notes-show {t}")
         if w == 2: both("pause", "quiet"); both("prompt", prompt=f"look at {t}", session_id="quiet")
     elif kind == "add": t, n = rnd.choice(TOPICS), fresh(); both("note", t, *(["--found", "grep x y"] if rnd.random() < .4 else []), stdin=n + "\n"); ids += 1; files.setdefault(t, []).append(n); past.append([ids, "add", t, None, n, 0])
-    elif kind == "replace": t, n = rnd.choice(notes); m = fresh(); both("note", t, "--replace", n, stdin=m + "\n"); ids += 1; files[t][files[t].index(n)] = m; carry(n, m, 1); past.append([ids, "replace", t, n, m, 1])
-    elif kind == "remove": t, n = rnd.choice(notes); both("note", t, "--remove", n); ids += 1; files[t].remove(n); past.append([ids, "remove", t, n, None, 0])
-    elif kind == "move": t, n = rnd.choice(notes); u = rnd.choice([x for x in TOPICS if x != t]); both("note", t, "--remove", n); both("note", u, stdin=n + "\n"); ids += 2; files[t].remove(n); files.setdefault(u, []).append(n); past += [[ids - 1, "remove", t, n, None, 0], [ids, "add", u, None, n, 0]]
+    elif kind == "replace": t, n = rnd.choice(notes); m = fresh(); both("note", t, "--replace", short(n), stdin=m + "\n"); ids += 1; files[t][files[t].index(n)] = m; carry(n, m, 1); past.append([ids, "replace", t, n, m, 1])
+    elif kind == "remove": t, n = rnd.choice(notes); both("note", t, "--remove", short(n)); ids += 1; files[t].remove(n); past.append([ids, "remove", t, n, None, 0])
+    elif kind == "move": t, n = rnd.choice(notes); u = rnd.choice([x for x in TOPICS if x != t]); both("note", t, "--remove", short(n)); both("note", u, stdin=n + "\n"); ids += 2; files[t].remove(n); files.setdefault(u, []).append(n); past += [[ids - 1, "remove", t, n, None, 0], [ids, "add", u, None, n, 0]]
     elif kind == "undo" and past:
         c = rnd.choice(past[-6:])
         if "Undone: " not in both("undo", str(c[0])): O["undo refused"] += 1; continue

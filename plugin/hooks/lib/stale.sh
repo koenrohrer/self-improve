@@ -155,7 +155,7 @@ stale_gone() {  # stale_gone WHERE LINE -> why: something the note names that it
   [ "$sure" = 1 ] || return 0
   set -f
   for w in $code; do
-    [[ $w =~ ^[A-Za-z_][A-Za-z0-9_-]{3,}$ && ( $w == *[_-]* || $w == *[a-z][A-Z]* ) ]] || continue
+    [[ $w =~ ^[A-Za-z_][A-Za-z0-9_-]{3,}$ && $w =~ [_-]|[a-z][A-Z] ]] || continue        # =~, because in == the bash of a Mac counts capitals into a-z
     stale_took "(^|[^A-Za-z0-9_])$w([^A-Za-z0-9_]|\$)" . && { why="$w is no longer in $SR_NAME"; break; }
   done
   set +f
