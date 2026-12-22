@@ -1,0 +1,20 @@
+--- a/plugin/hooks/secret-guard.sh
++++ b/plugin/hooks/secret-guard.sh
+@@ -293,7 +293,7 @@
+   # A line that opens with an id is about that id, wherever the name of a secret comes later:
+   # "Request id returned when the old API key was revoked: ...", "Workspace id the credential scanner reports into: ...".
+   # Not when a secret is named before the id ("private key ID and secret: x"; "key id" and "token id" name ids).
+-  if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]]; then
++  if [[ $line =~ ^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|$) ]] && [[ ${line:${#BASH_REMATCH[0]}-1} != *[:=]* && ${line:${#BASH_REMATCH[0]}-1} != *" is "* ]]; then
+     head=${BASH_REMATCH[1]}; two=${BASH_REMATCH[2]}; lower_head
+     head=${head//key vault/}; head=${head//key id/}; head=${head//token id/}; head=${head//credential id/}
+     head=${head//secret version/}; head=${head//secret name/}; head=${head//key version/}; head=${head//key name/}; head=${head//token name/}
+@@ -473,7 +473,7 @@
+       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
+       # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...")
+       v=${rest%%"$m"*}; v=${v##*\)}
+-      case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
++      case $v in *\(*) case $m in *\)*) rest=${rest#*"${m:0:5}"}; continue ;; esac ;; esac
+       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
+       # ("Key Vault secret is x"). A public key is not a secret either.
+       shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch
