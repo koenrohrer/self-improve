@@ -1,6 +1,17 @@
 # Changelog
 
-## Since 0.2.120 (no new version: nothing a session loads has changed)
+## 0.2.121
+Every change to your notes can be listed and taken back.
+
+- **History.** The plugin now keeps the last 100 changes it makes to your notes: what was added, replaced or removed, and when. Ask Claude to run the plugin's `history` command to see them.
+- **Undo.** Any one of them can be taken back, not only the last. If a save had replaced an older note, the older one comes back. An undo can be undone too.
+- **A removed secret, the rest of it.** 0.2.120 kept it out of the log only while the secret guard was on. Now it also stays out with the guard switched off, and a copy the log had from the day it was saved goes as well.
+- **Your files keep their form.** A note file with Windows line ends, or without a line break at the end, is no longer rewritten the other way.
+- **The evidence.** Experiment 202, the declared second attempt after 201, on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, the same made-up changes on each. All 102 random sequences (808 undos) were back byte for byte. One earlier change taken back and brought back: right 264 times, and 42 times refused with nothing touched because the line had changed since. All 808 changes gave the same notes and replies as before. Of 72 made-up secrets saved with the guard off, 72 were still in a file after removal before, and none is now. A save takes up to 60 ms longer, on Windows up to 65.
+- **Not covered.** Saying "undo that" still only removes the last saved line: the sentence that tells Claude to use the new command changes only after a test with real sessions. Changes made by hand or on the notes page are not in the history.
+- Script checks: 992 with bash 3.2; 999 with a newer bash. 11 new ones. The first check of this release on Windows failed (2 of 956): the checks started Git Bash without the folder for temporary files that Claude Code always names. The checks now name it too; nothing in the plugin changed for that.
+
+## Between 0.2.120 and 0.2.121
 
 - **Experiment 201, not released: a history of changes, and undo.** 100 of 102 random sequences came back byte for byte on each of four systems. In the other two a note came back without the heading of its file. The second attempt is experiment 202.
 

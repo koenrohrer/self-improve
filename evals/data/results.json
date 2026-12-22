@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.120",
+ "plugin_version": "0.2.121",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -12799,6 +12799,40 @@
     102
    ],
    "decision": "not released: a heading is lost in 2 of 102 sequences; second attempt"
+  },
+  "E202": {
+   "question": "can any of the last 100 changes to the notes be taken back exactly, and does a removed secret stay out of the history and the log",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.120",
+   "checks": [
+    999,
+    999
+   ],
+   "checks_bash_3_2": [
+    992,
+    992
+   ],
+   "checks_windows": [
+    956,
+    956
+   ],
+   "sequences_byte_for_byte": [
+    102,
+    102
+   ],
+   "secrets_left_guard_off": {
+    "r": "72",
+    "v": 0,
+    "of": "72"
+   },
+   "ms_more_per_save": {
+    "windows": 65,
+    "ubuntu": 16,
+    "macos": 60,
+    "mac-": 22
+   },
+   "decision": "released as 0.2.121"
   }
  }
 }
