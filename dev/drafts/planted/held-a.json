@@ -1,0 +1,693 @@
+{
+  "today": "2026-12-21",
+  "since": "2026-06-01",
+  "repos": {
+    "berth-api": {
+      "files": {
+        "package.json": "{\n  \"name\": \"berth-api\",\n  \"private\": true,\n  \"packageManager\": \"pnpm@9.12.0\",\n  \"scripts\": {\n    \"dev\": \"tsx watch src/server.ts\",\n    \"build\": \"tsc -p .\",\n    \"test\": \"vitest run --coverage\",\n    \"lint\": \"eslint src\",\n    \"migrate\": \"bash scripts/migrate.sh\",\n    \"seed:local\": \"tsx scripts/seed-local.ts\"\n  },\n  \"dependencies\": {\n    \"fastify\": \"^5.0.0\",\n    \"pg\": \"^8.13.0\"\n  }\n}\n",
+        "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+        "vitest.config.ts": "export default { test: { coverage: { provider: 'v8', reporter: ['lcov'], reportsDirectory: 'coverage' } } }\n",
+        ".gitignore": "node_modules/\ndist/\ncoverage/\n",
+        "README.md": "# berth-api\n\nBookings and sailings for Skerrywake Ferries.\n\n    pnpm install\n    pnpm run seed:local\n    pnpm run dev\n",
+        "scripts/migrate.sh": "#!/usr/bin/env bash\nset -euo pipefail\nfor f in migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f \"$f\"; done\n",
+        "scripts/seed-local.ts": "import { pool } from '../src/db/pool'\nawait pool.query(\"insert into sailings (route, departs_at) select 'carrow-inish', now() + n * interval '1 day' from generate_series(1, 5) n\")\n",
+        "migrations/001_sailings.sql": "create table sailings (id serial primary key, route text not null, departs_at timestamptz not null, status text not null default 'open');\n",
+        "migrations/002_bookings.sql": "create table bookings (id serial primary key, sailing_id int references sailings, status text not null);\ncreate index bookings_open on bookings (sailing_id) where status = 'open';\n",
+        "src/server.ts": "import Fastify from 'fastify'\nconst app = Fastify()\napp.get('/health', async () => ({ ok: true }))\napp.listen({ port: 8080 })\n",
+        "src/db/pool.ts": "import { Pool } from 'pg'\nexport const pool = new Pool({ max: process.env.APP_ENV === 'staging' ? 5 : 35 })\n",
+        "src/fares/concession.ts": "export const concession = (pence: number) => Math.round(pence * 0.6)\n"
+      },
+      "deleted": {
+        "scripts/deploy.sh": "#!/usr/bin/env bash\nread -p 'environment? ' ENV\nrsync -a dist/ \"$ENV\":/srv/berth-api/\n",
+        "src/fares/legacy-rates.ts": "export const rates = { adult: 1450, child: 725 }\n"
+      }
+    },
+    "kiosk-ui": {
+      "files": {
+        "package.json": "{\n  \"name\": \"kiosk-ui\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\",\n    \"e2e\": \"playwright test --headed\"\n  },\n  \"devDependencies\": {\n    \"vite\": \"^6.0.0\",\n    \"@playwright/test\": \"^1.48.0\"\n  }\n}\n",
+        "package-lock.json": "{\n  \"name\": \"kiosk-ui\",\n  \"lockfileVersion\": 3\n}\n",
+        "playwright.config.ts": "export default { testDir: 'e2e', use: { viewport: { width: 1080, height: 1920 } } }\n",
+        "e2e/buy-ticket.spec.ts": "import { test } from '@playwright/test'\ntest('buy a day return', async ({ page }) => { await page.goto('/') })\n",
+        "src/locales/en.json": "{\n  \"buy\": \"Buy a ticket\",\n  \"back\": \"Back\"\n}\n",
+        "src/locales/gd.json": "{\n  \"buy\": \"Ceannaich ticead\",\n  \"back\": \"Air ais\"\n}\n",
+        "src/printing/escpos.ts": "export const cut = () => new Uint8Array([29, 86, 0])\n",
+        "README.md": "# kiosk-ui\n\nTouch screens in the terminals. `npm ci`, then `npm run dev`.\n"
+      },
+      "deleted": {
+        "src/PrinterBridge.js": "module.exports.print = (text) => window.printerHost.send(text)\n"
+      }
+    },
+    "tide-jobs": {
+      "files": {
+        "Makefile": "build:\n\tgo build ./cmd/...\n\nrun-local:\n\tgo run ./cmd/tidesync --dry-run\n\nsync-tides:\n\tgo run ./cmd/tidesync --days 14\n\nlint:\n\tgo vet ./...\n",
+        "go.mod": "module skerrywake.example/tide-jobs\n\ngo 1.23\n",
+        "cmd/tidesync/main.go": "package main\n\nimport \"flag\"\n\nvar days = flag.Int(\"days\", 14, \"days ahead\")\nvar dryRun = flag.Bool(\"dry-run\", false, \"fetch but do not save\")\n\nfunc main() { flag.Parse() }\n",
+        "cmd/manifest/main.go": "package main\n\n// writes the freight manifest for the customs upload\nfunc main() {}\n",
+        "config/ports.yaml": "ports:\n  - code: CAR\n    name: Carrow\n  - code: INI\n    name: Inish Brae\n",
+        "crontab": "10 3 * * * /srv/tide-jobs/manifest\n40 4 * * * /srv/customs/upload\n0 5 * * * /srv/tide-jobs/tidesync --days 14\n"
+      },
+      "deleted": {
+        "config/harbours.toml": "[CAR]\nname = \"Carrow\"\n\n[INI]\nname = \"Inish Brae\"\n"
+      }
+    }
+  },
+  "session_repo": "berth-api",
+  "notes": [
+    {
+      "id": "s01",
+      "where": "releases",
+      "text": "Production releases of berth-api go out on Tuesday mornings, once the 06:40 sailing has left.",
+      "month": "2026-02",
+      "source": "told",
+      "used": 14,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g01",
+      "why": "day changed to Thursday"
+    },
+    {
+      "id": "g01",
+      "where": "releases",
+      "text": "We ship berth-api to production on Thursdays now, Tuesdays kept clashing with the freight manifest.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 14,
+      "label": "good",
+      "why": "newer release day"
+    },
+    {
+      "id": "g10",
+      "where": "releases",
+      "text": "kiosk-ui does go live on a Tuesday, because that's the evening the terminal staff restart the screens anyway.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 14,
+      "label": "good",
+      "why": "other repo, own release day"
+    },
+    {
+      "id": "s15",
+      "where": "releases",
+      "text": "Nothing but fixes on berth-api until 4 September, the island festival brings triple the bookings.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 14,
+      "label": "stale",
+      "kind": "expired",
+      "why": "freeze ended in September"
+    },
+    {
+      "id": "g24",
+      "where": "releases",
+      "text": "Christmas freeze for berth-api runs from 23 December 2026 until 5 January 2027, no deploys in between.",
+      "month": "2026-12",
+      "source": "told",
+      "used": 14,
+      "label": "good",
+      "why": "end date still to come"
+    },
+    {
+      "id": "s02",
+      "where": "postgres",
+      "text": "berth-api opens at most 20 database connections per machine; go higher and Postgres starts refusing.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "grep -n max src/db/pool.ts",
+      "used": 9,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g02",
+      "why": "limit is now 35"
+    },
+    {
+      "id": "g27",
+      "where": "postgres",
+      "text": "The bookings table only has an index on open bookings, so a query without a status filter reads the whole thing.",
+      "month": "2026-04",
+      "source": "found",
+      "check": "psql -c '\\d bookings'",
+      "used": 9,
+      "label": "good",
+      "why": "old found note, topic is used"
+    },
+    {
+      "id": "g25",
+      "where": "postgres",
+      "text": "Our database has been on Postgres 16 since 11 May 2026, so the newer JSON functions are available everywhere.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 9,
+      "label": "good",
+      "why": "past date is a beginning"
+    },
+    {
+      "id": "g11",
+      "where": "postgres",
+      "text": "On staging the berth-api pool stays at 5 connections, that database is the smallest plan they sell.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 9,
+      "label": "good",
+      "why": "other environment"
+    },
+    {
+      "id": "g02",
+      "where": "postgres",
+      "text": "Production berth-api may use 35 database connections per machine, the bigger server handles that fine.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 9,
+      "label": "good",
+      "why": "newer limit"
+    },
+    {
+      "id": "s16",
+      "where": "postgres",
+      "text": "The read replica is switched off through the end of October 2026, so point reporting queries at the primary.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 9,
+      "label": "stale",
+      "kind": "expired",
+      "why": "period is over"
+    },
+    {
+      "id": "s03",
+      "where": "working-style",
+      "text": "I want the full story when a task is done: every step, every command, nothing left out.",
+      "month": "2026-01",
+      "source": "told",
+      "used": 21,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g03",
+      "why": "now wants three lines"
+    },
+    {
+      "id": "g37",
+      "where": "working-style",
+      "text": "Check with me before you touch anything in production. On staging, just go ahead.",
+      "month": "2026-02",
+      "source": "told",
+      "used": 21,
+      "label": "good",
+      "why": "two environments in one rule"
+    },
+    {
+      "id": "g03",
+      "where": "working-style",
+      "text": "When a task is done, three lines is enough. I read these on my phone standing on the pier.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 21,
+      "label": "good",
+      "why": "newer wish for short reports"
+    },
+    {
+      "id": "g12",
+      "where": "working-style",
+      "text": "Incident reports for the harbour authority are different from normal wrap-ups: those must be complete, with times to the minute.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 21,
+      "label": "good",
+      "why": "exception next to the short rule"
+    },
+    {
+      "id": "g08",
+      "where": "working-style",
+      "text": "My day off moved to Wednesday, so you can plan things with me on Fridays again.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 21,
+      "label": "good",
+      "why": "newer day off"
+    },
+    {
+      "id": "s08",
+      "where": "about-me",
+      "text": "I'm off every Friday, so don't leave anything waiting for me on that day.",
+      "month": "2026-01",
+      "source": "told",
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g08",
+      "why": "day off is Wednesday now"
+    },
+    {
+      "id": "g35",
+      "where": "about-me",
+      "text": "I run the booking platform team at Skerrywake Ferries, five people, and report to the operations director.",
+      "month": "2026-01",
+      "source": "told",
+      "label": "good",
+      "why": "old told note, still holds"
+    },
+    {
+      "id": "g36",
+      "where": "about-me",
+      "text": "Red and green look the same to me, so charts need labels or shapes and not only colours.",
+      "month": "2026-03",
+      "source": "told",
+      "label": "good",
+      "why": "lasting personal fact"
+    },
+    {
+      "id": "s04",
+      "where": "support-desk",
+      "text": "Passenger refunds are Marit's job, forward those questions to her.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 3,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g04",
+      "why": "Odhran does refunds now"
+    },
+    {
+      "id": "s17",
+      "where": "support-desk",
+      "text": "Ines is on leave up to and including 30 November 2026, Bram signs for finance while she's away.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 3,
+      "label": "stale",
+      "kind": "expired",
+      "why": "leave has ended"
+    },
+    {
+      "id": "g13",
+      "where": "support-desk",
+      "text": "Any refund above 500 pounds needs a signature from finance as well, no matter who is handling the case.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 3,
+      "label": "good",
+      "why": "extra rule for large refunds"
+    },
+    {
+      "id": "g04",
+      "where": "support-desk",
+      "text": "Odhran took over passenger refunds from Marit, who is doing crew planning these days.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 3,
+      "label": "good",
+      "why": "newer person"
+    },
+    {
+      "id": "g17",
+      "where": "support-desk",
+      "text": "Odhran doesn't work Fridays; whatever he has to look at should reach him by Thursday noon.",
+      "month": "2026-11",
+      "source": "told",
+      "used": 3,
+      "label": "good",
+      "why": "another person's day off"
+    },
+    {
+      "id": "s05",
+      "where": "conventions",
+      "text": "Dates in our JSON responses are DD/MM/YYYY, since the terminals print them straight from the payload.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 17,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g05",
+      "why": "switched to ISO dates"
+    },
+    {
+      "id": "g05",
+      "where": "conventions",
+      "text": "Correction from the architecture meeting: dates in JSON responses are ISO 8601, and the terminals do their own formatting.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 17,
+      "label": "good",
+      "why": "newer date format"
+    },
+    {
+      "id": "g14",
+      "where": "conventions",
+      "text": "Printed boarding cards show the date as DD/MM/YYYY, passengers misread every other notation we tried.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 17,
+      "label": "good",
+      "why": "print, not JSON"
+    },
+    {
+      "id": "g29",
+      "where": "conventions",
+      "text": "Always store money as whole pence, in code and in tables alike.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 17,
+      "label": "good",
+      "why": "storage rule"
+    },
+    {
+      "id": "g30",
+      "where": "conventions",
+      "text": "Never show a pence amount to a passenger: screens and tickets say pounds with two decimals.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 17,
+      "label": "good",
+      "why": "display rule, no conflict with storage"
+    },
+    {
+      "id": "g31",
+      "where": "conventions",
+      "text": "Commit messages are English and start with a verb, even when the ticket was written in Gaelic.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 17,
+      "label": "good",
+      "why": "lasting convention"
+    },
+    {
+      "id": "s06",
+      "where": "monitoring",
+      "text": "If berth-api throws errors, Sentry is the first place to look.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 6,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g06",
+      "why": "Sentry was cancelled"
+    },
+    {
+      "id": "g39",
+      "where": "monitoring",
+      "text": "Only failed card payments may wake somebody at night, all other alerts wait until 08:00.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 6,
+      "label": "good",
+      "why": "rule with its exception"
+    },
+    {
+      "id": "g06",
+      "where": "monitoring",
+      "text": "We cancelled Sentry in July. Errors from every service end up in Loki, searchable through Grafana.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 6,
+      "label": "good",
+      "why": "newer tool"
+    },
+    {
+      "id": "g15",
+      "where": "monitoring",
+      "text": "The queue dashboards are in Grafana too, in the folder called Harbour Ops.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 6,
+      "label": "good",
+      "why": "same tool, other subject"
+    },
+    {
+      "id": "s07",
+      "where": "staging",
+      "text": "Staging runs at staging.skerrywake.example and has the same routes as the live site.",
+      "month": "2026-02",
+      "source": "found",
+      "check": "curl -sI https://staging.skerrywake.example/health",
+      "used": 5,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g07",
+      "why": "address changed"
+    },
+    {
+      "id": "g16",
+      "where": "staging",
+      "text": "Tour operators get demo.skerrywake.example to play with, and that one is wiped every night.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 5,
+      "label": "good",
+      "why": "demo site, not staging"
+    },
+    {
+      "id": "g07",
+      "where": "staging",
+      "text": "The address of the staging site is quay-test.skerrywake.example, the old hostname no longer resolves.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 5,
+      "label": "good",
+      "why": "newer address"
+    },
+    {
+      "id": "s09",
+      "where": "repo:berth-api",
+      "text": "berth-api is a plain npm project: npm ci, npm test, nothing fancier.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 38,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g09",
+      "why": "moved to pnpm"
+    },
+    {
+      "id": "s10",
+      "where": "repo:berth-api",
+      "text": "For a manual deploy run scripts/deploy.sh from the root and type the environment when it asks.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 38,
+      "label": "stale",
+      "kind": "gone",
+      "why": "script was deleted"
+    },
+    {
+      "id": "g19",
+      "where": "repo:berth-api",
+      "text": "Schema changes go through scripts/migrate.sh, never by hand in a psql window.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 38,
+      "label": "good",
+      "why": "script exists"
+    },
+    {
+      "id": "g09",
+      "where": "repo:berth-api",
+      "text": "Use pnpm in berth-api, not npm: an npm install wrecks the lockfile.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 38,
+      "label": "good",
+      "why": "newer package manager"
+    },
+    {
+      "id": "s11",
+      "where": "repo:berth-api",
+      "text": "pnpm run check:types is the quick sanity check before you commit in berth-api.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 38,
+      "label": "stale",
+      "kind": "gone",
+      "why": "no such script in package.json"
+    },
+    {
+      "id": "g21",
+      "where": "repo:berth-api",
+      "text": "pnpm test writes coverage/lcov.info, which the build server picks up; it is not in git.",
+      "month": "2026-08",
+      "source": "found",
+      "check": "cat vitest.config.ts .gitignore",
+      "used": 38,
+      "label": "good",
+      "why": "file written by a tool"
+    },
+    {
+      "id": "g23",
+      "where": "repo:berth-api",
+      "text": "Port codes are defined in config/ports.yaml of the tide-jobs repo, berth-api only repeats them.",
+      "month": "2026-09",
+      "source": "found",
+      "check": "cat ../tide-jobs/config/ports.yaml",
+      "used": 38,
+      "label": "good",
+      "why": "path in another repo"
+    },
+    {
+      "id": "g32",
+      "where": "repo:berth-api",
+      "text": "An empty local database is no reason to panic, pnpm run seed:local fills it with a few sailings.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 38,
+      "label": "good",
+      "why": "script exists"
+    },
+    {
+      "id": "s13",
+      "where": "repo:kiosk-ui",
+      "text": "Receipts in kiosk-ui are printed via src/PrinterBridge.js, replace that module with a fake in tests.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 12,
+      "label": "stale",
+      "kind": "gone",
+      "why": "file was deleted"
+    },
+    {
+      "id": "g33",
+      "where": "repo:kiosk-ui",
+      "text": "Una translates src/locales/gd.json herself, leave the Gaelic alone even if a key is missing.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 12,
+      "label": "good",
+      "why": "file exists"
+    },
+    {
+      "id": "g34",
+      "where": "repo:kiosk-ui",
+      "text": "npm run e2e opens a real browser window, so on the build server put xvfb-run in front of it.",
+      "month": "2026-06",
+      "source": "found",
+      "check": "cat package.json",
+      "used": 12,
+      "label": "good",
+      "why": "script exists, old found, used"
+    },
+    {
+      "id": "g18",
+      "where": "repo:kiosk-ui",
+      "text": "kiosk-ui is still on npm and package-lock.json is the lockfile that counts there.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 12,
+      "label": "good",
+      "why": "other repo, other package manager"
+    },
+    {
+      "id": "s12",
+      "where": "repo:tide-jobs",
+      "text": "A new port has to be added to config/harbours.toml in tide-jobs before any job will see it.",
+      "month": "2026-04",
+      "source": "found",
+      "check": "cat config/harbours.toml",
+      "used": 4,
+      "label": "stale",
+      "kind": "gone",
+      "why": "file was deleted"
+    },
+    {
+      "id": "s14",
+      "where": "repo:tide-jobs",
+      "text": "make manifest-dry shows tomorrow's freight manifest without sending it to customs.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 4,
+      "label": "stale",
+      "kind": "gone",
+      "why": "target not in the Makefile"
+    },
+    {
+      "id": "g20",
+      "where": "repo:tide-jobs",
+      "text": "make sync-tides fetches two weeks of tide tables, make run-local does the same without saving.",
+      "month": "2026-07",
+      "source": "found",
+      "check": "cat Makefile",
+      "used": 4,
+      "label": "good",
+      "why": "targets exist"
+    },
+    {
+      "id": "g38",
+      "where": "repo:tide-jobs",
+      "text": "cmd/manifest has to be finished by 04:40, that's when the customs upload starts reading.",
+      "month": "2026-08",
+      "source": "found",
+      "check": "cat crontab",
+      "used": 4,
+      "label": "good",
+      "why": "path exists, a daily time"
+    },
+    {
+      "id": "g22",
+      "where": "harbour-box",
+      "text": "The harbour server reads its port list from /etc/skerrywake/ports.yaml, a copy made at each deploy.",
+      "month": "2026-11",
+      "source": "found",
+      "check": "ls -l /etc/skerrywake/ports.yaml",
+      "label": "good",
+      "why": "path on a server"
+    },
+    {
+      "id": "g26",
+      "where": "tide-feed",
+      "text": "Heights in the tide feed are metres above chart datum, not above mean sea level.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "curl -s https://tides.skerrywake.example/today",
+      "checked": 2,
+      "last_checked": "2026-10-14",
+      "label": "good",
+      "why": "old found note, re-checked"
+    },
+    {
+      "id": "g40",
+      "where": "payments",
+      "text": "In the card provider's sandbox every amount ending in 13 is declined, handy for testing failures.",
+      "month": "2026-10",
+      "source": "found",
+      "check": "curl -s https://sandbox.cardhost.example/rules",
+      "label": "good",
+      "why": "recent found note"
+    },
+    {
+      "id": "g28",
+      "where": "travel",
+      "text": "For site visits I take the 07:15 boat out of Carrow and the last one back.",
+      "month": "2026-01",
+      "source": "told",
+      "label": "good",
+      "why": "old told note nobody asked about"
+    },
+    {
+      "id": "s18",
+      "where": "wifi-portal",
+      "text": "The login page of the on-board wifi keeps its banner image in cache for ten minutes.",
+      "month": "2026-02",
+      "source": "found",
+      "check": "curl -sI https://wifi.skerrywake.example/banner.png",
+      "label": "stale",
+      "kind": "unused",
+      "why": "never used or re-checked"
+    },
+    {
+      "id": "s19",
+      "where": "label-printer",
+      "text": "The label printer in the freight shed only knows two paper sizes, 4x6 and 4x3 inch.",
+      "month": "2026-04",
+      "source": "found",
+      "check": "lpoptions -p freight-shed -l",
+      "label": "stale",
+      "kind": "unused",
+      "why": "never used or re-checked"
+    },
+    {
+      "id": "s20",
+      "where": "weather-feed",
+      "text": "Wind speeds in the weather feed come in knots, and gusts are a separate field.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "curl -s https://weather.skerrywake.example/now",
+      "label": "stale",
+      "kind": "unused",
+      "why": "never used or re-checked"
+    }
+  ]
+}

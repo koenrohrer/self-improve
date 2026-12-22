@@ -1,0 +1,683 @@
+{
+  "today": "2026-12-21",
+  "since": "2026-07-20",
+  "repos": {
+    "trial-warehouse": {
+      "files": {
+        "Makefile": ".PHONY: setup build test docs snapshot\n\nsetup:\n\tuv sync\n\nbuild:\n\tuv run dbt build\n\ntest:\n\tuv run dbt test\n\ndocs:\n\tuv run dbt docs generate\n\nsnapshot:\n\tuv run dbt snapshot\n",
+        "pyproject.toml": "[project]\nname = \"trial-warehouse\"\nversion = \"0.4.0\"\nrequires-python = \">=3.12\"\ndependencies = [\"dbt-snowflake>=1.8\", \"pandas>=2.2\"]\n",
+        "dbt_project.yml": "name: trial_warehouse\nversion: '1.0'\nprofile: oatmere\nmodel-paths: [models]\nseed-paths: [seeds]\nsnapshot-paths: [snapshots]\n",
+        "models/staging/stg_plots.sql": "select plot_id, variety_code, harvested_on, weight_g\nfrom {{ source('raw', 'plots_raw') }}\nqualify row_number() over (partition by plot_id, harvested_on order by loaded_at desc) = 1\n",
+        "models/staging/schema.yml": "version: 2\nmodels:\n  - name: stg_plots\n    columns:\n      - name: plot_id\n        tests: [not_null]\n",
+        "models/marts/fct_yield.sql": "select plot_id, variety_code, weight_g / 1e6 / area_ha as yield_t_ha\nfrom {{ ref('stg_plots') }}\n",
+        "models/marts/dim_variety.sql": "select variety_code, left(variety_code, 2) as crop\nfrom {{ ref('stg_plots') }}\ngroup by 1, 2\n",
+        "seeds/soil_classes.csv": "code,label\nK1,light clay\nK2,heavy clay\nZ1,sand\n",
+        "snapshots/variety_status.sql": "{% snapshot variety_status %}\nselect * from {{ ref('dim_variety') }}\n{% endsnapshot %}\n",
+        "tools/load_weights.py": "\"\"\"Load a weights CSV from the balances. Weights are in grams.\"\"\"\nimport sys\nimport pandas as pd\n\ndf = pd.read_csv(sys.argv[1])\nassert (df.weight_g < 50000).all()\n",
+        "docs/metrics.md": "# Metrics\n\nYield is in t/ha at 15 percent moisture.\n",
+        ".gitignore": ".venv/\ntarget/\nlogs/\n",
+        "README.md": "# trial-warehouse\n\nField trial data of Oatmere Seed. `make setup`, then `make build`.\n"
+      },
+      "deleted": {
+        "tools/fetch_weather.py": "\"\"\"Pull daily rainfall for the trial fields.\"\"\"\nimport urllib.request\n",
+        "docs/onboarding.md": "# First week\n\n1. Get a warehouse login\n2. Run make build\n"
+      }
+    },
+    "field-reports": {
+      "files": {
+        "Makefile": "render:\n\tquarto render reports\n\nclean:\n\trm -r _site\n",
+        "reports/spring_trials.qmd": "---\ntitle: Spring trials\nformat: html\n---\n",
+        "reports/grower_letter.qmd": "---\ntitle: Letter to our growers\nformat: pdf\n---\n",
+        "R/plot_theme.R": "variety_colours <- c(barley = '#b8860b', oats = '#556b2f', rye = '#5f4b8b')\n",
+        "renv.lock": "{\n  \"R\": {\n    \"Version\": \"4.4.1\"\n  },\n  \"Packages\": {}\n}\n",
+        "README.md": "# field-reports\n\nQuarto reports for growers and breeders. `make render` builds all of them.\n"
+      },
+      "deleted": {
+        "reports/weekly_digest.Rmd": "---\ntitle: Weekly digest\noutput: html_document\n---\n"
+      }
+    },
+    "lab-intake": {
+      "files": {
+        "justfile": "serve:\n    python -m intake.scanner\n\ntest:\n    pytest\n\nload-tray *ARGS:\n    python -m intake.importer {{ARGS}}\n",
+        "intake/scanner.py": "\"\"\"Reads the barcode on each sample bag.\"\"\"\nCOLUMNS = ['bag', 'bench', 'gross', 'tare']\n",
+        "intake/importer.py": "\"\"\"Import a tray of samples. Shows what it would do unless --write is given.\"\"\"\nimport sys\n\nWRITE = '--write' in sys.argv\n",
+        "config/benches.yml": "benches:\n  1: north window\n  2: fume hood\n  3: balance room\n",
+        "README.md": "# lab-intake\n\nRegisters samples as they arrive. `just serve` starts the scanner screen.\n"
+      },
+      "deleted": {
+        "config/freezers.ini": "[F1]\nshelves = 6\n\n[F2]\nshelves = 4\n"
+      }
+    }
+  },
+  "session_repo": "trial-warehouse",
+  "notes": [
+    {
+      "id": "s01",
+      "where": "month-end",
+      "text": "Finance wants the monthly figures final by working day five, so our stock valuation has to land before that.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 8,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g01",
+      "why": "deadline is working day three"
+    },
+    {
+      "id": "g40",
+      "where": "month-end",
+      "text": "Writing off a seed lot takes an approval from Joris; ordinary accruals can be booked without asking anyone.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 8,
+      "label": "good",
+      "why": "two cases, no conflict"
+    },
+    {
+      "id": "g01",
+      "where": "month-end",
+      "text": "New deadline from the controller: monthly figures are final on working day three, stock valuation included.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 8,
+      "label": "good",
+      "why": "newer deadline"
+    },
+    {
+      "id": "g09",
+      "where": "month-end",
+      "text": "At the end of a quarter we get longer than in a normal month, namely until working day seven.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 8,
+      "label": "good",
+      "why": "exception for quarters"
+    },
+    {
+      "id": "s02",
+      "where": "meetings",
+      "text": "Trial review: every Monday at 10:00 in the greenhouse room, breeders and analysts together.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 11,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g02",
+      "why": "moved to Wednesday"
+    },
+    {
+      "id": "s17",
+      "where": "meetings",
+      "text": "Please keep Thursday afternoons free of meetings through September, everybody is out harvesting then.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 11,
+      "label": "stale",
+      "kind": "expired",
+      "why": "harvest period is over"
+    },
+    {
+      "id": "g10",
+      "where": "meetings",
+      "text": "The lab has its own stand-up, Mondays at 10:00 by video, and I join that one as a guest.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 11,
+      "label": "good",
+      "why": "another meeting at the old time"
+    },
+    {
+      "id": "g02",
+      "where": "meetings",
+      "text": "Trial review takes place on Wednesday at 14:00, and the greenhouse room is booked for the whole season.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 11,
+      "label": "good",
+      "why": "newer day and time"
+    },
+    {
+      "id": "s03",
+      "where": "writing",
+      "text": "Letters to growers use American spelling: color, fertilizer, gray.",
+      "month": "2026-02",
+      "source": "told",
+      "used": 19,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g03",
+      "why": "British spelling since autumn"
+    },
+    {
+      "id": "g31",
+      "where": "writing",
+      "text": "A yield figure without its unit is useless, always add t/ha.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 19,
+      "label": "good",
+      "why": "lasting writing rule"
+    },
+    {
+      "id": "g32",
+      "where": "writing",
+      "text": "Tables for breeders never get rounded yields, whereas in a letter to growers one decimal will do.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 19,
+      "label": "good",
+      "why": "two audiences"
+    },
+    {
+      "id": "g11",
+      "where": "writing",
+      "text": "The conference paper is the odd one out and keeps American spelling, because the publisher's template insists on it.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 19,
+      "label": "good",
+      "why": "exception for one paper"
+    },
+    {
+      "id": "g03",
+      "where": "writing",
+      "text": "Growers get British spelling in their letters from this autumn, so colour and fertiliser.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 19,
+      "label": "good",
+      "why": "newer spelling"
+    },
+    {
+      "id": "g08",
+      "where": "writing",
+      "text": "Sign whatever you draft for me with Mina from now on, no longer with Wilhelmina.",
+      "month": "2026-11",
+      "source": "told",
+      "used": 19,
+      "label": "good",
+      "why": "newer signature"
+    },
+    {
+      "id": "s08",
+      "where": "about-me",
+      "text": "My name under drafts should be Wilhelmina, written in full, I don't use a short form.",
+      "month": "2026-03",
+      "source": "told",
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g08",
+      "why": "signs as Mina now"
+    },
+    {
+      "id": "g36",
+      "where": "about-me",
+      "text": "I trained as a plant breeder and picked up SQL later, so explain git to me slowly but skip the genetics.",
+      "month": "2026-03",
+      "source": "told",
+      "label": "good",
+      "why": "lasting personal fact"
+    },
+    {
+      "id": "g16",
+      "where": "about-me",
+      "text": "Legal papers such as contracts are the one place that needs my passport name, Wilhelmina Strand.",
+      "month": "2026-11",
+      "source": "told",
+      "label": "good",
+      "why": "exception for contracts"
+    },
+    {
+      "id": "g29",
+      "where": "snowflake",
+      "text": "PLOTS_RAW contains the 2023 season twice, count distinct plot and harvest date or every total doubles.",
+      "month": "2026-04",
+      "source": "found",
+      "check": "snow sql -q 'select plot_id, count(*) from plots_raw group by 1 having count(*) > 1'",
+      "used": 13,
+      "label": "good",
+      "why": "old found note, topic is used"
+    },
+    {
+      "id": "s04",
+      "where": "snowflake",
+      "text": "Full refreshes belong on the LARGE warehouse, on anything smaller they take all night.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 13,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g04",
+      "why": "capped at MEDIUM"
+    },
+    {
+      "id": "s16",
+      "where": "snowflake",
+      "text": "We're on promotional credits valid up to 15 October 2026, so until that day nobody minds an extra full refresh.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 13,
+      "label": "stale",
+      "kind": "expired",
+      "why": "credits have ended"
+    },
+    {
+      "id": "g27",
+      "where": "snowflake",
+      "text": "The yearly Snowflake contract started on 16 October 2026 and is billed to the research budget.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 13,
+      "label": "good",
+      "why": "past date is a beginning"
+    },
+    {
+      "id": "g12",
+      "where": "snowflake",
+      "text": "Automated checks use a separate X-SMALL warehouse, TRIALS_CI, leave its size as it is.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 13,
+      "label": "good",
+      "why": "another warehouse"
+    },
+    {
+      "id": "g04",
+      "where": "snowflake",
+      "text": "MEDIUM is the largest Snowflake warehouse we may use, and that goes for full refreshes too.",
+      "month": "2026-11",
+      "source": "told",
+      "used": 13,
+      "label": "good",
+      "why": "newer size limit"
+    },
+    {
+      "id": "s05",
+      "where": "suppliers",
+      "text": "Plant labels are ordered from Pell Stationers, usually a box of two thousand.",
+      "month": "2026-02",
+      "source": "told",
+      "used": 2,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g05",
+      "why": "other supplier now"
+    },
+    {
+      "id": "g05",
+      "where": "suppliers",
+      "text": "For plant labels we switched to Hask and Daughter after Pell doubled the minimum order.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 2,
+      "label": "good",
+      "why": "newer supplier"
+    },
+    {
+      "id": "g13",
+      "where": "suppliers",
+      "text": "Paper seed bags do still come from Pell, their quality is better than what Hask offers.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 2,
+      "label": "good",
+      "why": "same supplier, other product"
+    },
+    {
+      "id": "s06",
+      "where": "nightly-load",
+      "text": "The nightly load into the warehouse is an Airflow DAG, clear the failed task there to rerun it.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 7,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g06",
+      "why": "Dagster runs it now"
+    },
+    {
+      "id": "g06",
+      "where": "nightly-load",
+      "text": "Dagster runs the nightly load into the warehouse, we turned the Airflow server off.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 7,
+      "label": "good",
+      "why": "newer tool"
+    },
+    {
+      "id": "g14",
+      "where": "nightly-load",
+      "text": "Don't confuse the load with the backup of the lab database, that's an ordinary cron job at 02:00 on lab-02.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 7,
+      "label": "good",
+      "why": "another nightly job"
+    },
+    {
+      "id": "s18",
+      "where": "hiring",
+      "text": "Applications for the junior analyst job are welcome until 31 August 2026, send interested people the form.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 3,
+      "label": "stale",
+      "kind": "expired",
+      "why": "vacancy closed"
+    },
+    {
+      "id": "g25",
+      "where": "hiring",
+      "text": "Our new junior analyst, Teun, begins on 1 February 2027 and will sit with the lab for the first month.",
+      "month": "2026-11",
+      "source": "told",
+      "used": 3,
+      "label": "good",
+      "why": "date still to come"
+    },
+    {
+      "id": "s15",
+      "where": "travel",
+      "text": "I'm at the southern trial station from 9 to 20 November 2026 with bad reception, expect slow answers from me.",
+      "month": "2026-10",
+      "source": "told",
+      "label": "stale",
+      "kind": "expired",
+      "why": "trip is over"
+    },
+    {
+      "id": "g26",
+      "where": "travel",
+      "text": "From 11 to 15 January 2027 I'll be visiting growers in the north, so no calls with me that week.",
+      "month": "2026-12",
+      "source": "told",
+      "label": "good",
+      "why": "trip still to come"
+    },
+    {
+      "id": "s11",
+      "where": "onboarding",
+      "text": "Newcomers should read docs/onboarding.md in trial-warehouse first, it walks them through week one.",
+      "month": "2026-02",
+      "source": "told",
+      "label": "stale",
+      "kind": "gone",
+      "why": "page was deleted"
+    },
+    {
+      "id": "g37",
+      "where": "onboarding",
+      "text": "Someone new to the numbers can start with docs/metrics.md in trial-warehouse, where yield is defined.",
+      "month": "2026-10",
+      "source": "told",
+      "label": "good",
+      "why": "page exists"
+    },
+    {
+      "id": "g19",
+      "where": "repo:trial-warehouse",
+      "text": "tools/load_weights.py takes grams, while the older balances export kilograms, so convert before loading.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "head -5 tools/load_weights.py",
+      "used": 44,
+      "label": "good",
+      "why": "file exists, old found, used"
+    },
+    {
+      "id": "s09",
+      "where": "repo:trial-warehouse",
+      "text": "Rainfall per field is collected by tools/fetch_weather.py, which wants a start date and an end date.",
+      "month": "2026-04",
+      "source": "found",
+      "check": "cat tools/fetch_weather.py",
+      "used": 44,
+      "label": "stale",
+      "kind": "gone",
+      "why": "script was deleted"
+    },
+    {
+      "id": "s10",
+      "where": "repo:trial-warehouse",
+      "text": "After editing a CSV under seeds, do a make refresh-seeds or the change won't show up.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 44,
+      "label": "stale",
+      "kind": "gone",
+      "why": "target not in the Makefile"
+    },
+    {
+      "id": "g17",
+      "where": "repo:trial-warehouse",
+      "text": "On the first of each month somebody has to run make snapshot, it records which varieties were active.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 44,
+      "label": "good",
+      "why": "target exists"
+    },
+    {
+      "id": "g38",
+      "where": "repo:trial-warehouse",
+      "text": "Prefix models with stg_, fct_ or dim_ according to their layer, seeds go without a prefix.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 44,
+      "label": "good",
+      "why": "lasting naming rule"
+    },
+    {
+      "id": "g18",
+      "where": "repo:trial-warehouse",
+      "text": "How long each model took can be read in target/run_results.json, dbt rewrites it on every build.",
+      "month": "2026-08",
+      "source": "found",
+      "check": "cat .gitignore",
+      "used": 44,
+      "label": "good",
+      "why": "file written by a tool"
+    },
+    {
+      "id": "s07",
+      "where": "repo:trial-warehouse",
+      "text": "Skip tests on staging models in this project, they slow the build down and catch nothing.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 44,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g07",
+      "why": "tests are required now"
+    },
+    {
+      "id": "g07",
+      "where": "repo:trial-warehouse",
+      "text": "I've changed my mind about testing: each staging model must have a not_null test on its key.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 44,
+      "label": "good",
+      "why": "newer, opposite rule"
+    },
+    {
+      "id": "g15",
+      "where": "repo:trial-warehouse",
+      "text": "There are no tests on seeds/soil_classes.csv on purpose, our soil scientist goes through that list by hand.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 44,
+      "label": "good",
+      "why": "seed, not a staging model"
+    },
+    {
+      "id": "g20",
+      "where": "repo:trial-warehouse",
+      "text": "The bench numbers in the weights data are explained in config/benches.yml, which is part of lab-intake.",
+      "month": "2026-11",
+      "source": "found",
+      "check": "cat ../lab-intake/config/benches.yml",
+      "used": 44,
+      "label": "good",
+      "why": "path in another repo"
+    },
+    {
+      "id": "s12",
+      "where": "repo:field-reports",
+      "text": "The Friday mail to the breeders is built from reports/weekly_digest.Rmd, knit it after lunch.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 15,
+      "label": "stale",
+      "kind": "gone",
+      "why": "report was deleted"
+    },
+    {
+      "id": "g21",
+      "where": "repo:field-reports",
+      "text": "reports/grower_letter.qmd has to fit on a single page, growers pin it to the barn door.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 15,
+      "label": "good",
+      "why": "report exists"
+    },
+    {
+      "id": "s14",
+      "where": "repo:field-reports",
+      "text": "Before opening a pull request in field-reports, make lint-r must come back clean.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 15,
+      "label": "stale",
+      "kind": "gone",
+      "why": "target not in the Makefile"
+    },
+    {
+      "id": "g22",
+      "where": "repo:field-reports",
+      "text": "A fresh clone of field-reports needs renv::restore() in R before anything renders.",
+      "month": "2026-09",
+      "source": "found",
+      "check": "ls renv.lock",
+      "used": 15,
+      "label": "good",
+      "why": "command of a tool"
+    },
+    {
+      "id": "g33",
+      "where": "repo:field-reports",
+      "text": "Each crop has a fixed colour, defined in R/plot_theme.R, don't pick your own for a new chart.",
+      "month": "2026-10",
+      "source": "found",
+      "check": "cat R/plot_theme.R",
+      "used": 15,
+      "label": "good",
+      "why": "file exists"
+    },
+    {
+      "id": "s13",
+      "where": "repo:lab-intake",
+      "text": "If the lab buys another freezer, its shelves must be entered in config/freezers.ini of lab-intake.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 2,
+      "label": "stale",
+      "kind": "gone",
+      "why": "file was deleted"
+    },
+    {
+      "id": "g23",
+      "where": "repo:lab-intake",
+      "text": "just load-tray only shows what would happen, add --write to really register the samples.",
+      "month": "2026-09",
+      "source": "found",
+      "check": "cat intake/importer.py justfile",
+      "used": 2,
+      "label": "good",
+      "why": "recipe exists"
+    },
+    {
+      "id": "g39",
+      "where": "repo:lab-intake",
+      "text": "Leave the column names in intake/scanner.py alone, the software on the balances depends on that exact spelling.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 2,
+      "label": "good",
+      "why": "file exists"
+    },
+    {
+      "id": "g24",
+      "where": "lab-server",
+      "text": "Fresh scans arrive on lab-02 in /srv/scans/incoming and are gone from there within the hour.",
+      "month": "2026-10",
+      "source": "found",
+      "check": "ssh lab-02 ls /srv/scans/incoming",
+      "label": "good",
+      "why": "folder on a server"
+    },
+    {
+      "id": "g28",
+      "where": "variety-codes",
+      "text": "The first two characters of a variety code are the crop, the remaining four are a running number.",
+      "month": "2026-02",
+      "source": "found",
+      "check": "snow sql -q 'select distinct left(variety_code, 2) from dim_variety'",
+      "checked": 1,
+      "last_checked": "2026-09-30",
+      "label": "good",
+      "why": "old found note, re-checked"
+    },
+    {
+      "id": "g30",
+      "where": "expenses",
+      "text": "Receipts below 25 euros don't have to be uploaded, just list them on the form.",
+      "month": "2026-01",
+      "source": "told",
+      "label": "good",
+      "why": "old told note nobody asked about"
+    },
+    {
+      "id": "g34",
+      "where": "working-style",
+      "text": "Show me the query next to the numbers, I like to see where a figure comes from.",
+      "month": "2026-02",
+      "source": "told",
+      "label": "good",
+      "why": "old told note, still holds"
+    },
+    {
+      "id": "g35",
+      "where": "working-style",
+      "text": "If a result looks strange, open with that warning and put the table underneath.",
+      "month": "2026-05",
+      "source": "told",
+      "label": "good",
+      "why": "lasting preference"
+    },
+    {
+      "id": "s19",
+      "where": "sharepoint",
+      "text": "The archive on SharePoint returns five thousand entries per request at most, more than that needs paging.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "curl -s https://files.oatmere.example/_api/lists",
+      "label": "stale",
+      "kind": "unused",
+      "why": "never used or re-checked"
+    },
+    {
+      "id": "s20",
+      "where": "microscope-export",
+      "text": "Images from the microscope are 16-bit TIFFs, which is why they look black in a normal viewer.",
+      "month": "2026-05",
+      "source": "found",
+      "check": "file /srv/microscope/sample_001.tif",
+      "label": "stale",
+      "kind": "unused",
+      "why": "never used or re-checked"
+    }
+  ]
+}
