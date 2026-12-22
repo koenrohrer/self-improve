@@ -1,0 +1,80 @@
+--- a/hooks/lib/note.sh
++++ b/hooks/lib/note.sh
+@@ -53,6 +53,7 @@
+   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
+   return 0
+ }
++unproven() { note_secret "$1" || [ $? = 2 ]; }      # for what is only shown: a secret, or the guard did not answer
+ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user), NT_NAME (file name): where the topic's notes live
+   local name="$1" first=""
+   NT_FILE="$RULES/$name.md"
+@@ -105,8 +106,16 @@
+     [ "${#facts[@]}" -gt 0 ] || { echo "Not saved: no fact was given. Put it on stdin, one fact per line."; return 2; }
+     # --from: where the fact came from, for the change log only; one short line
+     from="${from//[$'\r\n\t']/ }"; from="${from#"${from%%[![:space:]]*}"}"; from="${from%"${from##*[![:space:]]}"}"; from="${from:0:120}"
++    local sure=0
+     for line in "${facts[@]}" "$check" "$from"; do
+-      if note_secret "$line"; then
++      [ -n "$line" ] || continue
++      note_secret "$line" && sure=0 || sure=$?
++      if [ "$sure" = 2 ]; then
++        load_settings; setting secret_guard on
++        [ "$V" = off ] && continue
++        echo "Not saved: the check for secrets did not answer, and nothing is saved unchecked. Tell the user in one line; /self-improve:doctor finds the cause."
++        return 0
++      elif [ "$sure" = 0 ]; then
+         echo "Not saved: the text looks like it contains $KIND. A secret value is never saved. Save where it lives instead (the name of the variable, or the vault path), and tell the user in one line that the value was left out."
+         return 0
+       fi
+--- a/hooks/lib/page.sh
++++ b/hooks/lib/page.sh
+@@ -91,8 +91,8 @@
+       own+=("$oname${otype:+ ($otype)}${odesc:+: $odesc}")
+     done
+     printf -v joined '%s\n' "${own[@]}"
+-    if note_secret "$joined"; then
+-      for (( ok_ = 0; ok_ < ${#own[@]}; ok_++ )); do note_secret "${own[$ok_]}" && own[$ok_]="(an entry that looks like it holds a secret is not shown)"; done
++    if unproven "$joined"; then
++      for (( ok_ = 0; ok_ < ${#own[@]}; ok_++ )); do unproven "${own[$ok_]}" && own[$ok_]="(an entry that looks like it holds a secret is not shown)"; done
+     fi
+     [ "$omore" -gt 0 ] && own+=("and $omore more")
+     for ol in "${own[@]}"; do jstr "$ol"; ownj+="${ownj:+,}$J"; done
+--- a/hooks/lib/sessions.sh
++++ b/hooks/lib/sessions.sh
+@@ -154,10 +154,10 @@
+   # secrets: one check of everything; only when that finds something, message by message
+   local joined
+   printf -v joined '%s\n' "${out[@]}"
+-  if note_secret "$joined"; then
++  if unproven "$joined"; then
+     for (( i = 0; i < ${#out[@]}; i++ )); do
+       [[ ${out[$i]} == "- "* ]] || continue
+-      note_secret "${out[$i]}" && out[$i]="- [a message that looked like it held a secret was left out]"
++      unproven "${out[$i]}" && out[$i]="- [a message that looked like it held a secret was left out]"
+     done
+   fi
+   echo "# What the user typed, $cutoff to $T: $n messages in $nsess sessions"
+@@ -179,7 +179,7 @@
+       if [ "${#dig}" -ge 3 ] && [ "${#let}" -ge 3 ]; then text="${text//"$tok"/[long value left out]}"
+       else text="${text//"$tok"/${tok:0:10} ${tok:10}}"; fi
+     done
+-    note_secret "$text" && text="[a command pair that looked like it held a secret was left out]"
++    unproven "$text" && text="[a command pair that looked like it held a secret was left out]"
+     [ "$wd|${wr##*/}" != "$wlast" ] && { wlast="$wd|${wr##*/}"; wout+=("" "## $wd, repo: ${wr##*/}"); }
+     wout+=("- $text"); wn=$((wn + 1))
+   done
+--- a/hooks/lib/told.sh
++++ b/hooks/lib/told.sh
+@@ -107,10 +107,10 @@
+   shopt -u nocasematch
+   rm -f "$tmp" 2>/dev/null
+   # a quoted line that looks like a secret value is not printed: one check of everything, line by line only when it finds something
+-  if [ -n "$joined" ] && note_secret "$joined"; then
++  if [ -n "$joined" ] && unproven "$joined"; then
+     for i in "${shown[@]}"; do
+       line="${out[$((i - 1))]}"
+-      if note_secret "$line"; then [[ $line =~ ^(\ +[^:]+:[0-9]+:) ]] && out[$((i - 1))]="${BASH_REMATCH[1]} (not shown: the line looks like it holds a secret value)"; fi
++      if unproven "$line"; then [[ $line =~ ^(\ +[^:]+:[0-9]+:) ]] && out[$((i - 1))]="${BASH_REMATCH[1]} (not shown: the line looks like it holds a secret value)"; fi
+     done
+   fi
+   printf '%s\n' "${out[@]}"

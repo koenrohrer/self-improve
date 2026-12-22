@@ -1415,6 +1415,20 @@ Experiment 219 (`experiments/E219-an-id-with-a-complete-value.md`): not released
 
 Experiment 220 (`experiments/E220-bring-in-your-rules.md`): rules that are already written down for Claude Code, Codex, Copilot or Cursor come in as a numbered list; of 4,834 lines none was lost or doubled, and the chosen 283 were saved word for word.
 
+Experiment 221 (`experiments/E221-a-merged-correction.md`): not released. A colleague's correction reached the next session in 20 of 20 cases, but the comparison with the user's own notes found 14 of 20 contradictions, where 16 were needed.
+
+Experiment 222 (`experiments/E222-no-check-no-save.md`): not released. It held (0 of 40 secrets saved unchecked, before 40), but stood on experiment 221; repeated as experiment 229.
+
+Experiment 223 (`experiments/E223-a-long-paste.md`): not released. It held (0.5 to 0.7 s for a 500 KB paste on Windows, before 1.5 to 2.1), but stood on experiment 221; repeated as experiment 230.
+
+Experiment 224 (`experiments/E224-claude-codes-own-memory.md`): no difference between the plugin and Claude Code's own memory for rules used in one repo, 48 of 48 in every arm. The count was at its top, so a harder one might still show something.
+
+Experiment 225 (`experiments/E225-windows-without-git-bash.md`): not released. It held in all 15 runs, but stood on experiment 221; repeated as experiment 231.
+
+Experiment 226 (`experiments/E226-agents-md-stays-loaded.md`): not released. The file stayed loaded in 20 of 20 repos, before in none, but one run on Windows was 20 ms slower, where 15 were allowed; repeated as experiment 232.
+
+Experiment 227 (`experiments/E227-next-to-a-word.md`): not released. Nearly all keys next to a word were stopped, before about half, but one run was 7 ms slower, where 5 were allowed; repeated as experiment 233.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

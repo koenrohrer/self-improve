@@ -13289,6 +13289,96 @@
    "saved": 283,
    "secrets": 110,
    "secrets_shown_or_saved": 0
+  },
+  "E221": {
+   "question": "does a merged correction reach the next session, with the own notes it contradicts beside it",
+   "corrections_reached": {
+    "before": 0,
+    "after": 20,
+    "of": 20
+   },
+   "contradicted_notes_shown": 14,
+   "needed": 16,
+   "of": 20,
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130",
+   "decision": "not released: the corrections arrive, but only 14 of 20 of a person's own notes that contradict one were found, 16 were needed; it is tried again without that part, as experiment 228."
+  },
+  "E222": {
+   "question": "is anything saved while the secret guard gives no answer",
+   "saved_unchecked": {
+    "before": 40,
+    "after": 0,
+    "of": 40
+   },
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130",
+   "decision": "not released: it held, but stood on experiment 221, which did not; counted again as experiment 229."
+  },
+  "E223": {
+   "question": "is a long paste on Windows looked at in under a second, with the same answer",
+   "seconds_500_KB_on_windows": {
+    "before": [
+     1.49,
+     2.1
+    ],
+    "after": [
+     0.5,
+     0.69
+    ]
+   },
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130",
+   "decision": "not released: it held, but stood on experiment 221, which did not; counted again as experiment 230."
+  },
+  "E224": {
+   "question": "does the plugin add anything to Claude Code's own memory for rules used in one repo",
+   "sessions": 120,
+   "turns": 288,
+   "plugin": "0.2.125",
+   "model": "claude-sonnet-5-6",
+   "right_without_saying_it_again": {
+    "own memory": 48,
+    "plugin": 48,
+    "both": 48,
+    "of": 48
+   },
+   "corrections_in_place": {
+    "own memory": 22,
+    "plugin": 32,
+    "both": 32,
+    "of": 32
+   },
+   "decision": "no difference shown; published, nothing released"
+  },
+  "E225": {
+   "question": "does the plugin work on Windows without Git Bash",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130",
+   "decision": "not released: it held, but stood on experiment 221, which did not; counted again as experiment 231."
+  },
+  "E226": {
+   "question": "does the first note for a repo leave its AGENTS.md loaded",
+   "kept_or_said": {
+    "before": 0,
+    "after": 20,
+    "of": 20
+   },
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130",
+   "decision": "not released: one of twelve runs was over the time limit, and one Windows check failed on a slow machine; counted again as experiment 232."
+  },
+  "E227": {
+   "question": "is a key that stands next to an ordinary word stopped",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.130",
+   "decision": "not released: one of twelve runs was over the time limit; counted again as experiment 233."
   }
  }
 }

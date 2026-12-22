@@ -50,3 +50,7 @@ SEED 2221, 2222 and 2223 on each of the five machines: 15 runs. What a list need
 ## A second experiment, not run: it needs the owner's yes
 
 Sessions with a real model on Windows without Git Bash: tell it a fact in automatic mode, ask to undo it, ask to pause, and ask for the digest. Counted: whether it runs `si.ps1` with the right command, whether it writes the note file by hand instead, and whether it says in one line that the digest needs Git for Windows. It needs an account on a Windows machine, and GitHub's have none.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51115653726) and on the user's Mac, after the plan was pushed (`data/e225_windows_without_git_bash.json`), side by side with six others. 15 runs, twelve of them counted by the judge's list and three with every bash taken away. PowerShell let through none of the texts that bash refuses. The first start on the user's Mac broke off before it measured anything, because the test files were not unpacked beside the plugin; it was started again with the same seeds. Every condition holds. **Not released all the same:** the variant stood on experiment 221, which failed, and the commit with the plans says that what stands on a failed one is not released from that run. It is counted again on a base without 221, as experiment 231.

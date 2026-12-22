@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 220 (0.2.47 to 0.2.130)
+## Experiments 1 to 227 (0.2.47 to 0.2.130)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -883,6 +883,13 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E218 | long requests when some topics wait outside the session; 60 per seed, three seeds on four systems, and statements with a curly apostrophe; no sessions | on Macs 12.2 to 19.2 s for 6,000 letters before, over the hook's 5; now at most 0.31 s for 40,000, on Ubuntu 0.11 instead of up to 5.08, the same topics named | **released as 0.2.129** |
 | E219 | second try at the id rule: made-up lines and sentences, three seeds on four systems, and CredData; no sessions | secrets behind an id stopped 0 of 132 before, 132 after; harmless sentences refused 0 of 192 before, 10 after; CredData held-out 22 harmless lines more | not released: over its limits for false alarms; the known limit stays |
 | E220 | rule files that exist already, for Claude Code, Codex, Copilot and Cursor, brought in as a list; 60 made-up repos on each of four systems; no sessions | 0 of 4,834 lines lost or doubled, 283 of 283 chosen notes saved, 0 of 110 secrets shown | **released as 0.2.130** |
+| E221 | a correction merged in the team's shared notes, with the user's own notes on the same thing beside it; three seeds on four systems; no sessions | 20 of 20 corrections arrived, before 0; 14 of 20 contradicted own notes shown, 16 needed | not released: the comparison misses too many; again without it as E228 |
+| E222 | the secret guard gives no answer; 40 made-up secrets and 240 other commands per seed, three seeds on four systems; no sessions | saved unchecked: 40 of 40 before, 0 after | held, not released: it stood on E221; again as E229 |
+| E223 | a request with a long paste in Git Bash; three seeds on four systems; no sessions | 500 KB on Windows: 1.5 to 2.1 s before, 0.5 to 0.7 after, every answer the same | held, not released: it stood on E221; again as E230 |
+| E224 | the plugin, Claude Code's own memory and both, over a scripted week; 24 worlds, 120 stand-in sessions, Sonnet 5.6 | right without saying it again: 48 of 48 in all three, no difference shown; corrections in place 22, 32 and 32 of 32 | published, nothing changed: for rules in one repo the own memory is enough |
+| E225 | install, save, load, guard and undo in PowerShell with every bash gone, and both shells side by side; 15 runs; no sessions | all conditions hold, PowerShell lets nothing through that bash refuses | held, not released: it stood on E221; again as E231 |
+| E226 | the first note for a repo with an `AGENTS.md`; three seeds on four systems, and the real Claude Code on three; no sessions | loaded or said so in 20 of 20, before 0; one run of twelve 20 ms slower, 15 allowed | not released: over the time limit; again as E232 |
+| E227 | keys next to ordinary words; 180 values and 64 names per seed, three seeds on four systems, and CredData; no sessions | 64 to 90 of 180 stopped before, 174 to 176 after; one run of twelve 7 ms slower, 5 allowed | not released: over the time limit; again as E233 |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

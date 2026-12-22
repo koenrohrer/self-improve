@@ -178,7 +178,7 @@ Claude Code keeps notes of its own for each repo ("auto memory", in `~/.claude/p
 
 The notes page lists that memory's entries for the repo in its side column, so both stores can be seen in one place. The secret guard watches that folder as well, and the notes check compares the two stores: a fact in both, or two that disagree, is put to you with a proposed fix. If you set a custom `autoMemoryDirectory`, the guard does not watch it; the doctor tells you.
 
-**Compared (2026-12-22, 120 stand-in sessions, Sonnet 5.6, [result](../dev/drafts/memory-compare/result.md)).** The same five sessions with Claude Code's own memory, with the plugin, and with both:
+**Compared (experiment 224, 2026-12-22, 120 stand-in sessions, Sonnet 5.6, [result](../dev/drafts/memory-compare/result.md)).** The same five sessions with Claude Code's own memory, with the plugin, and with both:
 
 | | Own memory | Plugin | Both |
 |---|---|---|---|

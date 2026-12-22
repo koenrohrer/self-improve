@@ -33,3 +33,7 @@ Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the user's Mac: 12 runs.
 ## What this cannot show
 
 How often the guard gives no answer in daily use is not known; the doctor finds a broken one. A guard that runs and wrongly says "clean" is not part of this.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51115639986) and on the user's Mac, after the plan was pushed (`data/e222_no_check_no_save.json`), side by side with six others. With a broken guard r saved 40 of 40 secrets unchecked in every run and v none; with a working one all 240 commands gave the same. Every condition holds. **Not released all the same:** the variant stood on experiment 221, which failed, and the commit with the plans says that what stands on a failed one is not released from that run. It is counted again on a base without 221, as experiment 229.

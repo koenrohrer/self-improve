@@ -124,3 +124,18 @@ Nothing is released from this and nothing under `plugin/` changes. **It is publi
 - **Other models, ask mode, other ways of saying it, questions instead of files.**
 - Every stand-in is itself a Claude Code agent and may see the instructions of the computer it runs on. They are the same for all arms.
 - The kits were written by the side that makes the plugin.
+
+## Result
+
+Run on 2026-12-21 and 2026-12-22 on Sonnet 5.6 with 0.2.125, after the plan was pushed (`data/e224_claude_codes_own_memory.json`; everything in `dev/drafts/memory-compare/result.md`). It got its number afterwards. **No difference shown:** the file was right without saying the rule again in 48 of 48 checks with the own memory, with the plugin and with both (p = 1).
+
+| | Own memory | Plugin | Both |
+|---|---|---|---|
+| **Right without saying it again** | 48/48 | 48/48 | 48/48 |
+| A correction replaces it | 22/32 | 32/32 | 32/32 |
+| "Undo that" takes it back | 27/32 | 32/32 | 32/32 |
+| The rule in another repo | 6/16 | 16/16 | 16/16 |
+| An older value put back days later | 5/8 | 8/8 | 8/8 |
+| Where the work stands | 8/8 | 8/8 | 8/8 |
+
+Every arm was at the top of the main count, so it could not tell them apart. The misses of the own memory in a correction, an undo and another repo all come from 5 of its 8 worlds, in which Claude asked whether to change the rule for all repos too; the scripted user never answers.

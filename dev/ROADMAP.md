@@ -473,6 +473,13 @@ step behind its own experiment with the plan committed first:
      Experiment 218: long requests on every system, and curly apostrophes. **0.2.129.**
      Experiment 219: a password next to a user id, second try. Not released: too many harmless lines refused; the limit stays.
      Experiment 220: rules that are already written down, as a list to pick from. **0.2.130.**
+     Experiment 221: a merged correction reaches the next session. Not released: beside a change it showed 14 of 20 notes that contradict it, 16 needed.
+     Experiment 222: nothing is saved when the secret guard gives no answer. Held, not released: it stood on 221.
+     Experiment 223: a long paste on Windows is looked at in under a second. Held, not released: it stood on 221.
+     Experiment 224: next to Claude Code's own memory. No difference shown for rules used in one repo; nothing changed.
+     Experiment 225: the plugin on Windows without Git Bash. Held, not released: it stood on 221.
+     Experiment 226: the first note for a repo leaves its AGENTS.md loaded. Not released: over the time limit in one run of twelve.
+     Experiment 227: a key that stands next to an ordinary word. Not released: over the time limit in one run of twelve.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

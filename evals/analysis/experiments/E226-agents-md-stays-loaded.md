@@ -33,3 +33,7 @@ With `app`, on Ubuntu 24.04, macOS 15 and Windows Server 2025: the real Claude C
 ## What this cannot show
 
 Whether Claude passes the sentence on to the user. Notes for a repo that were saved before this version are not changed: whoever has such a `CLAUDE.local.md` has to add the line. On Windows without Git Bash the PowerShell script does not add the line yet.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51115659966) and on the user's Mac, after the plan was pushed (`data/e226_agents_md_stays_loaded.json`), side by side with six others. Conditions 1 to 3 and 5 hold: in 20 of 20 repos the file stayed loaded or the reply said so (r 0). **Not released: condition 4 does not hold.** In one of the three runs on Windows a first save took 20 ms longer with v (390 and 411 ms), 15 were allowed; in the other two 6 and 1 ms, elsewhere at most 5. Condition 6 does not hold either: one check of the PowerShell guard failed on a slow machine, which refused a harmless text of 200 KB as too long to check. It is counted again as experiment 232.

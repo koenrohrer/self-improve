@@ -1,5 +1,15 @@
 # Changelog
 
+## Since 0.2.130 (no new version: nothing a session loads has changed)
+
+- **Experiment 227, not released: a key next to an ordinary word.** one of twelve runs was over the time limit; counted again as experiment 233.
+- **Experiment 226, not released: a repo's `AGENTS.md` stays loaded.** one of twelve runs was over the time limit, and one Windows check failed on a slow machine; counted again as experiment 232.
+- **Experiment 225, not released: Windows without Git Bash.** it held, but stood on experiment 221, which did not; counted again as experiment 231.
+- **Experiment 224** is the number of the comparison with Claude Code's own memory, published with 0.2.127. Nothing in it has changed.
+- **Experiment 223, not released: a long paste on Windows.** it held, but stood on experiment 221, which did not; counted again as experiment 230.
+- **Experiment 222, not released: no check, no save.** it held, but stood on experiment 221, which did not; counted again as experiment 229.
+- **Experiment 221, not released: a merged correction in the team's notes.** the corrections arrive, but only 14 of 20 of a person's own notes that contradict one were found, 16 were needed; it is tried again without that part, as experiment 228.
+
 ## 0.2.130
 You can bring in the rules you already have. Say "import my Cursor rules" or "bring in my CLAUDE.md".
 

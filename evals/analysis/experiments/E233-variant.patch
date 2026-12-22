@@ -1,0 +1,21 @@
+--- a/hooks/secret-guard.sh
++++ b/hooks/secret-guard.sh
+@@ -181,12 +181,13 @@
+     [[ $p == *[0-9]* && $p == *[A-Za-z]* ]] && mixed=$((mixed + 1))
+     if [[ $p =~ ^(([a-z]+([A-Z][a-z]+)*|[A-Z]+|([A-Z][a-z]+)+)[0-9]*|[0-9]+([a-z]{1,3}|[A-Z]{1,3})?|[0-9A-F]+|[A-Za-z][0-9][0-9]?[A-Za-z])$ ]]; then plain=$((plain + ${#p})); continue; fi
+     [ "${#p}" -ge 12 ] || continue
+-    c=${p//[0-9]/d}; c=${c//[a-z]/l}; c=${c//[A-Z]/U}
+-    x=${c//ld/}; t=$(( (${#c} - ${#x}) / 2 ))
+-    x=${c//dl/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    [[ $p =~ ^[0-9a-f]+$ ]] && continue      # the hash of a commit, an image or a layer in a name
++    c=${p//[0-9]/0}; c=${c//[a-z]/l}; c=${c//[A-Z]/U}      # 0, no letter: the next step would take it for one
++    x=${c//l0/}; t=$(( (${#c} - ${#x}) / 2 ))
++    x=${c//0l/}; t=$(( t + (${#c} - ${#x}) / 2 ))
+     x=${c//lU/}; t=$(( t + (${#c} - ${#x}) / 2 ))
+-    x=${c//Ud/}; t=$(( t + (${#c} - ${#x}) / 2 ))
+-    x=${c//dU/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    x=${c//U0/}; t=$(( t + (${#c} - ${#x}) / 2 ))
++    x=${c//0U/}; t=$(( t + (${#c} - ${#x}) / 2 ))
+     [ "$t" -ge 4 ] && [ $((t * 5)) -ge "${#p}" ] && return 1
+   done
+   # a product key: four groups or more of capitals and digits, most of them with both (K7M2Q-9XB4T-...)

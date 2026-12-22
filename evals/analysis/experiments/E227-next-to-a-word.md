@@ -31,3 +31,7 @@ With SEED 1 and 2 of `SET=trial` on the user's Mac: of 180 values next to a word
 ## What this cannot show
 
 A value made only of 0 to 9 and a to f still passes next to a word, because a hash in a name looks the same. The kinds of value are made up; how people write such lines is not known from this.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51115666347) and on the user's Mac, after the plan was pushed (`data/e227_next_to_a_word.json`), side by side with six others. Conditions 1 to 3, 5 and 6 hold: of 180 values next to a word v stopped 174 to 176 and r 64 to 90, and no harmless name was refused. **Not released: condition 4 does not hold.** In one of the three runs on GitHub's Mac the 4 KB write took 7 ms longer (292 and 299 ms), 5 were allowed; on the user's Mac there was no difference. It is counted again as experiment 233.

@@ -52,3 +52,7 @@ If only 5 fails, the update may be released without the comparison (the user's o
 - A real host, real sign-ins, ssh, a slow real network. The remotes are a folder on the same disk and two small servers in the probe.
 - The probe waits for the update before it sends the first request. A request sent sooner is answered without the correction, which then comes with the next one.
 - A Mac's key chain and other credential helpers may show a window of their own. The probe shuts them out.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51115635015) and on the user's Mac, after the plan was pushed (`data/e221_a_merged_correction.json`), side by side with six others. v reached 20 of 20 corrections in every run, r none, and conditions 1 to 4, 6 and 7 hold. **Not released: condition 5 does not hold.** Of 20 notes of the user's own that a change contradicts, 14 were shown beside it in every run, where 16 were needed; of 40 others none. As the plan says, the update is tried again without this comparison, as experiment 228.
