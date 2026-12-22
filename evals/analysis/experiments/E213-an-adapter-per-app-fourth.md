@@ -48,3 +48,10 @@ eleven commands. SEED 2191, 2192 and 2193 on GitHub's Windows Server 2025 (where
 ## What this cannot show
 
 Codex and Copilot were not run.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51073588795) and on the user's Mac, after the plan was pushed (`data/e213_an_adapter_per_app_fourth.json`). All 780 commands per seed gave the same exit status, output and files with r and v on every system; outside Windows 63 to 79 starts per seed got notes. The eleven timed commands took -0.1 to 0.2 ms
+more on average, on Windows -0.1 to 0.7. The adapters have at most 14 lines. Script checks: 1040 on Ubuntu, 1032 with bash 3.2, 991 on Windows; the guard's 283 everywhere.
+
+All three conditions hold: released as 0.2.126.

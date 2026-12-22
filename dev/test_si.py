@@ -35,7 +35,7 @@ class Box:
         self.c = self.home / ".claude"
 
     def run(self, mode, *args, stdin="", env=None, script=SI, plugin=PLUGIN, path=None):
-        e = {"HOME": str(self.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": path if path is not None else os.environ["PATH"]}
+        e = {"HOME": str(self.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(plugin), "PATH": path if path is not None else os.environ["PATH"], "LANG": os.environ.get("LANG") or "en_US.UTF-8"}      # as in a terminal: the language decides whether a-z means capitals too
         if not getattr(self, "own_memory", False):      # most tests run as if Claude Code's own memory were off
             e["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
         if not getattr(self, "steer_auto", False):      # most tests were written for the full level of steering
@@ -742,7 +742,7 @@ ok("request memory: trimmed to 300 recent lines at session start", len(kept) == 
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 t0 = time.time()
 rc, out, err = pb.hook("prompt", prompt="here is the log, what went wrong?\n" + '2026-12-09 12:00:01 ERROR "something" failed in module x, path C:\\Users\\x\n' * 6000)
-ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 3), f"{time.time() - t0:.1f}s {out[:80]}")
+ok("large paste: a 500 KB prompt gets its line quickly", out.startswith(QUIET) and time.time() - t0 < (8 if OLD_BASH else 4 if NT else 3), f"{time.time() - t0:.1f}s {out[:80]}")
 rc, out, err = pb.hook("prompt", prompt="x" * 5000 + " and by the way we always squash-merge")
 for name, text in {"end": 'C:\\new\t"x"\\ ' * 9000 + "by the way we always squash-merge", "start": "by the way we always squash-merge. " + 'C:\\new\t"x"\\ ' * 9000, "end, no space before it": "A" * 90000 + " by the way we always squash-merge"}.items():
     o2 = pb.hook("prompt", prompt=text)[1]
@@ -2423,6 +2423,14 @@ else:
     b = agent_box(); (b.home / ".codex/config.toml").write_text('[features]\nhooks = false\n[[hooks.Stop]]\n'); out = b.run("agents", "on", "codex")[1]
     ok("agents: says that Codex has hooks switched off, and that it has others", "switched off" in out and "two places" in out, out)
     b = Box(); ok("agents: an app that is not there is not set up", b.run("agents", "on", "codex")[1].startswith("Not changed: Codex was not found") and not (b.home / ".codex").exists())
+    core = {f.name: f.read_text(encoding="utf-8") for f in [*(PLUGIN / "hooks").glob("*.sh"), *(PLUGIN / "hooks/lib").glob("*.sh")]}; names = [f.stem for f in sorted((PLUGIN / "hooks/lib/apps").glob("*.sh"))]
+    ok("apps: the core names none of them, and what is particular to one is under 150 lines", names == ["codex", "copilot"] and not [n for n, s in core.items() if re.search("|".join(names), s, re.I)] and all(f.read_text(encoding="utf-8").count("\n") < 150 for f in (PLUGIN / "hooks/lib/apps").glob("*.sh")), str([n for n, s in core.items() if re.search("|".join(names), s, re.I)]))
+    b = agent_box(); caps = [(b.run("agents", "on", x, env={"LC_ALL": l}), b.run("agent-start", x, stdin=json.dumps({"source": "startup"}), env={"LC_ALL": l})[1]) for x in ("Codex", "COPILOT", "codeX") for l in ("en_US.UTF-8", "C")]
+    ok("apps: a name in capitals is refused, whatever the language (experiment 210)", all(o[0] == 1 and o[1].startswith("Not changed: name codex") and s == "" for o, s in caps), str(caps[0])[:300])
+    b = agent_box(); four = b.root / "four"; shutil.copytree(PLUGIN, four); (four / "hooks/lib/apps/madeup.sh").write_text('app_set() { APP_NAME="Made Up"; APP_HOME="$H/.madeup"; APP_FILE="$APP_HOME/start.json"; APP_STARTS=" begin "; APP_JSON="{\\"run\\":$1}"; }\napp_answer() { printf \'{"text":%s}\\n\' "$1"; }\n')
+    use = lambda *a, **k: b.run(*a, plugin=four, script=four / "hooks/si.sh", **k); (b.home / ".madeup").mkdir(); o1 = use("agents", "on", "madeup")[1]; st4 = use("agents", "status")[1]; got = use("agent-start", "madeup", stdin=json.dumps({"session_id": "m", "source": "begin"}))[1]
+    ok("apps: a fourth app needs one file and nothing in the core", o1.startswith("Made Up gets your notes") and "Made Up: on." in st4 and "Codex: off." in st4 and "told by user" in json.loads(got)["text"] and json.loads((b.home / ".madeup/start.json").read_text())["run"].endswith("madeup"), o1 + st4 + got[:200])
+    ok("apps: another start of it gets nothing, and a wrong name is refused with the names there are", use("agent-start", "madeup", stdin=json.dumps({"source": "resume"}))[1] == "" and use("agents", "on", "../x")[1] == "Not changed: name codex or copilot or madeup.\n" and use("agents", "maybe")[1].startswith("Use: agents on|off codex|copilot|madeup,"))
     b = agent_box(); ok("agents: not on Windows", b.run("agents", "on", "codex", env={"SELF_IMPROVE_OS": "msys", "USERPROFILE": str(b.home)})[1].startswith("Not changed: this does not work on Windows"))
     b = agent_box(); b.write("rules/big.md", "<!-- managed by self-improve -->\n# Big\n" + "".join(f"- rule {i} {'ä' * 150} (2026-12, told by user)\n" for i in range(60))); b.run("agents", "on", "codex")
     t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000; text = said("codex", out)

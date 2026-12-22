@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.125",
+ "plugin_version": "0.2.126",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -13062,6 +13062,30 @@
     991
    ],
    "decision": "not released: one speed check failed on Windows; the released version is as slow; fourth attempt with a limit of 4 s on Windows"
+  },
+  "E213": {
+   "question": "can what is particular to an app go into a file of its own with everything else the same",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.125",
+   "checks": [
+    1040,
+    1040
+   ],
+   "checks_bash_3_2": [
+    1032,
+    1032
+   ],
+   "checks_windows": [
+    991,
+    991
+   ],
+   "commands_the_same": "780",
+   "ms_more_per_command": {
+    "unix": "-0.1 to 0.2",
+    "windows": "-0.1 to 0.7"
+   },
+   "decision": "released as 0.2.126"
   }
  }
 }

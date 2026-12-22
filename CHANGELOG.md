@@ -1,7 +1,12 @@
 # Changelog
 
-## Since 0.2.125 (no new version: nothing a session loads has changed)
+## 0.2.126
+What is particular to Codex and to Copilot now sits in one small file each. Nothing changes for you.
 
+- **What changed.** The part that gives your saved notes to other apps had both of them mixed into its code. Now one shared file holds what is the same for every app (the switch, which notes, the check for secrets), and `hooks/lib/apps/` has a file per app, 14 lines at most. A new app needs one such file and nothing else.
+- **The evidence.** Experiment 213, the fourth attempt after 210, 211 and 212, on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. All 780 commands per seed, many of them about these apps, gave the same answer and left the same files as before. A command takes -0.1 to 0.2 ms more on average, on Windows -0.1 to 0.7. A script check adds a made-up fourth app with one file.
+- **Not covered.** Codex and Copilot were not run.
+- Script checks: 1032 with bash 3.2; 1040 with a newer bash.
 - **Experiment 212, not released: the third attempt.** All 780 commands gave the same answer in all 12 runs, but one speed check failed on Windows: a pasted request of 500 KB got its line after 3.0 seconds, just over the limit. Measured afterwards, the released version takes 1.2 to 2.2 seconds for that on Windows, once 3.2, and the new one the same. The check now allows 4 seconds on Windows, where the hook has 5; the slowness itself is on the work list. The fourth attempt is experiment 213.
 - **Experiment 211, not released: the second attempt.** Every one of 720 commands gave the same answer in all 12 runs, but with one of the three seeds the test held too few app starts to count (17, and 20 were asked for). The third attempt is experiment 212, with the same change and a better test.
 - **Experiment 210, not released: a small file per app on one core.** On a Mac the new version accepted `Codex` with a capital and then did nothing with it; the released version refuses it. The second attempt is experiment 211. The script checks now run with a language set, as in a terminal.

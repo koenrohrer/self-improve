@@ -1399,6 +1399,8 @@ Experiment 211 (`experiments/E211-an-adapter-per-app-again.md`): with the names 
 
 Experiment 212 (`experiments/E212-an-adapter-per-app-third.md`): every command gave the same answer in all 12 runs, but one speed check failed on Windows by a hair. Not released. The released version is just as slow there: 1.2 to 2.2 s for a 500 KB paste.
 
+Experiment 213 (`experiments/E213-an-adapter-per-app-fourth.md`): what is particular to an app the notes are given to moved into a file of its own, at most 14 lines; every command did the same as before, and a made-up fourth app works with one file added.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
