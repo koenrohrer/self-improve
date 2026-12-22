@@ -38,6 +38,7 @@ LOG="$SI/log.md"
 PAGE="$SI/notes.html"
 COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
 INDEX="$RULES/self-improve-index.md"
+HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
 INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
 SRC="${BASH_SOURCE[0]}"
 case "$SRC" in */*) ;; *) SRC="./$SRC" ;; esac
@@ -254,10 +255,14 @@ load_state() {
     esac
   done
 }
-write_file() {  # write_file FILE: replace FILE with the lines in array W, through a temp file in the plugin folder
-  local line tmp="$SI/write.tmp.$$" rc
+write_file() {  # write_file FILE [FORM]: replace FILE with the lines in array W, through a temp file in the plugin folder; FORM as file_form gives it
+  local line tmp="$SI/write.tmp.$$" rc cr="" end=$'\n' bom=""
+  case "${2:-}" in *c*) cr=$'\r' ;; esac; case "${2:-}" in *n*) end="" ;; esac; case "${2:-}" in *b*) bom=$'\xef\xbb\xbf' ;; esac
   [ -d "$SI" ] || mkdir -p "$SI" 2>/dev/null
-  { { for line in "${W[@]}"; do printf '%s\n' "$line"; done; } > "$tmp"; } 2>/dev/null && mv -f "$tmp" "$1" 2>/dev/null
+  { { if [ -z "${2:-}" ]; then for line in "${W[@]}"; do printf '%s\n' "$line"; done
+        elif [ "${#W[@]}" -gt 0 ]; then
+          printf '%s%s' "$bom" "${W[0]}"; for line in "${W[@]:1}"; do printf '%s\n%s' "$cr" "$line"; done; [ -z "$end" ] || printf '%s\n' "$cr"
+        fi; } > "$tmp"; } 2>/dev/null && mv -f "$tmp" "$1" 2>/dev/null
   rc=$?
   [ -e "$tmp" ] && rm -f "$tmp" 2>/dev/null
   return $rc
@@ -292,6 +297,16 @@ write_state() {  # create the state file if it is missing
   add_days "$T" 7; g="$OUT"
   printf '%s\n# self-improve state\n- cleanup_due: %s (%s)\n- digest_due: %s (%s)\n\n## Done once\n%s\n' \
     "$STATE_MARK" "$c" "$CLEANUP_NOTE" "$g" "$DIGEST_NOTE" "$ONCE_HEAD" > "$STATE" 2>/dev/null
+}
+file_form() {  # file_form FILE -> FORM: what read_lines drops, so that a note file keeps it: c (Windows line ends), b (byte-order mark), n (no line break at the end)
+  FORM=""; [ -f "$1" ] || return 0
+  local line n=0 c=0 first=""
+  while IFS= read -r line || { [ -n "$line" ] && FORM="n"; }; do
+    [ "$n" = 0 ] && first="$line"; n=$((n + 1)); [ "${line%$'\r'}" = "$line" ] || c=$((c + 1))
+  done < "$1"
+  [ "$c" -gt 0 ] && { [ "$c" = "$n" ] || { [ -n "$FORM" ] && [ "$((c + 1))" = "$n" ]; }; } && FORM="c$FORM"
+  [ "${first#$'\xef\xbb\xbf'}" = "$first" ] || FORM="b$FORM"
+  return 0
 }
 is_fact() {  # true for a line in the fact format: "- text (2026-12, told by user)" or "... found by Claude ..."
   [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
@@ -1517,12 +1532,12 @@ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and it
   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
   return 0
 }
-note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like
+note_secret() {  # note_secret TEXT -> true when the secret guard would refuse it; KIND says what it looks like; 2 when the guard did not answer
   KIND=""
   local g="$ROOT/hooks/secret-guard.sh" out
-  [ -f "$g" ] || return 1
+  [ -f "$g" ] || return 2
   jstr "$1"
-  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" 2>/dev/null)" || return 1
+  out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/rules/note.md","content":%s}}' "$D" "$J" | bash "$g" 2>/dev/null)" || return 2
   [[ $out == *'"deny"'* ]] || return 1
   KIND="a secret"
   [[ $out =~ looks\ like\ it\ contains\ ([^.]*)\. ]] && KIND="${BASH_REMATCH[1]}"
@@ -1540,8 +1555,145 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
   if [ ! -f "$NT_FILE" ] && [ -f "$COLD/$name.md" ]; then NT_FILE="$COLD/$name.md"; NT_SHOWN="~/.claude/self-improve/notes/$name.md"; fi
   NT_NAME="$name.md"
 }
-old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated
-  OLD="$1"; note_secret "$1" && OLD="(not repeated: the line looked like it contained $KIND)"; return 0
+# ---------- the history of changes, and undo ----------
+# One block per changed line in $HIST: "@ID DATE OP LINE UNDOES WHERE", then the old line behind "-" and the new one
+# behind "+". OP is add, replace or remove; LINE counts from 0; UNDOES is the change this one took back, or 0; WHERE is
+# a topic, or the path of a CLAUDE.local.md. The lines of one command share its ID. A file that a removal emptied stands
+# in the block behind " ", so that it can come back as it was.
+hist_load() { read_lines "$HIST"; HI=("${L[@]}"); HMAX=0; local l; for l in "${HI[@]}"; do [[ $l =~ ^@([0-9]+)\  ]] && HMAX="${BASH_REMATCH[1]}"; done; return 0; }
+hist_save() {  # append the blocks in HNEW, keep the last 100 changes
+  local l keep=() low=$((HMAX - 99)) on=1
+  for l in "${HI[@]}" "${HNEW[@]}"; do
+    [[ $l =~ ^@([0-9]+)\  ]] && { on=1; [ "${BASH_REMATCH[1]}" -lt "$low" ] && on=0; }
+    [ "$on" = 1 ] && keep+=("$l")
+  done
+  W=("${keep[@]}"); write_file "$HIST"; HNEW=()
+}
+hist_read() {  # hist_read -> one entry per block: HID HDATE HOP HLINE HUND HWHERE HOLD HADD HREST; HGONE holds the ids taken back
+  HID=(); HDATE=(); HOP=(); HLINE=(); HUND=(); HWHERE=(); HOLD=(); HADD=(); HREST=(); HFORM=()
+  local l n=-1 i re='^@([0-9]+) ([0-9-]+) (add|replace|remove) ([0-9]+) ([0-9]+) (.*)$'
+  for l in "${HI[@]}"; do
+    if [[ $l =~ $re ]]; then
+      n=$((n + 1)); HID+=("${BASH_REMATCH[1]}"); HDATE+=("${BASH_REMATCH[2]}"); HOP+=("${BASH_REMATCH[3]}"); HLINE+=("${BASH_REMATCH[4]}"); HUND+=("${BASH_REMATCH[5]}"); HWHERE+=("${BASH_REMATCH[6]}"); HOLD+=(""); HADD+=(""); HREST+=(""); HFORM+=("")
+    elif [ "$n" -ge 0 ]; then
+      case "$l" in =*) HFORM[$n]="${l#=}" ;; -*) HOLD[$n]="${l#-}" ;; +*) HADD[$n]="${l#+}" ;; ' '*) HREST[$n]+="${l# }"$'\n' ;; esac
+    fi
+  done
+  HGONE=" "
+  for (( i = n; i >= 0; i-- )); do [ "${HUND[$i]}" != 0 ] && [[ $HGONE != *" ${HID[$i]} "* ]] && HGONE+="${HUND[$i]} "; done
+  return 0
+}
+mode_history() {  # history [N]: the last N changes, the newest first
+  local max="${1:-10}" i seen=0 last="" what
+  [[ $max =~ ^[0-9]+$ ]] || max=10
+  hist_load; hist_read
+  [ "${#HID[@]}" -gt 0 ] || { echo "No change is recorded yet. Changes are recorded since 0.2.121, when they were made with the note command."; return 0; }
+  for (( i = ${#HID[@]} - 1; i >= 0; i-- )); do
+    [ "${HID[$i]}" = "$last" ] || { seen=$((seen + 1)); [ "$seen" -gt "$max" ] && break; last="${HID[$i]}"; }
+    fact_text "${HADD[$i]:-${HOLD[$i]}}"; what="$FT"
+    [ "${HOP[$i]}" = replace ] && { fact_text "${HOLD[$i]}"; what+=" (was: $FT)"; }
+    echo "${HID[$i]}  ${HDATE[$i]}  ${HOP[$i]}  ${HWHERE[$i]##*/}  $what$([ "${HUND[$i]}" != 0 ] && printf '  [undoes %s]' "${HUND[$i]}")$([[ $HGONE == *" ${HID[$i]} "* ]] && printf '  [undone]')"
+  done
+  echo "To take one back: undo <number>. Without a number: the latest that still stands."
+}
+undo_file() {  # undo_file WHERE -> f, shown, name of the caller: the file a change was made in, where it lives now
+  if [[ $1 == */* ]]; then f="$1"; shown="CLAUDE.local.md"; name="CLAUDE.local.md"
+  else note_target "$1"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
+}
+mode_undo() {  # undo [ID]: take back one change; the undo is a change of its own, so it can be undone as well
+  local want="${1:-}" i j k pos f shown name line n=-1 T0 ids=() cur=() done_=() old new
+  [[ $want =~ ^[0-9]*$ ]] || { echo "Use: undo, or undo <number> with a number that history shows."; return 2; }
+  today; T0="$T"
+  note_lock || { echo "Not undone: another session is writing notes and did not finish. Try again."; return 1; }
+  trap note_unlock EXIT
+  hist_load; hist_read
+  if [ -z "$want" ]; then
+    for (( i = ${#HID[@]} - 1; i >= 0; i-- )); do [ "${HUND[$i]}" = 0 ] && [[ $HGONE != *" ${HID[$i]} "* ]] && { want="${HID[$i]}"; break; }; done
+    [ -n "$want" ] || { echo "Not undone: no change is left that could be taken back."; note_unlock; return 0; }
+  fi
+  for (( i = ${#HID[@]} - 1; i >= 0; i-- )); do [ "${HID[$i]}" = "$want" ] && ids+=("$i"); done
+  [ "${#ids[@]}" -gt 0 ] || { echo "Not undone: there is no change $want. history shows them."; note_unlock; return 0; }
+  [[ $HGONE == *" $want "* ]] && { echo "Not undone: change $want has been taken back already."; note_unlock; return 0; }
+  for i in "${ids[@]}"; do                               # all of the command or nothing: every line it wrote has to be there still
+    [[ ${HOLD[$i]}${HADD[$i]} == *"(not repeated:"* ]] && { echo "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one."; note_unlock; return 0; }
+    [ "${HOP[$i]}" = remove ] && continue
+    undo_file "${HWHERE[$i]}"; read_lines "$f"; k=0
+    for line in "${L[@]}"; do [ "$line" = "${HADD[$i]}" ] && k=1; done
+    [ "$k" = 1 ] || { fact_text "${HADD[$i]}"; echo "Not undone: \"$FT\" is not in $shown any more as it was saved. It was changed or removed since; history shows what came after change $want."; note_unlock; return 0; }
+  done
+  HNEW=(); HMAX=$((HMAX + 1))
+  for i in "${ids[@]}"; do                               # the last line of the command first
+    undo_file "${HWHERE[$i]}"
+    # where the line stands now: later changes to the same file have moved it
+    pos="${HLINE[$i]}"
+    for (( j = i + 1; j < ${#HID[@]}; j++ )); do
+      [ "${HWHERE[$j]}" = "${HWHERE[$i]}" ] && [ "${HID[$j]}" != "$want" ] || continue
+      [ "${HUND[$j]}" -gt "$want" ] || [[ $HGONE == *" ${HID[$j]} "* ]] && continue      # that change and its undo cancel out
+      case "${HOP[$j]}" in add) [ "${HLINE[$j]}" -le "$pos" ] && [ "${HUND[$j]}" != 0 ] && pos=$((pos + 1)) ;; remove) [ "${HLINE[$j]}" -lt "$pos" ] && pos=$((pos - 1)) ;; esac
+    done
+    file_form "$f"; read_lines "$f"; cur=("${L[@]}"); old="${HOLD[$i]}"; new="${HADD[$i]}"; k=-1
+    if [ "${HOP[$i]}" != remove ]; then                  # the line has to be there as it was written
+      if [ "${cur[$pos]:-}" = "$new" ]; then k="$pos"
+      else for (( j = 0; j < ${#cur[@]}; j++ )); do [ "${cur[$j]}" = "$new" ] && k="$j"; done; fi
+    fi
+    [ -n "$new" ] && old_line "$new"                     # what goes now may hold a secret too
+    W=()
+    case "${HOP[$i]}" in
+      add)
+        for (( j = 0; j < ${#cur[@]}; j++ )); do [ "$j" = "$k" ] || W+=("${cur[$j]}"); done
+        note_put "$f" "$shown" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
+        hist_add remove "$k" "$want" "${HWHERE[$i]}" "$OLD" "" ;;
+      replace)
+        W=("${cur[@]}"); W[$k]="$old"
+        write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
+        hist_add replace "$k" "$want" "${HWHERE[$i]}" "$OLD" "$old" ;;
+      remove)
+        if [ ! -f "$f" ] && [ -n "${HREST[$i]}" ]; then cur=(); while IFS= read -r line; do cur+=("$line"); done <<< "${HREST[$i]%$'\n'}"; pos="${HLINE[$i]}"; FORM="${HFORM[$i]}"; fi
+        [ "$pos" -gt "${#cur[@]}" ] && pos="${#cur[@]}"
+        W=("${cur[@]:0:$pos}" "$old" "${cur[@]:$pos}")
+        mkdir -p "${f%/*}" 2>/dev/null; write_file "$f" "$FORM" || { echo "Not undone: $shown could not be written."; note_unlock; return 1; }
+        hist_add add "$pos" "$want" "${HWHERE[$i]}" "" "$old" ;;
+    esac
+    if [ -n "$new" ]; then fact_text "$OLD"; else fact_text "$old"; fi; n="$FT"
+    case "${HOP[$i]}" in
+      add) done_+=("Undone: no longer saved: $n -> $shown") ;;
+      remove) done_+=("Undone: saved again: $n -> $shown") ;;
+      replace) fact_text "$old"; done_+=("Undone: \"$n\" is \"$FT\" again -> $shown") ;;
+    esac
+    printf '%s\n' "- $T0 $name: undid change $want ($n)" >> "$LOG" 2>/dev/null
+  done
+  hist_save; layer_notes; note_unlock
+  for line in "${done_[@]}"; do echo "$line"; done
+}
+hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file
+  HNEW+=("@$HMAX $T $1 $2 $3 $4"); [ "$1" != add ] && HNEW+=("-$5"); [ "$1" != remove ] && HNEW+=("+$6")
+  local l; if [ "$1" = remove ]; then for l in "${NP_REST[@]}"; do HNEW+=(" $l"); done; [ -z "$NP_FORM" ] || HNEW+=("=$NP_FORM"); fi
+  NP_REST=(); NP_FORM=""
+}
+note_put() {  # note_put FILE SHOWN: write W; a topic file with no note left goes away, and what it held besides stands in NP_REST
+  local l; NP_REST=(); NP_FORM=""; NP_N=0
+  for l in "${W[@]}"; do is_fact "$l" && NP_N=$((NP_N + 1)); done
+  if [ "$NP_N" = 0 ] && [ "$2" != CLAUDE.local.md ]; then NP_REST=("${W[@]}"); NP_FORM="$FORM"; rm -f "$1" 2>/dev/null; return 0; fi
+  write_file "$1" "$FORM"
+}
+old_line() {  # old_line LINE -> OLD: a line that goes, for the log and the reply; one that looks like it holds a secret is not repeated.
+  # Also when the user has switched the guard off: that lets Claude write a value, it does not ask for copies of one that goes.
+  local -x SECRET_GUARD_IGNORE_SETTINGS=1
+  OLD="$1"; note_secret "$1"
+  case $? in 0) OLD="(not repeated: the line looked like it contained $KIND)"; forget "$1" ;; 2) OLD="(not repeated: the secret guard could not check the line)" ;; esac
+  return 0
+}
+forget() {  # forget LINE: takes a secret's line out of what the log and the history (HI, saved by the caller) still say from the time it was written
+  local l done_ W=() i FT
+  fact_text "$1"; [ -n "$FT" ] || return 0
+  read_lines "$LOG"
+  for l in "${L[@]}"; do
+    done_=""; while [[ $l == *"$FT"* ]]; do done_+="${l%%"$FT"*}$OLD"; l="${l#*"$FT"}"; done
+    W+=("$done_$l")
+  done
+  [ "${#W[@]}" -gt 0 ] && write_file "$LOG"
+  for (( i = 0; i < ${#HI[@]}; i++ )); do l="${HI[$i]}"; [[ $l == *"$FT"* ]] && HI[$i]="${l%%"$FT"*}$OLD${l#*"$FT"}"; done
+  return 0
 }
 mode_note() {
   local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
@@ -1641,7 +1793,7 @@ mode_note() {
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null
   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
-  read_lines "$f"
+  file_form "$f"; read_lines "$f"
   local cur=("${L[@]}") i hits=() n out=() said=() k low
   # --remove and --replace name a line by a part of it
   if [ -n "$remove$replace" ]; then
@@ -1659,14 +1811,10 @@ mode_note() {
     k="${hits[0]}"
   fi
   if [ -n "$remove" ]; then
-    W=(); n=0
-    for (( i = 0; i < ${#cur[@]}; i++ )); do
-      [ "$i" = "$k" ] && continue
-      W+=("${cur[$i]}"); is_fact "${cur[$i]}" && n=$((n + 1))
-    done
-    if [ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ]; then rm -f "$f" 2>/dev/null
-    else write_file "$f" || { echo "Not changed: $shown could not be written."; note_unlock; return 1; }; fi
-    old_line "${cur[$k]}"
+    W=()
+    for (( i = 0; i < ${#cur[@]}; i++ )); do [ "$i" = "$k" ] || W+=("${cur[$i]}"); done
+    note_put "$f" "$shown" || { echo "Not changed: $shown could not be written."; note_unlock; return 1; }
+    n="$NP_N"; HNEW=(); hist_load; HMAX=$((HMAX + 1)); old_line "${cur[$k]}"; hist_add remove "$k" 0 "${topic:-$f}" "$OLD" ""; hist_save
     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
     fact_text "$OLD"
     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
@@ -1683,7 +1831,7 @@ mode_note() {
     esac
     cur=("<!-- $MARK -->" "$title")
   fi
-  W=("${cur[@]}")
+  W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1))
   for line in "${new[@]}"; do
     fact_text "$line"; low="$FT"
     # already there, word for word?
@@ -1698,15 +1846,18 @@ mode_note() {
       old_line "${W[$k]}"
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
       fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
+      hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"
       W[$k]="$line"
     else
+      hist_add add "${#W[@]}" 0 "${topic:-$f}" "" "$line"
       W+=("$line")
       printf '%s\n' "- $T $name: added \"$low\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
       said+=("Saved: $low -> $shown")
     fi
   done
-  write_file "$f" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
+  write_file "$f" "$FORM" || { echo "Not saved: $shown could not be written."; note_unlock; return 1; }
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
+  [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
   layer_notes
   note_unlock
   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
@@ -2566,10 +2717,12 @@ case "${1:-}" in
   own-memory)    mode_own_memory "${2:-}" ;;
   told)          mode_told "${2:-}" ;;
   note)          shift; mode_note "$@" ;;
+  history)       mode_history "${2:-}" ;;
+  undo)          mode_undo "${2:-}" ;;
   sessions)      shift; mode_sessions "$@" ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
