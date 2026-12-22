@@ -383,7 +383,7 @@ mode_prompt() {
   shopt -u nocasematch
 
   # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
-  local kline kname kwords kn=0 flat2="" came=""                 # came: the topics this request is about, for the track record (lib/track.sh)
+  local kline kname kwords kn=0 flat2="" came=""                 # came: the topics this request is about, for the track record (lib/topics.sh)
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
     flat_words; read_lines "$COLD/.keys"
     shopt -s nocasematch
