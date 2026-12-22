@@ -62,7 +62,7 @@ There is no way around that, and please do not look for one. Ask your IT departm
 
 > I would like to use the plugin "self-improve" in VS Code Copilot. It keeps my own notes as text files in my user folder. It starts two PowerShell scripts, one when a chat starts and one before Copilot changes a file or runs a command. It sends nothing anywhere by itself; the notes become part of the Copilot chat. The source is public: https://github.com/koenrohrer/self-improve. Could you allow the plugin and its hooks? The settings are ChatPluginsEnabled, ChatHooks, ChatAllowManagedHooksOnly and ChatStrictMarketplaces.
 
-**Copilot is slower than before.** Before each file change and each command the plugin looks whether a password is about to be written into your notes. On the machines it was tested on that took between a quarter and half a second each time.
+**Copilot is slower than before.** Before each file change and each command the plugin looks whether a password is about to be written into your notes. On the machines it was tested on that took between 0.2 and 0.6 seconds each time.
 
 ## What does not work in Copilot
 
