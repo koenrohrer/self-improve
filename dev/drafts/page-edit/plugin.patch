@@ -220,7 +220,7 @@ index feea612..4b5cc70 100644
      [ -e "$f" ] && newer "$f" "$PAGE" && return 0
    done
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 851e734..46e7c98 100644
+index 851e734..9261fe7 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -5,6 +5,7 @@
@@ -260,6 +260,15 @@ index 851e734..46e7c98 100644
    [[ $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", told by user"*")"* || $1 == "- "*"("*20[0-9][0-9]-[0-9][0-9]*", found by Claude"*")"* ]]
  }
  has_notes() {  # true when at least one managed notes file exists
+@@ -379,7 +386,7 @@ jstr() {  # jstr TEXT -> sets J to TEXT as a JSON string that is also inert insi
+   [[ $v == *'\'* ]] && jsub '\' '\\'
+   [[ $v == *'"'* ]] && jsub '"' '\"'
+   [[ $v == *$'\t'* ]] && jsub $'\t' '\t'
+-  v="${v//[[:cntrl:]]/ }"
++  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C; v="${v//[[:cntrl:]]/ }"; }  # as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character
+   [[ $v == *'<'* ]] && jsub '<' '\u003c'  # the JSON escape for an angle bracket, so the data cannot close the script element
+   J="\"$v\""
+ }
 @@ -467,6 +474,7 @@ case "${1:-}" in
    tool-failed)                     load turn ;;
    pre-compact)                     load turn ;;

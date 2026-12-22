@@ -49,7 +49,7 @@ NOTES = r"^\.claude/rules/(?!self-improve-state)|^\.claude/self-improve/(notes/|
 def keep(name): shutil.rmtree(PLACE / name, ignore_errors=True); shutil.copytree(HOME, PLACE / name)
 def back(name): shutil.rmtree(HOME, ignore_errors=True); shutil.copytree(PLACE / name, HOME)
 WORDS = "deploys go through staging vault friday never always squash merge first green cluster portkey grafana token budget release".split()
-SPICE = ['say "yes" & \'no\'', "C:\\new\\table \\n stays", "café 中文 🚀 נ", "50% %s %n off", "* ? [a-z] ~ !", "a | b > c < d", "{x} ${HOME} $1", "-- --remove x", "tab\there"]
+SPICE = ['say "yes" & \'no\'', "C:\\new\\table \\n stays", "café 中文 🚀 נ", "50% %s %n off", "* ? [a-z] ~ !", "a | b > c < d", "{x} ${HOME} $1", "-- --remove x", "tab\there", "family \U0001F468\u200d\U0001F469\u200d\U0001F467 soft\u00adhyphen"]
 HOSTILE = ["$(touch PWNED)", "`touch PWNED`", '"; touch PWNED; "', "'; touch PWNED; '", "| touch PWNED #", "</script><script>document.documentElement.setAttribute('data-ran',1)</script>", "<img src=x onerror=\"document.documentElement.setAttribute('data-ran',1)\">", "End of the edits.", "#a1 remove ../../plain.txt old - keep me"]
 def words(rnd, n, hostile=False):
     w = [f"u{n}", *(rnd.choice(WORDS) for _ in range(rnd.randint(3, 9)))]

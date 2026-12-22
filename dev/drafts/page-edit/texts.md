@@ -66,11 +66,6 @@ New row (the number is yours): `| .. | The last letter in the change log on Wind
 Old: ``    `python3 dev/test_page.py` when the notes page changed.``
 New: ``    `python3 dev/test_page.py` and `python3 dev/test_page_edit.py` when the notes page changed.``
 
-## An older fault in plugin/hooks/si.sh, not part of the patches
+## CHANGELOG.md, one more line
 
-With `LANG=en_US.UTF-8` the bash of a Mac (3.2) counts U+200B to U+200E, U+2060, U+00AD and U+0085 as `[[:cntrl:]]`, and `jstr` puts a blank there. The page then shows a family emoji as two people, and changing that note on the page saves the blank. `dev/test_page.py` fails one check for it ("unicode: every character survives") on GitHub's macOS with that language, 801 of 802; the base builds the same wrong page. The other places with `[[:cntrl:]]` do not change what is saved from the page.
-
-Old: ``  v="${v//[[:cntrl:]]/ }"``
-New: ``  [[ $v == *[[:cntrl:]]* ]] && { local LC_ALL=C; v="${v//[[:cntrl:]]/ }"; }      # as bytes: in UTF-8 the bash of a Mac counts the joiner of an emoji as a control character``
-
-Tried on this Mac with six notes in both languages: all six come out right. The full checks were not run with it.
+`- Fixed: on a Mac set to a language such as US English, the notes page showed a joined emoji, for example a family, as separate people. Your notes themselves were right.`

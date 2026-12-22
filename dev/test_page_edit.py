@@ -59,7 +59,7 @@ class Home:
         return f
 
     def run(self, *args, stdin="", cwd=None):
-        e = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(ROOT), SELF_IMPROVE_TODAY="2026-12-08")
+        e = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CLAUDE_PLUGIN_ROOT=str(ROOT), SELF_IMPROVE_TODAY="2026-12-08", LANG="en_US.UTF-8")        # the language of most Macs; their bash then counts more letters as control characters
         e.pop("CLAUDE_PROJECT_DIR", None)
         r = subprocess.run(["bash", str(SI), *args], cwd=str(cwd or self.repo), env=e, input=stdin.encode(), capture_output=True, timeout=300)
         self.err = r.stderr.decode(errors="replace")
@@ -409,6 +409,13 @@ def _():
     e = {"id": "a1", "op": "remove", "path": str(h.c / "rules/tool.md"), "old": "one (2026-11, told by user)\n#a2 remove " + str(h.c / "rules/tool.md") + "\nold " + you("two"), "text": "x\ny", "why": ""}
     pg = B.open(page, init=f"sessionStorage.setItem('si-edits', JSON.stringify([{json.dumps(e)}, Object.assign({json.dumps(e)}, {{ id: 'a3', op: 'change', old: 'two (2026-11, told by user)', text: 'two b\\n#a4 remove x' }})]));")
     t = copied(pg); ok("private: an edit that another page left in the tab stays one line", t.count("\n#") == 1 and "\nnew two b #a4 remove x\n" in t, t); quiet("private", pg); h.close()
+
+
+@scenario("joined")
+def _():
+    n = ["family \U0001F468\u200d\U0001F469\u200d\U0001F467 first", "soft\u00adhyphen and zero\u200bwidth"]; h = Home(); f = h.notes("tool", [you(t) for t in n]); page = h.build(); pg = B.open(page)
+    ok("joined: the page has every invisible character", all(t in page.read_text(encoding="utf-8") for t in n), "")
+    reword(pg, "#r0-0", n[0].replace("first", "last")); out = h.paste(copied(pg)); ok("joined: a new wording keeps them", h.facts(f) == [you(n[0].replace("first", "last"), "2026-12"), you(n[1])], ascii(h.facts(f))); quiet("joined", pg); h.close()
 
 
 @scenario("asked")

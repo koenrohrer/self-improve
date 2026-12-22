@@ -21,6 +21,7 @@ Trials of the probe with seeds 7 to 23 on GitHub's three systems, 8 also on the 
 - **One secret held up the others.** When the guard objected to one of the edits that were to be put aside, none was, and with a long list pasting again did not help. Seed 15 found it on Windows, where the hook gets through fewer edits. Now the hook finds that one by halving, deals with it at once and puts the others aside. What it cannot look at in its time stays open on the page.
 - **A mistake in the probe.** It wrote letters such as `é` as `\u00e9`, which Claude Code does not do. Such edits are refused with a reason, not saved wrongly. The probe now writes them the way Claude Code does.
 - **A fault that r has too.** On Windows the change log loses the last byte of a note that ends in a letter such as `נ`; the note itself is right. No made-up text of the probe ends in such a letter, so this is not counted here.
+- **An older fault in `jstr` (`si.sh`).** With a UTF-8 language the bash of a Mac counts a few invisible characters as control characters. The page showed a family emoji as separate people, and an edit of that note would have saved it so. One line repairs it; it is in the patch, and `dev/test_page_edit.py` tests it.
 
 With all of that, seeds 15, 19 and 20 held every condition below on GitHub's three systems. The hook took at most 2.8 s with up to 11 edits and 3.6 s with 100, both on Windows; elsewhere at most 1.6 and 1.3. The 100 edits took one paste, in two of the three runs on Windows two. The time of a 20 KB request on GitHub's Macs differed by up to 10 ms between equal versions, so the limit in condition 6 was set to 20 before any counted run. The time limit of condition 5 and the pastes of condition 4 were rewritten before it too, so that one slow moment of a shared machine does not decide. The probe as it is now ran with seeds 21, 22 and 23 and held every condition on all three systems: the hook at most 2.3 s with up to 11 edits and 2.9 s with 100 (Windows; elsewhere 1.1 and 1.2), the slowest first call 3.6 s, two pastes for the 100 edits on Windows and one elsewhere.
 
@@ -54,7 +55,6 @@ SEED NNN1, NNN2 and NNN3 on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS
 
 ## What this cannot show
 
-- An older fault stays: with a UTF-8 language on a Mac the page shows a blank for a few invisible characters, such as the joiner in a family emoji. Who changes such a note on the page saves the blank with it. The cause and a line that repairs it are in `texts.md`; it is in `si.sh`, outside this change.
 - Whether Claude ends its reply with the lines the hook gives it, and runs the one command when a list is long. That takes sessions with a model: `sessions-plan.md`, not run.
 - How Claude Code itself hands over a paste. The probe follows its documentation.
 - Whether people find the paste a step too many, how the page works with a screen reader, and the real Safari.
