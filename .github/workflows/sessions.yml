@@ -1,0 +1,34 @@
+# Not in use. For the run: copy to .github/workflows/ on a branch ci/skill-sessions-live, after the owner has said yes to the key and the limit (plan.md).
+name: skill sessions
+on:
+  push:
+    branches: ["ci/skill-sessions-*"]
+permissions:
+  contents: read
+jobs:
+  sessions:
+    runs-on: macos-15
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0, persist-credentials: false}
+      - run: npm install -g @anthropic-ai/claude-code && claude --version
+      - run: python3 dev/test_real.py
+      - if: github.ref_name != 'ci/skill-sessions-live'      # no model, no key
+        run: python3 dev/drafts/skill-sessions/try.py
+      - if: github.ref_name == 'ci/skill-sessions-live'
+        env: {SELF_IMPROVE_REAL: "1", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", SKILL_SESSIONS_USD: "${{ vars.SKILL_SESSIONS_USD }}"}
+        run: python3 dev/drafts/skill-sessions/world.py build && python3 dev/drafts/skill-sessions/world.py live
+      - if: always()
+        run: python3 dev/drafts/skill-sessions/judge.py --rows
+      - if: always()      # the files can be read by anybody: none goes out with the key in it
+        id: keep
+        env: {KEY: "${{ secrets.ANTHROPIC_API_KEY || 'not-a-key-of-anybody' }}"}
+        run: |
+          mkdir kept && tar -c --exclude .git --exclude origin.git -C /tmp sim | tar -x -C kept
+          found=0; grep -rqF "$KEY" kept || found=$?
+          if [ "$found" != 1 ]; then echo "the key stands in a file, or the search failed: nothing is kept"; exit 1; fi
+          tar -czf worlds.tgz kept
+      - if: always() && steps.keep.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with: {name: worlds, path: worlds.tgz, if-no-files-found: ignore}
