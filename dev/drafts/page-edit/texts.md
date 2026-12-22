@@ -46,7 +46,11 @@ Under the row of `~/.claude/self-improve/notes.html`, three new rows:
 | `~/.claude/self-improve/page-edits.md` | Edits from the page that wait for the one command that saves them. Gone afterwards. |
 ```
 
-The four pictures `assets/notes-*.png` have to be made again: `python3 dev/mock_shots.py` (needs Pillow, Playwright and Chrome). It was not run.
+In the text of the picture `notes-list-light.png`:
+Old: `Below it are three buttons: Copy change request, Copy removal request, Copy note.`
+New: `Below it are three buttons: Change, Remove, Copy note.`
+
+The four pictures `assets/notes-*.png` on this branch are new, made with `dev/mock_shots.py` on GitHub's macOS. They are not in the patches: take them with `git checkout origin/side/page-edit-2 -- assets`.
 
 ## docs/limits.md
 

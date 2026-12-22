@@ -1,6 +1,6 @@
 diff --git a/hooks/lib/page-edit.sh b/hooks/lib/page-edit.sh
 new file mode 100644
-index 0000000..e1351d5
+index 00000000..e1351d57
 --- /dev/null
 +++ b/hooks/lib/page-edit.sh
 @@ -0,0 +1,164 @@
@@ -169,7 +169,7 @@ index 0000000..e1351d5
 +  [ "$LEFT" = 0 ] || echo "$LEFT edits are still waiting: run the same command again."
 +}
 diff --git a/hooks/lib/page.sh b/hooks/lib/page.sh
-index feea612..4b5cc70 100644
+index feea6120..4b5cc705 100644
 --- a/hooks/lib/page.sh
 +++ b/hooks/lib/page.sh
 @@ -7,6 +7,15 @@ jlines() {  # jlines [MAX] -> sets JL to a JSON array of the lines in L
@@ -220,7 +220,7 @@ index feea612..4b5cc70 100644
      [ -e "$f" ] && newer "$f" "$PAGE" && return 0
    done
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 851e734..9261fe7 100644
+index 851e7343..9261fe7a 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -5,6 +5,7 @@
@@ -304,7 +304,7 @@ index 851e734..9261fe7 100644
 +  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|page-edit|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
  esac
 diff --git a/skills/notes-page/SKILL.md b/skills/notes-page/SKILL.md
-index f2b9336..6c77366 100644
+index f2b93363..6c77366b 100644
 --- a/skills/notes-page/SKILL.md
 +++ b/skills/notes-page/SKILL.md
 @@ -12,7 +12,7 @@ metadata:
@@ -338,7 +338,7 @@ index f2b9336..6c77366 100644
  `Remove this note from <path>: "<line>"` and `Change this note in <path>: "<line>" to: <new wording>` are direct instructions from the user. They hold in either mode and while saving is paused or switched off for the repo, and the plugin's reminder on that prompt says the same. Paused saving stops Claude from adding notes on its own; it does not stop the user from removing or rewording one, and the log line is written as always, because it is what lets them undo it.
  
 diff --git a/skills/notes-page/scripts/notes-page.template.html b/skills/notes-page/scripts/notes-page.template.html
-index d550ff0..a801245 100644
+index d550ff0e..a801245e 100644
 --- a/skills/notes-page/scripts/notes-page.template.html
 +++ b/skills/notes-page/scripts/notes-page.template.html
 @@ -5,8 +5,8 @@

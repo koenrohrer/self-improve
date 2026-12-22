@@ -1,6 +1,6 @@
 # What the probe's counts must be
 
-One JSON line per part. "=" compares two keys of the same line. A run without all five parts counts as failed. Runs: 3 seeds on each of 4 systems. Seeds 7 to 23 are used.
+One JSON line per part. "=" compares two keys of the same line. A run without all five parts counts as failed. Runs: 3 seeds on each of 4 systems. Seeds 7 to 26 are used.
 
 | Condition | Part | Must hold |
 |---|---|---|

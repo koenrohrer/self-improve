@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index 57311b2..dcb9d35 100644
+index 57311b22..dcb9d35f 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -40,6 +40,8 @@ jobs:
@@ -12,7 +12,7 @@ index 57311b2..dcb9d35 100644
      runs-on: ubuntu-24.04
      timeout-minutes: 15
 diff --git a/dev/build.py b/dev/build.py
-index 34e00fb..263364f 100644
+index 34e00fbf..263364ff 100644
 --- a/dev/build.py
 +++ b/dev/build.py
 @@ -52,6 +52,7 @@ assert '__LIGHT__' not in t and '__DARK__' not in t
@@ -24,7 +24,7 @@ index 34e00fb..263364f 100644
  import sys
  # python3 build.py --to DIR writes the template into a copy of the plugin (an experiment's variant) and leaves the repo's alone
 diff --git a/dev/notes-page.src.html b/dev/notes-page.src.html
-index 1b6a7b2..dfb49be 100644
+index 1b6a7b20..dfb49bea 100644
 --- a/dev/notes-page.src.html
 +++ b/dev/notes-page.src.html
 @@ -59,7 +59,6 @@
@@ -507,7 +507,7 @@ index 1b6a7b2..dfb49be 100644
      var ask = function () {
        if (document.hidden) return;
 diff --git a/dev/release.py b/dev/release.py
-index 28d708e..fef3aa4 100644
+index 28d708ed..fef3aa44 100644
 --- a/dev/release.py
 +++ b/dev/release.py
 @@ -31,8 +31,9 @@ def scan():
@@ -523,7 +523,7 @@ index 28d708e..fef3aa4 100644
  def check():
      py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))
 diff --git a/dev/test_page.py b/dev/test_page.py
-index 3ab6666..1a4cefc 100644
+index 3ab6666d..1a4cefcb 100644
 --- a/dev/test_page.py
 +++ b/dev/test_page.py
 @@ -171,6 +171,12 @@ SNAP = """() => {
@@ -577,7 +577,7 @@ index 3ab6666..1a4cefc 100644
        if (own.length <= 40) return false;
 diff --git a/dev/test_page_edit.py b/dev/test_page_edit.py
 new file mode 100644
-index 0000000..77d77d6
+index 00000000..77d77d60
 --- /dev/null
 +++ b/dev/test_page_edit.py
 @@ -0,0 +1,516 @@
