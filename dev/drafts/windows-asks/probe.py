@@ -17,9 +17,8 @@ def run(module, name, call):
     sys.argv = [module]; t = __import__(module); t.ok = ok; seen.clear(); t.COUNT.clear()
     with contextlib.redirect_stdout(io.StringIO()): call(t)
     say(name, **t.COUNT, checks=len(seen), passed=sum(g for _, g in seen), **{"first failed": [n[:160] for n, g in seen if not g][:8]} if name != "app" else {x: {"checks": sum(n.startswith(x) for n, _ in seen), "passed": sum(g for n, g in seen if n.startswith(x))} for x in ("r, ", "v, ")})
-read = lambda x: {f.relative_to(ARMS[x]).as_posix(): re.sub(rb"\b0\.2\.\d+\b", b"VERSION", f.read_bytes()).replace(b"\r\n", b"\n") for f in ARMS[x].rglob("*") if f.is_file()}; a, b = read("r"), read("v"); H = "hooks/hooks.json"
-every = lambda d: [(e, g.get("matcher"), h) for e, gs in json.loads(d[H])["hooks"].items() for g in gs for h in g["hooks"]]; h, i = every(a), every(b); ps = lambda l: [x for x in l if x[1] == "PowerShell"]
-if PART in ("", "files"): say("files", **{"files of r": len(a), "changed or gone in v": sorted(k for k in a if a[k] != b.get(k)), "new in v": sorted(set(b) - set(a)), "entries for the PowerShell tool": [len(ps(h)), len(ps(i))], "the same command, without a filter": [x[2] for x in ps(i)] == [x[2] for x in i if x[1] == "Bash"], "all other entries the same": [x for x in h if x[1] != "PowerShell"] == [x for x in i if x[1] != "PowerShell"]})
+read = lambda x: {f.relative_to(ARMS[x]).as_posix(): re.sub(rb"\b0\.2\.\d+\b", b"VERSION", f.read_bytes()).replace(b"\r\n", b"\n") for f in ARMS[x].rglob("*") if f.is_file()}; a, b = read("r"), read("v")
+if PART in ("", "files"): say("files", **{"files of r": len(a), "changed or gone in v": sorted(k for k in a if a[k] != b.get(k)), "new in v": sorted(set(b) - set(a))})
 if NT and Path(r"C:\Program Files\Git\bin\bash.exe").exists():
     run("test_windows", "locks", lambda t: t.locks()); run("test_windows", "both", lambda t: t.both())
 elif NT:
