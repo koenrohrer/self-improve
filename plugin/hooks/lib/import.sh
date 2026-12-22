@@ -120,7 +120,7 @@ imp_front() {  # imp_front LAST: the front matter in lines 1 to LAST - 1 -> SCOP
 }
 imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and what could become a note in the C_ arrays
   local FI="$1" M=() HP=("" "" "" "" "" "" "") H1=0 SCOPE="" CUR="" CURL="" CURK="" CURI=0 KIDS=0 GAP=0 SD=0 S_AT=() S_TEXT=() S_LINES=() S_USED=() S_BOLD=()
-  local i=0 j n raw s t c w ind fence="" hide=0 tab=0 first="${#C_CORE[@]}"
+  local i=0 j n raw s t c w ws ind fence="" hide=0 tab=0 first="${#C_CORE[@]}"
   local head='^(#{1,6})[[:space:]]+(.*)$' item='^([-*+]|[0-9]{1,9}[.)])[[:space:]]+(.*)$' tag='^</?[A-Za-z][^>@]*>$' sep='^:?-+:?[[:space:]]*([|][[:space:]]*:?-+:?[[:space:]]*)+$' at='^@[^[:space:]]+$' yaml='^([A-Za-z_-]+:|---[[:space:]]*$)' end='^---[[:space:]]*$'
   read_lines "${F_PATH[$FI]}"; n=${#L[@]}
   F_HOW[$FI]=""; [[ ${F_NAME[$FI]} == *.mdc ]] && F_HOW[$FI]="Cursor uses it only when it fits its description or is asked for"
@@ -159,7 +159,7 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
       M[$i]=m; GAP=1; continue
     fi
     if [ "$ind" -ge 4 ] && [ "$SD" = 0 ] && { [ -z "$CUR" ] || { [ "$CURK" = p ] && [ "$GAP" = 1 ]; }; } && [[ ! $s =~ $item ]]; then imp_block; M[$i]=c; continue; fi
-    [ -n "${F_LOAD[$FI]}" ] && [[ $s == *@* ]] && for w in ${s//[*,;()]/ }; do
+    [ -n "${F_LOAD[$FI]}" ] && [[ $s == *@* ]] && read -r -a ws <<< "${s//[*,;()]/ }" && for w in "${ws[@]}"; do      # cut by read, which looks up no file for a * or ? in the text
       [[ $w == @?* ]] || continue
       w="${w#@}"; w="${w%.}"; while [[ $w == ./* || $w == ../* ]]; do w="${w#*/}"; done; IMP_AT+="$w "
     done
@@ -197,6 +197,7 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
     t="$SCOPE${t:+$t: }${C_CORE[$j]}"; t="${t//$'\t'/ }"; fact_text "$t"
     C_TEXT[$j]="$FT"; [ -n "$SCOPE" ] && C_CORE[$j]="$FT"
     if [[ $t == *[[:cntrl:]]* || $t =~ $IMP_UNSEEN ]]; then C_IS[$j]="not offered: it holds characters that cannot be seen"
+    elif [[ $FT == *", told by user"* || $FT == *", found by Claude"* ]]; then C_IS[$j]="not offered: it holds the words that say who a note came from"
     elif [ "${#t}" -gt "$IMP_MAX" ]; then C_IS[$j]="not offered: too long for one note (${#t} bytes)"; fi
   done
 }
@@ -349,7 +350,7 @@ mode_import() {
     facts=(); for j in "${chosen[@]}"; do [ "${C_FILE[$j]}" = "$i" ] && facts+=("${C_TEXT[$j]}"); done
     [ "${#facts[@]}" -gt 0 ] || continue
     [ -n "$out" ] && { out="${out%%$'\n'Note for your reply:*}"; echo "${out%%$'\n'The other notes in this file.*}"; }
-    name="${F_NAME[$i]//[\`()]/?}"
+    name="${F_NAME[$i]//[\`(),;&|<>\$\"\'\\!*\{\}#]/?}"      # it stands in the note as its check: nothing in it may read as a command or as the mark of who said it
     out="$(printf '%s\n' "${facts[@]}" | mode_note "$where" --found "$name" --from "$name" --ok $asked --session "$sid" --dir "$R")"
     while IFS= read -r a; do [[ $a == Saved:* ]] && saved=$((saved + 1)); done <<< "$out"
     [ -n "${F_LOAD[$i]}" ] && [[ $out == *Saved:* ]] && twice+="${twice:+, }${F_NAME[$i]}"
