@@ -1,0 +1,237 @@
+diff --git a/com.github.copilot/hooks/hooks.json b/com.github.copilot/hooks/hooks.json
+new file mode 100644
+index 0000000..d494ea9
+--- /dev/null
++++ b/com.github.copilot/hooks/hooks.json
+@@ -0,0 +1,22 @@
++{
++  "version": 1,
++  "hooks": {
++    "sessionStart": [
++      {
++        "type": "command",
++        "bash": ":",
++        "powershell": "$ErrorActionPreference = 'Stop'; try { & \"$env:PLUGIN_ROOT/hooks/win/si.ps1\" copilot-start } catch { '{\"additionalContext\":\"self-improve: this computer does not let the scripts of the plugin run, so your notes are not loaded, nothing can be saved, and nothing checks for secrets. Tell the user this in one line at the end of your first reply, and that https://github.com/koenrohrer/self-improve/blob/main/docs/copilot-windows.md says what to do. Then do not bring it up again.\"}' }; exit 0",
++        "timeoutSec": 30
++      }
++    ],
++    "preToolUse": [
++      {
++        "type": "command",
++        "matcher": "create|edit|str_replace_editor|apply_patch|powershell|write_powershell|bash|write_bash",
++        "bash": ":",
++        "powershell": "$ErrorActionPreference = 'Stop'; try { & \"$env:PLUGIN_ROOT/hooks/win/secret-guard.ps1\" --copilot } catch { }; exit 0",
++        "timeoutSec": 10
++      }
++    ]
++  }
++}
+diff --git a/hooks/win/copilot.ps1 b/hooks/win/copilot.ps1
+new file mode 100644
+index 0000000..55020e2
+--- /dev/null
++++ b/hooks/win/copilot.ps1
+@@ -0,0 +1,84 @@
++# self-improve in VS Code's Copilot on Windows: what is particular to that app. ../../com.github.copilot/hooks/hooks.json starts si.ps1 and secret-guard.ps1,
++# which load this. The saving, the undo and the guard are theirs. Plain ASCII, see find-secret.ps1.
++
++# ---------- the guard: a tool call as Copilot tells it, in the form Claude Code has. Its older kind of session ("Local") has other names for the same ----------
++function As-Claude([string]$tool, [string]$path, [string]$text) {
++  $j = @($path, $text | ForEach-Object { (@($_.Split([char]10) | ForEach-Object { ConvertTo-JsonText $_ }) -join '\n') })
++  return '{"tool_name":"' + $tool + '","file_path":"' + $j[0] + '","' + $(if ($tool -ceq 'PowerShell') { 'command' } else { 'content' }) + '":"' + $j[1] + '"}'
++}
++function Add-Values($x, [string]$name) {      # every text in the tool's input: where it writes, and what
++  if ($x -is [string]) {
++    if ($name -match '^(path|file_?path)$') { $script:Paths += $x } elseif ($name -notmatch '^(old|description|explanation)') { $script:Texts += $x }
++  } elseif ($x -is [array]) { foreach ($y in $x) { Add-Values $y $name } }
++  elseif ($x -is [Management.Automation.PSCustomObject]) { foreach ($p in $x.PSObject.Properties) { Add-Values $p.Value $p.Name } }
++}
++function ConvertFrom-Copilot([string]$json) {
++  $x = $null; try { $x = ConvertFrom-Json $json } catch { }
++  if (-not $x) { return As-Claude 'PowerShell' '' $json }      # not readable: looked at as one text
++  $a = if ($x.PSObject.Properties['toolArgs']) { $x.toolArgs } else { $x.tool_input }
++  if ($a -is [string] -and $a.StartsWith('{')) { try { $a = ConvertFrom-Json $a } catch { } }
++  $script:Paths = @(); $script:Texts = @(); Add-Values $a 'input'
++  $text = $script:Texts -join "`n"
++  $tool = "$($x.toolName)$($x.tool_name)"
++  if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' '' $text }
++  if ($tool -match 'patch') {      # the files it names, and the lines it adds
++    $l = $text.Split([char]10)
++    $script:Paths += @($l | ForEach-Object { if ($_ -match '^\*\*\* (?:(?:Add|Update) File|Move to): (.*\S)') { $Matches[1] } })
++    $text = @($l | Where-Object { $_.StartsWith('+', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(1) }) -join "`n"
++  }
++  $full = @($script:Paths | ForEach-Object { $_; try { [IO.Path]::GetFullPath([IO.Path]::Combine([string]$x.cwd, $_)) } catch { } }) -join ' '      # as it was given, and where it leads
++  return As-Claude 'Write' $full $text
++}
++
++# ---------- the start of a session: Copilot reads neither ~/.claude/rules nor CLAUDE.local.md, so the rules and the notes are handed over here ----------
++function Test-Ours([string]$dir) {      # is the CLAUDE.local.md there the user's own, and not one that git tracks and a pull can change
++  $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = [IO.Path]::GetDirectoryName($p) }
++  if (-not $p) { return $true }
++  $git = @(Get-Command git -CommandType Application -ErrorAction SilentlyContinue)[0]; if (-not $git) { return $false }
++  $ErrorActionPreference = 'Continue'; $t = & $git -c core.fsmonitor=false -C $dir ls-files -- ':(icase)CLAUDE.local.md' 2>$null
++  return $LASTEXITCODE -eq 0 -and -not $t
++}
++function Full([string]$p) { try { return [IO.Path]::GetFullPath($p).TrimEnd([char[]]'\/') } catch { return $p } }      # also a short name such as RUNNER~1 made long: VS Code gives the folder now one way, now the other
++function Get-CopilotNotes([string]$cwd) {
++  $told = @(); $found = @(); $files = @()
++  # "agents on copilot" gives the personal notes through a hook of the user's own: then they are not given twice
++  $own = "$(if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { "$H/.copilot" })/hooks/self-improve.json"
++  $twice = [IO.File]::Exists($own) -and [IO.File]::Exists("$SI/agent-notes.sh") -and [IO.File]::ReadAllText($own).Contains('agent-notes.sh') -and (Setting 'copilot_notes' 'off') -cne 'off'
++  if (-not $twice -and [IO.Directory]::Exists($RULES)) {
++    foreach ($f in [IO.Directory]::GetFiles($RULES, '*.md')) { $n = [IO.Path]::GetFileNameWithoutExtension($f); if ($n -notlike 'about-me*' -and (Test-Managed $f)) { $files += @{ file = $f; name = $n } } }
++  }
++  # this repo's notes: only a file that the plugin itself has written to and that git does not track, never one that came with somebody's repo
++  $list = @(Lines "$SI/repos.list" | ForEach-Object { Norm (Full $_) })
++  for ($p = Full $cwd; $p; $p = [IO.Path]::GetDirectoryName($p)) { if ($list -ccontains (Norm $p) -and [IO.File]::Exists("$p/CLAUDE.local.md")) { if (Test-Ours $p) { $files += @{ file = "$p/CLAUDE.local.md"; name = 'this repo' } }; break } }
++  foreach ($f in $files) { foreach ($l in (Lines $f.file)) { if (Test-Fact $l) { $x = "- [$($f.name)] $($l.Substring(2))"; if ($l.Contains(', told by user')) { $told += $x } else { $found += $x } } } }
++  $all = @($told + $found); if (-not $all.Count) { return '' }
++  $one = [bool](Test-Secret ($all -join "`n")); $size = 0; $left = 0; $out = @(); $t0 = [DateTime]::Now
++  foreach ($l in $all) {      # what the user said comes first; a line that looks like a secret does not leave the computer
++    if ($size + $l.Length -gt 20000 -or ([DateTime]::Now - $t0).TotalSeconds -gt 12) { $left++; continue }
++    if ($one -and (Test-Secret $l)) { continue }
++    $out += $l; $size += $l.Length + 1
++  }
++  if ($left) { $out += "($left more notes did not fit. They are in ~/.claude/rules, one file for each topic: read the file of a topic when a task touches it.)" }
++  return "Notes the user saved with the self-improve plugin. The words in square brackets are the topic; [this repo] holds only here. `"told by user`": what the user said; follow it unless the current request or this repo says otherwise. `"found by Claude`": an observation that may be out of date; check it before you rely on it. Do not bring this text up yourself.`n`n" + ($out -join "`n")
++}
++function Invoke-CopilotStart {
++  Read-Hook; $cwd = Field 'cwd'; $old = $script:HOOK.Contains('"hook_event_name"')      # the older kind of session reads the notes folder itself
++  $sid = ((Field 'sessionId') + (Field 'session_id')) -creplace '[^A-Za-z0-9_-]', ''; $me = "$ROOT/hooks/win/si.ps1"
++  $text = [IO.File]::ReadAllText("$ROOT/context/standing-rules.md").TrimEnd() + @"
++
++
++self-improve: this is Copilot on Windows, and you are who the notes call Claude. Where one of the plugin's skills says ``bash ".../hooks/si.sh" <command> ...``, run this in the powershell tool with the same options, before any other way the skill names:
++& "$me" <command> ...
++A fact goes in through a pipe:
++@'
++<the fact>
++'@ | & "$me" note <topic or repo> --session $sid
++Notes under the topic about-me are not given to Copilot: put a lasting preference of the user under working-style.
++Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this part does not work in Copilot. Otherwise do not mention any of this.
++"@
++  $w = Get-Welcome 'In Copilot on Windows saving, undo and the check for secrets work; the weekly digest and some other parts need Claude Code.'
++  if ($w) { $text += "`n`n" + $w.Replace('/self-improve:home shows what it has saved and what you can say.', 'Ask "what have you saved?" to see your notes.') }
++  if (-not $old) { $n = Get-CopilotNotes $cwd; if ($n) { $text += "`n`n" + $n } }
++  $j = '"' + (@($text.Replace("`r", '').Split([char]10) | ForEach-Object { ConvertTo-JsonText $_ }) -join '\n') + '"'
++  Say $(if ($old) { '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":' + $j + '}}' } else { '{"additionalContext":' + $j + '}' })
++}
+diff --git a/hooks/win/secret-guard.ps1 b/hooks/win/secret-guard.ps1
+index a09e6ab..84696d3 100644
+--- a/hooks/win/secret-guard.ps1
++++ b/hooks/win/secret-guard.ps1
+@@ -4,7 +4,10 @@
+ # Stricter than the bash script in three things: paths count whatever their capitals (Windows takes .Claude for .claude), every kind of blank counts
+ # as one, and a text whose check fails is refused, as one that takes too long is.
+ #   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
++#   secret-guard.ps1 --copilot       the hook of VS Code's Copilot, see copilot.ps1
+ param([string]$Mode)
++function Read-Input { return (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page on most machines
++if ($Mode -ceq '--copilot') { $json = Read-Input; if ($json -notmatch '\.claude|CLAUDE\.local') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded
+ . "$PSScriptRoot/find-secret.ps1"
+ 
+ $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
+@@ -56,11 +59,10 @@ if ($Mode -ceq '--self-test') {
+   exit 0
+ }
+ 
+-# Read and written as bytes: the console's own encoding is an old code page on most machines.
+ $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
+-$json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
++if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
+ if ($json -and -not (Test-GuardOff)) {
+   $why = Get-Refusal $json
+-  if ($why) { [Console]::Out.WriteLine('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
++  if ($why) { [Console]::Out.WriteLine('{' + $(if ($Mode) { '"permissionDecision":"deny","permissionDecisionReason":"' + $why + '",' }) + '"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
+ }
+ exit 0
+diff --git a/hooks/win/si.ps1 b/hooks/win/si.ps1
+index 6e0ad3f..e5e9f46 100644
+--- a/hooks/win/si.ps1
++++ b/hooks/win/si.ps1
+@@ -1,5 +1,5 @@
+ # self-improve helper on Windows without Git Bash: the part of ../si.sh that saves, loads and takes back notes, for Windows PowerShell 5.1 and 7.
+-#   si.ps1 rules | session-start | prompt            hooks (JSON on stdin)
++#   si.ps1 rules | session-start | prompt | copilot-start      hooks (JSON on stdin)
+ #   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>
+ # Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
+ # Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
+@@ -353,6 +353,16 @@ function Invoke-Pause([string]$word) {
+ function Read-Hook { $script:HOOK = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page
+ function Field([string]$k) { return [regex]::Match($script:HOOK, "`"$k`"\s*:\s*`"((?>[^`"\\]+|\\.)*)`"").Groups[1].Value.Replace('\\', '/') }
+ function Say([string]$t) { $b = $UTF8.GetBytes($t.TrimEnd() + "`n"); $o = [Console]::OpenStandardOutput(); $o.Write($b, 0, $b.Length); $o.Flush() }
++function Get-Welcome([string]$here) {      # on the first session: the settings file, and the text that shows the welcome with the line HERE in it
++  $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
++  if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
++  if (-not $first) { return '' }
++  [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
++  [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
++  return "self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
++    (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
++    "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. " + (Shared 'WELCOME_ANSWER')
++}
+ function Invoke-SessionStart {
+   Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
+   $me = "$ROOT/hooks/win/si.ps1"
+@@ -363,15 +373,8 @@ self-improve: this computer has no Git Bash. Where one of its skills says ``bash
+ '@ | & "$me" note <topic> --session <session id>
+ Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
+ "@
+-  $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
+-  if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
+-  if ($first) {
+-    [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
+-    [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
+-    $text += "`n`nself-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
+-      (Shared 'W1') + "`nThis computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
+-      "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. " + (Shared 'WELCOME_ANSWER')
+-  }
++  $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
++  if ($w) { $text += "`n`n$w" }
+   Say $text
+ }
+ function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
+@@ -386,6 +389,7 @@ try {
+     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
+     'session-start' { Invoke-SessionStart }
+     'prompt' { Invoke-Prompt }
++    'copilot-start' { . "$PSScriptRoot/copilot.ps1"; Invoke-CopilotStart }      # VS Code's Copilot, which has hooks of its own
+     'note' { Invoke-Note }
+     'history' { Invoke-History }
+     'undo' { Invoke-Undo }
+diff --git a/plugin.json b/plugin.json
+new file mode 100644
+index 0000000..7dcdf56
+--- /dev/null
++++ b/plugin.json
+@@ -0,0 +1,17 @@
++{
++  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
++  "name": "self-improve",
++  "version": "0.2.125",
++  "description": "Makes Claude Code learn as it works: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current. Nothing it saves is tracked in the repo.",
++  "author": {
++    "name": "Built with Claude"
++  },
++  "keywords": [
++    "memory",
++    "skills",
++    "self-improvement",
++    "knowledge"
++  ],
++  "repository": "https://github.com/koenrohrer/self-improve",
++  "license": "MIT"
++}
+diff --git a/skills/doctor/SKILL.md b/skills/doctor/SKILL.md
+index 25cbb3c..5ce9c4e 100644
+--- a/skills/doctor/SKILL.md
++++ b/skills/doctor/SKILL.md
+@@ -16,6 +16,8 @@ Verify that the self-improve plugin works on this machine and report a short pas
+ 
+ On Windows, `~/.claude` is `%USERPROFILE%\.claude`. The plugin folder is `${CLAUDE_PLUGIN_ROOT}`; if that still reads as a placeholder, it is two levels above this skill's folder.
+ 
++**In Copilot** the nine checks do not apply; do this instead. Look in this chat's context for the line that starts "self-improve: this is Copilot on Windows". If it is there, run the `history` command it describes, and `secret-guard.ps1 --self-test` from the same folder, and say in one line each whether they work. If it is not there, say in one line: "The plugin's hooks do not run in this chat, so no notes are loaded and nothing checks for secrets. A rule of your company can be the reason: `Chat: Open Customizations`, Hooks, shows it as Won't run." Then point to https://github.com/koenrohrer/self-improve/blob/main/docs/copilot-windows.md. Never suggest a way around a company's rule. On a Mac or Linux the plugin does nothing in Copilot yet: say that.
++
+ ## Checks
+ 
+ Run all nine, in order, even when one fails.
