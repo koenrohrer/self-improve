@@ -15,7 +15,8 @@ prompt take at most 5 ms longer?
 
 The change was built against these same tests: `dev/test_track.py` with seeds 1 to 4, on the owner's Mac and GitHub's machines, and `track-probe.py`. In early runs one seed found a fault (a file renamed by hand before
 the counts were written down), which is repaired. Speed on the owner's Mac under heavy load: between 2.1 ms faster and 2.4 ms slower by kind of request, but once 8.7 ms slower for a request with two telling words, at 30 rounds;
-the repeat with 60 rounds gave 2.4. So a single reading can be wrong by more than the limit, and this run takes 60 rounds.
+the repeat with 60 rounds gave 2.4. With the Mac nearly idle and 30 rounds: 0.9 to 1.2 ms slower for
+every kind, a 2 KB paste 156 ms faster, all 200 messages the same. So a reading under load can be wrong by more than the limit; this run takes 60 rounds.
 
 ## Counting
 
