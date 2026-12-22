@@ -134,9 +134,9 @@ mode_track() {  # track [TOPIC|repo] [DIR]: each note as it stands in its file, 
   track_run "$dir" "$SI/track.new" -v show=1 -v want="$want" < /dev/null
 }
 mode_checked() {  # checked [DIR]: the notes on stdin, one per line as they stand in their files, were compared with the repo just now and still hold
-  local dir="${1:-$HERE}" line f i j give=() ops=() hit=() changed
+  local dir="${1:-$HERE}" line f i j give=() ops=() hit=() changed all=$'\n'
   today; is_date "$T" || { echo "Nothing noted: the date could not be read."; return 1; }
-  while IFS= read -r line || [ -n "$line" ]; do line="${line%$'\r'}"; track_key "$line"; [ -n "$TK" ] && give+=("$TK"); done
+  while IFS= read -r line || [ -n "$line" ]; do line="${line%$'\r'}"; track_key "$line"; [ -n "$TK" ] && [[ $all != *$'\n'"$TK"$'\n'* ]] && { give+=("$TK"); all+="$TK"$'\n'; }; done      # a sentence from two files once
   [ "${#give[@]}" -gt 0 ] || { echo "Nothing noted: put the notes that still hold on stdin, one per line."; return 2; }
   note_lock || { echo "Nothing noted: another session is writing notes and did not finish. Try again."; return 1; }
   trap note_unlock EXIT

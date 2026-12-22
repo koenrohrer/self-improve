@@ -81,11 +81,16 @@ def replay(seed, events=200):
         elif kind == "remove":
             t, n = rnd.choice(notes); b.run("note", t, "--remove", short(n)); ids += 1; files[t].remove(n); past.append([ids, "remove", t, n, None, 0])
         elif kind == "move":                  # to another topic, as the notes check does it: removed here, saved there
-            t, n = rnd.choice(notes); u = rnd.choice([x for x in TOPICS if x != t]); b.run("note", t, "--remove", short(n)); b.save(u, n); ids += 2; files[t].remove(n); files.setdefault(u, []).append(n)
+            t, n = rnd.choice(notes); u = rnd.choice([x for x in TOPICS if n not in files.get(x, [])] or [None])
+            if not u: continue          # a sentence stands in a topic once: the note command would write nothing
+            b.run("note", t, "--remove", short(n)); out = b.save(u, n); ids += 2
+            if "Saved: " not in out: checks.setdefault("bad", f"seed {seed}: move said {out}")
+            files[t].remove(n); files.setdefault(u, []).append(n)
             past += [[ids - 1, "remove", t, n, None, 0], [ids, "add", u, None, n, 0]]
         elif kind == "undo":
-            if not past: continue
-            c = rnd.choice(past[-6:]); out = b.run("undo", str(c[0]))
+            some = [c for c in past[-6:] if c[3] is None or c[3] not in files.get(c[2], [])]
+            if not some: continue
+            c = rnd.choice(some); out = b.run("undo", str(c[0]))
             if "Undone: " not in out: done["undo refused"] = done.get("undo refused", 0) + 1; continue
             ids += 1; past.remove(c); _, k, t, old, new, sign = c
             if k == "add": files[t].remove(new); past.append([ids, "remove", t, new, None, 0])
@@ -119,9 +124,9 @@ def cases():
     b.run("page-refresh", stdin=json.dumps({"session_id": "s1", "cwd": b.proj.as_posix()}))
     ok("the end of a turn moves the counts into the record", "2\t2026-12-01\t0\t0\t\t" + K in b.read("self-improve/track.tsv") and not b.read("self-improve/track.new"), b.read("self-improve/track.tsv"))
     # re-checked
-    b.day = "2027-02-03"; out = b.run("checked", stdin=f"- {L} (2026-12, found by Claude, check: `ls x`)\n{K}\nno such note\n")
+    b.day = "2027-02-03"; out = b.run("checked", stdin=f"- {L} (2026-12, found by Claude, check: `ls x`)\n{K}\n- {K} (2026-12, told by user)\nno such note\n")
     ok("checked: counted, the month of the found note is new, that of the told one stays", one(K)[2] == one(L)[2] == 1 and L + " (2027-02, found by Claude, check: `ls x`)" in b.read("rules/exports.md") and K + " (2026-12, told by user)" in b.read("rules/gateway.md"), b.read("rules/exports.md"))
-    ok("checked: says how many, and names a line that is no note", "Noted as re-checked: 2 of 3." in out and "Not in the notes in these words: no such note" in out, out)
+    ok("checked: says how many, a note given twice once, and names a line that is no note", "Noted as re-checked: 2 of 3." in out and "words: " + K not in out and "Not in the notes in these words: no such note" in out, out)
     win = "\ufeff" + MARK.replace("\n", "\r\n") + "# Win\r\n- Paths take a slash (%s, found by Claude, check: `x`)\r\n- A caf\u00e9 note (2026-01, told by user)"
     p = b.put(b.c / "rules/win.md", win % "2026-01"); b.run("checked", stdin="Paths take a slash\nA caf\u00e9 note\n")
     ok("checked: a file with Windows line ends and a byte-order mark keeps its form", p.read_bytes().decode() == win % "2027-02" and one("A caf\u00e9 note")[2] == 1, p.read_bytes())
