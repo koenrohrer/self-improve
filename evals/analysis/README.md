@@ -1393,6 +1393,8 @@ Experiment 208 (`experiments/E208-in-parts.md`): the helper script in parts gave
 
 Experiment 209 (`experiments/E209-in-parts-again.md`): the helper script was cut into 15 parts and a shared file; every random command did the same as before, 3.9 to 6.2 ms faster on average.
 
+Experiment 210 (`experiments/E210-an-adapter-per-app.md`): one file per app gave the same answers on three systems, but on GitHub's macOS it accepted `Codex` with a capital, because `a-z` can mean capitals there. Not released.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

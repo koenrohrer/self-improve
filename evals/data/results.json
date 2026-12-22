@@ -13026,6 +13026,19 @@
     "windows": "3.6 to 7.6"
    },
    "decision": "released as 0.2.125"
+  },
+  "E210": {
+   "question": "can what is particular to an app go into a file of its own with everything else the same",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.125",
+   "commands": 720,
+   "same_answers_on_githubs_macos": [
+    710,
+    716,
+    711
+   ],
+   "decision": "not released: a name in capitals was accepted on macOS; second attempt"
   }
  }
 }
