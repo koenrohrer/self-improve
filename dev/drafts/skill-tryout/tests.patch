@@ -39,10 +39,10 @@ index 0d253e7c..e8d4bff0 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_try.py b/dev/test_try.py
 new file mode 100644
-index 00000000..ad04b7ad
+index 00000000..d4a26deb
 --- /dev/null
 +++ b/dev/test_try.py
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,124 @@
 +#!/usr/bin/env python3
 +"""Tests for si.sh try-skill: a new skill's steps are run once in a throwaway copy. Run: python3 dev/test_try.py"""
 +import json, os, re, shutil, subprocess, sys, tempfile
@@ -120,6 +120,10 @@ index 00000000..ad04b7ad
 +b = Box().ran("git log --oneline -3").draft(["Look: `git log --oneline --no-merges -5 | head -3` and `git diff --stat HEAD~0`"]); o = b.run(*W); ok("a look with the usual switches is still one", o.startswith("Saved:") and "Not tried" not in o, o)
 +for tool, good in (("slow", 0), ("check", 1)):
 +    b = Box().ran("bash bin/check").draft(["Run `bash bin/<tool>`"], inputs="<tool>, the script"); o = b.run("--with", f"tool={tool}"); ok(f"an input that names the program is run only as the session ran it: {tool}", o.startswith("Saved:" if good else "Broken: step 1 is not what worked"), o)
++for c in ("env X=1 bin/<tool>", "timeout 5 bin/<tool>", "cd bin && ./<tool>", "true; bin/<tool>", "bash -c 'bin/<tool>'", "X=1 bin/<tool>"):
++    b = Box().ran(c.replace("<tool>", "check")).draft([f"Run `{c}`"], inputs="<tool>, the script"); o = b.run("--with", "tool=slow"); ok(f"nor behind other words: {c}", o.startswith("Broken: step 1 is not what worked") or "Not tried: step 1" in o, o)
++for c in ("git add -A && git commit --allow-empty -m \"Release; (v<version>)\"", "V=<version> bin/check", "git tag -f v<version>"):
++    b = Box().ran(c.replace("<version>", "1.1.0")).draft([f"Run `{c}`"]); o = b.run(*W); ok(f"an input that is no program is one still: {c}", o.startswith("Saved:") and "Not tried" not in o, o)
 +b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1.2.0 --force"); ok("a value with a switch in it is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
 +b = Box().ran("bash bin/raw").draft(["Run `bash bin/raw`"]); (b.proj / "bin/raw").write_bytes(b"echo x\ncurl -s https://example.com\n"); o = b.run(*W); ok("a script without a first line that says so is looked through too", "Not tried: step 1" in o and "raw has a command" in o, o)
 +b = Box().ran("bash bin/odd.sh").draft(["Run `bash bin/odd.sh`"]); (b.proj / "bin/odd.sh").write_bytes(b"echo x\n#\0\ncurl -s https://example.com\n"); o = b.run(*W); ok("where the system has no box, one that cannot be read to its end is not run", not NT or "Not tried: step 1" in o, o)
