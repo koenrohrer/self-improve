@@ -89,7 +89,7 @@ def fresh(settings):
     (SELF / "settings.md").write_bytes(settings.encode()); (HOME / "plain.txt").write_bytes(b"- keep me\n"); (PROJ / "README.md").write_bytes(b"- keep me\n")
 def topic(name, rows): (HOME / f".claude/rules/{name}.md").write_bytes("\n".join([MARK, f"# {name}", "", *rows, ""]).encode())
 for x, p in ARMS.items(): shutil.copytree(p, PLACE / x)
-C = {k: 0 for k in ("homes", "edits made", "edits the page did not offer", "edits in the text as they were made", "homes compared with the commands", "of them the same in every file", "notes typed by hand, edits", "of them as worked out", "edits with a result", "refusals expected", "refused", "refused without cause", "notes changed meanwhile", "of them left alone", "made-up secrets typed", "found in a file or a reply", "page shows the refused ones and no others", "same text in r changes a note")}
+C = {k: 0 for k in ("homes", "edits made", "change", "remove", "undo", "edits the page did not offer", "edits in the text as they were made", "homes compared with the commands", "of them the same in every file", "notes typed by hand, edits", "of them as worked out", "edits with a result", "refusals expected", "refused", "refused without cause", "notes changed meanwhile", "of them left alone", "made-up secrets typed", "found in a file or a reply", "page shows the refused ones and no others", "same text in r changes a note")}
 H = {k: 0 for k in ("notes and wordings with commands or markup", "commands run", "pages that ran a script", "pages in which the control ran", "pages", "imitated texts", "of them changed something")}
 odd = []; hooks = []; more = 0
 for s in range(N):
@@ -98,7 +98,7 @@ for s in range(N):
     for t in T:
         rows = []
         for _ in range(rnd.randint(4, 7)):
-            n += 1; bad = rnd.random() < .4; H["notes and wordings with commands or markup"] += bad; w = flat(words(rnd, n, bad)); rows.append(f"- {w}" if hand and rnd.random() < .6 else f"- {w} (2026-11, told by user)" if rnd.random() < .6 else f"- {w} (2026-11, found by Claude, check: `grep -n x{n} a.py`)")
+            n += 1; bad = n % 2; H["notes and wordings with commands or markup"] += bad; w = flat(words(rnd, n, bad)); rows.append(f"- {w}" if hand and rnd.random() < .6 else f"- {w} (2026-11, told by user)" if rnd.random() < .6 else f"- {w} (2026-11, found by Claude, check: `grep -n x{n} a.py`)")
         topic(t, rows)
     for _ in range(0 if hand else 5):        # changes with a history, made with r
         n += 1; si("r", "note", rnd.choice(T), "--ok", stdin=words(rnd, n) + "\n")
@@ -111,14 +111,15 @@ for s in range(N):
     if not cold:                                       # the undo command does not look at loaded_notes; there the two would differ for that reason
         for i, _, l in rnd.sample(hist, min(2, len(hist))):
             if [x for x in pool if x[1] == l]: pool = [x for x in pool if x[1] != l]; todo.append({"op": "undo", "n": i, "line": l})
-    for t, l in pool[:rnd.randint(6, 9)]:
-        e = {"op": "remove" if rnd.random() < .35 else "change", "id": re.match(r"- (u\d+)", l)[1], "topic": t, "line": l}; n += 1
-        if e["op"] == "change": bad = rnd.random() < .4; H["notes and wordings with commands or markup"] += bad; e["text"] = words(rnd, n, bad) + rnd.choice(["", "", "\nand a second line", "  "])
+    for j, (t, l) in enumerate(pool[:rnd.randint(6, 9)]):        # what the judge counts is in every list by the way it is built: two changes, a removal, and where undo is compared, an undo
+        e = {"op": ["change", "change", "remove"][j] if j < 3 else "remove" if rnd.random() < .35 else "change", "id": re.match(r"- (u\d+)", l)[1], "topic": t, "line": l}; n += 1
+        if e["op"] == "change": bad = n % 2; H["notes and wordings with commands or markup"] += bad; e["text"] = words(rnd, n, bad) + rnd.choice(["", "", "\nand a second line", "  "])
         todo.append(e)
     rnd.shuffle(todo); changes = [e for e in todo if e["op"] == "change"]; secret = secrets.token_hex(12)
-    if changes: changes[0]["text"] = f"u{n} the staging password: {secret}"; changes[0]["no"] = True; C["made-up secrets typed"] += 1
+    changes[0]["text"] = f"u{n} the staging password: {secret}"; changes[0]["no"] = True; C["made-up secrets typed"] += 1
     late = [e for e in todo if e["op"] != "undo" and "no" not in e][:1 + s % 2]
     keep("start"); si("v", "page", PROJ.as_posix()); o = page([{k: v for k, v in e.items() if k in ("op", "id", "text", "n")} for e in todo]); P = parts(o["text"])
+    for e in todo: C[e["op"]] += 1
     C["edits made"] += len(todo); C["edits the page did not offer"] += len(o["missing"]); good = lambda p, e: p[0] == e["op"] and (p[1] == e["n"] and e["line"] in p[3] if e["op"] == "undo" else flat(p[2][0]) == flat(e["line"]) and [flat(x) for x in p[3]] == ([flat(e["text"])] if e["op"] == "change" else []))
     C["edits in the text as they were made"] += sum(map(good, P, todo)) if len(P) == len(todo) else 0
     def meanwhile():

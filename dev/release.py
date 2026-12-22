@@ -31,8 +31,9 @@ def scan():
     return not bad, f"{len(added)} added lines, {len(bad)} to look at" + "".join("\n     " + re.sub(r"[A-Za-z0-9+/_-]{12,}", "...", l.strip())[:120] for l in bad[:5])
 
 def page():
-    if not re.search(r"skills/notes-page/scripts/|notes-page\.src", git("diff", "--name-only", "origin/main")): return True, "the notes page did not change"
-    r = sh(sys.executable, "dev/test_page.py"); return r.returncode == 0 and "passed" in r.stdout, (r.stdout + r.stderr).strip()[-300:]
+    if not re.search(r"skills/notes-page/scripts/|notes-page\.src|hooks/lib/page", git("diff", "--name-only", "origin/main")): return True, "the notes page did not change"
+    rs = [sh(sys.executable, "dev/" + f) for f in ("test_page.py", "test_page_edit.py")]
+    return all(r.returncode == 0 and "passed" in r.stdout for r in rs), "\n     ".join((r.stdout + r.stderr).strip()[-300:] for r in rs)
 
 def check():
     py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))

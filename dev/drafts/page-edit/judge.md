@@ -4,7 +4,7 @@ One JSON line per part. "=" compares two keys of the same line. A run without al
 
 | Condition | Part | Must hold |
 |---|---|---|
-| 1 | `edits` | `homes` = 12; `edits the page did not offer` = 0; `edits in the text as they were made` = `edits made`; `edits with a result` = `edits made`; `homes compared with the commands` = 9 = `of them the same in every file`; `of them as worked out` = `notes typed by hand, edits` |
+| 1 | `edits` | `homes` = 12; `change` at least 24, `remove` at least 12, `undo` at least 6; `edits the page did not offer` = 0; `edits in the text as they were made` = `edits made`; `edits with a result` = `edits made`; `homes compared with the commands` = 9 = `of them the same in every file`; `of them as worked out` = `notes typed by hand, edits` |
 | 2 | `edits` | `made-up secrets typed` = 12; `refused` = `refusals expected`; `refused without cause` = 0; `found in a file or a reply` = 0; `of them left alone` = `notes changed meanwhile`, both above 0; `page shows the refused ones and no others` = 12 |
 | 3 | `a stranger's text` | `notes and wordings with commands or markup` above 50; `commands run` = 0; `pages that ran a script` = 0; `pages in which the control ran` = `pages` = 24; `imitated texts` = 108; `of them changed something` = 0 |
 | 3 | `edits` | `same text in r changes a note` = 0 |

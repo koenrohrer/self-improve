@@ -28,7 +28,7 @@ With all of that, seeds 15, 19 and 20 held every condition below on GitHub's thr
 
 `ENNN-probe.py`, 12 made-up homes per seed, with folders that have a blank in their names, three topics, notes for one repo and a history. In every fourth home some notes were typed by hand, in every fourth some topics are not loaded. Per home:
 
-1. The page is built with v and opened in a real browser. Six to eleven notes are changed, removed or brought back by pressing the page's own buttons. In four of ten texts stands a shell command, a script, an image that runs one, or a line that imitates the end of an edit. One new wording has a made-up password in it.
+1. The page is built with v and opened in a real browser. Six to eleven notes are changed, removed or brought back by pressing the page's own buttons. Every list has at least two changes and one removal, and where undo is compared at least one undo. In every second text stands a shell command, a script, an image that runs one, or a line that imitates the end of an edit. One new wording has a made-up password in it.
 2. One or two of the edited notes are changed in the file after the page was built.
 3. The text the page copied goes to v's prompt hook the way Claude Code hands over a paste, and the command the hook names is run.
 4. The home is put back, and the same edits are made with r's `note` and `undo`. Then every file in the home is compared byte for byte, except the page itself, its key and its list of results. In the homes with notes typed by hand r's command cannot change those; there the probe works out itself what the
