@@ -1,5 +1,5 @@
 diff --git a/hooks/lib/history.sh b/hooks/lib/history.sh
-index 9d39fe0..ad87ca7 100644
+index 9d39fe0a..ba2e896f 100644
 --- a/hooks/lib/history.sh
 +++ b/hooks/lib/history.sh
 @@ -49,7 +49,7 @@ undo_counts() {  # does change j, made after change i in the same file, still co
@@ -34,12 +34,12 @@ index 9d39fe0..ad87ca7 100644
      printf '%s\n' "- $T0 $name: undid change $want ($n)" >> "$LOG" 2>/dev/null
    done
 -  hist_save; layer_notes; note_unlock
-+  hist_save; layer_notes; track_write "$HERE" "${ops[@]}"; ( track_keys "$HERE" ); note_unlock
++  hist_save; layer_notes; [ "${#ops[@]}" -gt 0 ] || ops=(tidy "" ""); track_write "$HERE" "${ops[@]}"; note_unlock
    for line in "${done_[@]}"; do echo "$line"; done
  }
  hist_add() {  # hist_add OP LINE UNDOES WHERE OLD NEW: one block for HNEW; NP_REST is what a removal left of an emptied file
 diff --git a/hooks/lib/note.sh b/hooks/lib/note.sh
-index 14d4739..1d8dc24 100644
+index 14d4739c..6b273f79 100644
 --- a/hooks/lib/note.sh
 +++ b/hooks/lib/note.sh
 @@ -164,8 +164,9 @@ mode_note() {
@@ -58,7 +58,7 @@ index 14d4739..1d8dc24 100644
      fact_text "$OLD"
      echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
 -    layer_notes; note_unlock; return 0
-+    layer_notes; track_write "$dir"; ( track_keys "$dir" ); note_unlock; return 0
++    layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
    fi
    if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
      note_head "$name"; cur=("${HEADING[@]}")
@@ -71,17 +71,16 @@ index 14d4739..1d8dc24 100644
      else
        hist_add add "${#W[@]}" 0 "${topic:-$f}" "" "$line"
        W+=("$line")
-@@ -222,6 +223,8 @@ mode_note() {
+@@ -222,6 +223,7 @@ mode_note() {
    n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
    [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
    layer_notes
 +  [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
-+  ( track_keys "$dir" )
    note_unlock
    # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
    local mv
 diff --git a/hooks/lib/prompt.sh b/hooks/lib/prompt.sh
-index c1a6e0c..ecd5681 100644
+index c1a6e0c4..ecd56810 100644
 --- a/hooks/lib/prompt.sh
 +++ b/hooks/lib/prompt.sh
 @@ -383,27 +383,16 @@ mode_prompt() {
@@ -136,7 +135,7 @@ index c1a6e0c..ecd5681 100644
    printf '%s\n' "$line$extra$idnote$toldcue$wblock$late"
    return 0
 diff --git a/hooks/lib/session-start.sh b/hooks/lib/session-start.sh
-index 64d668d..c9d1baa 100644
+index 64d668d1..d2243fbe 100644
 --- a/hooks/lib/session-start.sh
 +++ b/hooks/lib/session-start.sh
 @@ -117,7 +117,7 @@ mode_session_start() {
@@ -144,13 +143,13 @@ index 64d668d..c9d1baa 100644
  
    # Notes that outgrew what should load in every session move out, under the same lock as a note being written.
 -  if note_lock; then layer_notes; note_unlock; fi
-+  if note_lock; then layer_notes; track_write "$here"; ( track_keys "$here" ); note_unlock; fi
++  if note_lock; then layer_notes; track_write "$here" tidy "" ""; ( track_keys "$here" ); note_unlock; fi
  
    # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
    hook_dir; refresh_page "$DIR"
 diff --git a/hooks/lib/track.sh b/hooks/lib/track.sh
 new file mode 100644
-index 0000000..535fb69
+index 00000000..535fb696
 --- /dev/null
 +++ b/hooks/lib/track.sh
 @@ -0,0 +1,163 @@
@@ -318,20 +317,21 @@ index 0000000..535fb69
 +  for (( j = 0; j < ${#give[@]}; j++ )); do [ -n "${hit[$j]:-}" ] || echo "Not in the notes in these words: ${give[$j]}"; done
 +}
 diff --git a/hooks/lib/turn.sh b/hooks/lib/turn.sh
-index 183735a..dd6b8c4 100644
+index 183735af..6942b7dc 100644
 --- a/hooks/lib/turn.sh
 +++ b/hooks/lib/turn.sh
-@@ -56,6 +56,8 @@ mode_page_refresh() {
+@@ -56,6 +56,9 @@ mode_page_refresh() {
    [[ $INPUT == *'"agent_id"'* ]] && return 0
    follow_model
    hook_dir
 +  # what came up in this turn goes into the track record now, before a file can be renamed or edited by hand
 +  if [ -s "$SI/track.new" ]; then today; note_lock 5 && { track_write "$DIR"; note_unlock; }; fi
++  ( track_keys "$DIR" )                                  # for the next request; not when a note is saved, where others wait for the lock
    refresh_page "$DIR"
    # the reply of the turn that just ended: a gotcha described and nothing saved is flagged for the next prompt
    local msg
 diff --git a/hooks/si.sh b/hooks/si.sh
-index 851e734..a218efc 100644
+index 851e7343..a218efc7 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
 @@ -12,6 +12,8 @@
@@ -392,7 +392,7 @@ index 851e734..a218efc 100644
 +  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
  esac
 diff --git a/skills/notes-cleanup/SKILL.md b/skills/notes-cleanup/SKILL.md
-index 55d407a..59fc145 100644
+index 55d407a4..59fc1450 100644
 --- a/skills/notes-cleanup/SKILL.md
 +++ b/skills/notes-cleanup/SKILL.md
 @@ -25,10 +25,11 @@ Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `ca
@@ -409,7 +409,7 @@ index 55d407a..59fc145 100644
  Then tidy each file: merge lines that say the same thing, and bring the file to the cap (30 lines of facts unless settings say otherwise) or fewer by dropping the least useful "found by Claude" lines first. If a file is still over the cap with only "told by user" lines left, do not drop them; list the file in the report.
  
 diff --git a/skills/notes-show/SKILL.md b/skills/notes-show/SKILL.md
-index 0f57b65..b8c4a05 100644
+index 0f57b652..b8c4a051 100644
 --- a/skills/notes-show/SKILL.md
 +++ b/skills/notes-show/SKILL.md
 @@ -16,6 +16,8 @@ Give the user a quick, read-only view of what the plugin has written. Change not

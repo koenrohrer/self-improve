@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index 9e0f31b..8c646fc 100644
+index 9e0f31b6..8c646fc7 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -16,7 +16,7 @@ jobs:
@@ -22,7 +22,7 @@ index 9e0f31b..8c646fc 100644
      env: {PYTHONUTF8: "1"}
 diff --git a/dev/planted.py b/dev/planted.py
 new file mode 100644
-index 0000000..4953c28
+index 00000000..4953c283
 --- /dev/null
 +++ b/dev/planted.py
 @@ -0,0 +1,57 @@
@@ -85,7 +85,7 @@ index 0000000..4953c28
 +        for n in g: print("WRONG", n["text"])
 diff --git a/dev/planted/README.md b/dev/planted/README.md
 new file mode 100644
-index 0000000..85c1a64
+index 00000000..85c1a649
 --- /dev/null
 +++ b/dev/planted/README.md
 @@ -0,0 +1,53 @@
@@ -144,7 +144,7 @@ index 0000000..85c1a64
 +`python3 dev/planted.py SET.json [--blind]` scores a set.
 diff --git a/dev/planted/held-a.json b/dev/planted/held-a.json
 new file mode 100644
-index 0000000..04e76d2
+index 00000000..04e76d29
 --- /dev/null
 +++ b/dev/planted/held-a.json
 @@ -0,0 +1,693 @@
@@ -843,7 +843,7 @@ index 0000000..04e76d2
 +}
 diff --git a/dev/planted/held-b.json b/dev/planted/held-b.json
 new file mode 100644
-index 0000000..7aeffa1
+index 00000000..7aeffa1c
 --- /dev/null
 +++ b/dev/planted/held-b.json
 @@ -0,0 +1,683 @@
@@ -1532,7 +1532,7 @@ index 0000000..7aeffa1
 +}
 diff --git a/dev/planted/held-c.json b/dev/planted/held-c.json
 new file mode 100644
-index 0000000..b6cb707
+index 00000000..b6cb7078
 --- /dev/null
 +++ b/dev/planted/held-c.json
 @@ -0,0 +1,678 @@
@@ -2216,7 +2216,7 @@ index 0000000..b6cb707
 +}
 diff --git a/dev/planted/tune.json b/dev/planted/tune.json
 new file mode 100644
-index 0000000..57b351f
+index 00000000..57b351f8
 --- /dev/null
 +++ b/dev/planted/tune.json
 @@ -0,0 +1,658 @@
@@ -2880,7 +2880,7 @@ index 0000000..57b351f
 +}
 \ No newline at end of file
 diff --git a/dev/release.py b/dev/release.py
-index 82cb46f..cf3d522 100644
+index 82cb46f7..cf3d5224 100644
 --- a/dev/release.py
 +++ b/dev/release.py
 @@ -37,7 +37,7 @@ def page():
@@ -2894,7 +2894,7 @@ index 82cb46f..cf3d522 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_stale.py b/dev/test_stale.py
 new file mode 100644
-index 0000000..3ed39af
+index 00000000..3ed39af0
 --- /dev/null
 +++ b/dev/test_stale.py
 @@ -0,0 +1,68 @@

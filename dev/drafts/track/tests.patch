@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index 57311b2..9e0f31b 100644
+index 57311b22..9e0f31b6 100644
 --- a/.github/workflows/checks.yml
 +++ b/.github/workflows/checks.yml
 @@ -16,7 +16,7 @@ jobs:
@@ -21,7 +21,7 @@ index 57311b2..9e0f31b 100644
      timeout-minutes: 20
      env: {PYTHONUTF8: "1"}
 diff --git a/dev/release.py b/dev/release.py
-index 28d708e..82cb46f 100644
+index 28d708ed..82cb46f7 100644
 --- a/dev/release.py
 +++ b/dev/release.py
 @@ -37,7 +37,7 @@ def page():
@@ -35,7 +35,7 @@ index 28d708e..82cb46f 100644
      with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
 diff --git a/dev/test_track.py b/dev/test_track.py
 new file mode 100644
-index 0000000..a37ae3a
+index 00000000..a37ae3a0
 --- /dev/null
 +++ b/dev/test_track.py
 @@ -0,0 +1,169 @@
