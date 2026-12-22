@@ -21,7 +21,8 @@ table, front matter, comment, pointer to another file, the same as another numbe
 - The probe was tried with SEED 1, 2, 3 (20 repos each) and 9 (5 repos). Its first run found a fault the 20 repos had not: 115 of 120 planted secrets were in the list. The first version asked the guard about 40 lines at once, and on a Mac the guard reads only the first
   kilobyte of a text with a letter that is not ASCII (the fault repaired in 0.2.124). Now each line is judged on its own, inside one process: 0 of 120. With the same seeds: 0 of 5,468 lines lost or doubled, 309 of 309 chosen notes saved.
 - The same probe on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 with SEED 1, 2 and 9, on the base before 0.2.125: the same counts on each, 0 of 5,254 lines lost or doubled, 324 of 324 chosen notes saved, 0 of 107 secrets.
-- Then moved to the base with 0.2.125 and the plugin changes of experiments 210 to 213. Changed on the way: `si.sh` names no app, two settings that keep `AGENTS.md` out of Claude Code are respected, one sentence is worded more carefully. A review of the commit found three ways in which a file someone else wrote could mislead, and one more was found while repairing them; each has a check that fails without the repair: a line holding the words that say who a note came from is not offered; signs of the shell and a comma in a file name become `?` in the note; a `*` or `?` behind an `@` is not looked up on the disk. The probe now gives every file of both arms one date and counts error texts. @TRIALS@
+- Then moved to the base with 0.2.125 and the plugin changes of experiments 210 to 213. Changed on the way: `si.sh` names no app, two settings that keep `AGENTS.md` out of Claude Code are respected, one sentence is worded more carefully. A review of the commit found three ways in which a file someone else wrote could mislead, and one more was found while repairing them; each has a check that fails without the repair: a line holding the words that say who a note came from is not offered; signs of the shell and a comma in a file name become `?` in the note; a `*` or `?` behind an `@` is not looked up on the disk. The probe now gives every file of both arms one date and counts error texts. SEED 4, 5 and 6 on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 (run 50962550325) and on the user's Mac, the same counts on each: 0 of 4,581 lines lost or doubled,
+  311 of 311 chosen notes saved, 0 of 80 secrets, no error text. An ordinary prompt with v took between 0.3 ms less and 1.7 ms more than with r. In the same run every script check passed on Ubuntu, macOS and Windows but for the count in the changelog.
 
 ## Counting
 
@@ -47,7 +48,7 @@ Reported and not decisive: clean texts called a secret, and the longest time for
 
 ## What this cannot show
 
-- Whether a session uses the command when it should, shows the list whole and waits for the answer: that needs sessions (`sessions.md`, a draft that waits for the owner's yes). The script saves nothing without the number of the list and `--ok`, but both come from the session, not from the user.
+- Whether a session uses the command when it should, shows the list whole and waits for the answer: that needs sessions (`sessions.md`, a draft, not run). The script saves nothing without the number of the list and `--ok`, but both come from the session, not from the user.
 - Whether the notes offered are the ones people want. The repos are made up; no public repo was read.
 - Secrets in a wording the guard does not know are listed like any other line.
 - Copilot, Cursor and Codex were not run. File names and formats are from their public documentation as of 2026-12-21; Cursor's rules page now leads to docs.grok.com, which describes the same `.cursor/rules/*.mdc`.

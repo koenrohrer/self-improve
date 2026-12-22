@@ -13,7 +13,7 @@ You can bring in the rules you already have. Say "import my Cursor rules" or "br
 - **Secrets stay out.** A line that looks like a password or key is named by file and line only. The guard behind this does not know every wording, so look at the list before you say yes.
 - **The evidence.** Experiment NNN on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, 60 made-up repos on each: of X lines none was lost or listed twice, all Y chosen lines were saved word for word, and none of Z planted secrets was shown or saved.
 - **Not covered.** Code, tables and texts over 800 bytes are named in the list but cannot be picked. `AGENTS.md` in subfolders or in `.claude`, and rules kept in Cursor's settings, are not looked at. Whether Claude always shows the whole list and waits was not tested, and Codex, Copilot and Cursor were not run.
-- Script checks: (the usual line), and 228 for the import (224 on Windows, where links are not tried).
+- Script checks: (the usual line), and 228 for the import (223 on Windows, where links are not tried).
 
 ## docs/limits.md, a new line behind line 92 (the one that begins "- Learning a repo (`/self-improve:learn-repo`) was tested on one small made-up service repo"); no old line changes
 

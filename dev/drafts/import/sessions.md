@@ -1,6 +1,6 @@
 # Second experiment, a draft: does a session show the list and wait?
 
-**Not run. It needs sessions with a real model, and so the owner's yes, and it uses their plan.** The first experiment (`plan.md`) is decided without it.
+**Not run. It uses the owner's plan; whether and when it runs is decided in the first session.** The first experiment (`plan.md`) is decided without it.
 
 ## Question
 
