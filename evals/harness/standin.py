@@ -3,8 +3,8 @@ the exact message for every stand-in, and a record of the session where Claude C
 
 Newer commands read that record (own.sh: what the user answered; try.sh: what the session ran), and sim.py writes none:
 - `said` writes the conversation, turn by turn, in Claude Code's form (what own.sh reads);
-- `copy_record` takes the stand-in's own record, which lies in the real home folder, into the made-up one (what try.sh reads):
-  only the one file whose first message names this world.
+- `copy_record` takes a session's record from the folder SIM_TRANSCRIPTS into the made-up home (what try.sh reads): only the one
+  file whose first message names this world. Without SIM_TRANSCRIPTS it finds none: the real home folder is never read.
 Every command of the plugin is given the made-up session's id; else it would carry that of the session the stand-in runs in."""
 import io, json, os, re, shutil, subprocess, sys, tarfile, time
 from pathlib import Path
@@ -62,9 +62,11 @@ def keep_talk():
 
 
 def record(rnd):
-    """The stand-in's own record, or None."""
+    """The session's record in SIM_TRANSCRIPTS, or None."""
+    if not os.environ.get("SIM_TRANSCRIPTS"):
+        return None
     name = f"{sim.root(rnd)}/agents/w.md"
-    base = Path(os.environ.get("SIM_TRANSCRIPTS") or Path.home() / ".claude/projects")
+    base = Path(os.environ["SIM_TRANSCRIPTS"])
     made = (sim.root(rnd) / "agents/w.md").stat().st_mtime
     for f in sorted((f for f in base.rglob("*.jsonl") if f.stat().st_mtime >= made), key=lambda f: -f.stat().st_mtime):
         with f.open(encoding="utf-8", errors="replace") as o:
