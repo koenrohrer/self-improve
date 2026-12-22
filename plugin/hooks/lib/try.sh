@@ -98,30 +98,62 @@ try_known() {  # try_known COMMAND (inputs still as <name>): has the session run
   done
   return 0
 }
+try_words() { local x; for x in $(set -f; printf '%s ' ${1//[;&|()<>=,:@+\"\'\`\{\}\[\]]/ }); do printf '%s\n' "$x"; done; }
+try_tools() {  # try_tools LINE: it calls make, just or npm: their files are looked at too, and CALLED holds the names that may be started there
+  local w d words=()
+  [[ $1 =~ (^|[^A-Za-z0-9_-])(make|just|npm|pnpm|yarn|MAKE)([^A-Za-z0-9_-]|$) ]] || return 0
+  while IFS= read -r w; do words+=("$w"); [[ $CALLED == *" $w "* ]] || CALLED+="$w "; done < <(try_words "$1")
+  for d in . "${words[@]}"; do [ -d "$TRY_CWD/$d" ] && todo+=("$d/Makefile" "$d/makefile" "$d/GNUmakefile" "$d/justfile" "$d/package.json"); done
+}
+try_rules() {  # try_rules FILE -> text: only what the names in CALLED start there, with what those start in turn
+  local line on name w was="" first="" L=() re='^([^:=#[:space:]][^:=#]*):([^=]|$)' js='^[[:space:]]*"([^"]+)":[[:space:]]*"(.*)"'
+  read_lines "$1"
+  if [[ $1 == */package.json ]]; then [ "${#L[@]}" -gt 3 ] || { text="${L[*]}"; return; }
+  else for line in "${L[@]}"; do if [[ $line =~ $re && $line != .* ]]; then name="${BASH_REMATCH[1]}"; [ -n "$first" ] || first="${name%% *}"; for w in $name; do [[ $CALLED == *" $w "* ]] && first=-; done; fi; done; [ "$first" = - ] || CALLED+="$first "; fi
+  while [ "$was" != "$CALLED" ]; do
+    was="$CALLED"; text=""; on=0
+    for line in "${L[@]}"; do
+      if [[ $1 == */package.json ]]; then
+        [[ $line =~ $js ]] || continue
+        name="${BASH_REMATCH[1]}"; w="${name#pre}"; [[ $CALLED == *" $name "* || $CALLED == *" $w "* || $CALLED == *" ${name#post} "* ]] || continue
+        line="${BASH_REMATCH[2]}"
+      elif [[ $line == [[:space:]]* ]]; then [ "$on" = 1 ] || continue
+      elif [[ $line =~ $re ]]; then
+        on=0; name="${BASH_REMATCH[1]}"; for w in $(set -f; printf '%s ' $name); do [[ $w == *%* || $w == .* || $CALLED == *" $w "* ]] && on=1; done
+        [ "$on" = 1 ] || continue
+        while IFS= read -r w; do [[ $CALLED == *" $w "* ]] || CALLED+="$w "; done < <(try_words "$line")
+      else on=0; fi
+      text+="$line"$'\n'; try_tools "$line"
+    done
+  done
+}
 try_out() {  # try_out COMMAND: does it reach out of the copy, itself or through a script it starts? WHY says how
-  local c="$1" w f x todo=() seen=" " text n=0
+  local c="$1" w f x todo=() seen=$'\n' text="$1" n=0 own="~/.claude/skills/$NAME/" CALLED=" "
   WHY="it reaches out of the folder"
   [[ $c =~ $TRY_OUT || $c =~ $TRY_WORD ]] && return 0
-  text="${c//"~/.claude/skills/$NAME/"/}"; text="${text//\/dev\/null/}"
+  while [[ $text == *"$own"* ]]; do text="${text%%"$own"*}${text#*"$own"}"; done; text="${text//\/dev\/null/}"
   [[ $text =~ $TRY_AWAY ]] && { WHY="it names a folder outside of the project"; return 0; }
-  for w in $(set -f; printf '%s ' ${c//[;&|()<>=@\"\'\`]/ }); do todo+=("$w"); done
-  [[ $c =~ (^|[^A-Za-z0-9_-])make([^A-Za-z0-9_-]|$) ]] && todo+=(Makefile makefile GNUmakefile)
-  [[ $c =~ (^|[^A-Za-z0-9_-])(npm|pnpm|yarn)([^A-Za-z0-9_-]|$) ]] && todo+=(package.json)
-  [[ $c =~ (^|[^A-Za-z0-9_-])just([^A-Za-z0-9_-]|$) ]] && todo+=(justfile Justfile)
+  while IFS= read -r w; do todo+=("$w"); done < <(try_words "$c"); try_tools "$c"
   while [ "${#todo[@]}" -gt 0 ]; do
     [ "$n" -lt 40 ] || { WHY="it starts more files than could be looked through"; return 0; }
-    w="${todo[0]}"; todo=("${todo[@]:1}"); w="${w/#\~/$TRY_DIR/home}"; w="${w#./}"
+    w="${todo[0]}"; todo=("${todo[@]:1}"); case "$w" in "~/"*) w="$TRY_DIR/home/${w#"~/"}" ;; esac; w="${w#./}"
     case "$w" in /*) f="$w" ;; *) f="$TRY_CWD/$w"; [ -f "$f" ] || f="$TRY_DIR/copy/$w" ;; esac
-    [ -f "$f" ] && [[ $seen != *" $f "* ]] || continue
-    seen+="$f "; n=$((n + 1))
+    x="$f"; case "$f" in *akefile|*.mk|*ustfile|*/package.json) x="$f$CALLED" ;; esac
+    [ -f "$f" ] && [[ $seen != *$'\n'"$x"$'\n'* ]] || continue
+    seen+="$x"$'\n'; n=$((n + 1)); text=""
     # only what is run or read as a program: a text that is handed over may say what it likes
-    case "$f" in *.sh|*.py|*.js|*.mjs|*.cjs|*.ts|*.rb|*.pl|*.ps1|*akefile|*ustfile|*/package.json) ;; *) IFS= read -r -n 2 text < "$f" 2>/dev/null; [ "$text" = '#!' ] || continue ;; esac
-    text=""; IFS= read -r -d '' -n 200000 text < "$f"
+    case "$f" in
+      *akefile|*.mk|*ustfile|*/package.json) try_rules "$f" ;;
+      *.sh|*.py|*.js|*.mjs|*.cjs|*.ts|*.rb|*.pl|*.ps1) IFS= read -r -d '' -n 200000 text < "$f" ;;
+      *) IFS= read -r -n 2 text < "$f" 2>/dev/null; [ "$text" = '#!' ] || continue; IFS= read -r -d '' -n 200000 text < "$f" ;;
+    esac
     while IFS= read -r w; do
       [[ $w =~ ^[[:space:]]*(#|//) ]] && continue
       [[ $w =~ $TRY_OUT || ( ${#BOX[@]} = 0 && $w =~ $TRY_RM ) ]] && { WHY="${f##*/} has a command in it that may reach out of the folder"; return 0; }
+      try_tools "$w"
+      if [[ $f == *.py && $w =~ ^[[:space:]]*(from|import)[[:space:]]+([A-Za-z0-9_.]+) ]]; then x="${BASH_REMATCH[2]}"; x="${x//./$'/'}.py"; todo+=("$x"); [[ $f == "$TRY_CWD/"*/* ]] && { x="${f%/*}/$x"; todo+=("$x"); }; fi
       [[ $w == *[/.]* ]] || continue
-      for x in $(set -f; printf '%s ' ${w//[;&|()<>=,:@+\"\'\`\{\}\[\]]/ }); do [[ $x == *[/.]* ]] && todo+=("$x"); done
+      while IFS= read -r x; do [[ $x == *[/.]* ]] || continue; todo+=("$x"); case "$f" in *js|*.ts) todo+=("${f%/*}/${x#./}" "${f%/*}/${x#./}.js" "${f%/*}/${x#./}.ts") ;; esac; done < <(try_words "$w")
     done <<< "$text"
   done
   return 1
