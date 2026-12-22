@@ -38,6 +38,7 @@ mode_prompt() {
   fi
   today
   load_settings
+  [ -n "$sid" ] && [ -f "$SI/sessions/$sid.team-new" ] && ! paused "$sid" && bash "$SRC" team-news "$sid"      # the team's notes changed while this session was open (lib/team.sh)
 
   shopt -s nocasematch
   # A request copied from the notes page. It is the user's own instruction about one saved line, so it
@@ -365,7 +366,7 @@ mode_prompt() {
     else
       wblock=$'\n\n'"$W1"$'\n'
       for (( i = 1; i < ${#wl[@]} && i <= 3; i++ )); do [[ ${wl[$i]} == "Check failed:"* ]] && wblock+="${wl[$i]}"$'\n'; done
-      wblock+="$W2"$'\n'"$W3"$'\n\n'"The setting is already \`mode: ask\`, so propose saves instead of writing them. $WELCOME_ANSWER"
+      wblock+="$W2"$'\n'"$W3"$'\n\n'"The setting is already \`mode: ask\`, $WELCOME_ASK $WELCOME_ANSWER"
       extra+=" $WELCOME_NOTE"
       printf 'asked %s\n' "$T" > "$SI/welcome-pending" 2>/dev/null
     fi
@@ -412,6 +413,13 @@ mode_prompt() {
   if [ "$fact" = 1 ]; then
     maybe="state a fact about how the user's company works, or correct you"
     todo="save it with the capture-knowledge skill"
+    # "remember that ..." is the yes that ask mode waits for: asking again makes the user confirm what they just said
+    local rre='^[[:space:]]*((please|pls|ok|okay|also|and)[,[:space:]]+)*remember([[:space:]]+(that|this))?(:|[[:space:]]+(we|our|the|i|my|all|every|never|always)[[:space:]]|[[:space:]]+that[[:space:]])'
+    if [[ $INPUT =~ [Rr][Ee][Mm][Ee][Mm][Bb][Ee][Rr] ]] && [[ ! $prompt =~ \?[[:space:]]*$ ]]; then
+      shopt -s nocasematch
+      if [[ $prompt =~ $rre ]]; then setting mode auto; [ "$V" = ask ] && todo+=" and, although this is ask mode, at once: asking you to remember it is the user's yes, so give the note command \`--ok\` for what they asked to have remembered and for nothing else, and add after its Saved: line that \"undo that\" takes it back"; fi
+      shopt -u nocasematch
+    fi
     # a message of several sentences is often saved in part by a small model (experiment 104): say so, there only
     local sre='[.;!?:][[:space:]]+[^[:space:]]'
     [[ $prompt =~ $sre ]] && todo+="; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"

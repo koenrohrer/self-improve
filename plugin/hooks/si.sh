@@ -13,6 +13,7 @@
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
+#   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
 #
@@ -360,8 +361,9 @@ SILENCE=' If none of this happened, your reply must not mention the plugin, its 
 QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, definition or lasting preference, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
 W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
-W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
+W2='Say "remember that ..." with one thing I should always know, and it is saved at once. Before any other save it asks. Reply "save automatically" to let it save on its own, or "keep asking".'
 W3='/self-improve:home shows what it has saved and what you can say.'
+WELCOME_ASK='so propose saves instead of writing them, except what the user asks in so many words to have remembered.'
 WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
 
 # One self-contained HTML file: the page template with the raw lines of the notes, the log and
@@ -460,7 +462,7 @@ fi
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
 case "${1:-}" in
   prompt)                          load rules prompt ;;
-  session-start)                   load session-start layers note page memory agents ;;
+  session-start)                   load session-start team layers note page memory agents ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
   page-refresh)                    load turn page note memory ;;
@@ -472,6 +474,8 @@ case "${1:-}" in
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
+  team-update)                     load team ;;
+  team-news)                       load team note ;;
   note)                            load note history layers switches ;;
   history)                         load history note ;;
   undo)                            load history note layers ;;
@@ -497,6 +501,8 @@ case "${1:-}" in
   repo-notes)    mode_repo_notes "${2:-}" ;;
   own-memory)    mode_own_memory "${2:-}" ;;
   told)          mode_told "${2:-}" ;;
+  team-update)   mode_team_update ;;
+  team-news)     mode_team_news "${2:-}"; exit 0 ;;
   note)          shift; mode_note "$@" ;;
   history)       mode_history "${2:-}" ;;
   undo)          mode_undo "${2:-}" ;;
@@ -506,5 +512,5 @@ case "${1:-}" in
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
