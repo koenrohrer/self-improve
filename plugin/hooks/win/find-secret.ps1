@@ -313,7 +313,7 @@ function Test-GuardOff {      # the user's switch in settings.md
   foreach ($h in $env:HOME, $env:USERPROFILE) {
     if (-not $h) { continue }
     $f = "$h/.claude/self-improve/settings.md"
-    if ([IO.File]::Exists($f)) { foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -match '^[^a-z]*secret_guard\s*:\s*off\s*\z') { return $true } } }
+    try { if ([IO.File]::Exists($f)) { foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -match "^[^a-z]*secret_guard$WS*:$WS*off$WS*\z") { return $true } } } } catch { }      # cannot be read: the guard stays on
   }
   return $false
 }

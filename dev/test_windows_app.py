@@ -54,7 +54,8 @@ def pass_(label, port):
     f = R / "portkey.md"; ok(label + "undone", "Saved: second fact" in r[1] and "Undone: no longer saved: second fact" in r[2] and f.exists() and "second" not in f.read_text(encoding="utf-8"), r[1:3])
     ok(label + "the guard stops Write, the PowerShell tool, and Write to the folder in other capitals", all("secret guard: blocked" in x and KEY not in x for x in r[3:6]) and not (R / "x.md").exists(), r[3:6])
     ok(label + "a plain note goes through", (R / "plain.md").exists(), r[6]); ok(label + "history shows both", "[undone]" in r[7] and "[undoes 2]" in r[7], r[7])
-    bad = [l[:600] for l in out.splitlines() if '"hook_response"' in l and '"exit_code":0' not in l.replace(" ", "")]; ok(label + "no hook failed", not bad, bad[:3])
+    heard = [json.loads(l) for l in out.splitlines() if '"hook_response"' in l]; bad = [h for h in heard if h.get("exit_code") != 0 and (h.get("hook_event"), h.get("outcome")) != ("Stop", "cancelled")]      # Stop runs in the background, and "claude -p" ends without waiting for it
+    ok(label + "no hook failed", heard and not bad, bad[:3])
     rc, out, err = session([], "hello again"); ok(label + "a new session has the note and no welcome", SEEN and "calls go through the gateway in Z\u00fcrich \u2192 na\u00efve" in SEEN[-1]["all"] and "first session since" not in SEEN[-1]["all"], out[-1500:])
 if __name__ == "__main__":
     if os.name != "nt" or not os.environ.get("GITHUB_ACTIONS"): sys.exit(__doc__)
