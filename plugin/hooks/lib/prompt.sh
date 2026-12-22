@@ -395,13 +395,13 @@ mode_prompt() {
     [ "$kn" = 0 ] && cold_quiet=1
   fi
   # For the track record (lib/track.sh): the loaded topics this request is about, by the same test. Nothing is said about them here.
-  if [ "$unread" = 0 ] && [ "$direct" = 0 ] && [ -f "$SI/track.keys" ]; then
-    [ -n "$flat2" ] || flat_words; read_lines "$SI/track.keys"; shopt -s nocasematch
+  if [ "$unread" = 0 ] && [ "$direct" = 0 ]; then
+    read_lines "$SI/track.keys"; [ -n "$flat2" ] || [ "${#L[@]}" = 0 ] || flat_words; shopt -s nocasematch
     for kline in "${L[@]}"; do
       kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
-      if [[ $kname == */* ]]; then [[ $cwd/ == "${kname%CLAUDE.local.md}"* ]] || continue        # notes of one repo count there only
-      else [ -f "$RULES/$kname.md" ] || continue; fi
-      topic_hit && came+=$'\t'"$kname"
+      [[ $kname != */* || $cwd/ == "${kname%CLAUDE.local.md}"* ]] && topic_hit || continue        # notes of one repo count there only
+      [[ $kname == */* ]] || [ -f "$RULES/$kname.md" ] || continue        # asked last: a look at a file is slow on Windows
+      came+=$'\t'"$kname"
     done
     shopt -u nocasematch
   fi
