@@ -508,6 +508,17 @@ guard_off() { # true when the user switched the guard off in settings.md
   return 1
 }
 
+ask_mode() { # true when the user wants to be asked before a note is written
+  local home line m
+  for home in "${HOME:-}" "${USERPROFILE:-}"; do
+    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
+    m=""
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
+    [ "$m" = ask ] && return 0
+  done
+  return 1
+}
+
 LT=""; GT=""                                                       # what \u003c and \u003e become in unescape; empty: a letter, like every other escape
 LATE="more than could be checked in time"
 find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part after the other, so that the time grows with its length and
@@ -744,9 +755,12 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-in_scope "$INPUT" any || exit 0
+in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save)|agent-notes\.sh ]] || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
+elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user told, in ask mode: lib/own.sh. Without a session it is a note being checked for secrets (note_secret)
+  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
+    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
 fi
 exit 0
