@@ -215,6 +215,7 @@ def alone():
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
         low = str(proj)[0].lower() + str(proj)[1:]; rc, out, err = note("note", "repo", "--dir", low, facts="here we squash"); rc, out2, err = note("undo"); rc, out3, err = note("undo", re.findall(r"^\d+", note("history")[1])[0]); ok(P + "a note for this folder goes into its CLAUDE.local.md, and undo finds it", "-> CLAUDE.local.md" in out and out2.startswith("Undone: no longer saved") and out3.startswith("Undone: saved again") and b"- here we squash (" in (proj / "CLAUDE.local.md").read_bytes(), (out, out2, out3, err))
         rc, out, err = note("checked", facts="- x"); ok(P + "checked says what is left to do by hand", rc == 0 and out.startswith("Checks are not counted here"), out + err)
+        rc, out, err = note("stale"); ok(P + "stale says what is left to do by hand", rc == 0 and out.startswith("No list is made here"), out + err)
         (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); (C / "rules/asked.md").write_bytes((HEAD + "- the port is 1 (2026-10, told by user)\n").encode())
         rc, out, err = note("note", "asked", "--replace", "port is 1", "--ok", "--answer", "yes, change it", facts="the port is 2"); there = b"the port is 2" in read("rules/asked.md"); rc, out2, err2 = note("undo", "--answer", "undo that"); ok(P + "--answer is taken by note and undo, though not compared here", there and b"the port is 1" in read("rules/asked.md"), out + err + out2 + err2)
         (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
