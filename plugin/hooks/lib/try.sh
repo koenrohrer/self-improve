@@ -15,7 +15,7 @@ TRY_LOOK='^(git (status|log|diff|show|describe|rev-parse|ls-files)|ls|cat|head|t
 TRY_SECS="${SELF_IMPROVE_TRY_SECS:-60}"
 
 try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && || ; and line ends outside of quotes; whole when it is more than a plain row of them
-  local c="$1" cur="" re='^([^]["'"'"';&|\\[:cntrl:]]+|[]["'"'"'\\]|\\.|"([^"\\]|\\.)*"|'"'[^']*'"')'
+  local c="$1" cur="" k
   PART=()
   if [ "${#c}" -gt 4000 ] || [[ $c == *'<<'* || $c =~ (^|[\;\&\|[:space:]])(for|while|until|if|case|function|\{|\()([[:space:]]|$) ]]; then PART=("$c"); return; fi
   while [ -n "$c" ]; do
@@ -53,7 +53,7 @@ try_record() {  # try_record SESSION -> RAN: every shell command that this sessi
   return 0
 }
 try_same() {  # try_same STEP COMMAND: is STEP that very command, but for the values of its inputs? An input never stands for the program
-  local s="$1" c="$2" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name first=1 seen=""
+  local s="$1" c="$2" lit re='<[a-z][A-Za-z0-9 _-]*>' val='^[A-Za-z0-9][A-Za-z0-9._/@:+-]*' name first=1
   while [[ $s =~ $re ]]; do
     name="${BASH_REMATCH[0]}"; lit="${s%%"$name"*}"; s="${s#*"$name"}"
     [ "$first" = 1 ] && [[ $lit != *" "* ]] && return 1
@@ -83,7 +83,7 @@ try_looks() {  # does COMMAND only read? Each part of it, and each command of a 
   done
 }
 try_known() {  # try_known COMMAND (inputs still as <name>): has the session run each part of it, and did it work, or does it only read? Otherwise MISS says which not
-  local PART p r N ok
+  local PART p k r N ok
   try_plain "$1"; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && return 0; done
   try_parts "$1"
   for p in "${PART[@]}"; do
@@ -200,7 +200,7 @@ try_steps() {  # the draft's numbered steps -> ST (text), SC (their commands, on
     if [[ $line =~ ^[[:space:]]*\`\`\`[[:space:]]*([a-z]*) ]]; then case "${BASH_REMATCH[1]}" in ""|bash|sh|shell|zsh|console) fence=sh ;; *) fence=no ;; esac; block=""; continue; fi
     if [[ $line =~ ^Inputs?:(.*) ]]; then INPUTS="${BASH_REMATCH[1]}"; infront=1; continue; fi
     if [[ $line =~ ^[0-9]+[.\)][[:space:]]+(.*) ]]; then n=$((n + 1)); ST[$n]="${BASH_REMATCH[1]}"; SC[$n]=""; infront=0; try_spans "$n" "${BASH_REMATCH[1]}"; continue; fi
-    case "$line" in "") infront=0 ;; "Not settled:"*|"#"*) n=$((n < 0 ? -1 : n)); infront=2 ;; esac
+    case "$line" in "") infront=0 ;; "Not settled:"*|"#"*) infront=2 ;; esac
     [ "$infront" = 1 ] && INPUTS+=" $line"
     [ "$infront" = 0 ] && [ "$n" -ge 0 ] && [ -n "$line" ] && { ST[$n]+=" $line"; try_spans "$n" "$line"; }
   done
@@ -331,7 +331,7 @@ try_keep() {  # the draft becomes the skill, with a line for each step that was 
   printf -v joined '%s\n' "${W[@]}"
   if note_secret "$joined"; then echo "Not saved: the skill looks like it contains $KIND. Name where the value lives instead."; return 1; fi
   mkdir -p "$D/skills" && write_file "$DRAFT/SKILL.md" && mv "$DRAFT" "$D/skills/$NAME" || { echo "Not saved: ~/.claude/skills/$NAME could not be written."; return 1; }
-  rm "$state" 2>/dev/null; today; add_line "$LOG" "- $T new skill $NAME: tried in a copy, ${#notes[@]} commands not tried"
+  rm "$state" 2>/dev/null; today; [ -f "$LOG" ] || : > "$LOG"; add_line "$LOG" "- $T new skill $NAME: tried in a copy, ${#notes[@]} commands not tried"
   echo "Saved: new skill $NAME -> ~/.claude/skills/$NAME/SKILL.md"
   for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done
   [ "${#notes[@]}" = 0 ] || echo "Tell the user in one line which steps were not tried."
