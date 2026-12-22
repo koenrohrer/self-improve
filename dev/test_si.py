@@ -752,6 +752,13 @@ ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", a
 with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...
     w = Box(); w.proj = Path(d); (w.proj / "CLAUDE.local.md").write_text("- x (2026-12, told by user)\n"); w.run("page"); at = page_data(w)[0]["repo"]["path"]
     ok("page: the current folder has a name the system knows (0.2.119)", Path(at).exists() and (not NT or at[1:3] == ":/"), at)
+if not NT:
+    pc = Box(); pc.write("rules/portkey.md", "# Portkey\n- deploys go through staging (2026-12, told by user)\n"); (pc.home / ".codex").mkdir(); pc.hook("session-start", source="startup"); pc.run("page"); pc.run("agents", "on", "codex")
+    pc.run("note", "portkey", "--ok", stdin="tags are made by hand\n"); os.utime(pc.c / "self-improve/notes.html", (1, 1)); pc.hook("session-start", source="startup"); page = pc.read("self-improve/notes.html")
+    try: data = json.loads(page.split('id="data">', 1)[1].split("</script>", 1)[0])
+    except ValueError as e: data = {"files": [], "build": str(e)}
+    ok("page: its data can be read when the notes are on in Codex (0.2.123)", len(data["files"]) >= 1 and "tags are made by hand" in page, data["build"])
+    ok("page: its number is digits, and the stamp beside it has the same", data["build"].replace("-", "").isdigit() and f'("{data["build"]}")' in pc.read("self-improve/notes.stamp.js"), data["build"])
 lb = Box(); seen = lambda p: "this request may state a fact" in lb.hook("prompt", prompt=p)[1]
 ok("a statement on a line of its own is seen (0.2.122)", all(seen("run the tests" + j + "from now on use pnpm") and seen("run the tests" + j + "we tag releases by hand") for j in ("\n", "\n\n", "\n- ", "\r\n")))
 ok("two plain requests on two lines are no statement", not seen("run the tests\nshow me the diff") and not seen("open C:\\new\\remote.txt\nand print it"))
