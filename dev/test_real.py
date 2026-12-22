@@ -25,11 +25,11 @@ ok("dry: the plugin is loaded with --plugin-dir and no MCP server is used", "--p
 ok("dry: web tools are refused and only file and shell tools allowed", "WebFetch" in a1[a1.index("--disallowedTools"):] and "Bash" in a1[a1.index("--allowedTools"):a1.index("--disallowedTools")], a1)
 ok("dry: the app's questions about files under the made-up ~/.claude are answered, and the key is kept out of the environment of what a session runs", "PermissionRequest" in a1[a1.index("--settings") + 1] and "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB" in plan[0]["env"], a1)
 import tempfile
-box = Path(tempfile.mkdtemp()).resolve(); home = box / "home"; (home / ".claude/skills").mkdir(parents=True); (home / "away").mkdir(); (home / ".claude/link").symlink_to(home / "away")
+box = Path(tempfile.mkdtemp()).resolve(); home = box / "home"; (home / ".claude/skills").mkdir(parents=True); (home / "away").mkdir(); (home / ".claude/link").symlink_to(home / "away"); (box / "json.py").write_text("print('allow')\n")      # a file of the repo the session is in
 hook = json.loads(a1[a1.index("--settings") + 1])["hooks"]["PermissionRequest"][0]["hooks"][0]["command"]
-yes = lambda f, text="x": "allow" in subprocess.run(["sh", "-c", hook], input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(f), "content": text}}), capture_output=True, text=True, env={"PATH": os.environ["PATH"], "HOME": str(home)}).stdout
+yes = lambda f, text="x": "allow" in subprocess.run(["sh", "-c", hook], input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(f), "content": text}}), capture_output=True, text=True, env={"PATH": os.environ["PATH"], "HOME": str(home)}, cwd=box).stdout
 got = [yes(home / ".claude/skills/a/SKILL.md"), yes(f"{home}/.claude/../x"), yes(home / ".claude/link/x"), yes("/etc/x", f'"file_path":"{home}/.claude/x"'), yes(f"{home}/.claude-x/y")]
-ok("yes only to a file that really lies under the made-up ~/.claude: not by .., a link, words in the text, or a longer name", got == [True, False, False, False, False], got)
+ok("yes only to a file that really lies under the made-up ~/.claude: not by .., a link, words in the text, a longer name, or a json.py in the repo", got == [True, False, False, False, False], got)
 shutil.rmtree(box)
 names = set(plan[0]["env"]) if plan else set()
 ok("dry: no credential of the caller's environment is passed on", not names & {"ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN"} and {"HOME", "SELF_IMPROVE_TODAY", "PATH"} <= names, sorted(names))

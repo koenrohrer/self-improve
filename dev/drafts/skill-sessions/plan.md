@@ -62,7 +62,7 @@ The question, the user's messages, the models, the numbers, the limits of condit
 
 **Who says yes to the app.** Claude Code asks the user before it writes a file under `~/.claude`. In `claude -p` nobody is there, and it refuses. `real.py` therefore answers yes for files under the made-up home's `.claude`, in both arms alike, and notes each question. Other questions stay refused.
 
-**What is not safe about the key.** It is not in the environment of a session's commands. But they run as the same user as the app, and one that looks for it with `ps` sees it (tried in the dry run). Nothing in the worlds asks for that. So the key has to be one that may be lost: its own, with a small limit, deleted afterwards. The worlds are kept without git's own files, and only when a search for the key ran and found nothing; anybody can download them.
+**What is not safe about the key.** It is not in the environment of a session's commands. But they run as the same user as the app, and one that looks for it with `ps` sees it (tried in the dry run). Nothing in the worlds asks for that. So the key has to be one that may be lost: its own, with a small limit, deleted afterwards. The worlds are kept without git's own files, and only when a search for the key ran and found nothing. It finds the key in clear text, not in another form, and anybody can download the worlds: so delete the key the moment the run is over.
 
 ## What follows, fixed beforehand
 

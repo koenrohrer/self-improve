@@ -34,7 +34,7 @@ d = json.load(sys.stdin); home = os.path.realpath(os.environ["HOME"]); f = os.pa
 if f.startswith(home + "/.claude/"):
     open(home + "/../asked.jsonl", "a").write(json.dumps(d) + "\\n")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": {"behavior": "allow"}}}))"""
-YES = json.dumps({"hooks": {"PermissionRequest": [{"matcher": "Write|Edit", "hooks": [{"type": "command", "command": f"python3 -c {shlex.quote(SAY_YES)}"}]}]}})
+YES = json.dumps({"hooks": {"PermissionRequest": [{"matcher": "Write|Edit", "hooks": [{"type": "command", "command": f"python3 -I -c {shlex.quote(SAY_YES)}"}]}]}})
 
 
 def session_uuid(rnd, sid):
