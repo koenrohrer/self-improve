@@ -1,0 +1,28 @@
+name: creddata-tune
+on: {push: {branches: ["side/creddata-idrule*"]}}
+permissions: {contents: read}
+jobs:
+  tune:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir ../CredData && cd ../CredData && git init -q . && git fetch -q --depth 1 https://github.com/Samsung/CredData 69d7ecafcba0274762d92aaf23f25c652292c31d && git checkout -q FETCH_HEAD
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
+          /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"
+      - run: |
+          a=dev/drafts/arms; python3 -I dev/drafts/id-rule-2-look.py ../CredData evals/guard $(for f in $a/*.sh; do echo "$(basename $f .sh)=$f"; done)
+          for n in r v n; do echo "== $n"; python3 -I evals/guard/score_creddata.py ../CredData --half tune --jobs 6 --guard $a/$n.sh | grep -vE '^    '; done
+  probes:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [3101, 3102, 3103]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          a=dev/drafts/arms; export PYTHONUTF8=1; for n in r v n; do mkdir -p ../p/$n/hooks; cp $a/$n.sh ../p/$n/hooks/secret-guard.sh; done
+          PY=$(command -v python3 || command -v python)
+          SEED=${{ matrix.seed }} "$PY" evals/analysis/experiments/E207-probe.py ../p/r ../p/n
+          SEED=${{ matrix.seed }} N=200 "$PY" dev/drafts/id-rule-2-probe.py r=../p/r/hooks/secret-guard.sh v=../p/v/hooks/secret-guard.sh n=../p/n/hooks/secret-guard.sh
