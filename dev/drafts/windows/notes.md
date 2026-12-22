@@ -43,7 +43,7 @@ The real app, with a stand-in for the model's server on the same machine: no acc
 
 ## Where PowerShell and bash differ
 
-Beside `main` with the releases queued up to "folders in any capitals". The id rule tried in experiment 207 is not in either.
+Beside `side/next-base`: `main` at 0.2.125 with folders in any capitals. The id rule tried in experiment 207 is not in either.
 
 The guard; the PowerShell one is the stricter in each case:
 1. A no-break blank and the other kinds of blank count as one. Bash wants a plain one.

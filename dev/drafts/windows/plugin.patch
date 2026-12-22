@@ -1,0 +1,1044 @@
+diff --git a/hooks/hooks.json b/hooks/hooks.json
+index 78914ff..3679723 100644
+--- a/hooks/hooks.json
++++ b/hooks/hooks.json
+@@ -1,5 +1,5 @@
+ {
+-  "description": "Loads the standing self-improvement rules at session start, runs the first-run welcome and the plugin's bookkeeping, adds a short reminder to each prompt, tells a starting subagent in one line where the saved notes are, rebuilds the notes page after a turn that changed it, and blocks secrets from being written into notes",
++  "description": "Loads the standing self-improvement rules at session start, runs the first-run welcome and the plugin's bookkeeping, adds a short reminder to each prompt, tells a starting subagent in one line where the saved notes are, rebuilds the notes page after a turn that changed it, and blocks secrets from being written into notes. Each command is one text for two shells: sh or bash runs its first part and leaves at `exit`, and PowerShell, which Claude Code uses on Windows without Git Bash, takes that part for a comment and runs what follows",
+   "hooks": {
+     "SessionStart": [
+       {
+@@ -7,12 +7,12 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) ( . \"$f\" rules ) ;; *) bash \"$f\" rules ;; esac || cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) ( . \"$f\" rules ) ;; *) bash \"$f\" rules ;; esac || cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" rules\nif (-not $?) { [IO.File]::ReadAllText(\"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"); 'self-improve: this computer does not let the scripts of the plugin run in PowerShell, so nothing checks notes for secrets, and saving goes by hand. Tell the user in one line.' }\n<#\nPS\n#>",
+             "timeout": 10
+           },
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" session-start\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -24,7 +24,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+             "timeout": 5,
+             "onFailure": "continue"
+           }
+@@ -36,7 +36,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" prompt ;; *) bash \"$f\" prompt ;; esac || echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" prompt ;; *) bash \"$f\" prompt ;; esac || echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" prompt\n<#\nPS\n#>",
+             "timeout": 5,
+             "onFailure": "continue"
+           }
+@@ -48,7 +48,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+             "timeout": 20,
+             "async": true,
+             "onFailure": "continue"
+@@ -63,34 +63,34 @@
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/rules/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/skills/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/.claude/self-improve/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Edit(//**/CLAUDE.local.md)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },          {
+             "type": "command",
+             "if": "Edit(//**/.claude/projects/*/memory/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -102,34 +102,34 @@
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/rules/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/skills/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/.claude/self-improve/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Write(//**/CLAUDE.local.md)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },          {
+             "type": "command",
+             "if": "Write(//**/.claude/projects/*/memory/**)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -140,7 +140,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -152,35 +152,35 @@
+           {
+             "type": "command",
+             "if": "Bash(*.claude*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Bash(*.Claude*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Bash(*.CLAUDE*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Bash(*CLAUDE.local.md*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "Bash(*claude.local.md*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -192,35 +192,35 @@
+           {
+             "type": "command",
+             "if": "PowerShell(*.claude*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*.Claude*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*.CLAUDE*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*CLAUDE.local.md*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           },
+           {
+             "type": "command",
+             "if": "PowerShell(*claude.local.md*)",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -233,7 +233,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" tool-failed ;; *) bash \"$f\" tool-failed ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" tool-failed ;; *) bash \"$f\" tool-failed ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+@@ -245,7 +245,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" pre-compact ;; *) bash \"$f\" pre-compact ;; esac || true",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" pre-compact ;; *) bash \"$f\" pre-compact ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+             "timeout": 10,
+             "onFailure": "continue"
+           }
+diff --git a/hooks/win/find-secret.ps1 b/hooks/win/find-secret.ps1
+new file mode 100644
+index 0000000..084af98
+--- /dev/null
++++ b/hooks/win/find-secret.ps1
+@@ -0,0 +1,319 @@
++# self-improve on Windows without Git Bash: does a text hold a secret? The rules of ../secret-guard.sh, one by one, for Windows PowerShell 5.1 and
++# PowerShell 7. Only functions; secret-guard.ps1 and si.ps1 load it. A change to a rule there is made here too: dev/test_windows.py runs both on the
++# same texts and fails when this one lets something through that the other stops. Why a rule is the way it is stands there.
++# This file is plain ASCII: PowerShell 5.1 reads a script without a byte-order mark in the old Windows code page.
++# A pattern that takes too long stops with an error, which counts as "not checked", and that is refused.
++
++function Rx([string]$p, [switch]$i) {      # \z where the bash script has $: here $ would also match before a last line end
++  $o = [Text.RegularExpressions.RegexOptions]'CultureInvariant, Singleline'
++  if ($i) { $o = $o -bor [Text.RegularExpressions.RegexOptions]::IgnoreCase }
++  return ,(New-Object Text.RegularExpressions.Regex($p, $o, [TimeSpan]::FromSeconds(1.5)))
++}
++$script:Late = 'more than could be checked in time'
++$script:Since = [DateTime]::Now            # the hook sets it to the start of the process
++function Test-Late { return ([DateTime]::Now - $script:Since).TotalSeconds -ge 7 }
++
++$WS = '[ \t\n\r\f\v]'; $NW = '[^ \t\n\r\f\v]'; $BL = '[ \t]'; $QU = '["''`*]'; $VA = '[A-Za-z0-9/+_.=-]{16,}'
++# ---------- small tests on one value ----------
++$RMade1 = Rx 'abcdef|abc123|012345|123456|^1234|xxxx|example|dummy|sample|placeholder|fake|changeit|somevery|(^|[^a-z])test([^a-z]|\z)' -i
++$RMade2 = Rx '00010203|01020304|00112233|fffefdfc|ffeeddcc|deadbeef|cafebabe|27182818|31415926|aaaaaaaa|11111111' -i
++function Test-MadeUp([string]$v) { return $RMade1.IsMatch($v) -or $RMade2.IsMatch($v) }
++function Test-Vector([string]$v) {
++  if (($v -creplace '[^0fF]', '').Length * 2 -gt $v.Length) { return $true }
++  $b = @(0..7 | ForEach-Object { [Convert]::ToInt32($v.Substring($_ * 2, 2), 16) })
++  foreach ($k in 2..7) { if ($b[$k] - $b[$k - 1] -ne $b[1] - $b[0]) { return $false } }
++  return $true
++}
++function Test-FewChars([string]$v) { return (New-Object 'Collections.Generic.HashSet[char]' (,[char[]]$v)).Count -le 2 }
++$RPlace = Rx '^(pass(word|wd)?|pwd|secret|token|changeme|redacted|example|x+|\*+|\.+|<[^>]*>|\{+[^}]*\}+|(your|my)[-_a-z]*|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|%[A-Za-z_]+%)\z' -i
++function Test-Placeholder([string]$v) { return $RPlace.IsMatch($v) }
++
++$RCode = Rx '[(){}\[\]<>$%\\*|&]|^(/|\./|~|@|#|:|-)|://|[^\x00-\x7f]'
++$RCaps = Rx '^[A-Z][A-Z0-9_]+\z'
++$RNotValue = Rx '^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\z|^[A-Za-z_][A-Za-z0-9_]*(\.|::|->)[A-Za-z_]|^[a-z]+(-[a-z]+)+\z|^(0x[0-9a-fA-F]+|[0-9]{1,5})\z'
++$RWord = Rx '^(true|false|null|none|nil|undefined|yes|no|string|str|text|int|integer|bool|boolean|required|optional|empty|blank|default|value|hidden|prompt|stdin|input|unknown|pending|rotated|expired|disabled|enabled|changed|unset|missing|removed|shared|personal|temporary|username|user|standard|keyword)[!?.:]?\z' -i
++$RNameLike = Rx '^[A-Za-z0-9_-]+\z' -i; $RNameWord = Rx 'pass|secret|token|key|credential' -i; $RPassColon = Rx 'password|^(pass|file|env|fd|stdin|plain):' -i
++$RPassName = Rx '^[^A-Za-z]?(pass|pwd?)\z' -i
++$RPassPre = Rx '^(user|db|database|admin|auth|smtp|mail|ftp|ssh|root|login|my|the|proxy|key|store|keystore|truststore|redis|mysql|pg|postgres|mongo|rabbit|amqp|ldap|wifi|api|master|default|new|old|hex)\z' -i
++$RLabel = Rx 'label|title|forgot|mandatory|placeholder|hint|msg|message|error|invalid|confirm|change|reset|enter|your|lockroom|show|hide|strength|tooltip|prompt|descr|help|remove|repeat|wrong|weak|strong|missing|required|expired|^no\z|^no_' -i
++function Test-Assigned([string]$v, [string]$pre, [string]$name) {     # does the value of "password = <value>" read like a secret
++  if ((Test-Placeholder $v) -or (Test-MadeUp $v) -or (Test-FewChars $v) -or $RCode.IsMatch($v)) { return $false }
++  if ($RCaps.IsMatch($v) -and ($v.Contains('_') -or $v.Length -lt 24)) { return $false }
++  if ($RNotValue.IsMatch($v) -or $RWord.IsMatch($v) -or $RPassColon.IsMatch($v)) { return $false }
++  if ($RNameLike.IsMatch($v) -and $RNameWord.IsMatch($v)) { return $false }
++  if ($RPassName.IsMatch($name)) {
++    $p2 = $pre -creplace '[^A-Za-z0-9]\z', '' -creplace '(?s)^.*[^A-Za-z]', ''
++    if ($p2 -and -not $RPassPre.IsMatch($p2)) { return $false }
++  }
++  if ($RLabel.IsMatch($pre)) { return $false }
++  if ($v.Length -lt 6 -and $v -cmatch '^[a-z]+\z') { return $false }
++  if ($name -eq 'token') {
++    if ($v.Length -lt 8) { return $false }
++    if (-not (($v -match '[0-9]' -and $v -cmatch '[A-Za-z]') -or ($v.Length -ge 10 -and $v -cmatch '[a-z]' -and $v -cmatch '[A-Z]'))) { return $false }
++  }
++  return $true
++}
++
++$RUuid = Rx '(^|[^0-9A-Fa-f])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}([^0-9A-Fa-f]|\z)'
++$RPlain = Rx '^(([a-z]+([A-Z][a-z]+)*|[A-Z]+|([A-Z][a-z]+)+)[0-9]*|[0-9]+([a-z]{1,3}|[A-Z]{1,3})?|[0-9A-F]+|[A-Za-z][0-9][0-9]?[A-Za-z])\z'
++$RProduct = Rx '^[A-Z0-9]{4,6}(-[A-Z0-9]{4,6}){3,}\z'
++$Cuts = '-_./:+=@~,;!#$%^&*()[]{}<>?|\ '.ToCharArray()
++function Test-NameByParts([string]$v) {
++  if ($RUuid.IsMatch($v)) { return $false }
++  $total = 0; $plain = 0; $n = 0; $mixed = 0
++  foreach ($p in $v.Split($Cuts)) {
++    if (-not $p) { continue }
++    $n++; $total += $p.Length
++    if ($p -match '[0-9]' -and $p -cmatch '[A-Za-z]') { $mixed++ }
++    if ($RPlain.IsMatch($p)) { $plain += $p.Length; continue }
++    if ($p.Length -lt 12) { continue }
++    $t = 0      # how often letters, capitals and digits take turns; a small letter behind a capital does not count
++    foreach ($w in '[a-z][0-9]', '[0-9][a-z]', '[a-z][A-Z]', '[A-Z][0-9]', '[0-9][A-Z]') { $t += [regex]::Matches($p, $w).Count }
++    if ($t -ge 4 -and $t * 5 -ge $p.Length) { return $false }
++  }
++  if ($n -ge 4 -and $mixed * 2 -gt $n -and $RProduct.IsMatch($v)) { return $false }
++  return $plain * 3 -ge $total
++}
++function Test-Random([string]$v, [int]$min = 16) {      # long enough, letters and digits mixed, not a name with numbers in it
++  if ($v.Length -lt $min -or $v -notmatch '[0-9]' -or $v -cnotmatch '[A-Za-z]') { return $false }
++  if ($v -cmatch '^[A-Z0-9_]+\z') {
++    if ($v.Contains('_') -or $v.Length -lt 16 -or $v -cnotmatch '[G-Z]') { return $false }
++    return ([regex]::Matches($v, '[A-Z][0-9]').Count + [regex]::Matches($v, '[0-9][A-Z]').Count) -ge 4
++  }
++  if ($v -cmatch '^[a-z0-9_.-]*/[a-z0-9_./-]*\z') { return $false }
++  if ($v.Length -lt 16) {
++    if ($v -cmatch '^[A-Za-z]{3,}[_-][A-Za-z]{2,}[_-][A-Za-z0-9_-]+\z') { return $false }
++    if ($v -cmatch '^[-_./]?([A-Za-z]+[0-9]{0,4}|[0-9]{1,4})([-_./:]([A-Za-z]+[0-9]{0,4}|[0-9]{1,4}))+\z') { return $false }
++    return $true
++  }
++  if ($v -cmatch '[^A-Za-z0-9]' -and (Test-NameByParts $v)) { return $false }
++  return $true
++}
++
++# ---------- cutting a text ----------
++function Before([string]$t, [string]$m) { $k = $t.IndexOf($m, [StringComparison]::Ordinal); if ($k -lt 0) { return $t }; return $t.Substring(0, $k) }
++function After([string]$t, [string]$m) { $k = $t.IndexOf($m, [StringComparison]::Ordinal); if ($k -lt 0) { return '' }; return $t.Substring($k + $m.Length) }
++function Half([string]$m) { return $m.Substring(0, [Math]::Max(1, [Math]::Floor($m.Length / 2))) }
++
++# ---------- a name of a secret that only says what something else is for ----------
++$OTHER = 'id|kid|uuid|guid|arn|ticket|issue|incident|case|commit|hash|sha|checksum|digest|fingerprint|thumbprint|trace|span|build|run|job|link|url|uri|address|email|path|file|folder|version|revision|release|name|alias|number|serial|reference|ref|tag|label|tenant|subscription|workspace|project|region|vault|bucket|group|image|session|record|audit|owner|contact|channel|thread|message|request|order|invoice|date|policy|pipeline|certificate|cert'
++$RIdLine = Rx '^(.*[^A-Za-z])?(ids?|uuid|guid)([^A-Za-z]|\z)' -i
++$RSecretWord = Rx 'key|secret|token|passw|passphrase|pwd|credential' -i
++$RVerb = Rx "$WS(uses|use|using|has|have|holds|needs|takes|requires|with|via)$WS+($NW+$WS+){0,4}\z" -i
++$RThatVerb = Rx "$WS(that|which|who)$WS+(uses|use|has|have|holds|needs|takes|requires)$WS+($NW+$WS+){0,4}\z" -i
++$RFor = Rx "^(.*[A-Za-z]$NW*)$WS+(for|of|about|tracking|regarding|holding|containing|storing)$WS" -i
++$RFiller = Rx '^(so|and|but|also|then|now|or|as|note|fyi|btw|ok|okay|well|yes|please|just|hi|hey)\z|[^A-Za-z](so|and|but|also|then|now)\z' -i
++$RCredName = Rx '^[^A-Za-z]*([A-Za-z]+[_-])*credential' -i
++$ROther = Rx "(^|[^A-Za-z])($OTHER)s?([^A-Za-z]|\z)" -i
++function Test-Modifier([string]$before, [string]$m) {
++  $dot = '^.*\. '      # the bash script cuts at the last ". "
++  $line = ($before -creplace '(?s)^.*\n', '') -creplace $dot, ''
++  $seg = ($before -creplace '(?s)^.*[,;:!?(\n]', '') -creplace $dot, ''
++  $x = $RIdLine.Match($line)
++  if ($x.Success) {
++    $head = $x.Groups[1].Value.ToLowerInvariant()
++    foreach ($w in 'key vault', 'key id', 'token id', 'credential id', 'secret version', 'secret name', 'key version', 'key name', 'token name') { $head = $head.Replace($w, '') }
++    if (-not $RSecretWord.IsMatch($head + ' ' + $x.Groups[2].Value)) { return $true }
++  }
++  if ($RVerb.IsMatch($seg) -and -not $RThatVerb.IsMatch($seg)) { return $false }
++  $x = $RFor.Match($seg)
++  if (-not $x.Success) { return $false }
++  $whole = $x.Groups[1].Value; $head = $whole.ToLowerInvariant()
++  foreach ($w in 'key vault', 'keyvault', 'password manager', 'secret manager', 'secrets manager', 'key id', 'token id') { $head = $head.Replace($w, '') }
++  if ($RSecretWord.IsMatch($head) -or $RFiller.IsMatch($head)) { return $false }
++  return $RCredName.IsMatch($m) -or $ROther.IsMatch($whole)
++}
++
++# ---------- values in brackets ----------
++function Test-Generated([string]$v, [string]$close) {
++  if ((Test-Placeholder $v) -or (Test-MadeUp $v)) { return $false }
++  if ($v.Length -ge 16) { return Test-Random $v }
++  if ($close -ne '>' -or -not (Test-Random $v 8)) { return $false }
++  if ($v -cmatch '[A-Za-z][0-9]+[A-Za-z]+[0-9]|[0-9][A-Za-z]+[0-9]+[A-Za-z]') { return $true }
++  return $v -cnotmatch '^([A-Z]{0,2}[a-z]{2,}|[A-Z]{2,}|[0-9]+|[-_.])+\z'
++}
++$RInside = Rx '^([^ \t\n\r\f\v"()>}]*[0-9][^ \t\n\r\f\v"()>}]*)([>}])'
++function Unwrap([string]$t) {      # the text, and under it once more each generated value that stands in brackets, with the words before it
++  $out = New-Object Text.StringBuilder $t
++  $c = ''; $first = $true
++  foreach ($p in $t.Split('<{'.ToCharArray())) {
++    if (-not $first) {
++      $x = $RInside.Match($p)
++      if ($x.Success -and (Test-Generated $x.Groups[1].Value $x.Groups[2].Value)) {
++        $v = $x.Groups[1].Value
++        if ($c.EndsWith('"', [StringComparison]::Ordinal)) { $v += '"' } elseif ($c.EndsWith("'", [StringComparison]::Ordinal)) { $v += "'" }
++        [void]$out.Append("`n" + $c + $v)
++      }
++    }
++    $first = $false; $c += $p; if ($c.Length -gt 200) { $c = $c.Substring($c.Length - 200) }
++  }
++  return $out.ToString()
++}
++
++# ---------- the rules for one line of code or config ----------
++$RHexKey = Rx "((^|[^A-Za-z])key|secret|seed)[A-Za-z0-9_]*${QU}?$WS*(=>|:=|[:=])$WS*${QU}?([0-9a-fA-F]{32,})([^0-9a-fA-F]|\z)" -i
++$NAME = '([A-Za-z0-9_.-]*)(passw(or)?d|passwd|passphrase|secret[_-]?key|secret|token|api[_-]?key|access[_-]?key|credentials?|(^|[^A-Za-z])(pass|pwd?))([_-]?(key|token|secret|value|val|string|str|text|plain|raw|[0-9]+))?'
++$SEP = "$WS*(=>|:=|[:=])$WS*"; $BQ = '\\?["'']'; $NV = '[^"''` \t\n\r\f\v\\]'; $NV2 = '[^"''` \t\n\r\f\v,;]'; $NV3 = '[^"''` \t\n\r\f\v,;&\\]'
++$RAssign = @(@((Rx "$NAME($BQ)?\]?$SEP$BQ($NV{4,200})$BQ" -i), 10), @((Rx "$NAME($BQ)?$SEP($NV2{4,200})[,;]?$WS*(\z|\n|#|//|\(20[0-9][0-9]-[0-9][0-9], )" -i), 10),
++  @((Rx "$NAME()=($NV3{4,200})[""'&\\]" -i), 9), @((Rx "$NAME()=($NV3{4,200})($WS|\z)" -i), 9))
++$RAssignName = Rx 'passw|passphrase|secret|token|api[_-]?key|access[_-]?key|credential|(^|[^a-z])(pass|pw)' -i
++$RLongKey = Rx "([A-Za-z0-9_.-]*)(key|auth|verifier|salt|nonce|seed)([A-Za-z0-9_]*)${QU}?\]?($WS*(=>|:=|[:=])$WS*|\()${QU}?([A-Za-z0-9+/_=-]{24,200})([^A-Za-z0-9+/_=(-]|\z)" -i
++$RKeyPre = Rx 'public|pub|peer|encrypted|wrapped|cache|sort|primary|foreign|partition|host|known' -i
++$RKeySuf = Rx '(id|ids|name|names|url|uri|type|types|method|mode|path|file|len|length|size|hash|pub|public)\z' -i
++function Find-InLine([string]$t) {
++  $rest = $t
++  while (($x = $RHexKey.Match($rest)).Success) {
++    $v = $x.Groups[4].Value
++    if (-not (Test-FewChars $v) -and -not (Test-MadeUp $v) -and -not (Test-Vector $v)) { return 'a key' }
++    $rest = After $rest $x.Value
++  }
++  if ($RAssignName.IsMatch($t)) {
++    for ($f = 0; $f -lt 4; $f++) {
++      $rest = $t
++      while (($x = $RAssign[$f][0].Match($rest)).Success) {
++        if (Test-Late) { return $script:Late }
++        $m = $x.Value; $half = Half $m
++        $shell = $f -ne 3 -or ($x.Groups[1].Value + $x.Groups[2].Value) -cmatch '^[A-Z0-9_]+\z'      # NAME=value and a blank: a shell variable, in capitals
++        if ($shell -and (Test-Assigned $x.Groups[$RAssign[$f][1]].Value $x.Groups[1].Value $x.Groups[2].Value) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a password, token or secret value' }
++        $rest = After $rest $half
++      }
++    }
++  }
++  $rest = $t
++  while (($x = $RLongKey.Match($rest)).Success) {
++    if (Test-Late) { return $script:Late }
++    $m = $x.Value; $pre = $x.Groups[1].Value; $v = $x.Groups[6].Value
++    if (-not $RKeyPre.IsMatch($pre) -and -not $RKeySuf.IsMatch($x.Groups[3].Value) -and (Test-Random $v 24) -and -not (Test-MadeUp $v) -and -not (Test-FewChars $v) -and
++        -not ($v -cmatch '^[0-9a-fA-F]+\z' -and (Test-Vector $v)) -and -not (-not $pre -and (Test-Modifier (Before $t $m) $m))) { return 'a generated key' }
++    $rest = After $rest (Half $m)
++  }
++  return ''
++}
++
++# ---------- the rules for a text ----------
++$NA = '(^|[^A-Za-z0-9])'
++$Fixed = @(      # what has to be in the text before the pattern is tried, the pattern, the kind
++  @('PRIVATE KEY', '-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----', 'a private key'), @('A', ($NA + '(AKIA|ASIA)[0-9A-Z]{16}([^A-Za-z0-9]|\z)'), 'an AWS access key'),
++  @('_', ($NA + '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'), 'a GitHub token'), @('xox', ($NA + 'xox[abeprs]-[A-Za-z0-9-]{10,}'), 'a Slack token'),
++  @('AIza', ($NA + 'AIza[0-9A-Za-z_-]{30,}'), 'a Google API key'), @('eyJ', ($NA + 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}'), 'a signed token (JWT)'),
++  @('k_', ($NA + '(sk|pk|rk)_(live|test|prod)_[A-Za-z0-9]{10,}'), 'an API key'), @('', ($NA + '(glpat-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})'), 'an access token'),
++  @('dt0', ($NA + 'dt0[a-z][0-9]{2}\.[A-Z0-9]{24}\.[A-Z0-9]{64}'), 'a Dynatrace token'), @('AZDO', ($NA + '[A-Za-z0-9]{76}AZDO[A-Za-z0-9]{4}([^A-Za-z0-9]|\z)'), 'an Azure DevOps token'),
++  @('Q~', ($NA + '[A-Za-z0-9_~.-]{3}[0-9]Q~[A-Za-z0-9_~.-]{31,34}([^A-Za-z0-9_~.-]|\z)'), 'an Azure client secret'), @('.atlasv1.', ($NA + '[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}'), 'a Terraform Cloud token'),
++  @('n8n_api_', ($NA + 'n8n_api_[A-Za-z0-9]{20,}'), 'an n8n API key'),
++  @('', ($NA + '(hvs\.[A-Za-z0-9_-]{24,}|pypi-AgEI[A-Za-z0-9_-]{20,}|dckr_pat_[A-Za-z0-9_-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|dapi[0-9a-f]{32}|lin_api_[A-Za-z0-9]{32,}|shp(at|ca|pa|ss)_[0-9a-f]{32}|key-[0-9a-f]{32}|GOCSPX-[A-Za-z0-9_-]{20,}|AGE-SECRET-KEY-1[A-Z0-9]{50,}|SK[0-9a-f]{32}|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}|IQoJb3JpZ2luX2Vj[A-Za-z0-9+/=]{50,})([^A-Za-z0-9_-]|\z)'), 'an access token'),
++  @('hooks.slack.com/services/', 'hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{20,}', 'a Slack webhook address'), @('sig=', '[?&]sig=[A-Za-z0-9%+/=]{30,}', 'a signed address (SAS)'),
++  @('client-key-data:', "client-key-data:$WS*[A-Za-z0-9+/=]{40,}", 'a private key')) | ForEach-Object { ,@($_[0], (Rx $_[1]), $_[2]) }
++$RSk = Rx ($NA + '(sk|pk|rk)-([A-Za-z0-9_-]{12,})'); $RBearer = Rx "([Bb]earer|[Bb]asic)$WS+([A-Za-z0-9._~+/=-]{20,})"
++$RUrl = Rx '[A-Za-z][A-Za-z0-9+.-]*://([^/ \t\n\r\f\v:@"]*):([^/ \t\n\r\f\v@"]{4,})@'
++$RHasName = Rx "key|secret|token|passw|passphrase|pwd|credential|${WS}pat[^A-Za-z]" -i
++$RSentence = Rx "(passw(or)?d|passphrase)$QU*($WS+[(]?[A-Za-z][A-Za-z0-9'-]{0,19}[)]?){0,6}$WS*([:=]|${WS}is$WS)$WS*$QU*([^ \t\n\r\f\v""'``*]{6,})" -i
++$RHash = Rx '\(|^(\{SHA|\{SSHA|\$2[aby]\$|\$[156]\$|\$apr1\$)'
++$RAbout = Rx "^(passw(or)?d|passphrase)s?$BL+(names?|types?|versions?|hash|length|policy|manager|algorithm|provider|vault|store|expiry|rotation)([^A-Za-z]|\z)" -i
++$RIdValue = Rx "$WS(ids?|uuid|guid)$BL*([:=]|${BL}is$BL)$WS*$QU*$NW*\z" -i
++$RNkey = Rx ($NA + 'S[ACNOPUX][A-Z2-7]{56}([^A-Za-z0-9]|\z)'); $RNtlm = Rx '(^|[^A-Za-z0-9+/])TlRMTVNTUAA[A-Za-z0-9+/=]{20,}'
++$RLineWord = Rx 'pass|pwd|secret|token|key|credential|auth|verifier|salt|nonce|seed|(^|[^a-z])pw' -i
++$GAP = "($BL+(\([^)]{1,60}\)[,]?|[^ \t\n\r\f\v:=]{0,39}[^ \t\n\r\f\v:=.;!?])){0,12}"
++$SEPS = "(:|=|${BL}is$BL|$BL(--|->|-|=>|equals|holds|set$BL+to|stored$BL+as|saved$BL+as)$BL)"
++$KEYS = '(api|access|account|secret|private|auth|license|signing|encryption)[ _-]?'
++$NAMES = "(${KEYS}key|secret|token|passw(or)?d|passphrase|pwd|credentials?|$WS(key|pat))"
++$RNamed = @((Rx "$NAMES[,)]?$QU*$GAP$BL*$SEPS$WS*$QU*$VA" -i), (Rx "$NAMES$QU*($BL+\([^)]{1,60}\))?$BL+$QU*$VA" -i))
++$RLast = Rx "^.*(:|=|${WS}is$WS|$WS(--|->|-|=>|equals|holds|set$WS+to|stored$WS+as|saved$WS+as)$WS|$WS|$QU)($VA)\z"
++$RAttr = Rx "^$WS*(($KEYS)?(key|token|credential)s?$BL+ids?|($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(names?|types?|versions?|fingerprints?|thumbprints?|hash|length|policy|algorithm|provider|expiry|rotation|records?|owner))([^A-Za-z]|\z)" -i
++$RHolder = Rx "^$WS*($KEYS)?(key|secret|token|passw(or)?d|passphrase|pwd|credential)s?$BL+(vault|store|manager)([^A-Za-z]|\z)" -i
++$IDEND = "($BL*(:|=|${BL}is$BL)$WS*$QU*$NW*\z|$BL+(for|of|on|in|used|holding)$BL)"
++$REndsId = Rx "$WS(ids?|uuid|guid)$IDEND" -i; $RSecretId = Rx "secret[ _-]?ids?$IDEND" -i
++$RPrint = Rx "((sha[0-9]+|md5)$BL*:$BL*|(ssh-(rsa|dss|ed25519)|ecdsa-sha2-[a-z0-9-]+)$BL+|[ \t\n\r\f\v:=]age1)$QU*$NW*\z" -i
++$RPublic = Rx "(public|pub)$WS*\z" -i; $RBareKey = Rx "^$WS[Kk][Ee][Yy]$WS*[:=]"
++function Find-Secret([string]$t) {      # the kind of secret found, or ''
++  foreach ($r in $Fixed) { if ($t.Contains($r[0]) -and $r[1].IsMatch($t)) { return $r[2] } }
++  if ($t.IndexOfAny('<{'.ToCharArray()) -ge 0 -and $t.IndexOfAny('>}'.ToCharArray()) -ge 0) { $t = Unwrap $t }
++
++  $rest = $t
++  while (($x = $RSk.Match($rest)).Success) { if ($x.Groups[3].Value -match '[0-9]') { return 'an API key' }; $rest = After $rest $x.Value }
++  $rest = $t
++  while (($x = $RBearer.Match($rest)).Success) { $v = $x.Groups[2].Value; if ((Test-Random $v) -and -not (Test-Placeholder $v)) { return 'a bearer token' }; $rest = After $rest $x.Value }
++  $rest = $t
++  while ($t.Contains('://') -and ($x = $RUrl.Match($rest)).Success) {
++    $v = $x.Groups[2].Value
++    if (-not (Test-Placeholder $v) -and ($v.Length -ge 6 -or ($v -cne $x.Groups[1].Value -and -not (Test-MadeUp $v) -and $v -cnotmatch '^(pass|pwd|pw|user|root|admin|guest|[0-9]+)\z' -and $v -notmatch '[%${}<>]'))) { return 'a password inside a URL' }
++    $rest = After $rest $x.Value
++  }
++  $hasname = $RHasName.IsMatch($t)
++  $rest = $t
++  while ($hasname -and ($x = $RSentence.Match($rest)).Success) {
++    $m = $x.Value; $v = $x.Groups[5].Value
++    if (-not $RHash.IsMatch($v) -and -not $RAbout.IsMatch($m) -and -not $RIdValue.IsMatch($m) -and (Test-Random $v 6) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a password' }
++    $rest = After $rest $m
++  }
++  if ($RNkey.IsMatch($t)) { return 'an NKEY seed' }
++  if ($RNtlm.IsMatch($t)) { return 'an NTLM token' }
++
++  if ($RLineWord.IsMatch($t)) {
++    foreach ($ln in $t.Split([char]10)) {
++      if (-not $RLineWord.IsMatch($ln)) { continue }
++      while ($ln) {
++        $piece = $ln; if ($ln.Length -gt 3000) { $piece = $ln.Substring(0, 3000); $ln = $ln.Substring(2700) } else { $ln = '' }
++        if ($piece.IndexOfAny(':=('.ToCharArray()) -ge 0) { $k = Find-InLine $piece; if ($k) { return $k } }
++      }
++    }
++  }
++  foreach ($re in $RNamed) {
++    $rest = $t
++    while ($hasname -and ($x = $re.Match($rest)).Success) {
++      if (Test-Late) { return $script:Late }
++      $m = $x.Value; $lead = $m.Substring(0, 5); $pre = Before $rest $m
++      if ($RBareKey.IsMatch($m) -or $RPrint.IsMatch($m) -or ($REndsId.IsMatch($m) -and -not $RSecretId.IsMatch($m))) { $rest = After $rest $m; continue }
++      if (($pre -creplace '(?s)^.*\)', '').Contains('(')) { $rest = After $rest $lead; continue }
++      if ($RHolder.IsMatch($m) -or $RAttr.IsMatch($m) -or ($m -match "^${WS}key" -and $RPublic.IsMatch($pre))) { $rest = After $rest $lead; continue }
++      $v = $m; $y = $RLast.Match($m); if ($y.Success) { $v = $y.Groups[3].Value }
++      if ((Test-Random $v) -and -not (Test-Placeholder $v) -and -not (Test-Modifier (Before $t $m) $m)) { return 'a key, token or password value' }
++      $rest = After $rest $m
++    }
++  }
++  return ''
++}
++
++function Find-InParts([string]$t) {      # part after part, so that the time grows with the length and not with its square; the same parts as in the bash script
++  $n = $t.Length; $at = 0
++  while ($true) {
++    $part = $t.Substring($at, [Math]::Min(6000, $n - $at)); $next = $n
++    if ($at + 6000 -lt $n) {
++      $whole = $part
++      $k = $part.LastIndexOf([char]10); if ($k -lt 0) { $k = $part.LastIndexOf(' ') }
++      if ($k -ge 0) { $part = $part.Substring(0, $k) }
++      if ($part.Length -le 1000) { $part = $whole }
++      $next = $at + $part.Length - 600
++    }
++    if ($at -gt 0) { $k = $part.IndexOf([char]10); if ($k -ge 0 -and $k -lt 500) { $part = $part.Substring($k + 1) } }
++    $kind = Find-Secret $part
++    if ($kind -or $next -ge $n) { return $kind }
++    if (Test-Late) { return $script:Late }
++    $at = $next
++  }
++}
++function Unescape([string]$t, [bool]$brackets) {      # what a JSON-escaped text stands for, near enough for the rules: other escapes become a letter
++  $t = $t.Replace('\n', "`n").Replace('\r', ' ').Replace('\t', ' ') -creplace '\\u201[34]', '-'
++  $t = $t.Replace('\u2192', '->').Replace([string][char]0x2014, '-').Replace([string][char]0x2013, '-').Replace([string][char]0x2192, '->')
++  if ($brackets) { $t = $t -creplace '\\u003[cC]', '<' -creplace '\\u003[eE]', '>' }
++  $t = ($t -creplace '\\u[0-9a-fA-F]{4}', 'U').Replace('\"', '"').Replace('\\', '\')
++  return $t -creplace '[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]', ' '      # every kind of blank is a blank
++}
++function Find-InEscaped([string]$text) {      # the kind of secret in a JSON-escaped text, or ''
++  try {
++    $kind = Find-InParts (Unescape $text $false)
++    if (-not $kind -and $text -match '\\u003[ce]') { $kind = Find-InParts (Unescape $text $true) }
++    return $kind
++  } catch { return $script:Late }      # a pattern that took too long, or anything unexpected: not checked, so not written
++}
++function ConvertTo-JsonText([string]$t) {      # TEXT as the inside of a JSON string that is also inert inside a script element
++  $t = $t.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t') -creplace '[\x00-\x1f\x7f]', ' '
++  return $t.Replace('<', '\u003c')
++}
++function Test-GuardOff {      # the user's switch in settings.md
++  foreach ($h in $env:HOME, $env:USERPROFILE) {
++    if (-not $h) { continue }
++    $f = "$h/.claude/self-improve/settings.md"
++    try { if ([IO.File]::Exists($f)) { foreach ($l in [IO.File]::ReadAllLines($f)) { if ($l -match "^[^a-z]*secret_guard$WS*:$WS*off$WS*\z") { return $true } } } } catch { }      # cannot be read: the guard stays on
++  }
++  return $false
++}
+diff --git a/hooks/win/secret-guard.ps1 b/hooks/win/secret-guard.ps1
+new file mode 100644
+index 0000000..a09e6ab
+--- /dev/null
++++ b/hooks/win/secret-guard.ps1
+@@ -0,0 +1,66 @@
++# self-improve secret guard on Windows without Git Bash: ../secret-guard.sh for PowerShell. hooks.json starts it where Claude Code runs hooks in PowerShell.
++# It reads the hook's JSON from stdin and refuses, by printing a decision, a call that would write something like a secret into the notes, the
++# personal skills, the plugin's own folder, CLAUDE.local.md or Claude Code's own memory. It never prints the secret and always exits 0.
++# Stricter than the bash script in three things: paths count whatever their capitals (Windows takes .Claude for .claude), every kind of blank counts
++# as one, and a text whose check fails is refused, as one that takes too long is.
++#   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
++param([string]$Mode)
++. "$PSScriptRoot/find-secret.ps1"
++
++$E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
++$RScope = Rx "\.claude$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|\.claude${E}projects$E[^/\\ \t\n\r\f\v]+${E}memory$END" -i
++$RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
++$RDotClaude = Rx '\.claude' -i
++# The input as a row of JSON strings: a name we look for with its value, or any other string.
++$RString = New-Object Text.RegularExpressions.Regex('"(tool_name|file_path|notebook_path|command|content|new_string|new_source)"[ \t\r\n]*:[ \t\r\n]*"((?>[^"\\]+|\\.)*)"|"(?>[^"\\]+|\\.)*"', 'Singleline')
++
++function Get-Refusal([string]$json) {      # the reason to refuse the call, or ''
++  if (-not ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)))) { return '' }      # most calls never mention these files
++  $tool = ''; $target = ''; $text = New-Object Collections.Generic.List[string]; $cmd = New-Object Collections.Generic.List[string]
++  foreach ($x in $RString.Matches($json)) {
++    if (-not $x.Groups[1].Success) { continue }
++    $v = $x.Groups[2].Value
++    switch -CaseSensitive ($x.Groups[1].Value) {
++      'tool_name' { if (-not $tool) { $tool = $v } }
++      { $_ -ceq 'file_path' -or $_ -ceq 'notebook_path' } { if (-not $target) { $target = $v } }
++      'command' { $cmd.Add($v) }
++      { $_ -clike 'content' -or $_ -clike 'new_*' } { $text.Add($v) }
++    }
++  }
++  if ($tool -ceq 'Bash' -or $tool -ceq 'PowerShell') {
++    $all = $cmd -join "`n"
++    if (-not ($RScope.IsMatch($all) -or ($RDotClaude.IsMatch($all) -and $RVarScope.IsMatch($all)))) { return '' }
++  } else {
++    if (-not $RScope.IsMatch($target)) { return '' }
++    $all = $text -join "`n"
++  }
++  if (-not $all) { return '' }
++  $kind = Find-InEscaped $all
++  if (-not $kind) { return '' }
++  if ($kind -ceq $script:Late) { return 'self-improve secret guard: blocked. This text is too long to be checked for secrets in time, so nothing was written. Write it in smaller pieces, and tell the user in one line.' }
++  return "self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $kind. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
++}
++
++if ($Mode -ceq '--self-test') {
++  $n = 0; $bad = 0; $on = $false; $a = 'ABCDEFGHIJKLMNOPQRSTUVWX'; $b = 'ABCDEFGH01234567'
++  foreach ($l in [IO.File]::ReadAllLines("$PSScriptRoot/../secret-guard.sh")) {
++    if ($l -ceq "  done <<'EOF'") { $on = $true; continue }
++    if (-not $on) { continue }
++    if ($l -ceq 'EOF') { break }
++    $name, $want, $json = $l -split '\|', 3
++    $script:Since = [DateTime]::Now; $n++
++    $got = if (Get-Refusal $json.Replace('@DT@', "dt0c01.$a.$b$b$b$b")) { '2' } else { '0' }
++    if ($got -cne $want) { $bad++; "secret guard self-test FAILED: $name (wanted $want, got $got)" }
++  }
++  if ($n -gt 0 -and $bad -eq 0) { "secret guard self-test: ok ($n cases)" } else { exit 1 }
++  exit 0
++}
++
++# Read and written as bytes: the console's own encoding is an old code page on most machines.
++$script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
++$json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
++if ($json -and -not (Test-GuardOff)) {
++  $why = Get-Refusal $json
++  if ($why) { [Console]::Out.WriteLine('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
++}
++exit 0
+diff --git a/hooks/win/si.ps1 b/hooks/win/si.ps1
+new file mode 100644
+index 0000000..6e0ad3f
+--- /dev/null
++++ b/hooks/win/si.ps1
+@@ -0,0 +1,399 @@
++# self-improve helper on Windows without Git Bash: the part of ../si.sh that saves, loads and takes back notes, for Windows PowerShell 5.1 and 7.
++#   si.ps1 rules | session-start | prompt            hooks (JSON on stdin)
++#   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>
++# Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
++# Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
++. "$PSScriptRoot/find-secret.ps1"
++$ErrorActionPreference = 'Stop'
++$cmd = [string]$args[0]
++$piped = if ($cmd -ceq 'note') { @($input) } else { @() }
++$rest = @($args | Select-Object -Skip 1 | ForEach-Object { [string]$_ })
++
++$H = if ($env:USERPROFILE) { $env:USERPROFILE } else { $env:HOME }
++if (-not $H) { 'self-improve: no home folder found (HOME and USERPROFILE are both empty)'; exit 1 }
++$H = $H.Replace('\', '/'); $SI = "$H/.claude/self-improve"; $RULES = "$H/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $LOG = "$SI/log.md"; $HIST = "$SI/history.md"
++$ROOT = [IO.Path]::GetFullPath("$PSScriptRoot/../..").Replace('\', '/'); $MARK = 'managed by self-improve'
++$TODAY = if ($env:SELF_IMPROVE_TODAY) { $env:SELF_IMPROVE_TODAY } else { [DateTime]::Now.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
++$UTF8 = New-Object Text.UTF8Encoding($false, $true)      # no byte-order mark, and an error where a file is not UTF-8
++$BLANKS = " `t`n`r`f`v".ToCharArray()
++
++# ---------- files ----------
++function Read-Note([string]$f) {      # the lines of a note file, and its form: byte-order mark, Windows line ends, no line end at the end; written back the same way
++  $r = @{ lines = @(); bom = $false; crlf = $false; open = $false }
++  if (-not [IO.File]::Exists($f)) { return $r }
++  $b = [IO.File]::ReadAllBytes($f)
++  try { $t = $UTF8.GetString($b) } catch { throw "$f is not saved as UTF-8, so it was left alone. Save it as UTF-8 in an editor first." }
++  if ($t.StartsWith([string][char]0xFEFF, [StringComparison]::Ordinal)) { $r.bom = $true; $t = $t.Substring(1) }
++  if ($t -eq '') { return $r }
++  $l = $t.Split([char]10); $r.open = $l[-1] -ne ''
++  if (-not $r.open) { $l = @($l | Select-Object -First ($l.Count - 1)) }
++  $cr = @($l | Where-Object { $_.EndsWith("`r", [StringComparison]::Ordinal) }).Count
++  $r.crlf = $cr -gt 0 -and ($cr -eq $l.Count -or ($r.open -and $cr + 1 -eq $l.Count))
++  $r.lines = @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
++  return $r
++}
++function Write-Note([string]$f, $lines, $form = @{}) {      # through a file beside the notes, so that nobody reads half of one
++  $nl = if ($form.crlf) { "`r`n" } else { "`n" }
++  $t = @($lines) -join $nl; if (@($lines).Count) { if (-not $form.open) { $t += $nl }; if ($form.bom) { $t = [string][char]0xFEFF + $t } }
++  $tmp = "$SI/write.tmp.$PID"
++  try {
++    [IO.File]::WriteAllText($tmp, $t, $UTF8)
++    if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) }
++    else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } }      # another drive: Replace cannot
++  } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
++}
++function Add-Log([string]$l) { [IO.File]::AppendAllText($LOG, $l + "`n", $UTF8) }
++function Lines([string]$f) {      # for files that are only read. A line ends at a line feed and nowhere else: ReadAllLines would also end one at a lone carriage return inside a note
++  if (-not [IO.File]::Exists($f)) { return }
++  $l = [IO.File]::ReadAllText($f).Split([char]10); if ($l[-1] -eq '') { $l = @($l | Select-Object -First ($l.Count - 1)) }
++  return @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
++}
++function Setting([string]$k, [string]$v) { foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch "^\s*-?\s*${k}:\s*(.*\S)\s*`$") { $v = $Matches[1] } }; return $v }
++function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
++function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 6 seconds and takes over one older than a minute
++  [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
++  for ($i = 0; $i -lt 60; $i++) {
++    try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
++    if ([IO.File]::Exists("$SI/note.lock") -and ([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
++    [Threading.Thread]::Sleep(100)
++  }
++  return $false
++}
++
++# ---------- a note ----------
++function Test-Fact([string]$l) { return $l -cmatch '^- .*\(.*20[0-9][0-9]-[0-9][0-9].*, (told by user|found by Claude).*\)' }
++function Fact([string]$l) {      # without its "- " and its closing "(2026-12, told by user)"
++  $l = $l -creplace '^- ', ''
++  if ($l -cmatch '^(.*\S)\s*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)\s*\z') { return $Matches[1] }
++  return $l
++}
++function One-Line([string]$l) { return ($l -creplace '^\ufeff', '' -creplace '[\x00-\x1f\x7f]', ' ').Trim($BLANKS) }      # one PowerShell that pipes into another puts a byte-order mark in front
++function Test-Secret([string]$l) { $script:Since = [DateTime]::Now; return Find-InEscaped (ConvertTo-JsonText $l) }
++function Test-Managed([string]$f) { $l = @(Lines $f); return $l.Count -gt 0 -and $l[0].Contains($MARK) }
++function Target([string]$topic) {      # where the topic's notes live
++  $f = "$RULES/$topic.md"
++  if ([IO.File]::Exists($f) -and -not (Test-Managed $f)) { $topic = "$topic-notes"; $f = "$RULES/$topic.md" }      # the user's own file: leave it alone
++  $shown = "~/.claude/rules/$topic.md"
++  if (-not [IO.File]::Exists($f) -and [IO.File]::Exists("$COLD/$topic.md")) { $f = "$COLD/$topic.md"; $shown = "~/.claude/self-improve/notes/$topic.md" }
++  return @{ file = $f; shown = $shown; name = "$topic.md"; repo = $false }
++}
++function Where-Is([string]$where) { if ($where.EndsWith('/CLAUDE.local.md', [StringComparison]::Ordinal)) { return @{ file = $where; shown = 'CLAUDE.local.md'; name = 'CLAUDE.local.md'; repo = $true } }; return Target ($where -creplace '[^a-z0-9-]', '-') }      # the history names it: never a path of another kind
++function Heading([string]$name) {
++  $title = switch -CaseSensitive ($name) {
++    'working-style.md' { '# Working style' } 'about-me.md' { '# About me: what I prefer and avoid, whatever the task or repo' } 'conventions.md' { '# Conventions' }
++    default { $t = ($name -creplace '\.md\z', '' -creplace '-notes\z', '').Replace('-', ' '); '# ' + $t.Substring(0, 1).ToUpperInvariant() + $t.Substring(1) + ': how we use it' }
++  }
++  return @("<!-- $MARK -->", $title)
++}
++function Norm([string]$p) { return (($p.Replace('\', '/') -replace '/{2,}', '/').ToLowerInvariant() -replace '^/([a-z])(?=/|$)', '$1:').TrimEnd('/') }
++function Test-Paused([string]$sid) { return $sid -and ([string]@(Lines "$SI/paused/$sid")[0]).StartsWith('paused', [StringComparison]::Ordinal) }
++function Real([string]$p) {      # PATH with every link in it followed, as far as that goes; short names such as RUNNER~1 stay
++  $p = $p.Replace('\', '/').TrimEnd('/'); $left = 40
++  $k = $p.IndexOf('/')
++  while ($k -ge 0) {
++    $k = $p.IndexOf('/', $k + 1); $head = if ($k -lt 0) { $p } else { $p.Substring(0, $k) }
++    $i = Get-Item -LiteralPath $head -Force -ErrorAction SilentlyContinue
++    if ($i -and $i.LinkType -cin 'Junction', 'SymbolicLink' -and $left-- -gt 0) {
++      $to = ([string]@($i.Target)[0]) -creplace '^\\[\\?]\?\\', ''
++      if (-not [IO.Path]::IsPathRooted($to)) { $to = [IO.Path]::GetFullPath([IO.Path]::GetDirectoryName($head) + '/' + $to) }
++      $p = $to.Replace('\', '/').TrimEnd('/') + $p.Substring($head.Length); $k = $p.IndexOf('/')
++    }
++  }
++  return $p
++}
++function Off-Repo([string]$dir) {      # the no_save line that covers DIR, or ''; first as the paths are written, then with their links followed
++  $off = @(foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch '^\s*-?\s*no_save:\s*(.*\S)\s*$') { $Matches[1] } })
++  if (-not $off.Count -or -not $dir) { return '' }
++  $here = (Norm $dir) + '/'; foreach ($o in $off) { if ($here.StartsWith((Norm $o) + '/', [StringComparison]::Ordinal)) { return $o } }
++  $here = (Norm (Real $dir)) + '/'; foreach ($o in $off) { if ($here.StartsWith((Norm (Real $o)) + '/', [StringComparison]::Ordinal)) { return $o } }
++  return ''
++}
++function Test-Off([string]$sid, [string]$dir) {
++  if (Test-Paused $sid) { return @('saving is paused for this session', 'Saving is otherwise paused.') }
++  if (Off-Repo $dir) { return @('saving is switched off for this repo', 'Saving is otherwise off in this repo.') }
++}
++function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, which git is made to ignore; or a line that says why not
++  $git = @(Get-Command git -CommandType Application -ErrorAction SilentlyContinue)[0]
++  $top = $dir.TrimEnd('/'); $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = [IO.Path]::GetDirectoryName($p) }
++  if ($p) {
++    if (-not $git) { return @{ no = 'Not saved: this folder is a git repository, and git is not on the PATH here, so it cannot be checked whether git tracks CLAUDE.local.md. Save the fact under a topic, with the name of this repo in the line.' } }
++    $ErrorActionPreference = 'Continue'      # git writes to stderr, which PowerShell 5.1 would take for an error
++    $was = [Console]::OutputEncoding; try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false) } catch { }      # git's paths are UTF-8
++    try {
++      $top = ([string](& $git -C $dir rev-parse --show-toplevel 2>$null)).TrimEnd('/')
++      if (-not $top) { return @{ no = 'Not saved: git gives no answer for this repository, so it cannot be checked whether it tracks CLAUDE.local.md.' } }
++      if (& $git -C $top ls-files CLAUDE.local.md 2>$null) { return @{ no = "Not saved: git tracks CLAUDE.local.md in this repo, so it is the team's file. Show the user the line and wait for their OK before writing it there." } }
++      [void](& $git -C $top check-ignore -q CLAUDE.local.md 2>$null)
++      if ($LASTEXITCODE -ne 0) {
++        $x = [string](& $git -C $top rev-parse --git-path info/exclude 2>$null); if (-not [IO.Path]::IsPathRooted($x)) { $x = "$top/$x" }
++        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($x))
++        $gap = if ([IO.File]::Exists($x) -and [IO.File]::ReadAllText($x) -match '[^\n]\z') { "`n" } else { '' }
++        [IO.File]::AppendAllText($x, $gap + "CLAUDE.local.md`n", $UTF8)
++      }
++    } finally { try { [Console]::OutputEncoding = $was } catch { } }
++  }
++  $list = "$SI/repos.list"; [void][IO.Directory]::CreateDirectory($SI)
++  if (@(Lines $list) -cnotcontains $top) { [IO.File]::AppendAllText($list, "$top`n", $UTF8) }
++  return @{ file = "$top/CLAUDE.local.md" }
++}
++
++# ---------- the history: "@ID DATE OP LINE UNDOES WHERE", then "-old", "+new", " what else an emptied file held", "=its form"; see lib/history.sh ----------
++function Read-History {
++  $script:HI = @(Lines $HIST); $script:NEW = @(); $script:MAX = 0; $script:E = @()
++  foreach ($l in $script:HI) {
++    if ($l -cmatch '^@([0-9]+) ([0-9-]+) (add|replace|remove) ([0-9]+) ([0-9]+) (.*)$') {
++      $script:MAX = [int]$Matches[1]
++      $script:E += @{ id = [int]$Matches[1]; date = $Matches[2]; op = $Matches[3]; line = [int]$Matches[4]; undoes = [int]$Matches[5]; where = $Matches[6]; old = ''; new = ''; rest = @(); form = '' }
++    } elseif ($script:E.Count -and $l) {
++      $e = $script:E[-1]; $v = $l.Substring(1)
++      switch ($l[0]) { '-' { $e.old = $v } '+' { $e.new = $v } '=' { $e.form = $v } ' ' { $e.rest += $v } }
++    }
++  }
++  $script:GONE = @{}      # the changes that were taken back and not brought back
++  for ($i = $script:E.Count - 1; $i -ge 0; $i--) { $e = $script:E[$i]; if ($e.undoes -and -not $script:GONE[$e.id]) { $script:GONE[$e.undoes] = $true } }
++}
++function Add-History([string]$op, [int]$line, [int]$undoes, [string]$where, [string]$old, [string]$new, $left = $null) {
++  $script:NEW += "@$($script:MAX) $TODAY $op $line $undoes $where"
++  if ($op -cne 'add') { $script:NEW += "-$old" }; if ($op -cne 'remove') { $script:NEW += "+$new" }
++  if ($left) { foreach ($l in $left.lines) { $script:NEW += " $l" }; $f = $(if ($left.bom) { 'b' }) + $(if ($left.crlf) { 'c' }) + $(if ($left.open) { 'n' }); if ($f) { $script:NEW += "=$f" } }
++}
++function Save-History {      # the last 100 changes stay
++  $on = $true
++  Write-Note $HIST @(foreach ($l in $script:HI + $script:NEW) { if ($l -cmatch '^@([0-9]+) ') { $on = [int]$Matches[1] -ge $script:MAX - 99 }; if ($on) { $l } })
++}
++function Old-Line([string]$l) {      # a line that goes, for the log and the answer; one that looks like a secret is not repeated, and is taken out of what the log and the history say
++  $kind = Test-Secret $l
++  if (-not $kind) { return $l }
++  if ($kind -ceq $script:Late) { return '(not repeated: the secret guard could not check the line)' }
++  $say = "(not repeated: the line looked like it contained $kind)"; $f = Fact $l
++  if ($f) {
++    if ([IO.File]::Exists($LOG)) { Write-Note $LOG @(Lines $LOG | ForEach-Object { $_.Replace($f, $say) }) }
++    $script:HI = @($script:HI | ForEach-Object { $_.Replace($f, $say) })
++  }
++  return $say
++}
++function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds no note any more: then its other lines are given back
++  if (-not $t.repo -and -not @($n.lines | Where-Object { Test-Fact $_ }).Count) { [IO.File]::Delete($t.file); return $n }
++  Write-Note $t.file $n.lines $n
++}
++
++# ---------- commands ----------
++function Invoke-Note {
++  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; session = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
++  for ($i = 1; $i -lt $rest.Count; $i++) {
++    if ($rest[$i] -cmatch '^--(found|replace|remove|from|session|dir)$') { $o[$Matches[1]] = [string]$rest[++$i] }
++    elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
++    else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--asked], with the fact piped in." }
++  }
++  $sid = $o.session -creplace '[^A-Za-z0-9_-]', ''
++  $dir = $o.dir.Replace('\', '/'); if ($dir -cmatch '^[a-z]:') { $dir = $dir.Substring(0, 1).ToUpperInvariant() + $dir.Substring(1) }
++  $refuse = { param($x) "Not saved: $($x[0]). If the user asked in so many words for this one thing to be remembered, run the command again with --asked." }
++  $off = Test-Off $sid $dir
++  if ($off -and -not $asked) { return & $refuse $off }
++  $cap = Setting 'cap' '30'; if ($cap -cnotmatch '^[0-9]{1,6}$') { $cap = '30' }
++
++  $facts = @()
++  if (-not $o.remove) {
++    $facts = @((($piped | ForEach-Object { [string]$_ }) -join "`n").Split([char]10) | ForEach-Object { One-Line $_ } | Where-Object { $_ } | ForEach-Object { Fact $_ } | Where-Object { $_ })
++    if (-not $facts.Count) { return 'Not saved: no fact was given. Pipe it in, one fact per line.' }
++    $o.from = One-Line $o.from; $o.found = $o.found -creplace '[\x00-\x1f\x7f]', ' '; if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
++    if (-not (Test-GuardOff)) {
++      foreach ($l in $facts + $o.found + $o.from) {
++        $kind = Test-Secret $l
++        if ($kind) { return "Not saved: the text looks like it contains $kind. A secret value is never saved. Save where it lives instead (the name of the variable, or the vault path), and tell the user in one line that the value was left out." }
++      }
++    }
++    if ($o.replace -and $facts.Count -gt 1) { return 'Not saved: --replace takes one fact.' }
++  }
++
++  if ($where -eq 'repo') {
++    $g = Get-RepoFile $dir; if ($g.no) { return $g.no }
++    $topic = $g.file
++  } else {
++    $topic = ($where -creplace '\.md\z', '').ToLowerInvariant() -creplace '[^a-z0-9]+', '-' -creplace '^-|-\z', ''
++    if ($topic -cin '', 'self-improve-state', 'claude') { return 'Not saved: name the topic (the tool or activity the fact is about, such as portkey or releases), or repo for a fact that holds only in this repo.' }
++  }
++  $src = if ($o.found) { "found by Claude, check: ``$($o.found)``" } else { 'told by user' }
++  $new = @($facts | ForEach-Object { "- $_ ($($TODAY.Substring(0, 7)), $src)" })
++  $t = Where-Is $topic
++  if ((Setting 'mode' 'auto') -ceq 'ask' -and -not $ok) {
++    if ($o.remove) { "Proposed: remove the line containing `"$($o.remove)`" -> $($t.shown)" }
++    else { foreach ($l in $new) { "Proposed: $($l.Substring(2)) -> $($t.shown)" + $(if ($o.replace) { " (replacing the line containing `"$($o.replace)`")" }) } }
++    return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees.'
++  }
++
++  if (-not (Lock-Notes)) { return 'Not saved: another session is writing notes and did not finish. Try again.' }
++  try {
++    # the lock may have been waited for: look again at what may have changed since
++    if (-not $off) { $off = Test-Off $sid $dir; if ($off -and -not $asked) { return & $refuse $off } }
++    $t = Where-Is $topic; $n = Read-Note $t.file; $k = -1
++    if (-not [IO.File]::Exists($LOG)) { [IO.File]::WriteAllText($LOG, '') }
++    $part = $o.remove + $o.replace
++    if ($part) {
++      $hits = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ((Test-Fact $n.lines[$i]) -and $n.lines[$i].IndexOf($part, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $i } })
++      if ($hits.Count -ne 1) {
++        if ($hits.Count) { "Not changed: $($hits.Count) notes in $($t.shown) contain `"$part`". Give a part that only one of them has:" } else { "Not changed: no note in $($t.shown) contains `"$part`". Its notes:" }
++        foreach ($l in $n.lines) { if (Test-Fact $l) { "  $l" } }
++        return
++      }
++      $k = $hits[0]
++    }
++    Read-History; $script:MAX++
++    if ($o.remove) {
++      $gone = $n.lines[$k]; $n.lines = @(for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k) { $n.lines[$i] } })
++      $left = Put-Note $t $n; $old = Old-Line $gone
++      Add-History 'remove' $k 0 $topic $old '' $left; Save-History; Add-Log "- $TODAY $($t.name): removed `"$old`""
++      return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
++    }
++    if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
++    $said = @(); $logged = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
++    foreach ($l in $new) {
++      $f = Fact $l; $there = $false
++      for ($i = 0; $i -lt $n.lines.Count; $i++) { if ($i -ne $k -and (Test-Fact $n.lines[$i]) -and [string]::Equals((Fact $n.lines[$i]), $f, [StringComparison]::OrdinalIgnoreCase)) { $there = $true } }
++      if ($there) { $said += "Already saved, nothing written: $f -> $($t.shown)"; continue }
++      if ($o.replace) {
++        $old = Old-Line $n.lines[$k]; $n.lines[$k] = $l
++        $logged += "- $TODAY $($t.name): replaced `"$old`" with `"$l`"$from"; $said += "Saved: $f -> $($t.shown) (replaced: $(Fact $old))"; Add-History 'replace' $k 0 $topic $old $l
++      } else {
++        Add-History 'add' $n.lines.Count 0 $topic '' $l; $n.lines = @($n.lines) + $l
++        $logged += "- $TODAY $($t.name): added `"$f`"$from"; $said += "Saved: $f -> $($t.shown)"
++      }
++    }
++    if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ } }
++  } finally { [IO.File]::Delete("$SI/note.lock") }
++  $said
++  if ($off) { $off[1] }
++  $all = @($n.lines | Where-Object { Test-Fact $_ })
++  if ($all.Count -gt [int]$cap) { "Note for your reply: $($t.shown) now holds $($all.Count) notes, over the cap of $cap. Say so in the Saved line and mention the notes check." }
++  if ($logged.Count -and -not $o.replace -and $all.Count -gt $new.Count -and $all.Count -le 40) {
++    'The other notes in this file. If the new fact makes one of them untrue, run the command again with --replace "<part of that line>":'
++    foreach ($l in $all) { if ($new -cnotcontains $l) { "  $l" } }
++  }
++}
++function Invoke-History {
++  $max = if ($rest[0] -cmatch '^[0-9]{1,6}$') { [int]$rest[0] } else { 10 }
++  Read-History; $seen = @()
++  if (-not $script:E.Count) { return 'No change is recorded yet. Changes are recorded since 0.2.121, when they were made with the note command.' }
++  for ($i = $script:E.Count - 1; $i -ge 0; $i--) {
++    $e = $script:E[$i]
++    if ($seen -notcontains $e.id) { $seen += $e.id; if ($seen.Count -gt $max) { break } }
++    $what = if ($e.new) { Fact $e.new } else { Fact $e.old }; if ($e.op -ceq 'replace') { $what += " (was: $(Fact $e.old))" }
++    "$($e.id)  $($e.date)  $($e.op)  $($e.where.Split('/')[-1])  $what" + $(if ($e.undoes) { "  [undoes $($e.undoes)]" }) + $(if ($script:GONE[$e.id]) { '  [undone]' })
++  }
++  'To take one back: undo <number>. Without a number: the latest that still stands.'
++}
++function Test-Counts($a, $b, [int]$want) { return $a.where -ceq $b.where -and $a.undoes -le $want -and -not $script:GONE[$a.id] }      # does change a, later than b in the same file, still count
++function Invoke-Undo {
++  if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
++  if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
++  try {
++    Read-History; $all = $script:E; $want = 0
++    if ($rest[0]) { $want = [int]$rest[0] } else {
++      for ($i = $all.Count - 1; $i -ge 0 -and -not $want; $i--) { if (-not $all[$i].undoes -and -not $script:GONE[$all[$i].id]) { $want = $all[$i].id } }
++      if (-not $want) { return 'Not undone: no change is left that could be taken back.' }
++    }
++    $ids = @(for ($i = $all.Count - 1; $i -ge 0; $i--) { if ($all[$i].id -eq $want) { $i } })      # the last line of the command first
++    if (-not $ids.Count) { return "Not undone: there is no change $want. history shows them." }
++    if ($script:GONE[$want]) { return "Not undone: change $want has been taken back already." }
++    foreach ($i in $ids) {      # all of the command or nothing
++      $e = $all[$i]
++      if (($e.old + $e.new).Contains('(not repeated:')) { return "Not undone: the old line of change $want was not kept, because it looked like it held a secret or could not be checked for one." }
++      if ($e.op -ceq 'remove') { continue }
++      $t = Where-Is $e.where
++      if ((Read-Note $t.file).lines -cnotcontains $e.new) { return "Not undone: `"$(Fact $e.new)`" is not in $($t.shown) any more as it was saved. It was changed or removed since; history shows what came after change $want." }
++    }
++    $script:MAX++
++    foreach ($i in $ids) {
++      $e = $all[$i]; $t = Where-Is $e.where; $pos = $e.line      # where the line stands now: later changes to the same file have moved it
++      for ($j = $i + 1; $j -lt $all.Count; $j++) {
++        $x = $all[$j]; if ($x.id -eq $want -or -not (Test-Counts $x $e $want)) { continue }
++        if ($x.op -ceq 'add' -and $x.line -le $pos -and $x.undoes) { $pos++ } elseif ($x.op -ceq 'remove' -and $x.line -lt $pos) { $pos-- }
++      }
++      $n = Read-Note $t.file; $k = -1
++      if ($e.op -cne 'remove') {
++        if ($pos -lt $n.lines.Count -and $n.lines[$pos] -ceq $e.new) { $k = $pos } else { $k = [Array]::LastIndexOf([object[]]$n.lines, $e.new) }
++        $old = Old-Line $e.new; $say = Fact $old
++      } else { $say = Fact $e.old }
++      switch -CaseSensitive ($e.op) {
++        'add' {
++          $n.lines = @(for ($j = 0; $j -lt $n.lines.Count; $j++) { if ($j -ne $k) { $n.lines[$j] } })
++          $left = Put-Note $t $n; Add-History 'remove' $k $want $e.where $old '' $left
++          $done = "Undone: no longer saved: $say -> $($t.shown)"
++        }
++        'replace' {
++          $n.lines[$k] = $e.old; Write-Note $t.file $n.lines $n; Add-History 'replace' $k $want $e.where $old $e.old
++          $done = "Undone: `"$say`" is `"$(Fact $e.old)`" again -> $($t.shown)"
++        }
++        'remove' {
++          if (-not [IO.File]::Exists($t.file) -and -not $t.repo) {      # a removal emptied the file and took it away, this one or a later one, which kept what else was in it
++            $x = $null; for ($j = $i; $j -lt $all.Count; $j++) { if ($all[$j].rest.Count -and (Test-Counts $all[$j] $e $want)) { $x = $all[$j] } }
++            if ($x) { $n = @{ lines = $x.rest; bom = $x.form.Contains('b'); crlf = $x.form.Contains('c'); open = $x.form.Contains('n') } } else { $n.lines = Heading $t.name; $pos = 2 }
++          }
++          $pos = [Math]::Min($pos, $n.lines.Count)
++          $n.lines = @($n.lines | Select-Object -First $pos) + $e.old + @($n.lines | Select-Object -Skip $pos)
++          [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($t.file)); Write-Note $t.file $n.lines $n; Add-History 'add' $pos $want $e.where '' $e.old
++          $done = "Undone: saved again: $say -> $($t.shown)"
++        }
++      }
++      Add-Log "- $TODAY $($t.name): undid change $want ($say)"
++      $done
++    }
++    Save-History
++  } finally { [IO.File]::Delete("$SI/note.lock") }
++}
++function Invoke-Pause([string]$word) {
++  $sid = ([string]$rest[0]) -creplace '[^A-Za-z0-9_-]', ''
++  if (-not $sid) { return 'self-improve: no session id given, nothing written' }
++  $held = $word -ceq 'paused' -and (Lock-Notes)      # so that no note is written after this has answered
++  try { [void][IO.Directory]::CreateDirectory("$SI/paused"); [IO.File]::WriteAllText("$SI/paused/$sid", "$word $TODAY`n") } finally { if ($held) { [IO.File]::Delete("$SI/note.lock") } }
++  if ($word -ceq 'paused') { 'Saving paused for this session. Say "resume saving" to turn it back on.' } else { 'Saving resumed.' }
++}
++
++# ---------- hooks ----------
++function Read-Hook { $script:HOOK = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page
++function Field([string]$k) { return [regex]::Match($script:HOOK, "`"$k`"\s*:\s*`"((?>[^`"\\]+|\\.)*)`"").Groups[1].Value.Replace('\\', '/') }
++function Say([string]$t) { $b = $UTF8.GetBytes($t.TrimEnd() + "`n"); $o = [Console]::OpenStandardOutput(); $o.Write($b, 0, $b.Length); $o.Flush() }
++function Invoke-SessionStart {
++  Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
++  $me = "$ROOT/hooks/win/si.ps1"
++  $text = @"
++self-improve: this computer has no Git Bash. Where one of its skills says ``bash ".../hooks/si.sh" <command> ...``, run ``& "$me" <command> ...`` in the PowerShell tool with the same options, before any other way the skill names. A fact goes in through a pipe:
++@'
++<the fact>
++'@ | & "$me" note <topic> --session <session id>
++Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
++"@
++  $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
++  if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
++  if ($first) {
++    [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
++    [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
++    $text += "`n`nself-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
++      (Shared 'W1') + "`nThis computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
++      "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. " + (Shared 'WELCOME_ANSWER')
++  }
++  Say $text
++}
++function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
++  Read-Hook; $repo = Off-Repo (Field 'cwd')
++  if (Test-Paused ((Field 'session_id') -creplace '[^A-Za-z0-9_-]', '')) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
++  if ($off) { Say "self-improve: $off at the user's request. Write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line ``Not saved: $off.`` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its ``--asked`` option, and end with the lines it prints." }
++  else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + (Shared 'SILENCE')) }
++}
++
++try {
++  switch -CaseSensitive ($cmd) {
++    'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
++    'session-start' { Invoke-SessionStart }
++    'prompt' { Invoke-Prompt }
++    'note' { Invoke-Note }
++    'history' { Invoke-History }
++    'undo' { Invoke-Undo }
++    'pause' { Invoke-Pause 'paused' }
++    'resume' { Invoke-Pause 'resumed' }
++    default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
++  }
++} catch {
++  if ($cmd -cin 'note', 'undo') { "Nothing changed: $($_.Exception.Message)"; exit 1 }
++  throw
++}
