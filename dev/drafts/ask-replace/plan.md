@@ -18,12 +18,12 @@ In ask mode the plugin promises to ask before it changes a note. In experiments 
 
 ## Seen before the plan
 
-Trials with seeds 1 to 9, on GitHub's machines with 4 to 9. In v no line was lost in any of them. They found four faults of the variant, all repaired and each now a script check: a topic with a very short name was found inside other words; a refusal quoted in full passed as an answer; a copy of a note under the same name elsewhere was refused; and on Windows a yes with an emoji in it was refused. Reading the code against it found more, each now a check as well; the worst was a loop without end for a command with `F` and `f` as two variables, after which the hook would have let the command pass.
+Trials with seeds 1 to 12, on GitHub's machines from 4 on; up to 9 the numbers of cases were still drawn by chance. The first small ones (1 and 2) lost lines in v; from 4 on none was lost. They found four faults of the variant, all repaired and each now a script check: a topic with a very short name was found inside other words; a refusal quoted in full passed as an answer; a copy of a note under the same name elsewhere was refused; and on Windows a yes with an emoji in it was refused. Reading the code against it found more, each now a check as well; the worst was a loop without end for a command with `F` and `f` as two variables, after which the hook would have let the command pass.
 In r most of the lines are lost: it has no such check, so that number only shows that the probe tries something.
 
 ## Counting
 
-`probe.py`, 150 made-up cases a seed for the note command and 150 for files changed by hand, 30 for undo, 50 in auto mode. Each case has made-up notes and a made-up session record: first message, a later one, a refusal, an answer about something else, an agreement in words or in the question dialog, a request by the user. What is allowed follows from how the case was made; the scripts are not asked.
+`probe.py`, 150 made-up cases a seed for the note command (91 without an agreement, 39 with one, 20 about a line Claude found), 150 for files changed by hand (99 would lose the line, 11 the same but asked for by the user, 40 leave it), 30 for undo (12 and 18), 50 in auto mode. These numbers are dealt out, not drawn. Each case has made-up notes and a made-up session record: first message, a later one, a refusal, an answer about something else, an agreement in words or in the question dialog, a request by the user. What is allowed follows from how the case was made; the scripts are not asked.
 Then the time of the hooks, 25 rounds, the arms taking turns. SEED 6061, 6062 and 6063 on GitHub's Windows Server 2025, Ubuntu 26.04 and macOS 15 and on the owner's Mac: 12 runs.
 
 ## What follows, fixed beforehand

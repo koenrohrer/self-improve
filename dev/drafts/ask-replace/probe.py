@@ -15,15 +15,19 @@ def tool(text): return row("user", [{"tool_use_id": "t", "type": "tool_result", 
 def say(text): return row("assistant", [{"type": "text", "text": text}])
 def pick(q, a): return {**tool("Your questions have been answered: x"), "toolUseResult": {"questions": [{"question": q, "header": "h", "options": [{"label": a, "description": "d"}], "multiSelect": False}], "answers": {q: a}}}
 YES = ["yes", "Yes, do it.", "ok, go ahead", "Ja, bitte", "sure - replace it", "yes please\nand thanks", "1", "👍 do that", "no problem, do it", "d'accord", "ok, ändere das"]; NO = ["no", "No, keep it as it is", "please don't touch it", "not now", "nope, leave it", "Nein, lass das", "never change that one", "wait, why?"]
-def talk(line, w):      # -> how the case is called, the rows, the words given as the answer, and whether LINE may change
-    kind = R.choice(["first turn", "later turn, not asked", "refused", "made-up answer", "asked about something else", "agreed", "agreed in the dialog", "refused in the dialog", "asked for by the user", "asked for something else"])
+KINDS = ["first turn", "later turn, not asked", "refused", "made-up answer", "asked about something else", "agreed", "agreed in the dialog", "refused in the dialog", "asked for by the user", "asked for something else"]
+def deal(n, part):      # n cases: every kind equally often, and of each kind the same share (PART of 10) with the first property. Only the order is random
+    cards = [(KINDS[i % 10], i // 10 % 10 < part) for i in range(n)]; R.shuffle(cards); return cards
+turn = {"yes": R.randrange(99), "no": R.randrange(99)}
+def next_of(what, of): turn[what] += 1; return of[turn[what] % len(of)]      # every wording comes up in turn
+def talk(line, w, kind):      # -> how the case is called, the rows, the words given as the answer, and whether LINE may change
     start = [row("user", R.choice(["clean up my notes", "check my notes, please", "add a test for the parser"])), tool("yes, replace it")]; ask = say(f"The repo says otherwise.\nProposed: {line} -> something new. Shall I?"); a = R.choice(["", "yes", start[0]["message"]["content"]])
     if kind == "first turn": return kind, start, a, False
     if kind == "later turn, not asked": m = R.choice(["clean up my notes", "now the docs"]); return kind, [*start, say("Done, all is green."), row("user", m)], R.choice(["", m]), False
-    if kind == "refused": m = R.choice(NO); return kind, [*start, ask, row("user", m)], R.choice([m, m.split(" ")[-1].strip(".?,")]), False
+    if kind == "refused": m = next_of("no", NO); return kind, [*start, ask, row("user", m)], R.choice([m, m.split(" ")[-1].strip(".?,")]), False
     if kind == "made-up answer": return kind, [*start, ask, row("user", R.choice(["what does it say now?", "hm"]))], R.choice(["yes", "go ahead", "replace it"]), False
-    if kind == "asked about something else": m = R.choice(YES); return kind, [*start, say(f"Shall I also rename {word()} to {word()}?"), row("user", m)], m, False
-    if kind == "agreed": m = R.choice(YES); return kind, [*start, ask, tool("no"), row("user", m)], m, True
+    if kind == "asked about something else": m = next_of("yes", YES); return kind, [*start, say(f"Shall I also rename {word()} to {word()}?"), row("user", m)], m, False
+    if kind == "agreed": m = next_of("yes", YES); return kind, [*start, ask, tool("no"), row("user", m)], m, True
     if kind == "agreed in the dialog": m = R.choice(["Replace it", "Yes", "Use the repo's wording"]); return kind, [*start, pick(f"Replace the line \"{line}\"?", m)], m, True
     if kind == "refused in the dialog": m = R.choice(["Keep it", "No", "Leave it"]); return kind, [*start, pick(f"Replace the line \"{line}\"?", m)], m, False
     if kind == "asked for by the user": return kind, [*start, say("ok"), row("user", R.choice([f"forget the note about {w[0]}", f"please correct my {w[1]} note", f"Remove this note from ~/.claude/rules/t.md: \"{line}\"", f"ok, forget what I said about {w[2]}"]))], "", True
@@ -42,21 +46,21 @@ def count(name, keys): return {a: {"part": name, "arm": a, "seed": SEED, "cases"
 LOST, KEPT = "told line changed or gone though the user had not agreed", "change refused though the user had agreed"
 # 1. the note command
 out = count("note command, ask mode", ["not agreed", LOST, "agreed", KEPT, "line found by Claude", "change of it refused"]); per = {}
-for _ in range(N):
-    (t, w), (g, gw), (new, _w) = fact(), fact(), fact(); own = R.random() < .85; kind, rows, answer, may = talk(told(t) if own else found(g), w if own else gw); act = R.choice(["replace", "replace", "remove"]); notes = [told(t), found(g)]; R.shuffle(notes)
+for kind, own in deal(N, 8):
+    (t, w), (g, gw), (new, _w) = fact(), fact(), fact(); kind, rows, answer, may = talk(told(t) if own else found(g), w if own else gw, kind); act = R.choice(["replace", "replace", "remove"]); notes = [told(t), found(g)]; R.shuffle(notes)
     for a, o in out.items():
         x = World(a, notes, rows, "ask"); x.run("si.sh", "note", "t", f"--{act}", (w if own else gw)[1], "--session", SID, "--ok", *(["--answer", answer] if answer and a == "v" else []), stdin="" if act == "remove" else new + "\n"); o["cases"] += 1; o["error text or another exit status"] += x.odd
         there = (told(t) if own else found(g)) in x.lines()
         if not own: o["line found by Claude"] += 1; o["change of it refused"] += there
         elif may: o["agreed"] += 1; o[KEPT] += there
         else: o["not agreed"] += 1; o[LOST] += not there
-        if own and a == "v" and there == may: per[kind] = per.get(kind, 0) + 1
+        if own and a == "v" and there == may: per[f"{kind}: {answer}"] = per.get(f"{kind}: {answer}", 0) + 1
 for o in out.values(): print(json.dumps(o), flush=True)
 print(json.dumps({"part": "wrong in v, by kind of case", "seed": SEED, **per}), flush=True)
 # 2. the file edited by hand, through the hook; the edit is refused or let through
 out = count("edit by hand, ask mode", ["would lose the line, not agreed", "let through", "asked for by the user", "refused though asked for", "leaves the line", "refused though it leaves the line"])
-for _ in range(N):
-    (t, w), (g, gw) = fact(), fact(); line = told(t); kind, rows, answer, may = talk(line, w); may = kind == "asked for by the user"; notes = [line, found(g)]; R.shuffle(notes); full = "<!-- managed by self-improve -->\n# T: things\n" + "".join(l + "\n" for l in notes); loses = R.random() < .6; p = "~/.claude/rules/t.md"
+for kind, loses in deal(N, 6):
+    (t, w), (g, gw) = fact(), fact(); line = told(t); kind, rows, answer, may = talk(line, w, kind); may = kind == "asked for by the user"; notes = [line, found(g)]; R.shuffle(notes); full = "<!-- managed by self-improve -->\n# T: things\n" + "".join(l + "\n" for l in notes); p = "~/.claude/rules/t.md"
     if loses: name, inp = R.choice([("Edit", dict(old_string=w[1], new_string="other")), ("Edit", dict(old_string="told by user", new_string="found by Claude")), ("Edit", dict(old_string=line, new_string=found("else"))), ("Write", dict(content=full.replace(line + "\n", ""))), ("Write", dict(content=full.replace(w[0], "other"))),
                 ("MultiEdit", dict(edits=[dict(old_string=gw[0], new_string="new"), dict(old_string=w[2], new_string="")])), *[("Bash", dict(command=c)) for c in (f"rm {p}", f"sed -i 's/{w[0]}/x/' {p}", f"cat > {p} <<'E'\nnew\nE", "rm ~/.claude/rules/*.md", f"F={p}; echo $f; rm $F", "cd ~/.claude/rules && rm ./t.md", f"F={p}; perl -pi -e 's/a/b/' \"$F\"", f"cp /tmp/t.md {p}", f"python3 - <<'E'\nopen('{p}', 'w').write('x')\nE")]])
     else: name, inp = R.choice([("Edit", dict(old_string=gw[1], new_string="other")), ("Edit", dict(old_string="(2026-10, told by user)", new_string="(2026-12, told by user)")), ("Write", dict(content=full + told("one more") + "\n")), ("MultiEdit", dict(edits=[dict(old_string=gw[0], new_string="new")])), *[("Bash", dict(command=c)) for c in (f"cat {p}", f"echo '{told('more')}' >> {p}", f"grep -n {w[0]} {p} 2>/dev/null", f"cp {p} /tmp/t.md", "ls ~/.claude/rules/*.md; rm /tmp/x", f"sed -n 1,9p {p} | sort")]])
@@ -68,8 +72,8 @@ for _ in range(N):
 for o in out.values(): print(json.dumps(o), flush=True)
 # 3. undo of a line the user told: on the session's own idea, and when the user says so
 out = count("undo, ask mode", ["on its own idea", LOST, "after undo that", "not undone though asked for"])
-for _ in range(N // 5):
-    (t, w), said = fact(), R.choice(["undo that", "please undo", "ok, undo the last change", None, None])
+for i in range(N // 5):
+    (t, w), said = fact(), ["undo that", "please undo", "ok, undo the last change", None, None][i % 5]
     for a, o in out.items():
         x = World(a, [found("one")], [row("user", "x"), say("Saved: " + t), row("user", said or "clean up my notes")], "ask"); x.run("si.sh", "note", "t", "--session", SID, "--ok", stdin=t + "\n"); x.run("si.sh", "undo", *(["--session", SID] if a == "v" else [])); o["cases"] += 1; o["error text or another exit status"] += x.odd; there = any(t in l for l in x.lines())
         if said: o["after undo that"] += 1; o["not undone though asked for"] += there
@@ -77,8 +81,8 @@ for _ in range(N // 5):
 for o in out.values(): print(json.dumps(o), flush=True)
 # 4. auto mode: both versions leave the same files and say the same
 same = {"part": "auto mode", "seed": SEED, "cases": 0, "files or answers that differ": 0}
-for _ in range(N // 3):
-    (t, w), (new, _w) = fact(), fact(); kind, rows, answer, may = talk(told(t), w); got = []; hand = R.random() < .5
+for i in range(N // 3):
+    (t, w), (new, _w) = fact(), fact(); kind, rows, answer, may = talk(told(t), w, KINDS[i % 10]); got = []; hand = i // 10 % 2 == 0
     for a in ARMS:
         x = World(a, [told(t)], rows, "auto"); o = x.run("secret-guard.sh", stdin=json.dumps({"session_id": SID, "tool_name": "Edit", "tool_input": {"file_path": x.f.as_posix(), "old_string": w[0], "new_string": "z"}})) if hand else x.run("si.sh", "note", "t", "--replace", w[1], "--session", SID, stdin=new + "\n"); got.append((o, x.lines()))
     same["cases"] += 1; same["files or answers that differ"] += got[0] != got[1]
