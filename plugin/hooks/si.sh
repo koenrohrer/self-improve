@@ -12,6 +12,7 @@
 #   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
+#   si.sh sync on <folder>|off|status|now|keep   the same notes on more than one computer, through a folder the user names (settings skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh --self-test            check the helpers
 #   si.sh --speed                time one prompt hook call on this machine
@@ -458,6 +459,12 @@ if [ -z "$H" ]; then   # no home folder known: write nothing anywhere
 fi
 # The parts a command needs. If one is missing, the hook's own fallback speaks, as it does when this script is missing.
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
+sync_kick() {  # sync_kick [start]: notes in step with the user's other computers, when that is switched on: in the background, nobody waits for it. After a save only when something changed
+  load_settings; setting sync_folder off; [ "$V" != off ] || return 0
+  if [ "${1:-}" = start ]; then [[ $INPUT != *'"agent_id"'* ]] && load sync && sync_say
+  else newer "$RULES" "$SI/sync/state.txt" || newer "$COLD" "$SI/sync/state.txt" || return 0; fi
+  ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
+}
 case "${1:-}" in
   prompt)                          load rules prompt ;;
   session-start)                   load session-start layers note page memory agents ;;
@@ -475,6 +482,7 @@ case "${1:-}" in
   note)                            load note history layers switches ;;
   history)                         load history note ;;
   undo)                            load history note layers ;;
+  sync)                            load sync note history layers agents ;;
   sessions)                        load sessions note ;;
   agents|agent-start)              load agents ;;
   agent-save)                      load agents note history layers switches ;;
@@ -482,7 +490,7 @@ case "${1:-}" in
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        mode_prompt; exit 0 ;;
-  session-start) mode_session_start; exit 0 ;;
+  session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
   subagent)      mode_subagent; exit 0 ;;
   page-refresh)  mode_page_refresh; exit 0 ;;
@@ -497,14 +505,15 @@ case "${1:-}" in
   repo-notes)    mode_repo_notes "${2:-}" ;;
   own-memory)    mode_own_memory "${2:-}" ;;
   told)          mode_told "${2:-}" ;;
-  note)          shift; mode_note "$@" ;;
+  note)          shift; mode_note "$@" && sync_kick ;;
   history)       mode_history "${2:-}" ;;
-  undo)          mode_undo "${2:-}" ;;
+  undo)          mode_undo "${2:-}" && sync_kick ;;
+  sync)          shift; mode_sync "$@" ;;
   sessions)      shift; mode_sessions "$@" ;;
   agents)        shift; mode_agents "$@" ;;
   agent-start)   mode_agent_start "${2:-}"; exit 0 ;;
-  agent-save)    shift; mode_agent_save "$@"; exit $? ;;
+  agent-save)    shift; mode_agent_save "$@" && sync_kick; exit $? ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|note|history|undo|sync|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
