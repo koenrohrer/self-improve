@@ -58,7 +58,7 @@ related_fit() {  # looks the request up in the index below -> names: the topic o
     c="${line:0:1}"; [[ $OUT == *" $c"* ]] || continue
     for w in $OUT; do
       [[ $w == "$c"* && $line == *" $w="* ]] || continue
-      re=" $w=([^;]*);"; [[ $line =~ $re ]] || continue
+      re=" $w=([0-9 ]*);"; [[ $line =~ $re ]] || continue
       got+=("$w=${BASH_REMATCH[1]}")
       v="${BASH_REMATCH[1]}"; for n in ${v#* }; do at[$n]=$((${at[$n]:-0} + ${v%% *})); done
     done

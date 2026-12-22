@@ -149,6 +149,8 @@ def behaviour(plugin):
     h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
     ok("the two lists that 0.2.132 kept still name their note", NAMED.findall(h.ask("wireguard on the laptop of a freelancer in a hotel")) == ["vpn"], h.text("self-improve/notes/.related"))
     ok("and are listed for the notes check, which gives such a note its requests", f"vpn\t{fact}\n" in h.run("related"), h.run("related"))
+    (h.c / "self-improve/notes/.related").write_text(" printer vpn \nf freelancer=1 0-;\nh hotel=1+ 0;\nl laptop=0 1+;\n"); out = h.ask("the freelancer has a laptop in the hotel")
+    ok("an index that a session on 0.2.132 wrote meanwhile does no harm", "error" not in out and not NAMED.search(out), out)
     h.run("note", "vpn", "--remove", "Gatekeeper")
     secret = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
     out = h.note("vpn", "The vpn gateway is called lighthouse", "--with", "wireguard " + secret)
