@@ -1,0 +1,66 @@
+# self-improve secret guard on Windows without Git Bash: ../secret-guard.sh for PowerShell. hooks.json starts it where Claude Code runs hooks in PowerShell.
+# It reads the hook's JSON from stdin and refuses, by printing a decision, a call that would write something like a secret into the notes, the
+# personal skills, the plugin's own folder, CLAUDE.local.md or Claude Code's own memory. It never prints the secret and always exits 0.
+# Stricter than the bash script in three things: paths count whatever their capitals (Windows takes .Claude for .claude), every kind of blank counts
+# as one, and a text whose check fails is refused, as one that takes too long is.
+#   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
+param([string]$Mode)
+. "$PSScriptRoot/find-secret.ps1"
+
+$E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
+$RScope = Rx "\.claude$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|\.claude${E}projects$E[^/\\ \t\n\r\f\v]+${E}memory$END" -i
+$RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
+$RDotClaude = Rx '\.claude' -i
+# The input as a row of JSON strings: a name we look for with its value, or any other string.
+$RString = New-Object Text.RegularExpressions.Regex('"(tool_name|file_path|notebook_path|command|content|new_string|new_source)"[ \t\r\n]*:[ \t\r\n]*"((?>[^"\\]+|\\.)*)"|"(?>[^"\\]+|\\.)*"', 'Singleline')
+
+function Get-Refusal([string]$json) {      # the reason to refuse the call, or ''
+  if (-not ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)))) { return '' }      # most calls never mention these files
+  $tool = ''; $target = ''; $text = New-Object Collections.Generic.List[string]; $cmd = New-Object Collections.Generic.List[string]
+  foreach ($x in $RString.Matches($json)) {
+    if (-not $x.Groups[1].Success) { continue }
+    $v = $x.Groups[2].Value
+    switch -CaseSensitive ($x.Groups[1].Value) {
+      'tool_name' { if (-not $tool) { $tool = $v } }
+      { $_ -ceq 'file_path' -or $_ -ceq 'notebook_path' } { if (-not $target) { $target = $v } }
+      'command' { $cmd.Add($v) }
+      { $_ -clike 'content' -or $_ -clike 'new_*' } { $text.Add($v) }
+    }
+  }
+  if ($tool -ceq 'Bash' -or $tool -ceq 'PowerShell') {
+    $all = $cmd -join "`n"
+    if (-not ($RScope.IsMatch($all) -or ($RDotClaude.IsMatch($all) -and $RVarScope.IsMatch($all)))) { return '' }
+  } else {
+    if (-not $RScope.IsMatch($target)) { return '' }
+    $all = $text -join "`n"
+  }
+  if (-not $all) { return '' }
+  $kind = Find-InEscaped $all
+  if (-not $kind) { return '' }
+  if ($kind -ceq $script:Late) { return 'self-improve secret guard: blocked. This text is too long to be checked for secrets in time, so nothing was written. Write it in smaller pieces, and tell the user in one line.' }
+  return "self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $kind. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
+}
+
+if ($Mode -ceq '--self-test') {
+  $n = 0; $bad = 0; $on = $false; $a = 'ABCDEFGHIJKLMNOPQRSTUVWX'; $b = 'ABCDEFGH01234567'
+  foreach ($l in [IO.File]::ReadAllLines("$PSScriptRoot/../secret-guard.sh")) {
+    if ($l -ceq "  done <<'EOF'") { $on = $true; continue }
+    if (-not $on) { continue }
+    if ($l -ceq 'EOF') { break }
+    $name, $want, $json = $l -split '\|', 3
+    $script:Since = [DateTime]::Now; $n++
+    $got = if (Get-Refusal $json.Replace('@DT@', "dt0c01.$a.$b$b$b$b")) { '2' } else { '0' }
+    if ($got -cne $want) { $bad++; "secret guard self-test FAILED: $name (wanted $want, got $got)" }
+  }
+  if ($n -gt 0 -and $bad -eq 0) { "secret guard self-test: ok ($n cases)" } else { exit 1 }
+  exit 0
+}
+
+# Read and written as bytes: the console's own encoding is an old code page on most machines.
+$script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
+$json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
+if ($json -and -not (Test-GuardOff)) {
+  $why = Get-Refusal $json
+  if ($why) { [Console]::Out.WriteLine('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
+}
+exit 0
