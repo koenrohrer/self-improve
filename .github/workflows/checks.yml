@@ -33,6 +33,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python dev/${{ matrix.part }}.py
+  sync100:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SYNC_SEED: "7"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python dev/test_sync.py random
   page:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
