@@ -16,6 +16,7 @@
 #   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
 #   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
 #   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
+#   si.sh stale [dir]            the notes that may be out of date, each with what speaks against it (notes-cleanup skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
@@ -498,6 +499,7 @@ case "${1:-}" in
   team-news)                       load team note ;;
   note)                            load note history layers switches track own ;;
   track|checked)                   load track note ;;
+  stale)                           load track stale ;;
   history)                         load history note ;;
   undo)                            load history note layers track own ;;
   sessions)                        load sessions note ;;
@@ -529,6 +531,7 @@ case "${1:-}" in
   team-news)     mode_team_news "${2:-}"; exit 0 ;;
   note)          shift; mode_note "$@" ;;
   track)         mode_track "${2:-}" "${3:-}" ;;
+  stale)         mode_stale "${2:-}" ;;
   checked)       mode_checked "${2:-}" ;;
   history)       mode_history "${2:-}" ;;
   undo)          shift; mode_undo "$@" ;;
@@ -540,5 +543,5 @@ case "${1:-}" in
   own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|stale|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
