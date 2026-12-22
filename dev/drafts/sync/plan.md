@@ -37,6 +37,7 @@ keeps a ledger of who touched it, and has three computers and edits by hand.
   - a note corrected on another computer keeps the track record it has here. Before, the record was lost or counted a note that had only just come in. The record itself stays on its computer;
   - the folder of the team's shared notes is refused. Before, it was taken: the user's own notes would have gone to the whole team, and the files of the sync stopped the update of the team's notes;
   - ask mode needed no change: a line that the user told or corrected on the other computer comes in without a question, and an edit here that would lose it is refused like any other.
+- After that move an automatic review named one more weak place. For an ssh address the plugin asks the same host over https, and "not found" there was taken for private, though a server of one's own may show its repos under another path. Now such a "no" counts only on GitHub, GitLab and Bitbucket; elsewhere the user has to say first that the repo is private. The check for it also showed that an address beginning with `ssh://` had stopped the command on a Mac's bash 3.2 without a word. Both are repaired.
 
 ## Counting
 

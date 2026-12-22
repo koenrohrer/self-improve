@@ -52,20 +52,22 @@ sync_near() {  # sync_near ADDRESS: a repo on this computer that a push would op
   return "$n"
 }
 sync_public() {  # true when the remote lets anyone in: the same address is pulled from without a name, a password or the user's settings, and nothing is kept. 2: could not be found out
-  local u="$URL" rc
+  local u="$URL" rc host no=1
   ! sync_local "$u" || return 1
   case "$u" in
     git://*) return 0 ;;
     http://*|https://*|ssh://*) [[ $u =~ ^([a-z]+)://([^/@]*@)?([^/]*)(/.*)$ ]] || return 2
-      u="${BASH_REMATCH[1]}"; [ "$u" = ssh ] && { u=https; BASH_REMATCH[3]="${BASH_REMATCH[3]%:*}"; }; u="$u://${BASH_REMATCH[3]}${BASH_REMATCH[4]}" ;;
-    *:*) u="${u#*@}"; u="https://${u%%:*}/${u#*:}" ;;
+      host="${BASH_REMATCH[3]}"
+      if [ "${BASH_REMATCH[1]}" = ssh ]; then u="https://${host%:*}${BASH_REMATCH[4]}"; no=2; else u="${BASH_REMATCH[1]}://$host${BASH_REMATCH[4]}"; fi ;;
+    *:*) u="${u#*@}"; u="https://${u%%:*}/${u#*:}"; no=2 ;;
     *) return 1 ;;
   esac
+  case "$u" in https://github.com/*|https://gitlab.com/*|https://bitbucket.org/*) no=1 ;; esac      # elsewhere an address for ssh says nothing about the one for https: a "no" there is no answer
   local GENV=("HOME=$SY" "XDG_CONFIG_HOME=$SY" GIT_CONFIG_GLOBAL=/dev/null) GOPT=(-c credential.helper= -c http.extraHeader=)
   sync_git pull -q --dry-run --no-rebase --no-recurse-submodules "$u" HEAD; rc=$?
   [ "$rc" = 0 ] && return 0
   read_lines "$SY/git.out"
-  case "${L[*]}" in *"find remote ref"*) return 0 ;; *"could not read Username"*|*"Authentication failed"*|*"terminal prompts disabled"*|*"not found"*|*"error: 403"*|*"error: 401"*) return 1 ;; esac
+  case "${L[*]}" in *"find remote ref"*) return 0 ;; *"could not read Username"*|*"Authentication failed"*|*"terminal prompts disabled"*|*"not found"*|*"error: 403"*|*"error: 401"*) return "$no" ;; esac
   return 2
 }
 sync_folder() {  # sync_folder PATH [new] -> FOLDER, SHARE; REMOTE, THERE, URL when it is a git clone with a remote; false with PROBLEM set.
