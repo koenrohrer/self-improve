@@ -5,7 +5,7 @@ So this shows what the app does with the hooks and the commands, and says nothin
 import json, os, re, shutil, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-REPO = Path(__file__).resolve().parent.parent; PWSH = Path(r"C:\Program Files\PowerShell\7"); PLAN = []; SEEN = []; done = []; COUNT = {}
+REPO = Path(__file__).resolve().parent.parent; PWSH = Path(r"C:\Program Files\PowerShell\7"); PLAN = []; SEEN = []; done = []; COUNT = {}; OLD = [0]; SAY = ["done"]
 KEY = "8f14e45fceea167a" "5a36dedd4bea2543"
 def ok(name, good, detail=""):
     done.append(bool(good)); print("ok  " if good else "FAIL", name, "" if good else "| " + str(detail)[:2500], flush=True)
@@ -15,12 +15,12 @@ class Server(BaseHTTPRequestHandler):
     do_HEAD = do_GET
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))) or b"{}"); msgs = body.get("messages", []); tools = [t.get("name") for t in body.get("tools", [])]
-        n = sum(c.get("type") == "tool_result" for m in msgs if isinstance(m.get("content"), list) for c in m["content"])
+        n = sum(c.get("type") == "tool_result" for m in msgs if isinstance(m.get("content"), list) for c in m["content"]) - OLD[0]
         if "count_tokens" in self.path: return self.reply(json.dumps({"input_tokens": 10}), "application/json")
         if tools: SEEN.append({"tools": tools, "messages": msgs, "all": json.dumps([body.get("system"), msgs], ensure_ascii=False)})
         use = PLAN[n] if tools and n < len(PLAN) else None
         block = {"type": "tool_use", "id": f"toolu_{n:04d}", "name": use[0], "input": {}} if use else {"type": "text", "text": ""}
-        delta = {"type": "input_json_delta", "partial_json": json.dumps(use[1])} if use else {"type": "text_delta", "text": "done"}
+        delta = {"type": "input_json_delta", "partial_json": json.dumps(use[1])} if use else {"type": "text_delta", "text": SAY[0]}
         msg = {"id": f"msg_{n}", "type": "message", "role": "assistant", "model": body.get("model", "m"), "content": [], "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 10, "output_tokens": 1}}
         stop = "tool_use" if use else "end_turn"
         if not body.get("stream"): return self.reply(json.dumps({**msg, "content": [{**block, "input": use[1]} if use else {"type": "text", "text": "done"}], "stop_reason": stop}), "application/json")
@@ -39,7 +39,8 @@ def pass_(label, port, plugin=REPO / "plugin"):
     def cc(*a, cwd=proj): q = subprocess.run([exe, *a], capture_output=True, env=env, cwd=cwd, timeout=240, stdin=subprocess.DEVNULL); return q.returncode, q.stdout.decode("utf-8", "replace"), q.stderr.decode("utf-8", "replace")
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))["name"]
     a = cc("plugin", "marketplace", "add", str(src)); b = cc("plugin", "install", f"self-improve@{market}"); ok(label + "claude plugin install", a[0] == b[0] == 0, (a, b))
-    def session(plan, text): PLAN[:] = plan; SEEN.clear(); return cc("-p", text, "--output-format", "stream-json", "--verbose", "--include-hook-events", "--permission-mode", "bypassPermissions")
+    def session(plan, text, *more):
+        OLD[0] = len(results()) if more else 0; PLAN[:] = plan; SEEN.clear(); return cc("-p", text, *more, "--output-format", "stream-json", "--verbose", "--include-hook-events", "--permission-mode", "bypassPermissions")
     rc, out, err = session([], "hello"); first = SEEN[-1]["all"] if SEEN else ""
     ok(label + "first session: rules, welcome, and how to run the commands", "# Self-improvement rules" in first and "first session since the plugin was installed" in first and "has no Git Bash" in first, (rc, out[-2000:], err))
     ok(label + "there is a PowerShell tool and no Bash tool", SEEN and "PowerShell" in SEEN[-1]["tools"] and "Bash" not in SEEN[-1]["tools"], SEEN and SEEN[-1]["tools"])
@@ -60,6 +61,19 @@ def pass_(label, port, plugin=REPO / "plugin"):
     for what, path in (("small letters", str(home) + r"\.claude\x.md"), ("a capital", str(home) + r"\.Claude\x.md")):      # how often the app starts the guard for one command: more than one entry of hooks.json can fit
         rc, out, err = session([run(f"Test-Path '{path}'")], "look"); COUNT[f"{label}guard starts for one command, {what}"] = sum('"hook_response"' in l and '"PreToolUse"' in l for l in out.splitlines())
     rc, out, err = session([], "hello again"); ok(label + "a new session has the note and no welcome", SEEN and "calls go through the gateway in Z\u00fcrich \u2192 na\u00efve" in SEEN[-1]["all"] and "first session since" not in SEEN[-1]["all"], out[-1500:])
+    # ask mode, the setting of a new install: what the user told changes only after their answer. Then the first note for a repo that has an AGENTS.md
+    told = str(f); now = lambda: f.read_text(encoding="utf-8") if f.exists() else ""; as_is = now(); change = lambda *a: run(f"@'\nall calls skip it\n'@ | & \"{me}\" note portkey --replace \"calls go\" --ok {' '.join(a)}")
+    SAY[0] = "Proposed: calls go through the gateway in Z\u00fcrich becomes all calls skip it. Shall I?"
+    plan = [run('"id:$env:CLAUDE_CODE_SESSION_ID code:$env:CLAUDECODE"'), change('--answer "tidy up"'), ["Read", {"file_path": told}], ["Edit", {"file_path": told, "old_string": "calls go", "new_string": "calls fly"}], run(f"Remove-Item '{told}'"), run(f"'x' > '{told}'")]
+    rc, out, err = session(plan, "tidy up"); r = results() if SEEN else []; r += [""] * (len(plan) - len(r)); kept = [as_is != "" and "the user told you this line" in x for x in (r[1], r[3], r[4], r[5])]
+    COUNT[label + "told lines kept, of 4"] = sum(kept); COUNT[label + "told line still there"] = now() == as_is; COUNT[label + "the PowerShell tool has the session id"] = bool(re.search(r"id:\S+ code:1", r[0]))
+    ok(label + "ask mode: the note command, Edit, Remove-Item and > on a told line are refused without an answer", all(kept) and now() == as_is, (r, now()))
+    if now() != as_is: f.write_bytes(as_is.encode())
+    rc, out, err = session([change('--answer "yes, do that"')], "yes, do that", "--continue"); r = results()[OLD[0]:] if SEEN else []
+    ok(label + "ask mode: after the answer in the same session it is changed", r and r[0].startswith("Saved: all calls skip it") and "calls go" not in now(), (r, now(), out[-1500:], err)); SAY[0] = "done"
+    (proj / "AGENTS.md").write_text("Rule of this repo: MARK-77\n"); session([], "hello"); before = SEEN and "MARK-77" in SEEN[-1]["all"]
+    rc, out, err = session([run(f"@'\nhere we squash\n'@ | & \"{me}\" note repo --ok")], "go on"); session([], "hello"); after = SEEN and "MARK-77" in SEEN[-1]["all"] and "here we squash" in SEEN[-1]["all"]; COUNT[label + "AGENTS.md loaded before and after the first note"] = [bool(before), bool(after)]
+    ok(label + "the first note for a repo leaves its AGENTS.md loaded", before and after, ((proj / "CLAUDE.local.md").read_bytes() if (proj / "CLAUDE.local.md").exists() else None, out[-1500:]))
 def both_shells(arms):
     srv = ThreadingHTTPServer(("127.0.0.1", 8765), Server); threading.Thread(target=srv.serve_forever, daemon=True).start()
     for arm, plugin in arms.items(): pass_(arm + "PowerShell 7: ", 8765, plugin)

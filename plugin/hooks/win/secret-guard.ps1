@@ -2,6 +2,7 @@
 # It reads the hook's JSON from stdin and refuses, by printing a decision, a call that would write something like a secret into the notes, the
 # personal skills, the plugin's own folder, CLAUDE.local.md or Claude Code's own memory. It never prints the secret and always exits 0.
 # Stricter than the bash script in two things: every kind of blank counts as one, and a text whose check fails is refused, as one that takes too long is.
+# In ask mode it also refuses a call that would lose a line the user told, without their answer: own.ps1.
 #   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
 param([string]$Mode)
 . "$PSScriptRoot/find-secret.ps1"
@@ -40,6 +41,14 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
   return "self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $kind. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
 }
 
+function Test-Ask {      # does the user want to be asked before a note is written
+  foreach ($h in $env:HOME, $env:USERPROFILE) {
+    $m = ''; try { if ($h) { foreach ($l in [IO.File]::ReadAllText("$h/.claude/self-improve/settings.md").Split([char]10)) { if ($l -cmatch '^\s*-?\s*mode:\s*(.*\S)') { $m = $Matches[1] } } } } catch { }
+    if ($m -ceq 'ask') { return $true }
+  }
+  return $false
+}
+
 if ($Mode -ceq '--self-test') {
   $n = 0; $bad = 0; $on = $false; $a = 'ABCDEFGHIJKLMNOPQRSTUVWX'; $b = 'ABCDEFGH01234567'
   foreach ($l in [IO.File]::ReadAllLines("$PSScriptRoot/../secret-guard.sh")) {
@@ -58,8 +67,13 @@ if ($Mode -ceq '--self-test') {
 # Read and written as bytes: the console's own encoding is an old code page on most machines.
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
 $json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
-if ($json -and -not (Test-GuardOff)) {
-  $why = Get-Refusal $json
-  if ($why) { [Console]::Out.WriteLine('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
+$why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
+if (-not $why -and $json -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -cmatch 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh')) {      # lines the user told, in ask mode: own.ps1
+  try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
+  if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
+}
+if ($why) {
+  $b = (New-Object Text.UTF8Encoding($false)).GetBytes('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}' + "`n")
+  $o = [Console]::OpenStandardOutput(); $o.Write($b, 0, $b.Length); $o.Flush()
 }
 exit 0
