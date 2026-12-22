@@ -31,13 +31,14 @@ def scan():
     return not bad, f"{len(added)} added lines, {len(bad)} to look at" + "".join("\n     " + re.sub(r"[A-Za-z0-9+/_-]{12,}", "...", l.strip())[:120] for l in bad[:5])
 
 def page():
-    if not re.search(r"skills/notes-page/scripts/|notes-page\.src", git("diff", "--name-only", "origin/main")): return True, "the notes page did not change"
-    r = sh(sys.executable, "dev/test_page.py"); return r.returncode == 0 and "passed" in r.stdout, (r.stdout + r.stderr).strip()[-300:]
+    if not re.search(r"skills/notes-page/scripts/|notes-page\.src|hooks/lib/page", git("diff", "--name-only", "origin/main")): return True, "the notes page did not change"
+    rs = [sh(sys.executable, "dev/" + f) for f in ("test_page.py", "test_page_edit.py")]
+    return all(r.returncode == 0 and "passed" in r.stdout for r in rs), "\n     ".join((r.stdout + r.stderr).strip()[-300:] for r in rs)
 
 def check():
     py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))
     cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_try": py("test_try.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
             "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
     with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
@@ -46,7 +47,7 @@ def check():
 
 def bump():
     old = version(); new = ".".join(old.split(".")[:2] + [str(int(old.split(".")[2]) + 1)])
-    for f, a in [(MANIFEST, f'"version": "{old}"'), ("evals/data/results.json", f'"plugin_version": "{old}"')] + [(str(p.relative_to(ROOT)), f'version: "{old}"') for p in sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))]:
+    for f, a in [(MANIFEST, f'"version": "{old}"'), ("plugin/plugin.json", f'"version": "{old}"'), ("evals/data/results.json", f'"plugin_version": "{old}"')] + [(str(p.relative_to(ROOT)), f'version: "{old}"') for p in sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))]:
         t = (ROOT / f).read_text(encoding="utf-8")
         if t.count(a) != 1: stop(f"{f} has {t.count(a)} times {a}")
         (ROOT / f).write_text(t.replace(a, a.replace(old, new)), encoding="utf-8")

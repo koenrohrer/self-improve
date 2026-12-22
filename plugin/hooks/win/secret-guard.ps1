@@ -3,7 +3,10 @@
 # personal skills, the plugin's own folder, CLAUDE.local.md or Claude Code's own memory. It never prints the secret and always exits 0.
 # Stricter than the bash script in two things: every kind of blank counts as one, and a text whose check fails is refused, as one that takes too long is.
 #   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
+#   secret-guard.ps1 --copilot       the hook of VS Code's Copilot, see copilot.ps1
 param([string]$Mode)
+function Read-Input { return (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page on most machines
+if ($Mode -ceq '--copilot') { $json = Read-Input; if ($json -notmatch '\.claude|CLAUDE\.local') { exit 0 } }      # it asks at every edit and command: out before the rules are loaded
 . "$PSScriptRoot/find-secret.ps1"
 
 $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
@@ -55,11 +58,10 @@ if ($Mode -ceq '--self-test') {
   exit 0
 }
 
-# Read and written as bytes: the console's own encoding is an old code page on most machines.
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
-$json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
+if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
 if ($json -and -not (Test-GuardOff)) {
   $why = Get-Refusal $json
-  if ($why) { [Console]::Out.WriteLine('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
+  if ($why) { [Console]::Out.WriteLine('{' + $(if ($Mode) { '"permissionDecision":"deny","permissionDecisionReason":"' + $why + '",' }) + '"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
 }
 exit 0

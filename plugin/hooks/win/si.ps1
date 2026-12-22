@@ -1,5 +1,5 @@
 # self-improve helper on Windows without Git Bash: the part of ../si.sh that saves, loads and takes back notes, for Windows PowerShell 5.1 and 7.
-#   si.ps1 rules | session-start | prompt            hooks (JSON on stdin)
+#   si.ps1 rules | session-start | prompt | copilot-start      hooks (JSON on stdin)
 #   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>
 # Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
 # Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
@@ -186,9 +186,9 @@ function Put-Note($t, $n) {      # write the lines, or take a topic file away th
 
 # ---------- commands ----------
 function Invoke-Note {
-  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; session = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
-  for ($i = 1; $i -lt $rest.Count; $i++) {
-    if ($rest[$i] -cmatch '^--(found|replace|remove|from|session|dir)$') { $o[$Matches[1]] = [string]$rest[++$i] }
+  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
+  for ($i = 1; $i -lt $rest.Count; $i++) {      # --answer is known, so that the command runs; it is not compared here
+    if ($rest[$i] -cmatch '^--(found|replace|remove|from|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
     elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
     else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--asked], with the fact piped in." }
   }
@@ -293,6 +293,7 @@ function Invoke-History {
 }
 function Test-Counts($a, $b, [int]$want) { return $a.where -ceq $b.where -and $a.undoes -le $want -and -not $script:GONE[$a.id] }      # does change a, later than b in the same file, still count
 function Invoke-Undo {
+  $left = @(); for ($i = 0; $i -lt $rest.Count; $i++) { if ($rest[$i] -cmatch '^--(session|answer)$') { $i++ } else { $left += [string]$rest[$i] } }; $rest = $left
   if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
   if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
   try {
@@ -362,6 +363,16 @@ function Invoke-Pause([string]$word) {
 function Read-Hook { $script:HOOK = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page
 function Field([string]$k) { return [regex]::Match($script:HOOK, "`"$k`"\s*:\s*`"((?>[^`"\\]+|\\.)*)`"").Groups[1].Value.Replace('\\', '/') }
 function Say([string]$t) { $b = $UTF8.GetBytes($t.TrimEnd() + "`n"); $o = [Console]::OpenStandardOutput(); $o.Write($b, 0, $b.Length); $o.Flush() }
+function Get-Welcome([string]$here) {      # on the first session: the settings file, and the text that shows the welcome with the line HERE in it
+  $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
+  if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
+  if (-not $first) { return '' }
+  [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
+  [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
+  return "self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
+    (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
+    "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. " + (Shared 'WELCOME_ANSWER')
+}
 function Invoke-SessionStart {
   Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
   $me = "$ROOT/hooks/win/si.ps1"
@@ -372,15 +383,8 @@ self-improve: this computer has no Git Bash. Where one of its skills says ``bash
 '@ | & "$me" note <topic> --session <session id>
 Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
 "@
-  $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
-  if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
-  if ($first) {
-    [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
-    [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
-    $text += "`n`nself-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
-      (Shared 'W1') + "`nThis computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
-      "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. " + (Shared 'WELCOME_ANSWER')
-  }
+  $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+  if ($w) { $text += "`n`n$w" }
   Say $text
 }
 function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
@@ -395,11 +399,14 @@ try {
     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
     'session-start' { Invoke-SessionStart }
     'prompt' { Invoke-Prompt }
+    'copilot-start' { . "$PSScriptRoot/copilot.ps1"; Invoke-CopilotStart }      # VS Code's Copilot, which has hooks of its own
     'note' { Invoke-Note }
     'history' { Invoke-History }
     'undo' { Invoke-Undo }
     'pause' { Invoke-Pause 'paused' }
     'resume' { Invoke-Pause 'resumed' }
+    'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
+    'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
     default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
   }
 } catch {

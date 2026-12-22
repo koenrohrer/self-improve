@@ -171,6 +171,12 @@ SNAP = """() => {
 }"""
 
 
+def no_key(path):
+    """The same page as it is where no hook runs (built by PowerShell or by hand): it has no key, and its buttons copy a request for Claude. With a key a note is changed on the page itself: test_page_edit.py."""
+    path.write_text(re.sub(r'"key":"\w*"', '"key":""', path.read_text(encoding="utf-8"), count=1), encoding="utf-8")
+    return path
+
+
 class Browser:
     def __init__(self):
         self.pw = sync_playwright().start()
@@ -472,7 +478,7 @@ def _():
     norm = lambda t: re.sub(r"\s+", " ", t)
     missing = [t for t in WIN if norm(t) not in [norm(f) for f in s["facts"]]]
     ok("windows-text: backslashes, quotes and percent signs survive", not missing, missing)
-    pg = B.open(path)
+    pg = B.open(no_key(path))
     pg.click("#r0-7 > summary"); pg.click("#r0-7 .acts button:nth-child(2)"); pg.wait_for_timeout(50)
     got = pg.evaluate("window.__copied")[-1]
     want = f'Remove this note from {p.c}/rules/windows.md: "The CLI lives in C:\\tools\\acme.exe (2026-12, found by Claude, check: `dir "C:\\tools\\acme.exe"`)"'
@@ -791,7 +797,7 @@ def _():
 
 @scenario("copy")
 def _():
-    p = typical(); path = p.build()
+    p = typical(); path = no_key(p.build())
     for mode in ("api", "reject", "none"):
         pg = B.open(path, mode=mode)
         pg.click("#r2-2 > summary"); pg.click("#r2-2 .acts button:nth-child(2)"); pg.wait_for_timeout(80)
@@ -950,7 +956,7 @@ def _():
     ok("other-repos: a repo that is gone or has no notes is left out", "This repo is gone" not in s["text"] and "no-facts" not in s["text"], "")
     ok("other-repos: the user's own lines in those files are not listed", "ask finance" not in s["text"] and "my own bullet" not in s["text"], "")
     ok("other-repos: the current repo is not listed twice", s["text"].count("Never change the fixtures") == 1, s["text"].count("Never change the fixtures"))
-    pg = B.open(path)
+    pg = B.open(no_key(path))
     idx = pg.evaluate("Array.from(document.querySelectorAll('.file')).findIndex(w => w.querySelector('.file-name').textContent === 'billing-jobs')")
     pg.click(f"#r{idx}-0 > summary"); pg.click(f"#r{idx}-0 .acts button:nth-child(2)"); pg.wait_for_timeout(50)
     ok("other-repos: a removal request names that repo's file", pg.evaluate("window.__copied")[-1] == f'Remove this note from {p.tmp}/work/billing-jobs/CLAUDE.local.md: "Job modules never read the clock (2026-11, told by user)"', pg.evaluate("window.__copied")[-1])
@@ -1080,7 +1086,7 @@ def _():
     click_wire(pg, ".deck .all > .wire"); pg.wait_for_timeout(400)
     ok("look: a click on a wire still opens a note", pg.evaluate("document.querySelectorAll('.row[open]').length") == 1, "")
     # N6: long sentences are not set in the strand face (a row is open; now a message shows too)
-    pg.click(".row[open] .acts .key"); pg.wait_for_timeout(100)
+    pg.click(".row[open] .acts .link"); pg.wait_for_timeout(100)
     longpix = pg.evaluate("""(() => Array.from(document.querySelectorAll('body *')).filter(e => {
       const own = Array.from(e.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
       if (own.length <= 40) return false;

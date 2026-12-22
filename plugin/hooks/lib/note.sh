@@ -6,8 +6,8 @@
 # lock, so two sessions that add to one file at the same moment both keep their line. Claude decides
 # what is worth a note and which topic it belongs to; the rest is here, where it cannot be got wrong.
 #
-#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--ok] [--session ID] [--dir DIR]   (facts on stdin, one per line)
-#   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--session ID] [--dir DIR]
+#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+#   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]
 note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
   OTHERWISE=""
   if paused "$1"; then
@@ -85,7 +85,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
 }
 
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
+  local where="${1:-}" check="" replace="" remove="" from="" answer="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -93,11 +93,12 @@ mode_note() {
       --replace) replace="${2:-}"; shift ;;
       --remove)  remove="${2:-}"; shift ;;
       --from)    from="${2:-}"; shift ;;
+      --answer)  answer="${2:-}"; shift ;;
       --ok)      okd=1 ;;
       --asked)   asked=1 ;;
       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
       --dir)     dir="${2:-}"; shift ;;
-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok] [--asked], with the fact on stdin."; return 2 ;;
+      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--ok] [--answer \"<the user's words>\"] [--asked], with the fact on stdin."; return 2 ;;
     esac
     shift
   done
@@ -173,7 +174,7 @@ mode_note() {
   if [ "$mode" = ask ] && [ "$okd" = 0 ]; then
     if [ -n "$remove" ]; then echo "Proposed: remove the line containing \"$remove\" -> $shown"
     else for line in "${new[@]}"; do echo "Proposed: ${line#- } -> $shown${replace:+ (replacing the line containing \"$replace\")}"; done; fi
-    echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees."
+    echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees$([ -n "$replace$remove" ] && echo ', and with --answer "<their words>" when the old line is one they told you')."
     return 0
   fi
 
@@ -190,8 +191,9 @@ mode_note() {
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null
   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
+  track_write "$dir"                                     # what came up until now belongs to the notes as they are now
   file_form "$f"; read_lines "$f"
-  local cur=("${L[@]}") i hits=() n out=() said=() k low
+  local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
   # --remove and --replace name a line by a part of it
   if [ -n "$remove$replace" ]; then
     low="$remove$replace"
@@ -206,6 +208,10 @@ mode_note() {
       note_unlock; return 0
     fi
     k="${hits[0]}"
+    if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
+      own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
+      note_unlock; return 0
+    fi
   fi
   if [ -n "$remove" ]; then
     W=()
@@ -215,7 +221,7 @@ mode_note() {
     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
     fact_text "$OLD"
     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
-    layer_notes; note_unlock; return 0
+    layer_notes; track_write "$dir" tidy "" ""; note_unlock; return 0
   fi
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
@@ -238,7 +244,7 @@ mode_note() {
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
       fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
       hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"
-      W[$k]="$line"
+      ops=(1 "${W[$k]}" "$line"); W[$k]="$line"
     else
       hist_add add "${#W[@]}" 0 "${topic:-$f}" "" "$line"
       W+=("$line")
@@ -250,6 +256,7 @@ mode_note() {
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
   [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
   layer_notes
+  [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
   note_unlock
   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
   local mv

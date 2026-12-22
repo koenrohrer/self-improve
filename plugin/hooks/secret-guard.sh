@@ -466,7 +466,7 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
   local ENDSID="[[:space:]](ids?|uuid|guid)([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])" SECRETID="secret[ _-]?ids?([[:blank:]]*(:|=|[[:blank:]]is[[:blank:]])[[:space:]]*$Q*[^[:space:]]*\$|[[:blank:]]+(for|of|on|in|used|holding)[[:blank:]])"
   local PRINT="((sha[0-9]+|md5)[[:blank:]]*:[[:blank:]]*|(ssh-(rsa|dss|ed25519)|ecdsa-sha2-[a-z0-9-]+)[[:blank:]]+|[[:space:]:=]age1)$Q*[^[:space:]]*\$"
   # ... and a public key is not a secret: "public key", an age recipient (age1...), an SSH key line. ("public API key" is one.)
-  local PUBLIC="(public|pub)[[:space:]]*\$"
+  local PUBLIC="(public|pub)[[:space:]]*\$" CALL="(^|[^A-Za-z0-9])[bfruBFRU]?[\"'\`][^\"'\`]*\$"
   for re in "$NAMES[,)]?$Q*$GAP[[:blank:]]*$SEPS[[:space:]]*$Q*$VAL" \
             "$NAMES$Q*([[:blank:]]+\\([^)]{1,60}\\))?[[:blank:]]+$Q*$VAL"; do
     rest=$t
@@ -478,9 +478,10 @@ find_secret() { # find_secret <text>: sets KIND to the kind of secret found, or 
       if [[ $m =~ ^[[:space:]][Kk][Ee][Yy][[:space:]]*[:=] ]]; then rest=${rest#*"$m"}; continue; fi
       shopt -s nocasematch; [[ $m =~ $PRINT || ( $m =~ $ENDSID && ! $m =~ $SECRETID ) ]]; hit=$?; shopt -u nocasematch
       if [ "$hit" = 0 ]; then rest=${rest#*"$m"}; continue; fi
-      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ...")
+      # a name inside a bracket that is still open is a remark ("API key id (not the key value) is ..."),
+      # but not inside a quote that is still open: that is the text of a call, write('- token is x'), sub(/a/, "token is x")
       v=${rest%%"$m"*}; v=${v##*\)}
-      case $v in *\(*) rest=${rest#*"${m:0:5}"}; continue ;; esac
+      case $v in *\(*) if [[ ! ${v##*\(} =~ $CALL ]]; then rest=${rest#*"${m:0:5}"}; continue; fi ;; esac
       # Behind a vault, a store or a manager the search goes on, so that a secret named later on the line is still found
       # ("Key Vault secret is x"). A public key is not a secret either.
       shopt -s nocasematch; [[ $m =~ $HOLDER || $m =~ $ATTR || ( $m =~ ^[[:space:]]key && ${rest%%"$m"*} =~ $PUBLIC ) ]]; hit=$?; shopt -u nocasematch
@@ -504,6 +505,17 @@ guard_off() { # true when the user switched the guard off in settings.md
       if [[ $line =~ ^[^A-Za-z]*secret_guard[[:space:]]*:[[:space:]]*off[[:space:]]*$ ]]; then shopt -u nocasematch; return 0; fi
       shopt -u nocasematch
     done < "$settings"
+  done
+  return 1
+}
+
+ask_mode() { # true when the user wants to be asked before a note is written
+  local home line m
+  for home in "${HOME:-}" "${USERPROFILE:-}"; do
+    [ -n "$home" ] && [ -f "$home/.claude/self-improve/settings.md" ] || continue
+    m=""
+    while IFS= read -r line || [ -n "$line" ]; do line="${line#$'\xef\xbb\xbf'}"; [[ $line =~ ^[[:space:]]*-?[[:space:]]*mode:[[:space:]]*(.*[^[:space:]]) ]] && m="${BASH_REMATCH[1]}"; done < "$home/.claude/self-improve/settings.md"
+    [ "$m" = ask ] && return 0
   done
   return 1
 }
@@ -744,9 +756,12 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-in_scope "$INPUT" any || exit 0
+in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save)|agent-notes\.sh ]] || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
+elif [[ $INPUT == *'"session_id"'* ]] && ask_mode; then      # lines the user told, in ask mode: lib/own.sh. Without a session it is a note being checked for secrets (note_secret)
+  printf '%s' "$INPUT" | bash "${BASH_SOURCE[0]%/*}/si.sh" own-edit "$SECONDS" 2>/dev/null ||
+    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "self-improve: not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause."
 fi
 exit 0
