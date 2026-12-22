@@ -115,7 +115,7 @@ own_ends() {  # own_ends B: behind the month in REST stands B, and then the line
   [ "$k" -ge "${#rest}" ] || [[ ${rest:$k:2} == \\[nr] ]]
 }
 own_has() {  # own_has TEXT LINE: does TEXT, as it stands in JSON, still have LINE, as a line of its own and marked as it was? The month may differ
-  local rest="\\n$1" re='^(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*[^[:space:]])[[:space:]]*$' N FT a b
+  local rest="\\n$1" re='^(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*'"$INK"')[[:space:]]*$' N FT a b
   [[ $2 =~ $re ]] || return 1
   a="${BASH_REMATCH[1]}"; b="${BASH_REMATCH[2]}"; own_json "$a"; a="\\n$N"; own_json "$b"; b="$N"
   while [[ $rest == *"$a"* ]]; do
