@@ -1,4 +1,4 @@
-"""Experiment NNN: does the secret guard see what the PowerShell tool writes? python3 -I probe.py <plugin of r> <plugin of v>, with SEED, from the top of a checkout, on GitHub's Windows machine with every bash taken away and Claude Code installed.
+"""Does the secret guard see what the PowerShell tool writes? python3 -I probe.py <plugin of r> <plugin of v>, with SEED, from the top of a checkout, on GitHub's Windows machine with every bash taken away and Claude Code installed.
 Every way to write a file, with every spelling of its path, in the real Claude Code with a stand-in for the model that asks for a fixed list of tool calls. One JSON line per part: counts, times and the commands that got through. All keys are fake.
 The part "files" runs on every system."""
 import json, os, random, re, shutil, subprocess, sys, tempfile, threading, time
