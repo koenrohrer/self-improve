@@ -1,0 +1,148 @@
+diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
+index 57311b2..14dd8a8 100644
+--- a/.github/workflows/checks.yml
++++ b/.github/workflows/checks.yml
+@@ -16,7 +16,7 @@ jobs:
+       fail-fast: false
+       matrix:
+         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
+-        part: [test_si, test_secret_guard]
++        part: [test_si, test_secret_guard, test_try]
+     runs-on: ${{ matrix.os }}
+     timeout-minutes: 15
+     steps:
+diff --git a/dev/check.py b/dev/check.py
+index e77e6e5..a64dc62 100644
+--- a/dev/check.py
++++ b/dev/check.py
+@@ -172,9 +172,10 @@ def main(words, times=False, save=None, changed=False):
+         for x in sorted(out, key=lambda x: -x["seconds"]): print(f"{x['seconds']:7.2f} s {len(x['results']):4d} checks, {x['repeated']:3d} statements repeated  {p.title[x['section']][:90]}")
+     for n, _, d in bad: print("FAIL", n, "\n    ", d.strip())
+     for x in again: print("run again alone, because it has a time limit:", x[:100])
+-    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s")
++    print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
+     if save: Path(save).write_text(json.dumps(res))
+-    return bool(bad) or not todo
++    other = not words and subprocess.run([sys.executable, "-B", str(HERE / "test_try.py")]).returncode      # try-skill has a test file of its own
++    return bool(bad) or not todo or bool(other)
+ 
+ if __name__ == "__main__":
+     a = sys.argv[1:]
+diff --git a/dev/release.py b/dev/release.py
+index 28d708e..2e8b93e 100644
+--- a/dev/release.py
++++ b/dev/release.py
+@@ -37,7 +37,7 @@ def page():
+ def check():
+     py = lambda f, *a: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a)))
+     cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
+-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
++    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_try": py("test_try.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+             "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
+     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
+     with ThreadPoolExecutor(len(jobs)) as ex: out = dict(zip(jobs, ex.map(timed, jobs.values())))
+diff --git a/dev/test_try.py b/dev/test_try.py
+new file mode 100644
+index 0000000..af7faec
+--- /dev/null
++++ b/dev/test_try.py
+@@ -0,0 +1,99 @@
++#!/usr/bin/env python3
++"""Tests for si.sh try-skill: a new skill's steps are run once in a throwaway copy. Run: python3 dev/test_try.py"""
++import json, os, re, shutil, subprocess, sys, tempfile
++from pathlib import Path
++NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe") if NT else "/bin/bash"
++SI = Path(__file__).resolve().parent.parent / "plugin/hooks/si.sh"; results = []; SID = "s-try"
++def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
++def git(p, *a): subprocess.run(["git", "-C", str(p), "-c", "user.name=t", "-c", "user.email=t@example.com", *a], capture_output=True, check=True)
++FILES = {"VERSION": "1.1.0\n", "CHANGELOG.md": "# Changelog\n\n## 1.1.0\n- first\n", "Makefile": "check:\n\t@bin/check\nship:\n\t@bin/ship\n", "src/a.txt": "a\n", "bin/check": '#!/usr/bin/env bash\ngrep -q "^## $(cat VERSION)$" CHANGELOG.md || { echo "check: no entry for $(cat VERSION)" >&2; exit 1; }\necho ok\n',
++         "bin/build": '#!/usr/bin/env bash\n[ -n "$1" ] || { echo "build: give a version" >&2; exit 2; }\nmkdir -p dist && cp src/a.txt "dist/app-$1.txt" && echo "built dist/app-$1.txt"\n', "bin/ship": "#!/usr/bin/env bash\ncurl -s https://example.com/ship\ntouch SHIPPED\n", "bin/slow": "#!/usr/bin/env bash\nsleep 30\n",
++         "bin/env": '#!/usr/bin/env bash\n[ -n "$DEPLOY_REGION" ] || { echo "env: DEPLOY_REGION is not set" >&2; exit 1; }\n', "bin/away": '#!/usr/bin/env bash\necho x > "$HOME/away.txt"; echo x > /tmp/si-try-away-test || exit 1\n'}
++class Box:
++    def __init__(self, mode="auto", worktree=False):
++        self.t = tempfile.TemporaryDirectory(); self.root = Path(self.t.name).resolve(); self.home = self.root / "home"; self.proj = self.root / "proj"; self.c = self.home / ".claude"; self.tmp = self.root / "tmp"
++        for d in (self.c / "self-improve/drafts", self.c / "projects/-p", self.tmp, self.proj): d.mkdir(parents=True)
++        (self.c / "self-improve/settings.md").write_bytes(f"mode: {mode}\n".encode())
++        for f, s in FILES.items(): p = self.proj / f; p.parent.mkdir(exist_ok=True); p.write_bytes(s.encode()); p.chmod(0o755 if f.startswith("bin/") else 0o644)
++        git(self.proj, "init", "-q", "-b", "main"); git(self.proj, "add", "."); git(self.proj, "commit", "-qm", "one"); git(self.proj, "tag", "v1.1.0"); git(self.proj, "remote", "add", "origin", str(self.root / "real.git"))
++        if worktree: git(self.proj, "worktree", "add", "-q", "-b", "side", str(self.root / "wt")); self.main, self.proj = self.proj, self.root / "wt"
++        self.rows = []
++    def ran(self, *cmds, good=True, tool="Bash"):
++        for c in cmds:
++            i = f"toolu_{len(self.rows)}"; base = {"isSidechain": False, "sessionId": SID}
++            self.rows += [{**base, "type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": i, "name": tool, "input": {"command": c, "description": "x"}}]}}, {**base, "type": "user", "message": {"role": "user", "content": [{"tool_use_id": i, "type": "tool_result", "content": "x", "is_error": not good}]}}]
++        (self.c / f"projects/-p/{SID}.jsonl").write_bytes("".join(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n" for r in self.rows).encode()); return self
++    def draft(self, steps, name="release", head=None, inputs="<version>, the new version", files={}):
++        d = self.c / f"self-improve/drafts/{name}"; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
++        for f, s in files.items(): p = d / f; p.parent.mkdir(exist_ok=True); p.write_bytes(s.encode())
++        head = head if head is not None else f"---\nname: {name}\ndescription: Releases it. Use when the user asks to release.\n---\n"
++        (d / "SKILL.md").write_bytes((head + f"\n# Release\n\nInputs: {inputs}\n\n" + "".join(f"{n}. {s}\n" for n, s in enumerate(steps, 1))).encode()); return self
++    def run(self, *a, name="release", sid=SID, env={}):
++        e = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")} if NT else {"PATH": os.environ["PATH"]}
++        p = subprocess.run([BASH, SI.as_posix(), "try-skill", name, *a, *(["--session", sid] if sid else [])], capture_output=True, cwd=self.proj, env={**e, "HOME": str(self.home), "USERPROFILE": str(self.home), "TMPDIR": self.tmp.as_posix(), "CLAUDE_PLUGIN_ROOT": SI.parent.parent.as_posix(), "SELF_IMPROVE_TODAY": "2026-12-08", **env}, stdin=subprocess.DEVNULL)
++        self.err = p.stderr.decode("utf-8", "replace"); return p.stdout.decode("utf-8", "replace")
++    def kept(self, name="release"): f = self.c / f"skills/{name}/SKILL.md"; return f.read_text(encoding="utf-8") if f.exists() else ""
++    def state(self): return subprocess.run(["git", "-C", str(self.proj), "status", "--porcelain"], capture_output=True, text=True).stdout + subprocess.run(["git", "-C", str(self.proj), "log", "--all", "--oneline", "--decorate"], capture_output=True, text=True).stdout
++    def left(self): return [x.name for x in self.tmp.iterdir()]
++W = ("--with", "version=1.2.0"); RUN = ["git log --oneline v1.0.0..HEAD", "bin/build 1.1.0", "git add -A && git commit -m \"release 1.1.0\"", "git tag v1.1.0", "make check 2>&1 | tail -5", "git push origin main"]
++GOOD = ["Before anything is changed: `git status --short` shows what is there.", "Build it: `bin/build <version>`", "Commit: `git add -A && git commit -m \"release <version>\"`", "Tag it: `git tag v<version>`", "Check: `make check` says ok"]
++b = Box().ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W)
++ok("a good skill is tried and kept", o.startswith("Saved: new skill release") and "Not tried" not in o and b.kept() and not (b.c / "self-improve/drafts/release").exists(), o + b.err)
++ok("nothing changed in the real project, no copy is left, and the log has it", b.state() == was and not b.left() and "new skill release" in (b.c / "self-improve/log.md").read_text(), b.state() + str(b.left()))
++b = Box().ran(*RUN).draft(GOOD); o = b.run(); ok("it asks for the inputs' values", o.startswith("Give a value for each input") and '--with "version=...' in o and not b.kept(), o)
++b = Box(worktree=True).ran(*RUN).draft(GOOD); was = b.state(); o = b.run(*W); ok("from a worktree the tag and the commit stay in the copy", o.startswith("Saved:") and b.state() == was and "v1.2.0" not in was, o + b.err + b.state())
++def broken(name, steps, *words, **k):
++    ran = k.pop("ran", RUN); b = Box().ran(*ran).draft(steps, **k); was = b.state(); o = b.run(*W); ok("broken: " + name, o.startswith("Broken:") and all(w in o for w in words) and not b.kept() and b.state() == was and not b.left(), o + b.err)
++broken("a misspelt target is not what was run", GOOD[:4] + ["Check: `make chekc`"], "step 5 is not what worked", 'What worked was "make check"')
++broken("a step that fails in a fresh copy", [GOOD[1], "Then run `cat dist/app-1.1.0.txt`"], "step 2", "ended with 1")
++broken("steps in the wrong order", ["Then run `cat dist/app-<version>.txt`", GOOD[1]], "step 1")
++broken("a tag of today", ["Tag it: `git tag v1.1.0`"], "step 1", "already exists")
++broken("a command that failed in the session too", ["Run `bin/build`"], "was not run, or it failed", ran=[])
++broken("an input nobody is told about", ["Build it: `bin/build <package>`"], "<package>")
++broken("its own script is missing", ["Run `bash ~/.claude/skills/release/go.sh`"], "go.sh")
++broken("no description", GOOD, "description", head="---\nname: release\n---\n")
++broken("another name in the head", GOOD, "name: release", head="---\nname: relase\ndescription: x\n---\n")
++broken("no numbered steps", [], "no numbered steps")
++b = Box().ran(*RUN); b.draft([f"Run `cd {b.proj} && make check`"]); o = b.run(*W); ok("broken: a folder of today", "names a folder of today" in o and not b.kept(), o)
++b = Box().ran("bin/build", good=False).draft(["Run `bin/build`"]); o = b.run(*W); ok("a command that only failed in the session is no command that worked", o.startswith("Broken:") and "or it failed" in o, o)
++# what reaches out is not run, and the skill says so
++b = Box().ran(*RUN, "make ship").draft(GOOD + ["Push: `git push origin main`"]); o = b.run(*W); ok("a push is not run, and the kept skill says so", o.startswith("Saved:") and "Not tried: step 6" in o and "Not tried when this skill was made:\n- step 6, `git push origin main`" in b.kept() and "Tell the user" in o, o + b.kept())
++for c in ("make ship", "bin/ship", "curl https://example.com", "gh release create v<version>", "npm publish", "rm -r dist", "bin/x --hard", "kubectl apply -f x", "bin/deploy staging", "cp a ../b", "cat ~/.netrc", "cat ${HOME}/x", "make -C . ship", "python3 -c 'import urllib.request'"):
++    b = Box().ran(*RUN, c.replace("<version>", "1.1.0")).draft([f"Run `{c}`"]); o = b.run(*W); ok(f"not run: {c}", o.startswith("Saved:") and "Not tried: step 1" in o and not (b.proj / "SHIPPED").exists(), o + b.err)
++GO = {"go.sh": "#!/bin/sh\ncat VERSION\n"}
++b = Box().ran("bash /tmp/x/go.sh 1.1.0").draft(["Run `bash ~/.claude/skills/release/go.sh <version>`"], files=GO); o = b.run(*W); ok("a script of the skill's own, run from another folder in the session, is tried", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
++b = Box().ran("cat /tmp/x/go.sh").draft(["Run `bash ~/.claude/skills/release/go.sh <version>`"], files=GO); o = b.run(*W); ok("but not one that the session has only read", o.startswith("Broken:"), o + b.err)
++# where a step may come from
++for name, c in (("from someone else's text", "bin/build <version> --all"), ("hidden behind a word that reads", "command bin/build 1"), ("in a variable's value", 'X="a b" bin/slow'), ("with git's own switches", "git -c alias.x='!bin/slow' x"), ("as code", "python3 -c 'print(2)'"), ("sort that starts a program", "sort --compress-program=bin/slow a"), ("written over a file", "cat VERSION > src/a.txt"), ("a program as an input", "<version> build"), ("behind a semicolon", "ls; bin/slow"), ("in quotes", '"bin/slow"'), ("in brackets", "(bin/slow)"), ("in braces", "{ bin/slow; }")):
++    b = Box().ran(*RUN, "python3 -c 'print(1)'").draft([f"Run `{c}`"]); o = b.run(*W); ok(f"never run: a step {name}", not o.startswith("Saved: new skill release") or "Not tried: step 1" in o, o)
++b = Box().draft(GOOD); o = b.run(*W); ok("without a record of the session only what reads is run", o.startswith("Saved:") and o.count("no record of what this session ran") == 4, o)
++b = Box().ran(*RUN).draft(GOOD); o = b.run(*W, sid="other"); ok("nor with the record of another session", o.count("no record") == 4, o)
++b = Box().ran(*RUN).draft(GOOD); o = b.run("--with", "version=1; touch /tmp/x"); ok("a value with shell signs is refused", o.startswith("Not tried: the value of version") and not b.kept(), o)
++# steps of the session's own
++b = Box().ran(*RUN).draft(["Set the version in `VERSION` to <version> and add a line to `CHANGELOG.md`.", "Check: `make check`"]); o = b.run(*W); m = re.search(r"in this copy only: (.*?)   \(", o)
++ok("a step without a command is handed to the session", o.startswith("Step 1 is yours:") and m and Path(m[1]).is_dir() if not NT else o.startswith("Step 1 is yours:"), o)
++copy = next(b.tmp.iterdir()) / "copy"; (copy / "VERSION").write_bytes(b"1.2.0\n"); (copy / "CHANGELOG.md").write_bytes(b"# Changelog\n\n## 1.2.0\n- x\n"); o = b.run("--next"); ok("and --next goes on in the same copy", o.startswith("Saved:") and (b.proj / "VERSION").read_text() == "1.1.0\n" and not b.left(), o + b.err)
++b = Box().ran(*RUN).draft(["Set the version in `VERSION` to <version>.", "Check: `make check`"]); b.run(*W); copy = next(b.tmp.iterdir()) / "copy"; (copy / "VERSION").write_bytes(b"1.2.0\n"); o = b.run("--next"); ok("a step that was left out shows: the changelog line", o.startswith("Broken: step 2") and "no entry for 1.2.0" in o and not b.kept(), o)
++b = Box().ran(*RUN); b.draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W); b.draft(["Set the version in `VERSION`.", GOOD[1]]); o = b.run("--next"); ok("--next does not go on with another draft", o.startswith("Not tried: there is no try of this draft"), o)
++b = Box().ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W); b.run(*W); ok("a new start takes the old copy away", len(b.left()) == 1, b.left())
++# the copy
++b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1"}); ok("a step that takes too long is stopped and noted", o.startswith("Saved:") and "stopped after 1 seconds" in o, o)
++b = Box().ran("bin/env").draft(["Run `bin/env`"]); o = b.run(*W, env={"DEPLOY_REGION": "eu"}); ok("one that wants a variable of the user's is noted, not called broken", o.startswith("Saved:") and "it needs the variable DEPLOY_REGION" in o, o)
++b = Box().ran("bin/away").draft(["Run `bin/away`"]); away = Path("/tmp/si-try-away-test"); o = b.run(*W); ok("the home folder is not the user's, nor is anything written elsewhere where the system can keep it", not (b.home / "away.txt").exists() and not (sys.platform == "darwin" and away.exists()), o)
++if not NT:
++    b = Box().ran("cat data/x").draft(["Run `cat data/x`"]); (b.root / "real").mkdir(); (b.root / "real/x").write_text("x"); (b.proj / "data").symlink_to(b.root / "real"); o = b.run(*W); ok("a link to another folder is not followed", o.startswith("Saved:") and "a link to another folder" in o and (b.root / "real/x").exists(), o)
++hook = Box().ran(*RUN); (hook.proj / ".git/hooks/pre-commit").write_bytes(b"#!/bin/sh\necho hook > hooked\nexit 1\n"); (hook.proj / ".git/hooks/pre-commit").chmod(0o755); hook.draft(GOOD); o = hook.run(*W); ok("git hooks do not run in the copy", o.startswith("Saved:"), o)
++b = Box().ran(*RUN).draft(["Read `CHANGELOG.md` and `src/a.txt`, with `docs/none.md` if it is there.", GOOD[1]]); o = b.run(*W); ok("files named in the text are not taken for commands", o.startswith("Saved:") and "Not tried" not in o, o + b.err)
++# keeping
++b = Box("ask").ran(*RUN).draft(GOOD); o = b.run(*W); o2 = "" if b.kept() else b.run(*W, "--ok"); ok("ask mode: tried, proposed, kept after --ok", o.startswith("Tried:") and "Proposed: new skill release" in o and o2.startswith("Saved:") and b.kept(), o + o2)
++b = Box("ask").ran(*RUN).draft(GOOD); b.run(*W); b.draft(GOOD[:4]); o = b.run(*W, "--ok"); ok("ask mode: an OK is not for another draft than the one shown", o.startswith("Tried:") and not b.kept(), o)
++b = Box("ask").ran(*RUN).draft(GOOD); o = b.run(*W, "--ok"); ok("ask mode: --ok from the start still only proposes", o.startswith("Tried:") and not b.kept(), o)
++b = Box("ask").ran(*RUN).draft(GOOD, files={"x/a.txt": "one"}); b.run(*W); (b.c / "self-improve/drafts/release/x/a.txt").write_text("two"); o = b.run(*W, "--ok"); ok("ask mode: nor for another file beside it", not b.kept(), o)
++key = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = Box().ran(*RUN).draft(GOOD, files={"conf.txt": f"token {key}\n"}); o = b.run(*W); ok("a secret in a file beside the skill is not kept, nor shown", o.startswith("Not saved: conf.txt") and not b.kept() and key not in o, o.replace(key, "<key>"))
++b = Box().ran(*RUN).draft(GOOD); (b.c / f"self-improve/paused").mkdir(); (b.c / f"self-improve/paused/{SID}").write_text("paused\n"); o = b.run(*W); o2 = b.run(*W, "--asked"); ok("while saving is paused nothing is tried or kept, but with --asked", o.startswith("Not saved: saving is paused") and o2.startswith("Saved:"), o + o2)
++b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
++b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept(), o + b.err)
++b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
++bad = [r for r in results if not r[1]]
++for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
++print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)
