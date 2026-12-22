@@ -23,13 +23,14 @@ def made_up(sh):      # texts nobody looked at before: the guard in Copilot's fo
     home = tmp / f"h {sh} \u00eb"; proj = home / "my pr\u00f6j"; (home / ".claude/self-improve").mkdir(parents=True); proj.mkdir(); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\ncap: 999\n")
     env = t.env_for(home, arms["v"]); r = random.Random(SEED); rule = str(home / ".claude/rules/x.md"); n = {"texts": 0, "refused in Claude Code's form": 0, "missed": 0, "false alarms": 0, "broken": 0}
     def one(x):
-        i, s = x; was = tw.guard(sh, {"tool_name": "Write", "tool_input": {"file_path": rule, "content": s}}, tw.env_for(home, arms["v"]))[0]
+        i, s = x; was = t.calm(tw.guard, sh, {"tool_name": "Write", "tool_input": {"file_path": rule, "content": s}}, tw.env_for(home, arms["v"]))[0]
         a = [("create", {"path": rule, "file_text": s}), ("edit", {"path": rule, "old_str": "a", "new_str": s}), ("apply_patch", {"input": "*** Begin Patch\n*** Update File: " + rule + "\n@@\n" + "\n".join("+" + y for y in s.split("\n")) + "\n*** End Patch\n"})][i % 3]
-        return was, t.denied(t.hook(sh, t.GUARD, t.call(*a, proj), env))
+        return i, was, t.denied(t.calm(t.hook, sh, t.GUARD, t.call(*a, proj), env))
     with ThreadPoolExecutor(4) as pool:
-        for was, got in pool.map(one, enumerate(tw.texts(SEED, N))):
+        for i, was, got in pool.map(one, enumerate(tw.texts(SEED, N))):
             n["texts"] += 1; n["refused in Claude Code's form"] += was == 2; n["missed"] += was == 2 and got != 2; n["false alarms"] += was == 0 and got == 2; n["broken"] += got not in (0, 2)
-    say("made-up texts", arm="v", shell=sh, **n)
+            if was != got: n.setdefault("which", []).append(i)
+    say("made-up texts", arm="v", shell=sh, **n, late=len(t.late)); t.late.clear()
     c = t.context(t.begin(sh, env, proj)[1]); form = re.search(r"^@'\n<the fact>\n'@ \| & .*$", c, re.M)[0]; facts = ["note %d %s" % (i, " ".join(r.choice(tw.WORDS) for _ in range(r.randint(3, 12)))) for i in range(12)]
     saved = tw.tool(sh, form.replace("<the fact>", "\n".join(facts)).replace("<topic or repo>", "odd-signs"), env, proj)[1]; c = t.context(t.begin(sh, env, proj)[1])
     say("facts", arm="v", shell=sh, saved=sum(f"Saved: {f} -> " in saved for f in facts), read_back=sum(c.count(f"- [odd-signs] {f} (") == 1 for f in facts), of=len(facts))

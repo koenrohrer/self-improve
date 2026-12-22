@@ -23,6 +23,13 @@ def hook(sh, h, data, env, policy=None, mode=""):      # as the app does: no pol
     return r.returncode, r.stdout.decode("utf-8", "replace").replace("\r\n", "\n"), r.stderr.decode("utf-8", "replace"), time.time() - t0
 def base(proj): return {"sessionId": "5f0c-1", "timestamp": 1797910429666, "cwd": str(proj)}
 def begin(sh, env, proj, **f): return hook(sh, START, {**base(proj), "source": "new", "initialPrompt": "hello", **f.pop("data", {})}, env, **f)
+LATE = "more than could be checked in time"; late = []      # the guard's answer on a machine that is too busy: a refusal to be safe, no judgement of the text. Ask again
+def calm(f, *a):
+    for _ in range(4):
+        r = f(*a)
+        if LATE not in repr(r): return r
+        late.append(1)
+    return r
 def context(out):
     try: return json.loads(out)["additionalContext"]
     except Exception: return ""
@@ -97,7 +104,7 @@ def hooks(sh):
     # ---------- the guard ----------
     miss = false = n = 0; every = same_cases(proj)
     with ThreadPoolExecutor(6) as pool:
-        for (name, want, d, secret, raw), r, was in zip(every, pool.map(lambda x: hook(sh, GUARD, x[2], env), every), pool.map(lambda x: tw.guard(sh, x[4], tw.env_for(home, plug))[0], every)):
+        for (name, want, d, secret, raw), r, was in zip(every, pool.map(lambda x: calm(hook, sh, GUARD, x[2], env), every), pool.map(lambda x: calm(tw.guard, sh, x[4], tw.env_for(home, plug))[0], every)):
             got = denied(r); n += 1; miss += was == 2 and got != 2; false += was == 0 and got != 0; ok(P + f"guard, {name}: {was} in Claude Code's form, {got} in Copilot's", got == was and (secret is None or secret not in r[1]), r)
     tw.COUNT[P + "guard, cases of test_secret_guard"] = {"cases": n, "missed": miss, "false alarms": false}
     note_ = str(R / "a.md"); patch = lambda f, *l: "*** Begin Patch\n*** Update File: " + f + "\n@@\n" + "\n".join(l) + "\n*** End Patch\n"
