@@ -1,0 +1,36 @@
+# the judged run, see judge.md. Goes on a ci/copilot-probe-* branch as .github/workflows/checks.yml, with r in probe-r/plugin. Not for main.
+name: checks
+on:
+  push:
+    branches: ["ci/copilot-probe-*"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [91, 92, 93]
+        part: ["app", "hooks", "made-up"]
+        shell: ["5.1", "7"]
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PARTS: "${{ matrix.part }}", SHELLS: "${{ matrix.shell }}"}
+    steps:
+      - uses: actions/checkout@v5
+      - if: matrix.part == 'app'
+        shell: pwsh
+        run: |
+          npm install --no-save --no-audit --no-fund ws@8 | Out-Host
+          Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
+          Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
+      - shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.part == 'app' && matrix.shell == '5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - shell: cmd
+        run: python -I -X utf8 dev\drafts\copilot-windows\probe.py probe-r\plugin plugin

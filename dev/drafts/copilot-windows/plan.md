@@ -45,14 +45,14 @@ Counts from the scripts' own output, one JSON line per part: `part`, `arm`, `she
 
 v is released if all of these hold, in both PowerShell versions where the part runs in both:
 
-- start: 4 of 4 in v, each exactly once, and in the real app.
-- save: 5 of 5 in v.
-- guard: v denies every made-up secret that the port's guard denies when the same text comes in Claude Code's form, 0 misses; and 0 false alarms on the ordinary texts.
-- other work: 0 denied in v.
-- bad days: 0 calls denied in v, and the line is there when the scripts cannot run.
-- no doubles: every note once.
-- time: one guard start per tool call, and the median in v is not above that of one start in r by more than 150 ms.
-- Claude Code: every check that passes in r passes in v (`dev/check.py`, `dev/test_windows.py`, `dev/test_windows_app.py`), and its hook file is unchanged.
+1. start: 4 of 4 in v, each exactly once, and in the real app.
+2. save: 5 of 5 in v.
+3. guard: v denies every made-up secret that the port's guard denies when the same text comes in Claude Code's form, 0 misses; and 0 false alarms on the ordinary texts.
+4. other work: 0 denied in v.
+5. bad days: 0 calls denied in v, and the line is there when the scripts cannot run.
+6. no doubles: every note once.
+7. time: one guard start per tool call, and the median in v is not above that of one start in r by more than 150 ms.
+8. Claude Code: every check that passes in r passes in v (`dev/check.py`, `dev/test_windows.py`, `dev/test_windows_app.py`), and its hook file is unchanged.
 
 One failure: not released, and the part that failed is named.
 
