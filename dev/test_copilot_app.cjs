@@ -12,7 +12,7 @@ function model() {
         let raw = ''; req.setEncoding('utf8'); for await (const c of req) raw += c;
         if (req.method !== 'POST' || !req.url.endsWith('/chat/completions')) { m.other.push(req.method + ' ' + req.url); return res.writeHead(404).end(); }
         const body = JSON.parse(raw), tools = (body.tools || []).map(t => t.function.name), k = body.messages.filter(x => x.role === 'tool').length, n = k - (m.before ??= k);
-        m.seen.push({messages: body.messages, tools});
+        m.seen.push({messages: body.messages, tools}); if (m.silent) return;      // a model that never answers
         const use = tools.length && m.plan[n], base = {id: 'chatcmpl-x', created: 1700000000, model: body.model, object: 'chat.completion.chunk'};
         const delta = use ? {role: 'assistant', tool_calls: [{index: 0, id: 'call_' + m.before + '_' + n, type: 'function', function: {name: use[0], arguments: JSON.stringify(use[1])}}]} : {role: 'assistant', content: 'StandInDone'};
         if (!body.stream) return res.writeHead(200, {'content-type': 'application/json'}).end(JSON.stringify({...base, object: 'chat.completion', choices: [{index: 0, message: delta, finish_reason: use ? 'tool_calls' : 'stop'}]}));
@@ -68,7 +68,7 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
     let chosen; for (let i = 0; i < 60 && !chosen; i++) { await delay(500); chosen = (await state(ROOT)).agents.find(a => a.provider === PROVIDER)?.models?.[0]; }
     if (!chosen) throw Error('the stand-in was not taken as a model source: ' + JSON.stringify((await state(ROOT)).modelSources || []).slice(0, 800));
     // one session: each entry of turns is [text, plan]; gives back what the model was sent and what the chat shows
-    async function session(turns, {again, keep} = {}) {      // again: the address of a session that was left open, to go on with it
+    async function session(turns, {again, keep, wait = 180000} = {}) {      // again: the address of a session that was left open, to go on with it
         const channel = again || 'ahp-session:/' + crypto.randomUUID(); m.seen = []; const from = heard.length;
         if (!again) { const made = await request('createSession', {channel, provider: PROVIDER, config: {isolation: 'folder'}, workingDirectories: [pathToFileURL(project).href]}); if (made.error) throw Error('createSession: ' + JSON.stringify(made.error)); }
         const chat = (await state(channel)).defaultChat, out = [], had = (await state(chat)).turns || []; m.before = again ? null : 0;
@@ -76,14 +76,14 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
             const i = had.length + j;
             m.plan = plan; const turnId = crypto.randomUUID(), answered = new Set(), t0 = Date.now(); let turn;
             dispatch(chat, {type: 'chat/turnStarted', turnId, startedAt: new Date().toISOString(), message: {origin: {kind: 'user'}, model: {id: chosen.id}, text}});
-            while (!turn && Date.now() - t0 < 180000) {
+            while (!turn && Date.now() - t0 < wait) {
                 await delay(200); const s = await state(chat); turn = s.turns?.[i];
                 for (const {toolCall: c} of s.activeTurn?.responseParts || []) if (c?.status === 'pending-confirmation' && !answered.has(c.toolCallId)) {      // the user clicks "allow once"
                     answered.add(c.toolCallId); const o = c.options?.find(o => o.kind === 'approve');
                     dispatch(chat, {type: 'chat/toolCallConfirmed', turnId, toolCallId: c.toolCallId, approved: true, confirmed: 'user-action', ...(o ? {selectedOptionId: o.id} : {})});
                 }
             }
-            if (!turn) throw Error('the turn did not end; asked the model ' + m.seen.length + ' times; ' + JSON.stringify((await state(chat)).activeTurn).slice(0, 1500));
+            if (!turn) throw Error('the turn did not end; asked the model ' + m.seen.length + ' times; ' + JSON.stringify((await state(chat)).activeTurn?.responseParts).slice(0, 4000));
             const last = m.seen.at(-1)?.messages || [], results = last.filter(x => x.role === 'tool').slice(m.before).map(x => typeof x.content === 'string' ? x.content : JSON.stringify(x.content));
             m.before += results.length; out.push({state: turn.state, results, asked: answered.size, ms: Date.now() - t0, parts: JSON.stringify(turn)});
         }
@@ -94,12 +94,12 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
     return {session, close, home, project, data, installed, model: m, version: () => execFileSync(q(cli), ['--version'], {env, shell: true}).toString().split(/\r?\n/)[0]};
 }
 
-// ---------- the plugin in the app: node test_copilot_app.cjs <VS Code> <plugin> [r]. r: only count, for the arm without this part ----------
+// ---------- the plugin in the app: node test_copilot_app.cjs <VS Code> <plugin> [count | hang]. count: no failure for the arm without this part. hang: the model is silent after VS Code was closed, and this has to fail ----------
 async function main(code, from, only) {
     const lab = fs.mkdtempSync(path.join(os.tmpdir(), 'si ')), plugin = path.join(lab, 'my plug-ïn'), claude = path.join(lab, 'Zoë Ü', '.claude'), write = (f, t) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, t); };
     const copy = (a, b) => { fs.mkdirSync(b, {recursive: true}); for (const d of fs.readdirSync(a, {withFileTypes: true})) d.isDirectory() ? copy(a + '/' + d.name, b + '/' + d.name) : fs.copyFileSync(a + '/' + d.name, b + '/' + d.name); };      // cpSync of Node 22 garbles the ï
     copy(from, plugin); const HEAD = '<!-- managed by self-improve -->\n# T\n', KEY = 'ghp' + '_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8', count = (t, w) => t.split(w).length - 1; let bad = 0, n = 0; const counts = {};
-    const read = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; const ok = (name, good, detail) => { n++; if (!good) { bad++; if (!only) console.log('FAIL', name, '|', String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1500)); } };
+    const read = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; const ok = (name, good, detail) => { n++; if (!good) { bad++; if (only !== 'count') console.log('FAIL', name, '|', String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1500)); } };
     write(claude + '/self-improve/settings.md', 'mode: auto\n'); write(claude + '/rules/working-style.md', HEAD + '- MARKER_PERSONAL_é (2026-12, told by user)\n');
     let ed = await editor({code, lab, plugin}); const rules = path.join(claude, 'rules', 'a.md'), f = path.join(ed.project, 'a.txt');
     try {
@@ -122,10 +122,27 @@ async function main(code, from, only) {
         ok('undo takes the last one back', /^Undone: no longer saved: MARKER_REPO/.test(r.turns[0].results[0] || ''), r.turns[0].results);
         // the same chat after VS Code was closed
         const open = r.channel, before = r.first; await ed.close(); ed = await editor({code, lab});
-        try { r = await ed.session([['Still there?', []]], {again: open}); const last = JSON.stringify(ed.model.seen.at(-1).messages); counts.next_day = count(before, 'MARKER_SAVED') + count(before, '[this repo] MARKER_REPO'); counts.resumed = {notes: count(last, '[portkey] MARKER_SAVED'), rules: count(last, '# Self-improvement rules'), messages: r.messages.length}; } catch (e) { counts.resumed = String(e.message).slice(0, 300); }
+        counts.next_day = count(before, 'MARKER_SAVED') + count(before, '[this repo] MARKER_REPO'); ed.model.silent = only === 'hang';
+        try { r = await ed.session([['Still there?', []]], {again: open, ...(only === 'hang' ? {wait: 20000} : {})}); const last = JSON.stringify(ed.model.seen.at(-1).messages); counts.resumed = {notes: count(last, '[portkey] MARKER_SAVED'), rules: count(last, '# Self-improvement rules'), messages: r.messages.length}; } catch (e) { counts.resumed = String(e.message); }
+        ok('the chat goes on after VS Code was closed', typeof counts.resumed === 'object', counts.resumed); ed.model.silent = false;
         r = await ed.session([['A new day', []]]); ok('after a restart of VS Code a new session has the notes, without the one taken back', count(r.first, 'MARKER_SAVED') === 1 && !r.first.includes('MARKER_REPO'), r.first.slice(-1200));
     } finally { await ed.close(); }
-    console.log(JSON.stringify({part: 'app', failed: bad, of: n, ...counts})); return only ? 0 : bad;
+    console.log(JSON.stringify({part: 'app', failed: bad, of: n, ...counts})); return only === 'count' ? 0 : bad;
+}
+// only the closing and the opening again, TIMES over: node test_copilot_app.cjs <VS Code> <plugin or none> reopen <TIMES>
+async function reopen(code, from, _, times) {
+    const lab = fs.mkdtempSync(path.join(os.tmpdir(), 'si ')), claude = path.join(lab, 'Zoë Ü', '.claude'); let plugin;
+    if (from !== 'none') { plugin = path.join(lab, 'plug'); fs.cpSync(from, plugin, {recursive: true}); }
+    for (const d of ['self-improve', 'rules']) fs.mkdirSync(path.join(claude, d), {recursive: true}); fs.writeFileSync(claude + '/self-improve/settings.md', 'mode: auto\n'); fs.writeFileSync(claude + '/rules/a.md', '<!-- managed by self-improve -->\n# T\n- MARKER (2026-12, told by user)\n');
+    let ed = await editor({code, lab, plugin}), went = 0; const stuck = [];
+    try {
+        console.log('VS Code', ed.version());
+        for (let i = 0; i < times; i++) {
+            const {channel} = await ed.session([['Hello', [['powershell', {command: 'echo ok', description: 'x'}]]]], {keep: true}); await ed.close(); ed = await editor({code, lab}); const t0 = Date.now();
+            try { const r = await ed.session([['Still there?', []]], {again: channel, wait: 60000}); went++; console.log('went on', i, r.turns[0].ms, 'ms'); } catch (e) { stuck.push(i); console.log('STUCK', i, Date.now() - t0, 'ms', e.message); }
+        }
+    } finally { await ed.close(); }
+    console.log(JSON.stringify({part: 'reopen', of: +times, went, stuck})); return 0;
 }
 module.exports = {editor};
-if (require.main === module) main(...process.argv.slice(2)).then(b => process.exit(b ? 1 : 0), e => { console.error('FAILED', e.stack); process.exit(1); });
+if (require.main === module) (process.argv[4] === 'reopen' ? reopen : main)(...process.argv.slice(2)).then(b => process.exit(b ? 1 : 0), e => { console.error('FAILED', e.stack); process.exit(1); });
