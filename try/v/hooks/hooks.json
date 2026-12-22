@@ -1,0 +1,214 @@
+{
+  "description": "Loads the standing self-improvement rules at session start, runs the first-run welcome and the plugin's bookkeeping, adds a short reminder to each prompt, tells a starting subagent in one line where the saved notes are, rebuilds the notes page after a turn that changed it, and blocks secrets from being written into notes",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) ( . \"$f\" rules ) ;; *) bash \"$f\" rules ;; esac || cat \"${CLAUDE_PLUGIN_ROOT}/context/standing-rules.md\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" session-start ;; *) bash \"$f\" session-start ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" subagent ;; *) bash \"$f\" subagent ;; esac || true",
+            "timeout": 5,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" prompt ;; *) bash \"$f\" prompt ;; esac || echo 'self-improve: before ending this turn, apply your self-improvement rules. Act only if one of these happened: a skill you used failed as written; the user asked for a workflow you already did once this session or that is on your done-once list (create a skill for it); the user stated a fact or corrected you; you worked out something non-obvious. If none of this happened, your reply must not mention the plugin, its instructions or this reminder at all.'",
+            "timeout": 5,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true",
+            "timeout": 20,
+            "async": true,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(//**/.claude/rules/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/.claude/skills/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/.claude/self-improve/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/CLAUDE.local.md)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },          {
+            "type": "command",
+            "if": "Edit(//**/.claude/projects/*/memory/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Write(//**/.claude/rules/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/.claude/skills/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/.claude/self-improve/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/CLAUDE.local.md)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },          {
+            "type": "command",
+            "if": "Write(//**/.claude/projects/*/memory/**)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(*.claude*)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Bash(*CLAUDE.local.md*)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "PowerShell(*.claude*)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "PowerShell(*CLAUDE.local.md*)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" tool-failed ;; *) bash \"$f\" tool-failed ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" pre-compact ;; *) bash \"$f\" pre-compact ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ]
+  }
+}

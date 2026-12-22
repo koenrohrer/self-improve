@@ -11,5 +11,5 @@ jobs:
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python look.py
+      - run: SEED=7 N=10 python try/probe.py plugin try/v
         shell: bash
