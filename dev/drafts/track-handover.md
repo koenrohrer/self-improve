@@ -63,10 +63,18 @@ A note saved by PowerShell without Git Bash is not counted. Do not open or score
 ## Checked
 
 - `dev/test_track.py`: 31 of 31 on Ubuntu 26.04 and 24.04, macOS 15 and the owner's Mac, 28 of 28 on Windows (one replay less, no link). Without the feature 27 of these checks fail.
-- All other checks pass on GitHub, except the one known until a release: the changelog says 1006 script checks, 1073 ran.
-- Speed: see "Seen before the plan" in `track-plan.md`.
+- All other checks pass on GitHub (`ci/track-7`: the branch plus the probe jobs), except the one known until a release: the changelog says 1006 script checks, 1073 ran.
+- Speed: an ordinary request takes 1 to 2 ms longer on Ubuntu and the Mac, **3 to 4 ms on Windows, close to the limit of 5**; by a rougher way of counting two of six Windows readings are over it. All readings: "Seen before the plan"
+  in `track-plan.md`. Longer requests with words of the topics in them cost more (2 KB: up to 17 ms on Ubuntu, 24 on Windows).
+- No text changes: session start, six kinds of request and 200 messages by somebody else print the same as before on four systems.
 
 ## Not tested
 
 - No session has run the new skill text, so nobody has seen how well Claude judges the pairs, or that it waits for the yes.
 - Undoing a change is refused once a re-check changed the month of that line, as before this branch.
+- The draft round `stale_round.py` was tried with the tuning set and hand-written replies only, no session.
+- One timing run on the owner's Mac overlapped a QUIET period for about three minutes (`track-overlap-with-quiet.md` in the shared notes).
+
+## Throwaway branches
+
+`ci/track-1` to `ci/track-7`. None is for main; the last ones carry extra jobs and scripts.

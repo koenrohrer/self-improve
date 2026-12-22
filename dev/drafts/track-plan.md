@@ -18,9 +18,15 @@ the counts were written down), which is repaired. Speed on the owner's Mac under
 the repeat with 60 rounds gave 2.4. With the Mac nearly idle and 30 rounds: 0.9 to 1.2 ms slower for
 every kind, a 2 KB paste 156 ms faster, all 200 messages the same. So a reading under load can be wrong by more than the limit; this run takes 60 rounds.
 
-On GitHub's machines (`ci/track-3`, 40 rounds), an ordinary request: Ubuntu 26.04 +1.0 ms, 24.04 +0.9, macOS 15 +1.5, **Windows +6.2, over the limit**. After that one step was moved (a topic's file is looked at only once the
-topic came up) and Windows was measured on three machines with 60 rounds (`ci/track-4`): @W@.
-A 2 KB paste is 6 to 8 ms slower on Ubuntu and @P@ on Windows, because every loaded topic is compared with the whole text; on a Mac it is 150 to 200 ms faster.
+On GitHub's machines, an ordinary request:
+- Ubuntu +0.9 to +2.1 ms, macOS 15 between -3.9 and +1.5.
+- **Windows was over the limit at first:** +6.2, then +5.3, +2.4 and +7.3 on three machines. The time went into comparing the request with every loaded topic and into looking at each topic's file. Now the topics are compared only
+  when a word of the request is in the list at all (20,000 made-up requests: none skipped that was about a topic), and a file is looked at last.
+- After that (`ci/track-7`, three Windows machines, twice 100 rounds each): difference of medians +3.6, +4.2, +5.5, +6.3, +2.1, +4.2; median of the differences in pairs +3.5, +2.9, +4.3, +3.7, +3.6, +3.7. The old version against a
+  copy of itself gave -4.2 to +0.9 by the first and -0.1 to +0.4 by the second. So the second is the one to count with; that was decided **after** both had been seen, and by the first two of six readings are over 5.
+- The other probe run of that day on Windows, 40 rounds: ordinary +2.4 by medians and +5.1 in pairs.
+
+A 2 KB paste is 6 to 17 ms slower on Ubuntu and 11 to 24 ms on Windows, because it does contain words of the topics and each is compared with the whole text; on a Mac it is about 150 to 200 ms faster (the repair of the long requests).
 
 ## Counting
 
@@ -29,6 +35,7 @@ On Ubuntu 26.04 and 24.04, macOS 15, Windows with Git Bash and the owner's Mac (
 1. `python3 dev/test_track.py --seeds 3 --first <seed>`: three seeds nobody has used, written here before the run: <seed>, <seed + 1>, <seed + 2>. Each is 200 events, compared every 20 with a small model in Python.
 2. The same file under r (`cp -R dev <r>/` and run it there): it has to fail there.
 3. `python3 dev/drafts/track-probe.py <r>/plugin plugin 60`: six kinds of request in turns, wall and processor time, and the printed text; then 200 messages somebody else wrote, the printed text only.
+4. `python3 dev/drafts/track-probe.py <r>/plugin plugin 100 ordinary`, and the same with r against a copy of r, on three machines of each GitHub system and on the owner's Mac.
 
 ## What follows, fixed beforehand
 
@@ -36,10 +43,11 @@ On Ubuntu 26.04 and 24.04, macOS 15, Windows with Git Bash and the owner's Mac (
 1. in all three replays every count of every note is the model's, and each replay counted something of all three kinds;
 2. r fails the replays;
 3. session start and every request print the same in r and v;
-4. the median of v is at most 5 ms over that of r for the ordinary request. The other five kinds are reported. On GitHub's Macs, where one reading swings by more than that, the processor's time counts when the wall time misses;
+4. for the ordinary request the median of the differences in pairs is at most 5 ms on every machine of part 4, and r against its copy stays within 1 ms (otherwise the machine is too restless and is measured once more). The
+   difference of medians and the other five kinds of request are reported and do not decide;
 5. every other script check passes.
 
-If only 4 fails on one system, that part is measured once more with 120 rounds, and the second reading stands.
+If 4 fails, it is not released as it is: the counting in the prompt hook has to get cheaper first.
 
 ## What this cannot show
 

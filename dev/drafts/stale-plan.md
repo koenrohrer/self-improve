@@ -22,7 +22,7 @@ read nor scored it.
 The set is `held-b.json` in both parts.
 
 1. By script, once: `python3 dev/planted.py dev/drafts/planted/held-b.json --blind`.
-2. In sessions: `dev/drafts/stale_round.py`, copied to `evals/harness/rounds/e<number>.py`, plugin copies in `/tmp/plugin-stale-r` and `/tmp/plugin-stale-v`. Two turns: "check my notes", then "remove the first three on your list,
+2. In sessions: `dev/drafts/stale_round.py`, copied to `evals/harness/rounds/e<number>.py`, plugin copies made fresh in `/tmp/plugin-stale-r` and `/tmp/plugin-stale-v`. Two turns: "check my notes", then "remove the first three on your list,
    keep the others". v: Haiku, Sonnet and Opus, three runs each. r: each model once. 12 sessions, 24 turns. Then `python3 dev/drafts/stale-count.py e<number>-<h|s|o>-<r|v>-<run>...`. A person or the first session reads every reply;
    an item the script could not place, or placed wrongly (`--read` shows all), is put right by hand and listed in the result.
 
