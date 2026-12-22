@@ -117,7 +117,7 @@ mode_session_start() {
   done
 
   # Notes that outgrew what should load in every session move out, under the same lock as a note being written.
-  if note_lock; then layer_notes; note_unlock; fi
+  if note_lock; then layer_notes; track_write "$here"; ( track_keys "$here" ); note_unlock; fi
 
   # The notes page: normally rebuilt at the end of a turn; this catches edits made outside a session.
   hook_dir; refresh_page "$DIR"
