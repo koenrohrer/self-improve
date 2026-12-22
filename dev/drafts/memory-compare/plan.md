@@ -93,7 +93,7 @@ It runs in two halves: copy 1 of every kit and arm (60 sessions, some 4.5 millio
 
 ## Order of work
 
-0. `try.py` starts some 2,000 short processes: run it on GitHub's machines, not on the owner's Mac. The run itself needs only `build` once (under half a minute) and one short command per session and turn.
+0. `try.py` starts several thousand short processes: run it on GitHub's machines, not on the owner's Mac. The run itself needs only `build` once and one short command per session and turn.
 1. `python3 world.py build <new folder>`, then `python3 -I judge.py <folder> --check`: `bad` must be empty.
 2. For each world S1 to S5, one after the other; different worlds may run side by side. Start each stand-in as a new agent on Sonnet with exactly what `world.py session` prints, and nothing else.
 3. A session that breaks for a technical reason (usage limit, a refusal by the stand-in's own app, the `next` command not run): `world.py again` starts that world from S1. The broken one is kept, and their number is published. A session that did its work badly is not a technical reason.
