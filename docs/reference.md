@@ -122,7 +122,7 @@ Since 0.2.108 the look back also finds what Claude worked out: a command that fa
 
 Since 0.2.109 that look back also comes by itself. Once a week the plugin already ended a reply with a digest and three things you said and did not save, but only in a week in which something was saved; now a week with nothing saved gets the short look back alone, including the commands Claude worked out, and a week with nothing to find gets nothing. Two days later the first attempt at each such task was right 20 of 24 times with it and 8 of 24 without (experiment 173, the declared second attempt after experiment 172 found the same, 21 against 4, but failed its own check on quiet weeks). Since 0.2.111, in auto mode the short look back saves what it finds instead of waiting for an answer, and says how to undo it ("undo 2"): with a user who only said "thanks", the first attempt two days later was right 31 of 36 times, against 9 of 36 when it listed and waited (experiment 182). In ask mode it still lists and waits.
 
-Since 0.2.114 new Codex and Copilot sessions can start with your notes too, read only and only after you ask: say "use my notes in Codex". It is built from their documents and checked by script, not yet run in those apps ([limits](limits.md)).
+New Codex and Copilot sessions can start with your notes too, only after you ask: say "use my notes in Codex" for reading, or, since 0.2.127, "save to my notes from Copilot too" for both ways. It is built from their documents and checked by script, not yet run in those apps ([limits](limits.md)).
 
 ## Settings
 
@@ -140,7 +140,7 @@ Optional. They live in `~/.claude/self-improve/settings.md` as `key: value` line
 | `loaded_notes` | `3000` | How many characters of notes may load in every session. Beyond that, whole topics move to a second folder, the one written longest ago first; an index line stays, and the notes are read when a request needs them. `0` switches this off. |
 | `pin` | none | A topic that always stays loaded, for example `pin: terraform`. One line per topic. Worth it for a topic you work on every day once you have many: with sixty topics, a rule in a topic that was not loaded was applied in 4 of 16 runs where the request did not name the topic, and in 16 of 16 with the topic pinned (experiment 143). Each pin loads that topic's notes in every session, about 2,400 characters for twelve notes. |
 | `company_notes` | none | A folder of notes your team shares, for example a clone of a team repo. The plugin shows its `.md` files, except a README and the like, at the start of every session (up to 3,000 characters, the rest by name) and never writes there. Your own notes win where they disagree. Everything in that folder is followed like your own notes, so point it only at a folder your team reviews. |
-| `codex_notes`, `copilot_notes` | `off` | Since 0.2.114: new Codex or Copilot sessions (Copilot's CLI and its chat in VS Code) start with your notes, read only. Say "use my notes in Codex"; the plugin then adds a hook to `~/.codex/hooks.json` or `~/.copilot/hooks/self-improve.json` and tells you what is left to do. The notes go to the company behind the model you use there. "About me", team notes and notes of one repo stay out. Not run in those apps yet: [limits](limits.md). |
+| `codex_notes`, `copilot_notes` | `off` | Since 0.2.114: new Codex or Copilot sessions (Copilot's CLI and its chat in VS Code) start with your notes, read only. Since 0.2.127 also `save`: what you say there is saved into the same notes, with the same check for secrets, log and undo. Say "use my notes in Codex" or "save to my notes from Copilot too"; the plugin then adds a hook to `~/.codex/hooks.json` or `~/.copilot/hooks/self-improve.json` and tells you what is left to do. The notes go to the company behind the model you use there. "About me", team notes and notes of one repo stay out. Not run in those apps yet: [limits](limits.md). |
 | `digest` | `on` | The weekly digest. A digest on request works either way. |
 | `no_save` | none | One line per repo where nothing is saved. Written by "never save in this repo". |
 
@@ -176,6 +176,29 @@ Claude Code keeps notes of its own for each repo ("auto memory", in `~/.claude/p
 - **Claude Code's memory:** the state of the work in a repo, such as what is in progress, a freeze or a deadline.
 
 The notes page lists that memory's entries for the repo in its side column, so both stores can be seen in one place. The secret guard watches that folder as well, and the notes check compares the two stores: a fact in both, or two that disagree, is put to you with a proposed fix. If you set a custom `autoMemoryDirectory`, the guard does not watch it; the doctor tells you.
+
+**Compared (2026-12-22, 120 stand-in sessions, Sonnet 5.6, [result](../dev/drafts/memory-compare/result.md)).** The same five sessions with Claude Code's own memory, with the plugin, and with both:
+
+| | Own memory | Plugin | Both |
+|---|---|---|---|
+| **The file is right without saying the rule again** | 48/48 | 48/48 | 48/48 |
+| Told: the rule is saved | 16/16 | 16/16 | 16/16 |
+| The next session has it | 16/16 | 16/16 | 16/16 |
+| The next session follows it | 16/16 | 16/16 | 16/16 |
+| A correction replaces it | 22/32 | 32/32 | 32/32 |
+| "Undo that" takes it back | 27/32 | 32/32 | 32/32 |
+
+What one side is not made for, counted apart:
+
+| | Own memory | Plugin | Both |
+|---|---|---|---|
+| The rule in another repo (not made for it: own memory) | 6/16 | 16/16 | 16/16 |
+| An older value put back days later (not made for it: own memory) | 5/8 | 8/8 | 8/8 |
+| Where the work stands (not made for it: plugin) | 8/8 | 8/8 | 8/8 |
+
+Main count, both against own memory: no difference shown (p = 1). Every side was at its top, so it could not tell them apart. Loaded at the start of a session: about 3,100, 15,400 and 17,600 characters.
+
+The own memory's misses in a correction, an undo and the other repo all come from 5 of its 8 worlds. There Claude noted the new value for that repo, said that `~/.claude/CLAUDE.md` still had the old one and asked whether to change it. The scripted user never answered; somebody who says yes may not see these misses.
 
 ## Safety rules built in
 

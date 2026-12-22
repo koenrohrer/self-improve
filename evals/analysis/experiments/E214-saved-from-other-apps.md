@@ -39,3 +39,11 @@ Facts hold quotes, umlauts, Chinese, an emoji, `$`, backticks, angle brackets an
 
 Codex and Copilot were not run, and no model: whether a model there saves when it should, whether the app asks before each command, and whether a company allows hooks at all is not known. That the hook's text reaches Copilot's chat in VS Code was seen once before,
 with a stand-in for the model (`dev/portability`).
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 51084105281) and on the user's Mac, after the plan was pushed (`data/e214_saved_from_other_apps.json`). All 504 saves and corrections were confirmed and left the same files as in Claude Code, all 84 histories were in the next session and were undone to nothing. None of 336 secrets
+was written or shown, no marked note was shown, and nothing was written with saving off. A save took 44 to 135 ms, on Windows 577 to 857; the start of a session 50 to 105 and 356 to 601. Script checks: 1071 on Ubuntu, 1063 with bash 3.2, 1008 on
+Windows; the guard's 283 everywhere.
+
+All five conditions hold: released as 0.2.127.

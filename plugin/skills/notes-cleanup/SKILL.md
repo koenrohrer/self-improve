@@ -6,7 +6,7 @@ description: >
   It re-checks saved notes against the current repo, removes what no longer holds, and
   keeps each notes file under the configured size cap.
 metadata:
-  version: "0.2.126"
+  version: "0.2.127"
 ---
 
 # Notes cleanup

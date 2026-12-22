@@ -466,6 +466,7 @@ step behind its own experiment with the plan committed first:
      Experiment 211: the same with the names repaired. Not released: every command was the same, but one seed held too few starts; 212 is the third attempt.
      Experiment 212: the same with a better probe. Not released: one speed check failed on Windows; 213 is the fourth attempt.
      Experiment 213: a small file per app on one core. **0.2.126.**
+     Experiment 214: notes saved from Codex and Copilot, off by default. **0.2.127.** Not run: the apps, a model there.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

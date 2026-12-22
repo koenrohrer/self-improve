@@ -40,7 +40,7 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 
 | # | Improvement | Today | Done when | State |
 |---|---|---|---|---|
-| 1 | Notes work both ways in VS Code Copilot and Codex | new sessions start with the notes, read only, from the documentation, untested in the real apps | a fact told there is saved through the same guard and log, and a new session in each app starts with it; every script path checked here, and once by hand in the real app | open; the last step is waiting: a machine with Copilot, and Codex once its limit is back |
+| 1 | Notes work both ways in VS Code Copilot and Codex | new sessions start with the notes, read only, from the documentation, untested in the real apps | a fact told there is saved through the same guard and log, and a new session in each app starts with it; every script path checked here, and once by hand in the real app | working: the script part is done in 0.2.127 (experiment 214); the last step is waiting: a machine with Copilot, and Codex once its limit is back |
 | 2 | Windows without Git Bash | needs Git Bash | install, save, load, guard and undo pass on a GitHub Windows machine with Git Bash taken off the path | open |
 | 3 | A track record per note | a date and a source | each note shows how often it was loaded for a matching request, corrected and re-checked; counts equal a replayed script of 200 events; no extra text in the session | open |
 | 4 | Notes that went stale or are contradicted get retired | the notes check, when asked | of 20 planted stale or contradicted notes at least 18 are offered for removal, of 40 good ones at most 1; nothing goes without a yes | open |

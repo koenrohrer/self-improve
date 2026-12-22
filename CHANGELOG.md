@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.127
+**What you tell Copilot or Codex can now go into the same notes.** Off until you ask for it.
+
+- **How.** Say "save to my notes from Copilot too" in Claude Code (or Codex). A new session there, also a chat in VS Code, starts with your notes and is told one command to save with. The fact goes through the same check for secrets and into the same change log, marked "from Copilot", and "undo that" in Claude Code takes it back. The app may ask you before it runs the command.
+- **Copilot on Windows.** The switch now works there too, with Git Bash installed. Codex on Windows still waits.
+- **What stays in Claude Code.** Notes about you, about one repo, and your team's: they are not shown there and cannot be changed from there.
+- **Repaired on the way.** PowerShell puts an invisible mark in front of a text it hands over; it is no longer saved with the note.
+- **The evidence.** Experiment 214 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: 504 saves and corrections with quotes, umlauts and emoji left the same files as in Claude Code, byte for byte; all 84 histories were undone to nothing; none of 336 made-up secrets was written or shown. A save takes 44 to 135 ms, on Windows 577 to 857.
+- **Not tested: the apps themselves.** It is built from their documents. Neither Codex, Copilot nor a model there was run, so whether it saves when it should is not known. Your company may have switched hooks off.
+- Script checks: 1063 with bash 3.2; 1071 with a newer bash.
+- **Compared with Claude Code's own memory: no difference shown for rules used in one repo.** 48 of 48 checks were right with the plugin added, 48 of 48 without it. If that is all you need, Claude Code's own memory is enough. The plugin alone: 48 of 48. In another repo the rule was kept in 16 of 16 checks with the plugin added and 6 of 16 without: Claude Code's memory belongs to one repo. Asked days later to put an older value back, the plugin added managed it in 8 of 8 and the own memory in 5 of 8. Asked where the work stands, the plugin alone knew it in 8 of 8 and the own memory in 8 of 8. All 10 misses in the other repo come from 5 worlds in which Claude asked whether to correct the rule for all repos too, and the scripted user never answered; somebody who says yes may not see them. Every side was at the top of the main count, so it could not tell them apart. 120 stand-in sessions on Sonnet 5.6. Claude Code's memory was played from its public documentation, so the real one may do better or worse. Nothing in the plugin changed.
+
 ## 0.2.126
 What is particular to Codex and to Copilot now sits in one small file each. Nothing changes for you.
 
