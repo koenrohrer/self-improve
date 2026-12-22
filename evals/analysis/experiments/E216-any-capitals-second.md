@@ -31,3 +31,11 @@ Experiment 215 failed in the real app: Claude Code compares a hook's filter with
 ## What this cannot show
 
 How often a session writes such a path is not known; it was never seen in a real one. `sed` and `python` with a key inside still pass. PowerShell's tool is not run in the app here, and there a folder spelled in yet another way (`.cLaude`) is not handed to the guard. On Linux, where `.Claude` is another folder, a secret written there is now refused too.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51094257091) and on the user's Mac, after the plan was pushed (`data/e216_any_capitals_second.json`). All 720 secrets written through another spelling were refused with v, 0 with r; harmless lines and other folders were treated as by r. r wrote 180 planted lines from 180 checks with a line break, v none, and the
+saves without one left the same files. A call with 260 KB took 3.6 to 12.4 ms longer, on Windows 37.0 to 37.9. In the real app 3 of 6 secrets in the usual spelling and 20 of 20 in others were on the disk with r on each of the three systems, none with v, and all plain notes were written. Script checks: 1072 on Ubuntu, 1064 with bash 3.2, 1009 on Windows;
+the guard's 291 everywhere.
+
+All five conditions hold: released as 0.2.128.

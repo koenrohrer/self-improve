@@ -1,7 +1,17 @@
 # Changelog
 
-## Since 0.2.127 (no new version: nothing a session loads has changed)
+## 0.2.128
+**Security fix: a password written with a shell command no longer gets past the secret guard.** Please update.
 
+- **What was wrong.** Claude can write a note with its file tool or with a shell command. The guard is called before both. But Claude Code never showed it commands of the kind `echo ... > note` or `cat > note`, so a password written that way landed in your notes. This was so in every version up to now. The rule that tells Claude never to save secrets was in place all the time.
+- **Now** the guard looks at every shell command itself. That costs 2.5 to 9.4 ms per command, on Windows 33.8 to 35.7.
+- **Also repaired: other capitals.** On a Mac and on Windows `.Claude/Rules` is the same folder as `.claude/rules`. The guard knew only the second spelling, so a password or key written through another one could land in your notes. It was never seen in a real session.
+- **Files and shell commands** are now checked in any spelling.
+- **One fact, one line.** Where a fact that Claude found keeps the check that shows it, a line break in that check could write a second line, also one that claims to come from you. It cannot any more.
+- **The evidence.** Experiment 216 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: of 720 made-up passwords written through another spelling 0 were stopped before, now all. In the real Claude Code 2.1.354, with a stand-in for the model, 20 of 20 writes through another spelling got through on each system before, and 3 of 6 in the usual one; now none, and plain notes were written as before.
+- **Not covered.** `sed` or `python` with a key inside the command can still pass. That is next on the list.
+- **To be sure,** run `/self-improve:doctor` once: it looks through the notes you already have.
+- Script checks: 1064 with bash 3.2; 1072 with a newer bash.
 - **Experiment 215, not released: the notes folder in any capitals.** In the real app a password written with `echo ... > note` still landed in the notes, and it does in the released version: Claude Code does not show the guard such commands. The repair is experiment 216.
 
 ## 0.2.127

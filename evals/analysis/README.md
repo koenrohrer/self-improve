@@ -1405,6 +1405,8 @@ Experiment 214 (`experiments/E214-saved-from-other-apps.md`): a new Codex or Cop
 
 Experiment 215 (`experiments/E215-any-capitals.md`): not released. In the real app `echo ... > file` and `cat > file` never reached the secret guard, in the released version either, because Claude Code compares a hook's filter with the command without its `> file`. Script tests that call the guard directly could not show that.
 
+Experiment 216 (`experiments/E216-any-capitals-second.md`): on a Mac and on Windows a secret written to `.Claude/Rules` passed the guard, because it knew only the usual spelling. Now 720 of 720 are refused, in the real app too.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

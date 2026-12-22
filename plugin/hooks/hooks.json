@@ -151,14 +151,6 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(*.claude*)",
-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
-            "timeout": 10,
-            "onFailure": "continue"
-          },
-          {
-            "type": "command",
-            "if": "Bash(*CLAUDE.local.md*)",
             "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
             "timeout": 10,
             "onFailure": "continue"
@@ -177,7 +169,28 @@
           },
           {
             "type": "command",
+            "if": "PowerShell(*.Claude*)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "PowerShell(*.CLAUDE*)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
             "if": "PowerShell(*CLAUDE.local.md*)",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "PowerShell(*claude.local.md*)",
             "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true",
             "timeout": 10,
             "onFailure": "continue"

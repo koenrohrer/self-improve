@@ -468,6 +468,7 @@ step behind its own experiment with the plan committed first:
      Experiment 213: a small file per app on one core. **0.2.126.**
      Experiment 214: notes saved from Codex and Copilot, off by default. **0.2.127.** Not run: the apps, a model there.
      Experiment 215: the notes folder in any capitals. Not released: in the real app `echo ... > file` never reaches the guard; 216 is the second attempt.
+     Experiment 216: the notes folder in any capitals, and a line break in a check. **0.2.128.**
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

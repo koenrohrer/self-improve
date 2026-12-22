@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 215 (0.2.47 to 0.2.127)
+## Experiments 1 to 216 (0.2.47 to 0.2.128)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -878,6 +878,7 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E213 | what is particular to Codex and Copilot in a file per app; 780 commands, three seeds on four systems; no sessions | every command the same; -0.1 to 0.2 ms more per command, on Windows -0.1 to 0.7 | **released as 0.2.126** |
 | E214 | notes saved from Codex and Copilot by a command the session is told; 504 saves, twelve runs on four systems; no sessions, no app run | all as in Claude Code byte for byte; 84 of 84 histories undone; 0 of 336 secrets written or shown | **released as 0.2.127**, off by default |
 | E215 | secrets written to the plugin's folders in other capitals, and a line break in a check; twelve runs on four systems, and the real app with a stand-in for the model on three; no sessions | scripts: all refused; in the app 5 of 14 written, each by `echo ... > file`, which the app never showed the guard | not released: a condition failed; second attempt planned |
+| E216 | secrets written to the plugin's folders in other capitals, and a line break in a check; twelve runs on four systems, and the real app with a stand-in for the model on three; no sessions | 0 of 720 refused before, all after; planted lines 180 before, 0 after | **released as 0.2.128** |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 
