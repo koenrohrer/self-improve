@@ -14,8 +14,8 @@ $RScope = Rx "\.claude$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|\.clau
 $RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
 $RDotClaude = Rx '\.claude' -i
 # The folder itself, and behind it a path that begins inside: "cd ~\.claude; ... > rules\x.md". The folder the command runs in counts too.
-$RInFolder = Rx '\.claude([/\\]+projects[/\\]+[^/\\ \t\n\r\f\v]+)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' -i
-$RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|projects[/\\]+[^/\\ \t\n\r\f\v]+[/\\]+memory|memory)$END" -i
+$RInFolder = Rx '\.claude([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' -i
+$RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|projects[/\\]+[^/\\ \t\n\r\f\v]+[/\\]+memory|(-|[A-Za-z]--)[^/\\ \t\n\r\f\v]*[/\\]+memory|memory)$END" -i
 function Test-Scope([string]$t) {      # does a command, or the whole input, name one of the plugin's folders
   if ($RScope.IsMatch($t)) { return $true }
   if (-not $RDotClaude.IsMatch($t)) { return $false }
