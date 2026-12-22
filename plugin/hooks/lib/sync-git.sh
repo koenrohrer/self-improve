@@ -59,10 +59,12 @@ sync_public() {  # true when the remote lets anyone in: the same address is pull
     http://*|https://*|ssh://*) [[ $u =~ ^([a-z]+)://([^/@]*@)?([^/]*)(/.*)$ ]] || return 2
       host="${BASH_REMATCH[3]}"
       if [ "${BASH_REMATCH[1]}" = ssh ]; then u="https://${host%:*}${BASH_REMATCH[4]}"; no=2; else u="${BASH_REMATCH[1]}://$host${BASH_REMATCH[4]}"; fi ;;
+    *://*) return 2 ;;
     *:*) u="${u#*@}"; u="https://${u%%:*}/${u#*:}"; no=2 ;;
     *) return 1 ;;
   esac
-  case "$u" in https://github.com/*|https://gitlab.com/*|https://bitbucket.org/*) no=1 ;; esac      # elsewhere an address for ssh says nothing about the one for https: a "no" there is no answer
+  # an address for ssh says nothing about the one for https, but on these three, and in its plain form: any other "no" is no answer
+  [[ ! $u =~ ^https://(github\.com|gitlab\.com|bitbucket\.org)(/[A-Za-z0-9_-][A-Za-z0-9_.-]*){2,}$ ]] || no=1
   local GENV=("HOME=$SY" "XDG_CONFIG_HOME=$SY" GIT_CONFIG_GLOBAL=/dev/null) GOPT=(-c credential.helper= -c http.extraHeader=)
   sync_git pull -q --dry-run --no-rebase --no-recurse-submodules "$u" HEAD; rc=$?
   [ "$rc" = 0 ] && return 0

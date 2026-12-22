@@ -409,6 +409,8 @@ def main():
             no = "fatal: repository not found"; pw = "fatal: could not read Username for x"; got = {(u, w): says(u, w) for u in ("git@github.com:o/r.git", "ssh://git@gitlab.com:22/o/r.git", "https://git.example.com/o/r.git", "git@git.example.com:o/r.git", "ssh://git@git.example.com:2222/o/r.git", "git@github.com.example.com:o/r.git") for w in (no, pw)}
             ok("git: an ssh address on a server of one's own: no answer over https says that the repo is private", all(v[:1] == ("2" if "example.com" in u and not u.startswith("https") else "1") for (u, w), v in got.items()), got)
             ok("git: an ssh address is asked for over https at the same host, without its port and user", got[("ssh://git@git.example.com:2222/o/r.git", no)][2:] == "https://git.example.com/o/r.git" and got[("git@github.com:o/r.git", no)][2:] == "https://github.com/o/r.git", got)
+            odd = ["git+ssh://git@github.com/o/r.git", "ssh+git://git@github.com/o/r.git", "HTTPS://github.com/o/r.git", "[git@github.com:443]:o/r.git", "git@github.com:/o/r.git", "ssh://git@github.com//o/r.git", "ssh://git@github.com/~/r.git", "ssh://git@github.com/o/../r.git", "git@github.com:r.git", "git@github.com:o/r.git?x", "ftp://github.com/o/r.git"]; got = {u: says(u, no) for u in odd}
+            ok("git: an address in any other form is one that cannot be found out about", all(v[:1] == "2" for v in got.values()), got)
     if section("planted"):
         F = "(2026-12, told by user)"; hexs = "aaaaaaaaaaaa"
         def plant(h, *lines): d = Path(h.folder) / "self-improve-sync"; d.mkdir(exist_ok=True); (d / "eeeeeeeeeeee.txt").write_bytes(("\n".join(lines) + "\n").encode())
