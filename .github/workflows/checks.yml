@@ -10,13 +10,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: [plugin, claude, plugin-no-pwsh]
+        arm: [plugin, claude, plugin-no-pwsh, released, port]
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - shell: pwsh
         run: |
+          git fetch -q --depth 1 origin main; git archive -o m.tar FETCH_HEAD plugin; New-Item -ItemType Directory released | Out-Null; tar -xf m.tar -C released
           npm install --no-save --no-audit --no-fund ws@8 | Out-Host
           Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
           Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
@@ -25,4 +26,4 @@ jobs:
         shell: powershell
         run: Rename-Item 'C:\Program Files\PowerShell\7' 'C:\Program Files\PowerShell\7.away'
       - shell: cmd
-        run: node look\look.cjs C:\vscode ${{ matrix.arm }}
+        run: node look\look.cjs C:\vscode ${{ matrix.arm }} ${{ matrix.arm == 'released' && 'released\plugin' || matrix.arm == 'port' && 'plugin' || '' }}

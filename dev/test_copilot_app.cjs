@@ -28,7 +28,7 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
     const WebSocket = require('ws'), home = path.join(lab, 'Zoë Ü'), data = path.join(lab, 'data'), cli = path.join(code, 'bin', 'code.cmd'), project = path.join(lab, 'my pröj');
     for (const d of [home, project, path.join(data, 'User'), path.join(lab, 'tmp')]) fs.mkdirSync(d, {recursive: true});
     fs.writeFileSync(path.join(data, 'User/settings.json'), JSON.stringify({'telemetry.telemetryLevel': 'off', 'git.enabled': false, 'extensions.autoUpdate': false, 'update.mode': 'none',
-        'security.workspace.trust.startupPrompt': 'never', ...(plugin ? {'chat.pluginLocations': {[plugin]: true}} : {}), ...settings}));
+        'security.workspace.trust.startupPrompt': 'never', ...settings}));
     const env = {...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GITHUB_|RUNNER_|ACTIONS_|HOME$|PSMODULEPATH$|CLAUDE|COPILOT)/i.test(k))),
         USERPROFILE: home, APPDATA: path.join(home, 'AppData/Roaming'), LOCALAPPDATA: path.join(home, 'AppData/Local'), TEMP: path.join(lab, 'tmp'), TMP: path.join(lab, 'tmp'),
         COPILOT_OFFLINE: 'true', COPILOT_AUTO_UPDATE: 'false', VSCODE_SKIP_SHELL_ENV: '1', ...extra};
@@ -55,6 +55,12 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
     const state = async channel => { const r = await request('subscribe', {channel}); if (r.error) throw Error(JSON.stringify(r.error)); return r.result.snapshot.state; };
     const init = await request('initialize', {channel: ROOT, protocolVersions: [editor.protocol], clientId: crypto.randomUUID(), initialSubscriptions: [ROOT]});
     if (init.error) throw Error('initialize: ' + JSON.stringify(init.error));
+    // what the Plugins page sends for "+ next to User": the runtime installs the folder itself
+    let installed = [];
+    if (plugin) {
+        const r = await request('vscode/installPlugin', {channel: ROOT, provider: PROVIDER, source: plugin}); if (r.error) throw Error('install: ' + JSON.stringify(r.error));
+        const l = await request('vscode/listPluginInstallations', {channel: ROOT, provider: PROVIDER}); installed = l.result || [];
+    }
     const m = model(); m.server.listen(0, '127.0.0.1'); await once(m.server, 'listening');
     const source = 'fixture-' + crypto.randomUUID(), endpoint = {type: 'openai', wireApi: 'completions', baseUrl: `http://127.0.0.1:${m.server.address().port}/v1`};
     dispatch(ROOT, {type: 'root/modelSourceRegisterRequested', provider: PROVIDER, modelSourceId: source, displayName: 'Stand-in', registration: {format: FORMAT, definition: {requiresCredential: false,
@@ -85,6 +91,6 @@ async function editor({code, lab, plugin, settings = {}, env: extra = {}}) {
         return {turns: out, first: first ? JSON.stringify(first.messages) : '', tools: first?.tools || [], messages: first?.messages || [], customizations: s.customizations || [], heard: heard.slice(from)};
     }
     async function close() { ws.terminate(); m.server.close(); m.server.closeAllConnections(); if (proc.exitCode === null) { try { execFileSync('taskkill', ['/pid', String(proc.pid), '/t', '/f'], {stdio: 'ignore'}); } catch {} } await delay(1500); }
-    return {session, close, home, project, data, model: m, version: () => execFileSync(q(cli), ['--version'], {env, shell: true}).toString().split(/\r?\n/)[0]};
+    return {session, close, home, project, data, installed, model: m, version: () => execFileSync(q(cli), ['--version'], {env, shell: true}).toString().split(/\r?\n/)[0]};
 }
 module.exports = {editor};
