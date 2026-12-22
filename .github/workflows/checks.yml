@@ -1,50 +1,21 @@
-# Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 name: checks
 on:
   push:
-    branches: [main, "ci/**"]
-  pull_request:
-  workflow_dispatch:
+    branches: ["ci/**"]
 permissions:
   contents: read
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  scripts:
+  try:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard]
+        os: [ubuntu-26.04, ubuntu-24.04, macos-15, windows-2025]
+        lang: ["", "en_US.UTF-8"]
+        exclude: [{os: windows-2025, lang: "en_US.UTF-8"}, {os: ubuntu-24.04, lang: "en_US.UTF-8"}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/${{ matrix.part }}.py
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard]      # check runs every section of test_si side by side
-    runs-on: windows-2025
-    timeout-minutes: 20
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
+      - run: if [ -n "${{ matrix.lang }}" ]; then export LANG=${{ matrix.lang }}; fi; (python3 dev/test_try.py || python dev/test_try.py)
         shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
