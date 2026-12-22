@@ -400,6 +400,7 @@ try {
     'undo' { Invoke-Undo }
     'pause' { Invoke-Pause 'paused' }
     'resume' { Invoke-Pause 'resumed' }
+    'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
     default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
   }
 } catch {

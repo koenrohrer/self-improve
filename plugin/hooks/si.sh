@@ -12,6 +12,8 @@
 #   si.sh agents on|save|off <app>   give new sessions of another app (lib/apps/) the saved notes, read only or with saving (settings skill); agents status
 #   si.sh agent-start <app>        that app's session start hook (JSON on stdin): the notes, in the app's own format
 #   si.sh agent-save <app> <topic> [--replace PART | --remove PART] [--ok]   a save from there, the fact on stdin
+#   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
+#   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
@@ -476,11 +478,11 @@ fi
 # The parts a command needs. If one is missing, the hook's own fallback speaks, as it does when this script is missing.
 load() { local p; for p in "$@"; do [ -f "$LIB/$p.sh" ] && . "$LIB/$p.sh" || return 1; done; }      # looked for first: in posix mode bash ends at once when it is not there
 case "${1:-}" in
-  prompt)                          load rules prompt ;;
-  session-start)                   load session-start team layers note page memory agents ;;
+  prompt)                          load rules prompt track ;;
+  session-start)                   load session-start team layers note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
-  page-refresh)                    load turn page note memory ;;
+  page-refresh)                    load turn page note memory layers track ;;
   tool-failed)                     load turn ;;
   pre-compact)                     load turn ;;
   page)                            load page note memory ;;
@@ -491,13 +493,14 @@ case "${1:-}" in
   told)                            load told note ;;
   team-update)                     load team ;;
   team-news)                       load team note ;;
-  note)                            load note history layers switches ;;
+  note)                            load note history layers switches track ;;
+  track|checked)                   load track note ;;
   history)                         load history note ;;
-  undo)                            load history note layers ;;
+  undo)                            load history note layers track ;;
   sessions)                        load sessions note ;;
-  import)                          load import note history layers switches ;;
+  import)                          load import note history layers switches track ;;
   agents|agent-start)              load agents ;;
-  agent-save)                      load agents note history layers switches ;;
+  agent-save)                      load agents note history layers switches track ;;
   --self-test|--speed)             load checks ;;
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
@@ -520,6 +523,8 @@ case "${1:-}" in
   team-update)   mode_team_update ;;
   team-news)     mode_team_news "${2:-}"; exit 0 ;;
   note)          shift; mode_note "$@" ;;
+  track)         mode_track "${2:-}" "${3:-}" ;;
+  checked)       mode_checked "${2:-}" ;;
   history)       mode_history "${2:-}" ;;
   undo)          mode_undo "${2:-}" ;;
   sessions)      shift; mode_sessions "$@" ;;
@@ -529,5 +534,5 @@ case "${1:-}" in
   agent-save)    shift; mode_agent_save "$@"; exit $? ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac
