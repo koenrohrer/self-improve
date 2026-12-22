@@ -4,7 +4,7 @@ Each line has `part`, `seed`, `checks`, `passed` and `seconds`. A part that is m
 
 | Condition | Part, where | Keys and values |
 |---|---|---|
-| 1 | `files`, every system | `changed or gone in v` = `["hooks/win/secret-guard.ps1", "hooks/win/si.ps1"]`; `new in v` = `["hooks/win/own.ps1"]` |
+| 1 | `files`, every system | `changed or gone in v` = `["hooks/win/copilot.ps1", "hooks/win/secret-guard.ps1", "hooks/win/si.ps1"]`; `new in v` = `["hooks/win/own.ps1"]` |
 | 2 | `locks`, Windows with Git Bash | `passed` = `checks`; in the four entries that begin with `the user asked` and `a file changed by hand`: `different` = 0, `refused` > 0, and `agreed` or `let through` > 0; in both entries that begin with `the note command's own text`: `harmless` = 4, `ways round the lock` = 16, `wrong` = 0 |
 | 3 | `both`, there | `passed` = `checks`; in both entries that begin with `notes, PowerShell`: `different` = 0, `not without the user` > 0, `AGENTS.md kept or named` > 0; in each entry with `texts`: `of them not by PowerShell` = 0 |
 | 4 | `alone`, Windows without a bash | `passed` = `checks`; in both entries `ask mode`: `of them written` = 0, `of these written` = `agreed to`, `by hand, refused of 5` = 5, `lock broken, refused of 4` = 4; both `AGENTS.md, right of 4` = 4 |

@@ -12,6 +12,7 @@ Experiments 232 and 235 changed the bash scripts only. On Windows without Git Ba
   - `hooks/win/own.ps1` is new: `lib/own.sh` in PowerShell. `si.ps1` asks it for `note` and `undo`, `secret-guard.ps1` for a file changed by hand.
   - `si.ps1` puts `@AGENTS.md` into a new `CLAUDE.local.md`, with the words of bash.
 - No bash script and no entry of `hooks.json` is changed. An unfiltered entry for the PowerShell tool was tried and taken back: the five filters there start the guard for every way to write a file (`dev/drafts/windows-guard-gap/result.md`).
+- As in bash since experiment 241, a session in ask mode does not write `page-edits.md` or look up `page.key`: what comes from the notes page counts as the user's answer.
 - **Copilot in VS Code** starts the same scripts (experiment 240) and keeps no record that the lock could read. There the answer that the command names (`--answer`) is taken as given, as the bash script does for other apps. For that, the start of a chat leaves the mark that a session of Claude Code leaves, valid for a year. A file changed by hand is not looked at there: nobody could say what the user agreed to, so each change would be refused for good. The check for secrets is the same as before.
 - One answer differs from bash on purpose: a fact that is piped into the note command, and the command's options, are left out before the command is looked at. Bash leaves them in for the PowerShell tool, because it does not know that shell's quotes. Without Git Bash every note is saved that way, and "the .env file" in a note would be refused.
 
