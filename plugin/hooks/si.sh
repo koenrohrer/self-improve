@@ -5,6 +5,7 @@
 #   si.sh prompt                 UserPromptSubmit hook (JSON on stdin): a reminder, only when the request calls for one
 #   si.sh page-refresh          Stop hook (JSON on stdin): rebuild the notes page when what it shows has changed
 #   si.sh page [--open] [dir]    build the notes page now (notes-page skill)
+#   si.sh try-skill NAME ...    run a drafted skill's steps once in a throwaway copy, then keep it
 #   si.sh status [session] [dir] one-screen status for the home skill
 #   si.sh pause|resume <session> pause or resume saving for one session
 #   si.sh repo-off|repo-on [dir] switch saving off or on for one repo
@@ -471,6 +472,7 @@ case "${1:-}" in
   page)                            load page note memory ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
+  try-skill)                       load try note switches ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
@@ -497,6 +499,7 @@ case "${1:-}" in
   status)        mode_status "${2:-}" "${3:-}" ;;
   pause)         mode_pause paused "${2:-}" ;;
   resume)        mode_pause resumed "${2:-}" ;;
+  try-skill)     shift; mode_try_skill "$@"; exit $? ;;
   repo-off)      mode_repo off "${2:-}" ;;
   repo-on)       mode_repo on "${2:-}" ;;
   repo-notes)    mode_repo_notes "${2:-}" ;;

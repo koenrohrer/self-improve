@@ -174,7 +174,7 @@ def main(words, times=False, save=None, changed=False):
     for x in again: print("run again alone, because it has a time limit:", x[:100])
     print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
     if save: Path(save).write_text(json.dumps(res))
-    other = not words and max([subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode for f in ("test_import.py", "test_team.py")])      # parts with a test file of their own
+    other = not words and max([subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode for f in ("test_import.py", "test_team.py", "test_try.py")])      # parts with a test file of their own
     return bool(bad) or not todo or bool(other)
 
 if __name__ == "__main__":
