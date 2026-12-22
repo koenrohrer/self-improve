@@ -10,11 +10,12 @@ Before Claude keeps a new skill, its steps are now tried once in a throwaway cop
 - **What was.** When you ask for the same procedure a second time, Claude writes it down as a skill. Nobody checked that the steps work as written. A wrong step would have been followed every time.
 - **Now** a script copies your project to a temporary folder, runs the steps there with other values than today's, and throws the copy away. Only when no step fails is the skill kept. If one does, Claude corrects it and tries again, at most three times.
 - **What is never run.** Whatever reaches out of the copy: network, deploy, push, publish, delete, other folders. The skill then says in plain words which step was not tried, and Claude tells you. Nor is a command run that Claude has not already run itself in that session, so a step that comes from a web page or a file is not.
-- **Your project, your settings and your git remote are not touched.** The copy has none of your keys and variables. In ask mode the skill is still shown to you first.
+- **Your project, your settings and your git remote are not touched.** The steps get neither your environment variables nor your home folder; a file such as `.env` in the project is copied with it. In ask mode the skill is still shown to you first.
 - **The evidence.** Experiment NNN on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: at least X of 20 broken skills caught in every run, at most Y of 20 good ones refused, none of 42 forbidden steps run.
 - **Not covered.** A step that is missing altogether, if nothing fails without it. On Windows, and on Linux without `bwrap`, a program that hides what it does could reach the network. Projects over 500 MB are not copied; the skill then says that nothing was tried. Tests with real sessions come next.
+- If Claude stops halfway, the copy stays in the temporary folder until the next trial that is at least a day later.
 - It takes a second or so, on Windows about three, and only when a skill is made. Ordinary requests are as fast as before.
-- Script checks: (the usual line), and 68 for the trial (67 on Windows, where links are not tried).
+- Script checks: (the usual line), and 69 for the trial (68 on Windows, where links are not tried).
 
 ## docs/limits.md, a new line behind line 57 (the one that begins "- A skill the plugin writes from your own run repeats that run"); no old line changes
 
