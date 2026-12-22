@@ -45,7 +45,7 @@ The real app, with a stand-in for the model's server on the same machine: no acc
 The PowerShell guard is the stricter one in each case:
 1. Paths count whatever their capitals. The bash guard lets `.Claude\Rules` pass, which on Windows and on most Macs is the same folder.
 2. A no-break blank and the other kinds of blank count as one. Bash wants a plain one.
-3. A long value in which letters and digits keep changing is no name, whatever stands beside it. Bash means the same and misses it: `name_by_parts` writes `d` for each digit and then takes that `d` for a small letter, so it never counts a change between a letter and a digit. Rare: 1 or 2 in 15,000 made-up lines.
+3. A long value in which letters and digits keep changing is no name, whatever stands beside it. Bash means the same and misses it: `name_by_parts` writes `d` for each digit and then takes that `d` for a small letter, so it never counts a change between a letter and a digit. Rare: 0 to 3 in 15,000 made-up lines.
 4. A text whose check stops with an error is refused.
 
 The helper:

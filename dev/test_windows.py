@@ -114,7 +114,7 @@ def texts(seed, n):
 def verdicts(what, lines, tmp, turns=False):
     """What each guard says about each text, many texts in one process. bash: the functions of the script, up to its self-test, in four processes side by side."""
     if what == "bash" and len(lines) > 99:
-        k = len(lines) // 4 + 1; parts = [lines[i:i + k] for i in range(0, len(lines), k)]; dirs = [tmp / f"part{i}" for i in range(len(parts))]; [d.mkdir() for d in dirs]
+        k = len(lines) // 4 + 1; parts = [lines[i:i + k] for i in range(0, len(lines), k)]; dirs = [tmp / f"part{i}" for i in range(len(parts))]; [d.mkdir(exist_ok=True) for d in dirs]
         with ThreadPoolExecutor(4) as pool: return sum(pool.map(lambda a: verdicts("bash", *a), zip(parts, dirs)), [])
     f = tmp / "texts.txt"; f.write_bytes("\n".join(lines).encode() + b"\n"); o = tmp / f"{what}.out"
     if what == "bash":
