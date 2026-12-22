@@ -48,3 +48,39 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  lang:
+    strategy:
+      fail-fast: false
+      matrix: {os: [macos-15, ubuntu-26.04]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {LANG: en_US.UTF-8}
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: sed -i.bak 's/self.lang = {} if World.n % 2 else/self.lang =/' dev/test_team.py && ! cmp dev/test_team.py dev/test_team.py.bak && python3 -B dev/test_team.py
+  probelang:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env: {LANG: en_US.UTF-8, SKIP: notes, SEED: "916"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir r && git archive 55798c4 plugin | tar -x -C r && python3 -I dev/drafts/team/probe.py r/plugin plugin
+  afterimport:
+    strategy:
+      fail-fast: false
+      matrix: {os: [macos-15, ubuntu-26.04, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          d=$PWD/dev/drafts/team/after-import; mkdir ../both && git archive 855d173 | tar -x -C ../both && cd ../both
+          (cd plugin && patch -p1 < $d/plugin.patch) && patch -p1 < $d/tests.patch && ! find . -name '*.rej' | grep .
+          $(command -v python3 || command -v python) -B dev/check.py
