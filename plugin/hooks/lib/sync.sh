@@ -10,12 +10,12 @@
 # that looks like a secret.
 #
 # Each computer writes one file in <folder>/self-improve-sync/ and reads all of them, so no two ever write the same file. A file is a set of lines:
-#   <id> + <place> <ids it replaces, or -> <topic> <the note>     a note; <id> is a number, higher than any seen so far, and a random part
+#   <id> + <place> <ids it replaces, and those they replaced, or -> <topic> <the note>     a note; <id> is a number, higher than any seen so far, and a random part
 #   <id> c | r | k                                                that note was changed, was removed; its conflict was settled
 # Bringing files together is taking all their lines: the order, a clock or a file that is missing do not matter. A note that is changed or removed
 # loses its text, only its id stays. What this computer knows is in sync/state.txt, with one more kind of line, "<id> v": the topic file here
 # shows this note. What the files say now against those lines is what was changed here. Two notes that replace the same one, or one that replaces a note
-# removed elsewhere, are a conflict: both forms stay in the notes, and it is shown until one of them goes or the user says to keep both.
+# removed elsewhere (also over several steps), are a conflict: both forms stay in the notes, and it is shown until one of them goes or the user says to keep both.
 SY="$SI/sync"
 SY_STATE="$SY/state.txt"
 SY_RE='^([0-9]{7}-[0-9a-f]{12}) ([ckrv]|[+] ([0-9]{7}-[0-9a-f]{12}) ([0-9a-f,-]+) ([a-z0-9][a-z0-9-]*) (- .*))$'
@@ -140,17 +140,26 @@ sync_scan() {  # sync_scan: the lines of SCAN through the secret guard, whatever
   [[ $out == *"scan: nothing that looks like a secret in "* || $out == *"scan: $n places that look "* ]]      # as many as the guard counted
 }
 sync_kill() {  # sync_kill ENTRY c|r: the note is changed or removed, and so is the same fact with another month -> KILLED: their ids
-  local i key; sync_key "${ETXT[$1]}"; key="$KEY"; KILLED="${EID[$1]}"
-  EVIS[$1]=0; [ -n "${EDEAD[$1]}" ] || { EDEAD[$1]=x; MARKS+=("${EID[$1]} $2"); }
+  # and the ids they had replaced themselves: another computer may have changed one of those without knowing of any of this. Not where both forms
+  # stood here already: then who made this change has seen them, and has decided
+  local i p m pars="" key; sync_key "${ETXT[$1]}"; key="$KEY"; KILLED=""
   sync_range "${ETOP[$1]}"
   for (( i = A; i < B; i++ )); do
-    [ -z "${EDEAD[$i]}" ] || continue
-    sync_key "${ETXT[$i]}"; [ "$KEY" = "$key" ] || continue
-    EDEAD[$i]=x; EVIS[$i]=0; MARKS+=("${EID[$i]} $2"); KILLED+=",${EID[$i]}"
+    [ "$i" = "$1" ] || { [ -z "${EDEAD[$i]}" ] && sync_key "${ETXT[$i]}" && [ "$KEY" = "$key" ]; } || continue
+    [ -n "${EDEAD[$i]}" ] || MARKS+=("${EID[$i]} $2")
+    EDEAD[$i]="${EDEAD[$i]:-now}"; EVIS[$i]=0; KILLED+="${KILLED:+,}${EID[$i]}"; [ "${EPAR[$i]}" = - ] || pars+=" ${EPAR[$i]//,/ }"
+  done
+  for p in $pars; do
+    [[ ,$KILLED, != *",$p,"* ]] || continue
+    for m in "${MARKS[@]}"; do case "$m" in "$p r"|"$p k") continue 2 ;; esac; done
+    for (( i = A; i < B; i++ )); do
+      [ "${EDEAD[$i]}" != x ] && [[ ,${EPAR[$i]}, == *",$p,"* && ,$KILLED, != *",${EID[$i]},"* ]] && continue 2
+    done
+    if [ "$2" = c ]; then KILLED+=",$p"; else old+=("$p r"); fi
   done
 }
 sync_own() {  # the changes made here become lines of the set; a new note that the guard stopped (BLOCK) does not
-  local i j n=0 rnd id par=()
+  local i j n=0 rnd id par=() old=()
   printf -v rnd '%04x%04x%04x' "$RANDOM" "$RANDOM" "$((RANDOM ^ ($$ & 32767)))"
   for (( i = 0; i < ${#EID[@]}; i++ )); do [ "$((10#${EID[$i]:0:7}))" -gt "$n" ] && n=$((10#${EID[$i]:0:7})); done
   for id in "${MARKS[@]}"; do [ "$((10#${id:0:7}))" -gt "$n" ] && n=$((10#${id:0:7})); done
@@ -158,6 +167,7 @@ sync_own() {  # the changes made here become lines of the set; a new note that t
     j="${GPAIR[$i]}"
     if [ "$j" != -1 ] && [[ $BLOCK != *" $j "* ]]; then sync_kill "${GONE[$i]}" c; par[$j]="$KILLED"; else sync_kill "${GONE[$i]}" r; fi
   done
+  MARKS+=("${old[@]}")
   for (( j = 0; j < ${#NEWT[@]}; j++ )); do
     [[ $BLOCK == *" $j "* ]] && continue
     sync_range "${NEWT[$j]}"
@@ -303,9 +313,10 @@ sync_folder() {  # sync_folder PATH [new] -> FOLDER, SHARE; REMOTE, THERE, URL w
     branch="$(git -C "$FOLDER" symbolic-ref -q --short HEAD 2>/dev/null)" || { PROBLEM="The clone in $FOLDER is not on a branch."; return 1; }
     REMOTE="$(git -C "$FOLDER" config "branch.$branch.remote" 2>/dev/null)" || REMOTE="${x%%[$'\r\n']*}"
     x="$(git -C "$FOLDER" config "branch.$branch.merge" 2>/dev/null)" && THERE="${x#refs/heads/}" || THERE="$branch"
-    URL="$(git -C "$FOLDER" remote get-url --push "$REMOTE" 2>/dev/null)" && x="$(git -C "$FOLDER" remote get-url "$REMOTE" 2>/dev/null)" || { PROBLEM="The remote of the clone in $FOLDER has no address."; return 1; }
+    URL="$(git -C "$FOLDER" remote get-url --all --push "$REMOTE" 2>/dev/null)" && x="$(git -C "$FOLDER" remote get-url --all "$REMOTE" 2>/dev/null)" || { PROBLEM="The remote of the clone in $FOLDER has no address."; return 1; }
     [ ! -e "$FOLDER/.git/MERGE_HEAD" ] || { PROBLEM="A merge is unfinished in $FOLDER. Finish it there first."; return 1; }
-    WHERE="$URL $x"
+    [[ $URL$x != *$'\n'* ]] || { PROBLEM="The remote of the clone in $FOLDER has more than one address."; return 1; }
+    WHERE="$(printf '%s %s' "$URL" "$x" | git hash-object --stdin 2>/dev/null)" && [ -n "$WHERE" ] || { PROBLEM="git did not answer in $FOLDER."; return 1; }      # an address can hold a password: only its fingerprint is kept
   else WHERE=""; fi
   [ -n "${2:-}" ] || [ "${where[1]}" = "$WHERE" ] || { PROBLEM="The remote of the clone in $FOLDER is not the one it was when sync was switched on. If you changed it, switch sync on again."; return 1; }
 }
@@ -320,7 +331,7 @@ sync_merge() {  # sync_merge [--take-back|--remove-all]: what was changed here a
   : >> "$SY_STATE"
   note_lock || { PROBLEM="Another session is writing notes and did not finish."; return 1; }
   load_settings; sync_fold "$SY_STATE"
-  if [ -f "$SY/done" ]; then read_lines "$SY/done"; for line in "${L[@]}"; do sync_done "$line"; done; sync_write state "$SY_STATE" && rm -f "$SY/done"; fi      # the last run was stopped
+  if [ -f "$SY/done" ]; then read_lines "$SY/done"; for line in "${L[@]}"; do sync_done "$line"; done; sync_write state "$SY_STATE" && rm -f "$SY/done" && sync_fold "$SY_STATE"; fi      # the last run was stopped
   sync_files; hist_load; hist_read
   for (( i = 0; i < ${#LT[@]}; i++ )); do [[ $SKIP == *" ${LT[$i]} "* ]] || sync_diff "${LT[$i]}" "${LF[$i]}"; done
   for line in "${RT[@]}"; do [[ " ${LT[*]} $SKIP" == *" $line "* ]] || sync_diff "$line" ""; done
@@ -372,7 +383,7 @@ sync_publish() {  # this computer's own file in the folder, only when it would c
 }
 sync_place() {  # put that file in the folder, whole or not at all
   local x
-  mkdir -p "$SHARE" 2>/dev/null; [ ! -L "$SHARE" ] || return 1
+  [ -d "$SHARE" ] || mkdir -p "$SHARE" 2>/dev/null; [ ! -L "$SHARE" ] || return 1
   for x in "$OWN" "$OWN.tmp" .gitattributes; do [ ! -L "$SHARE/$x" ] || rm -f "$SHARE/$x" 2>/dev/null; done      # nothing is written through a link that someone put there
   rm -f "$SHARE/$OWN.tmp" 2>/dev/null
   # one file per computer never clashes; should two write the same one after all, git keeps the lines of both
@@ -431,7 +442,7 @@ sync_told() {  # what this run says: printed, kept for `sync status`, and what t
   [ -z "$STAY" ] || out+=("Not shared because of the file's name: $STAY. A topic's name is lower-case letters, digits and dashes.")
   [ -z "${SKIP// /}" ] || out+=("Left alone, because two files hold the topic or a file could not be used:$SKIP")
   for line in "${CF[@]}"; do out+=("Conflict, both kept: $line"); done
-  printf '%s\n' "${out[@]}" | tee "$SY/last"
+  printf '%s\n' "${out[@]}" > "$SY/last"; printf '%s\n' "${out[@]}"
   # for the next session: a conflict, and a fault the user has to mend. A remote that does not answer only after a week without a sync
   case "$PROBLEM" in ""|"git could not"*|"Another session"*) kind=0; [ -z "$PROBLEM" ] || [ -z "$(find "$SY/last-ok" -mtime +7 2>/dev/null)" ] || kind=1 ;; *) kind=1 ;; esac
   { [ "$kind" = 0 ] || printf '%s\n' "The notes are not in step with the user's other computers: $PROBLEM"
@@ -450,7 +461,7 @@ sync_say() {  # at a session's start: what the last sync left for the user, once
 # ---------- the command ----------
 sync_lock() {  # sync_lock TRIES: one sync at a time on this computer; one that is older than five minutes was cut short
   local i=0
-  mkdir -p "$SY" 2>/dev/null
+  [ -d "$SY" ] || mkdir -p "$SY" 2>/dev/null
   until ( set -C; : > "$SY/lock" ) 2>/dev/null; do
     [ -z "$(find "$SY/lock" -mmin +5 2>/dev/null)" ] || { rm -f "$SY/lock" 2>/dev/null; continue; }
     i=$((i + 1)); [ "$i" -lt "$1" ] || return 1

@@ -69,7 +69,8 @@ def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
 def remote(h, *args):
     """the clone gets another remote, as if it had been that one when sync was switched on"""
     git("remote", "set-url", *args, cwd=h.folder); f = h.c / "self-improve/sync/where"; old = f.read_text().split("\n")
-    f.write_bytes("\n".join([old[0], git("remote", "get-url", "--push", "origin", cwd=h.folder) + " " + git("remote", "get-url", "origin", cwd=h.folder), *old[2:]]).encode())
+    mark = subprocess.run(["git", "hash-object", "--stdin"], input=(git("remote", "get-url", "--push", "origin", cwd=h.folder) + " " + git("remote", "get-url", "origin", cwd=h.folder)).encode(), capture_output=True).stdout.decode().strip()
+    f.write_bytes("\n".join([old[0], mark, *old[2:]]).encode())
 def own(h): f = h.c / "self-improve/sync/id"; return f.read_text().split(" ")[0] if f.exists() else "-"
 def settle(a, b, carry):
     """everything reaches everyone -> the last answers of both"""
@@ -91,11 +92,14 @@ class Model:
     def alive(self, h, topic): return [i for i in self.know[h] if self.top[i] == topic and not any((i, k) in self.fate[h] for k in "cr")]
     def local(self, h, now):
         for topic in set(now) | set(self.base[h]):
-            was, cur = self.base[h].get(topic, []), now.get(topic, []); gone = [x for x in was if x not in cur]; new = [x for x in cur if x not in was]; child = {}
+            was, cur = self.base[h].get(topic, []), now.get(topic, []); gone = [x for x in was if x not in cur]; new = [x for x in cur if x not in was]; child = {}; live = self.alive(h, topic); fate = set(self.fate[h])
             for x in gone:
-                y = next((y for y in new if self.came[h].get((topic, y)) == x), None); ids = [i for i in self.alive(h, topic) if key(self.text[i]) == key(x)]
+                y = next((y for y in new if self.came[h].get((topic, y)) == x), None); ids = [i for i in live if key(self.text[i]) == key(x)]
+                # what these had replaced, unless the one who makes the change had both forms in front of them: then that is settled
+                back = {p for i in ids for p in self.par[i] if not fate & {(p, "r"), (p, "k")} and not any(p in self.par[o] for o in live if o not in ids)}
                 self.fate[h] |= {(i, "c" if y else "r") for i in ids}
-                if y: child[y] = ids
+                if y: child[y] = [*ids, *back]
+                else: self.fate[h] |= {(p, "r") for p in back}
             for y in new: self.n += 1; self.text[self.n] = y; self.top[self.n] = topic; self.par[self.n] = child.get(y, []); self.know[h].add(self.n)
     def take(self, h, know, fate): self.know[h] |= know; self.fate[h] |= fate
     def notes(self, h):
@@ -176,11 +180,11 @@ def main():
     # ---- random series against the model
     if section("random series"):
         n, first = int(os.environ.get("SYNC_SERIES", "100")), int(os.environ.get("SYNC_SEED", "1")) * 1000; t0 = time.time()
-        with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 2)) as ex: out = list(ex.map(series, range(first, first + n)))
+        with ThreadPoolExecutor(os.cpu_count() if NT else max(2, (os.cpu_count() or 4) - 2)) as ex: out = list(ex.map(series, range(first, first + n)))
         bad = [x for x, _ in out if x]; C = {k: sum(c[k] for _, c in out) for k in out[0][1]}
         ok(f"{n} random series end the same on both sides and as the model says", not bad, f"{len(bad)} of {n}\n" + "\n".join(bad[:2]))
         ok("the series held edits, undos, conflicts and moves between the two layers", all(C.values()), C)
-        print(f"random series: {n - len(bad)} of {n}, {C}, {time.time() - t0:.0f} s", flush=True)
+        print(f"random series from {first}: {n - len(bad)} of {n}, {C}, {time.time() - t0:.0f} s", flush=True)
 
     # ---- the hard cases, through a folder and through git
     for how in WAYS if section("hard cases") else []:
@@ -232,6 +236,11 @@ def main():
             (b.c / "rules/n8n.md").write_text("# my own file\n"); a.note("n8n", "flows are exported nightly"); settle(a, b, c); a.quiet(True); a.note("n8n", "a second one"); settle(a, b, c)
             ok(f"{how}: the user's own file of that name is left alone", (b.c / "rules/n8n.md").read_text() == "# my own file\n" and len(b.lines()["n8n-notes"]) == 2 and len(a.lines()["n8n"]) == 2, b.lines())
 
+            for step, says in (("--replace", "changed on two computers"), ("--remove", "changed on one computer, removed on another")):
+                f = f"nodes {step[2:]}"; a.note("vault", f + " one"); settle(a, b, c); b.quiet(False); a.quiet(False); a.note("vault", f + " two", opt=("--replace", f + " one")); a.quiet(True); a.sync(); a.quiet(False)
+                a.run("note", "vault", step, f + " two", stdin=f + " three\n" if step == "--replace" else ""); a.quiet(True); a.sync(); b.note("vault", f + " four", opt=("--replace", f + " one")); b.quiet(True); oa, ob = settle(a, b, c)
+                ok(f"{how}: two steps here with a sync between, and one there: {says}", a.lines()["vault"] == b.lines()["vault"] and all(any(says in x and f + " four" in x and ((f + " three") in x) == (step == "--replace") for x in a.conflicts(o)) for o in (oa, ob)), oa + ob)
+
     # ---- what does not leave, and what is not taken in
     if section("secrets and strangers"):
         with Box() as root:
@@ -273,9 +282,8 @@ def main():
             shutil.rmtree(root / "share"); o = a.sync(); ok("a folder that is gone is said, and nothing changes", "is not there" in o and a.rc == 1, o)
             ok("the next session hears of it", "is not there" in a.run("session-start", stdin="{}"))
         with Box() as root:      # a sync that is killed at each of the moves of a file, before it and after it
-            real = shutil.which("mv") or "/bin/mv"; shim = root / "shim"; shim.mkdir()
-            if NT: real = "/usr/bin/mv"
-            (shim / "mv").write_bytes(f'#!{"/usr/bin/env bash" if NT else "/bin/bash"}\nk=$(cat "$SHIM_N" 2>/dev/null || echo 0); k=$((k + 1)); echo $k > "$SHIM_N"\n[ "$k" = "$SHIM_AT" ] && [ "$SHIM_HOW" = before ] && {{ kill -9 $PPID; exit 1; }}\n{real} "$@"; r=$?\n[ "$k" = "$SHIM_AT" ] && kill -9 $PPID\nexit $r\n'.encode()); (shim / "mv").chmod(0o755)
+            shim = root / "shim"; shim.write_bytes(b'''mv() { local k=0 r; [ ! -f "$SHIM_N" ] || read -r k < "$SHIM_N"; k=$((k + 1)); echo "$k" > "$SHIM_N"
+  [ "$k$SHIM_HOW" != "${SHIM_AT}before" ] || kill -9 $$; command mv "$@"; r=$?; [ "$k$SHIM_HOW" != "${SHIM_AT}after" ] || kill -9 $$; return $r; }\n''')
             a, b, c = pair(root, "folder"); kept = root / "kept"
             a.note("portkey", "one", "two", "three"); a.note("releases", "r one", "r two"); settle(a, b, c); a.quiet(False); b.quiet(False)
             a.note("portkey", "two a", opt=("--replace", "two")); a.run("note", "portkey", "--remove", "three"); a.note("grafana", "g one"); a.run("note", "releases", "--remove", "r one"); a.quiet(True); a.sync()
@@ -286,7 +294,7 @@ def main():
             def stop(x):
                 at, when = x; r = root / f"{at}{when}"; shutil.copytree(kept, r); two = [Home.__new__(Home) for _ in "ab"]
                 for h, old in zip(two, (a, b)): h.__dict__.update(old.__dict__); h.h = r / old.name; h.c = h.h / ".claude"; h.p = h.h / "proj"; h.setting("sync_folder", (r / "share").as_posix()); w = h.c / "self-improve/sync/where"; w.write_bytes(w.read_bytes().replace((root / "share").as_posix().encode(), (r / "share").as_posix().encode()))
-                y, z = two; cnt = r / "n"; z.sync(PATH=str(shim) + os.pathsep + os.environ["PATH"], SHIM_N=cnt.as_posix(), SHIM_AT=str(at), SHIM_HOW=when)
+                y, z = two; cnt = r / "n"; z.sync(BASH_ENV=shim.as_posix(), SHIM_N=cnt.as_posix(), SHIM_AT=str(at), SHIM_HOW=when)
                 if not cnt.exists() or int(cnt.read_text()) < at: return None
                 for h in two:
                     for l in ("note.lock", "sync/lock"):      # a lock that a killed run left behind is taken over after a while: here that while has passed
@@ -304,6 +312,8 @@ def main():
             who = git("log", "--format=%an %ae", "main", cwd=root / "hub.git"); ok("git: the commits carry no name or address of the user", set(who.split("\n")) == {"self-improve self-improve@localhost"}, who)
             ran = root / "ran"; hook = root / "ga/.git/hooks/pre-commit"; hook.parent.mkdir(exist_ok=True); hook.write_bytes(f"#!/bin/sh\ntouch '{ran.as_posix()}'\n".encode()); hook.chmod(0o755); (hook.parent / "post-merge").write_bytes(hook.read_bytes()); (hook.parent / "post-merge").chmod(0o755)
             a.note("portkey", "four"); settle(a, b, c); ok("git: no hook of the repo is run", not ran.exists() and "four" in str(b.lines()))
+            git("remote", "set-url", "--add", "--push", "origin", root / "hub.git", cwd=a.folder); git("remote", "set-url", "--add", "--push", "origin", root / "other.git", cwd=a.folder); o = a.sync()
+            ok("git: a remote with a second address to push to is refused", "more than one address" in o, o); git("config", "--unset-all", "remote.origin.pushurl", cwd=a.folder); settle(a, b, c); ok("git: no address is kept in the plugin's folder", "hub.git" not in "".join(f.read_text(errors="replace") for f in (a.c / "self-improve").rglob("*") if f.is_file()), "")
             n = git("rev-list", "--count", "main", cwd=root / "hub.git"); a.sync(); b.sync(); ok("git: a sync with nothing new makes no commit", git("rev-list", "--count", "main", cwd=root / "hub.git") == n)
             srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(8); mute = f"http://127.0.0.1:{srv.getsockname()[1]}/x.git"
             git("remote", "set-url", "origin", mute, cwd=root / "ga"); o = a.sync(); ok("git: a remote that was swapped is not used", "not the one it was" in o, o); remote(a, "origin", mute); a.quiet(False); a.note("portkey", "five"); a.quiet(True); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2"); dt = time.time() - t0
