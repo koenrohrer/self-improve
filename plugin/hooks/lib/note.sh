@@ -164,8 +164,9 @@ mode_note() {
   if [ -n "$topic" ]; then note_target "$topic"; f="$NT_FILE"; shown="$NT_SHOWN"; name="$NT_NAME"; fi
   mkdir -p "$RULES" "$SI" 2>/dev/null
   [ -f "$LOG" ] || : > "$LOG" 2>/dev/null
+  track_write "$dir"                                     # what came up until now belongs to the notes as they are now
   file_form "$f"; read_lines "$f"
-  local cur=("${L[@]}") i hits=() n out=() said=() k low
+  local cur=("${L[@]}") i hits=() n out=() said=() k low ops=()
   # --remove and --replace name a line by a part of it
   if [ -n "$remove$replace" ]; then
     low="$remove$replace"
@@ -189,7 +190,7 @@ mode_note() {
     printf '%s\n' "- $T $name: removed \"$OLD\"" >> "$LOG" 2>/dev/null
     fact_text "$OLD"
     echo "Removed: $FT -> $shown$([ "$n" = 0 ] && [ "$shown" != CLAUDE.local.md ] && echo ' (the file held nothing else and is gone)')"
-    layer_notes; note_unlock; return 0
+    layer_notes; track_write "$dir"; ( track_keys "$dir" ); note_unlock; return 0
   fi
   if [ ! -f "$f" ] && [ "$shown" != CLAUDE.local.md ]; then
     note_head "$name"; cur=("${HEADING[@]}")
@@ -210,7 +211,7 @@ mode_note() {
       printf '%s\n' "- $T $name: replaced \"$OLD\" with \"$line\"${from:+ (from $from)}" >> "$LOG" 2>/dev/null
       fact_text "$OLD"; said+=("Saved: $low -> $shown (replaced: $FT)")
       hist_add replace "$k" 0 "${topic:-$f}" "$OLD" "$line"
-      W[$k]="$line"
+      ops=(1 "${W[$k]}" "$line"); W[$k]="$line"
     else
       hist_add add "${#W[@]}" 0 "${topic:-$f}" "" "$line"
       W+=("$line")
@@ -222,6 +223,8 @@ mode_note() {
   n=0; for line in "${W[@]}"; do is_fact "$line" && n=$((n + 1)); done
   [ "${#HNEW[@]}" -gt 0 ] && { cur=("${W[@]}"); hist_save; W=("${cur[@]}"); }
   layer_notes
+  [ "${#ops[@]}" -gt 0 ] && track_write "$dir" "${ops[@]}"
+  ( track_keys "$dir" )
   note_unlock
   # a topic that this save pushed out of the loaded notes: say where it is now, also in the Saved lines
   local mv

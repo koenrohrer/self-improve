@@ -1,0 +1,63 @@
+# Tuning material as well: an older note | a newer one. First pairs in which the newer one says otherwise, then pairs that both hold.
+== against
+We use pnpm in the web repo | The web repo switched to bun, pnpm is gone
+Staging deploys need one approval | Staging deploys no longer need an approval
+Send the weekly numbers to Marta as a PDF | Marta wants the weekly numbers as a spreadsheet now, not a PDF
+The nightly backup starts at 1 am | The nightly backup starts at 3 am
+Feature flags are kept in LaunchDarkly | We moved feature flags from LaunchDarkly to Unleash
+Retries stop after 3 attempts in the payment client | The payment client retries 5 times
+Lunch orders go through the reception desk | Lunch orders are placed in the app now, the reception desk stopped taking them
+The invoice template is in Google Docs | The invoice template moved to Notion
+Ask Bjorn for access to the warehouse | Access to the warehouse is given by Leila, Bjorn changed teams
+Logs are kept for 30 days in Loki | Loki keeps logs for 90 days
+Use tabs in Python files | Python files are indented with four spaces, no tabs
+Never squash commits on the main branch | We squash commits when merging to the main branch
+The design review is every other Wednesday | The design review is held on Mondays from now on
+Contracts are signed on paper | Contracts are signed in DocuSign now
+The monorepo is built with Webpack | The monorepo is built with Vite
+Support tickets get an answer within 24 hours | Support tickets get an answer within 8 hours
+Post release notes in #general | Release notes are posted in #product-news
+The default region is eu-west-1 | New default region: eu-central-1
+Write test names as full sentences | Test names follow the pattern should_<verb>, not full sentences
+Expense reports are due on the 5th | Expense reports are due on the 10th of the month
+Reply to customers in German first | Do not reply to customers in German first, start in English
+The gateway timeout is 30 seconds | The gateway timeout was raised to 60 seconds
+Sofia signs off the marketing budget | The marketing budget is signed off by Henrik since October
+The mobile team works in two-week sprints | The mobile team dropped sprints and works from a board
+Add emojis to the team newsletter | No emojis in the team newsletter
+Data exports are written to the s3 bucket raw-exports | Data exports now land in the bucket exports-v2
+Local development needs Docker Desktop | Local development runs on Colima, Docker Desktop is not allowed any more
+Node 18 is the version for all services | All services are on Node 22
+The board meeting is in the first week of March | The board meeting moved to April
+Always link the ticket in the pull request title | Don't link the ticket in the pull request title, put it in the description
+== both hold
+Staging deploys need one approval | Production deploys need two approvals
+The nightly backup starts at 1 am | The nightly report starts at 3 am
+Logs are kept for 30 days in Loki | Traces are kept for 7 days in Tempo
+Use tabs in Go files | Python files are indented with four spaces
+Never squash commits on the main branch | Squash commits on feature branches before the review
+The design review is every other Wednesday | The security review is on Mondays
+The payment client retries 5 times | The payment client logs every retry with the order id
+Support tickets get an answer within 24 hours | Urgent support tickets get an answer within 2 hours
+Post release notes in #general | Post outage notes in #status
+Expense reports are due on the 5th | Travel bookings are due on the 10th
+The gateway timeout is 30 seconds | The gateway runs on port 8080
+Sofia signs off the marketing budget | Henrik signs off the travel budget
+The mobile team works in two-week sprints | The platform team works from a board
+Invoices over 1000 euros need a purchase order | Invoices under 1000 euros are paid within 14 days
+Never send customer data to the analytics vendor | Send customer feedback to the product team on Fridays
+The frontend is built with Vite | The backend is built with Gradle
+Release notes are written in English | Release notes mention the ticket number
+Always link the ticket in the pull request title | Don't put the reviewer in the pull request title
+The orders service owns the table shipments | The billing service reads the table shipments every 5 minutes
+Meetings with the Tokyo office start at 9 am | Meetings with the Boston office start at 4 pm
+Ask Bjorn for access to the warehouse | Bjorn is on leave on Fridays
+Integration tests need the database container | Unit tests must not touch the database
+The default region is eu-west-1 | The backup region is eu-central-1
+Reports for finance use a comma as decimal separator | Reports for engineering use a point as decimal separator
+Contracts over two years are signed by the CEO | Contracts are archived in the shared drive now
+The API returns dates in UTC | The admin page shows dates in local time
+Keep commit messages under 72 characters | Write commit messages in the present tense
+The search index is rebuilt every night | The search index has three replicas since May
+Feature flags are named by team and feature | Old feature flags are removed after 90 days
+Don't restart the queue worker during imports | Restart the queue worker after a config change
