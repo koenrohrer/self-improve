@@ -178,8 +178,8 @@ def alone():
         # session start
         rc, out, err = say("SessionStart"); ok(P + "the rules arrive, word for word", rc == 0 and not err and out.strip() == (PLUGIN / "context/standing-rules.md").read_text(encoding="utf-8").strip(), (rc, out[:300], err))
         rc, out, err = say("SessionStart", 0, 1, source="startup")
-        W = dict(re.findall(r"^(W1|W2|W3|WELCOME_ANSWER|FALLBACK_HEAD|FALLBACK_TAIL|SILENCE)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
-        ok(P + "the first session gets the welcome and the settings file", rc == 0 and not err and all(W[k] in out for k in ("W1", "W2", "W3", "WELCOME_ANSWER")) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", (rc, out, err))
+        W = dict(re.findall(r"^(W1|W2|W3|WELCOME_ASK|WELCOME_ANSWER|FALLBACK_HEAD|FALLBACK_TAIL|SILENCE)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
+        ok(P + "the first session gets the welcome and the settings file", rc == 0 and not err and all(W[k] in out for k in ("W1", "W2", "W3", "WELCOME_ASK", "WELCOME_ANSWER")) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", (rc, out, err))
         ok(P + "a session is told what does not work here and how to run the commands", "has no Git Bash" in out and "needs Git for Windows" in out and str(plug / "hooks/win/si.ps1").replace("\\", "/") in out, out)
         rc, out, err = say("SessionStart", 0, 1, source="startup"); ok(P + "the second session gets no welcome", rc == 0 and "has no Git Bash" in out and W["W1"] not in out, out)
         rc, out, err = say("UserPromptSubmit", prompt="caf\u00e9"); ok(P + "a prompt gets the fixed reminder", (rc, out.strip(), err) == (0, W["FALLBACK_HEAD"] + W["FALLBACK_TAIL"] + W["SILENCE"], ""), (rc, out, err))
