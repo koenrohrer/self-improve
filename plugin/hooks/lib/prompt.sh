@@ -252,6 +252,9 @@ mode_prompt() {
       if [ "$known" = 0 ] && [ -f "$SI/seen.log" ]; then
         read_lines "$SI/seen.log"
         for line2 in "${L[@]}"; do
+          # taking a line apart takes 1 to 2 ms, so first: does it hold what makes two requests alike, the first word and one more, or the opening?
+          w=""; [[ $line2 == *"${mine%% *}"* ]] && for w in ${mine#* } ""; do [[ -n $w && $line2 == *"$w"* ]] && break; done
+          [ -n "$w" ] || { [ -n "$okey" ] && [[ $line2 == *"$okey"* ]]; } || continue
           hk=""
           IFS=$'\t' read -r hd hs hr hw hk <<< "$line2"
           [ -n "$hw" ] || continue

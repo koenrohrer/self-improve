@@ -739,6 +739,22 @@ pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 pb.hook("session-start")
 kept = (pb.c / "self-improve/seen.log").read_text().splitlines()
 ok("request memory: trimmed to 300 recent lines at session start", len(kept) == 300 and "old request" not in kept[0] and kept[-1].startswith(TODAY), f"{len(kept)} {kept[:1]}")
+def remembered(first, text, n=299):
+    """Asks TEXT with FIRST as the oldest of n + 1 remembered requests: what came out, and the best time of three."""
+    best = 99
+    for _ in range(3):
+        forget(pb); pb.state("2027-01-05", "2026-12-12"); (pb.c / "self-improve/seen.log").write_text("".join(f"{TODAY}\t{x}\n" for x in [first] + [f"s{i}\tproj\tpolish report number{'x' * (i % 7)} header\tpolish the report header" for i in range(n)]))
+        t0 = time.time(); rc, out, err = pb.hook("prompt", prompt=text, session_id="late"); best = min(best, time.time() - t0)
+    return out, best
+pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello"); asked = "translate the welcome mail for the Lyon office"
+out, full = remembered("s-old\tproj\ttranslate welcome mail Oslo office\ttranslate the welcome mail", asked)
+ok("request memory: the oldest of 300 is found by its words", len(once_lines(pb)) == 1 and "Oslo" in once_lines(pb)[0], out + str(once_lines(pb)))
+out, _ = remembered("s-old\tproj\tprepare office move Oslo\tprepare for the new", "prepare for the new hire lunch on friday")
+ok("request memory: ... and by its opening alone, with one plain word in common", len(once_lines(pb)) == 1 and "Oslo" in once_lines(pb)[0], out + str(once_lines(pb)))
+out, _ = remembered("s-old\tproj\ttranslate contract Oslo landlord\ttranslate a contract from", asked)
+ok("request memory: ... and the first word alone is not enough", once_lines(pb) == [], out + str(once_lines(pb)))
+out, few = remembered("s-old\tproj\ttranslate welcome mail Oslo office\ttranslate the welcome mail", asked, 0)
+ok("request memory: 300 remembered requests cost little time", full < 3 * few + 0.06, f"{full * 1000:.0f} ms with 300, {few * 1000:.0f} with one")
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 t0 = time.time()
 rc, out, err = pb.hook("prompt", prompt="here is the log, what went wrong?\n" + '2026-12-09 12:00:01 ERROR "something" failed in module x, path C:\\Users\\x\n' * 6000)
