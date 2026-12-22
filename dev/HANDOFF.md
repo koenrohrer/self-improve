@@ -10,7 +10,7 @@ For a new session (person or model) that picks up the work. Read this, then `dev
   sessions, read only, off by default, not yet run in those apps (experiment 190); 0.2.115, the new design of the notes page,
   approved by the owner, no experiment; 0.2.116, secrets in brackets and in long files (experiment 194); 0.2.117, a secret behind "Login for ..." (experiment 195); 0.2.118,
   secrets already saved are found again (experiment 196); 0.2.119, four faults on Windows (experiment 199); 0.2.120, a removed secret no longer stays in the log (experiment 200); 0.2.121, history and undo (experiment 202); 0.2.122, a rule on a line of its own (experiment 203); 0.2.123, the notes page with Codex or Copilot switched on (experiment 205); 0.2.124, the secret guard on a Mac reads all of a text (experiment 206); 0.2.125, the helper script in parts (experiment 209); 0.2.126, a small file per app on one core (experiment 213); 0.2.127, notes saved from Codex and Copilot (experiment 214); 0.2.128, the notes folder in any capitals (experiment 216).
-- **Last experiment:** 216. No experiment is planned and waiting.
+- **Last experiment:** 216. Planned and waiting: 217.
 - **Machines:** GitHub runs every check on each push to `main` and to branches named `ci/...` (`.github/workflows/checks.yml`): Ubuntu 26.04 and 24.04,
   macOS 15, the notes page in Chrome. For an experiment, push the variant with its new checks to a `ci/...` branch and add a job for its probe there.
 - **On this Mac:** the user declined compiling or installing anything. `dev/readme_art.py` and `evals/build.py` need the two typefaces in
