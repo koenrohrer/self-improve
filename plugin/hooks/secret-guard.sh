@@ -28,7 +28,7 @@ VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-i
 # The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
 INFOLDER='\.claude([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
-SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|memory)([^A-Za-z0-9.-]|$)'
+SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
 # Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
 INPROJECTS='(\.claude[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
 MEMORYPATH='[/\]memory([^A-Za-z0-9.-]|$)'
