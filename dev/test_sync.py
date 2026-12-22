@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""Tests for hooks/lib/sync.sh: the same notes on more than one computer. Run: python3 dev/test_sync.py [words of a section]
+Made-up homes in the temp folder, with a folder, two copies of a folder or a bare git repo between them. Nothing leaves this machine.
+SYNC_SERIES (100) random series, SYNC_SEED (1) to start from."""
+import http.server, json, os, random, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+NT = os.name == "nt"
+BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
+PLUGIN = Path(__file__).resolve().parent.parent / "plugin"
+HEAD = "<!-- managed by self-improve -->\n"
+FACT = re.compile(r"^- .*\(.*20\d\d-\d\d.*, (told by user|found by Claude).*\)")
+results = []
+ONLY = [w.lower() for w in sys.argv[1:]]
+def ok(name, cond, detail=""):
+    results.append((name, bool(cond), str(detail)))
+    if not cond: print("FAIL", name, "\n    ", str(detail)[:1500], flush=True)
+def section(title): return not ONLY or any(w in title.lower() for w in ONLY)
+def git(*a, cwd=None):
+    q = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "init.defaultBranch=main", *map(str, a)], capture_output=True, text=True, cwd=cwd)
+    return q.stdout.strip()
+
+class Home:
+    """A made-up computer: a home folder of its own, a clock of its own, and the folder it was told to use."""
+    def __init__(self, root, name, today="2026-12-08", plugin=PLUGIN):
+        self.name = name; self.h = Path(root) / name; self.c = self.h / ".claude"; self.p = self.h / "proj"; self.p.mkdir(parents=True); self.today = today; self.plugin = plugin; self.folder = None; self.env = {}
+    def run(self, *a, stdin="", **env):
+        e = {**os.environ, "HOME": str(self.h), "USERPROFILE": str(self.h), "SELF_IMPROVE_TODAY": self.today, "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), **self.env, **env}
+        q = subprocess.run([BASH, (self.plugin / "hooks/si.sh").as_posix(), *a], input=stdin.encode(), capture_output=True, cwd=self.p, env=e)
+        self.rc = q.returncode; self.err = q.stderr.decode("utf-8", "replace")
+        return q.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    def note(self, topic, *facts, **kw): return self.run("note", topic, *kw.get("opt", ()), stdin="\n".join(facts) + "\n")
+    def on(self, folder): self.folder = folder; return self.run("sync", "on", Path(folder).as_posix())
+    def sync(self, *a, **env): return self.run("sync", *(a or ("now",)), **env)
+    def setting(self, key, value):
+        f = self.c / "self-improve/settings.md"; f.parent.mkdir(parents=True, exist_ok=True); old = f.read_text(encoding="utf-8").split("\n") if f.exists() else []
+        f.write_bytes("\n".join([l for l in old if l and not l.startswith(key + ":")] + [f"{key}: {value}", ""]).encode())
+    def quiet(self, how): self.setting("sync_folder", Path(self.folder).as_posix() if how else "off")      # so that no sync starts by itself while a series runs
+    def path(self, name): return next((d / name for d in (self.c / "rules", self.c / "self-improve/notes") if (d / name).exists()), None)
+    def files(self):
+        """topic file -> its bytes, wherever it lies"""
+        return {f.name: f.read_bytes() for d in (self.c / "rules", self.c / "self-improve/notes") if d.exists() for f in d.glob("*.md") if f.read_bytes().lstrip(b"\xef\xbb\xbf").startswith(HEAD.strip().encode())}
+    def lines(self): return {f[:-3]: [l for l in b.decode().replace("\r\n", "\n").split("\n") if FACT.match(l)] for f, b in self.files().items()}
+    def write(self, topic, text, form=""):
+        f = self.path(topic + ".md") or self.c / "rules" / (topic + ".md"); f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes((text.replace("\n", "\r\n") if form == "crlf" else text).encode())
+    def conflicts(self, text): return [l.split("both kept: ")[1] for l in text.split("\n") if l.startswith("Conflict, both kept: ")]
+
+def pair(root, how, a=("2026-12-08",), b=("2026-12-08",), init=True):
+    """Two computers and what lies between them -> (a, b, carry). carry() is the service that brings a folder's files to its other copy."""
+    A, B = Home(root, "a", *a), Home(root, "b", *b); root = Path(root); carry = lambda *x: None
+    if how == "folder": (root / "share").mkdir(); fa = fb = root / "share"
+    elif how == "copies":
+        fa, fb = root / "sa", root / "sb"; fa.mkdir(); fb.mkdir()
+        def carry(*only):
+            for h, x, y in (("a", fa, fb), ("b", fb, fa)):
+                if only and h not in only: continue
+                (y / "self-improve-sync").mkdir(exist_ok=True)
+                for f in (x / "self-improve-sync").glob("*.txt"):
+                    if f.name[:12] == own(A if h == "a" else B): shutil.copy(f, y / "self-improve-sync" / f.name)
+    else:
+        git("init", "-q", "--bare", root / "hub.git"); fa, fb = root / "ga", root / "gb"
+        for f in (fa, fb): git("clone", "-q", root / "hub.git", f)
+    if init:
+        for h, f in ((A, fa), (B, fb)):
+            o = h.on(f); assert "Sync is on." in o and "Synced through" in o, o + h.err
+    A.folder, B.folder = fa, fb
+    return A, B, carry
+def own(h): f = h.c / "self-improve/sync/id"; return f.read_text().split(" ")[0] if f.exists() else "-"
+def settle(a, b, carry):
+    """everything reaches everyone -> the last answers of both"""
+    for h in (a, b, a, b): carry(); o = h.sync(); setattr(h, "said", o)
+    return a.said, b.said
+def key(line): return re.sub(r"\(20\d\d-\d\d, (?=told by user|found by Claude)", "(, ", line)
+def same(a, b): return {k: v.replace(b"\r\n", b"\n") for k, v in a.files().items()} == {k: v.replace(b"\r\n", b"\n") for k, v in b.files().items()}
+
+class Model:
+    """What should be there, worked out from the commands given and not from how the script does it. A note is a number; a computer knows some notes and what happened to them."""
+    def __init__(self): self.n = 0; self.text = {}; self.top = {}; self.par = {}; self.know = {"a": set(), "b": set()}; self.fate = {"a": set(), "b": set()}; self.base = {"a": {}, "b": {}}; self.came = {"a": {}, "b": {}}
+    def did(self, h, topic, before, after, kind):
+        """a command changed topic from before to after; kind add, replace, remove or undo"""
+        gone, new = [x for x in before if x not in after], [x for x in after if x not in before]; m = self.came[h]
+        if len(gone) == len(new) == 1: m[topic, new[0]] = m.get((topic, gone[0]), gone[0])
+        else:
+            for x in new: m.setdefault((topic, x), x if x in self.base[h].get(topic, []) else None)      # one that was removed and came back is the same line
+    def alive(self, h, topic): return [i for i in self.know[h] if self.top[i] == topic and not any((i, k) in self.fate[h] for k in "cr")]
+    def local(self, h, now):
+        for topic in set(now) | set(self.base[h]):
+            was, cur = self.base[h].get(topic, []), now.get(topic, []); gone = [x for x in was if x not in cur]; new = [x for x in cur if x not in was]; child = {}
+            for x in gone:
+                y = next((y for y in new if self.came[h].get((topic, y)) == x), None); ids = [i for i in self.alive(h, topic) if key(self.text[i]) == key(x)]
+                self.fate[h] |= {(i, "c" if y else "r") for i in ids}
+                if y: child[y] = ids
+            for y in new: self.n += 1; self.text[self.n] = y; self.top[self.n] = topic; self.par[self.n] = child.get(y, []); self.know[h].add(self.n)
+    def take(self, h, know, fate): self.know[h] |= know; self.fate[h] |= fate
+    def notes(self, h):
+        out = {}
+        for t in {self.top[i] for i in self.know[h]}:
+            k = {key(self.text[i]) for i in self.alive(h, t)}
+            if k: out[t] = k
+        return out
+    def conflicts(self, h):
+        out, live = set(), [i for t in {self.top[i] for i in self.know[h]} for i in self.alive(h, t)]
+        for p in {p for i in live for p in self.par[i]}:
+            k = {key(self.text[i]) for i in live if p in self.par[i]}
+            if len(k) > 1 or (p, "r") in self.fate[h]: out.add(frozenset(k))
+        return out
+
+WORDS = "deploy the gateway on staging after tests pass with green build never friday squash merge ask vault cluster région naïve $HOME `tick` a\\b \"quoted\" 100% *star* [x] & | @".split(" ")
+def series(seed, plugin=PLUGIN):
+    """One random series -> (what is wrong, or "", counts)"""
+    rnd = random.Random(seed); how = rnd.choice(["folder", "copies", "git"]); root = Path(tempfile.mkdtemp(prefix="sy-")).resolve(); C = dict(edits=0, syncs=0, conflicts=0, moved=0, undos=0)
+    try:
+        a, b, carry = pair(root, how, (rnd.choice(["2026-12-08", "2026-11-30"]),), (rnd.choice(["2026-12-08", "2027-03-01"]),)); two = {"a": a, "b": b}; m = Model(); log = []
+        a.plugin = b.plugin = plugin
+        if rnd.random() < .5: rnd.choice([a, b]).setting("loaded_notes", 300)                       # there most topics lie in the other folder
+        for h in (a, b): h.quiet(False)
+        shelf = {("a", "a"): (set(), set()), ("b", "b"): (set(), set()), ("a", "b"): (set(), set()), ("b", "a"): (set(), set())}      # (folder of, file of)
+        def bring(*who):
+            if how == "copies": carry(*who); [shelf.__setitem__(("b" if w == "a" else "a", w), shelf[w, w]) for w in who]
+        def sync(n):
+            h = two[n]; other = "b" if n == "a" else "a"; before = {f: h.path(f) for f in h.files()}
+            m.local(n, h.lines()); m.take(n, *shelf[n, other]); h.quiet(True); o = h.sync(); h.quiet(False); h.said = o; C["syncs"] += 1
+            snap = (set(m.know[n]), set(m.fate[n])); shelf[n, n] = snap
+            if how != "copies": shelf[other, n] = snap
+            m.base[n] = h.lines(); m.came[n] = {k: None for k in []}; C["moved"] += any(h.path(f) and before.get(f) and h.path(f).parent != before[f].parent for f in h.files())
+            if "Synced through" not in o: return f"{n} did not sync: {o} {h.err}"
+            got = {t: {key(x) for x in ls} for t, ls in h.lines().items() if ls}
+            if got != m.notes(n): return f"{n} shows {got}, the model {m.notes(n)}"
+            if any(len({key(x) for x in ls}) != len(ls) for ls in h.lines().values()): return f"{n} has a note twice: {h.lines()}"
+            said = {frozenset(re.findall(r'(?:^|\| )"(.*?)"(?= \||$)', l.split(": ", 2)[2])) for l in h.conflicts(o)}; want = {frozenset(re.sub(r" \(, .*", "", k)[2:] for k in c) for c in m.conflicts(n)}
+            C["conflicts"] += len(want)
+            if said != want: return f"{n} names the conflicts {said}, the model {want}"
+            if h.err: return f"{n} printed an error: {h.err}"
+        for step in range(rnd.randint(12, 26)):
+            n = rnd.choice("ab"); h = two[n]; r = rnd.random()
+            if r < .28:
+                log.append(f"sync {n}"); bad = sync(n)
+                if bad: return f"seed {seed} {how}, step {step}: {bad}\n" + "\n".join(log), C
+                if how == "copies" and rnd.random() < .6: bring(rnd.choice("ab")); log.append("carried")
+                continue
+            have = [(t, l) for t, ls in h.lines().items() for l in (ls[:2] if rnd.random() < .5 else ls)]; topic = rnd.choice(["portkey", "portkey", "releases", "conventions", "grafana"]); before = h.lines()
+            fact = lambda: f"{rnd.choice('abcdefgh')}{rnd.randint(1, 4)} " + " ".join(rnd.choice(WORDS) for _ in range(rnd.randint(2, 6))) if rnd.random() < .7 else rnd.choice(["the build needs docker", "ask before a deploy", "tags start with v"])
+            if have and r < .46: topic, l = rnd.choice(have); kind = "replace"; o = h.note(topic, fact(), opt=("--replace", l[2:].rsplit(" (20", 1)[0]))
+            elif have and r < .60: topic, l = rnd.choice(have); kind = "remove"; o = h.run("note", topic, "--remove", l[2:].rsplit(" (20", 1)[0])
+            elif r < .70: kind = "undo"; o = h.run("undo"); C["undos"] += o.startswith("Undone")
+            else: kind = "add"; o = h.note(topic, *[fact() for _ in range(rnd.choice([1, 1, 1, 2]))])
+            after = h.lines(); C["edits"] += before != after; log.append(f"{n} {kind}: {o[:200]!r}")
+            for t in set(before) | set(after): m.did(n, t, before.get(t, []), after.get(t, []), kind)
+        for n in "abab":
+            bring("a", "b"); log.append(f"sync {n}"); bad = sync(n)
+            if bad: return f"seed {seed} {how}, at the end: {bad}\n" + "\n".join(log), C
+        if not same(a, b): return f"seed {seed} {how}: not the same at the end: {a.lines()} {b.lines()}", C
+        if set(a.conflicts(a.said)) != set(b.conflicts(b.said)): return f"seed {seed} {how}: not the same conflicts: {a.said} {b.said}", C
+        return "", C
+    finally: shutil.rmtree(root, ignore_errors=True)
+
+class Box:
+    def __enter__(self): self.root = Path(tempfile.mkdtemp(prefix="sy-")).resolve(); return self.root
+    def __exit__(self, *x): shutil.rmtree(self.root, ignore_errors=True)
+WAYS = ["folder", "git"]
+
+def main():
+    # ---- random series against the model
+    if section("random series"):
+        n, first = int(os.environ.get("SYNC_SERIES", "100")), int(os.environ.get("SYNC_SEED", "1")) * 1000; t0 = time.time()
+        with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 2)) as ex: out = list(ex.map(series, range(first, first + n)))
+        bad = [x for x, _ in out if x]; C = {k: sum(c[k] for _, c in out) for k in out[0][1]}
+        ok(f"{n} random series end the same on both sides and as the model says", not bad, f"{len(bad)} of {n}\n" + "\n".join(bad[:2]))
+        ok("the series held edits, undos, conflicts and moves between the two layers", all(C.values()), C)
+        print(f"random series: {n - len(bad)} of {n}, {C}, {time.time() - t0:.0f} s", flush=True)
+
+    # ---- the hard cases, through a folder and through git
+    for how in WAYS if section("hard cases") else []:
+        with Box() as root:
+            a, b, c = pair(root, how)
+            a.note("portkey", "the gateway runs on port 9000"); b.note("portkey", "the gateway runs on port 9000"); settle(a, b, c)
+            ok(f"{how}: the same line added on both sides is there once", same(a, b) and len(a.lines()["portkey"]) == 1, a.lines())
+            b.today = "2027-04-02"; a.note("releases", "tags start with v"); b.note("releases", "tags start with v"); oa, ob = settle(a, b, c)
+            ok(f"{how}: clocks that differ: the same fact with another month is there once, on both", same(a, b) and len(a.lines()["releases"]) == 1 and "Conflict" not in oa + ob, a.lines())
+            a.note("grafana", "g one", "g two", "g three"); settle(a, b, c); b.note("grafana", "g two and a half", opt=("--replace", "g two")); settle(a, b, c)
+            ok(f"{how}: a changed line keeps its place on the other side", same(a, b) and [x[2:].split(" (")[0] for x in a.lines()["grafana"]] == ["g one", "g two and a half", "g three"], a.lines()["grafana"])
+            a.today = b.today; a.quiet(False); a.run("note", "releases", "--remove", "tags start"); a.quiet(True); settle(a, b, c)
+            ok(f"{how}: a fact that both had saved goes on both when one of them removes it", "releases" not in a.lines() and same(a, b), a.lines()); a.note("releases", "tags start with v"); settle(a, b, c)
+            for h in (a, b): h.quiet(False)
+            a.note("portkey", "the gateway runs on port 9100", opt=("--replace", "9000")); b.note("portkey", "the gateway runs on port 9200", opt=("--replace", "9000"))
+            for h in (a, b): h.quiet(True)
+            oa, ob = settle(a, b, c)
+            ok(f"{how}: changed on both sides: both forms stay, and both computers show it", same(a, b) and len(a.lines()["portkey"]) == 2 and all("Conflict, both kept: portkey: changed on two computers" in o and "9100" in o and "9200" in o for o in (oa, ob)), oa + ob)
+            s = a.run("session-start", stdin=json.dumps({"session_id": "s", "source": "startup", "cwd": str(a.p)}))
+            ok(f"{how}: the next session is told of the conflict, and not to choose", "9100" in s and "9200" in s and "Do not choose between two forms yourself" in s, s)
+            s = a.run("session-start", stdin=json.dumps({"session_id": "s2", "source": "startup", "cwd": str(a.p)})); ok(f"{how}: once a day", "9100" not in s, s)
+            o = a.sync("keep", "9100"); settle(a, b, c); ok(f"{how}: keep settles it on both computers, and both lines stay", "Settled" in o and "Conflict" not in a.said + b.said and same(a, b) and len(a.lines()["portkey"]) == 2, o + b.said)
+            for h in (a, b): h.quiet(False)
+            a.run("note", "releases", "--remove", "tags start"); b.note("releases", "tags start with release-", opt=("--replace", "tags start"))
+            for h in (a, b): h.quiet(True)
+            oa, ob = settle(a, b, c)
+            ok(f"{how}: removed here and changed there: the changed line stays, and both show it", same(a, b) and [key(x) for x in a.lines()["releases"]] == ["- tags start with release- (, told by user)"] and all("changed on one computer, removed on another" in o for o in (oa, ob)), oa + ob)
+            a.quiet(False); a.run("note", "releases", "--remove", "tags start"); a.quiet(True); oa, ob = settle(a, b, c)
+            ok(f"{how}: a conflict ends when the line goes; an emptied file goes on both sides", "releases" not in a.lines() and same(a, b) and "Conflict" not in oa + ob, oa + ob + str(b.files()))
+        with Box() as root:
+            a, b, c = pair(root, how); mixed = HEAD + "# Portkey\n\nSome words of mine.\n- one (2026-10, told by user)\n- two (2026-10, told by user)\n\n## Staging\n- three (2026-10, told by user)\n- by hand, no date\n"
+            a.write("portkey", mixed, "crlf"); b.write("portkey", HEAD + "# Mine\n- four (2026-09, told by user)\n"); settle(a, b, c)
+            ta, tb = a.files()["portkey.md"], b.files()["portkey.md"]
+            ok(f"{how}: a file with Windows line ends and other text keeps both, and its order", ta.count(b"\n") == ta.count(b"\r\n") and ta.decode().replace("\r\n", "\n") == mixed + "- four (2026-09, told by user)\n", ta)
+            ok(f"{how}: the other side gets the notes and none of the other text", b"\r" not in tb and b"words of mine" not in tb and b"by hand" not in tb and b"# Mine" in tb and {key(x) for x in b.lines()["portkey"]} == {key(x) for x in a.lines()["portkey"]}, tb)
+            b.write("portkey", tb.decode().replace("- two (2026-10", "- two and a half (2026-10")); settle(a, b, c)
+            ok(f"{how}: a line changed by hand there is changed here, in its place", b"- one (2026-10, told by user)\r\n- two and a half (2026-10, told by user)\r\n\r\n## Staging" in a.files()["portkey.md"], a.files()["portkey.md"])
+            b.write("portkey", ""); os.remove(b.path("portkey.md")); b.note("grafana", "boards live in git"); settle(a, b, c)
+            ok(f"{how}: a file deleted there loses its notes here; words that are the user's own stay", a.lines().get("portkey") == [] and b"Some words of mine." in a.files()["portkey.md"] and b"by hand" in a.files()["portkey.md"] and "portkey" not in b.lines(), str(a.files()))
+        with Box() as root:
+            a, b, c = pair(root, how); b.setting("loaded_notes", 250)
+            for t in ("portkey", "releases", "grafana"): a.note(t, f"the {t} notes have one line that is long enough to count")
+            settle(a, b, c); cold = [f for f in b.files() if b.path(f).parent.name == "notes"]
+            ok(f"{how}: the two layers are each computer's own", len(cold) >= 2 and same(a, b) and all(a.path(f).parent.name == "rules" for f in a.files()) and (b.c / "rules/self-improve-index.md").exists(), cold)
+            a.note(cold[0][:-3], "a second line"); b.setting("loaded_notes", 0); b.note(cold[1][:-3], "a line from there"); settle(a, b, c)
+            ok(f"{how}: a topic that moved between the layers loses and doubles nothing", same(a, b) and sum(map(len, a.lines().values())) == 5, a.lines())
+            (b.c / "rules/n8n.md").write_text("# my own file\n"); a.note("n8n", "flows are exported nightly"); settle(a, b, c); a.quiet(True); a.note("n8n", "a second one"); settle(a, b, c)
+            ok(f"{how}: the user's own file of that name is left alone", (b.c / "rules/n8n.md").read_text() == "# my own file\n" and len(b.lines()["n8n-notes"]) == 2 and len(a.lines()["n8n"]) == 2, b.lines())
+
+    # ---- what does not leave, and what is not taken in
+    if section("secrets and strangers"):
+        with Box() as root:
+            a, b, c = pair(root, "folder"); sk = "sk-test-FAKEFAKEFAKE1234FAKE"; share = root / "share/self-improve-sync"
+            a.setting("secret_guard", "off"); a.write("portkey", HEAD + f"# Portkey\n- one (2026-10, told by user)\n- the key is {sk} (2026-10, told by user)\n"); o = a.sync(); b.sync()
+            ok("a line that looks like a secret stays here, also with the guard switched off, and it is said", sk not in "".join(f.read_text() for f in share.iterdir()) and sk not in str(b.files()) and sk in str(a.files()) and "1 of the new notes here stay on this computer" in o and sk not in o, o)
+            ok("the secret is in no file of the sync either", not [f for f in (a.c / "self-improve/sync").rglob("*") if f.is_file() and sk in f.read_text(errors="replace")])
+            a.sync(); ok("the withheld line stays in its file", sk in str(a.files()) and len(a.lines()["portkey"]) == 2)
+            text = (share / (own(a) + ".txt")).read_text(); rid = "0000900-aaaaaaaaaaaa"
+            evil = [f"{rid} + {rid} - ../../../evil - x (2026-10, told by user)", f"{rid} + {rid} - self-improve-state - x (2026-10, told by user)", f"{rid} + {rid} - portkey no list line", f"0000901-aaaaaaaaaaaa + {rid} - portkey - the token is {sk} (2026-10, told by user)", f"{rid} v", "half a li"]
+            (share / "bbbbbbbbbbbb.txt").write_text("\n".join(evil)); o = b.sync()
+            ok("lines of another form, and a secret, are not taken over", "5 lines in the folder are not in the form" in o and "1 notes from the folder were not taken over" in o and sk not in str(b.files()) + o and b.lines() == {"portkey": ["- one (2026-10, told by user)"]} and not list(root.rglob("evil*")), o + str(b.lines()))
+            (share / "bbbbbbbbbbbb.txt").unlink()
+            gone = root / "noguard"; shutil.copytree(PLUGIN, gone); (gone / "hooks/secret-guard.sh").unlink(); a.quiet(False); a.note("portkey", "a new fact"); was = {f.name: f.read_bytes() for f in share.iterdir()}; a.quiet(True); a.plugin = gone; o = a.sync()
+            ok("a guard that does not answer: nothing leaves", "guard did not answer" in o and {f.name: f.read_bytes() for f in share.iterdir()} == was and "a new fact" in str(a.files()), o)
+            a.plugin = PLUGIN; a.sync(); b.sync(); ok("and it goes with the next sync", "a new fact" in str(b.files()), b.lines())
+            a.write("portkey", a.files()["portkey.md"].decode().replace("a new fact", "a changed fact")); a.sync(); ok("the text of a note that was changed or removed is gone from the folder once each side has synced", "a new fact" not in (share / (own(a) + ".txt")).read_text() and (b.sync() and "a new fact" not in "".join(f.read_text() for f in share.iterdir())))
+            stays = [a.c / "self-improve/log.md", a.c / "self-improve/settings.md", a.c / "self-improve/history.md"]; all_ = "".join(f.read_text() for f in share.iterdir())
+            ok("only files of the sync lie in the folder, and settings and log are not in them", {f.suffix for f in share.iterdir()} == {".txt"} and "sync_folder" not in all_ and str(root) not in all_ and all(f.exists() for f in stays), all_)
+
+    # ---- faults
+    if section("faults"):
+        with Box() as root:
+            a, b, c = pair(root, "folder")
+            for t in ("portkey", "releases", "grafana"): a.note(t, *[f"{t} fact {i}" for i in range(3)])
+            settle(a, b, c); before = a.lines(); shutil.rmtree(b.c / "rules"); o = b.sync(); a.sync()
+            ok("every note gone at once is not passed on: it stops and asks", "Every note on this computer is gone (9 notes)" in o and a.lines() == before, o)
+            o = b.sync("now", "--take-back"); ok("--take-back brings them back", b.lines() == before, o)
+            shutil.rmtree(b.c / "rules"); b.sync("now", "--remove-all"); a.sync(); ok("--remove-all removes them everywhere", a.lines() == {}, a.lines())
+            shutil.rmtree(root / "share"); o = a.sync(); ok("a folder that is gone is said, and nothing changes", "is not there" in o and a.rc == 1, o)
+            ok("the next session hears of it", "is not there" in a.run("session-start", stdin="{}"))
+        with Box() as root:      # a sync that is killed at each of the moves of a file, before it and after it
+            real = shutil.which("mv") or "/bin/mv"; shim = root / "shim"; shim.mkdir()
+            if NT: real = "/usr/bin/mv"
+            (shim / "mv").write_bytes(f'#!{"/usr/bin/env bash" if NT else "/bin/bash"}\nk=$(cat "$SHIM_N" 2>/dev/null || echo 0); k=$((k + 1)); echo $k > "$SHIM_N"\n[ "$k" = "$SHIM_AT" ] && [ "$SHIM_HOW" = before ] && {{ kill -9 $PPID; exit 1; }}\n{real} "$@"; r=$?\n[ "$k" = "$SHIM_AT" ] && kill -9 $PPID\nexit $r\n'.encode()); (shim / "mv").chmod(0o755)
+            a, b, c = pair(root, "folder"); kept = root / "kept"
+            a.note("portkey", "one", "two", "three"); a.note("releases", "r one", "r two"); settle(a, b, c); a.quiet(False); b.quiet(False)
+            a.note("portkey", "two a", opt=("--replace", "two")); a.run("note", "portkey", "--remove", "three"); a.note("grafana", "g one"); a.run("note", "releases", "--remove", "r one"); a.quiet(True); a.sync()
+            b.note("portkey", "two b", opt=("--replace", "two")); b.note("portkey", "four"); b.note("releases", "r two b", opt=("--replace", "r two")); b.note("n8n", "n one"); b.quiet(True)
+            for d in ("a", "b", "share"): shutil.copytree(root / d, kept / d)
+            settle(a, b, c); rest = lambda h: {f: sorted(x.split(b"\n")) for f, x in h.files().items()}; forms = lambda h: {frozenset(x.split(": ", 2)[2].split(" | ")) for x in h.conflicts(h.said)}      # two forms of one line stand in the order of their ids, which are random
+            want, wantc = rest(a), forms(a)
+            def stop(x):
+                at, when = x; r = root / f"{at}{when}"; shutil.copytree(kept, r); two = [Home.__new__(Home) for _ in "ab"]
+                for h, old in zip(two, (a, b)): h.__dict__.update(old.__dict__); h.h = r / old.name; h.c = h.h / ".claude"; h.p = h.h / "proj"; h.setting("sync_folder", (r / "share").as_posix())
+                y, z = two; cnt = r / "n"; z.sync(PATH=str(shim) + os.pathsep + os.environ["PATH"], SHIM_N=cnt.as_posix(), SHIM_AT=str(at), SHIM_HOW=when)
+                if not cnt.exists() or int(cnt.read_text()) < at: return None
+                for h in two:
+                    for l in ("note.lock", "sync/lock"):      # a lock that a killed run left behind is taken over after a while: here that while has passed
+                        f = h.c / "self-improve" / l
+                        if f.exists(): os.utime(f, (time.time() - 600,) * 2)
+                half = [l for v in z.files().values() for l in v.decode().split("\n") if l.startswith("- ") and not FACT.match(l)]; settle(y, z, c)
+                return "" if not half and rest(z) == want and same(y, z) and forms(z) == wantc else f"{at} {when}: {half} {z.lines()} {z.said}"
+            with ThreadPoolExecutor(8) as ex: out = [x for x in ex.map(stop, [(at, w) for at in range(1, 25) for w in ("before", "after")]) if x is not None]
+            stops, bad = len(out), [x for x in out if x]; ok("there are fewer moves than places tried", stops < 48, stops)
+            ok(f"stopped in the middle at {stops} places: both sides whole, and the next sync ends as if nothing had happened", stops > 8 and not bad, f"{len(bad)} of {stops}: {bad[:2]}")
+        with Box() as root:      # git
+            a, b, c = pair(root, "git"); a.note("portkey", "one"); a.quiet(False); b.quiet(False); a.note("portkey", "two"); b.note("portkey", "three"); a.quiet(True); b.quiet(True)
+            with ThreadPoolExecutor(2) as ex: o = list(ex.map(lambda h: h.sync(), (a, b)))
+            settle(a, b, c); ok("git: two computers that push at the same moment", same(a, b) and len(a.lines()["portkey"]) == 3, str(o) + str(a.lines()))
+            who = git("log", "--format=%an %ae", "main", cwd=root / "hub.git"); ok("git: the commits carry no name or address of the user", set(who.split("\n")) == {"self-improve self-improve@localhost"}, who)
+            ran = root / "ran"; hook = root / "ga/.git/hooks/pre-commit"; hook.parent.mkdir(exist_ok=True); hook.write_bytes(f"#!/bin/sh\ntouch '{ran.as_posix()}'\n".encode()); hook.chmod(0o755); (hook.parent / "post-merge").write_bytes(hook.read_bytes()); (hook.parent / "post-merge").chmod(0o755)
+            a.note("portkey", "four"); settle(a, b, c); ok("git: no hook of the repo is run", not ran.exists() and "four" in str(b.lines()))
+            n = git("rev-list", "--count", "main", cwd=root / "hub.git"); a.sync(); b.sync(); ok("git: a sync with nothing new makes no commit", git("rev-list", "--count", "main", cwd=root / "hub.git") == n)
+            srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(8); mute = f"http://127.0.0.1:{srv.getsockname()[1]}/x.git"
+            git("remote", "set-url", "origin", mute, cwd=root / "ga"); a.quiet(False); a.note("portkey", "five"); a.quiet(True); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2"); dt = time.time() - t0
+            ok("git: a remote that does not answer: it stops after the time limit, says so, and the notes are here", dt < (60 if NT else 15) and "git could not pull" in o and "five" in str(a.lines()), f"{dt:.0f} s {o}")
+            t0 = time.time(); a.run("session-start", stdin="{}", SELF_IMPROVE_SYNC_WAIT="6"); dt = time.time() - t0; lock = a.c / "self-improve/sync/lock"
+            for _ in range(100):
+                if lock.exists(): break
+                time.sleep(.05)
+            ok("git: a session start does not wait for it; the sync goes on behind it", dt < 4 and lock.exists(), f"{dt:.1f} s")
+            for _ in range(600):
+                if not lock.exists(): break
+                time.sleep(.1)
+            srv.close(); git("remote", "set-url", "origin", root / "hub.git", cwd=root / "ga"); settle(a, b, c); ok("git: once it answers, the change arrives", "five" in str(b.lines()) and same(a, b), a.said)
+        with Box() as root:      # who can read the repo
+            a, b, c = pair(root, "git"); a.note("portkey", "one"); a.sync(); hub = root / "hub.git"; git("update-server-info", cwd=hub); git("init", "-q", "--bare", root / "empty.git"); git("update-server-info", cwd=root / "empty.git")
+            class Open(http.server.SimpleHTTPRequestHandler):
+                def __init__(self, *x): super().__init__(*x, directory=str(root))
+                def log_message(self, *x): pass
+            class Shut(Open):
+                def do_GET(self): self.send_response(401); self.send_header("WWW-Authenticate", 'Basic realm="x"'); self.send_header("Content-Length", "0"); self.end_headers()
+            url = {}
+            for k in (Open, Shut):
+                s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), k); threading.Thread(target=s.serve_forever, daemon=True).start(); url[k] = f"http://127.0.0.1:{s.server_address[1]}"
+            tip = git("rev-parse", "main", cwd=hub); a.quiet(False); a.note("portkey", "not for everyone"); a.quiet(True); (a.h / ".netrc").write_text("machine 127.0.0.1 login u password made-up\n")
+            git("remote", "set-url", "--push", "origin", url[Open] + "/hub.git", cwd=root / "ga"); o = a.sync()
+            ok("git: a repo that anyone can read: said, and nothing is sent", "can be read by anyone" in o and git("rev-parse", "main", cwd=hub) == tip and "not for everyone" not in "".join(f.read_text() for f in (root / "ga/self-improve-sync").glob("*.txt")), o)
+            ok("git: the next session hears of it", "can be read by anyone" in a.run("session-start", stdin="{}"))
+            for e in ("hub.git", "empty.git"):
+                git("remote", "set-url", "--push", "origin", f"{url[Open]}/{e}", cwd=root / "gb"); o = b.on(root / "gb"); ok(f"git: switching on is refused for such a repo ({e})", "Not changed" in o and "can be read by anyone" in o, o)
+            git("remote", "set-url", "--push", "origin", url[Shut] + "/hub.git", cwd=root / "ga"); o = a.sync(); ok("git: a repo that asks for a password is not taken for a public one", "can be read by anyone" not in o and "git could not push" in o, o)
+
+    # ---- the switch
+    if section("the switch"):
+        with Box() as root:
+            a = Home(root, "a"); a.note("portkey", "one"); before = {str(f.relative_to(a.h)): f.read_bytes() for f in a.h.rglob("*") if f.is_file()}
+            o = a.sync() + a.sync("status"); a.run("session-start", stdin="{}"); ok("off until it is switched on: nothing is written, nothing runs", o.count("Sync is off.") == 2 and not (a.c / "self-improve/sync").exists() and all(k in before or "sync" not in k for k in (str(f.relative_to(a.h)) for f in a.h.rglob("*"))), o)
+            (root / "code/notes").mkdir(parents=True); git("init", "-q", root / "code")
+            for f, why in ((root / "nowhere", "is not there"), (root / "code/notes", "lies inside a git repo"), (a.c / "rules", "Claude's own")): ok(f"refused: {why}", why in a.run("sync", "on", f.as_posix()) and "sync_folder" not in ((a.c / "self-improve/settings.md").read_text() if (a.c / "self-improve/settings.md").exists() else ""))
+            (root / "my share").mkdir(); o = a.on(root / "my share"); ok("a folder with a blank in its name", "Synced through" in o and "Whoever can read" in o and len(list((root / "my share/self-improve-sync").glob("*.txt"))) == 1, o)
+            b = Home(root, "b"); b.on(root / "my share"); a.note("portkey", "saved in a session")
+            for _ in range(200):
+                if any("saved in a session" in f.read_text() for f in (root / "my share/self-improve-sync").glob("*.txt")): break
+                time.sleep(.1)
+            else: ok("found in time", False)
+            b.sync(); ok("a note that is saved goes out by itself, in the background", "saved in a session" in str(b.lines()), b.lines())
+            for _ in range(100):
+                if not (a.c / "self-improve/sync/lock").exists(): break
+                time.sleep(.1)
+            o = a.sync("off"); a.note("portkey", "after it was switched off"); b.sync(); ok("off: nothing goes out any more, the notes stay", "Sync is off" in o and "after it was" not in str(b.lines()) and len(b.lines()["portkey"]) == 2, b.lines())
+            a.write("portkey", a.files()["portkey.md"].decode().replace("- one (2026-12, told by user)\n", "")); a.on(root / "my share"); b.sync(); ok("on again: what was changed in between goes too, removals included", {x.split(" (")[0] for x in b.lines()["portkey"]} == {"- saved in a session", "- after it was switched off"}, b.lines())
+            copy = Home(root, "twin"); shutil.rmtree(copy.c, ignore_errors=True); shutil.copytree(a.c, copy.c); copy.quiet = lambda *x: None; a.setting("sync_folder", "off"); a.note("portkey", "from the first"); copy.setting("sync_folder", "off"); copy.note("portkey", "from the twin")
+            for h in (a, copy): h.setting("sync_folder", (root / "my share").as_posix())
+            a.sync(HOSTNAME="first"); copy.sync(HOSTNAME="second"); a.sync(HOSTNAME="first"); b.sync(); ok("a copy of a whole home on another computer writes a file of its own, and both keep their lines", own(a) != own(copy) and {"from the first", "from the twin"} <= {x[2:].split(" (")[0] for x in b.lines()["portkey"]} and same(a, b) and same(a, copy), b.lines())
+
+    bad = [r for r in results if not r[1]]
+    print(f"{len(results) - len(bad)}/{len(results)} passed")
+    return bool(bad) or not results
+
+if __name__ == "__main__": sys.exit(main())

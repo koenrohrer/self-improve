@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard]
+        part: [test_si, test_secret_guard, test_sync]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [check, test_secret_guard]      # check runs every section of test_si side by side
+        part: [check, test_secret_guard, test_sync]      # check runs every section of test_si side by side
     runs-on: windows-2025
     timeout-minutes: 20
     env: {PYTHONUTF8: "1"}
