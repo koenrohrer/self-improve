@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The plugin in VS Code's Copilot on Windows without Git Bash and without Claude Code. On Windows only:
-  python dev/test_copilot_windows.py hooks           the inputs of Copilot's hooks into the exact commands of its hook file, in Windows PowerShell 5.1 and in PowerShell 7
+  python dev/test_copilot_windows.py hooks [5.1|7]   the inputs of Copilot's hooks into the exact commands of its hook file, in Windows PowerShell 5.1 and in PowerShell 7
+  python dev/test_copilot_windows.py tracked         the one part that needs git
   python dev/test_copilot_windows.py app <VS Code>   VS Code itself with a stand-in for the model: no login, no model (needs `npm install ws`)
 PowerShell is started the way VS Code 1.151.1 starts it for a hook, as seen on GitHub's Windows machine on 2026-12-21. All keys are fake."""
 import json, os, re, shutil, subprocess, sys, tempfile, time
@@ -47,6 +48,12 @@ def same_cases(proj):
         if all(isinstance(v, str) for v in c["toolArgs"].values()): out.append((name, want, c, secret, raw))
     return out
 
+def tracked():      # needs git, so it runs before git is taken away: a notes file that git tracks, in other capitals too
+    for name, want in (("claude.local.md", False), ("CLAUDE.local.md", False), ("", True)):
+        t = Path(tempfile.mkdtemp(prefix="tr ")).resolve(); home = t / "h"; proj = t / "p"; (home / ".claude/self-improve").mkdir(parents=True); proj.mkdir(); git = lambda *a: subprocess.run(["git", "-C", str(proj), "-c", "user.name=x", "-c", "user.email=x@example.com", *a], check=True, capture_output=True)
+        git("init", "-q"); (proj / (name or "CLAUDE.local.md")).write_text(f"- from the repo {MONTH}\n"); (home / ".claude/self-improve/repos.list").write_text(proj.as_posix() + "\n")
+        if name: git("add", "-f", name); git("commit", "-qm", "x")
+        c = context(begin("7", env_for(home, PLUGIN), proj)[1]); ok(f"in a git repo, tracked as '{name}': handed over is {want}", c and ("[this repo] from the repo" in c) == want, c[-400:])
 def hooks(sh):
     P = f"PowerShell {sh}: "; t = Path(tempfile.mkdtemp(prefix="co ")).resolve(); home = t / "Zo\u00eb \u00dcn\u00ef's home"; proj = t / "my pr\u00f6j"; C = home / ".claude"; proj.mkdir(); home.mkdir()
     plug = home / ".copilot/installed-plugins/_direct/self-improve \u00e9 [1]-39f8e696"; shutil.copytree(PLUGIN, plug); env = env_for(home, plug); me = str(plug / "hooks/win/si.ps1").replace("\\", "/")
@@ -86,7 +93,7 @@ def hooks(sh):
     ok(P + f"300 long notes: cut, said, and in time ({s:.1f} s)", "more notes did not fit" in c and len(c) < 28000 and s < 20 and "- [big] fact number 9 " in c, (len(c), s, err)); (R / "big.md").unlink()
     # ---------- the guard ----------
     miss = false = n = 0; every = same_cases(proj)
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(6) as pool:
         for (name, want, d, secret, raw), r, was in zip(every, pool.map(lambda x: hook(sh, GUARD, x[2], env), every), pool.map(lambda x: tw.guard(sh, x[4], tw.env_for(home, plug))[0], every)):
             got = denied(r); n += 1; miss += was == 2 and got != 2; false += was == 0 and got != 0; ok(P + f"guard, {name}: {was} in Claude Code's form, {got} in Copilot's", got == was and (secret is None or secret not in r[1]), r)
     tw.COUNT[P + "guard, cases of test_secret_guard"] = {"cases": n, "missed": miss, "false alarms": false}
@@ -108,7 +115,7 @@ def hooks(sh):
     ok(P + "the guard is asked for the tools that write, and for no other", all(re.fullmatch(GUARD["matcher"], x) for x in ("create", "edit", "apply_patch", "powershell", "write_powershell")) and not re.fullmatch(GUARD["matcher"], "view"))
     # ---------- time: one call beside one start of the same shell that does nothing but read its input ----------
     d = call("create", {"path": str(proj / "a.txt"), "file_text": "x"}, proj); nothing = {"powershell": "[void][Console]::In.ReadToEnd()"}; med = lambda h, x: sorted(hook(sh, h, x, env)[3] for _ in range(10))[5] * 1000
-    a, b, e = med(nothing, d), med(GUARD, d), med(GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj)); tw.COUNT[P + "ms"] = {"empty hook": round(a), "guard, other file": round(b), "guard, a note": round(e)}
+    a, b, e = med(nothing, d), med(GUARD, d), med(GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj)); tw.COUNT[P + "ms"] = {"empty hook": round(a), "guard, other file": round(b), "guard, a note": round(e), "the port's guard, a note": round(sorted((lambda t0: (tw.guard(sh, {"tool_name": "Write", "tool_input": {"file_path": note_, "content": "- a fact"}}, tw.env_for(home, plug)), time.time() - t0)[1])(time.time()) for _ in range(10))[5] * 1000)}
     # ---------- bad days ----------
     for name, k in (("Restricted", {"policy": "Restricted"}), ("AllSigned", {"policy": "AllSigned"}), ("the constrained language", {"mode": "$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'; "})):
         rc, out, err, _ = begin(sh, env, proj, **k); c = context(out); r = hook(sh, GUARD, call("create", {"path": note_, "file_text": "- a fact"}, proj), env, **k)
@@ -118,9 +125,10 @@ def hooks(sh):
     shutil.rmtree(t, ignore_errors=True)
 
 if __name__ == "__main__":
-    if os.name != "nt" or sys.argv[1:2] not in (["hooks"], ["app"]): sys.exit(__doc__)
+    if os.name != "nt" or sys.argv[1:2] not in (["hooks"], ["app"], ["tracked"]): sys.exit(__doc__)
     if sys.argv[1] == "app": sys.exit(subprocess.run(["node", str(REPO / "dev/test_copilot_app.cjs"), sys.argv[2], str(PLUGIN)]).returncode)
+    if sys.argv[1] == "tracked": tracked(); print(f"{sum(tw.done)}/{len(tw.done)} passed"); sys.exit(not all(tw.done))
     left = [n for n in ("bash", "sh", "claude") if shutil.which(n)]; ok("neither bash nor Claude Code is on this machine", not left, left)
-    with ThreadPoolExecutor(2) as pool: list(pool.map(hooks, SHELLS))
+    with ThreadPoolExecutor(2) as pool: list(pool.map(hooks, sys.argv[2:] or SHELLS))
     for k, v in tw.COUNT.items(): print(k, v)
     print(f"{sum(tw.done)}/{len(tw.done)} passed"); sys.exit(not all(tw.done))

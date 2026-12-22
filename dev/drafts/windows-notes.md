@@ -56,6 +56,7 @@ The helper:
 6. Only `note`, `history`, `undo`, `pause` and `resume` are there. No digest, notes check reminder, look back, moving of long notes out of the session, repeated workflows, updating of the notes page, `repo-off`, notes for other apps, line for a subagent, `--scan`.
 7. In a git repo without `git` on the PATH a note for that repo is refused, because nobody can tell whether git tracks `CLAUDE.local.md`.
 8. A note file that is not UTF-8 is left alone.
+9. A repo switched off holds through links, as in bash, but a short name of an old kind (`RUNNER~1`) in the folder or the setting is not taken for the long one.
 
 ## How a model there finds the PowerShell command
 

@@ -87,9 +87,25 @@ function Heading([string]$name) {
 }
 function Norm([string]$p) { return (($p.Replace('\', '/') -replace '/{2,}', '/').ToLowerInvariant() -replace '^/([a-z])(?=/|$)', '$1:').TrimEnd('/') }
 function Test-Paused([string]$sid) { return $sid -and ([string]@(Lines "$SI/paused/$sid")[0]).StartsWith('paused', [StringComparison]::Ordinal) }
-function Off-Repo([string]$dir) {      # the no_save line that covers DIR, or ''
-  $here = (Norm $dir) + '/'
-  foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch '^\s*-?\s*no_save:\s*(.*\S)\s*$' -and $here.StartsWith((Norm $Matches[1]) + '/', [StringComparison]::Ordinal)) { return $Matches[1] } }
+function Real([string]$p) {      # PATH with every link in it followed, as far as that goes; short names such as RUNNER~1 stay
+  $p = $p.Replace('\', '/').TrimEnd('/'); $left = 40
+  $k = $p.IndexOf('/')
+  while ($k -ge 0) {
+    $k = $p.IndexOf('/', $k + 1); $head = if ($k -lt 0) { $p } else { $p.Substring(0, $k) }
+    $i = Get-Item -LiteralPath $head -Force -ErrorAction SilentlyContinue
+    if ($i -and $i.LinkType -cin 'Junction', 'SymbolicLink' -and $left-- -gt 0) {
+      $to = ([string]@($i.Target)[0]) -creplace '^\\[\\?]\?\\', ''
+      if (-not [IO.Path]::IsPathRooted($to)) { $to = [IO.Path]::GetFullPath([IO.Path]::GetDirectoryName($head) + '/' + $to) }
+      $p = $to.Replace('\', '/').TrimEnd('/') + $p.Substring($head.Length); $k = $p.IndexOf('/')
+    }
+  }
+  return $p
+}
+function Off-Repo([string]$dir) {      # the no_save line that covers DIR, or ''; first as the paths are written, then with their links followed
+  $off = @(foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch '^\s*-?\s*no_save:\s*(.*\S)\s*$') { $Matches[1] } })
+  if (-not $off.Count -or -not $dir) { return '' }
+  $here = (Norm $dir) + '/'; foreach ($o in $off) { if ($here.StartsWith((Norm $o) + '/', [StringComparison]::Ordinal)) { return $o } }
+  $here = (Norm (Real $dir)) + '/'; foreach ($o in $off) { if ($here.StartsWith((Norm (Real $o)) + '/', [StringComparison]::Ordinal)) { return $o } }
   return ''
 }
 function Test-Off([string]$sid, [string]$dir) {
