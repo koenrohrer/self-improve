@@ -43,3 +43,10 @@ eleven commands. SEED 2114, 2115 and 2116 on GitHub's Windows Server 2025 (where
 ## What this cannot show
 
 Codex and Copilot were not run.
+
+## Result
+
+Run on 2026-12-21 on GitHub's machines (run 50970219692) and on the user's Mac, after the plan was pushed (`data/e211_an_adapter_per_app_again.json`). **Not released: condition 1 does not hold for SEED 2116.** Its random commands held only 17 starts that get notes, in both arms and on all three systems outside Windows; the condition asks for 20.
+Everything else holds: all 720 commands gave the same answer and left the same files in all 12 runs, and the time was within its limits.
+
+The fault is in the probe, which left the number of starts to chance. Experiment 212 is the same variant with a probe in which every home has a start in each app.

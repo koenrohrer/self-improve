@@ -2,6 +2,7 @@
 
 ## Since 0.2.125 (no new version: nothing a session loads has changed)
 
+- **Experiment 211, not released: the second attempt.** Every one of 720 commands gave the same answer in all 12 runs, but with one of the three seeds the test held too few app starts to count (17, and 20 were asked for). The third attempt is experiment 212, with the same change and a better test.
 - **Experiment 210, not released: a small file per app on one core.** On a Mac the new version accepted `Codex` with a capital and then did nothing with it; the released version refuses it. The second attempt is experiment 211. The script checks now run with a language set, as in a terminal.
 
 ## 0.2.125
