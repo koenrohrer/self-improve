@@ -1,5 +1,9 @@
 # Changelog
 
+## Since 0.2.128 (no new version: nothing a session loads has changed)
+
+- **Experiment 217, not released: long requests on a Mac.** The Mac was cured, but the same test showed that long requests are slow on Linux and Windows too, for another reason. Both are repaired in experiment 218.
+
 ## 0.2.128
 **Security fix: a password written with a shell command no longer gets past the secret guard.** Please update.
 

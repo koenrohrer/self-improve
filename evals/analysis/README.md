@@ -1407,6 +1407,8 @@ Experiment 215 (`experiments/E215-any-capitals.md`): not released. In the real a
 
 Experiment 216 (`experiments/E216-any-capitals-second.md`): on a Mac and on Windows a secret written to `.Claude/Rules` passed the guard, because it knew only the usual spelling. Now 720 of 720 are refused, in the real app too.
 
+Experiment 217 (`experiments/E217-long-requests.md`): not released. It cured long requests on a Mac, and showed that they are slow on Linux and Windows as well, where the plan had not expected it.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
