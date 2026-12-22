@@ -35,7 +35,7 @@ function Test-Ours([string]$dir) {      # is the CLAUDE.local.md there the user'
   $p = $dir; while ($p -and -not (Test-Path -LiteralPath "$p/.git")) { $p = [IO.Path]::GetDirectoryName($p) }
   if (-not $p) { return $true }
   $git = @(Get-Command git -CommandType Application -ErrorAction SilentlyContinue)[0]; if (-not $git) { return $false }
-  $ErrorActionPreference = 'Continue'; $t = & $git -c core.fsmonitor=false -C $dir ls-files CLAUDE.local.md 2>$null
+  $ErrorActionPreference = 'Continue'; $t = & $git -c core.fsmonitor=false -C $dir ls-files -- ':(icase)CLAUDE.local.md' 2>$null
   return $LASTEXITCODE -eq 0 -and -not $t
 }
 function Get-CopilotNotes([string]$cwd) {

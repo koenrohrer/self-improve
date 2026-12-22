@@ -13,6 +13,7 @@ def ok(name, cond, detail=""):
 T = lambda rel: (ROOT / rel).read_text()
 
 version = json.loads(T("plugin/.claude-plugin/plugin.json"))["version"]
+copilot = json.loads(T("plugin/plugin.json")); ok("the manifest that Copilot reads says the same", {k: v for k, v in copilot.items() if k != "$schema"} == json.loads(T("plugin/.claude-plugin/plugin.json")), copilot)
 skills = sorted((ROOT / "plugin/skills").glob("*/SKILL.md"))
 wrong = [s.parent.name for s in skills if f'  version: "{version}"' not in s.read_text()]
 ok("every skill carries the plugin's version", skills and not wrong, f"{version}: {wrong}")
