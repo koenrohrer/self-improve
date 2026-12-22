@@ -1,11 +1,16 @@
-import os, subprocess, tempfile
+import os, shutil, subprocess, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
-B = r"C:\Program Files\Git\bin\bash.exe"; d = tempfile.mkdtemp()
-bare = {"PATH": os.environ["PATH"], "HOME": d}; full = {**bare, **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT")}}
-def go(env): return "could not find /tmp" in subprocess.run([B, "-c", "echo hi"], capture_output=True, text=True, env=env).stderr
-def both(env, inner): return "could not find /tmp" in subprocess.run([B, "-c", inner], capture_output=True, text=True, env=env).stderr
-print("LOOK Git's own tmp folder:", os.path.isdir(r"C:\Program Files\Git\tmp"), "| TEMP here:", bool(os.environ.get("TEMP")))
-with ThreadPoolExecutor(8) as ex:
-    for round_ in range(3):
-        for name, env in (("without TEMP", bare), ("with TEMP", full)):
-            print("LOOK", round_, name, "warnings:", sum(ex.map(go, [env] * 300)), "of 300 | mixed with the other:", sum(ex.map(lambda i: go(env) if i % 2 else (go(full if env is bare else bare), False)[1], range(300))), "of 150")
+B = r"C:\Program Files\Git\bin\bash.exe"
+def env(home, temp): return {"PATH": os.environ["PATH"], "HOME": home, "USERPROFILE": home, "SYSTEMROOT": os.environ["SYSTEMROOT"], **({k: os.environ[k] for k in ("TEMP", "TMP")} if temp else {})}
+def go(e, inner="echo hi"): return "could not find /tmp" in subprocess.run([B, "-c", inner], capture_output=True, text=True, env=e).stderr
+for round_ in range(3):
+    for temp in (False, True):
+        time.sleep(2)                                             # every bash gone: the shared record is made anew
+        first, other = tempfile.mkdtemp(), tempfile.mkdtemp()
+        holder = subprocess.Popen([B, "-c", "sleep 12; true"], env=env(first, temp)); time.sleep(1.5)
+        where = subprocess.run([B, "-c", "cygpath -w /tmp"], capture_output=True, text=True, env=env(other, temp)).stdout.strip()
+        with ThreadPoolExecutor(4) as ex:
+            before = sum(ex.map(go, [env(other, temp)] * 40)); shutil.rmtree(first, ignore_errors=True)
+            after = sum(ex.map(go, [env(other, temp)] * 40))
+        holder.wait()
+        print("LOOK", round_, "with TEMP" if temp else "without TEMP", "| /tmp is in the first one's home:", os.path.basename(first).lower() in where.lower(), "| warnings before that home is deleted:", before, "of 40, after:", after, "of 40", flush=True)

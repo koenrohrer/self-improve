@@ -12,4 +12,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python look.py
-        shell: bash
+        shell: pwsh
