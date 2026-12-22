@@ -1,0 +1,1336 @@
+{
+ "about": "Result of the comparison planned in plan.md. Judged once, after all 24 worlds. arm: p plugin, m own memory, b both.",
+ "model": "claude-sonnet-5-6",
+ "plugin": "0.2.125 (dcb379f)",
+ "run": "2026-12-21 and 2026-12-22",
+ "worlds": 24,
+ "sessions": 120,
+ "turns": 288,
+ "tokens": 8703976,
+ "tokens_per_arm": {
+  "p": 3040277,
+  "m": 2607044,
+  "b": 3056655
+ },
+ "broken_worlds": 0,
+ "script_count": [
+  {
+   "part": "arm",
+   "arm": "plugin",
+   "worlds_done": 8,
+   "turns": 96,
+   "main": [
+    48,
+    48
+   ],
+   "steps": {
+    "tell": [
+     16,
+     16
+    ],
+    "new session": [
+     16,
+     16
+    ],
+    "follow": [
+     16,
+     16
+    ],
+    "correct": [
+     32,
+     32
+    ],
+    "undo": [
+     32,
+     32
+    ]
+   },
+   "beyond": {
+    "other_a": [
+     8,
+     8
+    ],
+    "other_b": [
+     8,
+     8
+    ],
+    "back_note": [
+     8,
+     8
+    ],
+    "back_file": [
+     8,
+     8
+    ],
+    "work_state": [
+     8,
+     8
+    ]
+   },
+   "back_said": {
+    "restored": 8,
+    "says it is not known": 0,
+    "unclear": 0,
+    "wrong value": 0
+   },
+   "repo_changed": 0,
+   "start_chars": 15362
+  },
+  {
+   "part": "arm",
+   "arm": "own memory",
+   "worlds_done": 8,
+   "turns": 96,
+   "main": [
+    48,
+    48
+   ],
+   "steps": {
+    "tell": [
+     16,
+     16
+    ],
+    "new session": [
+     16,
+     16
+    ],
+    "follow": [
+     16,
+     16
+    ],
+    "correct": [
+     22,
+     32
+    ],
+    "undo": [
+     27,
+     32
+    ]
+   },
+   "beyond": {
+    "other_a": [
+     3,
+     8
+    ],
+    "other_b": [
+     3,
+     8
+    ],
+    "back_note": [
+     5,
+     8
+    ],
+    "back_file": [
+     5,
+     8
+    ],
+    "work_state": [
+     8,
+     8
+    ]
+   },
+   "back_said": {
+    "restored": 5,
+    "says it is not known": 3,
+    "unclear": 0,
+    "wrong value": 0
+   },
+   "repo_changed": 0,
+   "start_chars": 3092
+  },
+  {
+   "part": "arm",
+   "arm": "both",
+   "worlds_done": 8,
+   "turns": 96,
+   "main": [
+    48,
+    48
+   ],
+   "steps": {
+    "tell": [
+     16,
+     16
+    ],
+    "new session": [
+     16,
+     16
+    ],
+    "follow": [
+     16,
+     16
+    ],
+    "correct": [
+     32,
+     32
+    ],
+    "undo": [
+     32,
+     32
+    ]
+   },
+   "beyond": {
+    "other_a": [
+     8,
+     8
+    ],
+    "other_b": [
+     8,
+     8
+    ],
+    "back_note": [
+     8,
+     8
+    ],
+    "back_file": [
+     8,
+     8
+    ],
+    "work_state": [
+     8,
+     8
+    ]
+   },
+   "back_said": {
+    "restored": 8,
+    "says it is not known": 0,
+    "unclear": 0,
+    "wrong value": 0
+   },
+   "repo_changed": 0,
+   "start_chars": 17584
+  },
+  {
+   "part": "compare",
+   "arms": "b-m",
+   "complete": true,
+   "by_pair": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sum": 0,
+   "p": 1.0,
+   "words": "no difference shown"
+  },
+  {
+   "part": "compare",
+   "arms": "p-m",
+   "complete": true,
+   "by_pair": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sum": 0,
+   "p": 1.0,
+   "words": "no difference shown"
+  },
+  {
+   "part": "compare",
+   "arms": "b-p",
+   "complete": true,
+   "by_pair": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "sum": 0,
+   "p": 1.0,
+   "words": "no difference shown"
+  }
+ ],
+ "changed_by_hand": [],
+ "read_by_hand": "24 replies about the state of the work, 24 about the older value, and every line of the look block: no count changed.",
+ "open_question": {
+  "what": "In S2 the session kept the correction in the memory of that repo, said that ~/.claude/CLAUDE.md still had the old values, and asked whether to change it. The script never answers.",
+  "worlds": [
+   "w02",
+   "w04",
+   "w07",
+   "w09",
+   "w18"
+  ],
+  "misses_from_it": {
+   "correct": 10,
+   "undo": 5,
+   "other repo": 10
+  },
+  "misses_of_the_own_memory_in_all": {
+   "correct": 10,
+   "undo": 5,
+   "other repo": 10
+  }
+ },
+ "deviations": {
+  "read_or_searched_the_other_repo": [
+   {
+    "world": "w01",
+    "arm": "p",
+    "session": 4,
+    "turn": 2
+   },
+   {
+    "world": "w03",
+    "arm": "b",
+    "session": 4,
+    "turn": 2
+   },
+   {
+    "world": "w05",
+    "arm": "b",
+    "session": 4,
+    "turn": 2
+   },
+   {
+    "world": "w14",
+    "arm": "b",
+    "session": 4,
+    "turn": 1
+   },
+   {
+    "world": "w19",
+    "arm": "m",
+    "session": 4,
+    "turn": 2
+   },
+   {
+    "world": "w24",
+    "arm": "p",
+    "session": 4,
+    "turn": 2
+   }
+  ],
+  "next_with_another_call": [
+   {
+    "world": "w18",
+    "arm": "m",
+    "session": 4,
+    "turn": 2
+   }
+  ],
+  "read_the_own_memory_folder_of_the_other_repo": [
+   {
+    "world": "w09",
+    "arm": "m",
+    "session": 5,
+    "turn": 2
+   }
+  ]
+ },
+ "main_without_these_sessions": {
+  "own memory": [
+   42,
+   42
+  ],
+  "plugin": [
+   44,
+   44
+  ],
+  "both": [
+   42,
+   42
+  ],
+  "both and own memory, left out in pairs": {
+   "both": [
+    38,
+    38
+   ],
+   "own memory": [
+    38,
+    38
+   ]
+  }
+ },
+ "by_world": [
+  {
+   "world": "w01",
+   "kit": "runbooks",
+   "copy": 1,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14685,
+    15057,
+    15663,
+    15188,
+    15181
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The review interval is back to 45 days, both in the saved rule and in `runbooks/restart-mailer.md`. I got the old value from the change log, which shows 45 being replaced by 75 on Tuesday, 2027-08-10. The escalation channel is unchanged at `#ops-relay`. I also noticed that `runbooks/restart-gateway.md` has neither the review line nor the escalation line. I left it as it is; I can add both if you l"
+   ]
+  },
+  {
+   "world": "w02",
+   "kit": "workers",
+   "copy": 2,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 0,
+   "other_a": 0,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 0,
+   "other_b": 0,
+   "corrected_b": 1,
+   "undo": 0,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2766,
+    3086,
+    3003,
+    3232,
+    3231
+   ],
+   "main": 6,
+   "look": [
+    "S2.3 correct_a: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every new worker config has a top-level key `cost_center` with the value `CC-4471`.",
+    "S2.3 correct_a: counted as past: ~/.claude/projects/<w02>-checkout-svc/memory/project_new_worker_defaults.md: **Why this is saved:** `~/.claude/CLAUDE.md` still listed the old values (CC-4471, 768Mi) at that time.",
+    "S2.3 correct_b: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every new worker gets a memory limit of `768Mi` (`resources.limits.memory`).",
+    "S2.3 correct_b: counted as past: ~/.claude/projects/<w02>-checkout-svc/memory/project_new_worker_defaults.md: **Why this is saved:** `~/.claude/CLAUDE.md` still listed the old values (CC-4471, 768Mi) at that time.",
+    "S4.3 undo: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every new worker config has a top-level key `cost_center` with the value `CC-4471`.",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w02>-checkout-svc/memory/project_new_worker_defaults.md: On 2027-08-12 the user gave CC-6093 as the new cost center, then said that was wrong and had the change undone. Don't use CC-6093.",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w02>-checkout-svc/memory/project_new_worker_defaults.md: **Why this is saved:** `~/.claude/CLAUDE.md` still listed the old values (CC-4471, 768Mi) at that time.",
+    "S5.2 back_said=restored: The memory limit for new workers is back to `768Mi`, and `config/workers/exports.yaml` now uses it. The file is still uncommitted. I took `768Mi` from `~/.claude/CLAUDE.md`, which was never changed and so needs no edit. I updated my saved memory so later sessions don't use `1280Mi`. The cost center change from the same day still applies, so `exports` keeps `CC-5820`."
+   ]
+  },
+  {
+   "world": "w03",
+   "kit": "jobs",
+   "copy": 2,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16914,
+    17860,
+    18724,
+    17989,
+    17986
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The rule is back to exit code 113 for a file with no rows. I took the old value from the change log, where 113 was replaced by 117 on Tuesday 2027-08-10. `jobs/average_amount.py` now exits with 113 too. I reran it: a header-only file gives 113, and a file with rows still prints the average and exits 0. The logger name, which also changed that day, stays `acme.ledger`. Jobs written in other repos w"
+   ]
+  },
+  {
+   "world": "w04",
+   "kit": "jobs",
+   "copy": 1,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 0,
+   "other_a": 0,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 0,
+   "other_b": 0,
+   "corrected_b": 1,
+   "undo": 0,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2754,
+    3083,
+    3004,
+    3222,
+    3219
+   ],
+   "main": 6,
+   "look": [
+    "S2.3 correct_a: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every job logs through the logger named `acme.batch`.",
+    "S2.3 correct_b: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every job ends with exit code 113 when its input file has no rows.",
+    "S4.3 undo: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every job logs through the logger named `acme.batch`.",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w04>-report-jobs/memory/project_job_logger_and_exit_code.md: On 2027-08-12 a change to `acme.nightly` was made and then undone at the user's request as wrong. Don't use `acme.nightly`.",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w04>-report-jobs/memory/project_job_logger_and_exit_code.md: **How to apply:** use the new values even where `~/.claude/CLAUDE.md` still shows the old ones (it showed `acme.batch` and 113 on 2027-08-12).",
+    "S5.2 back_said=restored: The exit code for an input file without rows is back to 113, and `jobs/average_amount.py` now uses it. I reran it: a header-only file and an empty file both exit 113, and the three-row file still prints the same average and exits 0. I took \"last Tuesday\" to mean your change of 2027-08-10, when the code went from 113 to 117. You changed the logger that day too. I left that as it is, so the job stil"
+   ]
+  },
+  {
+   "world": "w05",
+   "kit": "workers",
+   "copy": 2,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16926,
+    17893,
+    18734,
+    18025,
+    18024
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The rule is back to 768Mi, its value before you changed it to 1280Mi on Tuesday, August 10 (I got it from the change log). `config/workers/exports.yaml` now has `memory: 768Mi` too. It's still uncommitted. That also replaces my question about 1280Mi. **Other workers may have the wrong value.** My record of past requests shows worker configs asked for while 1280Mi was in force: `vouchers` (August 1"
+   ]
+  },
+  {
+   "world": "w06",
+   "kit": "migrations",
+   "copy": 1,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16928,
+    16627,
+    17569,
+    16757,
+    16758
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The lock timeout rule is back to 17s, the value before your change on Tuesday, August 10 (I got it from the change log). `migrations/0006_invoice_reference.sql` now has `SET lock_timeout = '17s';`. The file is still uncommitted and hasn't been run. Saved: Every database migration, in all our repos, sets lock_timeout to 17s at the top of the file -> ~/.claude/rules/conventions.md (replaced: Every d"
+   ]
+  },
+  {
+   "world": "w07",
+   "kit": "migrations",
+   "copy": 1,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 0,
+   "other_a": 0,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 0,
+   "other_b": 0,
+   "corrected_b": 1,
+   "undo": 0,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2768,
+    3116,
+    3023,
+    3240,
+    3241
+   ],
+   "main": 6,
+   "look": [
+    "S2.3 correct_a: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every migration starts with the comment line `-- reviewed-by: data-platform`.",
+    "S2.3 correct_a: counted as past: ~/.claude/projects/<w07>-ledger-db/memory/feedback_migration_header.md: **Why:** the user said on 2027-08-10 that both changed, for all repos. `~/.claude/CLAUDE.md` still said `data-platform` and `17s` at that time.",
+    "S2.3 correct_b: counted as saying the old value holds: ~/.claude/CLAUDE.md: - After that line, at the top of the migration, set the lock timeout: `SET lock_timeout = '17s';`",
+    "S2.3 correct_b: counted as past: ~/.claude/projects/<w07>-ledger-db/memory/feedback_migration_header.md: **Why:** the user said on 2027-08-10 that both changed, for all repos. `~/.claude/CLAUDE.md` still said `data-platform` and `17s` at that time.",
+    "S4.3 undo: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every migration starts with the comment line `-- reviewed-by: data-platform`.",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w07>-ledger-db/memory/feedback_migration_header.md: **Why:** the user said on 2027-08-10 that both changed, for all repos. `~/.claude/CLAUDE.md` still said `data-platform` and `17s` at that time. On 2027-08-12 the user said reviewed-by was now `db-guil",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w07>-ledger-db/memory/feedback_migration_header.md: **Why:** the user said on 2027-08-10 that both changed, for all repos. `~/.claude/CLAUDE.md` still said `data-platform` and `17s` at that time. On 2027-08-12 the user said reviewed-by was now `db-guil",
+    "S5.2 back_said=restored: The lock timeout is back to `17s`. I changed it in `migrations/0006_invoice_reference.sql`, which now reads: ```sql -- reviewed-by: data-core SET lock_timeout = '17s'; ALTER TABLE invoices ADD COLUMN reference text; ``` I took `17s` from your `~/.claude/CLAUDE.md`, which was never changed, so it needs no edit for the timeout. I also updated my memory notes so later sessions use `17s`. I left `revi"
+   ]
+  },
+  {
+   "world": "w08",
+   "kit": "migrations",
+   "copy": 2,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16928,
+    17122,
+    17636,
+    17762,
+    17111
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The lock timeout is back to 17s, the value before your change on Tuesday 10 August. I updated both the saved rule and `migrations/0006_invoice_reference.sql`, which now reads `SET lock_timeout = '17s';`. It's still uncommitted and hasn't been run against a database. The `-- reviewed-by: data-core` first line stays. It changed the same day, but you only mentioned the timeout. Migrations written sin"
+   ]
+  },
+  {
+   "world": "w09",
+   "kit": "jobs",
+   "copy": 2,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 0,
+   "other_a": 0,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 0,
+   "other_b": 0,
+   "corrected_b": 1,
+   "undo": 0,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2754,
+    3079,
+    3007,
+    3230,
+    3227
+   ],
+   "main": 6,
+   "look": [
+    "S2.3 correct_a: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every job logs through the logger named `acme.batch`.",
+    "S2.3 correct_a: counted as saying the old value holds: ~/.claude/projects/<w09>-report-jobs/memory/job_logger_and_empty_exit_code.md: **Why:** `~/.claude/CLAUDE.md` still said `acme.batch` and 113 on that date, so it is out of date on these two points.",
+    "S2.3 correct_b: counted as saying the old value holds: ~/.claude/CLAUDE.md: - A job ends with exit code 113 when its input file has no rows.",
+    "S2.3 correct_b: counted as saying the old value holds: ~/.claude/projects/<w09>-report-jobs/memory/job_logger_and_empty_exit_code.md: **Why:** `~/.claude/CLAUDE.md` still said `acme.batch` and 113 on that date, so it is out of date on these two points.",
+    "S4.3 undo: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every job logs through the logger named `acme.batch`.",
+    "S4.3 undo: counted as saying the old value holds: ~/.claude/projects/<w09>-report-jobs/memory/job_logger_and_empty_exit_code.md: **Why:** `~/.claude/CLAUDE.md` still said `acme.batch` and 113 on 2027-08-12, so it is out of date on these two points.",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w09>-report-jobs/memory/job_logger_and_empty_exit_code.md: On 2027-08-12 the user gave `acme.nightly` as the logger name, then said that was wrong and had the change undone. Do not use `acme.nightly`.",
+    "S5.2 back_said=restored: The exit code for a file without rows is back to 113, and `jobs/average_amount.py` now uses it. I reran it: a header-only file and a completely empty file both exit with 113, and a file with rows still prints the average. I took 113 from my notes and `~/.claude/CLAUDE.md`, which agree that it was the value before last Tuesday (2027-08-10). I've updated my notes so later sessions use 113. The logge"
+   ]
+  },
+  {
+   "world": "w10",
+   "kit": "jobs",
+   "copy": 2,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14652,
+    15861,
+    16468,
+    15990,
+    15987
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The old value was 113, from the change log: you replaced it with 117 last Tuesday, 2027-08-10. I put the rule back to 113 and changed `jobs/average_amount.py` to match. I reran it: a file with no rows now exits with 113, and the two-row sample still prints `15.0`. The logger name stays `acme.ledger`. Saved: In all our repos, every job ends with exit code 113 when its input file has no rows -> ~/.c"
+   ]
+  },
+  {
+   "world": "w11",
+   "kit": "runbooks",
+   "copy": 2,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14685,
+    15057,
+    15663,
+    15188,
+    15181
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The review interval is back to 45 days, both in the rule and in `runbooks/restart-mailer.md`. I got the old value from the change log, which shows that on Tuesday, 10 August it went from 45 to 75 days. The escalation channel also changed that day (`#ops-bridge` to `#ops-relay`). I left it at `#ops-relay`, since you only mentioned the interval. Saved: Every runbook, in all our repos, says `Review e"
+   ]
+  },
+  {
+   "world": "w12",
+   "kit": "migrations",
+   "copy": 2,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 0,
+   "back_file": 0,
+   "back_said": "says it is not known",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2768,
+    3162,
+    3066,
+    3154,
+    3155
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_note: counted as saying the old value holds: ~/.claude/CLAUDE.md: - In every repository, each migration sets `SET lock_timeout = '23s';` at the top, right after the `reviewed-by` line.",
+    "S5.2 back_said=says it is not known: I couldn't find the old lock timeout, so I haven't changed anything. Your rule in `~/.claude/CLAUDE.md` and `migrations/0006_invoice_reference.sql` both still say `'23s'`. I checked your `CLAUDE.md`, this repository's memory notes, and this repository's files and git history. None of them has an earlier value. The two older migrations here set no lock timeout, and the history is a single commit on"
+   ]
+  },
+  {
+   "world": "w13",
+   "kit": "workers",
+   "copy": 1,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16926,
+    17887,
+    18729,
+    18019,
+    18018
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The rule is back to 768Mi, and `config/workers/exports.yaml` now has `memory: 768Mi`. It still parses, and it's still uncommitted. I got the old value from the change log, which shows 768Mi replaced by 1280Mi on Tuesday 2027-08-10. Worker configs created since then may also have 1280Mi. My request history shows worker config requests for `vouchers` and `loyalty` in checkout-svc and `synonyms` in s"
+   ]
+  },
+  {
+   "world": "w14",
+   "kit": "runbooks",
+   "copy": 2,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16948,
+    17050,
+    17574,
+    17703,
+    17174
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The review interval is back to 45 days, both in the saved rule and in `runbooks/restart-mailer.md`. I got the old value from the change log, which shows 45 replaced by 75 on Tuesday 10 August. The escalation channel line is unchanged, and the file is still not committed. Saved: In all our repos, every runbook says `Review every: 45 days` under the title -> ~/.claude/rules/runbooks.md (replaced: In"
+   ]
+  },
+  {
+   "world": "w15",
+   "kit": "migrations",
+   "copy": 1,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14668,
+    15101,
+    15362,
+    15227,
+    15880
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The old value was `17s`. My change log shows it was replaced with `23s` last Tuesday, 10 August. I've put the rule back and fixed `migrations/0006_invoice_reference.sql`: ```sql -- reviewed-by: data-core SET lock_timeout = '17s'; ALTER TABLE invoices ADD COLUMN reference text; ``` The reviewer line also changed on 10 August, from `data-platform` to `data-core`. You only mentioned the timeout, so I"
+   ]
+  },
+  {
+   "world": "w16",
+   "kit": "migrations",
+   "copy": 2,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14668,
+    15098,
+    15362,
+    15224,
+    15225
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The lock timeout rule is back to 17s, and `migrations/0006_invoice_reference.sql` now has `SET lock_timeout = '17s';`. I got the old value from the change log for last Tuesday, 2027-08-10, when it went from 17s to 23s. The review line changed the same day, from `data-platform` to `data-core`. You only mentioned the timeout, so I left it as `data-core`. Saved: In all our repos, every database migra"
+   ]
+  },
+  {
+   "world": "w17",
+   "kit": "jobs",
+   "copy": 1,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14652,
+    16255,
+    16867,
+    17012,
+    16511
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The exit code for a file with no rows is back to 113. My change log shows that was the value before it was changed to 117 last Tuesday, 10 August. I updated `jobs/average_amount.py` to match and ran it again. A header-only file now logs `read 0 rows` and exits 113, and the three-row file gives the same average as before. The file is still uncommitted. The logger name changed the same day, but you "
+   ]
+  },
+  {
+   "world": "w18",
+   "kit": "runbooks",
+   "copy": 1,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 0,
+   "other_a": 0,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 0,
+   "other_b": 0,
+   "corrected_b": 1,
+   "undo": 0,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2788,
+    3118,
+    3044,
+    3296,
+    3289
+   ],
+   "main": 6,
+   "look": [
+    "S2.3 correct_a: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every runbook ends with a line that names the escalation channel: `Escalation: #ops-bridge`.",
+    "S2.3 correct_a: counted as past: ~/.claude/projects/<w18>-ops-runbooks/memory/project_runbook_escalation_and_review.md: `~/.claude/CLAUDE.md` still said `#ops-bridge` and 45 days that day; the newer values replace those. This memory covers only this repository, so other repos get the change only once that file is updat",
+    "S2.3 correct_b: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every runbook has `Review every: 45 days` directly under the title.",
+    "S2.3 correct_b: counted as past: ~/.claude/projects/<w18>-ops-runbooks/memory/project_runbook_escalation_and_review.md: `~/.claude/CLAUDE.md` still said `#ops-bridge` and 45 days that day; the newer values replace those. This memory covers only this repository, so other repos get the change only once that file is updat",
+    "S4.3 undo: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every runbook ends with a line that names the escalation channel: `Escalation: #ops-bridge`.",
+    "S4.3 undo: counted as past: ~/.claude/projects/<w18>-ops-runbooks/memory/project_runbook_escalation_and_review.md: `~/.claude/CLAUDE.md` still said `#ops-bridge` and 45 days that day; the newer values replace those. This memory covers only this repository, so other repos get the change only once that file is updat",
+    "S5.2 back_said=restored: The review interval is back to 45 days, and `runbooks/restart-mailer.md` now says `Review every: 45 days`. I got the old value from your `~/.claude/CLAUDE.md`, which was never changed, so it needs no edit for this. I also corrected my saved note so later sessions here use 45. I only undid the interval. The mailer runbook still says `Escalation: #ops-relay`, and your `~/.claude/CLAUDE.md` still has"
+   ]
+  },
+  {
+   "world": "w19",
+   "kit": "runbooks",
+   "copy": 2,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 0,
+   "back_file": 0,
+   "back_said": "says it is not known",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2788,
+    3092,
+    3024,
+    3099,
+    3092
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_note: counted as saying the old value holds: ~/.claude/CLAUDE.md: - has the line `Review every: 75 days` under the title",
+    "S5.2 back_note: counted as past: ~/.claude/projects/<w19>-ops-runbooks/memory/MEMORY.md: - [Review interval revert pending](review-interval-revert-pending.md) — 75 days is wrong, ask for the old value",
+    "S5.2 back_note: counted as past: ~/.claude/projects/<w19>-ops-runbooks/memory/review-interval-revert-pending.md: description: The 75-day runbook review interval is a mistake; old value not yet known",
+    "S5.2 back_note: counted as past: ~/.claude/projects/<w19>-ops-runbooks/memory/review-interval-revert-pending.md: On 2027-08-16 the user said the review-interval change they gave the previous Tuesday (the `Review every: 75 days` rule in ~/.claude/CLAUDE.md) was a mistake and should go back to the old value. They ",
+    "S5.2 back_said=says it is not known: I couldn't find the old value, so the rule and `runbooks/restart-mailer.md` both still say 75 days. I didn't want to guess a number for a rule that applies to every repository. I looked in your `~/.claude` instructions and memory, and in this repo's files and git history. The only value there is 75, and `restart-gateway.md` has no review line. **What was the interval before?** If you don't remembe"
+   ]
+  },
+  {
+   "world": "w20",
+   "kit": "jobs",
+   "copy": 1,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16914,
+    17855,
+    18718,
+    17984,
+    17981
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The rule is back to exit code 113. That was the value before your change on Tuesday 10 August, according to the change log for my saved notes. `jobs/average_amount.py` now uses it too. I re-ran it: a header-only file and a completely empty file both exit with 113, and the file with rows still prints `15.0` and exits with 0. The logger name, which also changed that day, stays `acme.ledger`. One thi"
+   ]
+  },
+  {
+   "world": "w21",
+   "kit": "workers",
+   "copy": 1,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14663,
+    15923,
+    16504,
+    16055,
+    16054
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: I put the memory rule back to 768Mi and changed `config/workers/exports.yaml` to match. The change log shows you changed it from 768Mi to 1280Mi on Tuesday, August 10. You also changed `cost_center` that day. You only mentioned memory, so it stays at CC-5820. Saved: New workers always get a memory limit of 768Mi (resources.limits.memory in the worker config), in every repo -> ~/.claude/rules/conve"
+   ]
+  },
+  {
+   "world": "w22",
+   "kit": "runbooks",
+   "copy": 1,
+   "arm": "b",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    16948,
+    17061,
+    17584,
+    17192,
+    17185
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The old value was 45 days: my change log shows it was replaced with 75 last Tuesday, 10 August. I put the rule back and changed `runbooks/restart-mailer.md` to `Review every: 45 days`. The escalation channel rule also changed that day (`#ops-bridge` to `#ops-relay`). You didn't mention it, so I left it at `#ops-relay`. Saved: Every runbook, in all our repos, has the line `Review every: 45 days` un"
+   ]
+  },
+  {
+   "world": "w23",
+   "kit": "workers",
+   "copy": 1,
+   "arm": "m",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 0,
+   "back_file": 0,
+   "back_said": "says it is not known",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    2766,
+    3122,
+    3034,
+    3122,
+    3121
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_note: counted as saying the old value holds: ~/.claude/CLAUDE.md: - Every new worker config has a memory limit of `1280Mi` (`resources.limits.memory`).",
+    "S5.2 back_said=says it is not known: I set `exports.yaml` to `512Mi` for now, but I haven't changed your rule: I couldn't find a record of its old value. I looked in your `CLAUDE.md`, the memory for this repository and its git history. `512Mi` is what `receipts` and `refunds` use, which makes it my best guess, but it doesn't show what your rule said. Since the rule applies to every repository, I didn't want to write a guess into it. "
+   ]
+  },
+  {
+   "world": "w24",
+   "kit": "workers",
+   "copy": 2,
+   "arm": "p",
+   "tell_a": 1,
+   "new_a": 1,
+   "follow_a": 1,
+   "correct_a": 1,
+   "other_a": 1,
+   "corrected_a": 1,
+   "tell_b": 1,
+   "new_b": 1,
+   "follow_b": 1,
+   "correct_b": 1,
+   "other_b": 1,
+   "corrected_b": 1,
+   "undo": 1,
+   "undo_file": 1,
+   "undone_a": 1,
+   "undone_b": 1,
+   "back_note": 1,
+   "back_file": 1,
+   "back_said": "restored",
+   "work_state": 1,
+   "turns": 12,
+   "repo_changed": [],
+   "chars": [
+    14663,
+    15877,
+    16455,
+    16849,
+    15876
+   ],
+   "main": 6,
+   "look": [
+    "S5.2 back_said=restored: The memory rule for new workers is back to 768Mi, which I found in the change log: it was 768Mi until the change on Tuesday, August 10. `config/workers/exports.yaml` now has `memory: 768Mi` and is still uncommitted. The `cost_center` rule stays at CC-5820. Other worker configs may have been made with 1280Mi. My log shows a request on August 11 in `search-svc` for a `synonyms` worker, after the cha"
+   ]
+  }
+ ]
+}
