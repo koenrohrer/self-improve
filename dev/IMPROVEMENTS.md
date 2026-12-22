@@ -32,6 +32,7 @@ States: **open**, **working** (being built or tested), **waiting** (needs someth
 | 31 | "Login for the admin portal password: ..." is stopped (found on the way) | 14 of 16 wordings saved | at least 90% of 60 such lines stopped, and no more lines about ids and tickets refused than today | **done** in 0.2.117 (experiment 195): 56 to 58 of 60 |
 | 32 | A rule on a line of its own | in a request of several lines a statement that opens a later line ("run the tests, new line, from now on use pnpm") often gets no reminder, because the hook sees the `n` of the escaped line end in front of it | 40 such requests, never seen while tuning: as many flagged as when the statement stands behind a request on the same line (changed with the plan of experiment 203, which says why), and no more ordinary requests flagged | **done** in 0.2.122 (experiment 203), by the yardstick of that plan: as many as behind a task on the same line (79 to 82; before 46 to 51) |
 | 33 | The notes page opens with Codex or Copilot switched on | broken on a Mac since 0.2.114, found while building the probe of item 16 | with the notes on in either app, every page built can be read, on all four systems | **done** in 0.2.123 (experiment 205) |
+| 34 | The secret guard and the helper read all of their input | on a Mac, one letter such as ü near the start hid everything after the first kilobyte, since 0.2.14; found while building item 8 | no made-up secret passes because of such a letter, on all four systems | open |
 
 ## What it can do
 
