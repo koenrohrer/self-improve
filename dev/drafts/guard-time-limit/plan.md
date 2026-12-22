@@ -17,6 +17,9 @@ keep a key out of the notes on a computer that needs more than 10, without costi
 - Found while testing ask mode's lock on Windows: with the check slowed down, 8 of 8 writes of a made-up key got through. Before that one of 8 writes got through at normal speed (seed 45). Which one and how the check ended was not kept, and in 256 more writes it did not come back. **That one is unexplained;** the time limit would fit, but nothing shows it.
 - Trial of this probe with seed 51, on six machines (Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, with PowerShell 7 and with 5.1), slowed by 13 and 20 seconds: keys stopped in r 0 of 36, in v 36 of 36; harmless notes written in both 36 of 36. Slowed by 36 seconds: every write went through in both.
 - Trial of the probe as it is now with seed 52, on the same machines: the same counts, and a harmless note with the word "token" was written in 18 of 18 slowed tries in v. The guard took 26 and 24, 159 and 161, 680 and 707, 21 and 20, 17 and 17, 664 and 675 ms in r and v. A run took 3 to 4 minutes.
+- On the base of 0.2.133, with seed 53, on the same machines, and for the first time in ask mode: slowed by 12 to 22 seconds, r stopped 0 of 36 writes of a key and v 36 of 36; harmless notes were written in both. On the four machines with bash r kept 0 of 24 told lines and v 24 of 24.
+  Without Git Bash there is no lock on this branch, and none was kept in either. The guard took 658 and 684, 406 and 378, 32 and 33, 16 and 16, 14 and 14, 102 and 104 ms in r and v. A run took 5 to 6 minutes.
+- **A small cost, seen there:** in ask mode v refused 6 of 24 harmless new notes on the machines with bash as "more than could be checked in time", all written by a shell command. With 10 seconds they went through unchecked, like everything else.
 - With seed 51, an ordinary write: the guard took as long in v as in r (14 and 14, 16 and 16, 22 and 24, 142 and 146, 956 and 815, 670 and 666 ms).
 - For the record, the same with `"onFailure": "block"`, which Claude Code knows since 2.1.295: past 30 seconds it stopped every write, 12 keys and 12 harmless notes. It is not in v. The guard sees every shell command, so with it a guard that does not start would block all of them. The owner decided on 2026-12-22 to leave it out.
 
@@ -33,7 +36,7 @@ Both on purpose, one at a time, and each on its own shows only its part:
 1. **files:** what differs, and the limits.
 2. **ordinary:** 12 ordinary notes per arm, the arms in turn: written, and the milliseconds of the guard.
 3. **slowed:** per arm and way (not at all; start by 12 to 15 and by 19 to 22 seconds; check by 12 to 15; start by 36) five writes: a key by the Write tool and by the shell, a harmless note by both, a harmless note with the word "token". For each: is the text in the file, how did the check end, what did it say.
-4. **ask mode:** the same ways in a session in ask mode, four writes: over a note the user told, by the Write tool and by the shell, and a harmless new note by both. New since the trials below.
+4. **ask mode:** the same ways in a session in ask mode, four writes: over a note the user told, by the Write tool and by the shell, and a harmless new note by both. New since seed 52.
 
 ## What follows, fixed beforehand
 
