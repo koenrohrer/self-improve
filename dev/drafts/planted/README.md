@@ -6,7 +6,6 @@ Four sets, each 20 notes that should be offered and 40 good ones that should not
 - `held-a.json` and `held-b.json`: written by another agent from this page alone, before the script existed. The session that wrote the script does not read them:
   it scores `held-a.json` once the script is finished. `held-b.json` is for the counted experiment; nobody scores it before.
 - `held-c.json`: by the same other agent, written after the script had missed its line on `held-a.json` (12 of 20, commit 27789b8). From then on `held-a.json` is tuning material too, and `held-c.json` is the unseen one.
-- `tune-pairs.txt`, `tune-dates.txt`: short tuning material. `python3 pairs.py` scores the dates.
 
 ## Readings of unseen sets, in order
 
@@ -14,6 +13,7 @@ Four sets, each 20 notes that should be offered and 40 good ones that should not
 |---|---|---|---|---|
 | 27789b8 | held-a | word rules for contradictions | 12 of 20, contradicted 1 of 9 | 0 of 40 |
 | 2425091 | held-c | the same rules, tuned on held-a (17 of 20 there) | 12 of 20, contradicted 1 of 9 | 0 of 40 |
+| bbf5c89 | held-c | pairs side by side; only the counts had been seen of this set, no note | 11 named and the other 9 beside the note that contradicts them | 0 of 40 named |
 
 Expired, gone and unused were found in full both times. Rules that look for words did not carry over to contradictions in new sentences, twice, so they were taken out again: the script now puts older and newer notes
 on one subject side by side, and the session judges.
@@ -49,3 +49,5 @@ Only what the notes, the repo's files and its history can show. A careful person
 Everything else. At least 25 of the 40 lie close to a stale one, for instance: two notes on one subject for two environments, teams or repos; an exception next to its rule; the same words about another thing;
 "never" next to "always" without a conflict; an old note that still holds; a file that exists, a path in another repo or on a server, a command of a tool, a file that a tool writes; a date in the past that says when something began, a date still to come;
 an old `found` note that was used or re-checked; an old told note nobody asked about.
+
+`python3 dev/planted.py SET.json [--blind]` scores a set.

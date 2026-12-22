@@ -378,9 +378,9 @@ mode_prompt() {
   shopt -u nocasematch
 
   # Notes that are not loaded: when the request names such a topic, or two of its telling words, say where its file is.
-  local kline kname kwords kn=0 flat2 came=""
+  local kline kname kwords kn=0 flat2="" came=""
   if [ "$unread" = 0 ] && [ -f "$COLD/.keys" ]; then
-    flat2=" ${prompt//[^A-Za-z0-9_-]/ } "; read_lines "$COLD/.keys"
+    flat_words; read_lines "$COLD/.keys"
     shopt -s nocasematch
     for kline in "${L[@]}"; do
       kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
@@ -396,8 +396,7 @@ mode_prompt() {
   fi
   # For the track record (lib/track.sh): the loaded topics this request is about, by the same test. Nothing is said about them here.
   if [ "$unread" = 0 ] && [ "$direct" = 0 ] && [ -f "$SI/track.keys" ]; then
-    flat2="$prompt"; [ "${#flat2}" -gt 4000 ] && flat2="${prompt:0:2000} ${prompt:$((${#prompt} - 2000))}"      # a long paste: its start and its end
-    flat2=" ${flat2//[^A-Za-z0-9_-]/ } "; read_lines "$SI/track.keys"; shopt -s nocasematch
+    [ -n "$flat2" ] || flat_words; read_lines "$SI/track.keys"; shopt -s nocasematch
     for kline in "${L[@]}"; do
       kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
       if [[ $kname == */* ]]; then [[ $cwd/ == "${kname%CLAUDE.local.md}"* ]] || continue        # notes of one repo count there only
@@ -515,6 +514,7 @@ mode_prompt() {
   return 0
 }
 
+flat_words() { local w; set -f; flat2=" "; for w in $prompt; do flat2+="${w//[^A-Za-z0-9_-]/ } "; done; set +f; }      # flat2 = the request as plain words between blanks. Word by word: a Mac's bash needs 40 seconds for 12 KB when it replaces in the whole text at once
 topic_hit() {  # is the request (flat2) about the topic kname: it has its name, or two of its telling words (kwords)? The caller has case switched off
   # A word counts with or without a plural s ("postmortem" for the topic postmortems), and once: a keys file written before 0.2.64 may still hold both forms.
   local kw khits=0 kdone=" "

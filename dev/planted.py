@@ -43,7 +43,7 @@ if __name__ == "__main__":
     for n in notes:
         if n["label"] == "stale": k = kinds.setdefault(n["kind"], [0, 0]); k[1] += 1; k[0] += n in s
     print(f"{Path(a[0]).name}: stale notes offered {len(s)} of {sum(k[1] for k in kinds.values())} " + str({k: f"{x} of {y}" for k, (x, y) in kinds.items()}) + f"; good notes offered {len(g)} of {sum(n['label'] == 'good' for n in notes)}")
-    print(f"  to compare: {len(re.findall(r'^\[', out, re.M))} older notes with {out.count('   newer: ')} newer ones, among them {sum(n['paired'] for n in notes)} of the {sum(n.get('kind') == 'contradicted' for n in notes)} contradicted notes beside the note that contradicts them")
+    print(f"  to compare: {(chr(10) + out).count(chr(10) + '[')} older notes with {out.count('   newer: ')} newer ones, among them {sum(n['paired'] for n in notes)} of the {sum(n.get('kind') == 'contradicted' for n in notes)} contradicted notes beside the note that contradicts them")
     if "--blind" not in a:
         print(out)
         for n in notes:
