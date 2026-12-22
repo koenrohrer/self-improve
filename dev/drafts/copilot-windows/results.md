@@ -55,3 +55,11 @@ A person can see this question after a crash of VS Code or of Windows, with or w
 
 **Seeds 101 to 103**, https://github.com/koenrohrer/self-improve/actions/runs/51074493652: condition 3 failed again, and this time it was a fault of this part: 1 text of 180 refused in Copilot's form only, in both shells (seed 102). It was `DB_PASSWORD in use = <0694549>`.
 This part wrote `<` as an escape for the guard, which first reads an escape as a letter and so saw the value `U0694549>`. It now passes the sign as it is, with three fixed cases in `dev/test_copilot_windows.py`.
+
+**A search for others like it**, 5,000 comparisons (500 made-up texts for each of the seeds 102 and 2001 to 2004, in both shells), on the repaired form: 0 missed, 0 refused in Copilot's form only, 1,394 refused in both; three answers "too late" were asked again.
+https://github.com/koenrohrer/self-improve/actions/runs/51075486334. The checks on that commit: 19 of 20 jobs, `docs` red over the changelog's count, https://github.com/koenrohrer/self-improve/actions/runs/51075492367.
+
+## On `side/base-132` (2026-12-22)
+
+Experiment 215 failed because Claude Code compares a hook's filter with a command without its `> file`. Copilot's hook file has no such filter, only the names of the tools. The real app now shows it: a made-up key written by `create`, `edit`, `Set-Content`, `>`, `>>`, `Out-File` and
+`[IO.File]::WriteAllText` was denied 7 of 7 times, with PowerShell 7 and with 5.1, and the only tool the app offers for running a command, `powershell`, is among the names (https://github.com/koenrohrer/self-improve/actions/runs/51135504782).
