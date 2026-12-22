@@ -39,3 +39,10 @@ And eight statements with a plain and with a curly apostrophe, with a language s
 ## What this cannot show
 
 How often requests are that long in daily use was not counted. The other hooks are given such texts too; they were not part of this.
+
+## Result
+
+Run on 2026-12-22 on GitHub's machines (run 51104450565) and on the user's Mac, after the plan was pushed (`data/e218_long_requests_second.json`). All 360 short requests got the same answer with r and v, and no topic was named by only one of them. The longest request took at most 0.31 s with v on the Macs, 0.11 s on Ubuntu (r 3.85 to 5.08) and 1.19 s on Windows. With no language set r gave 3 of 8 statements with a curly apostrophe the same answer on the Macs, v all 8. r took 5.4 to 8.5 s for
+4,500 letters on the Macs and 12.2 to 19.2 s for 6,000. Script checks: 1075 on Ubuntu, 1067 with bash 3.2, 1012 on Windows; the guard's 291 everywhere.
+
+All six conditions hold: released as 0.2.129.

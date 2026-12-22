@@ -1,7 +1,13 @@
 # Changelog
 
-## Since 0.2.128 (no new version: nothing a session loads has changed)
+## 0.2.129
+**Long requests are looked at in time, and a curly apostrophe counts.**
 
+- **What was wrong.** When you have more notes than a session starts with, each request is checked for the topics that wait outside. On a Mac that took 5.4 to 8.5 seconds for a request of 4,500 letters, such as one with a pasted log, and 12.2 to 19.2 for 6,000. Claude Code stops the hook after 5 seconds, so such a request got no reminder and no saved topic, and you waited for it. On Linux and Windows a request of 40,000 letters took up to 5.08 seconds where a language is set, close to that limit.
+- **Now** the longest request that was tried (40,000 letters) takes at most 0.31 seconds on a Mac, 0.11 on Linux and 1.19 on Windows.
+- **Also repaired: "I’m", "don’t" and "that’s"** with a curly apostrophe. Where Claude Code runs without a language setting on a Mac, such a sentence was not recognised as something to save. 3 of 8 examples were before, now all 8.
+- **The evidence.** Experiment 218 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each: all 360 short requests got the same answer as before, and the long ones named the same topics wherever both versions could be run. A first attempt, experiment 217, cured only the Mac and was not released.
+- Script checks: 1067 with bash 3.2; 1075 with a newer bash.
 - **Experiment 217, not released: long requests on a Mac.** The Mac was cured, but the same test showed that long requests are slow on Linux and Windows too, for another reason. Both are repaired in experiment 218.
 
 ## 0.2.128

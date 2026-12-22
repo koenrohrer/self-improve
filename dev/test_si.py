@@ -1155,6 +1155,9 @@ for name, sh, extra in SHELLS:
     ok(f"parts: with one missing the hook's own fallback speaks ({name})", rc == 0 and "before ending this turn" in out, out + err)
 rc, out, err = run_cmd_in([PBASH, "-c"], hook_cmd("UserPromptSubmit").replace("/hooks/si.sh", "/hooks/missing.sh"), "{}", tempfile.gettempdir(), {})
 ok("hook command: a missing script still yields the fallback reminder", "apply your self-improvement rules" in out, out + err)
+for lang in ("en_US.UTF-8", None):      # as the app sends it: the sign itself, not its JSON escape
+    said = [[run_cmd_in([PBASH, "-c"], hook_cmd("UserPromptSubmit"), json.dumps({"session_id": "s", "cwd": "/", "prompt": q.replace("'", c)}, ensure_ascii=False), Box().home, {"LANG": lang} if lang else {})[1] for c in "'’"] for q in ("I'm allergic to peanuts", "don't touch files outside the repo without checking with me", "that's how we deploy here")]
+    ok(f"hook command: a curly apostrophe counts like a plain one ({lang or 'no language set'})", all(x == y and len(x) > 300 for x, y in said), str(said))
 conds = [h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"]]
 ok("hook config: the guard is filtered to the plugin's files for Edit, Write and PowerShell, and sees every Bash command",
    all(f"{t}(//**/{q})" in conds for t in ("Edit", "Write") for q in (".claude/rules/**", ".claude/skills/**", ".claude/self-improve/**", "CLAUDE.local.md"))
@@ -1720,6 +1723,8 @@ rc, out, err = tw.hook("prompt", prompt="replace the deprecated function calls w
 ok("keys: a keys file from before 0.2.64 that holds both forms does not count the word twice either", "saved notes on" not in out, out)
 rc, out, err = tw.hook("prompt", prompt="open a ticket for the flag cleanup")
 ok("keys: and it still names the file for two different words", "saved notes on launchdarkly" in out, out)
+long_ = " ".join(["the build log says step (nine) passed, see staging/run-42;"] * 160); t0 = time.time(); rc, out, err = tw.hook("prompt", prompt=long_ + " open a ticket for the flag cleanup " + long_); took = time.time() - t0
+ok("keys: a request of 19,000 letters is answered well within the hook's 5 seconds, and names the file", len(long_) > 9000 and "saved notes on launchdarkly" in out and took < 3, f"{took:.1f} s {out}")
 
 # ---------- the digest's closing line fits the count (0.2.72, experiment 66) ----------
 DIG = (PLUGIN / "skills/digest/SKILL.md").read_text()

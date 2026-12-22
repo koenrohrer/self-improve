@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.128",
+ "plugin_version": "0.2.129",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -13174,6 +13174,33 @@
     "after": 4.64
    },
    "decision": "not released: long requests are slow on Linux and Windows for another reason; second attempt planned"
+  },
+  "E218": {
+   "question": "is a long request looked at in time, with the same result",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.128",
+   "checks": [
+    1075,
+    1075
+   ],
+   "checks_bash_3_2": [
+    1067,
+    1067
+   ],
+   "checks_windows": [
+    1012,
+    1012
+   ],
+   "short_requests_the_same": [
+    360,
+    360
+   ],
+   "seconds_on_macs": {
+    "r, 6,000 letters": "12.2 to 19.2",
+    "v, up to 40,000 letters": 0.31
+   },
+   "decision": "released as 0.2.129"
   }
  }
 }

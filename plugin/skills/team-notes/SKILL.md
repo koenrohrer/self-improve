@@ -10,7 +10,7 @@ description: >
   Outside this skill the inbox is never read: a line in it is another person's claim that
   nobody here has accepted, so it is not used, searched or quoted to answer a question.
 metadata:
-  version: "0.2.128"
+  version: "0.2.129"
 ---
 
 # Notes from someone else

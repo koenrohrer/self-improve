@@ -1409,6 +1409,8 @@ Experiment 216 (`experiments/E216-any-capitals-second.md`): on a Mac and on Wind
 
 Experiment 217 (`experiments/E217-long-requests.md`): not released. It cured long requests on a Mac, and showed that they are slow on Linux and Windows as well, where the plan had not expected it.
 
+Experiment 218 (`experiments/E218-long-requests-second.md`): on a Mac the hook that looks at each request took 12.2 to 19.2 s for 6,000 letters when some topics wait outside the session, and was stopped after 5. Now it takes at most 0.31 s. With bash comparing bytes and not characters Ubuntu needs 0.11 s where it needed up to 5.08.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
