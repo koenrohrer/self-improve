@@ -14,7 +14,7 @@ Since experiment 235 a script refuses, in ask mode, to change a line the user to
   2. In a dialog with several questions only the first answer counted, and the next question's words were taken as the user's. Now every answer counts, a list only inside its brackets.
   3. Newer versions of Claude Code keep copies of earlier messages in the record. An old reply passed for the one before the user's answer, and in the trial of a skill a failed command passed for one that worked. Copies are left out.
   4. Of a message in several parts only the first was read. An editor puts "The user opened x.py" there: a "no" behind it was not seen, and a "yes" did not count.
-  5. A command of 20 KB with quotes that touches notes took bash 3.2 longer than the ten seconds that Claude Code waits, and then it runs unchecked. In Git Bash on Windows one of 40 KB took minutes as well. The slow steps are replaced.
+  5. A command of 40 KB with quotes that touches notes took longer than the ten seconds that Claude Code waits, on all three systems, and then it runs unchecked. With bash 3.2 on a Mac 20 KB were enough. The slow steps are replaced.
   6. A note command with a comment or a second command on the line of its here-document hid the lines below it.
   7. `>` onto a notes file was not seen when the home folder has a blank in its name (found by the session that works on Windows).
 
