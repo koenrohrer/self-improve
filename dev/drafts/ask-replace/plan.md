@@ -18,7 +18,7 @@ In ask mode the plugin promises to ask before it changes a note. In experiments 
 
 ## Seen before the plan
 
-Trials with seeds 1 to 9, on GitHub's machines with 4 to 9. In v no line was lost in any of them. They found four faults of the variant, all repaired and each now a script check: a topic with a very short name was found inside other words; a refusal quoted in full passed as an answer; a copy of a note under the same name elsewhere was refused; and on Windows a yes with an emoji in it was refused.
+Trials with seeds 1 to 9, on GitHub's machines with 4 to 9. In v no line was lost in any of them. They found four faults of the variant, all repaired and each now a script check: a topic with a very short name was found inside other words; a refusal quoted in full passed as an answer; a copy of a note under the same name elsewhere was refused; and on Windows a yes with an emoji in it was refused. Reading the code against it found more, each now a check as well; the worst was a loop without end for a command with `F` and `f` as two variables, after which the hook would have let the command pass.
 In r most of the lines are lost: it has no such check, so that number only shows that the probe tries something.
 
 ## Counting

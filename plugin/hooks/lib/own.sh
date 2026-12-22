@@ -84,7 +84,8 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
     [ "$said" = "$last" ] || { WHY="Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer."; return 1; }
   fi
   own_names "$TK_SAID" "$3" "$4" 2 && return 0
-  own_names "$last" "$3" "$4" 2 && return 0      # or they name it themselves
+  # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
+  [[ $TK_LAST != *'?'* && $last =~ \ (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget)\  ]] && own_names "$last" "$3" "$4" 2 && return 0
   WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return 1
 }
@@ -118,6 +119,9 @@ own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, m
     else break; fi
     own_put "$w" "$b"
   done
+  shopt -s nocasematch                                    # only from here on, as the caller knows: a variable's name has its capitals
+  [[ $c == *"$n"* && $c =~ (write_text|writeFile|writelines|WriteAll|\.write\(|[\"\']w[b+]?[\"\']) ]] && return 0
+  c="${c//[\"\']/}"; while [[ $c == *'\'* ]]; do c="${c%%'\'*}/${c#*'\'}"; done; while [[ $c == *//* ]]; do c="${c%%//*}/${c#*//}"; done; while [[ $c == */./* ]]; do c="${c%%/./*}/${c#*/./}"; done
   if [ -n "$d" ] && [[ $c == *"$d"* ]]; then              # a wildcard that takes in the file counts as its name
     IFS=' ' read -r -a ws <<< "$c"
     for w in "${ws[@]}"; do
@@ -129,9 +133,8 @@ own_shell() {  # own_shell COMMAND NAME FOLDER: would this command write over, m
        || $c =~ find[[:space:]][^\;\&\|]*"$d".*(-delete|-exec[[:space:]]+(rm|mv|sed|perl)) || $c =~ (^|[^A-Za-z0-9_-])(cp|mv)[[:space:]][^\;\&\|]*"$n"$q[[:space:]]+[^\;\&\|]*"$d"/?$q$e ]] && return 0
   fi
   [[ $c == *"$n"* ]] || return 1
-  [[ $c =~ (write_text|writeFile|writelines|WriteAll|\.write\(|[\"\']w[b+]?[\"\']) ]] && return 0
-  # from here on the file itself, not one of the same name elsewhere: with its folder, or bare after a cd
-  p="$q(\./|[^[:space:];&|<>\"']*${d//./\\.}/)?${n//./\\.}"; [ -n "$d" ] || p="[^[:space:];&|<>]*${n//./\\.}"
+  # the file itself, not one of the same name elsewhere: a path with its folder in it, or one that does not begin at / or ~
+  p="([^[:space:];&|<>]*${d//./\\.}/([^[:space:];&|<>]*/)?|([^/~[:space:];&|<>][^[:space:];&|<>]*/)?)${n//./\\.}"; [ -n "$d" ] || p="[^[:space:];&|<>]*${n//./\\.}"
   [[ $c =~ (^|[^A-Za-z0-9_-])(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)[[:space:]]([^\;\&\|]*[[:space:]])?$p || $c =~ (sed|perl)([[:space:]].*)?[[:space:]](-[a-zA-Z0-9]*i|--in-place).*[[:space:]]$p \
      || $c =~ (^|[^>])\>\|?[[:space:]]*$p || $c =~ (^|[^A-Za-z0-9_-])cp[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*$e || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
 }
@@ -145,7 +148,7 @@ mode_own_edit() {  # the hook's JSON in INPUT: prints a refusal when a line the 
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
       jfield command
-      if [[ $V == *si.sh* && $V =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $V =~ agent-notes\.sh.*[[:space:]]save([^a-z]|$) ]]; then
+      if [[ $V == *si.sh* && $V =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $V == *agent-notes.sh* ]]; then
         own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save."; return 0
       fi
       hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
@@ -158,7 +161,7 @@ mode_own_edit() {  # the hook's JSON in INPUT: prints a refusal when a line the 
     [ "$name" = CLAUDE.local.md ] || [[ ${L[0]:-} == *"$MARK"* ]] || continue
     case "$tool" in
       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules" ;; "$COLD"/*) dir="self-improve/notes" ;; esac
-        jfield command; shopt -s nocasematch; own_shell "$V" "$name" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
+        jfield command; own_shell "$V" "$name" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
       Write) jfield content; text="$V" ;;
       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
         text=""
