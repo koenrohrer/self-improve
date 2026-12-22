@@ -32,7 +32,7 @@ try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && |
   PART+=("$cur")
 }
 try_plain() {  # try_plain COMMAND -> N: one space between words, and without what only shortens its output
-  local re='^(.*[^[:space:]])[[:space:]]*(2>&1|\|[[:space:]]*(tail|head)([[:space:]]+-n?[[:space:]]*[0-9]+)?)$'
+  local re='^(.*'"$INK"')[[:space:]]*(2>&1|\|[[:space:]]*(tail|head)([[:space:]]+-n?[[:space:]]*[0-9]+)?)$'
   N="${1//$'\t'/ }"; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; N="${N# }"; N="${N% }"
   while [[ $N =~ $re ]]; do N="${BASH_REMATCH[1]}"; done
 }
