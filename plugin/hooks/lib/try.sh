@@ -84,7 +84,13 @@ try_looks() {  # does COMMAND only read? Each part of it, and each command of a 
   done
 }
 try_known() {  # try_known COMMAND (inputs still as <name>): has the session run each part of it, and did it work, or does it only read? Otherwise MISS says which not
-  local PART p k r N ok
+  local PART p k r N ok own="~/.claude/skills/$NAME/" RAN=("${RAN[@]+"${RAN[@]}"}") i c="$1" re
+  # a script of the skill's own was run from another folder in the session: only its name counts
+  while [[ $c == *"$own"* ]]; do
+    k="${c#*"$own"}"; k="${k%%[^A-Za-z0-9_./-]*}"; c="${c%%"$own"*}${c#*"$own"}"; re="[^[:space:]\"']*/${k//./\\.}"
+    for (( i = 0; i < ${#RAN[@]}; i++ )); do r="${RAN[$i]}"; [[ -n $k && $r =~ $re ]] && RAN[$i]="${r%%"${BASH_REMATCH[0]}"*}$k${r#*"${BASH_REMATCH[0]}"}"; done
+  done
+  set -- "$c"
   try_plain "$1"; for r in "${RAN[@]+"${RAN[@]}"}"; do try_same "$N" "$r" && return 0; done
   try_parts "$1"
   for p in "${PART[@]}"; do
@@ -304,8 +310,10 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   for a in "${given[@]+"${given[@]}"}"; do [[ ${a#*=} =~ ^[A-Za-z0-9][A-Za-z0-9._/@:+\ -]*$ && ${a#*=} != *..* ]] || { echo "Not tried: the value of ${a%%=*} may have letters, digits, spaces and . _ / @ : + - only."; return 1; }; done
   try_record "$sid" || rec=0
   if [ "$next" = 0 ]; then
-    [ "$R" != "$H" ] && [ "$R" != / ] && [ -n "$R" ] || { echo "Not tried: run this in the folder of the project."; return 1; }
-    WHY="the copy could not be made"; try_copy || { try_clean "$TRY_DIR"; echo "Not tried: $WHY. Nothing was run. Say so to the user in one line; the draft stays where it is."; return 1; }
+    WHY="this is no project folder"
+    if [ "$R" = "$H" ] || [ "$R" = / ] || [ -z "$R" ] || ! { WHY="the copy could not be made"; try_copy; }; then
+      try_clean "$TRY_DIR"; TRY_DIR=""; notes=("none of its steps: $WHY"); at="${#ST[@]}"
+    fi
   fi
   try_box; [ "$next" = 1 ] && changed=1
   local verb='(^|[^A-Za-z])([Ss]et|[Ee]dit|[Cc]hange|[Ww]rite|[Aa]dd|[Aa]ppend|[Uu]pdate|[Mm]ove|[Rr]ename|[Cc]opy|[Bb]ump|[Pp]ut|[Rr]eplace|[Rr]emove|[Cc]reate|[Ff]ill|[Ii]nsert|[Rr]aise)([^A-Za-z]|$)' say='^(Tell|Ask|Check|Confirm|Stop|Look|Before|Report|Say)([^A-Za-z]|$)' how='(:|[Rr]un|[Ww]ith|[Uu]se|[Uu]sing|[Bb]y|[Vv]ia)[[:space:]]*$'
@@ -343,7 +351,7 @@ mode_try_skill() {  # try-skill NAME [--with input=value]... [--next] [--ok] [--
   if [ -n "$bad" ]; then [ -f "$state" ] && rm "$state"; echo "Broken: $bad. Correct the draft and try again. If it cannot be put right, do not keep it, and tell the user in one line."; return 1; fi
   try_save done
   if [ "$mode" = ask ]; then
-    echo "Tried: every step that could be tried works. Proposed: new skill $NAME. Show its text and wait; after the user agrees run this again with --ok."
+    echo "Tried: no step that was tried failed. Proposed: new skill $NAME. Show its text and wait; after the user agrees run this again with --ok."
     for a in "${notes[@]+"${notes[@]}"}"; do echo "Not tried: $a"; done; return 0
   fi
   try_keep
