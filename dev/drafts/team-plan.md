@@ -12,7 +12,8 @@ The team's shared notes are a clone that nobody pulls. With `company_update: on`
 
 ## Seen before the plan
 
-`dev/test_team.py` (79 checks, 20 fixed corrections) on the user's Mac and on GitHub's machines, and dry runs of this probe with the seeds 900 to 902. The 20 pairs of part 2 were written before the comparison was run on them; the first run showed 19 of the 20 contradicted notes and 0 of
+`dev/test_team.py` (79 checks, 20 fixed corrections) on the user's Mac and on GitHub's machines, and dry runs of this probe: seed 900 on the user's Mac (cut down), 901 and 902 on Windows, Ubuntu and macOS (`ci/team-3`). In those six, v reached 20 of 20 and r 0, no note changed, and all twelve requests were the same; a request took at most 0.4 ms longer,
+a start with the setting on 11 to 25 ms longer on Ubuntu and macOS and 79 to 108 ms on Windows. So the thresholds below are known to be within reach. The 20 pairs of part 2 were written before the comparison was run on them; the first run showed 19 of the 20 contradicted notes and 0 of
 the 40 others, and nothing was changed after it. They are no longer unseen: part 2 repeats a known result on other systems. New pairs, written by someone who has not read `team_news`, would be the stronger test.
 
 ## Counting

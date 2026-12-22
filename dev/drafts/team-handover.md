@@ -4,7 +4,7 @@ Branch `side/team-corrections`, cut from e550c74. Nothing here is released, no v
 
 ## What it does
 
-**Item 5, `company_update: on` (off by default).** A session start shows the team's notes as before, then leaves one process in the background: `git fetch`, then `git merge --ff-only`. Nobody waits for it. If the folder moved, every open session is told with its next request, else the next start tells it: the changed lines as `was:` / `now:`,
+**Item 5, `company_update: on` (off by default).** A session start shows the team's notes as before, then leaves one process in the background: `git fetch`, then `git merge --ff-only`. Nobody waits for the network; with the setting on, a start takes 11 to 25 ms longer (79 to 108 on Windows) to ask git where the clone is. If the folder moved, every open session is told with its next request, else the next start tells it: the changed lines as `was:` / `now:`,
 and the user's own notes that use the same words, with the order to show both lines and ask. The script never writes a note of the user's. No password prompt, no hook of the repo, no link from the repo, no autostash, no change to files of the user's own in the clone. After 14 days without a successful update a session says so.
 **Item 27.** In ask mode (every new install) "remember that ..." is taken as the yes: the prompt hook tells Claude to give the note command `--ok`. Other facts are still proposed. The welcome names that sentence.
 
