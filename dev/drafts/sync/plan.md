@@ -31,7 +31,7 @@ keeps a ledger of who touched it, and has three computers and edits by hand.
   - standstill: planted marks, thousands of notes, a pipe in place of a file, a deleted file, a folder in place of a file or an encoding that the repo asked for stopped the sync or the saving, some while it said "Synced";
   - words to Claude: signs that cannot be seen, an `@` path that would have loaded a local file into every session, a quote that ended the quotes around a note, floods of conflicts at a session start.
 - On the base of 2026-12-22 (`side/base-133`), seed 23: every condition met on all three systems (474, 471 and, in 15 series on Windows, 59 conflicts). Windows took 9 min 43, so it is 10 series there now.
-- After that run two more weak places were repaired, each with a check: a secret behind a long dash or an arrow passed the guard's `--scan`, though a save with it is refused; and when it could not be found out whether a repo is public, sync said so and sent all the same. Now the user has to say first that it is private.
+- After that run two more weak places were repaired, each with a check: a secret behind a long dash or an arrow passed the guard's `--scan`, though a save with it is refused; and when it could not be found out whether a repo is public, sync said so and sent all the same. Now the user has to say first that it is private. Seed 24, after that, met every condition on Ubuntu and Windows (420 conflicts, and 38 in 10 series; Windows 7 min 29); its Mac run was stopped for a newer one.
 
 ## Counting
 

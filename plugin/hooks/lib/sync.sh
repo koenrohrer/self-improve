@@ -150,11 +150,12 @@ sync_diff() {  # sync_diff TOPIC FILE: adds to GONE (entries no longer in the fi
   done
 }
 sync_scan() {  # sync_scan: the lines of SCAN through the secret guard, whatever the settings say -> BLOCK (" 3 17 ": their numbers, from 0) and WHY; false when it did not answer
-  local out line n=0 gap all=()
+  local out line n=0 gap all=("${SCAN[@]}") at=() i
   BLOCK=" "; WHY=""
   [ "${#SCAN[@]}" -gt 0 ] || return 0
-  for line in "${SCAN[@]}"; do                                   # long dashes and arrows as the check of a save reads them: --scan alone does not know them
-    [[ $line != *$'\xe2'* ]] || { line="${line//—/-}"; line="${line//–/-}"; line="${line//→/->}"; }; all+=("$line")
+  for (( i = 0; i < ${#SCAN[@]}; i++ )); do                      # once more with long dashes and arrows as the check of a save reads them: --scan alone does not know a secret behind one
+    line="${SCAN[$i]}"; [[ $line == *$'\xe2'* ]] || continue
+    line="${line//—/-}"; line="${line//–/-}"; at[${#all[@]}]=$i; all+=("${line//→/->}")
   done
   # the guard reads forty lines at once, and one line can hide what another holds: so thirty-nine empty ones follow each
   printf -v gap '%39s' ""; gap="${gap// /$'\n'}"
@@ -163,7 +164,7 @@ sync_scan() {  # sync_scan: the lines of SCAN through the secret guard, whatever
   [[ $out == *"secret guard scan: "*" in 1 files"* ]] || return 1
   while IFS= read -r line; do
     [[ $line =~ scan\.tmp:([0-9]+)[^:]*:\ (.*)$ ]] || continue
-    WHY="${BASH_REMATCH[2]%$'\r'}"; n=$((n + 1)); BLOCK+="$(( (BASH_REMATCH[1] - 1) / 40 )) "
+    WHY="${BASH_REMATCH[2]%$'\r'}"; n=$((n + 1)); i=$(( (BASH_REMATCH[1] - 1) / 40 )); BLOCK+="${at[$i]:-$i} "
   done <<< "$out"
   [[ $out == *"scan: nothing that looks like a secret in "* || $out == *"scan: $n places that look "* ]]      # as many as the guard counted
 }

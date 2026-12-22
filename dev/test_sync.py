@@ -400,9 +400,9 @@ def main():
             o = z.run("sync", "on", (root / "gz").as_posix(), "--private"); w = z.c / "self-improve/sync/where"; ok("git: it is when the user says that it is private", "Sync is on." in o and w.read_text().split("\n")[2] == "2", o)
             remote(z, "origin", hub); o = z.sync(); ok("git: found out later: that counts from then on", "Synced through" in o and w.read_text().split("\n")[2] == "1", o + w.read_text())
         with Box() as root:
-            a, b, c = pair(root, "folder"); vals = ["a7" + "Kd93mfQ2xZp81LrT5v" + str(k) + "Q9" for k in range(4)]
-            a.write("vault", HEAD + "# Vault\n" + "".join(f"- the sentry api key{d}{v} (2026-10, told by user)\n" for d, v in zip((": ", " — ", " – ", " → "), vals)) + "- deploys – on Tuesdays → staging first (2026-10, told by user)\n"); a.sync(); out = "".join(f.read_text(encoding="utf-8") for f in (root / "share/self-improve-sync").glob("*.txt"))
-            ok("a secret behind a long dash or an arrow stays, a clean line with them leaves as it is", not any(v in out for v in vals) and "- deploys – on Tuesdays → staging first (2026-10" in out, out)
+            a, b, c = pair(root, "folder"); vals = ["a7" + "Kd93mfQ2xZp81LrT5v" + str(k) + "Q9" for k in range(4)]; toks = ["AK" + "IA" + "FAKE" * 3 + f"FAK{k}" for k in range(3)]
+            a.write("vault", HEAD + "# Vault\n" + "".join(f"- the sentry api key{d}{v} (2026-10, told by user)\n" for d, v in zip((": ", " — ", " – ", " → "), vals)) + "".join(f"- it is {t}{d}see the wiki (2026-10, told by user)\n" for t, d in zip(toks, "—–→")) + "- deploys – on Tuesdays → staging first (2026-10, told by user)\n"); a.sync(); out = "".join(f.read_text(encoding="utf-8") for f in (root / "share/self-improve-sync").glob("*.txt"))
+            ok("a secret behind a long dash or an arrow stays, a clean line with them leaves as it is", not any(v in out for v in vals + toks) and "- deploys – on Tuesdays → staging first (2026-10" in out, out)
     if section("planted"):
         F = "(2026-12, told by user)"; hexs = "aaaaaaaaaaaa"
         def plant(h, *lines): d = Path(h.folder) / "self-improve-sync"; d.mkdir(exist_ok=True); (d / "eeeeeeeeeeee.txt").write_bytes(("\n".join(lines) + "\n").encode())
