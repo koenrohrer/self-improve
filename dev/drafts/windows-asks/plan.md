@@ -57,4 +57,5 @@ SEED 8461, 8462 and 8463 on each machine.
 
 - Whether Claude or Copilot asks, waits and passes the answer on there. No model was run. In Copilot nothing checks that the answer was given: a model that makes one up is believed.
 - Commands that lose a line in a way the bash rules do not know, such as `[IO.File]::Delete` or `$f = '…'; Remove-Item $f`. The PowerShell form has the same rules on purpose. `locks` prints how many of its commands are stopped.
+- What a computer does on which the hook takes longer than its 10 seconds. Claude Code then cancels it and runs the call: with the check slowed down on purpose, 8 of 8 writes of a made-up key got through. That holds for r as well, and for the lock, which runs in the same hook. With seed 45 r stopped 3 of 4 writes once; the cause was not found, and in 256 more writes it did not come back.
 - Windows 10 and 11, and a computer whose administrator limits PowerShell.
