@@ -84,3 +84,37 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, part: hooks}
+          - {os: ubuntu-26.04, part: hooks}
+          - {os: macos-15, part: hooks}
+          - {os: windows-2025, part: both}
+          - {os: windows-2025, part: alone}
+          - {os: windows-2025, part: app}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SEED: "21", N: "4000", SEQ: "12"}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - shell: bash
+        run: mkdir ../r && git archive -o ../r/r.tar HEAD~2 plugin && tar -xf ../r/r.tar -C ../r
+      - if: matrix.part == 'app'
+        shell: pwsh
+        run: npm install -g @anthropic-ai/claude-code
+      - if: matrix.part == 'app' || matrix.part == 'alone'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: python dev/drafts/windows-probe.py ${{ matrix.part }} ../r/plugin
+      - if: runner.os != 'Windows'
+        run: python3 dev/drafts/windows-probe.py ${{ matrix.part }} ../r/plugin
