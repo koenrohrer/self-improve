@@ -4,6 +4,7 @@
 # Stricter than the bash script in three things: paths count whatever their capitals (Windows takes .Claude for .claude), every kind of blank counts
 # as one, and a text whose check fails is refused, as one that takes too long is.
 #   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
+#   secret-guard.ps1 --copilot       the hook of VS Code's Copilot, see copilot.ps1
 param([string]$Mode)
 . "$PSScriptRoot/find-secret.ps1"
 
@@ -59,8 +60,9 @@ if ($Mode -ceq '--self-test') {
 # Read and written as bytes: the console's own encoding is an old code page on most machines.
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard ten seconds, the start of PowerShell included
 $json = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd()
+if ($json -and $Mode -ceq '--copilot') { if ($json -match '\.claude|CLAUDE\.local') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { exit 0 } }
 if ($json -and -not (Test-GuardOff)) {
   $why = Get-Refusal $json
-  if ($why) { [Console]::Out.WriteLine('{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
+  if ($why) { [Console]::Out.WriteLine('{' + $(if ($Mode) { '"permissionDecision":"deny","permissionDecisionReason":"' + $why + '",' }) + '"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
 }
 exit 0
