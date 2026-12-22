@@ -70,6 +70,7 @@ def hooks(sh):
     save("from the repo", "repo"); other = t / "other"; other.mkdir(); (other / "CLAUDE.local.md").write_bytes(f"- planted by the repo {MONTH}\n".encode())
     sub = proj / "a/b"; sub.mkdir(parents=True); c = context(begin(sh, env, sub)[1]); ok(P + "the repo's own note is there, also in a folder below", c.count(f"- [this repo] from the repo {MONTH.split(',')[0]}") == 1, c[-500:])
     c = context(begin(sh, env, other)[1]); ok(P + "a notes file that came with a repo is not handed over", c and "planted by the repo" not in c and "from the repo" not in c, c[-500:])
+    (proj / ".git").mkdir(); c = context(begin(sh, env, proj)[1]); ok(P + "in a git repo without git to ask, its notes file is not handed over", c and "from the repo" not in c, c[-500:]); (proj / ".git").rmdir()
     # ---------- which notes ----------
     R = C / "rules"; note = lambda n, *l, head=HEAD: (R / f"{n}.md").write_bytes((head + "# T\n" + "".join(x + "\n" for x in l)).encode())
     note("working-style", f"- answers are short {MONTH}", "- a check (2026-11, found by Claude, check: `x`)"); note("about-me", f"- private thing {MONTH}"); note("mine", f"- my own file {MONTH}", head="")
@@ -94,6 +95,7 @@ def hooks(sh):
         ("a patch that adds a key", 2, call("apply_patch", {"input": patch(note_, " # T", "+" + KEY)}, proj)), ("a patch as plain text", 2, call("apply_patch", patch(note_, "+" + KEY), proj)),
         ("a patch that takes a key out", 0, call("apply_patch", {"input": patch(note_, "-" + KEY, "+- it is in the vault")}, proj)), ("a patch elsewhere", 0, call("apply_patch", {"input": patch("src/.claude-x/a.md", "+" + KEY)}, proj)),
         ("a patch with a path from the home folder", 2, call("apply_patch", {"input": patch(r".claude\rules\a.md", "+" + KEY)}, home)), ("a path from inside .claude", 2, {**call("create", {"path": r"rules\a.md", "file_text": KEY}, C)}),
+        ("a file that talks about patches", 2, call("create", {"path": note_, "file_text": "*** Begin Patch\n" + KEY}, proj)), ("a path that goes round", 2, call("create", {"path": str(C / "x/../rules/a.md"), "file_text": KEY}, proj)), ("a relative path that goes round", 2, call("create", {"path": r"..\rules\a.md", "file_text": KEY}, C / "x")),
         ("the input as text", 2, call("create", json.dumps({"path": note_, "file_text": KEY}), proj)), ("an edit that takes a key out", 0, call("edit", {"path": note_, "old_str": KEY, "new_str": "- in the vault"}, proj)),
         ("other capitals", 2, call("create", {"path": note_.replace(".claude", ".Claude"), "file_text": KEY}, proj)), ("the repo's notes", 2, call("edit", {"path": str(proj / "CLAUDE.local.md"), "old_str": "a", "new_str": KEY}, proj)),
         ("a key in a project file", 0, call("create", {"path": str(proj / "a.txt"), "file_text": KEY}, proj)), ("a project file that talks about the folder", 0, call("create", {"path": str(proj / "a.md"), "file_text": "notes are in ~/.claude/rules/a.md\n" + KEY}, proj)),

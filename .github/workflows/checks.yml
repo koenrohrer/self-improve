@@ -1,4 +1,4 @@
-# throwaway: which ways of installing the plugin in VS Code work, with and without git. Not for main.
+# throwaway: does the mark of a downloaded file, or the plain policy of a new Windows, keep the plugin's scripts from running. Not for main.
 name: checks
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        git: [there, away]
+        ps: [seven, five]
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
@@ -20,8 +20,21 @@ jobs:
           npm install --no-save --no-audit --no-fund ws@8 | Out-Host
           Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
           Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
-      - if: matrix.git == 'away'
-        shell: pwsh
-        run: foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          Copy-Item plugin marked -Recurse
+          Get-ChildItem marked -Recurse -File | ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" }
+      - if: matrix.ps == 'five'
+        shell: powershell
+        run: |
+          Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+          Set-ExecutionPolicy Undefined -Scope LocalMachine -Force -ErrorAction Continue
+          Get-ExecutionPolicy -List | Out-Host
       - shell: cmd
-        run: node look\install.cjs C:\vscode
+        run: |
+          node look\block.cjs C:\vscode plugin plain
+          node look\block.cjs C:\vscode marked marked-as-downloaded
+      - if: matrix.ps == 'five'
+        shell: cmd
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force"
+          node look\block.cjs C:\vscode plugin plain-after-RemoteSigned
+          node look\block.cjs C:\vscode marked marked-after-RemoteSigned
