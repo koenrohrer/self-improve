@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try, test_sync, test_meaning]
+        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try, test_sync, test_meaning, test_first_note]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:

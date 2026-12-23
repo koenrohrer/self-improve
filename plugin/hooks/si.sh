@@ -392,8 +392,9 @@ SILENCE=' If none of this happened, your reply must not mention the plugin, its 
 QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, definition or lasting preference, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
 WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
 W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
-W2='For now it asks before saving. Reply "save automatically" to let it save on its own, or "keep asking".'
+W2='Say "remember that ..." with one thing I should always know, and it is saved at once. Before any other save it asks. Reply "save automatically" to let it save on its own, or "keep asking".'
 W3='/self-improve:home shows what it has saved and what you can say.'
+WELCOME_ASK='so propose saves instead of writing them, except what the user asks in so many words to have remembered.'
 WELCOME_ANSWER='If the user answers "save automatically", set mode to auto with the settings skill and reply with its one confirmation line. If they answer "keep asking", change nothing and reply with the one line `Keeping ask mode.` Either way, do not repeat the welcome.'
 
 # One self-contained HTML file: the page template with the raw lines of the notes, the log and

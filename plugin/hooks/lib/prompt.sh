@@ -377,7 +377,7 @@ mode_prompt() {
     else
       wblock=$'\n\n'"$W1"$'\n'
       for (( i = 1; i < ${#wl[@]} && i <= 3; i++ )); do [[ ${wl[$i]} == "Check failed:"* ]] && wblock+="${wl[$i]}"$'\n'; done
-      wblock+="$W2"$'\n'"$W3"$'\n\n'"The setting is already \`mode: ask\`, so propose saves instead of writing them. $WELCOME_ANSWER"
+      wblock+="$W2"$'\n'"$W3"$'\n\n'"The setting is already \`mode: ask\`, $WELCOME_ASK $WELCOME_ANSWER"
       extra+=" $WELCOME_NOTE"
       printf 'asked %s\n' "$T" > "$SI/welcome-pending" 2>/dev/null
     fi
@@ -408,6 +408,13 @@ mode_prompt() {
   if [ "$fact" = 1 ]; then
     maybe="state a fact about how the user's company works, or correct you"
     todo="save it with the capture-knowledge skill"
+    # "remember that ..." is the yes that ask mode waits for: asking again makes the user confirm what they just said. Only this
+    # form: a question, "remember that time ...", "remember the bug ..." and what holds for today only are asked about as before
+    local rre='^[[:space:]]*((please|pls|ok|okay|also|and)[,[:space:]]+)*remember([[:space:]]+this|[[:space:]]+that)?(:|[[:space:]]+(we[[:space:]]+)?(never|always)[[:space:]]|[[:space:]]+that[[:space:]])'
+    local nre='^[^.!?]*\?|remember[[:space:]]+that[[:space:]]+(one|time|thing|day|bug|issue|problem|error|file|script|command|talk|idea|question|mistake)([^a-z]|$)|(^|[^a-z])(today|tonight|tomorrow|this[[:space:]]+(time|once|week|session)|for[[:space:]]+now|right[[:space:]]+now)([^a-z]|$)'
+    shopt -s nocasematch
+    if [[ $prompt =~ $rre && ! $prompt =~ $nre ]]; then setting mode auto; [ "$V" = ask ] && todo+=" and, although this is ask mode, at once: asking you to remember it is the user's yes, so give the note command \`--ok\` for what they asked to have remembered and for nothing else, and add after its Saved: line that \"undo that\" takes it back"; fi
+    shopt -u nocasematch
     # a message of several sentences is often saved in part by a small model (experiment 104): say so, there only
     local sre='[.;!?:][[:space:]]+[^[:space:]]'
     [[ $prompt =~ $sre ]] && todo+="; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"
