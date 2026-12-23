@@ -2677,6 +2677,10 @@ else:
     t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000
     ok("agents: also when every line has to be checked alone, with the secret left out", agent_ms < 8000 and "rule 1 " in out and "a1B2c3" not in out, f"{agent_ms:.0f} ms")
 
+# --- a program behind VAR=value (guard-lastbyte): with no language set, =~ in Git Bash takes the byte A0, which many letters end in, for a blank
+po = subprocess.run([BASH, "-c", '. "$0"; for c in "$@"; do prog_of "$c"; echo "$P"; done', (PLUGIN / "hooks/lib/sessions.sh").as_posix(), "K=voil\u00e0x make all", "cd /srv/voil\u00e0 && K=\u00e0b L=2  bin/test a", "K= make"], capture_output=True, env={**os.environ, "LANG": "", "LC_ALL": "", "LC_CTYPE": ""}).stdout.decode("utf-8", "replace").split()
+ok("worked: the program behind VAR=value is found when the value has such a letter", po == ["make", "test", "make"], po)
+
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad:
     print("FAIL", name, "\n    ", detail.strip()[:600])
