@@ -115,3 +115,34 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  eMNO-notes:      # a job per shell, so that none takes long
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        shell: [bash, pwsh, powershell]
+        seed: [8771]
+        exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", CASES: "${{ matrix.os != 'windows-2025' && '1260' || matrix.shell == 'bash' && '378' || '273' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 17fce3e7 plugin | tar -x -C ../r && git archive 4bb8c8f9a3bd33c40f3301a817810ce8524799f2 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/dialog-note/probe.py ../r/plugin ../v/plugin
+  eMNO-record:      # the form of the real app's record
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: |
+          npm install -g @anthropic-ai/claude-code && claude --version
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/drafts/dialog-note/record.py
