@@ -49,7 +49,7 @@ mode_team_update() {  # fetch and move forward; one line says how it went (nobod
   team_git fetch -q --no-tags --no-recurse-submodules > /dev/null 2>&1 & pid=$!
   set +m
   while kill -0 "$pid" 2>/dev/null; do      # a remote that never answers
-    [ $((SECONDS - t)) -le "${SELF_IMPROVE_TEAM_WAIT:-30}" ] || { kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null; break; }
+    [ $((SECONDS - t)) -le "${SELF_IMPROVE_TEAM_WAIT:-30}" ] || { win_stop "$pid" || kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null; break; }
     sleep 0.1 2>/dev/null || sleep 1
   done
   wait "$pid" 2>/dev/null; rc=$?
