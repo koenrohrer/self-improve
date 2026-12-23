@@ -53,7 +53,8 @@ In every round the job ended in time and nothing of git was left. A round took 1
 GitHub's own agent ends its `wsl.exe` in every job, with the old plugin too; those are not counted.
 With few variables form 3 took 23 to 30 seconds for one stop, form 4 0.8. My first check for the sync passed without the repair too, because git gives up by itself there; it now sits where the sync does the stopping.
 
-TRIAL
+**Trial of `run.yml` and `judge.py`** with seed 9399 on r and v ([51228027689](https://github.com/koenrohrer/self-improve/actions/runs/51228027689)): all eight hold. r: 71 of 150 bystanders ended in 1,000 stops; v: 0 of 150 in 1,000, 1,000 PowerShells of its own, all ended with 0. One stop alone on a machine, median: r 0.9 s, v 1.3 s with all variables and 2.0 s with few, the longest 2.8 s. With one line taken out of a log the judge says FAILED (tried with a line of the loop, of the times and of the tests).
+In the loop, five at a time, a round took 6.2 s with v and 0.9 s with r on that day's machines.
 
 ## Not tested
 
