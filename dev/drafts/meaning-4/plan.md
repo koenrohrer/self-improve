@@ -107,7 +107,7 @@ Run 51371920217, commit `b929eb45`, seeds 8101 to 8103, the same counts in all n
 
 ## The second count, fixed before its set was written (2026-12-23)
 
-The takeover asked for a fresh set after the first count. The question, both arms, the eleven conditions and `judge.py`'s limits stay as they are above; the plugin is the one that was counted first (`b929eb45`), not a line changed. Nothing in the first set was looked at to change anything.
+A fresh set was asked for after the first count was reported. The question, both arms, the eleven conditions and `judge.py`'s limits stay as they are above; the plugin is the one that was counted first (`b929eb45`), not a line changed. Nothing in the first set was looked at to change anything.
 
 - **Set:** `set2/`, made by the same briefs, by fresh agents of the same two models: 30 topics that no set before it used, 120 notes, and as many requests of each kind as in the first. The session sees the names of the topics and what a script says about the shape, not the texts.
 - **Run:** once, `run.yml` with SET_DIR=set2, seeds 8201 to 8203, with all other jobs of the checks. If a job breaks before it has printed its counts, that job is started again; a job with counts is not.
