@@ -352,6 +352,7 @@ mode_import() {
     [ "${#facts[@]}" -gt 0 ] || continue
     [ -n "$out" ] && { out="${out%%$'\n'Note for your reply:*}"; echo "${out%%$'\n'The other notes in this file.*}"; }
     name="${F_NAME[$i]//[\`(),;&|<>\$\"\'\\!*\{\}#]/?}"      # it stands in the note as its check: nothing in it may read as a command or as the mark of who said it
+    local OWN_APP=1      # the user chose from the list: no question about each line (lib/own.sh)
     out="$(printf '%s\n' "${facts[@]}" | mode_note "$where" --found "$name" --from "$name" --ok $asked --session "$sid" --dir "$R")"
     while IFS= read -r a; do [[ $a == Saved:* ]] && saved=$((saved + 1)); done <<< "$out"
     [ -n "${F_LOAD[$i]}" ] && [[ $out == *Saved:* ]] && twice+="${twice:+, }${F_NAME[$i]}"

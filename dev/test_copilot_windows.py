@@ -66,7 +66,7 @@ def hooks(sh):
     plug = home / ".copilot/installed-plugins/_direct/self-improve \u00e9 [1]-39f8e696"; shutil.copytree(PLUGIN, plug); env = env_for(home, plug); me = str(plug / "hooks/win/si.ps1").replace("\\", "/")
     read = lambda rel: (C / rel).read_bytes() if (C / rel).exists() else None
     # ---------- the first session ----------
-    rc, out, err, _ = begin(sh, env, proj); c = context(out); W = dict(re.findall(r"^(W1|W2|WELCOME_ANSWER)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
+    rc, out, err, _ = begin(sh, env, proj); c = context(out); W = dict(re.findall(r"^(W1|W2|WELCOME_ASK|WELCOME_ANSWER)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
     ok(P + "the start answers in one JSON document", rc == 0 and not err and c, (rc, out[:500], err))
     ok(P + "the standing rules arrive, word for word", (PLUGIN / "context/standing-rules.md").read_text(encoding="utf-8").strip() in c, c[:400])
     ok(P + "the first session gets the welcome and the settings file", all(w in c for w in W.values()) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", c[-900:])
