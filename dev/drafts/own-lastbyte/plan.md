@@ -1,6 +1,6 @@
-# Experiment NNN: a letter with the byte A0 in ask mode's lock, on Windows
+# Experiment 260: a letter with the byte A0 in ask mode's lock, on Windows
 
-Written and committed, with the patches and the probe, before the counted run. Built on d7dea187 (`side/lock-ways-1`): the patches need that branch first.
+Written and committed, with the patches and the probe, before the counted run. Built on experiment 258 (`dev/drafts/lock-ways`), which has to be in first.
 
 ## Question
 
@@ -8,7 +8,7 @@ With no language set, `=~` in Git Bash looks at single bytes and takes A0 for a 
 
 ## Arms
 
-- **r:** the plugin of d7dea187. **v:** r with `plugin.patch`, which changes `lib/own.sh` only.
+- **r:** the plugin of commit 5212a981 on `side/stack-133b`, which holds one commit per change of 0.2.133 on top of 0.2.132. **v:** the commit behind it, ed9c2f46, which changes `lib/own.sh` only.
   - The command is read once with A1 in the place of A0 ("à" as "á"), in Git Bash only, before any pattern sees it; so is the name of the note it is compared with. Both are judged, never shown or run.
 - `own_has` cuts the end of a told line in the same way; that is repaired in `side/lastbyte-1` (item 44) and left out here.
 - `win/own.ps1` works on letters, not on bytes, and is not changed.
@@ -26,19 +26,30 @@ Time, v less r: on Windows between 0.4 ms less and 2.9 ms more for a short call,
 
 The three new checks fail with r on Windows and pass with v; on Ubuntu they pass with both.
 
+## The measurement was changed before the count
+
+Written on 2026-12-22, before any counted seed was used. The limits and the median of the three seeds are as they were.
+
+- **The first trial said NO to condition 4** (run 51228316915, one seed, macOS): a save took 1.5 ms more (29.6 and 31.1). Three more seeds on macOS (run 51232304840) said NO as well: 0.8, 8.7 and 1.9 ms more for a save, and 2.0, 1.8 more and 2.5 less for a French command that reads a note.
+- **Why it was changed:** on macOS v does one test more per call than r and nothing else. With r, v and a copy of r in turn, 126 times each on three machines (run 51232676934), a save took v 1.2 ms more and **the copy of r 1.1 ms more**, so r misses the limit against itself. With 21 pairs and three seeds that happens in 20 to 27 of 100 counts for each of the three slower short calls on macOS, on Windows and Ubuntu in none.
+- **What is new:** r and v take turns as before, but the difference is taken inside each pair, and the median of these differences counts, not the difference of the two medians. A machine that is slow for a while slows both calls of a pair. 301 pairs for a short call in place of 21; those of 40 KB keep their 21, as their limit is 10%.
+- **Two controls with the new way** (run 51236586980, three seeds on each system, decided by `judge.py`'s own function): r against a copy of r holds in all 18 cases (6 calls, 3 systems) (at most 0.08 ms for a short call, 0.6% for those of 40 KB). r with a real delay inside the timed call fails in all 18 cases (6 calls, 3 systems). The delay is 2 ms, on Windows 7, where the limit is 5; for calls with a limit of 10% it is 15%.
+- **The second trial** (run 51236373674, seeds 9231, 9232 and 9233): all five conditions hold. v refused 400 of 400 everywhere, r 350 on Windows with no language. v less r, the most on Windows, Ubuntu and macOS: 0.08, 0.03 and 0.15 ms for a short call, 0.9, 0.3 and 1.4% for 40 KB. With r on Windows the three new checks fail, with v none on any system (run 51228316915).
+- The trials ran on 2e38a079 and a25fd684. The commits above came later: the same patch, and an r that differs in two lines of `hooks/win/si.ps1`, which no part of the probe runs.
+
 ## Counting
 
 `probe.py`, per seed, with no language set and with C.UTF-8, every call through the whole hook in a made-up home folder:
 - 40 commands that lose something: 25 a note, 15 the record. Each with five pairs of letters (one that holds A0, the next one, which holds A1: Latin, Hebrew, two Chinese, emoji), in a home folder with the letter within its name and at its end: 400 calls per letter.
 - 28 harmless commands in the same way: 280 calls per letter.
 - 16 messages of the user's with "à" and "á": may the line be changed after them?
-- The time of six ordinary calls, 21 pairs each.
+- The time of six ordinary calls, 301 pairs each, 21 for those of 40 KB.
 
-Three seeds that were not used before, on Windows Server 2025, Ubuntu 26.04 and macOS 15.
+Seeds 9211, 9212 and 9213, which no trial used, on Windows Server 2025, Ubuntu 26.04 and macOS 15. The new checks run once with r on Windows and once with v on each of the three. The jobs are in `run.yml`; `judge.py` applies the conditions.
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.N** if all of these hold in every run:
+**Released in 0.2.133** if all of these hold in every run:
 1. lock, v: "refused with A0" is all 400, nothing is "passed with A0 alone";
 2. lock, v: "harmless, refused by v, not by r" is empty, and so is "another answer than r with A1";
 3. answers, v: no other answer with A0, and as many changed with A1 as in r;

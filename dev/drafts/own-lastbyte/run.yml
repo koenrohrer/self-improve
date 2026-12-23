@@ -1,0 +1,33 @@
+  e260:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+        seed: [SEEDS]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/own-lastbyte/probe.py ../r/plugin ../v/plugin
+  e260-checks:      # the tests of v, with the plugin of r and with that of v
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{os: windows-2025, arm: r}, {os: windows-2025, arm: v}, {os: ubuntu-26.04, arm: v}, {os: macos-15, arm: v}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          git checkout -q V_COMMIT && if [ ${{ matrix.arm }} = r ]; then mv plugin ../v-plugin && git archive R_COMMIT plugin | tar -x; fi
+          set +e      # that r fails is what is asked; judge.py reads the lines
+          $PY dev/check.py "in ask mode a line the user told"
+          true

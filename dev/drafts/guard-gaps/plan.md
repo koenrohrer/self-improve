@@ -1,4 +1,4 @@
-# Experiment NNN: four known gaps in the secret guard
+# Experiment 254: four known gaps in the secret guard
 
 Written and committed, with the variant patch and the probe, before the counted run.
 
@@ -8,7 +8,7 @@ The guard stops a note that holds a key. Four ways past it were known or were fo
 
 ## Arms
 
-- **r:** the plugin of 0.2.R. **v:** `ENNN-variant.patch`. The same rules in the PowerShell version for Windows without Git Bash.
+- **r:** the plugin of commit 8b80d75c on `side/stack-133`, which holds one commit per change of 0.2.133 on top of 0.2.132. **v:** the commit behind it, 8c7e5b61. The same rules in the PowerShell version for Windows without Git Bash.
   - `--scan` reads a line the way the check of a save does.
   - A command counts as one that writes to the notes when it names `.claude` itself, or runs in it, and a path behind that begins with `rules`, `skills`, `self-improve` or `memory`; behind the folder of the projects every `.../memory` counts.
   - A run of 16 or more hex digits in a value is a key, whatever words stand beside it. 12 to 15 stay a name: the short hash of a commit or an image looks the same.
@@ -21,13 +21,35 @@ On the user's Mac and in two trial runs on GitHub (51194858583 with seed 9001, 5
 
 **A fifth gap stays open.** Of 144 made-up secrets of unknown kinds 15 passed. They are passwords with signs in them (`!`, `#`, `%`, `&`, `@`) behind a name other than "password", such as "api key". Allowing these signs in every value (one line, `VAL`) stopped 52 of 80 such lines instead of 2. On CredData it caught 6 more of 15,285 credentials and refused 2 more of 45,713 harmless lines. That is little gained on real text, and not "no harmless line more", so it is not in v.
 
+## The measurement was changed before the count
+
+Written on 2026-12-22, before any counted seed was used. The limits and the median of the three seeds are as they were.
+
+- **The first trial said NO to condition 4** (run 51228316915, one seed, macOS on GitHub): a command of 30 KB took 1.7 ms more (16.7 and 18.4, 10.2%), 30 KB of notes in Japanese 12.5 ms more (70.2 and 82.7, 17.8%). In the same job 30 KB of notes with dashes took 42 ms less.
+- **Why it was changed:** the calls of 30 KB rested on 7 pairs. With r, v and a copy of r in turn, 126 times each on three machines (run 51234766043), v was on macOS 0.1 ms faster for the first of these calls and 0.5 ms slower for the second. **r against its own copy** was 0.0 and 1.0 ms slower. With 7 pairs and three seeds r fails against itself in about 12 of 100 counts for a file elsewhere of 30 KB on macOS, on Windows and Ubuntu in none.
+- **What is new:** r and v take turns as before, but the difference is taken inside each pair, and the median of these differences counts, not the difference of the two medians. A machine that is slow for a while slows both calls of a pair. 301 pairs for a short call in place of 21, 101 for one of 30 KB in place of 7.
+- **Two controls with the new way** (run 51236586980, three seeds on each system, decided by `judge.py`'s own function): r against a copy of r holds in all 24 cases (8 calls, 3 systems) (at most 0.17 ms for a short call, 0.4% for the notes of 30 KB). r with a real delay inside the timed call fails in all 24 cases (8 calls, 3 systems). The delay is 2 ms, on Windows 7, where the limit is 5; for calls with a limit of 10% it is 15%.
+- **The second trial** (run 51236373674, seeds 9031, 9032 and 9033, `SET=trial`; the user's Mac stood in for by GitHub's macOS): conditions 1 to 5 hold. v less r, the most on Windows, Ubuntu and macOS: 1.08, 0.71 and 0.28 ms for a short call, 2.20, -0.11 and -0.29 ms for the command and the file of 30 KB, 2.5, 4.5 and 0.8% for the notes of 30 KB.
+- **Condition 6 was a NO in the trial**, for one check on the stand-in for the Mac: `dev/check.py` runs `test_import` beside `test_meaning`, which starts up to 12 processes at once. On 3 processors 400 lines were then listed in 15.3 and 18.4 s, the limit is 10. Alone it takes 1.5 to 2.3 s (run 51236740347). The limit was not changed.
+
 ## Counting
 
-`ENNN-probe.py`, per seed: first the probe of experiment 239 as it is (with that of 207 in it); then, with wordings that v had not met when this was written (`SET=counted`): 60 saved lines behind a dash or an arrow, 64 commands in eight forms that go into the folder first, 100 hex keys of 16 to 40 digits joined to words, 56 lines with one of seven unseen signs, 80 passwords with signs (reported, no condition); harmless texts beside each; then the time of eight ordinary calls. Three seeds that were not used before, each on Windows Server 2025, Ubuntu 26.04, macOS 15 and the user's Mac (bash 3.2). CredData, both halves, once per arm.
+`E254-probe.py`, per seed: first the probe of experiment 239 as it is (with that of 207 in it); then, with wordings that v had not met when this was written (`SET=counted`): 60 saved lines behind a dash or an arrow, 64 commands in eight forms that go into the folder first, 100 hex keys of 16 to 40 digits joined to words, 56 lines with one of seven unseen signs, 80 passwords with signs (reported, no condition); harmless texts beside each; then the time of eight ordinary calls, 301 pairs each, 101 for those of 30 KB. Seeds 9011, 9012 and 9013, which no trial used, each on Windows Server 2025, Ubuntu 26.04, macOS 15 and the user's Mac (bash 3.2). CredData at commit 69d7ecaf, both halves, once per arm, on Ubuntu 24.04. The jobs are in `run.yml`, but for the user's Mac; `judge.py` applies the conditions.
+
+On the user's Mac, from the top of the repo, while nothing else runs there (`LOGS` is the folder with GitHub's logs; nothing is installed, `HOME` is a made-up folder):
+
+```
+/bin/bash dev/drafts/guard-gaps/mac.sh 9011 LOGS
+/bin/bash dev/drafts/guard-gaps/mac.sh 9012 LOGS
+/bin/bash dev/drafts/guard-gaps/mac.sh 9013 LOGS
+/bin/bash dev/drafts/guard-gaps/mac.sh checks LOGS
+```
+
+They write the files `judge.py` asks for: `e254 (mac, 9011).log`, `e254 (mac, 9012).log`, `e254 (mac, 9013).log`, and for condition 6 `e254-checks (mac, check).log`, `e254-checks (mac, test_secret_guard).log`, `e254-checks (mac, test_sync).log`. The last command tests the plugin that is checked out.
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.N** if all of these hold in every run:
+**Released in 0.2.133** if all of these hold in every run:
 1. scan: v finds at least 57 of 60; folder first: v stops at least 60 of 64 and at least 6 of the 8 of each form;
 2. hex next to a word: v stops at least 95 of 100; unseen signs: at least 53 of 56;
 3. in every part, those of experiments 207 and 239 too, v refuses no more harmless texts than r, for no kind; outside the repo's test files no line of this repo that r allows; and lets nothing through that r stops;

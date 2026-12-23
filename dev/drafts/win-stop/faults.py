@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Windows only: does the section "faults" of dev/test_sync.py fail now and then, and who ends then? faults.py <folder> <name> <minutes>
-Runs it again and again, three side by side, under watch.py. A line per run, what failed, and how many programs ended with a code of 128 or more, and each one that crashed."""
+Runs it again and again, three side by side, under watch.py. A line per run, what failed, and how many programs ended with a code of 128 or more, and each one that crashed, with the time it began."""
 import json, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -20,4 +20,4 @@ count = {}
 for r in ends.values(): count[r["exe"], r["code"]] = count.get((r["exe"], r["code"]), 0) + 1
 print("FAULTS", json.dumps({"plugin": name, "runs": len(got), "failed": sum(got)}), "| ended with a code of 128 or more:", {f"{e} {c}": n for (e, c), n in sorted(count.items()) if c >= 128})
 for r in ends.values():
-    if 0x80000000 <= r["code"] < 0xFFFFFFFF: print("CRASHED", time.strftime("%H:%M:%S", time.gmtime(r["to"])), r["exe"], hex(r["code"]), f"after {r['to'] - r['from']:.2f} s", r["line"][:200])
+    if 0x80000000 <= r["code"] < 0xFFFFFFFF: print("CRASHED", time.strftime("%H:%M:%S", time.gmtime(r["from"])), r["exe"], hex(r["code"]), r["line"][:200])

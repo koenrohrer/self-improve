@@ -1,18 +1,8 @@
-  counted-sync:
-    runs-on: windows-2025
-    timeout-minutes: 25
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
-      - shell: bash
-        run: |
-          mkdir ../r && git archive -o ../r/r.tar 9dd80d46 plugin && tar -xf ../r/r.tar -C ../r
-          python dev/drafts/win-names/probe_sync.py r=../r/plugin v=plugin
-  counted-app:
+  e257-sync:
     strategy:
       fail-fast: false
-      matrix: {bash: ["yes", "no"], round: [1, 2, 3]}
+      matrix:
+        round: [SEEDS]
     runs-on: windows-2025
     timeout-minutes: 60
     env: {PYTHONUTF8: "1"}
@@ -20,7 +10,24 @@
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - shell: bash
-        run: mkdir ../r && git archive -o ../r/r.tar 9dd80d46 plugin && tar -xf ../r/r.tar -C ../r
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          python dev/drafts/win-names/probe_sync.py r=../r/plugin v=../v/plugin
+  e257-app:
+    strategy:
+      fail-fast: false
+      matrix:
+        bash: ["yes", "no"]
+        round: [SEEDS]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
       - shell: pwsh
         run: npm install -g @anthropic-ai/claude-code
       - if: matrix.bash == 'no'
@@ -30,4 +37,4 @@
           $wsl = 'C:\Windows\System32\bash.exe'
           if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
       - shell: powershell
-        run: python dev/drafts/win-names/probe_app.py r=../r/plugin v=plugin
+        run: python dev/drafts/win-names/probe_app.py r=../r/plugin v=../v/plugin

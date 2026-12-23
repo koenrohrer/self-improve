@@ -1,4 +1,4 @@
-"""Experiment NNN: the byte A0 inside a letter, in ask mode's lock. python3 -I probe.py <plugin of r> <plugin of v>, from anywhere, with SEED.
+"""Experiment 260: the byte A0 inside a letter, in ask mode's lock. python3 -I probe.py <plugin of r> <plugin of v>, from anywhere, with SEED.
 Every call goes through the whole hook, in a made-up home folder, once with a letter that ends in A0 (or holds it) and once with its neighbour that ends in A1. Both have to get the same answer. Then the time of ordinary calls.
 Notes, records and homes are made up and lie in the temp folder."""
 import json, os, random, statistics, subprocess, sys, tempfile, time
@@ -67,9 +67,9 @@ def times():
     h = home("t\u00e1", "\u00e1"); g = h.as_posix() + "/.claude/rules/gateway.md"; calls = {"a command": "ls -la && git status", "one that reads a note": f"cat {g}", "one that reads a note, in French": f"cat {g} # voil\u00e0 d\u00e9j\u00e0 l\u00e0", "a save": "bash si.sh note other --session s <<'FACT'\nvoil\u00e0 o\u00f9 c'est\nFACT", "40 KB with a note": f"cat {g}\ncat > /tmp/x <<'E'\n" + "a 'b' c d // f voila la\n" * 1700 + "E", "40 KB with a note, in French": f"cat {g}\ncat > /tmp/x <<'E'\n" + "a 'b' c d // f voil\u00e0 l\u00e0\n" * 1550 + "E"}; ms = {}
     for n, t in calls.items():
         took = {a: [] for a in ARMS}
-        for i in range(21):
-            for a in (("r", "v") if i % 2 else ("v", "r")): t0 = time.time(); ask(a, h, t, {}); took[a].append(time.time() - t0)
-        ms[n] = {a: round(1000 * statistics.median(x), 1) for a, x in took.items()}
+        for i in range(21 if "40 KB" in n else 301):
+            for a in (("r", "v") if i % 2 else ("v", "r")): t0 = time.perf_counter(); ask(a, h, t, {}); took[a].append(time.perf_counter() - t0)
+        ms[n] = {**{a: round(1000 * statistics.median(x), 1) for a, x in took.items()}, "v less r": round(1000 * statistics.median(v - r for r, v in zip(took["r"], took["v"])), 2), "pairs": i + 1}      # the difference inside each pair: a machine that gets slower or faster for a while slows both
     print(json.dumps({"part": "ms of ordinary calls", **ms}), flush=True)
 for p, f in (("lock", lock), ("answers", answers), ("times", times)):
     if p in os.environ.get("PARTS", "lock answers times"): f()
