@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A correction one person merged reaches another person's next session (lib/team.sh). Run: python3 dev/test_team.py
 Two made-up people, throwaway home folders, a remote on this disk; the hooks run as hooks.json registers them. PLUGIN=<folder> checks another copy of the plugin, WAIT=2 does not wait long for what never comes."""
-import http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
+import calendar, http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
@@ -151,7 +151,31 @@ w = World({"conventions.md": A}); git(w.team, "remote", "set-url", "origin", f"h
 for i in range(3): t = time.time(); o = w.start(f"s{i}", env=E); T.append(time.time() - t)
 t = time.time(); p = w.ask("s2"); asked = time.time() - t
 ok(f"a remote that never answers: the start takes no longer than without ({min(T):.2f} s, {base:.2f} s), shows the notes and says nothing of it", min(T) < base + 1 and OLD in o and "team has changed" not in o + p and not w.bad and asked < 2, (T, base, asked, w.bad, o))
-ok("a remote that never answers: git is stopped and the day is noted", until(lambda: (w.c / "self-improve/team-notes.failed").exists(), 15) and (NT or until(lambda: f":{deaf.getsockname()[1]}/x.git" not in subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout, 5)))
+t0 = time.time(); ok("a remote that never answers: git is stopped and the day is noted", until(lambda: (w.c / "self-improve/team-notes.failed").exists(), 25 if NT else 15) and (NT or until(lambda: f":{deaf.getsockname()[1]}/x.git" not in subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout, 5)), f"{time.time() - t0:.0f} s")
+deaf.settimeout(0.2)
+try:
+    while True: deaf.accept()[0].close()      # those before do not count
+except socket.timeout: pass
+sent = w.d / "signals"; put(w.d / "watch", 'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix() + '"; builtin kill "$@"; }\n'); held = []; deaf.settimeout(15)
+def hold():
+    try: c = deaf.accept()[0]; c.settimeout(20); [None for _ in iter(lambda: c.recv(4096), b"")]; held.append("closed")
+    except ConnectionResetError: held.append("closed")
+    except socket.timeout: held.append("open")
+h = threading.Thread(target=hold); h.start(); o = w.cmd("team-update", env={"SELF_IMPROVE_TEAM_WAIT": "2", "BASH_ENV": (w.d / "watch").as_posix()}); h.join()
+ok("a remote that never answers: the line to it is closed, so git's helper has ended too", "did not answer" in o and held == ["closed"], (o, held))
+if NT:      # Git Bash hands a signal on to programs that are not ours (lib/stop.sh)
+    ok("on Windows git is stopped without a signal", not sent.exists(), sent.read_text() if sent.exists() else "")
+    put(w.d / "watch", "powershell.exe() { return 1; }\n"); t0 = time.time(); o = w.cmd("team-update", env={"SELF_IMPROVE_TEAM_WAIT": "2", "BASH_ENV": (w.d / "watch").as_posix()}); ok("on Windows without PowerShell git is stopped too", "did not answer" in o and time.time() - t0 < 20, (o, time.time() - t0))
+    ps = subprocess.run([BASH, "-c", '. "$1"; printf %s "$STOP_PS"', "x", (PLUGIN / "hooks/lib/stop.sh").as_posix()], capture_output=True, text=True).stdout
+    def play(rows, sent):      # the script with a made-up list of programs: (id, parent, second it began, second the one with that id now began)
+        text = ps
+        for a, b in (('([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()', "$rows"), ("[Diagnostics.Process]::GetProcessById($p.Id)", "(Now $p.Id)")): assert text.count(a) == 1, a; text = text.replace(a, b)
+        head = "$rows = @(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")\n"
+        head += "function Now($id) { $r = $rows | Where-Object { $_.ProcessId -eq $id }; [pscustomobject]@{ Id = $id; StartTime = [datetime]::new(2026, 12, 1, 0, 0, $r.Now, [DateTimeKind]::Utc).ToLocalTime() } | Add-Member -PassThru ScriptMethod Kill { [Console]::WriteLine($this.Id) } }\n"
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", head + text], capture_output=True, text=True, env={**os.environ, "SI_STOP": sent}); return r.returncode, r.stdout.split(), r.stderr
+    at = calendar.timegm((2026, 12, 1, 0, 0, 4)); r = play([(10, 5, 3, 3), (11, 10, 4, 4), (12, 11, 5, 5), (20, 10, 1, 1), (21, 20, 6, 6), (13, 10, 4, 9), (30, 1, 6, 6)], f"{at}500000 10 30")
+    ok("a program that began before its parent id was given out again is nobody's child, and a number that was given out again since, or while the job was looked at, is left alone", r[:2] == (0, ["10", "11", "12"]), r)
+    r = play([], f"{at}500000 10"); ok("when Windows names no programs, that is not taken for done", r[0] == 1, r)
 later = lambda day: w.start("l" + day, env={**E, "SELF_IMPROVE_TODAY": day})
 ok("after two weeks without an update the session says so, not before, with the day it began", "could not be updated from its remote since 2026-12-21" not in later("2027-01-03") and "could not be updated from its remote since 2026-12-21" in later("2027-01-05"))
 class No(http.server.BaseHTTPRequestHandler):
