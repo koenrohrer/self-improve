@@ -115,3 +115,172 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e252:      # the secret check on a slow computer. dev/drafts/guard-time-limit/plan.md
+    name: e252 ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell-7, os: windows-2025}
+          - {machine: windows powershell-5.1, os: windows-2025}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", R_COMMIT: "e7b3e2cb", V_COMMIT: "b9739772", SEEDS: "8521 8522 8523"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin dev docs evals/harness .claude-plugin | tar -xf - -C ../v
+          cp dev/drafts/guard-time-limit/probe.py ../guard-time-limit.py
+          npm install -g @anthropic-ai/claude-code && claude --version
+      - if: startsWith(matrix.machine, 'windows powershell')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.machine == 'windows powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: cd ../v; foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I ../guard-time-limit.py ../r/plugin ../v/plugin }
+      - if: runner.os != 'Windows'
+        run: cd ../v && for s in $SEEDS; do export SEED=$s; python3 -I ../guard-time-limit.py ../r/plugin ../v/plugin; done
+  e253:      # ask mode and AGENTS.md on Windows without Git Bash. dev/drafts/windows-asks/plan.md
+    name: e253 ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [locks, both, alone, app, copilot, vscode powershell-7, vscode powershell-5.1]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", PART: "${{ startsWith(matrix.part, 'vscode') && 'vscode' || matrix.part }}", R_COMMIT: "b9739772", V_COMMIT: "8b80d75c", SEEDS: "8471 8472 8473"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin dev docs evals/harness .claude-plugin | tar -xf - -C ../v
+          cp dev/drafts/windows-asks/probe.py ../windows-asks.py
+      - if: matrix.part == 'app'
+        shell: pwsh
+        run: npm install -g @anthropic-ai/claude-code
+      - if: startsWith(matrix.part, 'vscode')
+        shell: pwsh
+        run: |
+          cd ../v; npm install --no-save --no-audit --no-fund ws@8 | Out-Host
+          Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
+          Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
+      - if: matrix.part != 'locks' && matrix.part != 'both'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.part == 'vscode powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - shell: powershell
+        run: |
+          cd ../v
+          foreach ($s in $env:SEEDS.Split(' ')) {
+            $env:SEED = $s; python -I ../windows-asks.py ../r/plugin ../v/plugin
+            if ($env:PART -eq 'app') { Rename-Item 'C:\Program Files\PowerShell\7.away' '7' }      # the probe took it away for its second half
+          }
+  e253-slow:      # there, with the check slowed down: r is 0.2.132, v has the 30 seconds and the lock. And which files differ
+    name: e253 slow ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell-7, os: windows-2025}
+          - {machine: windows powershell-5.1, os: windows-2025}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", R_COMMIT: "b9739772", V_COMMIT: "8b80d75c", OLD_COMMIT: "e7b3e2cb", SEEDS: "8471 8472 8473"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin dev docs evals/harness .claude-plugin | tar -xf - -C ../v && mkdir ../old && git archive $OLD_COMMIT plugin | tar -xf - -C ../old
+          cp dev/drafts/windows-asks/probe.py ../windows-asks.py && cp dev/drafts/guard-time-limit/probe.py ../guard-time-limit.py
+          npm install -g @anthropic-ai/claude-code && claude --version
+      - if: startsWith(matrix.machine, 'windows powershell')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.machine == 'windows powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: cd ../v; foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; $env:PART = 'files'; python -I ../windows-asks.py ../r/plugin ../v/plugin; python -I ../guard-time-limit.py ../old/plugin ../v/plugin }
+      - if: runner.os != 'Windows'
+        run: cd ../v && for s in $SEEDS; do export SEED=$s; PART=files python3 -I ../windows-asks.py ../r/plugin ../v/plugin; python3 -I ../guard-time-limit.py ../old/plugin ../v/plugin; done
+  e258:      # two ways past ask mode's lock. dev/drafts/lock-ways/plan.md
+    name: e258 ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell-7, os: windows-2025}
+          - {machine: windows powershell-5.1, os: windows-2025}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", R_COMMIT: "2da04d5b", V_COMMIT: "cb14877f", SEEDS: "8551 8552 8553"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin dev docs evals/harness .claude-plugin | tar -xf - -C ../v
+          cp dev/drafts/lock-ways/probe.py ../lock-ways.py
+          npm install -g @anthropic-ai/claude-code && claude --version
+      - if: startsWith(matrix.machine, 'windows powershell')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.machine == 'windows powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: cd ../v; foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I ../lock-ways.py ../r/plugin ../v/plugin }
+      - if: runner.os != 'Windows'
+        run: cd ../v && for s in $SEEDS; do export SEED=$s; python3 -I ../lock-ways.py ../r/plugin ../v/plugin; done
+  e259:      # a notes file that is in use, on Windows without Git Bash. dev/drafts/file-in-use/plan.md
+    name: e259 ${{ matrix.shell }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", ROUNDS: "120", SHELLS: "${{ matrix.shell }}", R_COMMIT: "cb14877f", V_COMMIT: "2e38a079", SEEDS: "8581 8582 8583"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin | tar -xf - -C ../v
+      - shell: powershell
+        run: foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I dev/drafts/file-in-use/probe.py ../r/plugin ../v/plugin }
