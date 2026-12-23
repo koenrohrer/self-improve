@@ -190,6 +190,7 @@ function Ok-Same([string]$fact, [string]$t) {      # does the text (from Own-Pla
   $n = @($kw | Where-Object { $t.IndexOf(" $_", [StringComparison]::Ordinal) -ge 0 }).Count
   return $n -ge $min -and $n * 3 -ge $kw.Count
 }
+function Ok-Proposed([string]$fact, [string]$sid) { if ($sid) { try { [void][IO.Directory]::CreateDirectory("$SI/fails"); [IO.File]::AppendAllText("$SI/fails/$sid.asks", "+$fact`n") } catch { } } }
 function Ok-Read([string]$sid) {      # once for Ok-Given
   $o = @{ sid = $sid; old = @(); just = $false; yes = $false; n = 0; talk = $false; said = ''; msg = '' }; $new = @()
   foreach ($l in (Lines "$SI/fails/$sid.asks")) {

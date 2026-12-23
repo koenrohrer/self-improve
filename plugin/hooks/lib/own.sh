@@ -120,6 +120,7 @@ ok_same() {  # ok_same FACT TEXT (from own_plain): does TEXT say this fact? It h
   for k in "${KW[@]}"; do [[ $2 == *" $k"* ]] && n=$((n + 1)); done
   [ "$n" -ge "$min" ] && [ $((n * 3)) -ge "${#KW[@]}" ]
 }
+ok_proposed() { [ -z "$2" ] || { mkdir -p "$SI/fails" && printf '+%s\n' "$1" >> "$SI/fails/$2.asks"; } 2>/dev/null; }      # ok_proposed FACT SESSION
 ok_read() {  # ok_read SESSION, once for ok_given: OK_OLD what was proposed before the latest message, OK_JUST=1 when some of it right before, OK_YES=1 for a marked message, OK_N messages; OK_TALK=1 when Claude Code's record can be read (TK_*, own_talk)
   local line new=() N
   OK_OLD=(); OK_JUST=0; OK_YES=0; OK_N=0; OK_TALK=0; OK_SAID=""; OK_MSG=""

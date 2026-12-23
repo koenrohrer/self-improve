@@ -124,6 +124,14 @@ for more in ((), ("--ok",)):
     ok(f"a secret is refused, also when the user asks for it to be remembered, and stands in none of the plugin's files {more}", out.startswith("Not saved:") and word not in out and u.notes() == {} and not kept, (out.replace(word, "..."), kept))
 u = user("remember that we deploy from the release branch"); u.note("releases", F, "--ok"); u.session(); line = u.say("remember that we deploy from main"); old = u.notes()
 out = u.note("releases", "We deploy from main", "--replace", "release branch", "--ok"); ok("another line the user told before is not replaced on the strength of it: that still waits for their answer", "`--ok` for what they asked" in line and out.startswith("Not changed:") and u.notes() == old, (line, out))
+# --replace is no way round it: a line Claude found itself needs no answer of its own, but what takes its place is a new fact
+def found():
+    u = user("hello"); (u.c / "rules/builds.md").write_text("<!-- managed by self-improve -->\n# Builds\n- Builds run on otter (2026-12, found by Claude, check: `cat ci.yml`)\n"); return u
+R = ("--replace", "run on otter"); X = "Builds run on badger since the move"
+u = found(); u.say("what does ci.yml do?"); old = u.notes(); out = u.note("builds", X, *R, "--ok"); ok("--replace --ok that nobody agreed to is refused and proposed", out.startswith(f"Proposed: {X}") and "nothing was written" in out and u.notes() == old, out)
+u.reply("Proposed: " + X); u.say("yes"); out = u.note("builds", X, *R, "--ok"); ok("and after the yes it is written", out.startswith("Saved:") and X in str(u.notes()) and "otter" not in str(u.notes()), out)
+u = found(); u.say("have a look at ci.yml"); out = u.note("builds", X, *R); u.reply(out); u.say("yes"); out = u.note("builds", X, *R, "--ok"); ok("the ordinary way, proposed first, is as it was", out.startswith("Saved:") and X in str(u.notes()), out)
+u = found(); u.say("change the note about builds run on otter: they run on badger since the move"); out = u.note("builds", X, *R, "--ok"); ok("and so is a change the user asks for", out.startswith("Saved:") and X in str(u.notes()), out)
 u = User(); u.install(); u.session(); w = u.say("hello")
 ok("the welcome names the one sentence that saves something, and leaves the yes to the reminder", "remember that ..." in w and "Before any other save it asks." in w and "unless the reminder on a message says that it is their yes" in w, w)
 

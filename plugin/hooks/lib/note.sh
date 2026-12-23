@@ -175,24 +175,22 @@ mode_note() {
   local stamp="${T:0:7}" new=() src="told by user"
   [ -n "$check" ] && src="found by Claude, check: \`$check\`"
   for line in "${facts[@]}"; do new+=("- $line ($stamp, $src)"); done
-  if [ "$mode" = ask ] && [ -z "$remove$replace" ]; then      # with --ok a new fact is written only after a yes (ok_given in lib/own.sh); each one proposed is written down for the next message
+  if [ "$mode" = ask ] && [ -z "$remove" ] && { [ "$okd" = 0 ] || [ -z "$replace" ]; }; then      # with --ok a new fact is written only after a yes (ok_given in lib/own.sh; with --replace below, once the old line is known); each one proposed is written down for the next message
     local i yes=() why="" WHY OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG TK_N TK_LAST TK_SAID
     clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"
     [ "$okd" = 0 ] || [ -z "$line" ] || ok_read "$line"
     for i in "${!facts[@]}"; do
       if [ "$okd" = 1 ] && ok_given "${facts[$i]}" "$line"; then yes+=("${new[$i]}"); continue; fi
       [ "$okd" = 0 ] || why="$WHY"
-      echo "Proposed: ${new[$i]#- } -> $shown"
-      [ -z "$line" ] || { mkdir -p "$SI/fails" && printf '+%s\n' "${facts[$i]}" >> "$SI/fails/$line.asks"; } 2>/dev/null
+      echo "Proposed: ${new[$i]#- } -> $shown${replace:+ (replacing the line containing \"$replace\")}"; ok_proposed "${facts[$i]}" "$line"
     done
-    [ "$okd" = 0 ] && { echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees."; return 0; }
+    [ "$okd" = 0 ] && { echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees${replace:+, and with --answer \"<their words>\" when the old line is one they told you}."; return 0; }
     [ -z "$why" ] || echo "Ask mode: what is Proposed here was not written. $why"
     [ "${#yes[@]}" -gt 0 ] || return 0
     new=("${yes[@]}")
   elif [ "$mode" = ask ] && [ "$okd" = 0 ]; then
-    if [ -n "$remove" ]; then echo "Proposed: remove the line containing \"$remove\" -> $shown"
-    else for line in "${new[@]}"; do echo "Proposed: ${line#- } -> $shown${replace:+ (replacing the line containing \"$replace\")}"; done; fi
-    echo "Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees$([ -n "$replace$remove" ] && echo ', and with --answer "<their words>" when the old line is one they told you')."
+    echo "Proposed: remove the line containing \"$remove\" -> $shown"
+    echo 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees, and with --answer "<their words>" when the old line is one they told you.'
     return 0
   fi
 
@@ -229,6 +227,15 @@ mode_note() {
     if [ "$mode" = ask ] && own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then
       own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
       note_unlock; return 0
+    fi
+    if [ "$mode" = ask ] && [ -n "$replace" ] && ! own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then      # a line Claude found needs no answer of its own, but the new one is a new fact
+      local why="" WHY OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG
+      clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"; [ -z "$line" ] || ok_read "$line"
+      for i in "${!facts[@]}"; do ok_given "${facts[$i]}" "$line" || { why="$WHY"; break; }; done
+      if [ -n "$why" ]; then
+        for i in "${!facts[@]}"; do echo "Proposed: ${new[$i]#- } -> $shown (replacing the line containing \"$replace\")"; ok_proposed "${facts[$i]}" "$line"; done
+        echo "Ask mode: nothing was written. $why"; note_unlock; return 0
+      fi
     fi
   fi
   if [ -n "$remove" ]; then

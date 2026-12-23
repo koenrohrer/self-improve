@@ -245,22 +245,21 @@ function Invoke-Note {
   $new = @($facts | ForEach-Object { "- $_ ($($TODAY.Substring(0, 7)), $src)" })
   $t = Where-Is $topic
   $mode = Setting 'mode' 'auto'
-  if ($mode -ceq 'ask' -and -not ($o.remove + $o.replace)) {      # with --ok a new fact is written only after a yes (Ok-Given in own.ps1); each one proposed is written down for the next message
-    $me = Clean-Id $(if ($env:CLAUDE_CODE_SESSION_ID) { $env:CLAUDE_CODE_SESSION_ID } else { $sid }); $yes = @(); $why = ''
+  $me = Clean-Id $(if ($env:CLAUDE_CODE_SESSION_ID) { $env:CLAUDE_CODE_SESSION_ID } else { $sid }); $for = if ($o.replace) { " (replacing the line containing `"$($o.replace)`")" }
+  if ($mode -ceq 'ask' -and -not $o.remove -and -not ($ok -and $o.replace)) {      # with --ok a new fact is written only after a yes (Ok-Given in own.ps1; with --replace below, once the old line is known); each one proposed is written down for the next message
+    $yes = @(); $why = ''
     if ($ok) { $told = if ($me) { Ok-Read $me } else { @{ sid = '' } } }
     for ($i = 0; $i -lt $facts.Count; $i++) {
       if ($ok) { if (Ok-Given $facts[$i] $told) { $yes += $new[$i]; continue }; $why = $script:WHY }
-      "Proposed: $($new[$i].Substring(2)) -> $($t.shown)"
-      if ($me) { try { [void][IO.Directory]::CreateDirectory("$SI/fails"); [IO.File]::AppendAllText("$SI/fails/$me.asks", "+$($facts[$i])`n") } catch { } }
+      "Proposed: $($new[$i].Substring(2)) -> $($t.shown)$for"; Ok-Proposed $facts[$i] $me
     }
-    if (-not $ok) { return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees.' }
+    if (-not $ok) { return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees' + $(if ($o.replace) { ', and with --answer "<their words>" when the old line is one they told you' }) + '.' }
     if ($why) { "Ask mode: what is Proposed here was not written. $why" }
     if (-not $yes.Count) { return }
     $new = $yes
   } elseif ($mode -ceq 'ask' -and -not $ok) {
-    if ($o.remove) { "Proposed: remove the line containing `"$($o.remove)`" -> $($t.shown)" }
-    else { foreach ($l in $new) { "Proposed: $($l.Substring(2)) -> $($t.shown)" + $(if ($o.replace) { " (replacing the line containing `"$($o.replace)`")" }) } }
-    return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees' + $(if ($o.replace + $o.remove) { ', and with --answer "<their words>" when the old line is one they told you' }) + '.'
+    "Proposed: remove the line containing `"$($o.remove)`" -> $($t.shown)"
+    return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees, and with --answer "<their words>" when the old line is one they told you.'
   }
 
   if (-not (Lock-Notes)) { return 'Not saved: another session is writing notes and did not finish. Try again.' }
@@ -280,6 +279,14 @@ function Invoke-Note {
       $k = $hits[0]
       if ($mode -ceq 'ask' -and (Own-Line $n.lines[$k]) -and -not (Own-Asked $o.answer $sid $n.lines[$k] $(if (-not $t.repo) { $topic }))) {
         return "Not changed: the user told you this line, and in ask mode it changes only after their answer: `"$(Own-Shown $n.lines[$k])`" ($($t.shown)). $($script:WHY)"
+      }
+      if ($mode -ceq 'ask' -and $o.replace -and -not (Own-Line $n.lines[$k]) -and -not (Own-Asked $o.answer $sid $n.lines[$k] $(if (-not $t.repo) { $topic }))) {      # a line Claude found needs no answer of its own, but the new one is a new fact
+        $told = if ($me) { Ok-Read $me } else { @{ sid = '' } }; $why = ''
+        foreach ($f in $facts) { if (-not (Ok-Given $f $told)) { $why = $script:WHY; break } }
+        if ($why) {
+          for ($i = 0; $i -lt $facts.Count; $i++) { "Proposed: $($new[$i].Substring(2)) -> $($t.shown)$for"; Ok-Proposed $facts[$i] $me }
+          return "Ask mode: nothing was written. $why"
+        }
       }
     }
     Read-History; $script:MAX++
