@@ -94,25 +94,26 @@ related_add() {  # related_add TOPIC WITH NOTE: one line for RNEW, without the s
 # the word doubles, it counts 30 % more. The lines from before 0.2.135 hold fewer words, so theirs count 15 % more. A word of more than four in five topics
 # says nothing and is left out. One or two topics cannot show which words those are, so there the short ones go and the rest count as if there were eight.
 RELATED_INDEX='BEGIN { FS = "\t" }
-{ name[NR] = $1; if (!have[$1]++) T++; all[$1] = $4; plus[NR] = $2 == "+"; m = split(tolower((plus[NR] ? "" : $2 " ") $3), w, " ")
-  for (i = 1; i <= m; i++) { k = w[i]; if (had[k, NR]++) continue
-    at[k] = at[k] " " NR; if (!((k, $1) in of)) { of[k, $1] = 1; topics[k]++ } } }
-END { x = ","; for (k in have) if (have[k] >= all[k]) x = x k ","; print x; for (i = 1; i <= NR; i++) printf " %s", name[i]; print ""
+{ if (!have[$1]++) topic[++T] = $1; all[$1] = $4; plus[$1, have[$1]] = $2 == "+"; words[$1, have[$1]] = tolower(($2 == "+" ? "" : $2 " ") $3) }
+END { x = ","; for (t = 1; t <= T; t++) { of = topic[t]; if (have[of] >= all[of]) x = x of ","
+    for (j = 1; j <= have[of]; j++) { names = names " " of; old[++N] = !plus[of, j]; m = split(words[of, j], w, " ")          # the notes of a topic one after the other
+      for (i = 1; i <= m; i++) { k = w[i]; if (!had[k, N]++) at[k] = at[k] " " N; if (last[k] != t) { last[k] = t; topics[k]++ } } } }
+  print x; print names
   n = T < 3 ? 8 : T
   for (k in topics) { d = topics[k]; if (d > 2 ? d > T * 0.8 : T < 3 && length(k) < 4) continue
     c = substr(k, 1, 1); p = 16.7 * log(n / d + .5) ^ .6 / log(n + .5) ^ .2; m = split(at[k], w, " "); split("", same); x = ""
-    for (i = 1; i <= m; i++) { q = int(p * (plus[w[i]] ? 1 + .3 * log(had[k, w[i]]) / log(2) : 1.15) + .5); same[q] = same[q] " " w[i] - 1 }
+    for (i = 1; i <= m; i++) { q = int(p * (old[w[i]] ? 1.15 : 1 + .3 * log(had[k, w[i]]) / log(2)) + .5); same[q] = same[q] " " w[i] - 1 }
     for (q in same) x = x (x == "" ? ":" : " :") q same[q]
     line[c] = line[c] " " k "=" x ";" }
   for (c in line) print c line[c] }'
 related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note is gone, and write the index
   [ -f "$RELATED" ] || [ "${#RNEW[@]}" -gt 0 ] || return 0
-  local LC_ALL=C tab=$'\t' line words name fact new last="" body="" n=0 i=0 again=$'\n' old=() keep=() cold=()
+  local LC_ALL=C IFS=$' \t\n' tab=$'\t' line words name fact new last="" body="" n=0 i=0 again=$'\n' old=() keep=() cold=()
   local re="^(([^$tab]*)$tab[^$tab]*$tab[^$tab]*$tab)(.*)\$"          # one pattern for all parts: cutting a long line with # takes the old bash of a Mac 1 ms
-  read_lines "$RELATED"; old=("${L[@]}")
+  if [ -f "$RELATED" ]; then set -f; IFS=$'\n'; old=($(< "$RELATED")); IFS=$' \t\n'; set +f; old[0]="${old[0]#$'\xef\xbb\xbf'}"; fi          # not read_lines: see related_fit
   for new in "${RNEW[@]}"; do [[ $new =~ $re ]] && again+="${BASH_REMATCH[2]}$tab${BASH_REMATCH[3]}"$'\n'; done
   for line in "${old[@]}" "${RNEW[@]}"; do
-    i=$((i + 1)); [[ $line =~ $re ]] || continue
+    i=$((i + 1)); line="${line%$'\r'}"; [[ $line =~ $re ]] || continue
     words="${BASH_REMATCH[1]}"; name="${BASH_REMATCH[2]}"; fact="${BASH_REMATCH[3]}"
     [ "$i" -le "${#old[@]}" ] && [[ $again == *$'\n'"$name$tab$fact"$'\n'* ]] && continue          # given again
     if [ "$name" != "$last" ]; then
@@ -123,7 +124,7 @@ related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note 
     keep+=("$line"); [ -f "$RULES/$name.md" ] || cold+=("$words$n")
   done
   if [ "${#keep[@]}" = 0 ]; then rm -f "$RELATED" 2>/dev/null; elif [ "${#RNEW[@]}" -gt 0 ] || [ "${#keep[@]}" != "${#old[@]}" ]; then W=("${keep[@]}"); write_file "$RELATED"; fi
-  if [ "${#cold[@]}" -gt 0 ] && printf '%s\n' "${cold[@]}" | LC_ALL=C sort | awk "$RELATED_INDEX" > "$SI/write.tmp.$$" 2>/dev/null; then mv -f "$SI/write.tmp.$$" "$COLD/.related" 2>/dev/null
+  if [ "${#cold[@]}" -gt 0 ] && printf '%s\n' "${cold[@]}" | awk "$RELATED_INDEX" > "$SI/write.tmp.$$" 2>/dev/null; then mv -f "$SI/write.tmp.$$" "$COLD/.related" 2>/dev/null
   else rm -f "$COLD/.related" "$SI/write.tmp.$$" 2>/dev/null; fi
   RNEW=()
 }

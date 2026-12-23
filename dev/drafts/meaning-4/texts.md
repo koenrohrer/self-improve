@@ -12,7 +12,7 @@ List: `- More of your saved notes are found when you say it in other words.`
 - **Wrong notes did not become more frequent.** Of 200 ordinary requests, <s single, opus> and <s single, sonnet> bring up a note they do not need, <r single, opus> and <r single, sonnet> before; of 100 long ones, <s six, opus> and <s six, sonnet>, before <r six, opus> and <r six, sonnet>.
 - **With one or two topics outside the session** a note is now brought up less often than before, and no longer for every fifth request about something else.
 - **Your older notes** keep the words they have, which go on working, and get twelve requests at the next notes check, 40 notes at a time.
-- **What it costs.** Claude writes about 660 characters of examples for each note it saves, 460 before. Requests are not slower.
+- **What it costs.** Claude writes about 660 characters of examples for each note it saves, 460 before. A request takes less than 1 ms longer with Git Bash or on a Mac, and saving a note is not slower.
 - **The evidence.** Experiment <number>, on Windows Server 2025, Ubuntu 26.04 and macOS 15, with notes and requests that the session which built it had not tried.
 - **Not covered.** All notes and requests were made up by two models. Claude's examples fit requests by the same model best: of 100 requests by another model <s second, opus> and <s second, sonnet> bring up their note. No session with a real model was run, so it is not known whether Claude writes examples this good while it is busy with your work.
 

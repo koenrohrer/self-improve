@@ -111,7 +111,9 @@ def behaviour(plugin):
     ok("the words are kept as filled() writes them", h.text("self-improve/related.txt") == line("vpn", W[1], fact), h.text("self-improve/related.txt"))
     odd = "Größe und Maß of a crate – naïve, 5 % off"; h.note("crate", odd, "--with", "how wide is the box"); h.note("crate", odd, "--with", "how wide is the parcel"); rows = [x for x in h.text("self-improve/related.txt").splitlines() if x.startswith("crate\t")]
     ok("words given again replace those that were there, also beside a note with other letters than a to z", len(rows) == 1 and " parcel " in rows[0] and " box " not in rows[0] and rows[0].endswith("\t" + odd), rows)
-    h.run("note", "crate", "--remove", "Größe und Maß")
+    f = h.c / "self-improve/related.txt"; was = f.read_bytes(); f.write_bytes(b"\xef\xbb\xbf" + was.replace(b"\n", b"\r\n")); h.note("crate", "Another fact on crates", "--with", "stack them by two")
+    ok("a word list that an editor on Windows saved is still read", [x.split("\t")[0] for x in h.text("self-improve/related.txt").replace("\r", "").splitlines()] == ["vpn", "crate", "crate"], f.read_bytes())
+    h.run("note", "crate", "--remove", "Größe und Maß"); h.run("note", "crate", "--remove", "Another fact on crates")
     ok("then the list is empty", h.run("related").startswith("Every note"), h.run("related"))
     ok("four of its words name it, in other forms, two of them from two requests", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
     ok("the track record counts it for that topic, once per request", h.text("self-improve/track.new").splitlines()[-2:] == ["2026-12-08\tvpn"] * 2, h.text("self-improve/track.new"))
