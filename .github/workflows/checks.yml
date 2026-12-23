@@ -11,6 +11,24 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Third round of item 7. Append below jobs: of checks.yml. ddf8f833 and b929eb45c9044e991ede638ecd540d21fa2af954 are commits, 8101, 8102, 8103 is a list with commas,  is 1 for the set the rule was chosen on, else empty.
+  # The other jobs of checks.yml belong to it: condition 10 is read from their logs, so the checkout must have v's plugin.
+  meaning4:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+        seed: [8101, 8102, 8103]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", TRIAL: "", R: "ddf8f833", V: "b929eb45c9044e991ede638ecd540d21fa2af954"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive "$R" plugin | tar -x -C ../r && git archive "$V" plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/meaning-4/probe.py ../r/plugin ../v/plugin
   scripts:
     strategy:
       fail-fast: false
