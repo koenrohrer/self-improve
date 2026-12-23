@@ -33,7 +33,7 @@ single = lambda c: c["ordinary"] + c["ordinary, longer"]
 every = lambda c: single(c) + c["six ordinary in one"]
 def median(system, value): return statistics.median(value(p) for (s, _), p in runs.items() if s == system)
 def one(): return each(lambda p, r, s: (s["found"] >= 70 and p["set"]["requests"] == 100 and p["set"]["requests that share a word"] == 0, f"{r['found']} -> {s['found']} of {p['set']['requests']}"))
-def two(): return each(lambda p, r, s: (every(s) <= every(r) and single(s) <= single(r) + 4 and single(s) < single(p["counts r"]) and p["set"]["ordinary requests"] + p["set"]["longer ordinary requests"] == 200, f"all three {every(r)} -> {every(s)}, single ones {single(r)} -> {single(s)}, without words {single(p['counts r'])}"))
+def two(): return each(lambda p, r, s: (every(s) <= every(r) and single(s) <= single(r) + 4 and single(s) < single(p["counts r"]) and p["set"]["ordinary requests"] + p["set"]["longer ordinary requests"] == 200, f"all three {every(r)} -> {every(s)}, single ones {single(r)} -> {single(s)}, without words {single(p['counts r'])}, long ones {r['six ordinary in one']} -> {s['six ordinary in one']}"))
 def three(): return each(lambda p, r, s: (s["wrong"] <= r["wrong"], f"{r['wrong']} -> {s['wrong']}"))
 def four(): return each(lambda p, r, s: (s["same"] >= r["same"] - 1, f"{r['same']} -> {s['same']}"))
 def five(): return each(lambda p, r, s: (s["found, second writer"] >= r["found, second writer"] + 10, f"{r['found, second writer']} -> {s['found, second writer']}"))

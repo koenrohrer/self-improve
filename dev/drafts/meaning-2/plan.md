@@ -1,6 +1,6 @@
-# Draft: a note is found by requests that need it
+# Experiment 262: a note is found by requests that need it
 
-For the takeover session to number. Written before the counted run; the set in `set/` has not been scored. Item 7 of `dev/IMPROVEMENTS.md`: "of 100 requests that share no word with the note they need, at least 70 bring it up, and wrong notes do not rise; no download, no service". 0.2.132 (experiment 245) reached 53 and 42.
+Written before the counted run; the set in `set/` has not been scored. Item 7 of `dev/IMPROVEMENTS.md`: "of 100 requests that share no word with the note they need, at least 70 bring it up, and wrong notes do not rise; no download, no service". 0.2.132 (experiment 245) reached 53 and 42.
 
 ## Question
 
@@ -8,13 +8,15 @@ Does the prompt hook find at least 70 of 100 such notes, and bring up no more wr
 
 ## Arms
 
-- **r:** the joint state for 0.2.133 without this change, `side/base-133a` (`9dd80d46`): 0.2.132 with the time limit, the Windows lock, the guard gaps, the last letter repair and the first note. It looks notes up as 0.2.132 does. `--alone` and `--with` take two lists of words; a telling word counts two, any other one; four within one note name its topic.
-- **s:** r with `plugin.patch`. `--with` takes eight requests that need the note; `--alone` is gone. Their words, without the small ones, and the note's own are kept in the same file, `related.txt`. The index, which is built when a note is saved or a session starts, holds points for each word: `26.4 * log(T / d + .5) / sqrt(log(T + .5))`, T the topics that have words, d those that have this word. A word of more than half the topics is left out. 100 points within one note name its topic. A request with more than ten known words needs 5 more points for each one above ten. A topic's bare name, and two of its key words where all its notes have words, need 60 of the 100 beside them.
+- **r:** the commit before this change in `side/stack-133`, which holds the changes of 0.2.133 one by one on 0.2.132: that of experiment 261 (`win-stop`, still to come; `a25fd684`, experiment 260, in the trial). It looks notes up as 0.2.132 does. `--alone` and `--with` take two lists of words; a telling word counts two, any other one; four within one note name its topic.
+- **s** (v in the list of the round)**:** the last commit of `side/stack-133`, r with this change (`d3fe097c` in the trial; it is made anew on 261). `--with` takes eight requests that need the note; `--alone` is gone. Their words, without the small ones, and the note's own are kept in the same file, `related.txt`. The index, which is built when a note is saved or a session starts, holds points for each word: `26.4 * log(T / d + .5) / sqrt(log(T + .5))`, T the topics that have words, d those that have this word. A word of more than half the topics is left out. 100 points within one note name its topic. A request with more than ten known words needs 5 more points for each one above ten. A topic's bare name, and two of its key words where all its notes have words, need 60 of the 100 beside them.
 - Notes with the two lists of 0.2.132 go on working, and `si.sh related` lists them, so the notes check gives them their requests.
 
 ## Seen before the plan
 
 All on the tuning set (`dev/meaning/`; r's lists for it are in `tune/`): 120 notes, 120 requests by Opus, 100 by Sonnet, 200 ordinary requests of 12 words and 100 of 16 words on average, 60 requests that share words, 50 long ones, each six ordinary requests in one. Counted by the hook itself, in a trial of the probe with this set in place of the new one (`ci/meaning5-trial`, seeds 51 to 53, Windows Server 2025, Ubuntu 26.04, macOS 15): the counts were the same in all nine runs. An ordinary request took 2.0 ms less than with r on Windows, 0.8 to 1.0 less on Ubuntu, 0.6 to 0.9 less on macOS; without words 0.2 to 0.8 more. The long request was 0.03 to 0.11 s faster. By `judge.py` conditions 1 to 8 held there, with 70 of 120 for the first. That trial was on `da5403a6`. It was run once more on `9dd80d46` (`ci/meaning6-trial`, same seeds): every count the same in all nine runs, conditions 1 to 8 held; with words 1.7 to 2.0 ms less on Windows, 0.4 to 0.6 on Ubuntu, 0.7 to 0.8 on macOS, without words 0.1 to 0.4 more.
+
+A trial of the counted run itself, on the commits of the stack (`a25fd684` and `d3fe097c`, seeds 7901 to 7903, run 51228140613 of `ci/count-meaning-trial`), with the tuning set cut to the size of the new one by a fixed rule: every sixth request by Opus and every second short ordinary request left out. All conditions held, the counts the same in all nine runs. With words by Opus and by Sonnet: found 38 to 71 and 32 to 71 of 100, second writer 36 to 48 and 29 to 63, ordinary 18 to 18 and 17 to 20 of 200, long ones 33 to 16 and 31 to 15 of 50, wrong 10 to 5 and 9 to 9, same 52 to 54 and 55 to 57. **Condition 1 held by one request and condition 3 by none to spare, on the set the rule was chosen on.** That either fails on the new set is a real possibility.
 
 | | found, of 120 by Opus | found, of 100 by Sonnet | ordinary, of 200 short | of 100 longer | six in one, of 50 | wrong | same, of 60 |
 |---|---|---|---|---|---|---|---|
@@ -38,7 +40,9 @@ All on the tuning set (`dev/meaning/`; r's lists for it are in `tune/`): 120 not
 
 ## Counting
 
-`probe.py <plugin of r> <plugin of s>`, SEED x three not used before (not 1, 9, 31, 32, 41 to 53, 901 to 905, 2451 to 2453), on Windows Server 2025, Ubuntu 26.04 and macOS 15. SEED puts the topics in another order, which decides ties only: the runs repeat one result on three systems and are not independent samples. No session is started. `judge.py` reads the output and applies the list below.
+`probe.py <plugin of r> <plugin of s>`, SEED 7011, 7012 and 7013, on Windows Server 2025, Ubuntu 26.04 and macOS 15: nine jobs, `run.yml`, in one run of the checks workflow with all its other jobs, on a checkout that has s's plugin. SEED puts the topics in another order, which decides ties only: the runs repeat one result on three systems and are not independent samples. No session is started. `judge.py <folder>` reads the logs of all jobs of that run and applies the list below. Condition 9 is read from the logs of the 44 jobs that check the scripts (`scripts`, `hook-text`, `windows`, `windows-without-git-bash`, `copilot-windows`); `docs` and `page` are not among them. A run that lacks a line, or a job without a log, is a NO.
+
+The row `six ordinary in one` takes every ordinary request of a set, dealt out over 50 long ones. The set has 200, so each long one here holds four, not six as on the tuning set.
 
 ## What follows, fixed beforehand
 
