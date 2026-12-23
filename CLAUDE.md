@@ -6,6 +6,10 @@ improves it, adds to it and prunes it, without being asked for each step.
 **Start here:** `dev/HANDOFF.md` (where things stand, and the rules that are never bent), then `dev/PRINCIPLES.md`,
 `dev/RELEASING.md` and the work list in `dev/IMPROVEMENTS.md`.
 
+**We use what we release.** The plugin is installed on the owner's computer. After each release, update it there with
+`claude plugin update self-improve`, and check that the installed version is the released one. If the plugin does something
+wrong or annoying in daily work, add it to `dev/IMPROVEMENTS.md` with what happened.
+
 ## Claude may do alone
 
 - Merge to `main` and push it, never by force.
