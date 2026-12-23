@@ -538,7 +538,7 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
     if [ "$at" -gt 0 ]; then case ${part:0:500} in *$'\n'*) part=${part#*$'\n'} ;; esac; fi
     find_secret "$part"
     [ -z "$KIND" ] && [ "$next" -lt "$n" ] || return 0
-    # hooks.json gives the guard ten seconds and then lets the write through: a text that takes longer is refused instead
+    # hooks.json gives the guard 30 seconds, and past them the app lets the write through: a text that takes longer than 7 is refused instead
     [ "$SECONDS" -lt 7 ] || { KIND="$LATE"; return 0; }
     at=$next
   done
