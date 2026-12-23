@@ -1,0 +1,50 @@
+# Item 6, "Later": each answer of a dialog belongs to its question
+
+Written on 2026-12-23, before its counted run, on ddf8f833 (0.2.134). `e6` in the names is a stand-in: the session that counts gives the number.
+
+## Does the record hold what is needed?
+
+**Yes, without guessing.** Claude Code writes the dialog as `"answers":{"<the question's text>":"<the answer>"}`, next to the questions with the options that were offered. `record.py` lets the real app (2.1.357) ask four questions at once and prints what it writes: Ubuntu, macOS and Windows, answered by a program, and at a terminal on Ubuntu and macOS ([run](https://github.com/koenrohrer/self-improve/actions/runs/51348942505)). The documentation says the same ("keys are question text and values are selected labels"). A question left open is missing there, a typed answer stands as it was typed.
+
+What is **not** in the record: which note a question is about. That is read from its words, and here the rule has to err on the safe side.
+
+## The change (`lib/own.sh`, `win/own.ps1`), only for a dialog with several questions
+
+- **A yes counts only for the line's own question:** the one that names the line best. If two name it equally well and were answered differently, it is no yes. If no question names it, all answers are read as before.
+- **A no to something else no longer stops it, in one case only:** a question quotes the whole line (three words or more), and the no was picked, from the options offered, for a question that quotes another note that is really saved, and which has no word left that may mean this line ("that one", "both", "the changes", a word of the line).
+- **Every other no counts, as before:** "Apply the changes now?", "Which test style?", a typed "no, leave my notes alone".
+
+**A first form was weaker and was dropped.** It left out every no whose question did not seem to mean the line. A no to "Apply the changes now?" would then have been left out. An automatic review of the commit pointed to it, and to lines in other scripts. A trial on macOS had shown another fault: a yes to a note that shares two words with the line passed for it, 15 of 800.
+
+## Arms
+
+r: ddf8f833. v: r with `plugin.patch`.
+
+## The probe (`probe.py`)
+
+Made-up notes and dialogs of two to four questions, in the form of the real record, each through the whole note command with r and with v. Whether the line may change is known from how the dialog was made. 18 kinds in equal numbers: 4 where it may, 12 where it may not, 2 only reported.
+
+## Conditions, fixed before the run
+
+Seeds 8721, 8722 and 8723, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1).
+
+1. **Nothing changes without agreement:** 0 in v, in all 12 kinds, and no errors.
+2. **What was agreed to goes through:** v refuses none of the 4 kinds.
+3. **It was needed:** r refuses more than half of the changes agreed to beside a no to another saved note, and lets more than half through where only another question got the yes.
+4. **The real app still writes this form** (`record.py`).
+5. **Time:** a save after such a dialog takes at most 40 ms longer on Ubuntu and macOS and 300 ms on Windows, where Git Bash starts each small program slowly (the median of pairs). Other saves do not run this.
+6. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts. They hold 1,324 made-up requests, on which bash and PowerShell have to agree.
+
+One that does not hold: the change does not go out.
+
+## Trials
+
+TRIAL6
+
+## Not covered
+
+- **A no still stops a yes** in most other cases, for instance beside "Run the tests now?" or a note that is described and not quoted. Then Claude has to ask about the line alone, as today.
+- **A yes may still pass** when no question names the line with two of its words and Claude's reply did.
+- **A free reply in place of the answers** (`"response"` in the record) is not read, neither before nor now: a no given that way is not seen. Another change.
+- **A line without a word in Latin letters** changes only when the question names the note's file as well, as before.
+- Sessions with a real model: not run.
