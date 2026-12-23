@@ -1,0 +1,27 @@
+diff --git a/hooks/lib/own.sh b/hooks/lib/own.sh
+index 6017df92..8c32b21b 100644
+--- a/hooks/lib/own.sh
++++ b/hooks/lib/own.sh
+@@ -132,11 +132,12 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
+   local s o
+   for s in "\$$1" "\${$1}"; do o=""; while [[ $c == *"$s"* ]]; do o+="${c%%"$s"*}$2"; c="${c#*"$s"}"; done; c="$o$c"; done
+ }
++own_a1() { N="$1"; case $OSTYPE in msys*|cygwin*) N="${N//$'\xa0'/$'\xa1'}" ;; esac; }      # N = a text that is only judged, without the byte A0: many letters end in it, and with no language set =~ in Git Bash takes it for a blank. The next letter does as well
+ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";", where the note commands it begins with have lost their
+   # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at; PowerShell quotes in another way, there all of it does
+   local v m end body out="" parts=() nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
+   # no ${v//}: bash 3.2 needs 26 s for it at 40 KB. %b leaves the backslash in front of a quote, and in JSON every quote has one
+-  printf -v v '%b' "$1"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}"
++  printf -v v '%b' "$1"; own_a1 "$v"; v="$N"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}"
+   in="([^\"\\\`\$]|\\\\.|$var)*"; w="([A-Za-z0-9_./~:@%+=,-]|\"$in\"|'[^']*'|$var)+"
+   pre="^[[:space:]]*((cd[[:blank:]]+$w|[A-Za-z_][A-Za-z0-9_]*=($w)?)[[:blank:]]*(&&|;|$nl)[[:space:]]*)*"
+   note="^bash[[:blank:]]+(\"${in}si\\.sh\"|'[^']*si\\.sh'|([A-Za-z0-9_./~:-]|$var)*si\\.sh)[[:blank:]]+note([[:blank:]]+$w)*"
+@@ -230,7 +231,7 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+     case "$tool" in
+       Bash|PowerShell) dir=""; case "$f" in "$RULES"/*) dir=".claude/rules" ;; "$COLD"/*) dir="self-improve/notes" ;; esac
+         own_late && return 0
+-        own_shell "$cmd" "$name" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
++        own_a1 "$name"; own_shell "$cmd" "$N" "$dir"; i=$?; shopt -u nocasematch; [ "$i" = 0 ] || continue; text="" ;;
+       Write) jfield content; text="$V" ;;
+       *) # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
+         text=""
