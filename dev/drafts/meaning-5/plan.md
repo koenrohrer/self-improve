@@ -40,6 +40,21 @@ All earlier numbers, r -> t; the misses against the conditions below are in bold
 
 So of three sets it passes one. What speaks for it is the sum of the two held-back ones: 312 of 400 found against 277, 250 of 400 against 224 with the second writer's requests, 46 and 46 of 800 ordinary ones, `wrong` 21 against 22. A lead that was picked for its good numbers usually does worse the next time.
 
+### Homes with fewer topics: more found, and more brought up for nothing
+
+Measured with the hook itself on 2026-12-23, after the third set was committed and without it: topics drawn at random from the first and second set, the examples of both writers. "Something else" is half ordinary requests and half requests about topics that this home has no notes on. No condition covers this, and nothing was changed because of it.
+
+| Topics outside the session | found, r | found, t | named for something else, r | t |
+|---|---|---|---|---|
+| 1 | 73 of 158 | 83 | 4 of 1,920 | 6 |
+| 2 | 56 of 160 | 62 | 4 of 960 | 7 |
+| 3 | 133 of 244 | 118 | 11 of 960 | 6 |
+| 5 | 424 of 802 | 546 | 28 of 1,920 | 62 |
+| 10 | 345 of 544 | 377 | 24 of 640 | 36 |
+| 20 | 333 of 528 | 373 | 18 of 320 | 24 |
+
+With three topics t finds fewer. From five on it finds more, and more notes come up that nobody needs: 122 of 2,880 with t, 70 with r. The held-back set has 30 topics, and all of its requests for notes are about topics that are there, so the count does not show this. The plan of s gave other numbers for r with one or two topics (79 and 76 percent found, 11 and 22 percent named for something else). They came from a model in Python; the hook does not confirm them.
+
 ## Material
 
 `set/`: 30 topics that no set before it used (213 names were ruled out), 120 notes, 100 requests by Opus and 100 by Sonnet that share no word with their note, 100 short and 100 longer ordinary requests, 60 that share words, and `eight-opus.json` and `eight-sonnet.json`: eight example requests for each note in the wording of 0.2.134. Made by the briefs of the two sets before, by ten fresh agents of the same two models (`claude-opus-5-6`, `claude-sonnet-5-6`); those who wrote the examples saw the notes and the instruction only. Committed before any plugin was scored on it, and after the plugin change (`1bb8a03d`).
@@ -72,6 +87,7 @@ This session knows the names of the topics and what a script says about the shap
 
 ## What a pass would not show
 
+- Homes with fewer topics, and requests about topics without notes: see the table above. There t brings up more notes that nobody needs.
 - This is the third held-back set for this item. Three tries make it easier for one of them to pass by chance. The numbers of all three are reported together, whatever comes out.
 - No session with a real model: whether Claude writes requests this good while it is busy with the user's work, and how often it leaves them out.
 - No request by a person. All of the material is made up by two models, in English.
