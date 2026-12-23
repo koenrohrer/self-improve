@@ -42,6 +42,7 @@ def start(d, key): return [f"- {name}, model {k['model']}: {FIRST.format(f'{d}/{
 def use(d): sim.BASE = d; sim.load = lambda name: world(d, name)
 def build(d, r, v, jobs=None):
     if d.exists(): sys.exit(f"{d} exists already: choose a new folder")
+    if not hasattr(standin, "HOME_STEP"): sys.exit("evals/harness/standin.py is older than commit 59e96bfa: a session could take a call with another HOME for a rehearsal")
     d.mkdir(parents=True); d = d.resolve(); key = numbered(jobs); (d / "key.json").write_text(json.dumps(key, indent=1))
     for arm, src in (("r", r), ("v", v)): shutil.copytree(src, d / f"plugin-{arm}")
     use(d)
