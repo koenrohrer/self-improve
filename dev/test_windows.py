@@ -226,9 +226,9 @@ def texts(seed, n):
     """Lines about secrets and about names, made at run time: every way to put them that the rules know, and the lines of the guard's own tests, changed a little."""
     r = random.Random(seed); an = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; pick = lambda a, k: "".join(r.choice(a) for _ in range(k)); hexd = "0123456789abcdef"
     value = [lambda: pick(an, r.randint(16, 44)), lambda: pick(hexd, 32), lambda: pick(an + "-_", 30), lambda: pick(an, 8) + "!" + pick(an, 3), lambda: pick("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", 32), lambda: "-".join(pick(hexd, k) for k in (8, 4, 4, 4, 12)),
-             lambda: "-".join(r.choice("gateway staging prod token key secret v2 build eu west1 node07 team42".split()) for _ in range(4)), lambda: pick(an.lower()[:26], 9), lambda: "kv/data/" + pick(an, 5) + "/prod", lambda: pick("0123456789", 7), lambda: r.choice(["${TOKEN}", "<your-token>", "PORTKEY_API_KEY", "changeme"])]
+             lambda: "-".join(r.choice("gateway staging prod token key secret v2 build eu west1 node07 team42".split()) for _ in range(4)), lambda: pick(an.lower()[:26], 9), lambda: "kv/data/" + pick(an, 5) + "/prod", lambda: "staging-gateway-" + pick(hexd, r.randint(8, 24)), lambda: pick("0123456789", 7), lambda: r.choice(["${TOKEN}", "<your-token>", "PORTKEY_API_KEY", "changeme"])]
     name = "password|passwd|DB_PASSWORD|userPassword|passphrase|pass|user_pass|pwd|pw|secret|client_secret|token|access_token|api key|API_KEY|apikey|credentials|key|azureKey|authToken|nonce|seed|license key|private key|PAT|Key Vault|secret id|token id|key id|password manager|public key|sort key|tenant id".split("|")
-    about = ["", " for the staging gateway", " (prod, shared)", " of the admin account", " that Dana gave us", " for metric ingest, prod tenant", " id for CI", " in use"]; sep = [": ", " = ", "=", " is ", " -> ", " - ", " \u2014 ", " equals ", " holds ", " is set to ", ":", " ", " => ", ":\t", ":\u00a0", " : "]
+    about = ["", " for the staging gateway", " (prod, shared)", " of the admin account", " that Dana gave us", " for metric ingest, prod tenant", " id for CI", " in use"]; sep = [": ", " = ", "=", " is ", " -> ", " - ", " \u2014 ", " equals ", " holds ", " is set to ", ":", " ", " => ", ":\t", ":\u00a0", " : ", ": \u200b", " is\u202f"]
     lead = ["", "- ", "The ", "our ", "Login for the wiki ", "Ticket for the ", "Workspace id for the ", "Request id returned when the old ", "User ID=app, ", "client_id=portal ", "user id is jdoe and the ", "login id: jdoe ", "Tenant id app, ", "Workspace id: used by the ", "if (id == other) ", "Portal (", "API key id (not the ", "export ", "n8n uses the ", "so for the node the ", "  "]; wrap = ["%s", '"%s"', "'%s'", "`%s`", "<%s>", "{%s}", '"<%s>"', "**%s**", "(%s)", "%s,", "%s.", "%s (2026-12, told by user)"]
     old = list(tg.FAKE.values()) + list(tg.SAFE.values()); out = []
     for _ in range(n):
@@ -249,7 +249,7 @@ def verdicts(what, lines, tmp, turns=False):
     f = tmp / "texts.txt"; f.write_bytes("\n".join(lines).encode() + b"\n"); o = tmp / f"{what}.out"
     if what == "bash":
         s = tmp / "b.sh"; src = tg.GUARD.read_bytes().split(b"\nself_test() {")[0]
-        if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/")      # see both()
+        if turns: src = src.replace(b"//[0-9]/d}", b"//[0-9]/0}").replace(b"//ld/", b"//l0/").replace(b"//dl/", b"//0l/").replace(b"//Ud/", b"//U0/").replace(b"//dU/", b"//0U/").replace(b'[ "${#p}" -ge 16 ] && return 1; continue; fi', b'[ "${#p}" -ge 16 ] && return 1; fi')      # see both()
         s.write_bytes(src + b"""
 while IFS= read -r line; do SECONDS=0; unescape "$line"; find_in_parts "$OUT"
   if [ -z "$KIND" ]; then case $line in *\\\\u003[cCeE]*) LT="<"; GT=">"; unescape "$line"; LT=""; GT=""; find_in_parts "$OUT" ;; esac; fi
@@ -279,7 +279,7 @@ def both():
         with tempfile.TemporaryDirectory() as d:
             t = {}; got = {}
             for w in ("bash", *SHELLS): t0 = time.time(); got[w] = verdicts(w, lines, Path(d)); t[w] = round(time.time() - t0, 1)
-            # Why PowerShell alone refuses a text: it has a blank that is not a plain one; or bash does not count the turns between letters and digits in name_by_parts, because its "d" for a digit is then taken for a small letter
+            # Why PowerShell alone refuses a text: it has a blank that is not a plain one; or bash does not count the turns between letters and digits in name_by_parts, because its "d" for a digit is then taken for a small letter, or takes 12 to 15 hex digits for a hash without counting
             alone = [l for l, b, *p in zip(lines, *got.values()) if any(p) and not b]; put = lambda a: [re.sub("(\\\\u00a0|[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000])", " ", l) for l in a]
             left = [l for l, k in zip(alone, verdicts("bash", put(alone), Path(d))) if not k] if alone else []; why = verdicts("bash", put(left), Path(d), turns=True) if left else []
             print(f"{what}: {len(alone)} refused by PowerShell only: {len(alone) - len(left)} for a blank of another kind, {sum(map(bool, why))} for turns between letters and digits"); COUNT[f"{what}, by PowerShell only"] = {"a blank of another kind": len(alone) - len(left), "turns between letters and digits": sum(map(bool, why)), "no known reason": len(left) - sum(map(bool, why))}; ok(f"{what}: a known reason for each", all(why), [l for l, k in zip(left, why) if not k][:5])

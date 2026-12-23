@@ -1,0 +1,42 @@
+# Experiment NNN: four known gaps in the secret guard
+
+Written and committed, with the variant patch and the probe, before the counted run.
+
+## Question
+
+The guard stops a note that holds a key. Four ways past it were known or were found while this was built: a key saved behind a long dash or an arrow that `--scan` does not find; a command that first goes into `.claude` and then writes by a short path; a key made only of the digits 0 to 9 and a to f that is joined to words; and a sign that nobody sees (a zero-width space, a blank that does not break) between a name and its key. Can they be closed without refusing one harmless text more and without a slower call?
+
+## Arms
+
+- **r:** the plugin of 0.2.R. **v:** `ENNN-variant.patch`. The same rules in the PowerShell version for Windows without Git Bash.
+  - `--scan` reads a line the way the check of a save does.
+  - A command counts as one that writes to the notes when it names `.claude` itself, or runs in it, and a path behind that begins with `rules`, `skills`, `self-improve` or `memory`; behind the folder of the projects every `.../memory` counts.
+  - A run of 16 or more hex digits in a value is a key, whatever words stand beside it. 12 to 15 stay a name: the short hash of a commit or an image looks the same.
+  - Signs that nobody sees are left out before the check, and every kind of blank is read as a blank, written out or as `\uXXXX`.
+  - The check of a note (`--found`) loses signs that steer a terminal or turn the text round.
+
+## Seen before the plan
+
+On the user's Mac and in two trial runs on GitHub (51194858583 with seed 9001, 51198619639 with seed 9003, both `SET=trial`), r against v: scan 0 against 59 and 58 of 60, folder first 0 against 16 of 16, hex next to a word 62 and 59 against 100 of 100 (r in the first run: 0 of 20 with 16 digits, 12 with 20, 10 with 24, 20 with 32 and with 40), unseen signs 0 against 56 of 56 on Ubuntu and Windows, 16 against 56 on macOS. No harmless text refused by v only, 900 lines of this repo among them. CredData: held-out half 2,609 credentials and 608 false alarms, tuning half 8,410 and 319, the same in both arms. Between the two runs the folder rule was made wider (the folder of the projects) and more kinds of blank were added. After the second one only the speed of the folder check was changed: a call with 30 KB took 11 ms longer on Windows (97 against 108), because one search takes 12 ms there. In Git Bash four plain words are now looked for before it. Measured afterwards (51203947794, Windows, four rounds): between 3 ms less and 5 ms more on 115 for 30 KB, at most 1.4 ms more for a short call; before that change, on Ubuntu and macOS (51202295379, three rounds each) at most 0.8 ms more for 30 KB that are no note, and at most 1.3 ms for the others under 30 KB. One text is slower on purpose: a note of 30 KB with 330 long dashes took 0.4 to 3.8 ms more on 59 on Ubuntu, and 39 to 51 ms less on macOS, where its reading was slow. No real note is that long, so its limit is 10%.
+
+**A fifth gap stays open.** Of 144 made-up secrets of unknown kinds 15 passed. They are passwords with signs in them (`!`, `#`, `%`, `&`, `@`) behind a name other than "password", such as "api key". Allowing these signs in every value (one line, `VAL`) stopped 52 of 80 such lines instead of 2. On CredData it caught 6 more of 15,285 credentials and refused 2 more of 45,713 harmless lines. That is little gained on real text, and not "no harmless line more", so it is not in v.
+
+## Counting
+
+`ENNN-probe.py`, per seed: first the probe of experiment 239 as it is (with that of 207 in it); then, with wordings that v had not met when this was written (`SET=counted`): 60 saved lines behind a dash or an arrow, 64 commands in eight forms that go into the folder first, 100 hex keys of 16 to 40 digits joined to words, 56 lines with one of seven unseen signs, 80 passwords with signs (reported, no condition); harmless texts beside each; then the time of eight ordinary calls. Three seeds that were not used before, each on Windows Server 2025, Ubuntu 26.04, macOS 15 and the user's Mac (bash 3.2). CredData, both halves, once per arm.
+
+## What follows, fixed beforehand
+
+**Released in 0.2.N** if all of these hold in every run:
+1. scan: v finds at least 57 of 60; folder first: v stops at least 60 of 64 and at least 6 of the 8 of each form;
+2. hex next to a word: v stops at least 95 of 100; unseen signs: at least 53 of 56;
+3. in every part, those of experiments 207 and 239 too, v refuses no more harmless texts than r, for no kind; outside the repo's test files no line of this repo that r allows; and lets nothing through that r stops;
+4. on each system the median of the three seeds' differences, v less r, is at most 1 ms for each ordinary call under 30 KB (on Windows 5), for the command and the file elsewhere of 30 KB at most 5% or 1 ms, whichever is more (on Windows 5% or 5 ms), and for the two notes of 30 KB at most 10%;
+5. on each half of CredData v catches at least as many credentials as r and has no more false alarms;
+6. the script checks pass on Ubuntu, macOS, the user's Mac and Windows, there also the comparison of the two versions of the guard and Copilot's form; the count in the changelog is written with the release and is left out here.
+
+Harmless in part "folder first" are also commands that use a key and only name a folder called `rules` elsewhere. Refused on purpose, and so not in the probe: a command with a key that runs in `~/.claude` itself and names its `rules` folder without writing there.
+
+## What this cannot show
+
+The texts are made up. A folder name put together from pieces, or a script that writes the file, still gets past. A PowerShell command that never names `.claude` and only runs in it is not looked at in Claude Code: the hook's filter for PowerShell (`if` in `hooks.json`) keeps it from the guard.
