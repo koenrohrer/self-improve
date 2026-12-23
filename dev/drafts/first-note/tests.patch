@@ -299,7 +299,7 @@ index 74ca14b1..1c69fab3 100644
  b = saved("clean up my notes"); o = b.run("undo", env={"CLAUDECODE": "1"})[1]; ok("own lines: from Claude Code without an id it is asked for", "--session" in o and o.startswith("Not undone:"), o)
  b = saved("clean up my notes"); o = b.run("undo")[1]; ok("own lines: typed in a terminal undo is as before", o.startswith("Undone:") and "Quotas" not in b.read("rules/gateway.md"), o)
 diff --git a/dev/test_windows.py b/dev/test_windows.py
-index b7ce3aae..f0cd838f 100644
+index b7ce3aae..05194e2e 100644
 --- a/dev/test_windows.py
 +++ b/dev/test_windows.py
 @@ -90,7 +90,8 @@ def sequences(shell, seeds):
@@ -363,7 +363,7 @@ index b7ce3aae..f0cd838f 100644
          ok(P + "a session is told what does not work here and how to run the commands", "has no Git Bash" in out and "needs Git for Windows" in out and str(plug / "hooks/win/si.ps1").replace("\\", "/") in out, out)
          rc, out, err = say("SessionStart", 0, 1, source="startup"); ok(P + "the second session gets no welcome", rc == 0 and "has no Git Bash" in out and W["W1"] not in out, out)
          rc, out, err = say("UserPromptSubmit", prompt="caf\u00e9"); ok(P + "a prompt gets the fixed reminder", (rc, out.strip(), err) == (0, W["FALLBACK_HEAD"] + W["FALLBACK_TAIL"] + W["SILENCE"], ""), (rc, out, err))
-@@ -329,8 +338,16 @@ def alone():
+@@ -329,8 +338,17 @@ def alone():
          was = {f.name: f.read_bytes() for f in (C / "self-improve").glob("*") if f.is_file()}; rc, out, err = say("UserPromptSubmit", prompt="Save these edits from my notes page (" + "k" * 24 + "):\n#a1 remove ~/.claude/rules/portkey.md\nold - x (2026-12, told by user)\nEnd of the edits."); ok(P + "edits copied from a page that Git Bash built get the fixed reminder and change nothing", (rc, out.strip(), err) == (0, W["FALLBACK_HEAD"] + W["FALLBACK_TAIL"] + W["SILENCE"], "") and was == {f.name: f.read_bytes() for f in (C / "self-improve").glob("*") if f.is_file()}, (rc, out, err))
          for ev in ("Stop", "SubagentStart", "PostToolUseFailure", "PreCompact"): ok(P + f"the {ev} hook is quiet", say(ev) == (0, "", ""), say(ev))
          # saving
@@ -376,13 +376,14 @@ index b7ce3aae..f0cd838f 100644
 +        for want, l in ((True, [x[0] for x in env_["ASKS"]]), (False, [x[0] for x in env_["FOUR"]] + env_["NOT_ASKED"])):
 +            for x in l: rc, out, err = say("UserPromptSubmit", prompt=x, session_id="m-1"); wrong += [(x, out, err)] if ((read("self-improve/fails/m-1.asks") or b"").endswith(b"=\nyes\n"), W["ASKED_YES"] in out) != (want, want) or err else []
 +        ok(P + "the messages that are a yes themselves are marked, the others are not", not wrong and len(env_["ASKS"]) > 9, wrong)
-+        say("UserPromptSubmit", prompt="remember that builds are kept for thirty days", session_id="m-1"); rc, out, err = note("note", "builds", "--ok", "--session", "m-1", facts="Builds are kept for thirty days"); say("UserPromptSubmit", prompt="thanks", session_id="m-1"); rc, out2, err2 = note("note", "builds", "--ok", "--session", "m-1", facts="The build server is called otter"); ok(P + "such a yes saves at once, and is over with the next message", out.startswith("Saved: Builds are kept") and out2.startswith("Proposed: The build server") and b"otter" not in read("rules/builds.md"), out + err + out2 + err2); (C / "rules/builds.md").unlink()
++        kept = {f: read(f) for f in ("self-improve/history.md", "self-improve/log.md")}      # the checks below count the changes
++        say("UserPromptSubmit", prompt="remember that builds are kept for thirty days", session_id="m-1"); rc, out, err = note("note", "builds", "--ok", "--session", "m-1", facts="Builds are kept for thirty days"); say("UserPromptSubmit", prompt="thanks", session_id="m-1"); rc, out2, err2 = note("note", "builds", "--ok", "--session", "m-1", facts="The build server is called otter"); ok(P + "such a yes saves at once, and is over with the next message", out.startswith("Saved: Builds are kept") and out2.startswith("Proposed: The build server") and b"otter" not in read("rules/builds.md"), out + err + out2 + err2); (C / "rules/builds.md").unlink(); [(C / f).write_bytes(b) for f, b in kept.items()]
 +        call = lambda tool_, **inp: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": tool_, "tool_input": inp}, env)
 +        x = [call("Write", file_path=str(C / "self-improve/fails/s-1.asks"), content="yes"), call("PowerShell", command=f"'yes' >> '{C / 'self-improve/fails/s-1.asks'}'"), call("PowerShell", command=f"'{{}}' | & \"{plug}\\hooks\\win\\si.ps1\" prompt")]; ok(P + "ask mode: a session cannot write the yes itself, nor play the prompt hook", all("noted by the plugin's own hook alone" in y[1].replace("\\u0027", "'") for y in x), x)
          (C / "self-improve/settings.md").write_bytes(b"\xef\xbb\xbfmode: auto\r\ncap: 30\r\n")
          rc, out, err = note("note", "Portkey", "--session", "s-1", facts="  Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` 100%\r\n\r\nsecond fact"); one = read("rules/portkey.md")
          ok(P + "accents, arrows and signs are saved as they were told, settings with a byte-order mark and Windows line ends are read", "Saved: Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` 100% -> " in out and "Saved: second fact" in out and "- Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` 100% (2026-12, told by user)\n- second fact (".encode() in one and "added \"second fact\"" in read("self-improve/log.md").decode(), out + err + str(one))
-@@ -368,8 +385,10 @@ def alone():
+@@ -368,8 +386,10 @@ def alone():
          for name, turns, answer, good in (("on the first turn", ["tidy up"], "tidy up", 0), ("without the answer named", [Q, "yes, do that"], None, 0), ("with words the user did not write", [Q, "yes, do that"], "sure", 0), ("after a no", [Q, "no, keep it"], "keep it", 0), ("after their yes", [Q, "Yes, do that!"], "yes, do that", 1), ("when they ask for it themselves", ["forget the note about the port of Z\u00fcrich"], None, 1)):
              lock(*turns); rc, out, err = change(*(["--answer", answer] if answer else [])); tries.append((good, F.read_bytes() != base)); ok(P + f"ask mode, a told line {name}: {'changed' if good else 'not changed'}", out.startswith("Saved: the port is 2" if good else "Not changed: the user told you this line") and (F.read_bytes() != base) == bool(good) and not err, out + err)
          lock(Q, "yes, do that"); rc, out, err = change("--answer", "yes, do that", sid="s-9"); say("UserPromptSubmit", prompt="x", session_id="s-9"); at = (C / "self-improve/fails/s-9.at").exists(); rc, out2, err = change("--answer", "yes, do that", sid="s-9"); ok(P + "ask mode, no such session: refused; one without a record: the answer is taken as given", "No session with the id s-9" in out and at and out2.startswith("Saved:"), (out, at, out2, err))
