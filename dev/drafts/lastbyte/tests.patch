@@ -1,0 +1,25 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 270d6b19..32550bfb 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -2675,6 +2675,20 @@ else:
+     t0 = time.time(); out = start(b, "codex", "startup")[1]; agent_ms = (time.time() - t0) * 1000
+     ok("agents: also when every line has to be checked alone, with the secret left out", agent_ms < 8000 and "rule 1 " in out and "a1B2c3" not in out, f"{agent_ms:.0f} ms")
+ 
++# --- the last byte of a text (item 44): with no language set, =~ in Git Bash takes the byte A0 for a space, so "\u00e0" (C3 A0) and "\u05e0" (D7 A0) lost it. Only the last check fails on other systems too
++lb = Box(); lb.write("self-improve/settings.md", "mode: auto\ncap: 300\npage_refresh: off\n")
++def tongue(mode, *a, stdin="", cwd=None, **e): return subprocess.run([BASH, str(SI), mode, *a], input=stdin.encode(), capture_output=True, cwd=cwd or lb.proj, env={**{k: v for k, v in os.environ.items() if k != "LANG" and not k.startswith("LC_")}, "HOME": str(lb.home), "USERPROFILE": str(lb.home), "SELF_IMPROVE_TODAY": TODAY, "CLAUDE_PLUGIN_ROOT": str(PLUGIN), **e}).stdout.replace(b"\r\n", b"\n")
++ends = [(x + bytes([i])).decode() for x in (b"\xc3", b"\xd7") for i in range(128, 192)]; said = [f"machine {i} is called ab{c}" for i, c in enumerate(ends)]
++for name, e in (("no language", {}), ("plain C", {"LC_ALL": "C"})):
++    o = [tongue("note", "names", stdin="\n".join(said) + "\n", **e), tongue("history", "1", **e), tongue("undo", **e)]; log = (lb.c / "self-improve/log.md").read_bytes().replace(b"\r\n", b"\n")
++    lost = {w: [f"{ord(c):04X}" for c, t in zip(ends, said) if a + t.encode() + z not in x] for w, a, z, x in (("Saved", b"Saved: ", b" -> ", o[0]), ("log", b'added "', b'"\n', log), ("history", b"names  ", b"\n", o[1]), ("Undone", b"no longer saved: ", b" -> ", o[2]), ("log of undo", b"(", b")\n", log))}
++    ok(f"last byte, {name}: every letter that ends in 80 to BF stays whole in the answers, the change log and the history", not any(lost.values()), str(lost)); (lb.c / "self-improve/log.md").unlink()
++fo = lb.root / "voil\u00e0"; fo.mkdir(); git(fo, "init", "-q"); (fo / "conventions.md").write_text("# Team\n- Tabs, not spaces\n"); tongue("repo-off", cwd=fo)
++ok("last byte: a repo whose folder ends in such a letter stays switched off", b"switched off for this repo" in tongue("note", "ports", "--dir", fo.as_posix(), stdin="the port is 81\n", cwd=fo) and not list(lb.c.glob("**/ports.md")) and "voil\u00e0\n".encode() in tongue("status"))
++tongue("repo-on", cwd=fo); lb.write("self-improve/settings.md", f"mode: auto\npage_refresh: off\ncompany_notes: {fo.as_posix()}\n"); o = tongue("session-start", stdin=json.dumps({"session_id": "lb", "cwd": str(lb.proj), "source": "startup"})) + tongue("rules", stdin=json.dumps({"session_id": "lb", "cwd": str(lb.proj), "source": "startup"}))
++ok("last byte: a folder named in the settings that ends in such a letter is found", b"Tabs, not spaces" in o, o[-300:])
++ok("last byte: no pattern ends a text with [^[:space:]]", not [f.name for f in [SI, *(PLUGIN / "hooks/lib").glob("*.sh")] if ".*[^[:space:]])" in f.read_text(encoding="utf-8")])
++
+ bad = [r for r in results if not r[1]]
+ for name, good, detail in bad:
+     print("FAIL", name, "\n    ", detail.strip()[:600])

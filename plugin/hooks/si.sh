@@ -63,6 +63,7 @@ STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
 EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
 HAVE_INPUT=
 BARE_NOTES=
+INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
 
 # ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
 today() {  # sets T
@@ -122,7 +123,7 @@ read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order ma
 }
 setting() {  # setting KEY DEFAULT -> sets V from settings.md (last matching line wins)
   V="$2"
-  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*[^[:space:]])[[:space:]]*$"
+  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*$INK)[[:space:]]*$"
   for line in "${SET[@]}"; do [[ $line =~ $re ]] && V="${BASH_REMATCH[1]}"; done
 }
 load_settings() { read_lines "$SETTINGS"; SET=("${L[@]}"); }
@@ -363,7 +364,7 @@ paused() { # paused SESSION
 repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save; sets OFF_REPO
   OFF_REPO=""
   [ -n "$1" ] || return 1
-  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' here
+  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$' here
   local listed off=()
   norm "$1"; here="$N"
   for line in "${SET[@]}"; do

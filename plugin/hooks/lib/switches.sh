@@ -58,7 +58,7 @@ mode_repo() {  # mode_repo off|on [DIR]
   [ -n "$dir" ] && [ ! -d "$dir" ] && dir=""   # not a folder (a session id, say): the switch is for the repo the command runs in
   repo_root "$dir"
   load_settings
-  norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$'
+  norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$'
   for line in "${SET[@]}"; do
     if [[ $line =~ $re ]]; then
       norm "${BASH_REMATCH[1]}"
