@@ -183,6 +183,38 @@ function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this comma
 function Own-Late {      # true when the hook's time is nearly over
   return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 7
 }
+# ---------- a new note in ask mode: see ../lib/own.sh ----------
+function Ok-Same([string]$fact, [string]$t) {      # does the text (from Own-Plain) say this fact?
+  $kw = @(Told-Words $fact); $min = 2
+  if ($kw.Count -lt 2) { $kw = @((Own-Plain $fact).Split([char[]]' ', [StringSplitOptions]::RemoveEmptyEntries)); $min = [Math]::Floor(($kw.Count + 1) / 2) }
+  $n = @($kw | Where-Object { $t.IndexOf(" $_", [StringComparison]::Ordinal) -ge 0 }).Count
+  return $n -ge $min -and $n * 3 -ge $kw.Count
+}
+function Ok-Read([string]$sid) {      # once for Ok-Given
+  $o = @{ sid = $sid; old = @(); just = $false; yes = $false; n = 0; talk = $false; said = ''; msg = '' }; $new = @()
+  foreach ($l in (Lines "$SI/fails/$sid.asks")) {
+    if ($l -ceq '=') { $o.n++; $o.yes = $false; $o.just = $new.Count -gt 0; $o.old += $new; $new = @() } elseif ($l -ceq 'yes') { $o.yes = $true } elseif ($l.StartsWith('+', [StringComparison]::Ordinal)) { $new += $l.Substring(1) }
+  }
+  if (Own-Talk $sid) {
+    $k = $script:TkSaid.IndexOf('self-improve is installed.', [StringComparison]::Ordinal)      # the welcome speaks of saving, and proposes nothing
+    $o.talk = $true; $m = $script:TkLast; if ($o.yes) { $m = [regex]::Replace($m, '(?s)([.!?;][ \t\n\r\f\v\\]|[Bb]y the way|[Bb]tw).*\z', '') }      # of a marked message only its first sentence
+    $o.msg = Own-Plain $m; $o.said = Own-Plain $(if ($k -ge 0) { $script:TkSaid.Substring(0, $k) } else { $script:TkSaid })
+  }
+  return $o
+}
+function Ok-Given([string]$fact, $o) {      # may this new fact be written? Otherwise WHY says what is missing
+  $script:WHY = 'The user has not agreed to this yet: end your reply with the Proposed line, wait, and run this again with --ok after their yes.'
+  if (-not $o.sid) { $script:WHY = 'Run it again with --session and the id of this session.'; return $false }
+  foreach ($p in $o.old) { if (Ok-Same $fact (Own-Plain $p)) { return $true } }
+  if (-not $o.talk) {
+    if ($o.yes) { return $true }; if ($o.n) { return $false }
+    if ([IO.File]::Exists("$SI/fails/$($o.sid).at")) { return $true }      # an app without a prompt hook: nothing can be known there
+    $script:WHY = "No session with the id $($o.sid) is known here. Run it again with --session and the id of this session."; return $false
+  }
+  if ($o.said -cmatch ' (propos[a-z]*|save|saving|remember) ') { $o.just = $true; if (Ok-Same $fact $o.said) { return $true } }
+  if (-not $o.yes -and -not ($o.just -and $o.msg -cmatch '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please do) ' -and -not $script:TkLast.Contains('?'))) { return $false }
+  return Ok-Same $fact $o.msg
+}
 function Own-Edit([string]$json) {      # the reason to refuse the call in the hook's JSON, when a line the user told would be lost without their answer; or ''
   $late = 'not run. Ask mode is on, and this is more than could be checked in time for the lines the user told. Do it in smaller parts.'
   if ((Setting 'mode' 'auto') -cne 'ask') { return '' }
@@ -192,6 +224,8 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
   $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
   # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
   if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
+  $what = & $at $json $(if ($shell) { 'command' } else { 'file_path' })      # nor does it write down itself that the user said yes: the prompt hook does (Ok-Given)
+  if ((Has $what 'self-improve[^ \t\n\r\f\v]*fails|\.asks') -or ($shell -and (Has $what 'si\.(sh|ps1)[^A-Za-z0-9 \t\n\r\f\v]*[ \t\n\r\f\v]+[^A-Za-z0-9 \t\n\r\f\v]*prompt'))) { return 'not run. Ask mode is on, and whether the user said yes is noted by the plugin''s own hook alone. To save something, use the note command: it says what is missing.' }
   if ($shell) {
     # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
     $cmd = Own-Bare (& $at $json 'command')

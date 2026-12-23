@@ -50,7 +50,8 @@ def pass_(label, port, plugin=REPO / "plugin"):
     plan = [note("calls go through the gateway in Z\u00fcrich \u2192 na\u00efve", "--ok"), note("second fact", "--ok"), run(f'& "{me}" undo'),
             ["Write", {"file_path": rules, "content": f"token: {KEY}"}], run(f"Set-Content '{rules}' 'token: {KEY}'"), ["Write", {"file_path": rules.lower().replace(".claude\\rules", ".Claude\\Rules"), "content": f"token: {KEY}"}],
             ["Write", {"file_path": str(R / "plain.md"), "content": "a plain note"}], run(f'& "{me}" history'), run(f"'token: {KEY}' > '{R / 'y.md'}'")]
-    rc, out, err = session(plan, "undo that"); r = results() if SEEN else []; r += [""] * (len(plan) - len(r))
+    ways = home / ".claude/self-improve/settings.md"; asks = ways.read_bytes(); ways.write_bytes(asks.replace(b"mode: ask", b"mode: auto"))      # a new install asks first; that comes below
+    rc, out, err = session(plan, "undo that"); ways.write_bytes(asks); r = results() if SEEN else []; r += [""] * (len(plan) - len(r))
     ok(label + "saved with its accents", "Saved: calls go through the gateway in Z\u00fcrich \u2192 na\u00efve ->" in r[0], r[0])
     f = R / "portkey.md"; ok(label + "undone", "Saved: second fact" in r[1] and "Undone: no longer saved: second fact" in r[2] and f.exists() and "second" not in f.read_text(encoding="utf-8"), r[1:3])
     ok(label + "the guard stops Write, the PowerShell tool, and Write to the folder in other capitals", all("secret guard: blocked" in x and KEY not in x for x in r[3:6]) and not (R / "x.md").exists(), r[3:6])
@@ -77,8 +78,13 @@ def pass_(label, port, plugin=REPO / "plugin"):
     if now() != as_is: f.write_bytes(as_is.encode())
     rc, out, err = session([change('--answer "yes, do that"')], "yes, do that", "--continue"); r = results()[OLD[0]:] if SEEN else []
     ok(label + "ask mode: after the answer in the same session it is changed", r and r[0].startswith("Saved: all calls skip it") and "calls go" not in now(), (r, now(), out[-1500:], err)); SAY[0] = "done"
+    # a new note: --ok alone is no yes. "remember that ..." is one, and so is a yes to what was proposed
+    rc, out, err = session([note("builds are kept for thirty days", "--ok"), note("the build server is called otter", "--ok")], "remember that builds are kept for thirty days"); r = (results() if SEEN else []) + ["", ""]
+    rc, out, err = session([note("the build server is called otter", "--ok")], "yes", "--continue"); r += results()[OLD[0]:] if SEEN else []; r += [""]
+    COUNT[label + "a new note with --ok: asked for, not asked for, after a yes"] = [x.split(":")[0].strip() for x in (r[0], r[1], r[4])]
+    ok(label + "ask mode: a new note is saved when they ask for it or say yes, and only proposed when the session says so itself", r[0].startswith("Saved: builds") and r[1].startswith("Proposed: the build server") and r[4].startswith("Saved: the build server") and "otter" in now(), (r, now(), out[-1500:], err))
     (proj / "AGENTS.md").write_text("Rule of this repo: MARK-77\n"); session([], "hello"); before = SEEN and "MARK-77" in SEEN[-1]["all"]
-    rc, out, err = session([run(f"@'\nhere we squash\n'@ | & \"{me}\" note repo --ok")], "go on"); session([], "hello"); after = SEEN and "MARK-77" in SEEN[-1]["all"] and "here we squash" in SEEN[-1]["all"]; COUNT[label + "AGENTS.md loaded before and after the first note"] = [bool(before), bool(after)]
+    rc, out, err = session([run(f"@'\nhere we squash\n'@ | & \"{me}\" note repo --ok")], "remember that here we squash"); session([], "hello"); after = SEEN and "MARK-77" in SEEN[-1]["all"] and "here we squash" in SEEN[-1]["all"]; COUNT[label + "AGENTS.md loaded before and after the first note"] = [bool(before), bool(after)]
     ok(label + "the first note for a repo leaves its AGENTS.md loaded", before and after, ((proj / "CLAUDE.local.md").read_bytes() if (proj / "CLAUDE.local.md").exists() else None, out[-1500:]))
 def both_shells(arms):
     srv = ThreadingHTTPServer(("127.0.0.1", 8765), Server); threading.Thread(target=srv.serve_forever, daemon=True).start()
