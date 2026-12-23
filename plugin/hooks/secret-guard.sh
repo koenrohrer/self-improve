@@ -756,7 +756,8 @@ fi
 
 read_input
 # Fast path: most calls never mention these files.
-in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save)|agent-notes\.sh ]] || exit 0
+names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
+in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save)|agent-notes\.sh ]] || names_record || exit 0
 guard
 if [ $? -eq 2 ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"

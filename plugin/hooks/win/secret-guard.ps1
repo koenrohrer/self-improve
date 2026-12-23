@@ -70,7 +70,7 @@ if ($Mode -ceq '--self-test') {
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
 if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
-if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh')) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
+if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
   if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
 }

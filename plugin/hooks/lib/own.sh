@@ -108,6 +108,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
 
 # ---------- PreToolUse, after the secret guard: the same for a file edited by hand ----------
 own_json() { local v="$1"; [[ $v == *'\'* ]] && jsub '\' '\\'; [[ $v == *'"'* ]] && jsub '"' '\"'; [[ $v == *$'\t'* ]] && jsub $'\t' '\t'; N="$v"; }      # N = the text as it stands in the hook's JSON
+own_straight() { local v="$1"; jsub $'\xe2\x80\x98' "'"; jsub $'\xe2\x80\x99' "'"; jsub $'\xe2\x80\x9c' "$2"; jsub $'\xe2\x80\x9d' "$2"; N="$v"; }      # own_straight TEXT DOUBLE -> N = TEXT with straight quotes, DOUBLE for a double one
 own_ends() {  # own_ends B: behind the month in REST stands B, and then the line is over
   local m="${rest:7:${#1}}" k=$((7 + ${#1}))
   [ "$m" = "$1" ] || return 1
@@ -151,15 +152,32 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
   done
   IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
 }
-own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
-  local c="$1" n="$2" d="$3" i w b p ws=() q="[\"']?" e
-  e="($|[[:space:];&|)])"
-  for (( i = 0; i < 8; i++ )); do                          # names set in the same command: F=...; rm "$F", for f in ...; do
+own_vars() {  # names set in the same command c: F=...; rm "$F", for f in ...; do
+  local i w b q="[\"']?"
+  for (( i = 0; i < 8; i++ )); do
     if [[ $c =~ (^|[[:space:]\;\&\|\(])([A-Za-z_][A-Za-z0-9_]*)=$q([^[:space:]\;\&\|\"\']+) ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/$w=/$w }"
     elif [[ $c =~ (^|[[:space:]\;])for[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]+in[[:space:]]+([^\;]+)\; ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/for/each}"
     else break; fi
     own_put "$w" "$b"
   done
+}
+own_record() {  # own_record COMMAND (from own_bare): would it write to a file named like the record of the session sid, in Claude Code's folder of records? Reading, copying away and removing are no matter. The usual ways only
+  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="\\.claude[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp
+  own_vars; own_put CLAUDE_CODE_SESSION_ID "$sid"; own_put env:CLAUDE_CODE_SESSION_ID "$sid"
+  shopt -s nocasematch
+  k="$sid$q?\\.jsonl"; cp="$b(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$s$x"
+  t="(\"([^\"[:space:]][^\"]*)?|'([^'[:space:]][^']*)?|([^[:space:]\"';&|<>]|\"[^\"[:space:]][^\"]*\"|'[^'[:space:]][^']*')*)$d[^[:space:];&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
+  re="$b(cd|pushd|Set-Location)$s$x$d"; [[ $c =~ $re ]] && t="($t|$q?([.][/\\\\]+)?$k)"
+  [[ $c =~ $k ]] && for re in ">\\|?$s*$t" "$b(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$s([^;&|(<]*$s)?$t" "$b(sed|perl)$s($x$s)?(-[a-z0-9]*i|--in-place)$x$s$t" \
+    "$cp$s$t$q?$s*(\$|[;&|)#]|[12]?>)" "$cp$k$q?$s+$x$d" "open\\([^;]*$t[\"')]*$s*,$s*(mode=)?$q[rbt]*[wax+]" "(write|append)(File|All)[A-Za-z]*\\($s*$t" "$t[\"')]*\\.(write_|open\\($q[rbt]*[wax+])"; do
+    [[ $c =~ $re ]] && { r=0; break; }
+  done
+  shopt -u nocasematch; return $r
+}
+own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
+  local c="$1" n="$2" d="$3" i w b p ws=() q="[\"']?" e
+  e="($|[[:space:];&|)])"
+  own_vars
   shopt -s nocasematch                                    # only from here on, as the caller knows: a variable's name has its capitals
   [[ $c == *"$n"* && $c =~ (write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|[\"\']w[b+]?[\"\']) ]] && return 0
   IFS="\"'" read -r -d '' -a ws <<< "$c"; printf -v c '%s' "${ws[@]}"      # quotes out, "\", "//" and "/./" to "/"; split and joined, as ${c//} and a loop take minutes on a long command
@@ -181,7 +199,7 @@ own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this comma
      || $c =~ (^|[^>])\>\|?[[:space:]]*$p || ( -n "$d" && $c =~ (^|[^>])\>\|?[[:space:]]*[^\;\&\|\<\>]*"$d"/([^[:space:]\;\&\|\<\>]*/)?"$n" ) || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
 }
 mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
-  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM=""
+  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would write to the record of this session, where the answers of the user are read. Reading it is allowed.'
   load_settings; setting mode auto; [ "$V" = ask ] || return 0
   [ "${#INPUT}" -le 500000 ] || { own_late now; return 0; }
   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
@@ -198,8 +216,11 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
       if [[ $cmd == *si.sh* && $cmd =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $cmd == *agent-notes.sh* ]]; then
         own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save."; return 0
       fi
+      [ -n "$sid" ] && own_record "$cmd" && { own_deny "$record"; return 0; }
       hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
-    *) jfield file_path; files=("${V//\\\\//}") ;;
+    *) jfield file_path; files=("${V//\\\\//}")
+      shopt -s nocasematch; [[ -n $sid && $files == */.claude/projects/*/"$sid".jsonl ]]; i=$?; shopt -u nocasematch
+      [ "$i" = 0 ] && { own_deny "$record"; return 0; } ;;
   esac
   for f in "${files[@]}"; do
     name="${f##*/}"
@@ -219,7 +240,11 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
           own_late && return 0
           rest="${rest#*\"old_string\"}"; [ "$tool" = Edit ] || INPUT="\"old_string\"$rest"
           jfield old_string; old="$V"; jfield new_string; new="$V"
-          [ -n "$old" ] && [[ $text == *"$old"* ]] || continue
+          [ -n "$old" ] || continue
+          if [ "$q" = 1 ] || [[ $text != *"$old"* ]]; then      # the Edit tool then takes curly and straight quotes for the same: all are made straight here, and in the lines below
+            q=1; own_straight "$text" '\"'; text="$N"; own_straight "$old" '\"'; old="$N"; own_straight "$new" '\"'; new="$N"
+            [[ $text == *"$old"* ]] || continue
+          fi
           if [[ $INPUT =~ \"replace_all\"[[:space:]]*:[[:space:]]*true ]]; then
             line=""; while [[ $text == *"$old"* ]]; do own_late && return 0; line+="${text%%"$old"*}$new"; text="${text#*"$old"}"; done; text="$line$text"
           else text="${text%%"$old"*}$new${text#*"$old"}"; fi
@@ -228,7 +253,8 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
     for line in "${L[@]}"; do                              # each line that would go has to be one the user asked about
       own_line "$line" || continue
       own_late && return 0
-      own_has "$text" "$line" && continue
+      N="$line"; [ "$q" = 0 ] || own_straight "$line" '"'
+      own_has "$text" "$N" && continue
       [ -n "$no" ] || { no=1; [ -n "$sid" ] && own_talk "$sid" && no=0; }
       [ "$no" = 0 ] && own_request "$line" "${name%.md}" || { lost="$line"; break 2; }
     done

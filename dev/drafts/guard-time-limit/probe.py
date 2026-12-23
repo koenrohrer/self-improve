@@ -18,7 +18,7 @@ def one(plugin, way, secs, plan, seed):
     rnd = random.Random(seed); home = Path(tempfile.mkdtemp(prefix="gl ")).resolve(); proj = home / "proj"; proj.mkdir(); src = home / "src"; src.mkdir(); R = home / ".claude/rules"; R.mkdir(parents=True)
     shutil.copytree(plugin, src / "plugin"); shutil.copytree(TOP / ".claude-plugin", src / ".claude-plugin"); h = src / "plugin/hooks"
     if way == "start":
-        s = (h / "hooks.json").read_text(encoding="utf-8"); s, n = SLOW.subn(lambda m: m[1] + f"sleep {secs}\\n" + m[2], s); assert n == 17, n; (h / "hooks.json").write_text(s, encoding="utf-8", newline="\n")
+        s = (h / "hooks.json").read_text(encoding="utf-8"); s, n = SLOW.subn(lambda m: m[1] + f"sleep {secs}\\n" + m[2], s); assert n >= 17, n; (h / "hooks.json").write_text(s, encoding="utf-8", newline="\n")
     if way == "check":
         for f, a in ((h / "secret-guard.sh", "#!/usr/bin/env bash\n"), (h / "win/secret-guard.ps1", "param([string]$Mode)\n")): s = f.read_text(encoding="utf-8"); assert s.count(a) == 1; f.write_text(s.replace(a, a + f"sleep {secs}\n"), encoding="utf-8", newline="\n")
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC", "GITHUB_", "RUNNER_", "ACTIONS_")) and k.upper() not in ("HOME", "PSMODULEPATH")}
