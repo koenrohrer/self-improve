@@ -1,6 +1,6 @@
-# Experiment NNN: a notes file that is in use on Windows without Git Bash
+# Experiment 259: a notes file that is in use on Windows without Git Bash
 
-Written on 2026-12-22, before the counted run, on 1bdfaf77 (the lock's two ways, `dev/drafts/lock-ways`). NNN is given by the takeover session, and probe, patch and record then lie in `evals/analysis/experiments/200-299/`.
+Written on 2026-12-22, before the counted run, on 1bdfaf77 (the lock's two ways, `dev/drafts/lock-ways`). The commits of `side/stack-133` are counted, one per change of 0.2.133.
 
 ## Question
 
@@ -15,7 +15,7 @@ A check with five sessions that save at once failed on GitHub: four saved, the f
 
 ## Arms
 
-- **r:** the plugin of 1bdfaf77. **v:** `ENNN-variant.patch` on it: `win/si.ps1` and `win/secret-guard.ps1`.
+- **r:** cb14877f, with the changes of 0.2.133 up to the lock's two ways (258). **v:** 2e38a079, the commit behind it: `win/si.ps1` and `win/secret-guard.ps1`.
 - Every read and write of a note, the history, the log, the settings, the list of repos and a session's pause waits for up to about 2 seconds, 50 thousandths at a time, when the file is in use or gone for an instant. `win/copilot.ps1` and `win/own.ps1` read notes with the same function.
 - A lock that was just given back is not an old one.
 - If the note is written and the history or the log is not, the answer says so. Before it said "Nothing changed".
@@ -32,16 +32,21 @@ A check with five sessions that save at once failed on GitHub: four saved, the f
 
 A save took as long as before: 600 took 28 to 72 seconds in both.
 
+**Trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51228469000), seeds 8581 to 8583, the two commits, `run.yml` and `judge.py`): conditions 2 to 5 held, **condition 1 did not**.
+- With PowerShell 5.1, 2 of the 3,600 saves in v were refused with "Not saved: another session is writing notes and did not finish. Try again." (r: 9 of 3,600 failed, for the reasons above). None was lost or answered wrongly. Two at once in the lock: r 74 of 10,017, v 0 of 9,900.
+- **Why:** a waiting session looks at the lock 60 times, every 100 thousandths of a second. When four others save without a pause, it can be left out each time. [Measured](https://github.com/koenrohrer/self-improve/actions/runs/51233949171) with seeds 8591 to 8596: v refused 1 of 14,400, and the lock was then 24 thousandths of a second old, so nobody was stuck. The longest wait that succeeded was 5.7 seconds.
+- **A repair that is not in v:** `lock-wait.patch` looks every 25 thousandths, 240 times. There 0 of 14,400 were refused, the longest wait was 3.7 seconds, and never two at once (0 of 17,940). The condition stays as it was fixed; the takeover session decides whether the repair goes into the stack before the count.
+
 **Git Bash** (seeds 78 to 80), not changed: 450 saves by five sessions, none refused, none lost. When another program holds the note or the notes page, it says that it could not be written, and nothing is lost: 366 and 366 tries, let go at 61 different times. It does not wait. When the history or the log is held, it says "Saved" and not that undo or the log does not know it.
 **The notes page** exists with bash only.
 
 ## Counting
 
-`ENNN-probe.py <plugin of r> <plugin of v>` with SEED 8571, 8572 and 8573, SHELLS "powershell pwsh", ROUNDS 120. On GitHub's Windows machines only. No model, no account.
+`probe.py <plugin of r> <plugin of v>` with SEED 8571, 8572 and 8573, SHELLS "powershell pwsh", ROUNDS 120. On GitHub's Windows Server 2025 only, a machine for each PowerShell. No model, no account. `run.yml` holds the job, `judge.py <folder>` reads the logs, those of `checks.yml` too, and applies the conditions below.
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.N** if all of these hold, over the three seeds together:
+**Released in 0.2.133** if all of these hold, over the three seeds together:
 1. v: every save by the five processes is answered with "Saved" and is there;
 2. v: never two in the lock at once; r: at least once, otherwise the hole is not the one above;
 3. v: in `held` no answer begins with "SAID" or "OLD", and nothing is lost;

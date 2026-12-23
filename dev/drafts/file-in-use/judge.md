@@ -1,5 +1,7 @@
 # What the lines of the probe have to say
 
+`judge.py` applies this table. It wants every line the probe writes, also those no condition reads: one too few, one too many or one that is cut is a NO.
+
 | Condition | Part, both shells | Keys and values |
 |---|---|---|
 | 1 | `saves`, v | `answers` = `said Saved` = `saves` = 600; `said Saved, not there` = 0; `died` = [] |

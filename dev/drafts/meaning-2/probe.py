@@ -1,9 +1,9 @@
-"""Is a note found when the request says it in other words, and are ordinary requests left alone? python3 -I probe.py <plugin of r> <plugin of s>, from the top of the repo, with SEED. Prints counts and times only.
-r is the joint state without this draft, s the same with it. Both get the same 120 notes in homes of their own. r has the two lists of words it asks Claude for, s the eight requests it asks for, both by the same two writers; "s, lists of r" is s with r's lists, as after an update. SEED puts the topics in another order, which decides between topics that fit equally well."""
+"""Is a note found when the request says it in other words, and are ordinary requests left alone? python3 -I probe.py <plugin of r> <plugin of s>, from the top of the repo, with SEED, and R and V, the two commits. Prints counts and times only.
+r is the joint state without this draft, s the same with it (v in the list of the round). Both get the same 120 notes in homes of their own. r has the two lists of words it asks Claude for, s the eight requests it asks for, both by the same two writers; "s, lists of r" is s with r's lists, as after an update. SEED puts the topics in another order, which decides between topics that fit equally well."""
 import json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-sys.dont_write_bytecode = True; DEV = Path(sys.argv[2]).resolve().parent / "dev"; HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(DEV), str(DEV / "meaning")]
+sys.dont_write_bytecode = True; DEV = Path("dev").resolve(); HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(DEV), str(DEV / "meaning")]
 import test_meaning as t
 SEED = int(os.environ.get("SEED", "1")); t.SET = HERE / "set"
 TMP = Path(tempfile.mkdtemp(prefix="mng-")).resolve(); PLUG = {}
@@ -13,7 +13,9 @@ for arm, src in zip("rs", sys.argv[1:3]):          # both versions with one date
 def say(part, **k): print(json.dumps({"part": part, "seed": SEED, **k}), flush=True)
 def home(arm, w=None, kind=None): return t.filled(PLUG[arm], w and t.read(f"{kind or {'r': 'lists', 's': 'words'}[arm]}-{w}.json"), SEED)
 notes, asks = t.read("notes.json"), t.read("requests.json"); topics = set(notes); writers = sorted(f.stem[6:] for f in t.SET.glob("words-*.json"))
-say("set", topics=len(topics), notes=sum(map(len, notes.values())), requests=len(asks), **{"ordinary requests": len(t.read("ordinary.json")), "requests that share a word": sum(bool(t.shared(a["request"], a["topic"], notes[a["topic"]][a["note"]])) for a in asks)})
+say("set", topics=len(topics), notes=sum(map(len, notes.values())), requests=len(asks), **{"ordinary requests": len(t.read("ordinary.json")), "longer ordinary requests": len(t.read("ordinary-opus.json")), "requests that share a word": sum(bool(t.shared(a["request"], a["topic"], notes[a["topic"]][a["note"]])) for a in asks)})
+parts = [PLUG["s"] / "hooks/si.sh", *(PLUG["s"] / "hooks/lib").glob("*.sh")]
+say("version", r=os.environ["R"], v=os.environ["V"], **{"the checkout has v's plugin": subprocess.run(["git", "diff", "--quiet", os.environ["V"], "--", "plugin"]).returncode == 0, "lines of the longest part": max(len(p.read_text(encoding="utf-8").splitlines()) for p in parts)})
 arms = [("r", "r"), ("s", "s")] + [(f"{a} {w}", a, w) for w in writers for a in "rs"] + [(f"s, lists of r, {w}", "s", w, "lists") for w in writers]
 with ThreadPoolExecutor(4) as pool: homes = list(pool.map(lambda a: home(*a[1:]), arms))
 def counts(x): return x[0], t.score(x[1])

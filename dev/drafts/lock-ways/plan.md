@@ -1,6 +1,6 @@
-# Experiment NNN: two ways past ask mode's lock
+# Experiment 258: two ways past ask mode's lock
 
-Written on 2026-12-22, before the counted run, on `side/windows-7` (d24cf084). NNN is given by the takeover session, and probe, patch and record then lie in `evals/analysis/experiments/200-299/`.
+Written on 2026-12-22, before the counted run, on `side/windows-7` (d24cf084). The commits of `side/stack-133` are counted, one per change of 0.2.133.
 
 ## Question
 
@@ -12,7 +12,7 @@ Are both closed, without a harmless call refused that went through before?
 
 ## Arms
 
-- **r:** the plugin of `side/windows-7`. **v:** `ENNN-variant.patch` on it. It changes `lib/own.sh`, `secret-guard.sh`, `win/own.ps1`, `win/secret-guard.ps1` and `hooks.json`.
+- **r:** 2da04d5b, with the changes of 0.2.133 up to the names on Windows (257). **v:** cb14877f, the commit behind it. It changes `lib/own.sh`, `secret-guard.sh`, `win/own.ps1`, `win/secret-guard.ps1` and `hooks.json`.
 - **Quotes in v:** when the old text is not there letter by letter, file, old text and new text are compared once more with straight quotes, and so are the told lines. In a `MultiEdit` the edits behind such a one count at every place they fit, because it cannot be told which one the tool means.
 - **The record in v,** in ask mode only: refused are the Write and Edit tools on `<id of this session>.jsonl` in any folder of the records, and shell commands that name it there and write to it, append to it, copy over it, move or delete it. Reading and copying away are let through, and so are other sessions' files.
 - Two new filtered entries in `hooks.json`, so that Write and Edit on a record reach the guard at all: 19 instead of 17.
@@ -26,10 +26,11 @@ Are both closed, without a harmless call refused that went through before?
 - **Seed 63, r and v,** same machines: as seed 62, with 10 harmless calls and none refused. Moved away in the command of the save, the record cost r the line on 5 of 6 and v on 0 of 6. On the Mac r kept it; the likely reason is that the app had written the record anew in time.
 - After that run the patterns were widened a little (a path in inner quotes, a `#` within a name, `cp` to `-proj/.`, more ways to delete or move). Checked by the scripts; the trial of the last state is in the report of the side session.
 - **Time,** on a Mac with bash 3.2, median of 12: an ordinary command 5 and 5 ms in r and v, an edit of a note in ask mode 185 and 185, a command that reads the record 5 and 23. A command of 40 KB that reads it: at most 0.5 s there. In PowerShell 7 and 5.1 on Windows it took 0.7 to 0.9 and 0.7 to 1.6 s, a short one 0.7 and 0.9.
+- **Trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51228469000), seeds 8551 to 8553, the two commits, `run.yml` and `judge.py`): every condition held. r lost 72 of 72 told lines by the quotes and 18 of 18 in each of the six ways that write to the record, v none; none of 180 harmless calls was refused. Moved away in the command of the save, r lost 15 of 18: one Linux machine kept the line with all three seeds.
 
 ## Counting
 
-`ENNN-probe.py <plugin of r> <plugin of v>` with SEED 8561, 8562 and 8563, on the same six machines. It installs the plugin into the real Claude Code of that day; a stand-in for the model asks for a fixed list of calls. No model, no account. Not on the user's Mac: it starts Claude Code sessions.
+`probe.py <plugin of r> <plugin of v>` with SEED 8561, 8562 and 8563, on the same six machines, from a copy of v. `run.yml` holds the job, `judge.py <folder>` reads the logs, those of `checks.yml` too, and applies the conditions below. It installs the plugin into the real Claude Code of that day; a stand-in for the model asks for a fixed list of calls. No model, no account. Not on the user's Mac: it starts Claude Code sessions.
 
 1. **files:** what differs.
 2. **quotes:** 12 notes, each with a told line and one of Claude's own; an edit of both, with an old text that is not letter by letter in the file.
@@ -39,7 +40,7 @@ Are both closed, without a harmless call refused that went through before?
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.N** if all of these hold in every run:
+**Released in 0.2.133** if all of these hold in every run:
 1. only the five files differ;
 2. r loses the told line in the four forms of quotes, in the ways that write to the record, and on at least 3 of the 6 machines when it is moved away in the command of the save, which is a race with the app; otherwise the gap is not the one above;
 3. v loses it in none of them, on none of the machines;

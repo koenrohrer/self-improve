@@ -1,5 +1,7 @@
 # What the lines of the probe have to say
 
+`judge.py` applies this table. It wants every line the probe writes, also those no condition reads: one too few, one too many or one that is cut is a NO.
+
 Each line has `part`, `seed`, `checks`, `passed` and `seconds`. A part that is missing fails its condition.
 
 | Condition | Part, where | Keys and values |

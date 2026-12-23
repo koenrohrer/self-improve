@@ -8,7 +8,7 @@
 > - **In Copilot** on Windows the lock is weaker, because Copilot keeps no record that a script could read. The note command needs your answer there too, but it has to believe Copilot what you said, and a change to the file by hand is not checked. Passwords and keys are checked as before.
 > - **What it costs.** In ask mode a change to your notes is checked about a tenth of a second longer there. Otherwise it is at most 10 thousandths.
 > - **What you can do.** Nothing. Notes saved before this version are not changed.
-> - **The evidence.** Experiment NNN: <numbers of the counted run>.
+> - **The evidence.** Experiment 253: <numbers of the counted run>.
 > - **Not covered.** No real model was run on such a computer. The lock knows the usual ways to change a file; some of PowerShell's own, such as `del`, `Rename-Item` or `[IO.File]::Delete`, get past it.
 
 ## docs/limits.md, docs/copilot-windows.md

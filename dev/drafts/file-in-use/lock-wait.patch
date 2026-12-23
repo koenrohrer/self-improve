@@ -1,0 +1,16 @@
+--- a/hooks/win/si.ps1
++++ b/hooks/win/si.ps1
+@@ -58,11 +58,11 @@
+ function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
+ function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 6 seconds and takes over one older than a minute
+   [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
+-  for ($i = 0; $i -lt 60; $i++) {
++  for ($i = 0; $i -lt 240; $i++) {
+     try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
+     $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
+     if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
+-    [Threading.Thread]::Sleep(100)
++    [Threading.Thread]::Sleep(25)      # look often: with 100 a session among five that save without a pause was at times left out for 6 seconds
+   }
+   return $false
+ }

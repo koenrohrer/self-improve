@@ -1,0 +1,65 @@
+# Experiment 261: on Windows the plugin ends no program that is not its own
+
+**r** is a25fd684, **v** is 5f6918c8 (`side/stack-261`, one commit on r). Seeds 9311, 9312, 9313. All on GitHub's `windows-2025`. `run.yml` runs it, `judge.py` decides. Written before the count, on 2026-12-22.
+The change was made on da5403a6 (`side/win-stop-1`) and merges into `side/base-133e` (daa20e62) without conflicts; the changed lines are the same on the stack.
+
+## Conditions
+
+A loop job is up to 1,000 stops of a fetch that never answers, by five workers side by side, beside 150 bystanders: programs that have nothing to do with the plugin and whose own parent has ended. One per seed with r and one with v.
+
+1. **r shows the fault:** at least 800 stops and 150 bystanders in each job, and in all three together at least one bystander ended. Else the run shows nothing.
+2. **v ends no bystander:** 0, in each job, of 150, with at least 800 stops.
+3. **v ends no other program:** 0 programs ended by a signal or a kill, apart from what git's fetch and Git Bash started. Not counted: `wsl.exe`, which GitHub's own agent starts and ends, with r too.
+4. **The plugin's own PowerShells:** the watcher saw one for at least 99% of the stops; none ended with anything but 0, none is left running.
+5. **v really stops:** every round ended within 40 seconds, and nothing of git is left running.
+6. **Time**, with all variables set and with only the few that `dev/test_team.py` hands a hook, ten times each: v stops all ten, the longest takes at most 15 seconds, and the median is at most 3 seconds over that of r on the same machine.
+7. **The checks fail without it:** `test_team`, `test_try` and `test_sync` of v on the commands of r fail in exactly one line each, the one that says "without a signal".
+8. **They pass with it:** the same three with v, every line.
+
+All eight must hold. A job of r can lose its own machine to the fault it shows, and then has no line; that one job may be started again, once. A job of v may not.
+The checks on macOS and Ubuntu, where nothing changes, are those of `checks.yml` on the joint commit.
+
+## The fault
+
+`windows (check)` stopped now and then without a word. The cause is not the test.
+
+- The plugin stops what takes too long with `kill`: the team update (`lib/team.sh`), the sync (`sync_stop` in `lib/sync.sh`) and a step of a new skill (`lib/try.sh`). There is no fourth place.
+- When the program behind the number is a Windows program, such as git, Git Bash does not signal it. It takes a list of all programs and ends every one whose **parent number** matches, and theirs, without looking at when they began (`exit_process_tree` in `winsup/cygwin/include/cygwin/exit_process.h` of msys2-runtime).
+- Windows gives numbers out again at once. A program whose own parent ended long ago is taken for a child of git as soon as git gets that number. The desktop and many services of Windows are such programs.
+
+Seen on GitHub's Windows ([run 51205171906](https://github.com/koenrohrer/self-improve/actions/runs/51205171906)): four copies of `test_team` ended together with code 143 and no message, which is the silent stop; besides, `svchost.exe`, `VSSVC.exe`, `MoUsoCoreWorker.exe` and `dwm.exe`.
+
+## The repair
+
+`plugin/hooks/lib/stop.sh`, 31 lines, read only by the three commands that need it. On Windows no signal is sent. Git Bash's `/proc` says which programs are the job's; PowerShell ends those and what they started. A child counts only when it began after its parent, and a number only when its program had begun before the numbers were read. Where PowerShell does not run, `taskkill` ends the job's own programs. macOS and Linux go the old way.
+
+The first three forms fell short, which only measuring showed:
+1. Between reading the numbers and PowerShell's look at them, a number could be given out again: 4 of the plugin's own PowerShells were ended in 3,000 stops.
+2. With few variables set, as in `test_team`, each command from a module of PowerShell takes 23 seconds. Telling it where its modules are did not help (form 3). Now it uses .NET only: 0.8 seconds (`env.py`).
+
+## Seen before the plan
+
+With an earlier form of `probe.py` (without the seed), about 1,000 stops and 150 bystanders a job, plugin on da5403a6:
+
+| Version | Stops | Bystanders ended | The plugin's own PowerShells ended | Run |
+|---|---|---|---|---|
+| 0.2.132 | 3,000 | 116 of 450 (79, 7, 30) | it has none | [51210971625](https://github.com/koenrohrer/self-improve/actions/runs/51210971625) |
+| form 1 | 3,000 | 0 of 450 | 4 | the same |
+| form 2 | 3,889 | 0 of 600 | 0 | [51213729365](https://github.com/koenrohrer/self-improve/actions/runs/51213729365) |
+| form 3 | 3,899 | 0 of 600 | 0 | [51218610821](https://github.com/koenrohrer/self-improve/actions/runs/51218610821) |
+| **form 4 = v** | 4,000 | **0 of 600** | **0** | [51223362548](https://github.com/koenrohrer/self-improve/actions/runs/51223362548) |
+
+In every round the job ended in time and nothing of git was left. A round took 1.0 to 1.9 s with 0.2.132 and 2.0 to 5.7 s with form 4, five at a time on one machine.
+GitHub's own agent ends its `wsl.exe` in every job, with the old plugin too; those are not counted.
+With few variables form 3 took 23 to 30 seconds for one stop, form 4 0.8. My first check for the sync passed without the repair too, because git gives up by itself there; it now sits where the sync does the stopping.
+
+**Trial of `run.yml` and `judge.py`** with seed 9399 on r and v ([51228027689](https://github.com/koenrohrer/self-improve/actions/runs/51228027689)): all eight hold. r: 71 of 150 bystanders ended in 1,000 stops; v: 0 of 150 in 1,000, 1,000 PowerShells of its own, all ended with 0. One stop alone on a machine, median: r 0.9 s, v 1.3 s with all variables and 2.0 s with few, the longest 2.8 s. With one line taken out of a log the judge says FAILED (tried with a line of the loop, of the times and of the tests).
+In the loop, five at a time, a round took 6.2 s with v and 0.9 s with r on that day's machines.
+
+## Not tested
+
+- A user's own Windows computer, and a real Claude Code session there while something is stopped.
+- How often the fault met real users. The probe stops things thousands of times in a row; ordinary use does so rarely.
+- A PowerShell that starts but is held up by the system or a rule of the company. Only "it does not run" was tried; then git's helper for the network may go on until its connection ends.
+- The loop used the team update. The sync and the try of a skill use the same function and have a check each, but no loop.
+- ssh remotes.

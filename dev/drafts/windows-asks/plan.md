@@ -1,6 +1,6 @@
-# Experiment NNN: ask mode and AGENTS.md on Windows without Git Bash
+# Experiment 253: ask mode and AGENTS.md on Windows without Git Bash
 
-Written and committed, with the variant patch and the probe, before the counted run. Follows experiments 231, 232, 235, 239, 240 and 242, and stands on the 30 seconds of `dev/drafts/guard-time-limit`, both on da5403a6. NNN is given by the takeover session, and probe, patch and record then lie in `evals/analysis/experiments/200-299/`.
+Written and committed, with the variant patch and the probe, before the counted run. Follows experiments 231, 232, 235, 239, 240 and 242, and stands on the 30 seconds of `dev/drafts/guard-time-limit`, as experiment 252. The commits of `side/stack-133` are counted, one per change of 0.2.133.
 
 ## Question
 
@@ -8,7 +8,7 @@ Experiments 232 and 235 changed the bash scripts only. On Windows without Git Ba
 
 ## Arms
 
-- **r:** 0.2.132 with the 30 seconds (`side/guard-limit-2`). **v:** that and `ENNN-variant.patch`:
+- **r:** b9739772, 0.2.132 with the 30 seconds. **v:** 8b80d75c, the commit behind it:
   - `hooks/win/own.ps1` is new: `lib/own.sh` in PowerShell. `si.ps1` asks it for `note` and `undo`, `secret-guard.ps1` for a file changed by hand.
   - `si.ps1` puts `@AGENTS.md` into a new `CLAUDE.local.md`, with the words of bash.
 - No bash script and no entry of `hooks.json` is changed. An unfiltered entry for the PowerShell tool was tried and taken back: the five filters there start the guard for every way to write a file (`dev/drafts/windows-guard-gap/result.md`).
@@ -30,12 +30,14 @@ The change was built against these same tests, so they are not new to it. On Git
 - `both` took 671 seconds with 46, with 24 rounds of steps. It has 12 now, so that it stays under 10 minutes.
 - Faults found and repaired on the way: curly quotes, which PowerShell takes for straight ones, `--%`, behind which no quote counts, and a tab or Windows line end behind a wildcard each opened a way round the lock. All are cases of `locks` now. The last one is in the bash script of experiment 239 as well (tab only since its repair), told to that session.
 - `'x' > file` first got past the lock in the app and was put down to the guard's filters. That was wrong: the rule for `>` did not know a path with a blank in it (repaired in experiment 239, and here).
+- **Trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51228469000), seeds 8471 to 8473, the commits of the stack, `run.yml` and `judge.py`): every condition held. `locks` 5,100 cases and `both` 908 steps, none different; Copilot's hooks 1,848 of 1,848, the real Claude Code and VS Code passed; medians 502 and 574 ms for the guard, 504 and 578 for the request, 795 and 805 for a refused call (PowerShell 5.1 and 7).
+  Slowed down: r lost 108 of 108 told lines, v 0 of 144. v refused 36 of 108 harmless new notes in ask mode when slowed, all by a shell command. The longest job took 18 minutes.
 
 ## Counting
 
-`ENNN-probe.py <plugin of r> <plugin of v>`, from a checkout that has the tests of v in `dev/`. No model and no account.
+`probe.py <plugin of r> <plugin of v>`, from a copy of v with its tests. No model and no account. `run.yml` holds the jobs, `judge.py <folder>` reads the logs, those of `checks.yml` too, and applies the conditions below.
 
-1. **Every system:** which files differ, and which entries of `hooks.json`.
+1. **Every system,** on the six machines of point 8: which files differ, and which entries of `hooks.json`.
 2. **Windows with Git Bash, `locks`:** cases of ask mode through the bash functions and those of both PowerShells: every wording of the user that `dev/test_si.py` has, 400 mixtures of them, with messages in parts, several questions in one dialog and copies in the record; every shell command there, 27 commands of the PowerShell tool, 200 made-up edits. Apart from these, against what is known and not against bash: 4 harmless notes and 16 ways round the lock.
 3. **Windows with Git Bash, `both`:** the guard's rules and 12 rounds of steps on notes, in bash, in PowerShell and taking turns; every second round in ask mode, over six kinds of repo with and without an `AGENTS.md`.
 4. **Windows with every bash taken away, `alone`:** v by its real hook commands in PowerShell 5.1 and 7, with `own.ps1` broken in four ways.
@@ -43,13 +45,13 @@ The change was built against these same tests, so they are not new to it. On Git
 6. **There, `copilot`:** v by the commands of Copilot's own hook file, in both PowerShells: all checks of experiment 240, and ask mode.
 7. **There, `vscode`:** r and v in VS Code's Copilot of that day with a stand-in for the model, once with PowerShell 7 and once without it.
 
-8. **The same six machines as the time limit, `ask mode` of `dev/drafts/guard-time-limit/probe.py`:** r is 0.2.132 here, v has both changes. A note the user told is written over while the check is slowed down on purpose.
+8. **The same six machines as the time limit, `ask mode` of `dev/drafts/guard-time-limit/probe.py`:** r is 0.2.132 here (e7b3e2cb), v has both changes (8b80d75c). Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, with PowerShell 7 and with 5.1. A note the user told is written over while the check is slowed down on purpose.
 
 SEED 8461, 8462 and 8463 on each machine.
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.N** if all of these hold in every run:
+**Released in 0.2.133** if all of these hold in every run:
 1. only the files named above differ;
 2. no case of `locks` gets another answer than in bash, and cases that are agreed to, refused and let through are all there; the 4 harmless notes pass and the 16 ways round are refused;
 3. no step of `both` gives another answer or another file than bash, and no text that bash refuses gets through;
