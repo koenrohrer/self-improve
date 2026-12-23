@@ -39,8 +39,8 @@ def read():
     new = {(r["new"], r["from"]): r for r in rows if "new" in r}; end = {(r["end"], r["from"]): r for r in rows if "end" in r}; stops = sum(len(p.read_text().splitlines()) for p in D.glob("who-*")); R = [l.split() for p in D.glob("rounds-*") for l in p.read_text().splitlines()]
     stand = [k for k, r in new.items() if r["exe"] == "PING.EXE"]; gone = [k for k in stand if k in end]; sent = lambda r: r["code"] in (*range(129, 160), 0xC000013A, 0xFFFFFFFF)
     other = [r for r in end.values() if sent(r) and not re.match(r"(?i)(git|ping\.exe|bash|sh\.exe|env\.exe|sleep)", r["exe"])]; left = [r for k, r in new.items() if k not in end and re.match(r"(?i)git", r["exe"])]
-    print(json.dumps({"rounds": len(R), "ended in time": sum(x[1] == "True" for x in R), "seconds per round": round(sum(float(x[0]) for x in R) / max(1, len(R)), 1), "stops": stops, "bystanders": len(stand), "bystanders ended": len(gone), "other programs ended": len(other), "of git still running": len(left), "processes seen": len(new), "watcher": err}))
-    for r in [end[k] for k in gone][:6] + other[:30]:
+    print(json.dumps({"rounds": len(R), "ended in time": sum(x[1] == "True" for x in R), "seconds per round": round(sum(float(x[0]) for x in R) / max(1, len(R)), 1), "stops": stops, "bystanders": len(stand), "bystanders ended": len(gone), "other programs ended": len(other), "of them not GitHub's own wsl.exe": sum(r["exe"] != "wsl.exe" for r in other), "of git still running": len(left), "processes seen": len(new), "watcher": err}))
+    for r in [end[k] for k in gone][:6] + [r for r in other if r["exe"] != "wsl.exe"][:30]:
         same = sorted((x for (p, _), x in new.items() if p == r["ppid"]), key=lambda x: x["from"]); print(f"\n{r['exe']} {r['end']} ended with {r['code']}, {r['to'] - r['from']:.0f} s old, parent id {r['ppid']}: {r['line'][:110]}\n   that number belonged to: " + "; ".join(f"{x['exe']} (began {x['from'] - r['from']:+.1f} s) {x['line'][-60:]}" for x in same[-3:]))
 
 
