@@ -1,4 +1,4 @@
-# Experiment NNN: the last letter of a note on Windows
+# Experiment 255: the last letter of a note on Windows
 
 Written with the variant patch and the probe, before the counted run. Item 44 of `dev/IMPROVEMENTS.md`.
 
@@ -8,7 +8,7 @@ A note that ended in "נ" lost its last byte in the change log on Windows. Where
 
 ## Arms
 
-- **r:** 0.2.132 (da5403a6). **v:** `ENNN-variant.patch`: one constant in `si.sh`, `INK`, which names the blanks one by one, and eight patterns that use it in place of `[^[:space:]]`: a setting (`si.sh`), `no_save` (`si.sh`, `lib/status.sh`, `lib/switches.sh`), a note without its mark (`lib/note.sh`), ask mode's look for a told line (`lib/own.sh`), a heading with closing `#` (`lib/import.sh`), a command as try-skill compares it (`lib/try.sh`).
+- **r:** the plugin of commit 8c7e5b61 on `side/stack-133`, which holds one commit per change of 0.2.133 on top of 0.2.132. **v:** the commit behind it, ed25fac2: one constant in `si.sh`, `INK`, which names the blanks one by one, and eight patterns that use it in place of `[^[:space:]]`: a setting (`si.sh`), `no_save` (`si.sh`, `lib/status.sh`, `lib/switches.sh`), a note without its mark (`lib/note.sh`), ask mode's look for a told line (`lib/own.sh`), a heading with closing `#` (`lib/import.sh`), a command as try-skill compares it (`lib/try.sh`).
 
 ## Seen before the plan
 
@@ -20,11 +20,11 @@ A note that ended in "נ" lost its last byte in the change log on Windows. Where
 
 ## Counting
 
-`ENNN-probe.py <r> <v>` once on Windows Server 2025, Ubuntu 26.04, Ubuntu 24.04 and macOS 15. No seed: it tries every last byte from 80 to BF behind four kinds of letters (256 notes) through saving, the log, the history and undo, and nine letters, five of them ending in A0, through the places that take one note at a time. Each in four settings: no language, `C`, `C.UTF-8`, `en_US.UTF-8`. On Windows one job per setting (`ONLY=none` and so on), 5 to 7 minutes each.
+`E255-probe.py <r> <v>` once on Windows Server 2025, Ubuntu 26.04, Ubuntu 24.04 and macOS 15. No seed: it tries every last byte from 80 to BF behind four kinds of letters (256 notes) through saving, the log, the history and undo, and nine letters, five of them ending in A0, through the places that take one note at a time. Each in four settings: no language, `C`, `C.UTF-8`, `en_US.UTF-8`. On Windows one job per setting (`ONLY=none` and so on), 5 to 7 minutes each. The jobs are in `run.yml`; `judge.py` applies the conditions.
 
 ## What follows, fixed beforehand
 
-Released in 0.2.N if all of these hold in every run:
+Released in 0.2.133 if all of these hold in every run:
 
 1. v is cut in none of the 29 places, in every language on every system.
 2. r on Windows without a language is cut, at A0 only. Else the run did not meet the fault and says nothing.
