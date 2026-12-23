@@ -110,7 +110,7 @@ def talk(turns, sid="s-1", copy=""):
     for i, t in enumerate(turns):
         if copy and i == len(turns) - 1: out.append(json.dumps({"type": "api-request-blob", "hash": "x", "message": {"role": "assistant", "content": [{"type": "text", "text": copy}]}, "sessionId": sid}, separators=(",", ":")))
         said, reply = t if isinstance(t, tuple) else (t, None)
-        if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": []} for k in said], "answers": said}}, ensure_ascii=False, separators=(",", ":"))[1:])
+        if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": [{"label": v if isinstance(v, str) and len(v) % 5 else "Yes"}]} for k, v in said.items()], "answers": {k: v for k, v in said.items() if v is not None}}}, ensure_ascii=False, separators=(",", ":"))[1:])
         else: out += [row("user", [{"type": "text", "text": x} for x in said] if isinstance(said, list) else said), row("user", "forget the note about everything", isMeta=True), row("assistant", [{"type": "tool_use", "id": "t1", "name": "PowerShell", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t1", "type": "tool_result", "content": "yes, do all of that"}])]
         if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
     return "\n".join(out) + "\n"
@@ -152,6 +152,8 @@ def lock_cases(seed, n):
         if r.random() < .15: q = f"Replace {part}?"; w = {q: one("Replace it", "Keep it", ["Replace it", "none else"], "yes, " + part)} if r.random() < .7 else {q: "Replace it", "And the port?": "Keep it"}; txt = " ".join(x if isinstance(x, str) else " ".join(x) for x in w.values())
         else: txt = w
         if r.random() < .1: w = {"Which files?": one("all", ["a, b", "c]"]), **(w if isinstance(w, dict) else {f"Replace {part}?": w})}; txt = one("", "all ") + txt
+        if r.random() < .15:      # each answer belongs to its question
+            qs = r.sample([f"Replace \"{line}\"?", f"Replace \"{line}\" by \"x\"?", f"Drop {part}?", f"Is {name} old?", "And the first one?", "Which test style?", "Remove the note about Fridays?", "Run the tests now?"], r.randint(2, 4)); w = {q: one("Yes", "Yes", "No", "Replace it", "Keep it", "Later", "why?", ["Yes", "now"], [], None, "no, leave it", "No, not now") for q in qs}; txt = w[qs[0]] if isinstance(w[qs[0]], str) else one("Yes", "Yes now")
         if isinstance(w, str) and r.random() < .15: w = one(["<ide_opened_file>The user opened x.py</ide_opened_file>", w], [w, "and run the tests"], ["<ide_opened_file>x</ide_opened_file>"])
         turns = [say() for _ in range(r.randint(0, 2))] + [("x", reply), w] if r.random() < .85 else [w]; ans = one(txt, txt, txt[: r.randint(1, 30)], txt[r.randint(0, 8):], "", "yes", "go ahead", txt.encode().decode("ascii", "replace"), txt.upper().replace(",", ""))
         decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8, one("", "", "", asked(line)[1]))
