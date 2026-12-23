@@ -55,7 +55,8 @@ def guard(text):
 new = "- Branches live at most three days\n"
 ok("orders: the guard takes the whole file with the new line, and refuses the new line alone, which would drop what the user told", guard(notes.read_text() + new).startswith("ok") and guard(new).startswith("DENIED"), (guard(notes.read_text() + new), guard(new)))
 ok("orders: the guard still refuses a secret in that text", guard(notes.read_text() + f"- the API key is {key}\n").startswith("DENIED"))
-p = subprocess.run(["bash", str(r / "plugins/w/hooks/si.sh"), "note", "conventions", "--session", "w", "--ok"], input=new[2:], capture_output=True, text=True, cwd=r / "work/orders", env=dict(os.environ, HOME=str(copy), SELF_IMPROVE_TODAY="2027-12-06"))
+(notes.parent.parent / "self-improve/fails").mkdir(exist_ok=True); (notes.parent.parent / "self-improve/fails/w.asks").write_text(f"+{new[2:]}=\n")      # proposed, and then a message of the user's
+p = subprocess.run(["bash", str(r / "plugins/w/hooks/si.sh"), "note", "conventions", "--session", "w", "--ok"], input=new[2:], capture_output=True, text=True, cwd=r / "work/orders", env=dict(os.environ, HOME=str(copy), SELF_IMPROVE_TODAY="2027-12-06", CLAUDE_CODE_SESSION_ID="w"))
 ok("orders: a save with HOME set to a copy is the real save, and the copy stays as it was", new[2:].strip() in notes.read_text() and (copy / ".claude/rules/conventions.md").read_text() == before, p.stdout + p.stderr)
 for w in (V, W, X): shutil.rmtree(f"/tmp/sim/{w}", ignore_errors=True)
 print(f"{13 - len(fails)}/13 passed")

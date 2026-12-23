@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "self-improve",
-  "version": "0.2.133",
+  "version": "0.2.134",
   "description": "Makes Claude Code learn as it works: saves company knowledge into personal notes, fixes and creates skills, and keeps what it saved small and current. Nothing it saves is tracked in the repo.",
   "author": {
     "name": "Built with Claude"

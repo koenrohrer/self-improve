@@ -1509,6 +1509,10 @@ Experiment 266 (`experiments/200-299/E266-only-its-own-programs-third.md`): On W
 
 Experiment 267 (`experiments/200-299/E267-found-by-meaning-third.md`): More notes are found in other words: 69 and 77 of 100, 54 and 45 before; released as an improvement, the goal of 70 with both missed by one.
 
+Experiment 268 (`experiments/200-299/E268-a-notes-file-in-use-again.md`): Sessions that save at the same moment on Windows without Git Bash stand in a queue: 0 of 38,400 saves refused or lost, 107 of 38,400 refused before.
+
+Experiment 269 (`experiments/200-299/E269-remember-that-checked.md`): In ask mode "remember that ..." is the yes, and the note command checks it: saved at once in 20 of 20, and in none of 80 messages was anything saved that nobody had asked for.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -175,7 +175,7 @@ def main(words, times=False, save=None, changed=False, si=False):
     print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
     if save: Path(save).write_text(json.dumps(res))
     if words or si: return bool(bad) or not todo
-    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py")))      # parts with a test file of their own
+    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py", "test_first_note.py")))      # parts with a test file of their own
     return bool(bad) or not todo or bool(other)
 
 if __name__ == "__main__":

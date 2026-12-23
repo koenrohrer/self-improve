@@ -8,7 +8,7 @@
 #     session and no refusal, and it or the reply before it named the line.
 # What the user wrote is read from Claude Code's own record of the session, and nothing of it is kept. That record can be switched
 # off, and other apps have none here: there the answer is taken as given.
-OWN_APP=""            # set by agent-save, never taken from outside
+OWN_APP=""            # set by agent-save and import, never taken from outside
 own_line() {  # told by the user, and not given to the team since: about such a line the team's word holds
   local shared='\([^()]*, told by user, shared with the team\)[[:space:]]*$'
   is_fact "$1" && [[ $1 == *", told by user"* && ! $1 =~ $shared ]]
@@ -104,6 +104,50 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
   [[ $TK_LAST != *'?'* && $last =~ \ (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget)\  ]] && own_names "$last" "$3" "$4" 2 && return 0
   WHY="Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return 1
+}
+
+# ---------- a new note in ask mode ----------
+# --ok alone proves nothing: in experiment 251 four sessions gave it unasked. So a new fact is written only when
+#   - it was proposed before the user's latest message, by the command or in the reply before that message, or
+#   - the prompt hook marked the latest message as a yes ("remember that ..."), or that message opens with a yes to a proposal
+#     and tells one more fact; in both cases only what the message itself says, and of a marked one its first sentence.
+# Whether the user did agree to what was proposed is still for Claude to read. fails/<session>.asks holds "=" for each message
+# of the user's and "yes" for a marked one, both from the prompt hook, and "+<fact>" for each proposal of the command.
+ok_same() {  # ok_same FACT TEXT (from own_plain): does TEXT say this fact? It holds two of its telling words and at least a third of them (a session rewords and adds); of a fact with fewer, half of all its words
+  local k KW=() N n=0 min=2
+  told_words "$1"
+  if [ "${#KW[@]}" -lt 2 ]; then own_plain "$1"; read -r -a KW <<< "$N"; min=$(( (${#KW[@]} + 1) / 2 )); fi
+  for k in "${KW[@]}"; do [[ $2 == *" $k"* ]] && n=$((n + 1)); done
+  [ "$n" -ge "$min" ] && [ $((n * 3)) -ge "${#KW[@]}" ]
+}
+ok_proposed() { [ -z "$2" ] || { mkdir -p "$SI/fails" && printf '+%s\n' "$1" >> "$SI/fails/$2.asks"; } 2>/dev/null; }      # ok_proposed FACT SESSION
+ok_read() {  # ok_read SESSION, once for ok_given: OK_OLD what was proposed before the latest message, OK_JUST=1 when some of it right before, OK_YES=1 for a marked message, OK_N messages; OK_TALK=1 when Claude Code's record can be read (TK_*, own_talk)
+  local line new=() N
+  OK_OLD=(); OK_JUST=0; OK_YES=0; OK_N=0; OK_TALK=0; OK_SAID=""; OK_MSG=""
+  [ -f "$SI/fails/$1.asks" ] && while IFS= read -r line; do line="${line%$'\r'}"
+    case "$line" in =) OK_N=$((OK_N + 1)); OK_YES=0; OK_JUST=0; [ "${#new[@]}" = 0 ] || { OK_JUST=1; OK_OLD+=("${new[@]}"); new=(); } ;; yes) OK_YES=1 ;; +*) new+=("${line#+}") ;; esac
+  done < "$SI/fails/$1.asks"
+  own_talk "$1" || return 0
+  OK_TALK=1; line="$TK_LAST"
+  [ "$OK_YES" = 0 ] || { line="${line%%[.\!?;][[:space:]\\]*}"; line="${line%%[Bb]y the way*}"; line="${line%%[Bb]tw*}"; }
+  own_plain "$line"; OK_MSG="$N"
+  own_plain "${TK_SAID%%self-improve is installed.*}"; OK_SAID="$N"      # the welcome speaks of saving, and proposes nothing
+}
+ok_given() {  # ok_given FACT SESSION, after ok_read: may this new fact be written? Otherwise WHY says what is missing
+  local p N aye='^ (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please do) ' ask=' (propos[a-z]*|save|saving|remember) '
+  WHY="The user has not agreed to this yet: end your reply with the Proposed line, wait, and run this again with --ok after their yes."
+  [ -z "$OWN_APP" ] || return 0
+  [ -n "$2" ] || { WHY="Run it again with --session and the id of this session."; return 1; }
+  for p in "${OK_OLD[@]}"; do own_plain "$p"; ok_same "$1" "$N" && return 0; done
+  if [ "$OK_TALK" = 0 ]; then
+    [ "$OK_YES" = 0 ] || return 0
+    [ "$OK_N" = 0 ] || return 1
+    [ -e "$SI/fails/$2.at" ] && return 0      # an app without a prompt hook: nothing can be known there
+    WHY="No session with the id $2 is known here. Run it again with --session and the id of this session."; return 1
+  fi
+  [[ $OK_SAID =~ $ask ]] && { OK_JUST=1; ok_same "$1" "$OK_SAID" && return 0; }
+  [ "$OK_YES" = 1 ] || { [ "$OK_JUST" = 1 ] && [[ $OK_MSG =~ $aye && $TK_LAST != *'?'* ]]; } || return 1
+  ok_same "$1" "$OK_MSG"
 }
 
 # ---------- PreToolUse, after the secret guard: the same for a file edited by hand ----------
@@ -210,6 +254,9 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
   case "$tool" in Bash|PowerShell) jfield command ;; *) jfield file_path ;; esac
   shopt -s nocasematch; [[ $V == *page-edits.md* || $V == *page.key* ]]; i=$?; shopt -u nocasematch
   [ "$i" = 0 ] && { own_deny "not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run \"si.sh page-edit\"."; return 0; }
+  # nor does it write down itself that the user said yes: the prompt hook does (ok_given)
+  shopt -s nocasematch; [[ $V =~ self-improve[^[:space:]]*fails|\.asks || ( $tool =~ ^(Bash|PowerShell)$ && $V =~ si\.(sh|ps1)[^[:alnum:][:space:]]*[[:space:]]+[^[:alnum:][:space:]]*prompt ) ]]; i=$?; shopt -u nocasematch
+  [ "$i" = 0 ] && { own_deny "not run. Ask mode is on, and whether the user said yes is noted by the plugin's own hook alone. To save something, use the note command: it says what is missing."; return 0; }
   case "$tool" in
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here

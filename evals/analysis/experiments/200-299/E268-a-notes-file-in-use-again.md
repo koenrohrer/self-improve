@@ -110,3 +110,19 @@ How many saves fail in r is reported, not judged.
 - How often this happens on an ordinary computer. Five sessions that save without a pause are not one.
 - Two sessions that take over a lock older than a minute in the same instant, after a crash. The code allows it; not tried.
 - A hook that waits: a guard with several files in use could reach its own limit of 7 seconds. It then refuses.
+
+## Result
+
+The second attempt of experiment 259, counted on 2026-12-23 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51277374080)), judged once with `judge.py`:
+
+```
+condition 1: yes, saves that failed in v 0 of 38400, in r 107 of 38400 (reported)
+condition 2: yes, two at once in v 0 of 23887, in r 201 of 27032
+condition 3: yes, saved, all there 662, refused, nothing changed 201, changed and said so 193
+condition 4: yes, whole saves of 11: 6 to 9
+condition 5: yes, 49 of 49 jobs
+condition 6: yes, with a slow disk failed in v 0 of 1920, in r 274 of 1920, 269 of them left out
+ALL HOLD
+```
+
+Released in 0.2.134.

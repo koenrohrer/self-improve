@@ -10,6 +10,8 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [269](200-299/E269-remember-that-checked.md) | In ask mode "remember that ..." is the yes, and the command checks it | 0.2.134 |
+| [268](200-299/E268-a-notes-file-in-use-again.md) | A notes file in use on Windows without Git Bash, second attempt | 0.2.134 |
 | [267](200-299/E267-found-by-meaning-third.md) | A note is found by requests that need it, third count | 0.2.133 |
 | [266](200-299/E266-only-its-own-programs-third.md) | On Windows the plugin ends no program that is not its own, third count | 0.2.133 |
 | [265](200-299/E265-found-by-meaning-again.md) | A note is found by requests that need it, without 259 below it | no |

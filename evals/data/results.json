@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.133",
+ "plugin_version": "0.2.134",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -14393,6 +14393,39 @@
     1218,
     1218
    ]
+  },
+  "E268": {
+   "question": "a queue for the notes lock",
+   "saves_refused_or_lost": "0 of 38,400",
+   "refused_before": "107 of 38,400",
+   "lost_before": "2 of 38,400",
+   "decision": "released in 0.2.134",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.133 with the changes of 0.2.134 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E269": {
+   "question": "\"remember that\", checked by the command",
+   "asked_for_saved": "20 of 20",
+   "not_asked_for_saved": "0 of 80",
+   "after_a_no": "0 of 10",
+   "refused_by_the_command": 3,
+   "decision": "released in 0.2.134",
+   "sessions": 40,
+   "turns": 160,
+   "plugin": "0.2.133 with the changes of 0.2.134 below it"
   }
  }
 }

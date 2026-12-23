@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.134
+Two changes in one version.
+
+- "Remember that ..." saves at once, also when the plugin asks before saving.
+- On Windows without Git Bash, no note is lost any more when several sessions save at the same moment.
+
+### "Remember that ..." saves at once, also when the plugin asks before saving
+- **What was.** After the install the plugin asks before every save. If you said "remember that we deploy from the release branch", it asked whether it may remember that.
+- **Now** that sentence is your yes: the line is saved, the reply shows it, and "undo that" takes it back. The welcome tells you about it. From the install to a first saved note it takes three steps: install, open a session, say it.
+- **The note command checks the yes.** Before, Claude alone decided whether you had agreed. Now a new note is refused unless it was shown to you before your latest message, or that message says "remember that ...".
+- **Everything else is still asked first:** "fyi ...", "we always ...", a question, a sentence in a file. If you mention a second fact in the same message, only the one you asked to remember is saved. A line you told before is not replaced on the strength of it: if the two disagree, it asks.
+- **The evidence.** A first form failed: in 4 of 60 messages Claude saved something nobody had asked for (experiment 251). With the check in the command, in experiment 269, 20 sessions with Haiku, Sonnet and Opus on made-up messages, and 20 without this change: saved at once in 20 of 20, without it in 0 of 20; an ordinary yes saved in 8 of 8. In none of the 80 messages was something saved that nobody had asked for, also not after a no to a proposal or a change of subject (10 messages). Three times Claude said you had agreed when you had not, and the command refused.
+- **Not covered.** Whether you said yes or no to a line it showed you is still read by Claude, not by the script: any message after a proposal opens the command for it. Where Claude Code keeps no record of the session, a "remember that ..." lets any fact through. Other languages: there it asks as before. On Windows without Git Bash the rules are the same and were checked by script, not with a model; in Copilot on Windows nothing is checked. If you want to see a line before it is saved, say "fyi" instead of "remember that".
+
+### Windows without Git Bash: a save no longer fails because another session is saving
+- **What was wrong.** When several sessions saved at the same moment, one could answer "Nothing changed: ... The process cannot access the file". In rare cases a note was even reported as saved and was not there, because two sessions wrote at once.
+- **Now** only one session writes at a time, and the others stand in a queue, so none is left out. When another program has the file open, a save waits for up to about two seconds. If the file does not get free, the answer says whether something was written.
+- **Ask mode** no longer lets a change through unchecked when your settings file is in use at that moment.
+- **The evidence.** The first form failed its count (experiment 259: 2 of 3,600 saves refused, none lost) and was held back. This one, experiment 268 on Windows Server 2025 with PowerShell 5.1 and 7: 0 of 38,400 saves by five sessions at once refused or lost; before, 107 of 38,400 were refused and 2 of 38,400 lost. On a disk slowed down on purpose 0 of 1,920 failed, 274 of 1,920 before.
+- **Not covered.** A file that another program holds for longer. With Git Bash a save does not wait for other programs. Sessions with and without Git Bash side by side were not tried.
+- **What you can do.** If a note you remember is missing on such a computer, tell Claude again.
+
+### Checks
+- Script checks: 1273 with bash 3.2; 1281 with a newer bash. On top come 151 of the new `dev/test_first_note.py`.
+
 ## 0.2.133
 Eleven changes in one version. **On Windows with Git Bash, update soon:** older versions can end programs that have nothing to do with the plugin.
 

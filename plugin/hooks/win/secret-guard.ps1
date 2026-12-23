@@ -64,7 +64,11 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
 
 function Test-Ask {      # does the user want to be asked before a note is written
   foreach ($h in $env:HOME, $env:USERPROFILE) {
-    $m = ''; try { if ($h) { foreach ($l in [IO.File]::ReadAllText("$h/.claude/self-improve/settings.md").Split([char]10)) { if ($l -cmatch '^\s*-?\s*mode:\s*(.*\S)') { $m = $Matches[1] } } } } catch { }
+    $m = if ($h) { 'ask' }; for ($i = 0; $h -and $i -lt 40; $i++) {      # in use for a moment: once more, for up to about 2 seconds. One that is there and cannot be read counts as ask
+      try { $t = [IO.File]::ReadAllText("$h/.claude/self-improve/settings.md"); $m = ''; foreach ($l in $t.Split([char]10)) { if ($l -cmatch '^\s*-?\s*mode:\s*(.*\S)') { $m = $Matches[1] } }; break }
+      catch { $e = $_.Exception.GetBaseException().HResult -band 0xFFFF; if ($e -in 2, 3) { $m = ''; break }; if ($e -notin 32, 33) { break } }
+      [Threading.Thread]::Sleep(50)
+    }
     if ($m -ceq 'ask') { return $true }
   }
   return $false
@@ -88,7 +92,7 @@ if ($Mode -ceq '--self-test') {
 $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
 if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
 $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
-if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
+if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save|prompt)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
   if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
 }
