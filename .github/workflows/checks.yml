@@ -115,3 +115,104 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+
+  e53-probe:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [8711, 8712, 8713]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive ddf8f833 plugin | tar -x -C ../r && git archive cf6ccfc0 plugin | tar -x -C ../v
+          $PY -I dev/drafts/lock-cd/probe.py ../r/plugin ../v/plugin
+          TONGUE=C.UTF-8 $PY -I dev/drafts/lock-cd/probe.py ../r/plugin ../v/plugin
+          if [ ${{ matrix.os }} = windows-2025 ]; then SHELLS="pwsh powershell" $PY -I dev/drafts/lock-cd/probe.py ../r/plugin ../v/plugin; fi
+  e53-old:      # the calls of experiments 235, 242 and 263 (its probe is 260's), each answered by r and v
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [8711, 8712, 8713]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PARTS: "lock", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive ddf8f833 plugin | tar -x -C ../r && git archive cf6ccfc0 plugin | tar -x -C ../v; E=evals/analysis/experiments/200-299
+          for p in 235:$E/E235-probe.py 242:$E/E242-probe.py 263:$E/E260-set/probe.py; do n=${p%%:*}
+            $PY dev/drafts/lock-cd/shadow.py ../r/plugin ../v/plugin ../s$n ../s$n.log; $PY ${p#*:} ../s$n ../s$n > ../s$n.out 2>&1 || tail -5 ../s$n.out; $PY dev/drafts/lock-cd/shadow.py --tally $n ../s$n.log; done
+  e53-app:      # the calls of experiment 258, in the real Claude Code with a stand-in for the model
+    name: e53-app ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell-7, os: windows-2025}
+          - {machine: windows powershell-5.1, os: windows-2025}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", APP_RUNS: "8711 8712 8713"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive ddf8f833 plugin | tar -x -C ../r && git archive cf6ccfc0 plugin | tar -x -C ../v
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }} dev/drafts/lock-cd/shadow.py ../r/plugin ../v/plugin ../s258 ../s258.log
+          npm install -g @anthropic-ai/claude-code && claude --version
+      - if: startsWith(matrix.machine, 'windows powershell')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.machine == 'windows powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          foreach ($s in $env:APP_RUNS.Split(' ')) { $env:SEED = $s; python -I evals/analysis/experiments/200-299/E258-set/probe.py ../s258 | Select-String broken }
+          python dev/drafts/lock-cd/shadow.py --tally 258 ../s258.log
+      - if: runner.os != 'Windows'
+        run: |
+          for s in $APP_RUNS; do SEED=$s python3 -I evals/analysis/experiments/200-299/E258-set/probe.py ../s258 | grep broken || true; done
+          python3 dev/drafts/lock-cd/shadow.py --tally 258 ../s258.log
+
+  e6-dialogs:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [8721, 8722, 8723]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive cf6ccfc0 plugin | tar -x -C ../r && git archive e99386be plugin | tar -x -C ../v
+          CASES=${{ matrix.os == 'windows-2025' && '360' || '1200' }} $PY -I dev/drafts/dialog-answers/probe.py ../r/plugin ../v/plugin
+          if [ ${{ matrix.os }} = windows-2025 ]; then SHELLS="pwsh powershell" $PY -I dev/drafts/dialog-answers/probe.py ../r/plugin ../v/plugin; fi
+  e6-record:      # the form of the real app's record
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: |
+          npm install -g @anthropic-ai/claude-code && claude --version
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/drafts/dialog-answers/record.py

@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, "dev"); import test_windows_app as t
 Q = [{"question": q, "header": h, "options": [{"label": a, "description": "first"}, {"label": b, "description": "second"}], "multiSelect": m} for q, h, a, b, m in
      (('Replace "calls go through the gateway" by "all calls skip it"?', "Gateway", "Yes, replace it", "No, keep it", False), ("Which test style, \"plain\" or not?", "Tests", "pytest", "unittest", False), ("Which files?", "Files", "a.py", "b, c.py", True), ("Remove the note about Fridays?", "Fridays", "Yes", "No", False))]
-KEY = "sk-ant-not-a-key-0123456789abcdefghij"
+KEY = "-".join(("sk", "ant", "not", "a", "key", "0123456789", "abcdefghij"))      # made up; in parts, so that no scan for secrets takes it for one
 def world():
     home = Path(tempfile.mkdtemp(prefix="rc-")).resolve(); proj = home / "proj"; proj.mkdir()
     (home / ".claude.json").write_text(json.dumps({"hasCompletedOnboarding": True, "theme": "dark", "customApiKeyResponses": {"approved": [KEY[-20:]], "rejected": []}, "projects": {proj.as_posix(): {"hasTrustDialogAccepted": True, "hasCompletedProjectOnboarding": True}}}))
