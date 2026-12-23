@@ -115,3 +115,21 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e259b:      # second attempt of 259: a notes file that is in use, on Windows without Git Bash. dev/drafts/file-in-use/plan.md
+    name: e259b ${{ matrix.shell }} ${{ matrix.seed }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+        seed: [8601, 8602, 8603, 8604, 8605, 8606, 8607, 8608]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1", ROUNDS: "120", TIMES_ALL: "4", SHELLS: "${{ matrix.shell }}", SEED: "${{ matrix.seed }}", R_COMMIT: "434ef4d2", V_COMMIT: "e6a45525"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin | tar -xf - -C ../v
+      - shell: powershell
+        run: python -I dev/drafts/file-in-use/probe.py ../r/plugin ../v/plugin
