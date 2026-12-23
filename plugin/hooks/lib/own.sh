@@ -179,12 +179,13 @@ own_put() {  # own_put NAME VALUE: $NAME and ${NAME} in c become VALUE
 own_a1() { N="$1"; case $OSTYPE in msys*|cygwin*) N="${N//$'\xa0'/$'\xa1'}" ;; esac; }      # N = a text that is only judged, without the byte A0: many letters end in it, and with no language set =~ in Git Bash takes it for a blank. The next letter does as well
 own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = the command as bash gets it, line ends as ";", where the note commands it begins with have lost their
   # options and their quoted here-document: bash takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at; PowerShell quotes in another way, there all of it does
-  local v m end body out="" parts=() nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
+  local v m end body out="" parts=() p nl=$'\n' var='\$[A-Za-z_]+|\$\{[A-Za-z_]+\}' in w pre note doc
   # no ${v//}: bash 3.2 needs 26 s for it at 40 KB. %b leaves the backslash in front of a quote, and in JSON every quote has one
   printf -v v '%b' "$1"; own_a1 "$v"; v="$N"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}"
-  in="([^\"\\\`\$]|\\\\.|$var)*"; w="([A-Za-z0-9_./~:@%+=,-]|\"$in\"|'[^']*'|$var)+"
+  p="[^]["$' \t\n\v\f\r'"!\"#\$&'()*;<>?\\^\`{|}]"      # a letter that means itself to bash without quotes: the plain ones, _ . / ~ : @ % + = , - and all beyond ASCII, as in /srv/café. The blanks one by one: in Git Bash with no language set [:space:] and [:cntrl:] take in bytes of other letters
+  in="([^\"\\\`\$]|\\\\.|$var)*"; w="($p|\"$in\"|'[^']*'|$var)+"
   pre="^[[:space:]]*((cd[[:blank:]]+$w|[A-Za-z_][A-Za-z0-9_]*=($w)?)[[:blank:]]*(&&|;|$nl)[[:space:]]*)*"
-  note="^bash[[:blank:]]+(\"${in}si\\.sh\"|'[^']*si\\.sh'|([A-Za-z0-9_./~:-]|$var)*si\\.sh)[[:blank:]]+note([[:blank:]]+$w)*"
+  note="^bash[[:blank:]]+(\"${in}si\\.sh\"|'[^']*si\\.sh'|($p|$var)*si\\.sh)[[:blank:]]+note([[:blank:]]+$w)*"
   doc="^[[:blank:]]*<<[[:blank:]]*(\"[A-Za-z_]+\"|'[A-Za-z_]+')(([[:blank:];&|>][A-Za-z0-9_./~:;&|>=, -]*)?)$nl"
   while [ "$2" = Bash ] && [[ ${v:0:4000} =~ $pre ]] && m="${BASH_REMATCH[0]}" && out+="$m" && v="${v:${#m}}" && [[ ${v:0:4000} =~ $note ]]; do
     out+="bash si.sh note"; v="${v:${#BASH_REMATCH[0]}}"
