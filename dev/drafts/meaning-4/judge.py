@@ -23,7 +23,7 @@ for s in SYSTEMS:
     n = sum(k[0] == s for k in runs)
     if n != 3: broken.append(f"{s}: {n} whole runs, not 3")
 if len({seed for _, seed in runs}) != 3: broken.append("not the same three seeds on every system")
-if len({p["set"]["trial"] for p in runs.values()}) != 1: broken.append("not the same set in every run")
+if len({p["set"].get("folder", p["set"]["trial"]) for p in runs.values()}) != 1: broken.append("not the same set in every run")
 if len({(p["version"]["r"], p["version"]["v"]) for p in runs.values()}) != 1: broken.append("not the same two commits in every run")
 
 def each(rule):
@@ -83,5 +83,5 @@ for n, rule in enumerate((one, two, three, four, five, six, seven, eight, nine, 
     good = bool(good and runs and not broken)
     if not good: failed.append(n)
     print(f"condition {n}: {'yes' if good else 'NO'}, {text}")
-print("the set the rule was chosen on" if any(p["set"]["trial"] for p in runs.values()) else "the held-back set")
+print("the set the rule was chosen on" if any(p["set"]["trial"] for p in runs.values()) else "the held-back set: " + min(p["set"].get("folder", "set") for p in runs.values()))
 print("FAILED: " + ", ".join(map(str, failed)) if failed else "ALL HOLD")

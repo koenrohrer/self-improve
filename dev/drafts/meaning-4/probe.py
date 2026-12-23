@@ -1,14 +1,14 @@
 """Is a note found when the request says it in other words, and are ordinary requests left alone? python3 -I probe.py <plugin of r> <plugin of s>, from the top of the repo, with SEED, and R and V, the two commits. Prints counts and times only.
 r is 0.2.134, s the same with this change. Both get the same 120 notes in homes of their own: r with the eight requests it asks for, s with the twelve it asks for, by the same two writers; "s, eight" is s with what r had kept, as after an update.
-SEED puts the topics in another order, which decides between topics that fit equally well. TRIAL=1 takes the set the rule was chosen on (dev/meaning and tune/) in place of the held-back one."""
+SEED puts the topics in another order, which decides between topics that fit equally well. TRIAL=1 takes the set the rule was chosen on (dev/meaning and tune/) in place of a held-back one; else SET_DIR names the folder beside this file, set (the first count) or set2 (the second)."""
 import json, os, shutil, statistics, subprocess, sys, tempfile, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True; DEV = Path("dev").resolve(); HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(DEV), str(DEV / "meaning")]
 import test_meaning as t
-SEED, TRIAL = int(os.environ.get("SEED", "1")), bool(os.environ.get("TRIAL")); WRITERS = ("opus", "sonnet")
+SEED, TRIAL = int(os.environ.get("SEED", "1")), bool(os.environ.get("TRIAL")); FROM = os.environ.get("SET_DIR", "set"); WRITERS = ("opus", "sonnet")
 TMP = Path(tempfile.mkdtemp(prefix="mng-")).resolve(); PLUG = {}
-t.SET = TMP / "set"; shutil.copytree(DEV / "meaning" if TRIAL else HERE / "set", t.SET)
+t.SET = TMP / "set"; shutil.copytree(DEV / "meaning" if TRIAL else HERE / FROM, t.SET)
 if TRIAL:
     for w in WRITERS: shutil.copy(HERE / f"tune/eight-{w}.json", t.SET); (t.SET / f"words-{w}.json").rename(t.SET / f"twelve-{w}.json")
 for arm, src in zip("rs", sys.argv[1:3]):          # both versions with one date on every file
@@ -18,7 +18,7 @@ def say(part, **k): print(json.dumps({"part": part, "seed": SEED, "trial": TRIAL
 def words(kind, w): return t.read(f"twelve-{w}.json") if kind == "twelve" else {n: [t.before(x) for x in v] for n, v in t.read(f"eight-{w}.json").items()}
 def home(arm, w=None, kind=None): return t.filled(PLUG[arm], w and words(kind or {"r": "eight", "s": "twelve"}[arm], w), SEED)
 notes, asks, by2 = t.read("notes.json"), t.read("requests.json"), t.read("requests-sonnet.json")
-say("set", topics=len(notes), notes=sum(map(len, notes.values())), requests=len(asks), **{"by the second writer": len(by2), "ordinary requests": len(t.read("ordinary.json")), "longer ordinary requests": len(t.read("ordinary-opus.json")), "that share a word": len(t.read("same-words.json")),
+say("set", folder="dev/meaning" if TRIAL else FROM, topics=len(notes), notes=sum(map(len, notes.values())), requests=len(asks), **{"by the second writer": len(by2), "ordinary requests": len(t.read("ordinary.json")), "longer ordinary requests": len(t.read("ordinary-opus.json")), "that share a word": len(t.read("same-words.json")),
     "requests that share a word": sum(bool(t.shared(a["request"], a["topic"], notes[a["topic"]][a["note"]])) for a in asks + by2),
     **{f"letters a note, {k}, {w}": round(statistics.mean(len(x) for v in t.read(f"{k}-{w}.json").values() for x in v)) for k in ("eight", "twelve") for w in WRITERS},
     "notes without their eight or twelve": sum(len(x.split(" / ")) != n for k, n in (("eight", 8), ("twelve", 12)) for w in WRITERS for v in t.read(f"{k}-{w}.json").values() for x in v)})

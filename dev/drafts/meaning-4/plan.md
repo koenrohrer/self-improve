@@ -104,3 +104,12 @@ Run 51371920217, commit `b929eb45`, seeds 8101 to 8103, the same counts in all n
 - **Condition 11** failed in one of 47 jobs, `windows (check)`: "a remote that never answers: the start takes no longer than without (3.42 s, 1.04 s)" in `dev/test_team.py`, a limit on time in the team notes. The same job passed on the same commit in the rehearsal before (run 51367578286). This change does not touch that code; the cause was not looked for.
 - **Condition 1** held, but Sonnet's 72 is two above the limit, less than the chance of about 4 either way.
 - **Twelve requests are not clearly better than eight under the new rule.** Here eight found more (284 against 266 of 400) and named more notes for ordinary requests (30 against 18 of 400); on the work set twelve found more (280 against 246) with 12 against 14. Both sets together: 546 and 530 of 800 found, 30 and 44 of 800 ordinary ones.
+
+## The second count, fixed before its set was written (2026-12-23)
+
+The takeover asked for a fresh set after the first count. The question, both arms, the eleven conditions and `judge.py`'s limits stay as they are above; the plugin is the one that was counted first (`b929eb45`), not a line changed. Nothing in the first set was looked at to change anything.
+
+- **Set:** `set2/`, made by the same briefs, by fresh agents of the same two models: 30 topics that no set before it used, 120 notes, and as many requests of each kind as in the first. The session sees the names of the topics and what a script says about the shape, not the texts.
+- **Run:** once, `run.yml` with SET_DIR=set2, seeds 8201 to 8203, with all other jobs of the checks. If a job breaks before it has printed its counts, that job is started again; a job with counts is not.
+- **What follows:** if all eleven conditions hold, s can be released and item 7 closed. A failure of condition 11 in a check that has nothing to do with this change is named, that job alone is started again once, and both results are reported; whether that is enough is the takeover's decision. If any other condition fails, s is not released, and this session advises to close the item as not reachable with a script: no third set.
+- **Both counts are reported,** whatever comes out. Two tries make it easier for one of them to pass by chance, so the sum of both sets is given as well.
