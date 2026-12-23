@@ -83,3 +83,24 @@ If 1 fails, item 7 stays open or is closed as not reachable, and that is the tak
 - No session with a real model: whether Claude writes twelve requests this good while it is busy with the user's work, and how often it leaves them out. That needs the owner's yes.
 - No request by a person. All of the material is made up by two models.
 - Notes in other languages than English.
+
+## Result of the one count of the held-back set (added afterwards, 2026-12-23)
+
+Run 51371920217, commit `b929eb45`, seeds 8101 to 8103, the same counts in all nine jobs. **Conditions 4 and 11 failed, so by the rule above s is not released from this run.** Nothing above this heading was changed after the count, and the set was not scored again. It is used up now: a second count of it gives the same numbers and proves nothing new.
+
+| | r, Opus | s, Opus | r, Sonnet | s, Sonnet | together |
+|---|---|---|---|---|---|
+| 1. found, of 100 | 69 | **76** | 68 | **72** | 137 -> 148 |
+| 2. ordinary, of 200 | 17 | 9 | 13 | 9 | 30 -> 18 |
+| 3. six in one, of 100 | 25 | 15 | 19 | 12 | 44 -> 27 |
+| **4. wrong (failed)** | 8 | 6 | 5 | 8 | **13 -> 14** |
+| 5. same, of 60 | 53 | 52 | 49 | 53 | 102 -> 105 |
+| 6. found, second writer, of 100 | 50 | 50 | 55 | 68 | 105 -> 118 |
+| 7. s with r's eight: found of 200, ordinary of 200 | 119, 17 | 143, 20 | 123, 13 | 141, 10 | 242 -> 284, 30 -> 30 |
+
+8, 9 and 10 held: at most 0.9 ms more for a request, saving 58 ms more on Windows, 3 and 117 ms less on Ubuntu and macOS.
+
+- **Condition 4** failed by one. Its two parts went opposite ways: short ordinary requests with a note fell from 9 to 4, and a wrong topic beside or in place of the needed one, in the 200 lookups of condition 1, rose from 4 to 9. Whether that rise is chance, the run does not say; on the work set it stayed at 2.
+- **Condition 11** failed in one of 47 jobs, `windows (check)`: "a remote that never answers: the start takes no longer than without (3.42 s, 1.04 s)" in `dev/test_team.py`, a limit on time in the team notes. The same job passed on the same commit in the rehearsal before (run 51367578286). This change does not touch that code; the cause was not looked for.
+- **Condition 1** held, but Sonnet's 72 is two above the limit, less than the chance of about 4 either way.
+- **Twelve requests are not clearly better than eight under the new rule.** Here eight found more (284 against 266 of 400) and named more notes for ordinary requests (30 against 18 of 400); on the work set twelve found more (280 against 246) with 12 against 14. Both sets together: 546 and 530 of 800 found, 30 and 44 of 800 ordinary ones.
