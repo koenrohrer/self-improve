@@ -1,0 +1,50 @@
+  e261-loop:
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [r, v]
+        seed: [SEEDS]
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+      - shell: pwsh
+        run: python dev/drafts/win-stop/probe.py run 200 ../${{ matrix.plugin }}/plugin ${{ matrix.seed }}
+      - if: always()
+        shell: pwsh
+        run: python dev/drafts/win-stop/probe.py read ${{ matrix.plugin }} ${{ matrix.seed }}
+  e261-time:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [SEEDS]
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+      - shell: pwsh
+        run: python dev/drafts/win-stop/probe.py few ../r/plugin ../v/plugin ${{ matrix.seed }}
+  e261-test:      # with r: the tests of v on the commands as they were; stop.sh stays, unused, because one test reads it
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [r, v]
+        test: [test_team, test_try, test_sync]
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir ../t && git archive V_COMMIT | tar -x -C ../t && if [ ${{ matrix.plugin }} = r ]; then git archive R_COMMIT plugin/hooks/si.sh plugin/hooks/lib/team.sh plugin/hooks/lib/try.sh plugin/hooks/lib/sync.sh | tar -x -C ../t; fi
+      - shell: pwsh
+        run: python dev/drafts/win-stop/probe.py test ${{ matrix.plugin }} ../t ${{ matrix.test }}
