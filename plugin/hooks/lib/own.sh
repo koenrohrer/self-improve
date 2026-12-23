@@ -18,27 +18,30 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 }
 own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
-own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there; fails without a record
-  local f INPUT V said="" a q w o re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
-  TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""
+own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own; fails without a record
+  local f INPUT V said="" a q w o p r re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+  TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""
   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
   [ -f "$f" ] || return 1
   # api-request-blob: newer records keep copies of earlier messages in between; an old reply would pass for the latest one
   while IFS= read -r INPUT; do
     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
-    q=(); w=(); o=""
+    q=(); w=(); o=""; p=""
     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
-      a="${INPUT##*\"toolUseResult\":\{\"questions\"}"; said+=" $a"; o="${a%%\"answers\":\{*}"; a="${a#*\"answers\":\{}"; V=""
+      a="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${a%%\"answers\":\{*}"; r=""
+      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
+      [[ $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == *'}"' ]] || r+=" no"
+      if [ -z "$r" ]; then said+=" $a"; else said+=" $o"; fi; a="${a#*\"answers\":\{}"; V=""
       while [[ $a =~ $qa ]]; do V+=" ${BASH_REMATCH[3]}"; q+=("${BASH_REMATCH[1]}"); w+=("${BASH_REMATCH[3]}"); a="${a:${#BASH_REMATCH[0]}}"; done
       a="$o"; while [[ $a =~ $qu ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; [[ ${q[*]} == *"${BASH_REMATCH[1]}"* ]] || { q+=("${BASH_REMATCH[1]}"); w+=('""'); }; done      # one left open has no answer there
-      V="${V//[\[\]]/ }"
+      V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }
     elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"
     else                                                     # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
       a="$INPUT"; V=""; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; case "${BASH_REMATCH[1]}" in "<command-"*) V+="${BASH_REMATCH[1]}" ;; "<"*) ;; *) V+="${V:+ }${BASH_REMATCH[1]}" ;; esac; done
     fi
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
-    TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"
-  done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' -e '"type":"api-request-blob"' | sed -e '/"toolUseResult":{"questions"/b' -e '/"tool_use_id"/d' | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
+    TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"
+  done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' -e '"type":"api-request-blob"' | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e '/"tool_use_id"/d' | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
   return 0
 }
 own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
@@ -76,7 +79,7 @@ own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest mes
 own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the answer to the one that names the line best (nothing, when two do and were answered differently; all, when none does), and TIE_NO = those where a no counts.
   # A no is left out there only when one question quotes the whole line, of three words or more, and the no was picked for one that quotes another saved note and has nothing else that may mean the line. All others count, as in a message
   local i k t q x N FT KW=() p=() o=() no="" at=0 tie="" best=2 USED more='them|they|these|those|both|either|neither|all|any|every|everything|anything|nothing|none|rest|other|others|first|second|third|last|previous|above|notes|lines|changes'
-  TIE="$TK_LAST"; TIE_NO="$TK_LAST"; [ "${#TK_Q[@]}" -gt 1 ] || return 0
+  TIE="$TK_LAST"; TIE_NO="$TK_PICK$TK_LAST"; [ "${#TK_Q[@]}" -gt 1 ] || return 0
   own_kw "$1" "$2"; fact_text "$1"; t="${FT//$'\36'/ }"; for i in "${!TK_Q[@]}"; do t+=$'\36'"${TK_Q[i]}"$'\36'"${TK_A[i]}"; done
   t+="$(LC_ALL=C sed -n -E 's/^- (.*'"${INK/$'\n'/}"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude)[^)]*\)[[:space:]]*$/'$'\36'' \1/p' "$RULES"/*.md "$COLD"/*.md 2>/dev/null)"      # and the saved notes; sed takes no line feed in a set
   own_plain "$t"; IFS=$'\36' read -r -d '' -a p <<< "$N"; o=("${p[@]:2*${#TK_Q[@]}+1}")      # all at once: each own_plain starts four programs

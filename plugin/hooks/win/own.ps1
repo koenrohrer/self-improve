@@ -20,8 +20,8 @@ function Told-Words([string]$t) {      # the words worth looking for (told_words
   }
   return $kw
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there; false without a record
-  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $said = New-Object Text.StringBuilder; $f = ''
+function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own; false without a record
+  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $said = New-Object Text.StringBuilder; $f = ''
   if ([IO.Directory]::Exists("$H/.claude/projects")) {
     $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
@@ -38,15 +38,19 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     }
   } finally { $r.Close() }
   foreach ($l in $rows) {
+    $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
     if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
-    $q = @(); $w = @(); $o = ''; $l += '"'      # a long one is cut, and closed again
+    $q = @(); $w = @(); $o = ''; $p = ''; $l += '"'      # a long one is cut, and closed again
     if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
-    if ($l.Contains('"toolUseResult":{"questions"')) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
-      $a = $l.Substring($l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal) + 28); [void]$said.Append(" $a"); $v = ''
+    if ($k -ge 0) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
+      $a = $l.Substring(28); $all = $a; $v = ''
       $k = $a.IndexOf('"answers":{', [StringComparison]::Ordinal); if ($k -ge 0) { $o = $a.Substring(0, $k); $a = $a.Substring($k + 11) } else { $o = $a }
+      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
+      $m = [regex]::Match($all, ",`"response`":$O_STR", 'Singleline'); $r = if ($m.Success) { ' ' + $m.Groups[1].Value } else { '' }; if (-not $all.EndsWith('}"', [StringComparison]::Ordinal)) { $r += ' no' }
+      [void]$said.Append($(if ($r) { " $o" } else { " $all" }))
       while (($m = [regex]::Match($a, "\A,?$O_STR`:($O_STR|\[(?:$O_STR(?:,$O_STR)*)?\])", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $q += '"' + $m.Groups[1].Value + '"'; $w += $m.Groups[2].Value; $a = $a.Substring($m.Length) }
       foreach ($m in [regex]::Matches($o, "`"question`":$O_STR", 'Singleline')) { $a = '"' + $m.Groups[1].Value + '"'; if ($q -cnotcontains $a) { $q += $a; $w += '""' } }      # one left open has no answer there
-      $v = $v.Replace('[', ' ').Replace(']', ' ')
+      $v = $v.Replace('[', ' ').Replace(']', ' '); if ($r) { $p = "$v "; $v = $r; $q = @(); $w = @() }
     } else {
       $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value
       if (-not $m.Success) {      # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
@@ -54,7 +58,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
       }
     }
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
-    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o
+    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p
   }
   return $true
 }
@@ -86,7 +90,7 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
   return $false
 }
 function Own-Tie([string]$l, [string]$file) {      # of a dialog with several questions, the answer to the one that names the line best, and those where a no counts: see own_tie
-  $all = $script:TkLast; if ($script:TkQ.Count -lt 2) { return $all, $all }
+  $all = $script:TkLast; if ($script:TkQ.Count -lt 2) { return $all, ($script:TkPick + $all) }
   $f = Own-Plain (Fact $l); $tie = ''; $no = ''; $best = 2; $o = @(); $more = 'them|they|these|those|both|either|neither|all|any|every|everything|anything|nothing|none|rest|other|others|first|second|third|last|previous|above|notes|lines|changes'
   $at = $f.Trim(' ').Split(' ').Count -ge 3 -and @($script:TkQ | Where-Object { (Own-Plain $_).Contains($f) }).Count -gt 0
   if ($at) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { $names = [IO.Directory]::GetFiles($d, '*.md'); [Array]::Sort($names, [StringComparer]::Ordinal); foreach ($n in $names) { foreach ($x in (Lines $n)) { if ($x.StartsWith('- ', [StringComparison]::Ordinal) -and (Fact $x) -cne $x.Substring(2)) { $o += Own-Plain (Fact $x) } } } } } }      # the saved notes
