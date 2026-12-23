@@ -1,4 +1,4 @@
-"""Experiment NNN: five known gaps of the secret guard. python3 -I probe.py <plugin of r> <plugin of v>, from the top of the repo, with SEED: first E239-probe.py as it is (with E207-probe.py in it: lines with ids, lines of this repo, commands, harmless commands, times),
+"""Experiment 254: five known gaps of the secret guard. python3 -I probe.py <plugin of r> <plugin of v>, from the top of the repo, with SEED: first E239-probe.py as it is (with E207-probe.py in it: lines with ids, lines of this repo, commands, harmless commands, times),
 then the gaps: a dash or an arrow in --scan, the folder .claude first and then a short path, hex keys next to words, signs that nobody sees, passwords with signs behind other names than "password"; each with harmless texts of its own; then the time of ordinary calls.
 SET=counted: wordings written before the plan and never run with v until the counted run; SET=trial: those used while v was made. Prints counts, times, wordings and names, no values."""
 import collections, json, os, random, statistics, subprocess, sys, tempfile, time
@@ -66,7 +66,7 @@ CALLS = {"a command": ("Bash", "ls -la && git status", W), "a command that names
 ms = {}
 for n, (tool, t, path) in CALLS.items():
     took = {a: [] for a in ARMS}
-    for i in range(7 if "30 KB" in n else 21):
-        for a in (("r", "v") if i % 2 else ("v", "r")): t0 = time.time(); ask(ARMS[a], tool, t, path=path); took[a].append(time.time() - t0)
-    ms[n] = {a: round(1000 * statistics.median(x), 1) for a, x in took.items()}
+    for i in range(101 if "30 KB" in n else 301):
+        for a in (("r", "v") if i % 2 else ("v", "r")): t0 = time.perf_counter(); ask(ARMS[a], tool, t, path=path); took[a].append(time.perf_counter() - t0)
+    ms[n] = {**{a: round(1000 * statistics.median(x), 1) for a, x in took.items()}, "v less r": round(1000 * statistics.median(v - r for r, v in zip(took["r"], took["v"])), 2), "pairs": i + 1}      # the difference inside each pair: a machine that gets slower or faster for a while slows both
 print(json.dumps({"part": "ms of ordinary calls", **ms}), flush=True)

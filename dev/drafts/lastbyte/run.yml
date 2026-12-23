@@ -1,0 +1,15 @@
+  e255:      # no seed: every last byte is tried. On Windows a job per language
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{os: windows-2025, only: none}, {os: windows-2025, only: C}, {os: windows-2025, only: C.UTF-8}, {os: windows-2025, only: en_US.UTF-8}, {os: ubuntu-26.04, only: all}, {os: ubuntu-24.04, only: all}, {os: macos-15, only: all}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", ONLY: "${{ matrix.only != 'all' && matrix.only || '' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          for a in r v; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/lastbyte/probe.py ../$a/plugin || true; done      # it ends with 1 when something was cut; judge.py reads the lines
