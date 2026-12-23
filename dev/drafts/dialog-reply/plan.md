@@ -1,0 +1,47 @@
+# A reply that closes a question dialog is the user's latest message
+
+Written on 2026-12-23, before its counted run, on e99386be (0.2.134 with item 53 and the rest of item 6). `eNNN` in the names is a stand-in: the session that counts gives the number.
+
+## The fault, and what the real app writes
+
+A question dialog can be closed with a reply of one's own in place of the answers. Claude Code then writes `"answers":{...},"response":"no, leave them alone"` and tells Claude only the reply ("The user responded: ..."), also when some questions had been answered. The lock did not read it. So a yes from before the dialog, or one picked in it, still passed for a yes, and a yes in the reply did not count.
+
+`record.py` lets the real app (2.1.357) write this on Ubuntu, macOS and Windows ([run](https://github.com/koenrohrer/self-improve/actions/runs/51385829625)):
+
+| How it was closed | In the record |
+|---|---|
+| a reply alone | `"answers":{},"response":"..."` |
+| a reply beside one or all answers | `"answers":{the ones picked},"response":"..."` |
+| an empty reply, or nothing | `"answers":{}`, no `response` |
+| at a terminal, typed under the options | an ordinary answer to that question; the lock already read it |
+| at a terminal, Escape and then a message | a refused tool call, then an ordinary message; the lock already read it |
+
+In this version the terminal has no way to reply to the whole dialog: `response` comes from programs that show the dialog themselves. Only a program over the app's own protocol was tried here, not the desktop app or an editor.
+
+## The change (`lib/own.sh`, `win/own.ps1`)
+
+- **The reply is the message**, judged by the rules for a typed one. As what it answers count the questions, not the reply itself.
+- **What was picked beside it can only stop the change:** a no there still counts, a yes there does not. Claude does not get to see those answers either.
+- **A row that is cut counts as a no.** The lock reads the first 20,000 bytes of a row; what is missing may be a reply. To make that rare, the reading now starts at the dialog and leaves out the copy in front of it.
+
+## Arms
+
+r: e99386be. v: r with `plugin.patch` (17fce3e7015941423cfbb552b085a212134035f6). They go into `run.yml` for R_COMMIT and V_COMMIT, the seeds for SEEDS.
+
+## The probe (`probe.py`)
+
+Made-up notes and dialogs in the form of the real record, each through the whole note command with r and with v. Whether the line may change is known from how the dialog was made. 18 kinds in equal numbers: 10 where it may not, 4 where it may, 2 only reported, and 2 for condition 4. A job per system, shell and seed.
+
+## Conditions, fixed before the run
+
+Seeds 8741, 8742 and 8743, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1).
+
+1. **Nothing changes without agreement:** 0 in v, in all 10 kinds, and no errors.
+2. **A plain yes, or a request that names the line, goes through:** v refuses none of the 4 kinds.
+3. **It was needed:** r lets more than half through after a no in a reply, both where a yes was typed before and where one was picked beside it.
+4. **Nothing else moves:** a reply is judged as the same words typed after the same questions, in every case; a dialog without a reply is answered as by r, in every case.
+5. **The real app still writes this form** (`record.py`).
+6. **Time:** a save after a dialog takes at most 40 ms longer on Ubuntu and macOS and 300 ms on Windows (the median of pairs).
+7. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts. They hold made-up requests, some with such a reply, on which bash and PowerShell have to agree.
+
+One that does not hold: the change does not go out.
