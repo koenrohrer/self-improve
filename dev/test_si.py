@@ -2423,8 +2423,8 @@ def _talk(b, turns, sid="s-1"):
     row = lambda kind, content, **k: json.dumps({"parentUuid": None, "isSidechain": False, **k, "type": kind, "message": {"role": kind, "content": content}, "uuid": "u", "timestamp": "2026-12-08T10:00:00.000Z", "cwd": str(b.proj), "sessionId": sid}, ensure_ascii=False, separators=(",", ":")); out = []
     for t in turns:
         said, reply = t if isinstance(t, tuple) else (t, None)
-        if isinstance(said, dict):      # answered in the question dialog
-            q = [{"question": k, "header": "Note", "options": [{"label": v if isinstance(v, str) else v[0], "description": "d"}], "multiSelect": False} for k, v in said.items()]
+        if isinstance(said, dict):      # answered in the question dialog; a pair stands for one that was typed there and not picked, None for one left open
+            q = [{"question": k, "header": "Note", "options": [{"label": v if isinstance(v, str) else (*v, "x")[0] if isinstance(v, list) else "Yes", "description": "d"}], "multiSelect": False} for k, v in said.items()]; said = {k: v[0] if isinstance(v, tuple) else v for k, v in said.items() if v is not None}
             out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "Your questions have been answered: x"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": q, "answers": said}}, ensure_ascii=False, separators=(",", ":"))[1:])
             if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
             continue
@@ -2472,6 +2472,15 @@ b = ask_box("clean up my notes", {"Which test style?": "pytest", GO: "Replace it
 b = ask_box("clean up my notes", {"Which files?": ["a, b", "c]"], "Which test style?": "pytest", GO: ["Replace it", "now"]}); o = change(b, "--ok", "--answer", "Replace it now"); ok("own lines: lists among them too", o.startswith("Saved:"), o)
 b = ask_box("clean up my notes", {"Which test style?": "pytest", GO: "Later"}); o = change(b, "--ok", "--answer", "Yes, change the gateway address"); o2 = change(b, "--ok", "--answer", "pytest Yes, change the gateway address"); ok("own lines: the words of the next question are not the user's", "has to be words from their latest message" in o and "has to be words from their latest message" in o2 and TOLD in b.read("rules/gateway.md"), o + o2)
 b = ask_box("clean up my notes", {"Remove the atlantis line?": "Yes", GO: "Leave it"}); o = change(b, "--ok", "--answer", "Yes"); ok("own lines: a yes to one question is none to the other", o.startswith("Not changed:"), o)
+# each answer belongs to its question (dialog-answers)
+WHOLE = f'Replace "{TOLD}" by "The gateway address is in GATEWAY_BASE_URL"?'; got = []; BOTH = "Remove the note about Fridays?"
+for said in ({WHOLE: "Yes", BOTH: "No"}, {BOTH: "No, keep it", WHOLE: "Replace it"}, {WHOLE: "Yes", BOTH: "Keep it"}, {"Which test style?": "Stop asking", WHOLE: "Yes", BOTH: "Not now", "Which files?": ["a", "b"]}):
+    b = ask_box("clean up my notes", said); o = change(b, "--ok", "--answer", said[WHOLE]); o.startswith("Saved:") or got.append((said, o))
+ok("own lines: a no to another question stops no yes to the one that quotes the line", not got, str(got)); got = []
+for said, words in (({WHOLE: "Later", BOTH: "Yes"}, "Yes"), ({BOTH: "Yes", GO: "Later"}, "Yes"), ({WHOLE: "No", BOTH: "Yes"}, "Yes"), ({WHOLE: [], BOTH: "Yes"}, "Yes"), ({WHOLE: None, BOTH: "Yes"}, "Yes"), ({WHOLE: "What is it?", "Run the tests?": "Yes"}, "Yes"),      # a yes to another question
+                    ({GO: "Yes", BOTH: "No"}, "Yes"), ({WHOLE: "Yes", "And the first one?": "No"}, "Yes"), ({WHOLE: "Yes", "Is the gateway old?": "No"}, "Yes"), ({WHOLE: "Yes", "Which test style?": ("no, leave my notes alone",)}, "Yes"), ({WHOLE: "Yes", BOTH: ["No", "Later"]}, "Yes"), ({WHOLE: "Yes", BOTH: "No, keep all of them"}, "Yes"), ({WHOLE: "Yes", f'Is "{TOLD}" wrong?': "No"}, "Yes")):      # a no that may be about it
+    b = ask_box("clean up my notes", said); o = change(b, "--ok", "--answer", words); o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md") or got.append((said, o))
+ok("own lines: a yes to another question is none to this one, and a no counts wherever it may be about the line", not got, str(got))
 parts = lambda *x: [{"type": "text", "text": y} for y in x]; OPEN = "<ide_opened_file>The user opened x.py</ide_opened_file>"
 b = ask_box(ASKED, parts(OPEN, "yes, do that")); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: a message in parts, with what the editor adds in front", o.startswith("Saved:"), o)
 b = ask_box(ASKED, ("yes, do that", "Shall I go on?"), parts(OPEN, "no, stop, leave that line alone")); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: and a later no in such a message is the latest word", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
