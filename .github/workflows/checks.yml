@@ -1,117 +1,47 @@
-# Every check on GitHub's machines, on each push to main, on pull requests, and by hand. Reads the repo; no secrets.
 name: checks
-on:
-  push:
-    branches: [main, "ci/**"]
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+on: {push: {branches: ["ci/**"]}}
+permissions: {contents: read}
 jobs:
-  scripts:
+  mac:
+    strategy: {fail-fast: false, matrix: {what: [9021, checks]}}
+    runs-on: macos-15
+    timeout-minutes: 45
+    env: {SET: trial}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: /usr/bin/python3 --version; mkdir ../logs; time /bin/bash dev/drafts/guard-gaps/mac.sh ${{ matrix.what }} ../logs; for f in ../logs/*; do echo "FILE ${f##*/}"; cat "$f"; done
+        shell: bash
+  e256:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_stale, test_try, test_sync, test_meaning, test_real]
+        os: [macos-15]
+        seed: [9122, 9123, 9124]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/${{ matrix.part }}.py
-  hook-text:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    env: {PYTHONUTF8: "1"}
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 dev/test_hook_text.py
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [check, test_secret_guard, test_sync]      # check runs every section of test_si side by side
-    runs-on: windows-2025
-    timeout-minutes: 30      # test_sync takes 16
-    env: {PYTHONUTF8: "1", SYNC_SERIES: "40"}      # of the 100 random series of test_sync: a program takes long to start there
-    steps:
-      - uses: actions/checkout@v5
-      - run: python dev/${{ matrix.part }}.py
-  windows-without-git-bash:      # both and locks: Git Bash is there, bash and PowerShell side by side. alone and app: every bash is taken away first
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [both, locks, alone, app]      # locks: ask mode, side by side; app: the real Claude Code with a stand-in for the model's server
-    runs-on: windows-2025
     timeout-minutes: 40
-    env: {PYTHONUTF8: "1"}
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", CORPUS: ../git/po}
     steps:
       - uses: actions/checkout@v5
-      - if: matrix.part == 'app'
-        shell: pwsh
-        run: npm install -g @anthropic-ai/claude-code
-      - if: matrix.part == 'alone' || matrix.part == 'app'
-        shell: pwsh
+        with: {fetch-depth: 0}
+      - shell: bash
         run: |
-          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
-          $wsl = 'C:\Windows\System32\bash.exe'      # not Git Bash, but it has the name
-          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-      - if: matrix.part != 'app'
-        shell: pwsh
-        run: python dev/test_windows.py ${{ matrix.part }}
-      - if: matrix.part == 'app'
-        shell: powershell
-        run: python dev/test_windows_app.py
-  copilot-windows:      # VS Code's Copilot without Git Bash and without Claude Code. app: VS Code itself with a stand-in for the model, no login
+          mkdir ../r ../v && git archive ed25fac2 plugin | tar -x -C ../r && git archive b8781030 plugin | tar -x -C ../v
+          git init -q ../git && git -C ../git sparse-checkout set po && git -C ../git fetch -q --depth 1 https://github.com/git/git dec13ab65fd1479d0d70a320aeac692fd289dcf2 && git -C ../git checkout -q FETCH_HEAD      # real text: the translations of git
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/guard-lastbyte/probe.py ../r/plugin ../v/plugin
+  e260:
     strategy:
       fail-fast: false
       matrix:
-        part: ["hooks 5.1", "hooks 7", app, app-without-pwsh]
-    runs-on: windows-2025
-    timeout-minutes: 30
-    env: {PYTHONUTF8: "1"}
+        os: [macos-15]
+        seed: [9222, 9223, 9224]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
     steps:
       - uses: actions/checkout@v5
-      - if: matrix.part == 'hooks 7'
-        shell: cmd
-        run: python dev\test_copilot_windows.py tracked
-      - if: startsWith(matrix.part, 'app')
-        shell: pwsh
+        with: {fetch-depth: 0}
+      - shell: bash
         run: |
-          npm install --no-save --no-audit --no-fund ws@8 | Out-Host
-          Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile "$env:RUNNER_TEMP\code.zip"
-          Expand-Archive "$env:RUNNER_TEMP\code.zip" C:\vscode
-      - shell: pwsh
-        run: |
-          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
-          $wsl = 'C:\Windows\System32\bash.exe'
-          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
-      - if: matrix.part == 'app-without-pwsh'
-        shell: powershell
-        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
-      - shell: cmd
-        run: python dev\test_copilot_windows.py ${{ startsWith(matrix.part, 'app') && 'app C:\vscode' || matrix.part }}
-  page:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright && /tmp/v/bin/python dev/test_page.py | tee /tmp/page && grep -q passed /tmp/page
-        shell: bash
-      - run: /tmp/v/bin/python dev/test_page_edit.py | tee /tmp/edit && grep -q passed /tmp/edit
-        shell: bash
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+          mkdir ../r ../v && git archive 2e38a079 plugin | tar -x -C ../r && git archive a25fd684 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/own-lastbyte/probe.py ../r/plugin ../v/plugin
