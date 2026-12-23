@@ -509,11 +509,11 @@ case "${1:-}" in
   page-edit)                       load page-edit page memory note history layers related switches track own ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
-  try-skill)                       load try note switches ;;
+  try-skill)                       load try stop note switches ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
-  team-update)                     load team ;;
+  team-update)                     load team stop ;;
   team-news)                       load team note ;;
   note)                            load note history layers related switches track own ;;
   related)                         load related note ;;
@@ -521,7 +521,7 @@ case "${1:-}" in
   stale)                           load track stale ;;
   history)                         load history note ;;
   undo)                            load history note layers related track own ;;
-  sync)                            load sync sync-git note history layers related agents track team ;;
+  sync)                            load sync sync-git stop note history layers related agents track team ;;
   sessions)                        load sessions note ;;
   import)                          load import note history layers related switches track own ;;
   agents|agent-start)              load agents ;;

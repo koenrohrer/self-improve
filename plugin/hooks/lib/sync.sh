@@ -295,7 +295,8 @@ sync_conflicts() {  # -> CF, one line for the user per conflict; CP, the ids of 
 }
 
 # ---------- the folder ----------
-sync_stop() {  # sync_stop PID: ends it and what it started: git leaves its helper for the network running. Git for Windows ends the helper with git, and its ps knows no -o
+sync_stop() {  # sync_stop PID: ends it and what it started: git leaves its helper for the network running
+  win_stop "$1" && return
   local all=" $1 " n="" p c list; list="$(ps -A -o pid= -o ppid= 2>/dev/null)"
   while [ "$n" != "$all" ]; do n="$all"; while read -r p c; do [[ $all == *" $c "* && $all != *" $p "* ]] && all+="$p "; done <<< "$list"; done
   kill $all 2>/dev/null
