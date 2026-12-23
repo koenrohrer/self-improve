@@ -10,7 +10,7 @@ def put(s, a, b, n=1): assert s.count(a) == n, (s.count(a), a); return s.replace
 def noted(s):
     look = "'CreateNew').Close(); return $true } catch { }"; seen = f"'CreateNew').Close(); Ev T $q_ ($looks_ -join ' '); return $true }} catch {{ $looks_.Add(\"$l_`:$($_.Exception.GetBaseException().HResult -band 0xFFFF)\") }}"; start = f"  $q_ = {T}; $looks_ = New-Object Collections.Generic.List[string]\n"
     if "Next-Turn" in s:      # with the queue
-        s = put(s, "  $w = [Diagnostics.Stopwatch]::StartNew(); $m = ", start + "  $w = [Diagnostics.Stopwatch]::StartNew(); $m = "); s = put(s, "  do {\n    try { [IO.File]::Open(", f"  do {{\n    $l_ = {T}\n    try {{ [IO.File]::Open("); s = put(s, "  Next-Turn; return $false", "  Ev F $q_ ($looks_ -join ' '); Next-Turn; return $false")
+        s = put(s, "  $m = ", start + "  $m = "); s = put(s, "  do {\n    try { [IO.File]::Open(", f"  do {{\n    $l_ = {T}\n    try {{ [IO.File]::Open("); s = put(s, "  Next-Turn; return $false", "  Ev F $q_ ($looks_ -join ' '); Next-Turn; return $false")
         s = put(s, "try { When-Free { [IO.File]::Delete(\"$SI/note.lock\") } } finally {", f"$d_ = {T}; try {{ When-Free {{ [IO.File]::Delete(\"$SI/note.lock\") }}; Ev R $d_ '' }} finally {{")
     else:
         s = put(s, "  for ($i = 0; $i -lt 240; $i++) {\n    try { [IO.File]::Open(", start + f"  for ($i = 0; $i -lt 240; $i++) {{\n    $l_ = {T}\n    try {{ [IO.File]::Open("); i = s.index("  return $false\n", s.index("function Lock-Notes")); s = s[:i] + "  Ev F $q_ ($looks_ -join ' ')\n" + s[i:]

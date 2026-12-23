@@ -1,12 +1,13 @@
-  e259:      # a notes file that is in use, on Windows without Git Bash. dev/drafts/file-in-use/plan.md
-    name: e259 ${{ matrix.shell }}
+  e259b:      # second attempt of 259: a notes file that is in use, on Windows without Git Bash. dev/drafts/file-in-use/plan.md
+    name: e259b ${{ matrix.shell }} ${{ matrix.seed }}
     strategy:
       fail-fast: false
       matrix:
         shell: [powershell, pwsh]
+        seed: [8611, 8612, 8613, 8614, 8615, 8616, 8617, 8618]
     runs-on: windows-2025
     timeout-minutes: 60
-    env: {PYTHONUTF8: "1", ROUNDS: "120", SHELLS: "${{ matrix.shell }}", R_COMMIT: "cb14877f", V_COMMIT: "5212a981", SEEDS: "8571 8572 8573"}
+    env: {PYTHONUTF8: "1", ROUNDS: "120", TIMES_ALL: "4", SHELLS: "${{ matrix.shell }}", SEED: "${{ matrix.seed }}", R_COMMIT: "434ef4d2", V_COMMIT: "VVVV"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
@@ -14,4 +15,4 @@
         run: |
           mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin | tar -xf - -C ../v
       - shell: powershell
-        run: foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I dev/drafts/file-in-use/probe.py ../r/plugin ../v/plugin }
+        run: python -I dev/drafts/file-in-use/probe.py ../r/plugin ../v/plugin

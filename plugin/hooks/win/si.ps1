@@ -56,11 +56,11 @@ function Lines([string]$f) {      # for files that are only read. A line ends at
 }
 function Setting([string]$k, [string]$v) { foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch "^\s*-?\s*${k}:\s*(.*\S)\s*`$") { $v = $Matches[1] } }; return $v }
 function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
-function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 7 seconds and takes over one older than a minute
+function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to 15 seconds for its turn and 7 for the file, and takes over one older than a minute
   [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
-  $w = [Diagnostics.Stopwatch]::StartNew(); $m = $null      # first a place in Windows' own queue: with a slow disk, one that only looked for the file was left out while the others took turn after turn
-  try { $m = New-Object Threading.Mutex($false, "self-improve $($SI.ToLowerInvariant())"); $mine = $m.WaitOne(7500) } catch { $mine = $_.Exception.GetBaseException() -is [Threading.AbandonedMutexException] }      # the one before was stopped: it is this one's turn. No queue to be had: the file alone decides
-  $script:TURN = if ($mine) { $m }
+  $m = $null      # first a place in Windows' own queue: with a slow disk, one that only looked for the file was left out while the others took turn after turn
+  try { $m = New-Object Threading.Mutex($false, "self-improve $($SI.ToLowerInvariant())"); $mine = $m.WaitOne(15000) } catch { $mine = $_.Exception.GetBaseException() -is [Threading.AbandonedMutexException] }      # the one before was stopped: it is this one's turn. No queue to be had: the file alone decides
+  $script:TURN = if ($mine) { $m }; $w = [Diagnostics.Stopwatch]::StartNew()
   do {
     try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
     $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
