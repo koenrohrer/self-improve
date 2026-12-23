@@ -1,6 +1,23 @@
-# On Windows the plugin ends no program that is not its own
+# Experiment 261: on Windows the plugin ends no program that is not its own
 
-Base: da5403a6. Merges into `side/base-133c` (5818f45a) without conflicts.
+**r** is a25fd684, **v** is 5f6918c8 (`side/stack-261`, one commit on r). Seeds 9311, 9312, 9313. All on GitHub's `windows-2025`. `run.yml` runs it, `judge.py` decides. Written before the count, on 2026-12-22.
+The change was made on da5403a6 (`side/win-stop-1`) and merges into `side/base-133e` (daa20e62) without conflicts; the changed lines are the same on the stack.
+
+## Conditions
+
+A loop job is up to 1,000 stops of a fetch that never answers, by five workers side by side, beside 150 bystanders: programs that have nothing to do with the plugin and whose own parent has ended. One per seed with r and one with v.
+
+1. **r shows the fault:** at least 800 stops and 150 bystanders in each job, and in all three together at least one bystander ended. Else the run shows nothing.
+2. **v ends no bystander:** 0, in each job, of 150, with at least 800 stops.
+3. **v ends no other program:** 0 programs ended by a signal or a kill, apart from what git's fetch and Git Bash started. Not counted: `wsl.exe`, which GitHub's own agent starts and ends, with r too.
+4. **The plugin's own PowerShells:** the watcher saw one for at least 99% of the stops; none ended with anything but 0, none is left running.
+5. **v really stops:** every round ended within 40 seconds, and nothing of git is left running.
+6. **Time**, with all variables set and with only the few that `dev/test_team.py` hands a hook, ten times each: v stops all ten, the longest takes at most 15 seconds, and the median is at most 3 seconds over that of r on the same machine.
+7. **The checks fail without it:** `test_team`, `test_try` and `test_sync` of v on the commands of r fail in exactly one line each, the one that says "without a signal".
+8. **They pass with it:** the same three with v, every line.
+
+All eight must hold. A job of r can lose its own machine to the fault it shows, and then has no line; that one job may be started again, once. A job of v may not.
+The checks on macOS and Ubuntu, where nothing changes, are those of `checks.yml` on the joint commit.
 
 ## The fault
 
@@ -20,7 +37,9 @@ The first three forms fell short, which only measuring showed:
 1. Between reading the numbers and PowerShell's look at them, a number could be given out again: 4 of the plugin's own PowerShells were ended in 3,000 stops.
 2. With few variables set, as in `test_team`, each command from a module of PowerShell takes 23 seconds. Telling it where its modules are did not help (form 3). Now it uses .NET only: 0.8 seconds (`env.py`).
 
-## Measured so far (`probe.py`, about 1,000 stops and 150 bystanders a job)
+## Seen before the plan
+
+With an earlier form of `probe.py` (without the seed), about 1,000 stops and 150 bystanders a job, plugin on da5403a6:
 
 | Version | Stops | Bystanders ended | The plugin's own PowerShells ended | Run |
 |---|---|---|---|---|
@@ -28,10 +47,13 @@ The first three forms fell short, which only measuring showed:
 | form 1 | 3,000 | 0 of 450 | 4 | the same |
 | form 2 | 3,889 | 0 of 600 | 0 | [51213729365](https://github.com/koenrohrer/self-improve/actions/runs/51213729365) |
 | form 3 | 3,899 | 0 of 600 | 0 | [51218610821](https://github.com/koenrohrer/self-improve/actions/runs/51218610821) |
-| **form 4, handed in** | 4,000 | **0 of 600** | **0** | [51223362548](https://github.com/koenrohrer/self-improve/actions/runs/51223362548) |
+| **form 4 = v** | 4,000 | **0 of 600** | **0** | [51223362548](https://github.com/koenrohrer/self-improve/actions/runs/51223362548) |
 
 In every round the job ended in time and nothing of git was left. A round took 1.0 to 1.9 s with 0.2.132 and 2.0 to 5.7 s with form 4, five at a time on one machine.
 GitHub's own agent ends its `wsl.exe` in every job, with the old plugin too; those are not counted.
+With few variables form 3 took 23 to 30 seconds for one stop, form 4 0.8. My first check for the sync passed without the repair too, because git gives up by itself there; it now sits where the sync does the stopping.
+
+TRIAL
 
 ## Not tested
 
