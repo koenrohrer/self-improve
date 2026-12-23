@@ -21,13 +21,13 @@
 CR_CHECK=
 [ -z "$CR_CHECK" ] || { echo "secret guard: this script has Windows line endings and is not running" >&2; exit 0; } # keep this comment: it absorbs the stray CR
 
-SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|\.claude[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\[:space:]]+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
+SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CLAUDE\.local\.md|\.claude[^A-Za-z0-9]{1,4}projects[^A-Za-z0-9]{1,4}[^/\'$' \t\n\r\v\f'']+[^A-Za-z0-9]{1,4}memory([^A-Za-z0-9.-]|$)'
 # A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
 # only when the command also names .claude: the variable may be holding that folder.
 VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)'
 # The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
 # folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
-INFOLDER='\.claude([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
+INFOLDER='\.claude([/\]+projects([/\]+[^/\'$' \t\n\r\v\f'']+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
 SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
 # Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
 INPROJECTS='(\.claude[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
@@ -581,6 +581,9 @@ plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for
     done
     OUT=${OUT%.}
   done
+  # What is left of the byte A0 is part of a letter, but =~ in Git Bash takes it for a blank when no language is set, and the rules stopped reading a
+  # password there. The letter next to it does as well: the text is only judged, never shown.
+  case $OSTYPE in msys*|cygwin*) case $OUT in *$'\xa0'*) OUT=${OUT//$'\xa0'/$'\xa1'} ;; esac ;; esac
 }
 unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
   # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
