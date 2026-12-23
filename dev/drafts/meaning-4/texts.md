@@ -1,6 +1,12 @@
 # Texts for the release
 
-**Only for the case that s is released after another count: the first one failed conditions 4 and 11, see the end of `plan.md`.** `<...>` is filled in from the counted run (`judge.py` prints most of it, `beside` is in the logs). The README needs no change.
+**s failed both counts (see the end of `plan.md`) and is not released: of this file only the first section below is needed.** The rest is kept as it was written for a release. `<...>` is filled in from the counted run (`judge.py` prints most of it, `beside` is in the logs). The README needs no change.
+
+## If the item is closed: dev/IMPROVEMENTS.md, row 7, last column
+
+`**closed, not reached** (third round, experiment <number>): twelve example requests and a new weighing, counted once on each of two new sets, found 76 and 72, then 72 and 63 of 100; 0.2.134 found 69 and 68, then 73 and 67 on the same requests. Wrong notes fell. 0.2.134 stays as it is`
+
+No line in CHANGELOG.md, docs/limits.md or docs/reference.md, and neither patch is taken over.
 
 ## CHANGELOG.md
 

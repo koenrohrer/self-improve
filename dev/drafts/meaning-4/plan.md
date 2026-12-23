@@ -113,3 +113,34 @@ A fresh set was asked for after the first count was reported. The question, both
 - **Run:** once, `run.yml` with SET_DIR=set2, seeds 8201 to 8203, with all other jobs of the checks. If a job breaks before it has printed its counts, that job is started again; a job with counts is not.
 - **What follows:** if all eleven conditions hold, s can be released and item 7 closed. A failure of condition 11 in a check that has nothing to do with this change is named, that job alone is started again once, and both results are reported; whether that is enough is the takeover's decision. If any other condition fails, s is not released, and this session advises to close the item as not reachable with a script: no third set.
 - **Both counts are reported,** whatever comes out. Two tries make it easier for one of them to pass by chance, so the sum of both sets is given as well.
+
+## Result of the second count (added afterwards, 2026-12-23)
+
+Run 51383633111, plugin `b929eb45`, set `set2/` (`10517535`), seeds 8201 to 8203, the same counts in all nine jobs, all 58 jobs passed. **Conditions 1 and 6 failed: s is not released.** Both sets are used up. As fixed above, there is no third set for s, and the advice of this session is to close the item as not reachable this way.
+
+| | r, Opus | s, Opus | r, Sonnet | s, Sonnet | together |
+|---|---|---|---|---|---|
+| **1. found, of 100 (failed)** | 73 | 72 | 67 | **63** | 140 -> 135 |
+| 2. ordinary, of 200 | 7 | 5 | 9 | 3 | 16 -> 8 |
+| 3. six in one, of 100 | 19 | 12 | 21 | 13 | 40 -> 25 |
+| 4. wrong | 2 | 0 | 7 | 3 | 9 -> 3 |
+| 5. same, of 60 | 49 | 50 | 46 | 45 | 95 -> 95 |
+| **6. found, second writer, of 100 (failed)** | 55 | 49 | 64 | 55 | 119 -> 104 |
+| 7. s with r's eight: found of 200, ordinary of 200 | 128, 7 | 139, 8 | 131, 9 | 139, 8 | 259 -> 278, 16 -> 16 |
+
+8 to 11 held.
+
+**Both held-back sets together,** examples and requests of both writers:
+
+| | r | s | the new rule with r's eight requests |
+|---|---|---|---|
+| found, requests by Opus, of 400 | 277 | 283 | 312 |
+| found, requests by Sonnet, of 400 | 224 | 222 | 250 |
+| ordinary requests with a note, of 800 | 46 | 26 | 46 |
+| six in one, of 400 | 84 | 52 | 67 |
+| wrong | 22 | 17 | 21 |
+| same, of 240 | 197 | 200 | 203 |
+
+- **What s really does** is name fewer notes that are not needed; it does not find more. The gain of 14 and 13 on the work set was fitted: on new requests 6 of 400 are left, and none on requests by the second writer.
+- **The arm of condition 7 did better than both.** The new rule with the eight requests that notes already have found 83, 76, 81 and 72 of 100, against 69, 68, 73 and 67 with r, with as many needless notes. That was seen after the counts, in an arm that was there to protect older notes, so it is a lead and no result: it was picked because it looked good. It would not have passed everywhere either. On the first set its `wrong` is 15 against 13 (condition 4), and on the work set it finds 68 with Sonnet's examples (condition 1).
+- Why twelve requests do worse than eight on new material was not looked for.
