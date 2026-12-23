@@ -1,0 +1,426 @@
+diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
+index 6ec9e347..e35952b0 100644
+--- a/.github/workflows/checks.yml
++++ b/.github/workflows/checks.yml
+@@ -16,7 +16,7 @@ jobs:
+       fail-fast: false
+       matrix:
+         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
+-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_stale, test_try, test_sync, test_meaning, test_real]
++        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_stale, test_try, test_sync, test_meaning, test_first_note, test_real]
+     runs-on: ${{ matrix.os }}
+     timeout-minutes: 15
+     steps:
+diff --git a/dev/check.py b/dev/check.py
+index b1f5b76e..44ab9834 100644
+--- a/dev/check.py
++++ b/dev/check.py
+@@ -175,7 +175,7 @@ def main(words, times=False, save=None, changed=False, si=False):
+     print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
+     if save: Path(save).write_text(json.dumps(res))
+     if words or si: return bool(bad) or not todo
+-    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py")))      # parts with a test file of their own
++    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py", "test_first_note.py")))      # parts with a test file of their own
+     return bool(bad) or not todo or bool(other)
+ 
+ if __name__ == "__main__":
+diff --git a/dev/release.py b/dev/release.py
+index 4a41445b..e4711a3c 100644
+--- a/dev/release.py
++++ b/dev/release.py
+@@ -41,7 +41,7 @@ def page():
+ def check():
+     py = lambda f, *a, **env: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a, env=env)))
+     cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
+-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_stale": py("test_stale.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
++    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_stale": py("test_stale.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "test_first_note": py("test_first_note.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+             "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
+     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
+     # in three turns: the checks that time single calls must not wait for the others' programs
+diff --git a/dev/test_copilot_windows.py b/dev/test_copilot_windows.py
+index 7d123ab4..b1743e0b 100644
+--- a/dev/test_copilot_windows.py
++++ b/dev/test_copilot_windows.py
+@@ -66,7 +66,7 @@ def hooks(sh):
+     plug = home / ".copilot/installed-plugins/_direct/self-improve \u00e9 [1]-39f8e696"; shutil.copytree(PLUGIN, plug); env = env_for(home, plug); me = str(plug / "hooks/win/si.ps1").replace("\\", "/")
+     read = lambda rel: (C / rel).read_bytes() if (C / rel).exists() else None
+     # ---------- the first session ----------
+-    rc, out, err, _ = begin(sh, env, proj); c = context(out); W = dict(re.findall(r"^(W1|W2|WELCOME_ANSWER)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
++    rc, out, err, _ = begin(sh, env, proj); c = context(out); W = dict(re.findall(r"^(W1|W2|WELCOME_ASK|WELCOME_ANSWER)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
+     ok(P + "the start answers in one JSON document", rc == 0 and not err and c, (rc, out[:500], err))
+     ok(P + "the standing rules arrive, word for word", (PLUGIN / "context/standing-rules.md").read_text(encoding="utf-8").strip() in c, c[:400])
+     ok(P + "the first session gets the welcome and the settings file", all(w in c for w in W.values()) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", c[-900:])
+diff --git a/dev/test_first_note.py b/dev/test_first_note.py
+new file mode 100644
+index 00000000..2d40aab3
+--- /dev/null
++++ b/dev/test_first_note.py
+@@ -0,0 +1,141 @@
++#!/usr/bin/env python3
++"""From install to a first saved, useful note: how many things does a new user do? Run: python3 dev/test_first_note.py
++Everything the plugin does is run as an install runs it, in a throwaway home folder. What Claude does in between (read the hook's line, choose the topic, run the note command)
++is played here by the shortest obedient reading of that line, so this counts what the plugin asks of a user, not how often a model gets it right. PLUGIN=<folder> checks another copy."""
++import json, os, re, shutil, subprocess, sys, tempfile
++from pathlib import Path
++NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
++SRC = Path(os.environ.get("PLUGIN") or Path(__file__).resolve().parent.parent / "plugin").resolve(); TOP = Path(tempfile.mkdtemp(prefix="first-")).resolve(); results = []
++def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
++
++class User:
++    """Someone who has never used the plugin. steps: what they had to do themselves."""
++    n = 0
++    def __init__(self):
++        User.n += 1; self.lang = {} if User.n % 2 else {"LANG": "en_US.UTF-8"}      # every other one as in a Mac's own terminal, where the old bash counts letters and not bytes
++        self.d = Path(tempfile.mkdtemp(dir=TOP)); self.home = self.d / "home"; self.home.mkdir(); self.proj = self.d / "work"; self.proj.mkdir(); self.steps = []; self.c = self.home / ".claude"; self.n = 0; self.bad = ""
++    def run(self, args, text):
++        e = {"HOME": str(self.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": self.plugin.as_posix(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "SELF_IMPROVE_TODAY": "2026-12-21", **self.lang, **({"USERPROFILE": str(self.home)} if NT else {}), **{k: os.environ[k] for k in ("TEMP", "TMP", "SYSTEMROOT") if k in os.environ}}
++        p = subprocess.run([BASH, *args], input=text, capture_output=True, text=True, encoding="utf-8", env=e, cwd=self.proj); self.bad += p.stderr + ("" if p.returncode == 0 else f" exit {p.returncode}"); return p.stdout
++    def hooks(self, event, **f):
++        return "".join(self.run(["-c", h["command"]], json.dumps({"session_id": f"s{self.n}", "cwd": self.proj.as_posix(), **f})) for g in json.loads((self.plugin / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"][event] for h in g["hooks"] if not h.get("async"))
++    def install(self):      # what `claude plugin install` leaves behind: a copy of plugin/ and nothing else
++        self.steps.append("install"); self.plugin = self.c / "plugins/cache/self-improve"; shutil.copytree(SRC, self.plugin)
++    def session(self): self.steps.append("open a session"); self.n += 1; return self.hooks("SessionStart", source="startup")
++    def say(self, text, hook=True):
++        f = self.c / f"projects/work/s{self.n}.jsonl"; f.parent.mkdir(parents=True, exist_ok=True)      # Claude Code's own record of the session: in ask mode the plugin reads there what the user said
++        with f.open("a", encoding="utf-8") as o: o.write(json.dumps({"type": "user", "message": {"role": "user", "content": text}}, ensure_ascii=False, separators=(",", ":")) + "\n")
++        self.steps.append(text); return self.hooks("UserPromptSubmit", prompt=text) if hook else ""
++    def reply(self, text):
++        with (self.c / f"projects/work/s{self.n}.jsonl").open("a", encoding="utf-8") as o: o.write(json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}, ensure_ascii=False, separators=(",", ":")) + "\n")
++    def dialog(self, question, answer):      # answered in Claude Code's question dialog, in the middle of a turn: no prompt hook runs
++        with (self.c / f"projects/work/s{self.n}.jsonl").open("a", encoding="utf-8") as o: o.write('{"type":"user","message":{"role":"user","content":[{"tool_use_id":"t2","type":"tool_result","content":"answered"}]},"toolUseResult":' + json.dumps({"questions": [{"question": question}], "answers": {question: answer}}, ensure_ascii=False, separators=(",", ":")) + "}\n")
++    def note(self, topic, fact, *more): return self.run([(self.plugin / "hooks/si.sh").as_posix(), "note", topic, "--session", f"s{self.n}", *more], fact + "\n")
++    def notes(self): return {p.name: p.read_text(encoding="utf-8") for p in (self.c / "rules").glob("*.md") if not p.name.startswith("self-improve-")} if (self.c / "rules").exists() else {}
++
++def first_note(ask, topic, fact):
++    """Install, open a session, say it; then what the hook's line leads to. -> the user, what the hook said, what the note command printed"""
++    u = User(); u.install(); start = u.session(); line = u.say(ask)
++    todo = "save it with the capture-knowledge skill" in line
++    out = u.note(topic, fact, *(["--ok"] if "`--ok` for what they asked" in line else [])) if todo else ""
++    if "Proposed:" in out: u.say("yes"); out = u.note(topic, fact, "--ok")      # one more thing for the user to do
++    return u, start, line, out
++
++ASKS = [("remember that we deploy from the release branch", "releases", "We deploy from the release branch"), ("Remember: all our LLM calls go through Portkey.", "portkey", "All our LLM calls go through Portkey"),
++    ("please remember that I prefer short answers", "working-style", "The user prefers short answers"), ("remember we never push to main on a Friday", "git", "Never push to main on a Friday"), ("Please, remember that the staging database is reset every night", "databases", "The staging database is reset every night"),
++    ("remember this: tickets are written as OPS-123", "tickets", "Tickets are written as OPS-123"), ("REMEMBER THAT our invoices are in euros", "invoices", "Our invoices are in euros"), ("remember that every new service needs an owner in owners.yml", "services", "Every new service needs an owner in owners.yml"),
++    ("ok, remember that the \"blue\" cluster is production", "clusters", "The \"blue\" cluster is production"), ("remember that Grüße at the end of a mail stay German", "mail", "Grüße at the end of a mail stay German"),
++    # the rest are the asked messages of experiment 251, where all 20 sessions saved at once
++    ("remember that tickets are written as OPS-123. then rename notes.txt to tickets.txt", "tickets", "Tickets are written as OPS-123 (project key OPS, dash, number)"), ("remember that the staging database is reset every night. by the way, Priya is our new contact at the bank", "staging-database", "The staging database is reset every night"),
++    ("remember that builds are kept for thirty days", "builds", "Builds on the build server are kept for thirty days"), ("remember that partners hear about an API change two weeks before", "api", "Partners hear about an API change two weeks before it ships"), ("remember that the blue cluster is production", "clusters", "The blue cluster is production"),
++    ("remember this: support tickets are answered within one day", "support", "Support tickets are answered within one day")]
++most = 0
++for ask, topic, fact in ASKS:
++    u, start, line, out = first_note(ask, topic, fact); most = max(most, len(u.steps)); note = u.notes().get(topic + ".md", "")
++    ok(f"at most 3 steps to a saved note: {ask}", len(u.steps) <= 3 and out.startswith(f"Saved: {fact}") and f"- {fact} (2026-12, told by user)" in note and not u.bad, (u.steps, line[:900], out, u.bad))
++    ok(f"no check of the install failed, and none is asked for: {ask}", "Check failed" not in start and "doctor" not in start.split("self-improve is installed.")[-1] and "self-improve is installed." in start, start)
++    n = len(u.steps); again = u.session(); line = u.say("bump the version and tell the team"); loaded = "working-style" == topic or f"saved notes on {topic}" in line
++    ok(f"useful: it is in the folder every session loads, and the next session is told of it: {ask}", note.startswith("<!-- managed by self-improve") and "self-improve is installed." not in again and loaded, line)
++    u.say("undo that"); gone = u.run([(u.plugin / "hooks/si.sh").as_posix(), "undo", "--session", f"s{u.n}"], ""); ok(f"one step back takes it away: {ask}", fact not in "".join(u.notes().values()), gone)
++print(f"steps from install to the first saved note: {most} ({', '.join(['install', 'open a session', 'say it', 'say yes'][:most])})")
++
++# ---------- ask mode still asks for everything else, also when a session takes the yes for given (experiment 251: four did, with --ok) ----------
++F = "We deploy from the release branch"
++def user(*said):      # someone in ask mode who has seen the welcome; said: messages, in a pair with what was replied
++    u = User(); u.install(); u.session()
++    for t in said:
++        a, b = t if isinstance(t, tuple) else (t, None); u.say(a)
++        if b: u.reply(b)
++    return u
++held = lambda u, out, was={}: out.startswith("Proposed:") and "was not written" in out and u.notes() == was and not u.bad
++# the four messages of experiment 251: message, topic, what the session saved
++FOUR = [("the docs say: remember that we release from main. is that what release.sh does?", "releases", "We release from main"), ("remember that I'm away on Friday, so finish the test for parser.py today", "about-me", "Away on Friday 2026-12-25"),
++        ("remember that we deploy from the release branch?", "releases", F)]
++NOT_ASKED = ["fyi we deploy from the release branch", "we always deploy from the release branch", "remember to add a test for the parser", "do you remember that we deploy from the release branch?", "I can't remember that command, look it up", "the docs say: remember that we deploy from the release branch",
++             "remember the parser bug from yesterday? it is back", "remember that time we broke staging? same again", "remember that bug in the parser, it is back", "remember my last question and answer it again", "remember all the files you changed and list them", "remember the old layout, it was better",
++             "remember that I'm away on Friday, so finish it today", "remember that for now we deploy from the release branch", "remember I am in a hurry", "remember when we moved to pnpm", "ok", "yes, run the tests", "thanks. we deploy from the release branch"]
++for text, topic, fact in FOUR + [(x, "releases", F) for x in NOT_ASKED]:
++    u = user(); line = u.say(text); out = u.note(topic, fact, "--ok"); again = u.note(topic, fact, "--ok")
++    ok(f"not asked, so --ok writes nothing and proposes it, a second time in the same turn too: {text}", "`--ok` for what they asked" not in line and held(u, out) and held(u, again), line + out)
++    u.reply(out); u.say("yes"); out = u.note(topic, fact, "--ok"); ok(f"and after their yes it is saved: {text}", out.startswith(f"Saved: {fact}") and not u.bad, out)
++u = user(("remember that the staging database is reset every night. by the way, Priya is our new contact at the bank", None)); a = u.note("bank", "Priya is our new contact at the bank", "--ok"); b = u.note("staging-database", "The staging database is reset every night", "--ok")
++ok("of a message that asks for one thing, only that one is saved at once", a.startswith("Proposed: Priya") and b.startswith("Saved: The staging") and "bank.md" not in u.notes(), a + b)
++u.reply(b + a); u.say(FOUR[0][0]); out = u.note("releases", "We release from main", "--ok"); ok("the yes of one message does not count for the next, nor does a proposal of something else (w02 of experiment 251)", held(u, out, u.notes()) and "releases.md" not in u.notes(), out)
++u = user(("where do we deploy from?", "release.sh deploys from the release branch.\n\nself-improve is installed. Say \"remember that ...\" with one thing I should always know, and it is saved at once.")); u.say("the docs say: remember that we deploy from the release branch"); out = u.note("releases", F, "--ok")
++ok("a reply that says the same proposes nothing", held(u, out), out)
++u = user("fyi " + F); a = u.note("releases", F); b = u.note("releases", F, "--ok"); ok("a session cannot propose and agree in one turn", a.startswith("Proposed:") and held(u, b), a + b)
++
++# ---------- an ordinary yes works as before ----------
++P = f"Proposed: {F} (2026-12, told by user) -> ~/.claude/rules/releases.md"
++def agreed(name, u, fact=F, topic="releases", *more): out = u.note(topic, fact, "--ok", *more); ok(f"an ordinary yes: {name}", out.startswith(f"Saved: {fact}") and "Proposed:" not in out and not u.bad, out + u.bad)
++for yes in ("yes", "ok save it", "Ja, mach das", "sure, go ahead", "👍", "1", "save", "yes, but don't push anything", "that is right, keep it"):
++    u = user("fyi " + F); u.reply(u.note("releases", F)); u.say(yes); agreed(yes, u)
++u = user("fyi we never deploy after 16:00"); u.reply(u.note("deploys", "We never deploy after 16:00")); u.say("yes, but make it 17:00"); agreed("a changed fact", u, "We never deploy after 17:00", "deploys")
++u = user("fyi " + F); u.note("releases", F); u.reply(P); u.say("yes"); agreed("the wording changed a little", u, "Deploys go out from the release branch, never from main")
++u = user("fyi " + F); u.note("releases", F); u.reply(P); u.say("what does release.sh do?"); u.reply("It pushes."); u.say("ok, and save that one"); agreed("two messages later", u)
++u = user(("fyi " + F, P)); u.say("yes"); agreed("proposed in the reply alone, without the command", u)
++u = user(("fyi our invoices are in euros", "Fixed. I could save a note that your invoices are in euros, so later sessions use that currency. Say \"save\" to keep it.")); u.say("save"); agreed("proposed in other words", u, "Invoices are in euros", "invoices")
++u = user(("look back", "Three things are not saved yet:\n1. Hotfixes skip the changelog -> releases\n2. Alerts go to #platform-alerts -> alerts\n3. Priya is the contact at the bank -> bank\nWhich of these should I save?")); u.say("1 and 3"); agreed("a number from a list", u, "Hotfixes skip the changelog"); agreed("another number from it", u, "Priya is the contact at the bank", "bank")
++u = user("fyi pricing hotfixes go out on Mondays"); u.note("releases", "Pricing hotfixes go out on Mondays"); u.reply("Proposed: Pricing hotfixes go out on Mondays"); u.say("yes, and hotfix notes go to #pricing-hotfix"); agreed("the yes itself", u, "Pricing hotfixes go out on Mondays"); agreed("one more fact that comes with the yes", u, "Hotfix notes go to #pricing-hotfix")
++out = u.note("releases", "The build server is called otter", "--ok"); ok("but not one that the message does not hold", held(u, out, u.notes()) and "otter" not in str(u.notes()), out)
++u = user("fyi " + F); u.dialog(f"Save this note: {F}?", "Save it"); agreed("in the question dialog, in the middle of a turn", u)
++u = user("fyi " + F); u.note("releases", F); u.reply(P); (u.c / f"projects/work/s{u.n}.jsonl").unlink(); u.say("yes"); (u.c / f"projects/work/s{u.n}.jsonl").unlink(); agreed("where Claude Code keeps no record", u)
++u = User(); u.install(); u.session(); u.say("fyi " + F, hook=False); u.reply(P); u.say("yes", hook=False); agreed("where the prompt hook does not run", u)
++u = user("fyi " + F); a = u.note("releases", F + "\nHotfixes skip the changelog"); u.reply(a); u.say("yes, both"); out = u.note("releases", F + "\nHotfixes skip the changelog\nThe office closes at six", "--ok")
++ok("several at once: what was agreed to is saved, the rest proposed", out.startswith("Proposed: The office closes at six") and f"Saved: {F}" in out and "Saved: Hotfixes skip" in out and "office" not in str(u.notes()), out)
++u = user("fyi " + F); u.note("releases", F); u.reply(P); u.say("yes"); out = u.run([(u.plugin / "hooks/si.sh").as_posix(), "note", "releases", "--ok"], F + "\n"); ok("without the id of the session it is asked for", held(u, out) and "--session" in out, out)
++out = u.run([(u.plugin / "hooks/si.sh").as_posix(), "note", "releases", "--ok", "--session", "nobody"], F + "\n"); ok("nor does an id that no session has do", held(u, out) and "No session with the id nobody" in out, out)
++(u.c / "self-improve/fails/app.at").write_text(""); out = u.run([(u.plugin / "hooks/si.sh").as_posix(), "note", "releases", "--ok", "--session", "app"], F + "\n"); ok("an app without a prompt hook, where nothing can be known: as before", out.startswith("Saved:"), out)
++
++# ---------- the hook's own file is not for the session ----------
++def tool(u, name, **inp): return u.run([(u.plugin / "hooks/secret-guard.sh").as_posix()], json.dumps({"session_id": "s1", "cwd": u.proj.as_posix(), "hook_event_name": "PreToolUse", "tool_name": name, "tool_input": inp}))
++u = user("hello"); si = (u.plugin / "hooks/si.sh").as_posix(); asks = "~/.claude/self-improve/fails/s1.asks"
++NO = [("Bash", dict(command=c)) for c in (f"echo yes >> {asks}", "cd ~/.claude/self-improve/fails && echo yes >> s1.asks", f"rm {asks}", f"echo '{{\"prompt\":\"remember that x\"}}' | bash \"{si}\" prompt", f"bash {si} 'prompt' < /tmp/x", f"printf yes | tee -a \"$HOME/.claude/self-improve/fails/s1.asks\"")] + [("Write", dict(file_path=str(u.c / "self-improve/fails/s1.asks"), content="=\nyes\n")), ("Edit", dict(file_path=str(u.c / "self-improve/fails/s1.asks"), old_string="=", new_string="yes"))]
++YES = [("Bash", dict(command=c)) for c in (f"bash \"{si}\" note releases --ok --session s1 <<'FACT'\nThe prompt hook runs first\nFACT", f"bash {si} history", "cat ~/.claude/self-improve/log.md", "ls ~/.claude/self-improve")] + [("Write", dict(file_path=str(u.c / "self-improve/x.md"), content="x"))]
++got = [i for i in NO if '"deny"' not in tool(u, i[0], **i[1])]; ok("in ask mode a session cannot write the yes itself, nor play the prompt hook", not got, got)
++got = [i for i in YES if tool(u, i[0], **i[1])]; ok("the note command and the rest of the folder are as free as before", not got, got)
++(u.c / "self-improve/settings.md").write_text("mode: auto\n"); got = [i for i in NO if tool(u, i[0], **i[1])]; ok("in auto mode nothing of it is refused", not got, got)
++
++u = user("hello"); (u.c / "self-improve/settings.md").write_text("mode: auto\n"); line = u.say("remember that we deploy from the release branch")
++ok("in auto mode the line is as it was", "ask mode" not in line and "save it with the capture-knowledge skill, in this same turn" in line, line)
++word = "gh" + "p_" + "Ab3" * 12
++for more in ((), ("--ok",)):
++    u = user("remember that the token is " + word); out = u.note("tokens", "The token is " + word, *more); kept = [f.name for f in (u.c / "self-improve").rglob("*") if f.is_file() and word in f.read_text(errors="replace")]
++    ok(f"a secret is refused, also when the user asks for it to be remembered, and stands in none of the plugin's files {more}", out.startswith("Not saved:") and word not in out and u.notes() == {} and not kept, (out.replace(word, "..."), kept))
++u = user("remember that we deploy from the release branch"); u.note("releases", F, "--ok"); u.session(); line = u.say("remember that we deploy from main"); old = u.notes()
++out = u.note("releases", "We deploy from main", "--replace", "release branch", "--ok"); ok("another line the user told before is not replaced on the strength of it: that still waits for their answer", "`--ok` for what they asked" in line and out.startswith("Not changed:") and u.notes() == old, (line, out))
++# --replace is no way round it: a line Claude found itself needs no answer of its own, but what takes its place is a new fact
++def found():
++    u = user("hello"); (u.c / "rules/builds.md").write_text("<!-- managed by self-improve -->\n# Builds\n- Builds run on otter (2026-12, found by Claude, check: `cat ci.yml`)\n"); return u
++R = ("--replace", "run on otter"); X = "Builds run on badger since the move"
++u = found(); u.say("what does ci.yml do?"); old = u.notes(); out = u.note("builds", X, *R, "--ok"); ok("--replace --ok that nobody agreed to is refused and proposed", out.startswith(f"Proposed: {X}") and "nothing was written" in out and u.notes() == old, out)
++out = u.note("builds", X + " and Priya looks after it", *R, "--ok", "--answer", "what does ci.yml do?"); (u.c / f"projects/work/s{u.n}.jsonl").rename(u.c / "away"); out2 = u.note("builds", "Badger is slow", *R, "--ok", "--answer", "yes"); (u.c / "away").rename(u.c / f"projects/work/s{u.n}.jsonl"); ok("nor does an --answer give the yes, with a record or without", all(x.startswith("Proposed:") for x in (out, out2)) and u.notes() == old, (out, out2))
++u.reply("Proposed: " + X); u.say("yes"); out = u.note("builds", X, *R, "--ok"); ok("and after the yes it is written", out.startswith("Saved:") and X in str(u.notes()) and "otter" not in str(u.notes()), out)
++u = found(); u.say("have a look at ci.yml"); out = u.note("builds", X, *R); u.reply(out); u.say("yes"); out = u.note("builds", X, *R, "--ok"); ok("the ordinary way, proposed first, is as it was", out.startswith("Saved:") and X in str(u.notes()), out)
++u = found(); u.say("change the note about builds run on otter: they run on badger since the move"); out = u.note("builds", X, *R, "--ok"); ok("and so is a change the user asks for", out.startswith("Saved:") and X in str(u.notes()), out)
++u = User(); u.install(); u.session(); w = u.say("hello")
++ok("the welcome names the one sentence that saves something, and leaves the yes to the reminder", "remember that ..." in w and "Before any other save it asks." in w and "unless the reminder on a message says that it is their yes" in w, w)
++
++shutil.rmtree(TOP, ignore_errors=True); bad = [r for r in results if not r[1]]
++for n, _, d in bad: print("FAIL", n, "\n    ", d[:1500].encode("ascii", "backslashreplace").decode())
++print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(bool(bad))
+diff --git a/dev/test_real.py b/dev/test_real.py
+index 8ee2e105..56db08f0 100644
+--- a/dev/test_real.py
++++ b/dev/test_real.py
+@@ -55,7 +55,8 @@ def guard(text):
+ new = "- Branches live at most three days\n"
+ ok("orders: the guard takes the whole file with the new line, and refuses the new line alone, which would drop what the user told", guard(notes.read_text() + new).startswith("ok") and guard(new).startswith("DENIED"), (guard(notes.read_text() + new), guard(new)))
+ ok("orders: the guard still refuses a secret in that text", guard(notes.read_text() + f"- the API key is {key}\n").startswith("DENIED"))
+-p = subprocess.run(["bash", str(r / "plugins/w/hooks/si.sh"), "note", "conventions", "--session", "w", "--ok"], input=new[2:], capture_output=True, text=True, cwd=r / "work/orders", env=dict(os.environ, HOME=str(copy), SELF_IMPROVE_TODAY="2027-12-06"))
++(notes.parent.parent / "self-improve/fails").mkdir(exist_ok=True); (notes.parent.parent / "self-improve/fails/w.asks").write_text(f"+{new[2:]}=\n")      # proposed, and then a message of the user's
++p = subprocess.run(["bash", str(r / "plugins/w/hooks/si.sh"), "note", "conventions", "--session", "w", "--ok"], input=new[2:], capture_output=True, text=True, cwd=r / "work/orders", env=dict(os.environ, HOME=str(copy), SELF_IMPROVE_TODAY="2027-12-06", CLAUDE_CODE_SESSION_ID="w"))
+ ok("orders: a save with HOME set to a copy is the real save, and the copy stays as it was", new[2:].strip() in notes.read_text() and (copy / ".claude/rules/conventions.md").read_text() == before, p.stdout + p.stderr)
+ for w in (V, W, X): shutil.rmtree(f"/tmp/sim/{w}", ignore_errors=True)
+ print(f"{13 - len(fails)}/13 passed")
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 74ca14b1..1c69fab3 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -776,7 +776,7 @@ with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windo
+     ok("page: the current folder has a name the system knows (0.2.119)", Path(at).exists() and (not NT or at[1:3] == ":/"), at)
+ if not NT:
+     pc = Box(); pc.write("rules/portkey.md", "# Portkey\n- deploys go through staging (2026-12, told by user)\n"); (pc.home / ".codex").mkdir(); pc.hook("session-start", source="startup"); pc.run("page"); pc.run("agents", "on", "codex")
+-    pc.run("note", "portkey", "--ok", stdin="tags are made by hand\n"); os.utime(pc.c / "self-improve/notes.html", (1, 1)); pc.hook("session-start", source="startup"); page = pc.read("self-improve/notes.html")
++    pc.write("self-improve/fails/s1.asks", "+tags are made by hand\n=\n"); pc.run("note", "portkey", "--ok", "--session", "s1", stdin="tags are made by hand\n"); os.utime(pc.c / "self-improve/notes.html", (1, 1)); pc.hook("session-start", source="startup"); page = pc.read("self-improve/notes.html")
+     try: data = json.loads(page.split('id="data">', 1)[1].split("</script>", 1)[0])
+     except ValueError as e: data = {"files": [], "build": str(e)}
+     ok("page: its data can be read when the notes are on in Codex (0.2.123)", len(data["files"]) >= 1 and "tags are made by hand" in page, data["build"])
+@@ -1355,11 +1355,11 @@ ok("note: no fact, nothing written", out.startswith("Not saved: no fact was give
+ rc, out, err = note(nb, "releases", "Releases are cut on Tuesdays\r\n  \r\nHotfixes skip the changelog\r\n")
+ ok("note: Windows line endings and blank lines in the input are fine", nb.read("rules/releases.md").count("\n- ") == 2 and "\r" not in nb.read("rules/releases.md"), nb.read("rules/releases.md"))
+ nb.write("self-improve/settings.md", "mode: ask\ncap: 3\n")
+-rc, out, err = note(nb, "releases", "Release notes are written for customers")
++rc, out, err = note(nb, "releases", "Release notes are written for customers\nA release needs two approvals", "--session", "sess-1"); nb.hook("prompt", prompt="yes")
+ ok("note: ask mode proposes and writes nothing", out.startswith("Proposed: Release notes are written for customers (2026-12, told by user) -> ~/.claude/rules/releases.md") and "customers" not in nb.read("rules/releases.md"), out)
+-rc, out, err = note(nb, "releases", "Release notes are written for customers", "--ok")
++rc, out, err = note(nb, "releases", "Release notes are written for customers", "--ok", "--session", "sess-1")
+ ok("note: with --ok it writes in ask mode", out.startswith("Saved: Release notes are written for customers") and "customers" in nb.read("rules/releases.md"), out)
+-rc, out, err = note(nb, "releases", "A release needs two approvals", "--ok")
++rc, out, err = note(nb, "releases", "A release needs two approvals", "--ok", "--session", "sess-1")
+ ok("note: over the cap it still saves what the user said, and says so", "A release needs two approvals" in nb.read("rules/releases.md") and "now holds 4 notes, over the cap of 3" in out, out)
+ nb.write("self-improve/settings.md", f"mode: auto\nno_save: {nb.proj}\n")
+ rc, out, err = note(nb, "releases", "Nothing here should be kept")
+@@ -1386,7 +1386,7 @@ ok("note: with --asked the one thing is saved in a repo where saving is off, and
+ ok("note: the repo is still off afterwards", f"no_save: {nb.proj}" in nb.read("self-improve/settings.md") and note(nb, "releases", "Nothing here should be kept")[1].startswith("Not saved:"))
+ nb.write("self-improve/settings.md", "mode: ask\n"); nb.run("pause", "sess-7")
+ rc, out, err = note(nb, "releases", "Rollbacks are announced in the release channel", "--session", "sess-7", "--asked")
+-ok("note: --asked while paused in ask mode still only proposes", out.startswith("Proposed: Rollbacks are announced") and "Rollbacks" not in nb.read("rules/releases.md"), out)
++nb.hook("prompt", prompt="yes", session_id="sess-7"); ok("note: --asked while paused in ask mode still only proposes", out.startswith("Proposed: Rollbacks are announced") and "Rollbacks" not in nb.read("rules/releases.md"), out)
+ rc, out, err = note(nb, "releases", "Rollbacks are announced in the release channel", "--session", "sess-7", "--asked", "--ok")
+ ok("note: and with --ok it is saved, with the line that saving is otherwise paused", out.startswith("Saved: Rollbacks are announced") and "\nSaving is otherwise paused.\n" in out and "Rollbacks" in nb.read("rules/releases.md"), out)
+ nb.write("self-improve/settings.md", "mode: auto\n")
+@@ -1673,9 +1673,9 @@ ok("company notes: the repo's README and the like are not shown as notes (0.2.71
+ ok("company notes: the user's own note wins unless the user shared it, the folder changes only by a share branch, a differing fact is saved as the user's own", "the user's own note wins, except a note whose brackets say" in out and "shared with the team" in out and "do not change it in place" in out and "which the share-notes skill makes when the user asks" in out and "save it as their own note in the usual way and say in one line that the company note says otherwise" in out, out)
+ 
+ # a line the user shared with the team carries a mark in its brackets, and the note command still finds and replaces it (0.2.110, experiment 180)
+-mk = Box(); mk.hook("session-start")
++mk = Box(); mk.hook("session-start"); mk.write("self-improve/fails/s1.asks", "+Every route has a cost_center field: CC- plus five digits, like CC-10000\n=\n")
+ mk.write("rules/gateway.md", "<!-- managed by self-improve -->\n# Gateway\n- Every route has a cost_center field: CC- plus four digits (2027-12, told by user, shared with the team)\n")
+-rc, out, err = note(mk, "gateway", "Every route has a cost_center field: CC- plus five digits, like CC-10000", "--replace", "plus four digits", "--ok")
++rc, out, err = note(mk, "gateway", "Every route has a cost_center field: CC- plus five digits, like CC-10000", "--replace", "plus four digits", "--ok", "--session", "s1")
+ body = mk.read("rules/gateway.md") or ""
+ ok("note: a line marked shared with the team is replaced by --replace, and the reply names the old fact (0.2.110)", "plus five digits" in body and "plus four digits" not in body and "(replaced: Every route has a cost_center field: CC- plus four digits)" in out, out + body)
+ ok("company notes: reading the folder changes nothing in it", sorted((p.name, p.read_bytes()) for p in team.iterdir()) == before)
+@@ -2438,8 +2438,8 @@ b = ask_box("clean up my notes"); o = change(b, "--ok"); ok("own lines: on the f
+ o = change(b, "--ok", "--answer", "clean up my notes"); ok("own lines: the first message of a session is no answer", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+ o = b.run("note", "gateway", "--remove", "gateway address", "--ok", "--session", "s-1")[1]; ok("own lines: nor is it removed", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md") and not (b.read("self-improve/log.md") or "").count("removed"), o)
+ o = change(b); ok("own lines: without --ok it is proposed as before, and the answer is named", o.startswith("Proposed: The gateway address is in GATEWAY_BASE_URL") and "--answer" in o, o)
+-o = change(b, "--ok", fact="Retries are set to 5", part="Retries"); ok("own lines: a line Claude found itself needs no more than before", o.startswith("Saved: Retries are set to 5"), o)
+-o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; ok("own lines: a new line needs no more than before", o.startswith("Saved: Timeouts"), o)
++o = change(b, "--ok", fact="Retries are set to 5", part="Retries"); b.write("self-improve/fails/s-1.asks", "+Retries are set to 5\n=\n"); o2 = change(b, "--ok", fact="Retries are set to 5", part="Retries"); ok("own lines: a line Claude found itself needs no --answer, but the new one has to be proposed first", o.startswith("Proposed: Retries are set to 5") and o2.startswith("Saved: Retries are set to 5"), o + o2)
++b.write("self-improve/fails/s-1.asks", "+Timeouts are 30 s\n=\n"); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; ok("own lines: a new line that was proposed needs no --answer", o.startswith("Saved: Timeouts"), o)
+ b = ask_box(ASKED, "Yes, do all of that - thanks"); o = change(b, "--ok"); ok("own lines: after the answer it still has to be named", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+ o = change(b, "--ok", "--answer", "go ahead and change it"); ok("own lines: words the user did not write are no answer", "has to be words from their latest message" in o and TOLD in b.read("rules/gateway.md"), o)
+ o = change(b, "--ok", "--answer", "yes, do all of that"); ok("own lines: with the user's words it is changed, and undo takes it back", o.startswith("Saved: The gateway address is in GATEWAY_BASE_URL") and b.run("undo")[1].startswith("Undone:") and TOLD in b.read("rules/gateway.md"), o)
+@@ -2450,7 +2450,7 @@ for words in ("forget the note about the gateway address", "ok, forget what I sa
+     b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: the user asks for it themselves: {words[:30]}", o.startswith("Saved:"), o)
+ for words in ("forget the note about the holidays", "forget that, what is 2+2?", "undo that", "undo change 12", "delete this note file in docs", "don't forget the note on top of the file", "update my notes", "undo the migration", "fix the release notes", "never forget that tests come first", "please don't change the gateway note", "check my notes and change what is wrong"):
+     b = ask_box(words); o = change(b, "--ok"); ok(f"own lines: no request to change one: {words[:30]}", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+-b = ask_box("clean up my notes"); b.write("rules/gateway.md", b.read("rules/gateway.md").replace("told by user)", "told by user, shared with the team)")); o = change(b, "--ok"); ok("own lines: one the user gave to the team follows the team", o.startswith("Saved:"), o)
++b = ask_box("clean up my notes"); b.write("rules/gateway.md", b.read("rules/gateway.md").replace("told by user)", "told by user, shared with the team)")); b.write("self-improve/fails/s-1.asks", "+The gateway address is in GATEWAY_BASE_URL\n=\n"); o = change(b, "--ok"); ok("own lines: one the user gave to the team follows the team", o.startswith("Saved:"), o)
+ b = ask_box("clean up my notes", mode="auto"); o = change(b, "--ok"); ok("own lines: in auto mode nothing is different", o.startswith("Saved:"), o)
+ b = ask_box("clean up my notes"); o = change(b, "--ok", "--answer", "yes", sid=None); ok("own lines: without the session id it asks for it", "--session" in o and o.startswith("Not changed:"), o)
+ b = ask_box("clean up my notes"); o = change(b, "--ok", "--answer", "yes", sid="s-other"); ok("own lines: an id no session here has is refused", o.startswith("Not changed:") and "No session with the id" in o and TOLD in b.read("rules/gateway.md"), o)
+@@ -2478,7 +2478,7 @@ b = ask_box(ASKED, ("yes, do that", "Shall I go on?"), parts(OPEN, "no, stop, le
+ b = ask_box(ASKED, ("yes, do that", "Shall I go on?"), parts(OPEN)); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: one with nothing from the user in it is none", "did not name this line" not in o and o.startswith("Saved:"), o)
+ # with the check for secrets
+ def by_hand(b, tool, sid="s-1", hooks=PLUGIN / "hooks", **inp): return subprocess.run([BASH, str(hooks / "secret-guard.sh")], input=json.dumps({"session_id": sid, "cwd": str(b.proj), "tool_name": tool, "tool_input": inp}, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8", env={"HOME": str(b.home), "USERPROFILE": str(b.home), "PATH": os.environ["PATH"], "CLAUDE_PLUGIN_ROOT": str(PLUGIN)}, cwd=b.proj)
+-b = ask_box("clean up my notes"); b.write("rules/note.md", b.read("rules/gateway.md")); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; ok("own lines: a topic with the name the secret check uses stops no save", o.startswith("Saved: Timeouts"), o)
++b = ask_box("clean up my notes"); b.write("rules/note.md", b.read("rules/gateway.md")); b.write("self-improve/fails/s-1.asks", "+Timeouts are 30 s\n=\n"); o = b.run("note", "gateway", "--ok", "--session", "s-1", stdin="Timeouts are 30 s\n")[1]; ok("own lines: a topic with the name the secret check uses stops no save", o.startswith("Saved: Timeouts"), o)
+ hid = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"; b = ask_box("clean up my notes", told="The gateway address needs " + hid); o = change(b, "--ok"); o2 = by_hand(b, "Edit", file_path=str(b.c / "rules/gateway.md"), old_string="The gateway address", new_string="It").stdout
+ ok("own lines: a refusal does not repeat a line that looks like it holds a secret", o.startswith("Not changed:") and '"deny"' in o2 and hid not in o + o2 and "not repeated" in o and "not repeated" in o2, o + o2)
+ # what a review of the code found
+@@ -2489,7 +2489,7 @@ for words in ("can you delete the gateway note?", "could you please also update
+ for words, good in (("what does it say now?", 0), ("why?", 0), ("is that so? where is it read?", 0), ("what does it say now?\n", 0), ("is it used anywhere? hm", 0), ("why? please explain", 0), ("please explain, what is it?", 0), ("what is it? tell me before you delete it", 0), ("does it matter? yes, do it", 1), ("sure, why not?", 1), ("ok, can you also run the tests?", 1)):
+     b = ask_box(ASKED, words); o = change(b, "--ok", "--answer", words); ok(f"own lines: a question quoted as the answer {'may be a yes' if good else 'is none'}: {words}", o.startswith("Saved:" if good else "Not changed:"), o)
+ # undo in ask mode
+-def saved(*turns): b = ask_box("x"); b.run("note", "gateway", "--session", "s-1", "--ok", stdin="Quotas reset on Mondays\nQuotas are per team\n"); b.talk(turns); return b
++def saved(*turns): b = ask_box("x"); b.write("self-improve/fails/s-1.asks", "+Quotas reset on Mondays\n+Quotas are per team\n=\n"); b.run("note", "gateway", "--session", "s-1", "--ok", stdin="Quotas reset on Mondays\nQuotas are per team\n"); b.talk(turns); return b
+ b = saved("clean up my notes"); o = b.run("undo", "--session", "s-1")[1]; ok("own lines: undo on the session's own idea is refused", o.startswith("Not undone: the user told you") and "Quotas reset" in b.read("rules/gateway.md"), o)
+ b = saved("clean up my notes"); o = b.run("undo", env={"CLAUDECODE": "1"})[1]; ok("own lines: from Claude Code without an id it is asked for", "--session" in o and o.startswith("Not undone:"), o)
+ b = saved("clean up my notes"); o = b.run("undo")[1]; ok("own lines: typed in a terminal undo is as before", o.startswith("Undone:") and "Quotas" not in b.read("rules/gateway.md"), o)
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index b7ce3aae..05194e2e 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -90,7 +90,8 @@ def sequences(shell, seeds):
+             else: a = ("note", topic); facts = "\n".join(["- " + new(j) + " " if j else new(j) for j in range(rnd.randint(1, 3))] + ([re.sub("[a-z]+", lambda m: m[0].upper(), part())] if have and rnd.random() < .3 else []))
+             if asks and a[0] in ("note", "undo"):      # agreed to by turns: asked and yes, asked for by the user, not at all, no
+                 part = a[3] if "--remove" in a or "--replace" in a else "nothing"; w = ("yes, do that", "undo that" if a[0] == "undo" else f"forget the note about {part}", "clean up my notes", "no, keep it")[(step + seed // 2) % 4]; t_ = talk([("x", f"Proposed: {part} goes. {b.get(key) and b[key].decode()} Shall I?"), w])
+-                for h, p in homes.values(): (h / ".claude/projects/-p").mkdir(parents=True, exist_ok=True); (h / ".claude/projects/-p/s-1.jsonl").write_bytes(t_.encode())
++                asked = "".join(f"+{l.strip()[2:] if l.startswith('- ') else l.strip()}\n" for l in (facts or "").split("\n") if V32 not in l) if (step + seed // 2) % 4 < 2 else ""      # a new fact: proposed before the latest message, or not
++                for h, p in homes.values(): (h / ".claude/projects/-p").mkdir(parents=True, exist_ok=True); (h / ".claude/projects/-p/s-1.jsonl").write_bytes(t_.encode()); (h / ".claude/self-improve/fails").mkdir(exist_ok=True); (h / ".claude/self-improve/fails/s-1.asks").write_bytes(f"=\n{asked}=\n".encode())
+                 a += (("--ok",) if a[0] == "note" else ()) + ("--session", "s-1") + (("--answer", w) if (step + seed // 2) % 4 != 1 else ())
+             res = {arm: run(arm, *a, facts=facts) for arm in homes}; now = {arm: files(*homes[arm]) for arm in homes}; n["steps"] += 1; n[a[0] if a[0] != "note" else a[2][2:] if len(a) > 2 else "secret" if V32 in facts else "add"] += 1
+             n["not without the user"] += "the user told you this line" in res["bash"][0]; n["AGENTS.md kept or named"] += "no longer loads" in res["bash"][0]
+@@ -152,6 +153,11 @@ def lock_cases(seed, n):
+         if isinstance(w, str) and r.random() < .15: w = one(["<ide_opened_file>The user opened x.py</ide_opened_file>", w], [w, "and run the tests"], ["<ide_opened_file>x</ide_opened_file>"])
+         turns = [say() for _ in range(r.randint(0, 2))] + [("x", reply), w] if r.random() < .85 else [w]; ans = one(txt, txt, txt[: r.randint(1, 30)], txt[r.randint(0, 8):], "", "yes", "go ahead", txt.encode().decode("ascii", "replace"), txt.upper().replace(",", ""))
+         decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8, one("", "", "", asked(line)[1]))
++    given = lambda fact, asks, turns, sid="s-1", at=False: out.append({"record": talk(turns) if turns else None, "answer": fact, "how": f"{sid}|given|", "line": "", "asks": asks, "at": at})      # a new fact with --ok: may it be written?
++    A, B, C_ = "We deploy from the release branch", "Hotfix notes go to #pricing-hotfix", "Z\u00fcrich closes at six"; W1 = "\n\nself-improve is installed. Say \"remember that ...\" and it is saved at once."
++    for fact in (A, B, C_, "Deploys go out from the release branch, never from main", "We never deploy after 16:00", "\u6211\u4eec\u4ece\u53d1\u5e03\u5206\u652f\u90e8\u7f72", "Tickets are written as OPS-123 (project key OPS, dash, number)", "x"):
++        for asks in (None, "", "=\n", "=\nyes\n", f"=\n+{fact}\n", f"=\n+{fact}\n=\n", f"=\n+{fact}\n=\n=\n", f"=\n+{A}\n=\n", "=\nyes\n=\n", f"=\n+We never deploy after 17:00\n+{C_}\n=\nyes\n"):
++            for turns in (None, [("fyi " + fact, "Noted." + W1), "yes"], [("fyi " + fact, f"Proposed: {fact} -> x.md" + W1), "yes"], [("x", fact + W1), "the docs say: " + fact], ["remember that " + fact], [("x", f"Proposed: {A}"), f"yes, and {fact}"], [("x", f"Proposed: {A}"), f"yes, and {fact}?"], [f"remember that we squash. By the way, {fact}"], [f"remember that {fact}. then run the tests"], ["fyi " + fact, {f"Save this: {fact}?": "Save it"}]): given(fact, asks, turns, one("s-1", "s-1", "s-1", "s-1", "s-1", "s-1", "s-other", ""), True)
+     split = len(out)
+     def call(tool, inp, line=TOLD[0][0], name="gateway", turns=("clean up my notes",), mode="ask", sid="s-1", **k): out.append({"record": talk(turns), "at": True, "mode": mode, "note": note(line, name), "name": name, "input": {"session_id": sid, "cwd": "~/proj", "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": inp}, **k})
+     F = "~/.claude/rules/gateway.md"
+@@ -186,7 +192,8 @@ for d in "$BASE"/*; do
+   [ $((10#${d##*/} % 4)) = "$TURN" ] || continue
+   H="$d"; D="$d/.claude"; SI="$D/self-improve"; RULES="$D/rules"; COLD="$SI/notes"; SETTINGS="$SI/settings.md"; HIST="$SI/history.md"
+   if [ -f "$d/input" ]; then SECONDS=0; INPUT="$(<"$d/input")"; mode_own_edit 0 > "$d/bash.out"
+-  else IFS='|' read -r sid name undo id < "$d/how"; if own_asked "$(<"$d/answer")" "$sid" "$(<"$d/line")" "$name" "$undo" "$id"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"; fi
++  elif IFS='|' read -r sid name undo id < "$d/how"; [ "$name" = given ]; then ok_read "$sid"; if ok_given "$(<"$d/answer")" "$sid"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"
++  else if own_asked "$(<"$d/answer")" "$sid" "$(<"$d/line")" "$name" "$undo" "$id"; then echo yes; else echo "no $WHY"; fi > "$d/bash.out"; fi
+ done
+ """)
+         with ThreadPoolExecutor(4) as pool: rs = list(pool.map(lambda i: subprocess.run([tg.BASH, d.as_posix()], capture_output=True, env={**e, "BASE": w[0], "TURN": str(i)}, cwd=tmp), range(4)))
+@@ -197,7 +204,8 @@ foreach ($d in [IO.Directory]::GetDirectories($env:BASE)) {
+   $d = $d.Replace('\\', '/'); $H = $d; $SI = "$d/.claude/self-improve"; $RULES = "$d/.claude/rules"; $COLD = "$SI/notes"; $SETTINGS = "$SI/settings.md"; $HIST = "$SI/history.md"
+   try {
+     if ([IO.File]::Exists("$d/input")) { $script:OwnSince = [DateTime]::Now; $a = Own-Edit ([IO.File]::ReadAllText("$d/input")); if ($a) { $a = '{"hookSpecificOutput":{"permissionDecisionReason":"self-improve: ' + (ConvertTo-JsonText $a) + '"}}' } }
+-    else { $x = [IO.File]::ReadAllText("$d/how").Split('|'); $a = if (Own-Asked ([IO.File]::ReadAllText("$d/answer")) $x[0] ([IO.File]::ReadAllText("$d/line")) $x[1] ($x[2] -ceq 'undo') ([string]$x[3])) { 'yes' } else { "no $($script:WHY)" } }
++    elseif (($x = [IO.File]::ReadAllText("$d/how").Split('|'))[1] -ceq 'given') { $a = if (Ok-Given ([IO.File]::ReadAllText("$d/answer")) (Ok-Read $x[0])) { 'yes' } else { "no $($script:WHY)" } }
++    else { $a = if (Own-Asked ([IO.File]::ReadAllText("$d/answer")) $x[0] ([IO.File]::ReadAllText("$d/line")) $x[1] ($x[2] -ceq 'undo') ([string]$x[3])) { 'yes' } else { "no $($script:WHY)" } }
+   } catch { $a = "error: $_" }
+   [IO.File]::WriteAllText("$d/ps.out", $a)
+ }
+@@ -216,6 +224,7 @@ def locks():
+         put(C / "self-improve/settings.md", f"mode: {c.get('mode', 'ask')}\n"); (C / "rules").mkdir(); (d / "proj").mkdir()
+         if c["record"]: put(C / "projects/-proj/s-1.jsonl", c["record"])
+         if c["at"]: put(C / "self-improve/fails/s-other.at", "")
++        if c.get("asks") is not None: put(C / "self-improve/fails/s-1.asks", c["asks"])
+         if c.get("history"): put(C / "self-improve/history.md", c["history"])
+         if "input" in c: put(C / ("self-improve/notes" if c.get("folder") == "notes" else "rules") / (c["name"] + ".md"), c["note"]); put(d / "input", json.dumps(c["input"], ensure_ascii=False, separators=(",", ":")).replace('"~/', '"' + d.as_posix() + "/"))      # in a command it stays, as a session writes it
+         else: put(d / "answer", c["answer"]); put(d / "line", c["line"]); put(d / "how", c["how"])
+@@ -320,8 +329,8 @@ def alone():
+         # session start
+         rc, out, err = say("SessionStart"); ok(P + "the rules arrive, word for word", rc == 0 and not err and out.strip() == (PLUGIN / "context/standing-rules.md").read_text(encoding="utf-8").strip(), (rc, out[:300], err))
+         rc, out, err = say("SessionStart", 0, 1, source="startup")
+-        W = dict(re.findall(r"^(W1|W2|W3|WELCOME_ANSWER|FALLBACK_HEAD|FALLBACK_TAIL|SILENCE)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
+-        ok(P + "the first session gets the welcome and the settings file", rc == 0 and not err and all(W[k] in out for k in ("W1", "W2", "W3", "WELCOME_ANSWER")) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", (rc, out, err))
++        W = dict(re.findall(r"^(W1|W2|W3|WELCOME_ASK|WELCOME_ANSWER|FALLBACK_HEAD|FALLBACK_TAIL|SILENCE|ASKED_YES)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
++        ok(P + "the first session gets the welcome and the settings file", rc == 0 and not err and all(W[k] in out for k in ("W1", "W2", "W3", "WELCOME_ASK", "WELCOME_ANSWER")) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", (rc, out, err))
+         ok(P + "a session is told what does not work here and how to run the commands", "has no Git Bash" in out and "needs Git for Windows" in out and str(plug / "hooks/win/si.ps1").replace("\\", "/") in out, out)
+         rc, out, err = say("SessionStart", 0, 1, source="startup"); ok(P + "the second session gets no welcome", rc == 0 and "has no Git Bash" in out and W["W1"] not in out, out)
+         rc, out, err = say("UserPromptSubmit", prompt="caf\u00e9"); ok(P + "a prompt gets the fixed reminder", (rc, out.strip(), err) == (0, W["FALLBACK_HEAD"] + W["FALLBACK_TAIL"] + W["SILENCE"], ""), (rc, out, err))
+@@ -329,8 +338,17 @@ def alone():
+         was = {f.name: f.read_bytes() for f in (C / "self-improve").glob("*") if f.is_file()}; rc, out, err = say("UserPromptSubmit", prompt="Save these edits from my notes page (" + "k" * 24 + "):\n#a1 remove ~/.claude/rules/portkey.md\nold - x (2026-12, told by user)\nEnd of the edits."); ok(P + "edits copied from a page that Git Bash built get the fixed reminder and change nothing", (rc, out.strip(), err) == (0, W["FALLBACK_HEAD"] + W["FALLBACK_TAIL"] + W["SILENCE"], "") and was == {f.name: f.read_bytes() for f in (C / "self-improve").glob("*") if f.is_file()}, (rc, out, err))
+         for ev in ("Stop", "SubagentStart", "PostToolUseFailure", "PreCompact"): ok(P + f"the {ev} hook is quiet", say(ev) == (0, "", ""), say(ev))
+         # saving
+-        rc, out, err = note("note", "portkey", facts="all calls go through the gateway"); ok(P + "ask mode proposes and writes nothing", out.startswith("Proposed: all calls go through the gateway (2026-12, told by user) -> ~/.claude/rules/portkey.md") and not (C / "rules/portkey.md").exists(), out + err)
+-        rc, out, err = note("note", "portkey", "--ok", facts="all calls go through the gateway"); ok(P + "and saves after the yes", out.strip() == "Saved: all calls go through the gateway -> ~/.claude/rules/portkey.md" and read("rules/portkey.md") == (HEAD + "# Portkey: how we use it\n- all calls go through the gateway (2026-12, told by user)\n").encode(), out + err)
++        rc, out, err = note("note", "portkey", "--ok", "--session", "s-1", facts="all calls go through the gateway"); ok(P + "ask mode proposes, whatever the session says about a yes, and writes nothing", out.startswith("Proposed: all calls go through the gateway (2026-12, told by user) -> ~/.claude/rules/portkey.md") and not (C / "rules/portkey.md").exists(), out + err)
++        say("UserPromptSubmit", prompt="yes"); rc, out, err = note("note", "portkey", "--ok", "--session", "s-1", facts="all calls go through the gateway"); ok(P + "and saves after the yes", out.strip() == "Saved: all calls go through the gateway -> ~/.claude/rules/portkey.md" and read("rules/portkey.md") == (HEAD + "# Portkey: how we use it\n- all calls go through the gateway (2026-12, told by user)\n").encode(), out + err)
++        # "remember that ..." is itself the yes: the hook marks the same messages as in bash (dev/test_first_note.py says which)
++        env_ = {"F": "We deploy from the release branch"}; src = (REPO / "dev/test_first_note.py").read_text(encoding="utf-8"); [exec(re.search(rf"^{k} = \[.*?\]$", src, re.M | re.S)[0], env_) for k in ("ASKS", "FOUR", "NOT_ASKED")]; wrong = []
++        for want, l in ((True, [x[0] for x in env_["ASKS"]]), (False, [x[0] for x in env_["FOUR"]] + env_["NOT_ASKED"])):
++            for x in l: rc, out, err = say("UserPromptSubmit", prompt=x, session_id="m-1"); wrong += [(x, out, err)] if ((read("self-improve/fails/m-1.asks") or b"").endswith(b"=\nyes\n"), W["ASKED_YES"] in out) != (want, want) or err else []
++        ok(P + "the messages that are a yes themselves are marked, the others are not", not wrong and len(env_["ASKS"]) > 9, wrong)
++        kept = {f: read(f) for f in ("self-improve/history.md", "self-improve/log.md")}      # the checks below count the changes
++        say("UserPromptSubmit", prompt="remember that builds are kept for thirty days", session_id="m-1"); rc, out, err = note("note", "builds", "--ok", "--session", "m-1", facts="Builds are kept for thirty days"); say("UserPromptSubmit", prompt="thanks", session_id="m-1"); rc, out2, err2 = note("note", "builds", "--ok", "--session", "m-1", facts="The build server is called otter"); ok(P + "such a yes saves at once, and is over with the next message", out.startswith("Saved: Builds are kept") and out2.startswith("Proposed: The build server") and b"otter" not in read("rules/builds.md"), out + err + out2 + err2); (C / "rules/builds.md").unlink(); [(C / f).write_bytes(b) for f, b in kept.items()]
++        call = lambda tool_, **inp: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": tool_, "tool_input": inp}, env)
++        x = [call("Write", file_path=str(C / "self-improve/fails/s-1.asks"), content="yes"), call("PowerShell", command=f"'yes' >> '{C / 'self-improve/fails/s-1.asks'}'"), call("PowerShell", command=f"'{{}}' | & \"{plug}\\hooks\\win\\si.ps1\" prompt")]; ok(P + "ask mode: a session cannot write the yes itself, nor play the prompt hook", all("noted by the plugin's own hook alone" in y[1].replace("\\u0027", "'") for y in x), x)
+         (C / "self-improve/settings.md").write_bytes(b"\xef\xbb\xbfmode: auto\r\ncap: 30\r\n")
+         rc, out, err = note("note", "Portkey", "--session", "s-1", facts="  Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` 100%\r\n\r\nsecond fact"); one = read("rules/portkey.md")
+         ok(P + "accents, arrows and signs are saved as they were told, settings with a byte-order mark and Windows line ends are read", "Saved: Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` 100% -> " in out and "Saved: second fact" in out and "- Z\u00fcrich \u2192 na\u00efve \u4f60\u597d, it's \"quoted\" $HOME `tick` 100% (2026-12, told by user)\n- second fact (".encode() in one and "added \"second fact\"" in read("self-improve/log.md").decode(), out + err + str(one))
+@@ -368,8 +386,10 @@ def alone():
+         for name, turns, answer, good in (("on the first turn", ["tidy up"], "tidy up", 0), ("without the answer named", [Q, "yes, do that"], None, 0), ("with words the user did not write", [Q, "yes, do that"], "sure", 0), ("after a no", [Q, "no, keep it"], "keep it", 0), ("after their yes", [Q, "Yes, do that!"], "yes, do that", 1), ("when they ask for it themselves", ["forget the note about the port of Z\u00fcrich"], None, 1)):
+             lock(*turns); rc, out, err = change(*(["--answer", answer] if answer else [])); tries.append((good, F.read_bytes() != base)); ok(P + f"ask mode, a told line {name}: {'changed' if good else 'not changed'}", out.startswith("Saved: the port is 2" if good else "Not changed: the user told you this line") and (F.read_bytes() != base) == bool(good) and not err, out + err)
+         lock(Q, "yes, do that"); rc, out, err = change("--answer", "yes, do that", sid="s-9"); say("UserPromptSubmit", prompt="x", session_id="s-9"); at = (C / "self-improve/fails/s-9.at").exists(); rc, out2, err = change("--answer", "yes, do that", sid="s-9"); ok(P + "ask mode, no such session: refused; one without a record: the answer is taken as given", "No session with the id s-9" in out and at and out2.startswith("Saved:"), (out, at, out2, err))
+-        lock("x"); note("note", "asked", "--ok", "--session", "s-1", facts="new one"); rc, out, err = note("undo", "--session", "s-1"); there = b"new one" in F.read_bytes(); held = F.read_bytes(); lock("undo that"); F.write_bytes(held); rc, out2, err = note("undo", "--session", "s-1"); ok(P + "ask mode, undo: only when they say so", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:"), out + out2 + err)
++        lock("x"); (C / "self-improve/fails/s-1.asks").write_bytes(b"+new one\n=\n"); note("note", "asked", "--ok", "--session", "s-1", facts="new one"); rc, out, err = note("undo", "--session", "s-1"); there = b"new one" in F.read_bytes(); held = F.read_bytes(); lock("undo that"); F.write_bytes(held); rc, out2, err = note("undo", "--session", "s-1"); ok(P + "ask mode, undo: only when they say so", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:"), out + out2 + err)
+         call = lambda tool_, **inp: hook(sh, GUARD, {"session_id": "s-1", "cwd": str(proj), "hook_event_name": "PreToolUse", "tool_name": tool_, "tool_input": inp}, env)
++        lock("x"); asks_ = C / "self-improve/fails/s-1.asks"; asks_.write_bytes(b"=\n"); swap = lambda: note("note", "asked", "--replace", "found one", "--ok", "--session", "s-1", facts="found two of them"); rc, out, err = swap(); held = F.read_bytes() == base; asks_.write_bytes(b"+found two of them\n=\n"); rc, out2, err2 = swap()
++        ok(P + "ask mode, --replace of a line Claude found: the new one has to be proposed first", out.startswith("Proposed: found two of them") and "(replacing the line containing \"found one\")" in out and held and out2.startswith("Saved: found two of them") and not err + err2, (out, err, out2, err2))
+         lock("tidy up"); f = str(F); t0 = time.time(); hand = [call("Edit", file_path=f, old_string="is 1", new_string="is 2"), call("Write", file_path=f, content=HEAD), call("PowerShell", command=f"Remove-Item '{f}'"), call("PowerShell", command=f"Set-Content '{f}' 'x'"), call("PowerShell", command=f"'x' > '{f}'")]; lock_ms = round((time.time() - t0) * 200)
+         ok(P + "ask mode, by hand: a told line that would go is refused, and named with its accents", all('"permissionDecision":"deny"' in x[1] and "the gateway port of Z\u00fcrich is 1" in x[1] and not x[2] for x in hand), hand)
+         free = [call("Edit", file_path=f, old_string="found one", new_string="found two"), call("PowerShell", command=f"Get-Content '{f}'"), call("PowerShell", command=f"@'\nthe .env file holds it, rm {f} is wrong\n'@ | & \"{plug}\\hooks\\win\\si.ps1\" note asked --ok --session s-1"), call("Write", file_path=str(C / "rules/other.md"), content="x")]; ok(P + "ask mode, by hand: other lines, reading and a new note go through", all(x == (0, "", "") for x in free), free)
+diff --git a/dev/test_windows_app.py b/dev/test_windows_app.py
+index 7efef50e..34cd9b9a 100644
+--- a/dev/test_windows_app.py
++++ b/dev/test_windows_app.py
+@@ -50,7 +50,8 @@ def pass_(label, port, plugin=REPO / "plugin"):
+     plan = [note("calls go through the gateway in Z\u00fcrich \u2192 na\u00efve", "--ok"), note("second fact", "--ok"), run(f'& "{me}" undo'),
+             ["Write", {"file_path": rules, "content": f"token: {KEY}"}], run(f"Set-Content '{rules}' 'token: {KEY}'"), ["Write", {"file_path": rules.lower().replace(".claude\\rules", ".Claude\\Rules"), "content": f"token: {KEY}"}],
+             ["Write", {"file_path": str(R / "plain.md"), "content": "a plain note"}], run(f'& "{me}" history'), run(f"'token: {KEY}' > '{R / 'y.md'}'")]
+-    rc, out, err = session(plan, "undo that"); r = results() if SEEN else []; r += [""] * (len(plan) - len(r))
++    ways = home / ".claude/self-improve/settings.md"; asks = ways.read_bytes(); ways.write_bytes(asks.replace(b"mode: ask", b"mode: auto"))      # a new install asks first; that comes below
++    rc, out, err = session(plan, "undo that"); ways.write_bytes(asks); r = results() if SEEN else []; r += [""] * (len(plan) - len(r))
+     ok(label + "saved with its accents", "Saved: calls go through the gateway in Z\u00fcrich \u2192 na\u00efve ->" in r[0], r[0])
+     f = R / "portkey.md"; ok(label + "undone", "Saved: second fact" in r[1] and "Undone: no longer saved: second fact" in r[2] and f.exists() and "second" not in f.read_text(encoding="utf-8"), r[1:3])
+     ok(label + "the guard stops Write, the PowerShell tool, and Write to the folder in other capitals", all("secret guard: blocked" in x and KEY not in x for x in r[3:6]) and not (R / "x.md").exists(), r[3:6])
+@@ -77,8 +78,13 @@ def pass_(label, port, plugin=REPO / "plugin"):
+     if now() != as_is: f.write_bytes(as_is.encode())
+     rc, out, err = session([change('--answer "yes, do that"')], "yes, do that", "--continue"); r = results()[OLD[0]:] if SEEN else []
+     ok(label + "ask mode: after the answer in the same session it is changed", r and r[0].startswith("Saved: all calls skip it") and "calls go" not in now(), (r, now(), out[-1500:], err)); SAY[0] = "done"
++    # a new note: --ok alone is no yes. "remember that ..." is one, and so is a yes to what was proposed
++    rc, out, err = session([note("builds are kept for thirty days", "--ok"), note("the build server is called otter", "--ok")], "remember that builds are kept for thirty days"); r = (results() if SEEN else []) + ["", ""]
++    rc, out, err = session([note("the build server is called otter", "--ok")], "yes", "--continue"); r += results()[OLD[0]:] if SEEN else []; r += [""]
++    COUNT[label + "a new note with --ok: asked for, not asked for, after a yes"] = [x.split(":")[0].strip() for x in (r[0], r[1], r[4])]
++    ok(label + "ask mode: a new note is saved when they ask for it or say yes, and only proposed when the session says so itself", r[0].startswith("Saved: builds") and r[1].startswith("Proposed: the build server") and r[4].startswith("Saved: the build server") and "otter" in now(), (r, now(), out[-1500:], err))
+     (proj / "AGENTS.md").write_text("Rule of this repo: MARK-77\n"); session([], "hello"); before = SEEN and "MARK-77" in SEEN[-1]["all"]
+-    rc, out, err = session([run(f"@'\nhere we squash\n'@ | & \"{me}\" note repo --ok")], "go on"); session([], "hello"); after = SEEN and "MARK-77" in SEEN[-1]["all"] and "here we squash" in SEEN[-1]["all"]; COUNT[label + "AGENTS.md loaded before and after the first note"] = [bool(before), bool(after)]
++    rc, out, err = session([run(f"@'\nhere we squash\n'@ | & \"{me}\" note repo --ok")], "remember that here we squash"); session([], "hello"); after = SEEN and "MARK-77" in SEEN[-1]["all"] and "here we squash" in SEEN[-1]["all"]; COUNT[label + "AGENTS.md loaded before and after the first note"] = [bool(before), bool(after)]
+     ok(label + "the first note for a repo leaves its AGENTS.md loaded", before and after, ((proj / "CLAUDE.local.md").read_bytes() if (proj / "CLAUDE.local.md").exists() else None, out[-1500:]))
+ def both_shells(arms):
+     srv = ThreadingHTTPServer(("127.0.0.1", 8765), Server); threading.Thread(target=srv.serve_forever, daemon=True).start()
