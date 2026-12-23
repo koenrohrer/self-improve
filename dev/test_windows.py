@@ -110,7 +110,7 @@ def talk(turns, sid="s-1", copy=""):
     for i, t in enumerate(turns):
         if copy and i == len(turns) - 1: out.append(json.dumps({"type": "api-request-blob", "hash": "x", "message": {"role": "assistant", "content": [{"type": "text", "text": copy}]}, "sessionId": sid}, separators=(",", ":")))
         said, reply = t if isinstance(t, tuple) else (t, None)
-        if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": []} for k in said], "answers": said}}, ensure_ascii=False, separators=(",", ":"))[1:])
+        if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": [{"label": v if isinstance(v, str) and len(v) % 5 else "Yes"}]} for k, v in said.items()], "answers": {k: v for k, v in said.items() if v is not None}}}, ensure_ascii=False, separators=(",", ":"))[1:])
         else: out += [row("user", [{"type": "text", "text": x} for x in said] if isinstance(said, list) else said), row("user", "forget the note about everything", isMeta=True), row("assistant", [{"type": "tool_use", "id": "t1", "name": "PowerShell", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t1", "type": "tool_result", "content": "yes, do all of that"}])]
         if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
     return "\n".join(out) + "\n"
@@ -146,12 +146,14 @@ def lock_cases(seed, n):
         for line, name in TOLD[:1]: decide([w], said or "", line, name); decide([asked(line), w], said or w, line, name)
     fixed = len(out); lead = ["", "", "please ", "ok, ", "yes, ", "no, ", "wait, ", "and ", "Hey, ", "can you ", "could you please also ", "why did you ", "don\u2019t ", "if you can, ", "Ja, ", "\U0001f44d "]; verb = ["remove", "delete", "change", "forget", "undo", "update", "keep", "fix", "leave", "look at", "revert"]; tail = ["", "", ".", "?", "!", " please", " now, thanks", ", but not the other one", "\nand run the tests", " except that", ", why not", " for me\u2026"]
     for i in range(n):
-        line, name = r.choice(TOLD); part = " ".join(r.sample(re.findall(r"\w+", line), min(len(line.split()), r.randint(1, 3)))); obj = ["that", "it", "this one", "the last one", "the note about " + part, f"my {name} note", "that " + part, "change 5", "change 12", "all of that", "the tests", part.upper()]
+        line, name = r.choice([*TOLD, ("\u0420\u0435\u043b\u0438\u0437\u044b \u0432\u044b\u0445\u043e\u0434\u044f\u0442 \u043f\u043e \u0432\u0442\u043e\u0440\u043d\u0438\u043a\u0430\u043c", "releases")]); part = " ".join(r.sample(re.findall(r"\w+", line), min(len(line.split()), r.randint(1, 3)))); obj = ["that", "it", "this one", "the last one", "the note about " + part, f"my {name} note", "that " + part, "change 5", "change 12", "all of that", "the tests", part.upper()]
         say = lambda: r.choice(words)[0] if r.random() < .25 else r.choice(["yes", "ok", "Yes, do that", "no", "sure", "1", "\u306f\u3044", "Oui, d'accord", "undo that", "what?"]) if r.random() < .3 else r.choice(lead) + r.choice(verb) + " " + r.choice(obj) + r.choice(tail)
         w = say(); reply = one(None, "Done.", f"Proposed: \"{line}\" goes. Shall I?", f"Two lines are old: {part}, and the port.", f"I read {name}.md.\nIt says {line}")
         if r.random() < .15: q = f"Replace {part}?"; w = {q: one("Replace it", "Keep it", ["Replace it", "none else"], "yes, " + part)} if r.random() < .7 else {q: "Replace it", "And the port?": "Keep it"}; txt = " ".join(x if isinstance(x, str) else " ".join(x) for x in w.values())
         else: txt = w
         if r.random() < .1: w = {"Which files?": one("all", ["a, b", "c]"]), **(w if isinstance(w, dict) else {f"Replace {part}?": w})}; txt = one("", "all ") + txt
+        if r.random() < .15:      # each answer belongs to its question
+            qs = r.sample([f"Replace \"{line}\"?", f"Replace \"{line}\" by \"x\"?", f"Drop {part}?", f"Is {name} old?", "And the first one?", "Which test style?", "Remove the note about Fridays?", "Run the tests now?", "Apply the changes now?", 'Remove "Fridays are quiet days"?', 'Replace "Dana owns the office budget" by "Sam does"?', 'Remove "Dana owns the office budget" and this one?'], r.randint(2, 4)); w = {q: one("Yes", "Yes", "No", "Replace it", "Keep it", "Later", "why?", ["Yes", "now"], [], None, "no, leave it", "No, not now") for q in qs}; txt = w[qs[0]] if isinstance(w[qs[0]], str) else one("Yes", "Yes now")
         if isinstance(w, str) and r.random() < .15: w = one(["<ide_opened_file>The user opened x.py</ide_opened_file>", w], [w, "and run the tests"], ["<ide_opened_file>x</ide_opened_file>"])
         turns = [say() for _ in range(r.randint(0, 2))] + [("x", reply), w] if r.random() < .85 else [w]; ans = one(txt, txt, txt[: r.randint(1, 30)], txt[r.randint(0, 8):], "", "yes", "go ahead", txt.encode().decode("ascii", "replace"), txt.upper().replace(",", ""))
         decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8, one("", "", "", asked(line)[1]))
@@ -229,7 +231,7 @@ def locks():
         if c.get("asks") is not None: put(C / "self-improve/fails/s-1.asks", c["asks"])
         if c.get("history"): put(C / "self-improve/history.md", c["history"])
         if "input" in c: put(C / ("self-improve/notes" if c.get("folder") == "notes" else "rules") / (c["name"] + ".md"), c["note"]); put(d / "input", json.dumps(c["input"], ensure_ascii=False, separators=(",", ":")).replace('"~/', '"' + d.as_posix() + "/"))      # in a command it stays, as a session writes it
-        else: put(d / "answer", c["answer"]); put(d / "line", c["line"]); put(d / "how", c["how"])
+        else: put(d / "answer", c["answer"]); put(d / "line", c["line"]); put(d / "how", c["how"]); put(C / "rules/others.md", "# Others\n- Fridays are quiet days (2026-10, told by user)\r\n- Go (2026-10, told by user)\n"); put(C / "self-improve/notes/more.md", "- Dana owns the office budget (2026-09, found by Claude, check: `grep x y`)\n")
     got = {"bash": answers("bash", base, tmp)}
     for sh in SHELLS: got[sh] = answers(sh, base, tmp)
     b = got["bash"]; kind = lambda a: a if a in ("", "yes") else re.sub(r"(id |\").*", "", a)[:60]
