@@ -40,10 +40,10 @@ sync_attr() {  # how git treats the files of the sync, in the clone's own list: 
   [ ! -L "$f" ] || return 1
   grep -qxF -- "$line" "$f" 2>/dev/null || { mkdir -p "${f%/*}" && printf '%s\n' "$line" >> "$f"; } 2>/dev/null
 }
-sync_local() { [[ $1 == file:* || $1 =~ ^[A-Za-z]:[/\\] || ! $1 =~ ^[^/]*: ]] || [[ ${OSTYPE:-} == msys* && $1 =~ ^[A-Za-z]: ]]; }      # another folder on this computer, by git's own rule
+sync_local() { [[ $1 == file:* || $1 =~ ^[A-Za-z]:[/\\] || ! $1 =~ ^[^/]*: ]] || [[ ${OSTYPE:-} =~ ^(msys|cygwin) && $1 =~ ^[A-Za-z]: ]]; }      # another folder on this computer, by git's own rule
 sync_near() {  # sync_near ADDRESS: a repo on this computer that a push would open runs what its settings name, here. So all that git could mean by the address are looked at, and there has to be one. False with ODDKEY
   local p="$1" d n=1; ODDKEY=""
-  [[ ${OSTYPE:-} != msys* ]] || p="${p//\\//}"
+  [[ ! ${OSTYPE:-} =~ ^(msys|cygwin) ]] || p="${p//\\//}"
   case "$p" in "~"*|file:*%*) return 1 ;; file:///[A-Za-z]:/*) p="${p#file:///}" ;; file:///*) p="${p#file://}" ;; esac
   for d in "$p/.git" "$p" "$p.git/.git" "$p.git"; do
     sync_ask "--git-dir=$d" rev-parse --git-dir > /dev/null || continue

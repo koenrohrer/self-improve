@@ -467,6 +467,7 @@ def main():
                 o = z.on(share); (bare / "config").write_bytes(had)
                 if "is a folder on this computer that is not there, or has a setting" not in o or os.path.exists(hit): bad.append((name_, url, o))
             ok("a remote on this computer with other settings than harmless ones, or that cannot be looked at, is refused", not bad, bad)
+            git("config", "remote.origin.url", "C:.gone.git", cwd=share); o = {s: Home(root, "o" + s).run("sync", "on", share.as_posix(), OSTYPE=s) for s in ("msys", "cygwin")}; ok("a drive without a slash is a folder on this computer, by both names that Git Bash has for its system", all("is a folder on this computer that is not there" in x for x in o.values()), o)
         with Box() as root:
             a, b, c = pair(root, "git"); a.note("portkey", "one"); settle(a, b, c); (root / "ev").mkdir(); git("clone", "-q", root / "hub.git", root / "ev/x"); e = root / "ev/x"; (e / ".gitattributes").write_bytes(b"*.txt working-tree-encoding=UTF-16LE-BOM filter=none ident\n"); (e / "self-improve-sync/.gitattributes").write_bytes(b"*.txt working-tree-encoding=UTF-16LE-BOM\n"); git("add", "-A", cwd=e); git("commit", "-q", "-m", "x", cwd=e); git("push", "-q", "origin", "HEAD", cwd=e)
             settle(a, b, c); a.quiet(False); a.note("portkey", "two"); a.quiet(True); settle(a, b, c); ok("git: an encoding that the repo asks for does not hold the notes back", same(a, b) and len(b.lines()["portkey"]) == 2 and "Synced through" in a.said, a.said + b.said)
