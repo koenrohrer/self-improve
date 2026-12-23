@@ -39,7 +39,7 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
 note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && lock_drop; NOTE_LOCKED=0; }
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
   FT="${1#- }"
-  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
+  local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
   return 0
 }

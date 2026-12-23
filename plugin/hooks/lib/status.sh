@@ -65,7 +65,7 @@ mode_status() {
     printf 'Waiting: nothing\n'
   fi
 
-  local re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' offs=""
+  local re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$' offs=""
   for line in "${SET[@]}"; do [[ $line =~ $re ]] && offs+="${offs:+, }${BASH_REMATCH[1]}"; done
   [ -n "$offs" ] && printf 'Saving is off in: %s\n' "$offs"
 
