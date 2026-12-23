@@ -41,7 +41,7 @@ def page():
 def check():
     py = lambda f, *a, **env: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a, env=env)))
     cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "test_first_note": py("test_first_note.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_stale": py("test_stale.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "test_first_note": py("test_first_note.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
             "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
     # in three turns: the checks that time single calls must not wait for the others' programs

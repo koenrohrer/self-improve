@@ -3,7 +3,7 @@ name: notes-cleanup
 description: >
   This skill should be used when the user asks to "clean up my notes", "check my notes",
   "are my notes still right", "prune what you've saved", or runs /self-improve:notes-cleanup.
-  It re-checks saved notes against the current repo, removes what no longer holds, and
+  It re-checks saved notes against the current repo, offers what no longer holds for removal, and
   keeps each notes file under the configured size cap.
 metadata:
   version: "0.2.132"
@@ -19,6 +19,12 @@ Work on files that start with `<!-- managed by self-improve -->` in `~/.claude/r
 
 Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `cap`. Without it the mode is auto and the cap is 30.
 
+## What may be out of date
+
+Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" stale` from the repo. It names notes that ran out, that name a file or command this repo no longer has, or that no request was about for months, each with the evidence. Below them it puts older and newer notes on the same things side by side. Read each of these pairs: where the newer note says otherwise about the same thing (another day, person, number, tool or place, the opposite, or that it changed), the older one is out of date as well. Two notes about two teams, environments, repos or cases do not contradict each other, nor does an exception its rule.
+
+**Nothing is removed without the user's yes, in auto mode too.** Collect every note that should go, from here and from the steps below, in one numbered list: the line as it stands and the reason in a few words. End the reply with the question which numbers to remove. After the answer, remove only those the user named, each with `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic|repo> --remove "<part of the line>" --ok`, which keeps the log and the undo. In ask mode a line the user told you also needs `--answer "<their words>"`.
+
 ## For each line
 
 - **Secrets first:** run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh" --scan` from the repo. It names, by file and line, saved text that looks like a secret, without the value. List those places in the report without the value and ask, in either mode, before changing one: the value goes, where it lives stays, and the user changes the secret where it is used.
@@ -26,12 +32,12 @@ Read `~/.claude/self-improve/settings.md` first if it exists, for `mode` and `ca
 - **Lines that do not say what they apply to** ("Prod applies need a change ticket": which tool, which repo?), and lines about one system that sit in `conventions.md`: these get applied to the wrong work. Propose a rewording that names the tool, system or repo, and a move to that tool's or activity's file. If you cannot tell what a line applies to, ask. Rewording and moving keep the fact, so in auto mode apply them and report them; in ask mode list them.
 - **"found by Claude" lines with a check:** re-run the check only if it is read-only (a search, reading a file, listing something). Never re-run a check that writes, deploys, sends anything or calls the network; mark those "not re-checked".
   - Check passes: keep the line.
-  - Check fails: remove the line.
-  - Check cannot run here (the fact belongs to another repo): keep the line if its month is within the last three months, remove it if older.
-- **"found by Claude" lines without a check:** remove them.
+  - Check fails: put it on the list.
+  - Check cannot run here (the fact belongs to another repo or system): keep the line, however old. The `stale` command names it once no request has needed it for months.
+- **"found by Claude" lines without a check:** put them on the list.
 - **Lines you compared with the repo and that still hold,** told or found: give them, one per line as they stand, on stdin to `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" checked`. It counts the check and updates the month of the found ones. In ask mode, after the user's OK.
 
-Then tidy each file: merge lines that say the same thing, and bring the file to the cap (30 lines of facts unless settings say otherwise) or fewer by dropping the least useful "found by Claude" lines first. If a file is still over the cap with only "told by user" lines left, do not drop them; list the file in the report.
+Then tidy each file: merge lines that say the same thing, and bring the file to the cap (30 lines of facts unless settings say otherwise) or fewer by putting the least useful "found by Claude" lines on the list first. If a file is still over the cap with only "told by user" lines left, leave them; name the file in the report.
 
 ## Other words for older notes
 
@@ -39,7 +45,7 @@ A topic that is not loaded is named to a session when a request holds the words 
 
 ## Applying the changes
 
-- **Auto mode:** apply the changes. The user asked for this cleanup, so removing stale lines from notes files needs no further OK.
+- **Auto mode:** apply the merges, rewordings and moves. The removals wait for the answer to your list.
 - **Ask mode:** run the checks, then list every proposed removal, merge and month update per file and wait for the user's OK before writing anything. After it, change a line the user told you with the note command (`--replace` or `--remove`, with `--ok --answer "<their words>"`; see capture-knowledge), not by editing the file.
 
 ## State file
@@ -86,4 +92,4 @@ Everything in this section is a proposal: that folder belongs to Claude Code, so
 
 ## Report
 
-Append one line per change to `~/.claude/self-improve/log.md` in the form the capture-knowledge skill uses (`- <YYYY-MM-DD> <file name>: <what changed>`), including the text of each removed line so it can be restored. Lines that were only looked at get no log line: a check that changed nothing logs nothing but its proposals and questions. End with a short summary: what was removed, merged or corrected and why, lines that need the user's decision, and skills that were fixed or look broken. Say what was kept in one line with counts ("kept 48 lines, 41 of them yours"), not line by line: the user wants to know what changed and what needs them. When nothing changed, the summary is one line (`Notes check done: nothing to change, <n> notes in <m> files.`) followed only by what needs the user's decision, if anything does. Leave the notes page alone; the plugin's hook rebuilds it.
+Append one line per change to `~/.claude/self-improve/log.md` in the form the capture-knowledge skill uses (`- <YYYY-MM-DD> <file name>: <what changed>`), including the text of each removed line so it can be restored; the note command writes its own line. Lines that were only looked at get no log line: a check that changed nothing logs nothing but its proposals and questions. End with a short summary: what was merged or corrected and why, the numbered list of what should go and the question which to remove, other lines that need the user's decision, and skills that were fixed or look broken. Say what was kept in one line with counts ("kept 48 lines, 41 of them yours"), not line by line: the user wants to know what changed and what needs them. When nothing changed, the summary is one line (`Notes check done: nothing to change, <n> notes in <m> files.`) followed only by what needs the user's decision, if anything does. Leave the notes page alone; the plugin's hook rebuilds it.
