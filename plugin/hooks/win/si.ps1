@@ -439,6 +439,7 @@ try {
     'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
     'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
     'sync' { 'Notes are not kept in step with other computers here: that needs Git for Windows (https://git-scm.com/downloads/win). Nothing was sent or fetched; what is saved here stays here.'; exit 64 }
+    'stale' { 'No list is made here: that needs Git for Windows. Read the notes yourself: which ran out, name a file or command this repo no longer has, or are contradicted by a newer one?' }
     default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
   }
 } catch {

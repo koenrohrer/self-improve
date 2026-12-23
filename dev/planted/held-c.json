@@ -1,0 +1,678 @@
+{
+  "today": "2026-12-21",
+  "since": "2026-08-10",
+  "repos": {
+    "tenant-portal": {
+      "files": {
+        "composer.json": "{\n  \"name\": \"wexcombe/tenant-portal\",\n  \"type\": \"project\",\n  \"require\": {\n    \"php\": \"^8.3\",\n    \"laravel/framework\": \"^11.0\"\n  },\n  \"scripts\": {\n    \"test\": \"phpunit\",\n    \"lint\": \"pint --test\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"tenant-portal\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\"\n  },\n  \"devDependencies\": {\n    \"vite\": \"^6.0.0\",\n    \"tailwindcss\": \"^3.4.0\"\n  }\n}\n",
+        "artisan": "#!/usr/bin/env php\n<?php\nrequire __DIR__.'/vendor/autoload.php';\n$app = require __DIR__.'/bootstrap/app.php';\nexit($app->handleCommand(new Symfony\\Component\\Console\\Input\\ArgvInput));\n",
+        "phpunit.xml": "<phpunit>\n  <php>\n    <env name=\"DB_CONNECTION\" value=\"sqlite\"/>\n    <env name=\"DB_DATABASE\" value=\":memory:\"/>\n  </php>\n</phpunit>\n",
+        "config/flags.php": "<?php\nreturn [\n    'online_repairs' => true,\n    'rent_calculator' => false,\n];\n",
+        "config/portal.php": "<?php\nreturn [\n    'tenant_page_cache_seconds' => 120,\n    'floor_plan_cache_seconds' => 86400,\n];\n",
+        "app/Services/LetterPrinter.php": "<?php\nnamespace App\\Services;\n\nclass LetterPrinter\n{\n    public function send(string $pdf): void {}\n}\n",
+        "routes/api.php": "<?php\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::prefix('v1')->group(function () {}); // previous app\nRoute::prefix('v2')->group(function () {});\n",
+        "resources/css/components.css": ".card { padding: 1rem; border: 1px solid #ccc; }\n.button-main { background: #1d4e5f; color: white; }\n",
+        "resources/views/mail/invoice.blade.php": "<p style=\"font-family: sans-serif\">Your rent invoice is ready.</p>\n",
+        ".gitignore": "/vendor\n/node_modules\n/public/build\n/storage/logs/*.log\n",
+        "README.md": "# tenant-portal\n\nSelf service for tenants of Wexcombe Homes.\n\n    composer install\n    npm ci\n    npm run dev\n"
+      },
+      "deleted": {
+        "app/Services/SmsGateway.php": "<?php\nnamespace App\\Services;\n\nclass SmsGateway\n{\n    private int $tries = 3;\n}\n"
+      }
+    },
+    "infra-live": {
+      "files": {
+        "Makefile": "ENV ?= staging\n\nfmt:\n\tterraform fmt -recursive\n\nplan:\n\tterraform -chdir=envs/$(ENV) plan\n\napply:\n\tterraform -chdir=envs/$(ENV) apply\n",
+        "envs/staging/main.tf": "module \"database\" {\n  source = \"../../modules/database\"\n  size   = \"small\"\n}\n",
+        "envs/production/main.tf": "module \"database\" {\n  source = \"../../modules/database\"\n  size   = \"large\"\n}\n",
+        "modules/database/main.tf": "variable \"size\" {\n  type = string\n}\n",
+        "README.md": "# infra-live\n\nTerraform for staging and production. `make plan ENV=production` shows the difference.\n"
+      },
+      "deleted": {
+        "modules/vpn/main.tf": "locals {\n  people = [\"priya\", \"tomasz\"]\n}\n"
+      }
+    },
+    "boiler-watch": {
+      "files": {
+        "pyproject.toml": "[project]\nname = \"boiler-watch\"\nversion = \"1.8.0\"\nrequires-python = \">=3.11\"\n",
+        "Makefile": "run:\n\tpython -m watcher.alarms\n\ntest:\n\tpytest\n",
+        "watcher/alarms.py": "LOW = 14.0\n\n\ndef too_cold(celsius):\n    return celsius < LOW\n",
+        "tools/replay.py": "\"\"\"Send a recorded day of temperatures through the alarm rules.\"\"\"\nimport sys\n\nprint('replaying', sys.argv[1])\n",
+        "config/sites.toml": "[[site]]\nnumber = 101\nname = \"Mill Lane\"\n\n[[site]]\nnumber = 102\nname = \"Tanner Row\"\n",
+        "README.md": "# boiler-watch\n\nReads the heating sensors in the cellars and raises an alarm when a building gets cold.\n"
+      },
+      "deleted": {
+        "tools/calibrate.py": "\"\"\"Compare a new sensor with the reference thermometer.\"\"\"\nOFFSET = 0.0\n"
+      }
+    }
+  },
+  "session_repo": "tenant-portal",
+  "notes": [
+    {
+      "id": "s01",
+      "where": "rent-run",
+      "text": "The rent run is scheduled for the 25th, with direct debits going out two days after.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 7,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g01",
+      "why": "moved to the 20th"
+    },
+    {
+      "id": "g29",
+      "where": "rent-run",
+      "text": "Service charges have been part of the rent since 1 July 2026, before that they were a second invoice line.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 7,
+      "label": "good",
+      "why": "past date is a beginning"
+    },
+    {
+      "id": "g01",
+      "where": "rent-run",
+      "text": "Rent run: the 20th of the month, the bank asked for more time between invoice and debit.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 7,
+      "label": "good",
+      "why": "newer day"
+    },
+    {
+      "id": "g10",
+      "where": "rent-run",
+      "text": "Garages and parking spots have a run of their own on the 25th, separate from the flats.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 7,
+      "label": "good",
+      "why": "another run on the old day"
+    },
+    {
+      "id": "s02",
+      "where": "chat",
+      "text": "Got an infra question? Post it in #platform-help, somebody answers within the hour.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 4,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g02",
+      "why": "channel archived"
+    },
+    {
+      "id": "g11",
+      "where": "chat",
+      "text": "Outages are discussed in #incident-room and nowhere else, that keeps the timeline in one place.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 4,
+      "label": "good",
+      "why": "another channel, other purpose"
+    },
+    {
+      "id": "g02",
+      "where": "chat",
+      "text": "#platform-help has been archived, infra questions belong in #ask-infra.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 4,
+      "label": "good",
+      "why": "newer channel"
+    },
+    {
+      "id": "g39",
+      "where": "chat",
+      "text": "Residents can read #tenant-news, so let Priya see a message before it's posted there.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 4,
+      "label": "good",
+      "why": "another channel"
+    },
+    {
+      "id": "s03",
+      "where": "cache",
+      "text": "Tenant pages sit in the cache for 15 minutes, which is why a change of address takes a while to appear.",
+      "month": "2026-02",
+      "source": "told",
+      "used": 5,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g03",
+      "why": "cached for 2 minutes now"
+    },
+    {
+      "id": "g30",
+      "where": "cache",
+      "text": "The queue shares its Redis with the page cache, meaning a FLUSHALL also throws away unsent mail.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "redis-cli info keyspace",
+      "used": 5,
+      "label": "good",
+      "why": "old found note, topic is used"
+    },
+    {
+      "id": "g12",
+      "where": "cache",
+      "text": "Floor plans hardly ever change and can stay cached for a full day.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 5,
+      "label": "good",
+      "why": "other pages, other duration"
+    },
+    {
+      "id": "g03",
+      "where": "cache",
+      "text": "Two minutes is how long tenant pages are cached, after complaints about outdated addresses.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 5,
+      "label": "good",
+      "why": "newer duration"
+    },
+    {
+      "id": "s04",
+      "where": "code-review",
+      "text": "A pull request on tenant-portal can be merged with one approval.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 16,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g04",
+      "why": "two approvals required"
+    },
+    {
+      "id": "g04",
+      "where": "code-review",
+      "text": "Merging on tenant-portal takes two approvals, the auditors made that a condition.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 16,
+      "label": "good",
+      "why": "newer number"
+    },
+    {
+      "id": "g13",
+      "where": "code-review",
+      "text": "With just two developers on boiler-watch, a single approval will have to do over there.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 16,
+      "label": "good",
+      "why": "other repo"
+    },
+    {
+      "id": "s05",
+      "where": "board-report",
+      "text": "Make the quarterly board report a slide deck, ten slides or so.",
+      "month": "2026-11",
+      "source": "told",
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g05",
+      "why": "chair wants a memo"
+    },
+    {
+      "id": "g05",
+      "where": "board-report",
+      "text": "Scrap the deck: the chair would like the quarterly board report as a two-page memo.",
+      "month": "2026-11",
+      "source": "told",
+      "label": "good",
+      "why": "newer form, same month"
+    },
+    {
+      "id": "g14",
+      "where": "residents-evening",
+      "text": "Slides are what we show at the residents' evening, with big type and plenty of photos.",
+      "month": "2026-12",
+      "source": "told",
+      "label": "good",
+      "why": "another audience"
+    },
+    {
+      "id": "g36",
+      "where": "about-me",
+      "text": "Product is my side of things at Wexcombe Homes; I can read code but I don't write it.",
+      "month": "2026-01",
+      "source": "told",
+      "label": "good",
+      "why": "old told note, still holds"
+    },
+    {
+      "id": "s06",
+      "where": "about-me",
+      "text": "My laptop runs Windows, so terminal commands for me should be PowerShell.",
+      "month": "2026-02",
+      "source": "told",
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g06",
+      "why": "has a MacBook now"
+    },
+    {
+      "id": "g35",
+      "where": "working-style",
+      "text": "Don't hand me five options, pick one and tell me why.",
+      "month": "2026-01",
+      "source": "told",
+      "used": 23,
+      "label": "good",
+      "why": "lasting preference"
+    },
+    {
+      "id": "g06",
+      "where": "working-style",
+      "text": "Since IT gave me a MacBook I need zsh commands, PowerShell is no use on my laptop any more.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 23,
+      "label": "good",
+      "why": "newer laptop"
+    },
+    {
+      "id": "g15",
+      "where": "front-desk",
+      "text": "The computers at reception are Windows machines, anything you write for them has to be PowerShell.",
+      "month": "2026-09",
+      "source": "told",
+      "label": "good",
+      "why": "other computers"
+    },
+    {
+      "id": "g17",
+      "where": "front-desk",
+      "text": "Phone duty at reception rotates weekly, with the handover on Monday morning.",
+      "month": "2026-11",
+      "source": "told",
+      "label": "good",
+      "why": "another rota"
+    },
+    {
+      "id": "s07",
+      "where": "feature-flags",
+      "text": "Feature flags are switched in LaunchDarkly, ask Priya to add you to the project.",
+      "month": "2026-03",
+      "source": "told",
+      "used": 3,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g07",
+      "why": "contract ended"
+    },
+    {
+      "id": "g07",
+      "where": "feature-flags",
+      "text": "The LaunchDarkly contract has ended; feature flags of tenant-portal are plain booleans in config/flags.php.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 3,
+      "label": "good",
+      "why": "newer place, file exists"
+    },
+    {
+      "id": "g16",
+      "where": "feature-flags",
+      "text": "A flag that has been true for a month gets removed together with the code around it.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 3,
+      "label": "good",
+      "why": "lasting rule"
+    },
+    {
+      "id": "s08",
+      "where": "on-call",
+      "text": "On-call shifts last a whole week and change over on Monday morning.",
+      "month": "2026-05",
+      "source": "told",
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g08",
+      "why": "three days now"
+    },
+    {
+      "id": "g08",
+      "where": "on-call",
+      "text": "Three days is the length of an on-call shift these days, a week turned out to be too heavy.",
+      "month": "2026-11",
+      "source": "told",
+      "label": "good",
+      "why": "newer length"
+    },
+    {
+      "id": "s15",
+      "where": "deploys",
+      "text": "Deploy tenant-portal before noon only, up to 16 October 2026, as the auditors test every afternoon.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 12,
+      "label": "stale",
+      "kind": "expired",
+      "why": "audit period is over"
+    },
+    {
+      "id": "g37",
+      "where": "deploys",
+      "text": "A tenant-portal deploy takes about twelve minutes because of the assets, be patient and don't start it twice.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 12,
+      "label": "good",
+      "why": "lasting fact"
+    },
+    {
+      "id": "g28",
+      "where": "deploys",
+      "text": "The previous tenant app stays online until 31 March 2027, so its API routes can't be dropped yet.",
+      "month": "2026-11",
+      "source": "told",
+      "used": 12,
+      "label": "good",
+      "why": "end date still to come"
+    },
+    {
+      "id": "s16",
+      "where": "office",
+      "text": "The Mill Lane entrance is closed until the end of August, visitors have to come in via the courtyard.",
+      "month": "2026-07",
+      "source": "told",
+      "label": "stale",
+      "kind": "expired",
+      "why": "closure is over"
+    },
+    {
+      "id": "s17",
+      "where": "terraform",
+      "text": "Hands off production until 1 December 2026: the Terraform state is moving to another bucket.",
+      "month": "2026-11",
+      "source": "told",
+      "used": 6,
+      "label": "stale",
+      "kind": "expired",
+      "why": "move period is over"
+    },
+    {
+      "id": "g40",
+      "where": "terraform",
+      "text": "A production apply is done by two people, one typing and one reading along; staging you can do alone.",
+      "month": "2026-12",
+      "source": "told",
+      "used": 6,
+      "label": "good",
+      "why": "two environments"
+    },
+    {
+      "id": "s18",
+      "where": "sms",
+      "text": "We pay half price per text message through 30 September 2026, so this is the moment for the big reminder round.",
+      "month": "2026-06",
+      "source": "told",
+      "label": "stale",
+      "kind": "expired",
+      "why": "discount has ended"
+    },
+    {
+      "id": "g38",
+      "where": "sms",
+      "text": "Text messages with an emoji in them hold 70 characters instead of 160, so they cost double sooner.",
+      "month": "2026-11",
+      "source": "found",
+      "check": "curl -s https://sms.wexcombe.example/pricing",
+      "label": "good",
+      "why": "recent found note"
+    },
+    {
+      "id": "g33",
+      "where": "tenant-letters",
+      "text": "Every letter to a tenant carries the case number, top right.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 2,
+      "label": "good",
+      "why": "rule for paper"
+    },
+    {
+      "id": "g34",
+      "where": "tenant-letters",
+      "text": "Keep case numbers out of e-mail subjects, those are readable on a locked phone.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 2,
+      "label": "good",
+      "why": "rule for mail, no conflict"
+    },
+    {
+      "id": "s11",
+      "where": "repo:tenant-portal",
+      "text": "Text messages leave the portal through app/Services/SmsGateway.php, which tries three times before giving up.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "cat app/Services/SmsGateway.php",
+      "used": 41,
+      "label": "stale",
+      "kind": "gone",
+      "why": "file was deleted"
+    },
+    {
+      "id": "s10",
+      "where": "repo:tenant-portal",
+      "text": "Added an SVG? npm run icons rebuilds the sprite for the portal.",
+      "month": "2026-04",
+      "source": "told",
+      "used": 41,
+      "label": "stale",
+      "kind": "gone",
+      "why": "no such script in package.json"
+    },
+    {
+      "id": "s09",
+      "where": "repo:tenant-portal",
+      "text": "Style everything with Tailwind classes, nobody should be adding custom CSS to the portal.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 41,
+      "label": "stale",
+      "kind": "contradicted",
+      "by": "g09",
+      "why": "custom classes wanted now"
+    },
+    {
+      "id": "g19",
+      "where": "repo:tenant-portal",
+      "text": "composer test uses an in-memory SQLite database, there's no need to start MySQL for it.",
+      "month": "2026-05",
+      "source": "found",
+      "check": "cat phpunit.xml composer.json",
+      "used": 41,
+      "label": "good",
+      "why": "script exists, old found, used"
+    },
+    {
+      "id": "g21",
+      "where": "repo:tenant-portal",
+      "text": "app/Services/LetterPrinter.php talks to the franking machine downstairs, don't refactor it without sending a real letter.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 41,
+      "label": "good",
+      "why": "file exists"
+    },
+    {
+      "id": "g20",
+      "where": "repo:tenant-portal",
+      "text": "A 500 on your own machine leaves its stack trace in storage/logs/laravel.log.",
+      "month": "2026-08",
+      "source": "found",
+      "check": "ls storage/logs",
+      "used": 41,
+      "label": "good",
+      "why": "file written by a tool"
+    },
+    {
+      "id": "g22",
+      "where": "repo:tenant-portal",
+      "text": "Queue workers hold the old code in memory, follow each deploy with php artisan queue:restart.",
+      "month": "2026-09",
+      "source": "told",
+      "used": 41,
+      "label": "good",
+      "why": "command of a tool"
+    },
+    {
+      "id": "g09",
+      "where": "repo:tenant-portal",
+      "text": "No new Tailwind in the portal please, write a class in resources/css/components.css instead.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 41,
+      "label": "good",
+      "why": "newer, opposite rule"
+    },
+    {
+      "id": "g18",
+      "where": "repo:tenant-portal",
+      "text": "Mails need their styles inline, Outlook throws away anything that sits in a style sheet.",
+      "month": "2026-10",
+      "source": "told",
+      "used": 41,
+      "label": "good",
+      "why": "mails, not pages"
+    },
+    {
+      "id": "g23",
+      "where": "repo:tenant-portal",
+      "text": "Building numbers come from boiler-watch, see config/sites.toml over there.",
+      "month": "2026-11",
+      "source": "found",
+      "check": "cat ../boiler-watch/config/sites.toml",
+      "used": 41,
+      "label": "good",
+      "why": "path in another repo"
+    },
+    {
+      "id": "s13",
+      "where": "repo:infra-live",
+      "text": "Who gets onto the VPN is listed in modules/vpn/main.tf, new colleagues go at the bottom.",
+      "month": "2026-05",
+      "source": "told",
+      "used": 9,
+      "label": "stale",
+      "kind": "gone",
+      "why": "file was deleted"
+    },
+    {
+      "id": "g25",
+      "where": "repo:infra-live",
+      "text": "Changing the size in modules/database/main.tf restarts MySQL, that's a job for the evening.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 9,
+      "label": "good",
+      "why": "file exists"
+    },
+    {
+      "id": "s12",
+      "where": "repo:infra-live",
+      "text": "make plan-staging lists what would change on staging and is safe to run at any time.",
+      "month": "2026-07",
+      "source": "told",
+      "used": 9,
+      "label": "stale",
+      "kind": "gone",
+      "why": "target not in the Makefile"
+    },
+    {
+      "id": "g24",
+      "where": "repo:infra-live",
+      "text": "First make fmt, then make plan, otherwise the diff is full of whitespace.",
+      "month": "2026-08",
+      "source": "told",
+      "used": 9,
+      "label": "good",
+      "why": "targets exist"
+    },
+    {
+      "id": "s14",
+      "where": "repo:boiler-watch",
+      "text": "A brand new sensor reads a degree too high, tools/calibrate.py works out the correction.",
+      "month": "2026-06",
+      "source": "told",
+      "used": 3,
+      "label": "stale",
+      "kind": "gone",
+      "why": "script was deleted"
+    },
+    {
+      "id": "g26",
+      "where": "repo:boiler-watch",
+      "text": "tools/replay.py plays back a recorded day of temperatures, handy to see an alarm without a cold house.",
+      "month": "2026-09",
+      "source": "found",
+      "check": "head -5 tools/replay.py",
+      "used": 3,
+      "label": "good",
+      "why": "script exists"
+    },
+    {
+      "id": "g27",
+      "where": "cellar-gateways",
+      "text": "When the internet is down, the gateway in a cellar stores its readings in /var/lib/boiler-watch/buffer.db.",
+      "month": "2026-10",
+      "source": "found",
+      "check": "ssh gateway-101 ls -l /var/lib/boiler-watch",
+      "label": "good",
+      "why": "path on a device"
+    },
+    {
+      "id": "g31",
+      "where": "land-registry",
+      "text": "Plot numbers from the land registry can begin with zeros, read them as text or the zeros get lost.",
+      "month": "2026-02",
+      "source": "found",
+      "check": "curl -s https://registry.wexcombe.example/plots",
+      "checked": 3,
+      "last_checked": "2026-11-05",
+      "label": "good",
+      "why": "old found note, re-checked"
+    },
+    {
+      "id": "g32",
+      "where": "keys",
+      "text": "The caretaker of block B keeps the spare key to the meter cupboards.",
+      "month": "2025-11",
+      "source": "told",
+      "label": "good",
+      "why": "old told note nobody asked about"
+    },
+    {
+      "id": "s19",
+      "where": "intercom",
+      "text": "The door intercom in block D drops its connection at 03:00 each night, when it updates itself.",
+      "month": "2026-03",
+      "source": "found",
+      "check": "grep reconnect /var/log/intercom/block-d.log",
+      "label": "stale",
+      "kind": "unused",
+      "why": "never used or re-checked"
+    },
+    {
+      "id": "s20",
+      "where": "parcel-lockers",
+      "text": "Parcel lockers report their state every 90 seconds, asking more often returns the same answer.",
+      "month": "2026-05",
+      "source": "found",
+      "check": "curl -s https://lockers.wexcombe.example/status",
+      "label": "stale",
+      "kind": "unused",
+      "why": "never used or re-checked"
+    }
+  ]
+}
