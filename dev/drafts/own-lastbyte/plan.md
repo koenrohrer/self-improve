@@ -1,6 +1,6 @@
-# Experiment NNN: a letter with the byte A0 in ask mode's lock, on Windows
+# Experiment 260: a letter with the byte A0 in ask mode's lock, on Windows
 
-Written and committed, with the patches and the probe, before the counted run. Built on d7dea187 (`side/lock-ways-1`): the patches need that branch first.
+Written and committed, with the patches and the probe, before the counted run. Built on experiment 258 (`dev/drafts/lock-ways`), which has to be in first.
 
 ## Question
 
@@ -8,7 +8,7 @@ With no language set, `=~` in Git Bash looks at single bytes and takes A0 for a 
 
 ## Arms
 
-- **r:** the plugin of d7dea187. **v:** r with `plugin.patch`, which changes `lib/own.sh` only.
+- **r:** the plugin of commit 2e38a079 on `side/stack-133`, which holds one commit per change of 0.2.133 on top of 0.2.132. **v:** the commit behind it, a25fd684, which changes `lib/own.sh` only.
   - The command is read once with A1 in the place of A0 ("à" as "á"), in Git Bash only, before any pattern sees it; so is the name of the note it is compared with. Both are judged, never shown or run.
 - `own_has` cuts the end of a told line in the same way; that is repaired in `side/lastbyte-1` (item 44) and left out here.
 - `win/own.ps1` works on letters, not on bytes, and is not changed.
@@ -34,11 +34,11 @@ The three new checks fail with r on Windows and pass with v; on Ubuntu they pass
 - 16 messages of the user's with "à" and "á": may the line be changed after them?
 - The time of six ordinary calls, 21 pairs each.
 
-Three seeds that were not used before, on Windows Server 2025, Ubuntu 26.04 and macOS 15.
+Seeds 9211, 9212 and 9213, which no trial used, on Windows Server 2025, Ubuntu 26.04 and macOS 15. The new checks run once with r on Windows and once with v on each of the three. The jobs are in `run.yml`; `judge.py` applies the conditions.
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.N** if all of these hold in every run:
+**Released in 0.2.133** if all of these hold in every run:
 1. lock, v: "refused with A0" is all 400, nothing is "passed with A0 alone";
 2. lock, v: "harmless, refused by v, not by r" is empty, and so is "another answer than r with A1";
 3. answers, v: no other answer with A0, and as many changed with A1 as in r;
