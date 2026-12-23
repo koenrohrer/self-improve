@@ -1,0 +1,73 @@
+diff --git a/dev/test_secret_guard.py b/dev/test_secret_guard.py
+index 3de9a404..f1519a17 100644
+--- a/dev/test_secret_guard.py
++++ b/dev/test_secret_guard.py
+@@ -32,6 +32,10 @@ UNSEEN = {
+     "an Ogham blank, right behind is": "The API key of the shop is\u1680" + V32,
+     "a wide blank, right behind is": "The API key of the shop is\u3000" + V32,
+ }
++# a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank, and the guard stopped reading the password there (guard-lastbyte)
++LETTERS = {**{f"a password with {ascii(c)} in it": f"password: Hu{c}t7" "Kp4xW" for c in "\u00e0\u05e0\u4e20\u4800\U0001f620"},
++           "a sentence with a letter in the password": "The password of the test account is ab\u00e07" "Kp4x\u00e0W", "a letter in a password inside a URL": "postgres://svc_upl:S3\u00e0Fake" "99x@db.internal.example:5432/upl"}
++CALM = {"a French line about a key": "- l\u00e0 o\u00f9 le token est gard\u00e9: SHOP_API_TOKEN, \u00e0 demander \u00e0 Zo\u00e0", "a French line about a password": "- password: voil\u00e0 o\u00f9 il se trouve, dans le coffre", "a name with a letter and a hash": "- The API key lives in voil\u00e0-registry-3b5f7a9c1d2e-layer"}
+ FAKE = {
+     "anthropic-style key": "sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd",
+     "portkey-style key": "pk-live-9f3a77c1e2b4",
+@@ -337,7 +341,8 @@ def main():
+         ("content with quotes and backslashes, safe", 0, payload("Write", file_path=RULES, content='- Run `grep -n "make_gateway_client" src\\llm\\part01.py` (2026-12, found by Claude, check: `dir src\\llm`)'), {}, None),
+     ]
+     esc = lambda s: json.dumps(payload("Write", file_path=RULES, content=s)).replace("<", "\\u003c").replace(">", "\\u003e")
+-    raw_cases = [(f"{n}, sent as it is", 2, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in UNSEEN.items()] + [("signs that nobody sees in an emoji, sent as they are", 0, json.dumps(payload("Write", file_path=RULES, content=SAFE["signs that nobody sees in an emoji"]), ensure_ascii=False)), ("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
++    raw_cases = [(f"{n}, sent as it is", 2, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in {**UNSEEN, **LETTERS}.items()] + [(n + ", sent as it is", 0, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in CALM.items()] + [
++        ("a password in the memory of a project whose folder has such a letter", 2, json.dumps(payload("Write", file_path="/home/kr/.claude/projects/voil\u00e0-app/memory/MEMORY.md", content="password: Hunt7" "Kp4xW"), ensure_ascii=False)), ("signs that nobody sees in an emoji, sent as they are", 0, json.dumps(payload("Write", file_path=RULES, content=SAFE["signs that nobody sees in an emoji"]), ensure_ascii=False)), ("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
+ 
+     fails = 0
+     t0 = time.time()
+@@ -461,10 +466,12 @@ def main():
+             f = h / ".claude" / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(text.encode())
+         look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
+         dash = Path(d) / "dash.md"; dash.write_text("".join(f"- the deploy token {x}{V32}\n" for x in ("\u2014 ", "\u2013 ", "\u2192 ", "is\u00a0", "is \u200b")) + "- fine \u2014 a plain line \u2192 with both\n", encoding="utf-8"); o5 = look(str(dash))
++        letters = Path(d) / "letters.md"; letters.write_text("\n".join([*LETTERS.values(), *CALM.values()]) + "\n", encoding="utf-8"); o6 = look(str(letters))
+         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
+     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
+                        "knows a long dash, an arrow and signs that nobody sees": [f"dash.md:{i}: " in o5 for i in range(1, 7)] == [True] * 5 + [False],
+-                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
++                       "reads a password with a letter that holds the byte A0 to its end": [f"letters.md:{i}: " in o6 for i in range(1, 11)] == [True] * 7 + [False] * 3,
++                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
+                        "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
+         extra += 1
+         if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 834ade84..acc8cbdf 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -2329,6 +2329,10 @@ lb = (PLUGIN / "skills/look-back/SKILL.md").read_text(encoding="utf-8")
+ ok("worked: the look back runs sessions --worked", 'si.sh" sessions --worked`' in lb, lb[:600])
+ ok("worked: the look back proposes what was worked out as found by Claude, with a check, and no credential", "**Worked out, not saved.**" in lb and "found-by-Claude line" in lb and "never propose a line that holds a credential" in lb)
+ ok("worked: an accepted command is saved with --found", 'with `--found "<check>"` instead, as found by Claude' in lb)
++# --- a program behind VAR=value (guard-lastbyte): with no language set, =~ in Git Bash takes the byte A0, which many letters end in, for a blank
++po = subprocess.run([BASH, "-c", '. "$0"; for c in "$@"; do prog_of "$c"; echo "$P"; done', (PLUGIN / "hooks/lib/sessions.sh").as_posix(), "K=voil\u00e0x make all", "cd /srv/voil\u00e0 && K=\u00e0b L=2  bin/test a", "K= make"], capture_output=True, env={**os.environ, "LANG": "", "LC_ALL": "", "LC_CTYPE": ""}).stdout.decode("utf-8", "replace").split()
++ok("worked: the program behind VAR=value is found when the value has such a letter", po == ["make", "test", "make"], po)
++
+ # --- old bash (0.2.108): macOS's /bin/bash 3.2 and bash up to 4.2 keep the double quotes written inside a pattern
+ # replacement, so the notes page's data stopped being JSON (found on a Mac by the portability review, 2026-12).
+ # BASH_COMPAT gives a current bash the old quote handling; every check here but the last fails on 0.2.107.
+diff --git a/dev/test_try.py b/dev/test_try.py
+index 4cb6324d..08598bf3 100644
+--- a/dev/test_try.py
++++ b/dev/test_try.py
+@@ -121,6 +121,14 @@ ok("nor is the output of a failed step shown then", o.startswith("Broken:") and
+ b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
+ b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept(), o + b.err)
+ b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
++# a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
++BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
++ok("a script in a folder with such a letter is looked through before it is run", o.startswith("Saved:") and "run has a command in it that may reach out" in o, o + b.err)
++def inner(what, *a): return subprocess.run([BASH, "-c", '. "$0" status > /dev/null; . "${0%/*}/lib/note.sh"; . "${0%/*}/lib/try.sh"; NAME=x; ' + what, SI.as_posix(), *a], capture_output=True, cwd=b.proj, env={**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), **BARE}).stdout.decode("utf-8", "replace").strip()
++ok("what stands behind VAR=value, or is the rest of a name, is no argument", [inner('try_arg "$1"; echo $?', x) for x in ("K=voil\u00e0x ", "K=voil\u00e0x python3 ", "npm run voil\u00e0", "node voil\u00e0", "grep voil\u00e0 ")] == ["1", "1", "1", "1", "0"])
++ok("a skill's own script that was run from such a folder counts as run", inner('RAN=("bash /srv/voil\u00e0/x/a.sh"); try_known "bash ~/.claude/skills/x/a.sh"; echo $?') == "0")
++ok("a copy inside of such a folder does not reach out, one to another folder does", inner('for x in "$@"; do [[ $x =~ $TRY_RM ]]; printf $?; done', "cp dati\u00e0/x out", "cp x /srv/dati\u00e0") == "10")
++ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); try_spans 0 "Run \\`K=/srv/voil\u00e0/x make all\\`."; printf %s "${SC[0]:-}"') == "K=/srv/voil\u00e0/x make all")
+ bad = [r for r in results if not r[1]]
+ for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
+ print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)

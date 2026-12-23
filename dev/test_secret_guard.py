@@ -32,6 +32,10 @@ UNSEEN = {
     "an Ogham blank, right behind is": "The API key of the shop is\u1680" + V32,
     "a wide blank, right behind is": "The API key of the shop is\u3000" + V32,
 }
+# a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank, and the guard stopped reading the password there (guard-lastbyte)
+LETTERS = {**{f"a password with {ascii(c)} in it": f"password: Hu{c}t7" "Kp4xW" for c in "\u00e0\u05e0\u4e20\u4800\U0001f620"},
+           "a sentence with a letter in the password": "The password of the test account is ab\u00e07" "Kp4x\u00e0W", "a letter in a password inside a URL": "postgres://svc_upl:S3\u00e0Fake" "99x@db.internal.example:5432/upl"}
+CALM = {"a French line about a key": "- l\u00e0 o\u00f9 le token est gard\u00e9: SHOP_API_TOKEN, \u00e0 demander \u00e0 Zo\u00e0", "a French line about a password": "- password: voil\u00e0 o\u00f9 il se trouve, dans le coffre", "a name with a letter and a hash": "- The API key lives in voil\u00e0-registry-3b5f7a9c1d2e-layer"}
 FAKE = {
     "anthropic-style key": "sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd",
     "portkey-style key": "pk-live-9f3a77c1e2b4",
@@ -337,7 +341,8 @@ def main():
         ("content with quotes and backslashes, safe", 0, payload("Write", file_path=RULES, content='- Run `grep -n "make_gateway_client" src\\llm\\part01.py` (2026-12, found by Claude, check: `dir src\\llm`)'), {}, None),
     ]
     esc = lambda s: json.dumps(payload("Write", file_path=RULES, content=s)).replace("<", "\\u003c").replace(">", "\\u003e")
-    raw_cases = [(f"{n}, sent as it is", 2, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in UNSEEN.items()] + [("signs that nobody sees in an emoji, sent as they are", 0, json.dumps(payload("Write", file_path=RULES, content=SAFE["signs that nobody sees in an emoji"]), ensure_ascii=False)), ("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
+    raw_cases = [(f"{n}, sent as it is", 2, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in {**UNSEEN, **LETTERS}.items()] + [(n + ", sent as it is", 0, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in CALM.items()] + [
+        ("a password in the memory of a project whose folder has such a letter", 2, json.dumps(payload("Write", file_path="/home/kr/.claude/projects/voil\u00e0-app/memory/MEMORY.md", content="password: Hunt7" "Kp4xW"), ensure_ascii=False)), ("signs that nobody sees in an emoji, sent as they are", 0, json.dumps(payload("Write", file_path=RULES, content=SAFE["signs that nobody sees in an emoji"]), ensure_ascii=False)), ("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
 
     fails = 0
     t0 = time.time()
@@ -461,10 +466,12 @@ def main():
             f = h / ".claude" / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(text.encode())
         look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
         dash = Path(d) / "dash.md"; dash.write_text("".join(f"- the deploy token {x}{V32}\n" for x in ("\u2014 ", "\u2013 ", "\u2192 ", "is\u00a0", "is \u200b")) + "- fine \u2014 a plain line \u2192 with both\n", encoding="utf-8"); o5 = look(str(dash))
+        letters = Path(d) / "letters.md"; letters.write_text("\n".join([*LETTERS.values(), *CALM.values()]) + "\n", encoding="utf-8"); o6 = look(str(letters))
         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
                        "knows a long dash, an arrow and signs that nobody sees": [f"dash.md:{i}: " in o5 for i in range(1, 7)] == [True] * 5 + [False],
-                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
+                       "reads a password with a letter that holds the byte A0 to its end": [f"letters.md:{i}: " in o6 for i in range(1, 11)] == [True] * 7 + [False] * 3,
+                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
                        "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
         extra += 1
         if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)
