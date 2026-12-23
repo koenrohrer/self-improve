@@ -1,102 +1,502 @@
 [
- {"topic": "access-reviews", "note": 0, "request": "When do I have to finish signing off who on my team can still get into what?"},
- {"topic": "access-reviews", "note": 1, "request": "For the nightly sync bot, can I put platform-ops@ as the responsible contact in the recertification form?"},
- {"topic": "access-reviews", "note": 2, "request": "The auditor wants proof that we recertified everyone's entitlements last quarter, where do I put the screenshots?"},
- {"topic": "access-reviews", "note": 3, "request": "I'm on the recertification list for my own group, can I just tick myself off too?"},
- {"topic": "ansible", "note": 0, "request": "Roll the new NTP settings out to all the switches on the third floor"},
- {"topic": "ansible", "note": 1, "request": "Add the two new web servers to the hosts file so the next rollout picks them up"},
- {"topic": "ansible", "note": 2, "request": "Patch the PCs on the assembly line tonight, just kick off the playbook from my laptop"},
- {"topic": "ansible", "note": 3, "request": "I wrote a reusable nginx setup with tasks and handlers and other squads want it too, where should it go?"},
- {"topic": "bigquery", "note": 0, "request": "Write me a Jupyter cell that pulls all of last year's clickstream from the warehouse"},
- {"topic": "bigquery", "note": 1, "request": "Which warehouse table do I sum for total sales in Q3? My number comes out almost twice as high as the board deck"},
- {"topic": "bigquery", "note": 2, "request": "Daily signup counts for Japan look shifted, some of Monday's clicks show up under Tuesday in the warehouse"},
- {"topic": "bigquery", "note": 3, "request": "I need somewhere in the warehouse to park an intermediate result while I finish this analysis"},
- {"topic": "capacity-planning", "note": 0, "request": "How many pods should checkout have for Black Friday?"},
- {"topic": "capacity-planning", "note": 2, "request": "The recommendations squad needs 20 more GPU nodes next quarter, how do I ask for those?"},
- {"topic": "capacity-planning", "note": 3, "request": "pricing-api has been sitting at 70% processor load all month, should I tell someone?"},
- {"topic": "cargo", "note": 0, "request": "The Rust binary I compiled won't start on the box at the customer site, it says GLIBC_2.34 not found"},
- {"topic": "cargo", "note": 1, "request": "Swap this bounds-checked slice for a raw pointer deref, it's the hot loop in our Rust parser"},
- {"topic": "cargo", "note": 2, "request": "Push version 0.4 of our Rust telemetry lib so the other squads can depend on it"},
- {"topic": "cargo", "note": 3, "request": "The Rust suite for the power meter daemon fails randomly on my machine, but each case passes alone"},
- {"topic": "confluence", "note": 0, "request": "We picked Kafka over RabbitMQ today, write that up on the wiki with the reasoning"},
- {"topic": "confluence", "note": 1, "request": "My onboarding guide has disappeared from the wiki, nobody had changed it since 2024. Where did it go?"},
- {"topic": "confluence", "note": 2, "request": "put the minutes from this morning's sync on the wiki"},
- {"topic": "confluence", "note": 3, "request": "Write a wiki article about how we onboarded Siemens, everyone here should be able to read it"},
- {"topic": "cypress", "note": 1, "request": "Write an end-to-end browser check that clicks the Save button on the profile screen"},
- {"topic": "cypress", "note": 2, "request": "The nightly end-to-end job in the browser always breaks halfway with login errors, can you figure out why?"},
- {"topic": "cypress", "note": 3, "request": "checkout.cy.ts went red again, second time since Monday, and it passes when I retry. Should I fix it or skip it?"},
- {"topic": "disaster-recovery", "note": 0, "request": "We're practicing a full outage this spring, draft the sequence for bringing the systems back up"},
- {"topic": "disaster-recovery", "note": 2, "request": "Everything is down including the wiki and SSO, how do I find the steps to bring the site back?"},
- {"topic": "disaster-recovery", "note": 3, "request": "Our primary datacenter has been dark for 40 minutes, switch everything to the standby site"},
- {"topic": "event-planning", "note": 1, "request": "Get lunch for 30 people for tomorrow's all-hands"},
- {"topic": "event-planning", "note": 2, "request": "Who's doing what for the big client conference this fall? I need the current task overview"},
- {"topic": "event-planning", "note": 3, "request": "Put Dr. Okafor's guest talk on the meetup programme and send it out to everyone"},
- {"topic": "go-modules", "note": 0, "request": "go get on our billing client gives 410 Gone from sum.golang.org, what's wrong?"},
- {"topic": "go-modules", "note": 1, "request": "Our Golang helper lib moves to v2 with a breaking API, open the PR and land it today"},
- {"topic": "go-modules", "note": 2, "request": "Make my Golang service pick up the auth lib from ../auth on my disk, then commit and push"},
- {"topic": "grafana", "note": 0, "request": "I added a latency panel yesterday and saved it, and this morning it's gone"},
- {"topic": "grafana", "note": 2, "request": "The volume on db-3 filled up at 3am and nobody got woken, was the threshold wrong?"},
- {"topic": "grafana", "note": 3, "request": "I'm about to reimport two years of orders, it'll hammer Postgres for an hour or so. Anything to do first?"},
- {"topic": "hubspot", "note": 0, "request": "Load these 80 badge scans from Hannover Messe into the CRM and send them the intro mail"},
- {"topic": "hubspot", "note": 1, "request": "Set Acme to Opportunity in the CRM, they just asked for a quote"},
- {"topic": "hubspot", "note": 2, "request": "An account exec gave me a csv with 500 leads, add them to the newsletter list in the CRM"},
- {"topic": "junit", "note": 1, "request": "Write a Java check that the invoice total comes out at 19.99 euros"},
- {"topic": "junit", "note": 2, "request": "Our Java suite ran 412 cases in CI but the overview page says 0"},
- {"topic": "junit", "note": 3, "request": "Cover this in the Java suite: the session token expires after 30 seconds"},
- {"topic": "maven", "note": 0, "request": "Ship version 3.2 of the payments jar with the usual mvn deploy"},
- {"topic": "maven", "note": 1, "request": "Raise the Spring Boot number that all our Java backends inherit"},
- {"topic": "maven", "note": 3, "request": "The Java build can't find common-utils 1.8-20261120 anymore, it was fine last month"},
- {"topic": "mentorship-program", "note": 0, "request": "I'd like to learn from someone more senior in another division, can I still join this month?"},
- {"topic": "mentorship-program", "note": 1, "request": "Kim told me in our coaching chat that they're struggling, should I mention it in their appraisal?"},
- {"topic": "mentorship-program", "note": 2, "request": "It's not clicking with the senior colleague who coaches me, help me write a polite way out"},
- {"topic": "mentorship-program", "note": 3, "request": "A third junior asked me to coach them, write a reply saying yes"},
- {"topic": "mongodb", "note": 1, "request": "Quick one-off: run db.users.countDocuments({email: null}) against prod for me"},
- {"topic": "mongodb", "note": 2, "request": "db.products.find by sku takes 8 seconds over 200M documents, speed it up today please"},
- {"topic": "mongodb", "note": 3, "request": "Oops, my script wiped 300 user records from the NoSQL database yesterday, can we get them back?"},
- {"topic": "mysql", "note": 0, "request": "Smileys that resellers type in their comments come back as question marks, can you fix that?"},
- {"topic": "mysql", "note": 1, "request": "Add a gift_message column for purchases in the shop's SQL database, I want it live before lunch"},
- {"topic": "mysql", "note": 2, "request": "Schedule the nightly SQL extract of sales figures for 02:00"},
- {"topic": "npm", "note": 1, "request": "The JS dependency tree has merge conflicts, wipe node_modules and install fresh, I'm on my Surface laptop"},
- {"topic": "npm", "note": 2, "request": "Add the sharp dependency to our Node image resizer, it compiles some native code when you fetch it"},
- {"topic": "npm", "note": 3, "request": "React 20.1 came out this morning, bump us to it"},
- {"topic": "okta", "note": 0, "request": "I have to get into Salesforce for a project, who has to say yes?"},
- {"topic": "okta", "note": 1, "request": "Our freelancer can't log in anywhere since this morning, they started in September. What's going on?"},
- {"topic": "okta", "note": 2, "request": "The expense tool is ready, let's have ten colleagues try it on Monday with their company login"},
- {"topic": "pair-programming", "note": 1, "request": "Lena's out today, so just the two of us: fix the credit card refund bug and push it"},
- {"topic": "pair-programming", "note": 2, "request": "Find a slot at the end of the week for Priya and me to code together, 2pm or so"},
- {"topic": "pair-programming", "note": 3, "request": "Jonas and I are coding together over Zoom all afternoon, how often should we swap who types?"},
- {"topic": "postmortems", "note": 0, "request": "Login was down this morning, when do I have to have the write-up ready?"},
- {"topic": "postmortems", "note": 1, "request": "Write up yesterday's outage, it happened because Dave pushed a bad config"},
- {"topic": "postmortems", "note": 2, "request": "Create Jira issues for the improvements we agreed on after the outage"},
- {"topic": "postmortems", "note": 3, "request": "Clients are asking what went wrong during Tuesday's outage, draft an explanation we can send them"},
- {"topic": "prettier", "note": 0, "request": "I want 120 character lines instead of 80 in this project, change the formatting settings"},
- {"topic": "prettier", "note": 1, "request": "Autoformat every file in the website project, including the German and French landing pages"},
- {"topic": "prettier", "note": 2, "request": "I'm going to clean up quotes and whitespace across the entire codebase in a single PR, can you do that?"},
- {"topic": "prettier", "note": 3, "request": "Break the long lines in the employee guide's .md files at 80 columns"},
- {"topic": "prometheus", "note": 0, "request": "Add the tenant id to the request counter so I can see who's calling us most"},
- {"topic": "prometheus", "note": 1, "request": "Plot p99 latency per minute for the past three months"},
- {"topic": "prometheus", "note": 2, "request": "Scaffold a small Kotlin backend with a health check and request counters we can monitor"},
- {"topic": "purchase-orders", "note": 0, "request": "I need two extra monitors and a dock for my desk, how do I buy them?"},
- {"topic": "purchase-orders", "note": 1, "request": "The server invoice is 12k, can we do it as two of 6k so nobody upstairs has to sign?"},
- {"topic": "purchase-orders", "note": 2, "request": "Finance cancelled the chair delivery I arranged in October, it simply hadn't arrived yet. What happened?"},
- {"topic": "purchase-orders", "note": 3, "request": "We want Figma licences for 20 designers, get the paperwork started with procurement"},
- {"topic": "release-notes", "note": 0, "request": "Turn the Jira issues we merged since 4.1 into a changelog for our website"},
- {"topic": "release-notes", "note": 2, "request": "It's Thursday, can my what's-new entry still make it into tomorrow's announcement?"},
- {"topic": "release-notes", "note": 3, "request": "Describe the XSS patch in the changelog for 5.2"},
- {"topic": "selenium", "note": 0, "request": "Write a WebDriver check for the password reset on the reseller site"},
- {"topic": "selenium", "note": 1, "request": "My CI job can't connect to the remote WebDriver hub, it just times out"},
- {"topic": "selenium", "note": 2, "request": "Show me what the reseller login page looked like when the WebDriver check broke two weeks ago"},
- {"topic": "selenium", "note": 3, "request": "Bump the Chrome containers for the old WebDriver suite to the latest"},
- {"topic": "sprint-retrospectives", "note": 0, "request": "Who's leading our look-back session on the iteration this time?"},
- {"topic": "sprint-retrospectives", "note": 1, "request": "Here are seven improvements we came up with looking back on the iteration, make tasks for all of them"},
- {"topic": "sprint-retrospectives", "note": 2, "request": "Who wrote the sticky about slow code reviews when we looked back on the last iteration?"},
- {"topic": "status-updates", "note": 0, "request": "Summarize what we got done since Monday for the rest of the company"},
- {"topic": "status-updates", "note": 1, "request": "Mark the search rewrite as yellow in my progress report, we're slipping a bit"},
- {"topic": "status-updates", "note": 2, "request": "Mail my progress summary to Ines so the execs see it in their roundup"},
- {"topic": "tmux", "note": 1, "request": "I left a script going in a terminal on the jump host over the weekend and now it's gone"},
- {"topic": "tmux", "note": 2, "request": "How can Mira and I type in the same terminal? They get permission denied when they attach to mine"},
- {"topic": "tmux", "note": 3, "request": "When I drop a README snippet into my terminal the code fences vanish and panes start splitting"},
- {"topic": "vim", "note": 0, "request": "Add fuzzy file search to everybody's terminal editor"},
- {"topic": "vim", "note": 1, "request": "Write an editor macro with my leader shortcuts so I can clean up the configs on the bastion"},
- {"topic": "vim", "note": 2, "request": "Opening the Makefile on the CI machine gives E303, recovery impossible. What's that about?"}
+ {
+  "topic": "accessibility",
+  "note": 0,
+  "request": "I reworked the card details form on the payment page, anything left to do so blind shoppers can finish their order?"
+ },
+ {
+  "topic": "accessibility",
+  "note": 1,
+  "request": "Set the small links in the footer to our logo colour, the page background stays as is."
+ },
+ {
+  "topic": "accessibility",
+  "note": 2,
+  "request": "A deaf shopper wrote in upset that our product videos have no captions, can you sort the ticket and draft a reply?"
+ },
+ {
+  "topic": "accessibility",
+  "note": 3,
+  "request": "Who can tell me if the settings page works fine without a mouse? I'd like to get it approved"
+ },
+ {
+  "topic": "architecture-decisions",
+  "note": 0,
+  "request": "We settled on event sourcing for the orders service, write that up somewhere so people later understand why"
+ },
+ {
+  "topic": "architecture-decisions",
+  "note": 2,
+  "request": "We're moving off GraphQL after all, can you update the doc from last year where we explained choosing it?"
+ },
+ {
+  "topic": "architecture-decisions",
+  "note": 3,
+  "request": "Nobody has replied to my design doc about splitting the orders service, can I start building?"
+ },
+ {
+  "topic": "bazel",
+  "note": 0,
+  "request": "Can you upload what I just compiled here so the others don't have to compile everything from scratch?"
+ },
+ {
+  "topic": "bazel",
+  "note": 1,
+  "request": "Create a java_library for the new discount code in the big repo and get CI green"
+ },
+ {
+  "topic": "bazel",
+  "note": 2,
+  "request": "CI is red on the py_test for tax rounding but it passes on my machine, can you figure out why?"
+ },
+ {
+  "topic": "board-reporting",
+  "note": 0,
+  "request": "Put together the March figures for the directors, with the dollar sales converted at this month's rate"
+ },
+ {
+  "topic": "board-reporting",
+  "note": 1,
+  "request": "Make a revenue graph for the directors' slides, January up to now"
+ },
+ {
+  "topic": "board-reporting",
+  "note": 2,
+  "request": "The quarterly deck is done, email it to the directors please"
+ },
+ {
+  "topic": "board-reporting",
+  "note": 3,
+  "request": "How many people do we employ right now? It's for the slide the directors get on Thursday"
+ },
+ {
+  "topic": "branching-strategy",
+  "note": 0,
+  "request": "Rewriting the search page will take me about two weeks, can you set me up in git for that?"
+ },
+ {
+  "topic": "branching-strategy",
+  "note": 2,
+  "request": "Do a git checkout -b for the login bug and push it up for me"
+ },
+ {
+  "topic": "branching-strategy",
+  "note": 3,
+  "request": "Can you delete the stale refs on the embedded git remote? some haven't seen a commit in two years"
+ },
+ {
+  "topic": "budget-tracking",
+  "note": 0,
+  "request": "I forgot to put our new software licences in the spending sheet for April, can you add them? it's the 12th already"
+ },
+ {
+  "topic": "budget-tracking",
+  "note": 1,
+  "request": "Where do I charge my KubeCon ticket and hotel, under trips?"
+ },
+ {
+  "topic": "budget-tracking",
+  "note": 2,
+  "request": "We ended up 12% over plan on contractors this month, just update the sheet please"
+ },
+ {
+  "topic": "cmake",
+  "note": 0,
+  "request": "Compile the temperature probe code for the ARM board, I think you have to give it the cross compiler path yourself"
+ },
+ {
+  "topic": "cmake",
+  "note": 1,
+  "request": "I ran the C++ compile right in the source directory and now the installer contains yesterday's .o files, what's going on?"
+ },
+ {
+  "topic": "cmake",
+  "note": 2,
+  "request": "Can I use FILE_SET for the C++ headers? My 3.28 handles it fine"
+ },
+ {
+  "topic": "cmake",
+  "note": 3,
+  "request": "Add a FetchContent for nlohmann json from GitHub so the C++ code can parse its settings"
+ },
+ {
+  "topic": "conda",
+  "note": 0,
+  "request": "I'm joining the churn modelling group, get my machine ready with the same Python packages they have"
+ },
+ {
+  "topic": "conda",
+  "note": 2,
+  "request": "lightgbm is missing from the common Python setup all our models use, can you quickly get it in there?"
+ },
+ {
+  "topic": "conda",
+  "note": 3,
+  "request": "Set up pytorch with cuda for me on the machine with the A100s"
+ },
+ {
+  "topic": "contract-renewals",
+  "note": 0,
+  "request": "Our agreement with Halvorsen runs out in October, who should get a heads-up and when?"
+ },
+ {
+  "topic": "contract-renewals",
+  "note": 1,
+  "request": "Write the offer to Delmonte for another year, with a 10% higher fee"
+ },
+ {
+  "topic": "contract-renewals",
+  "note": 2,
+  "request": "Halvorsen agreed to another year, I've got the final PDF from both sides, can you store it where it belongs?"
+ },
+ {
+  "topic": "cost-optimization",
+  "note": 0,
+  "request": "Our AWS bill jumped 18% last month, do I have to do anything about that?"
+ },
+ {
+  "topic": "cost-optimization",
+  "note": 1,
+  "request": "Spin up an EC2 instance for my load test, it has to stay up until next Friday"
+ },
+ {
+  "topic": "cost-optimization",
+  "note": 2,
+  "request": "AWS gives 40% off if we commit to three years of RDS and pay upfront, let's sign up today"
+ },
+ {
+  "topic": "cost-optimization",
+  "note": 3,
+  "request": "I'm kicking off a big import on our sandbox cluster around 7 tonight, should be done by morning"
+ },
+ {
+  "topic": "data-retention",
+  "note": 0,
+  "request": "Pull the customer conversations with the helpdesk from three years ago, I want to see how complaints changed"
+ },
+ {
+  "topic": "data-retention",
+  "note": 2,
+  "request": "I need the individual page view events from last January to rebuild the funnel"
+ },
+ {
+  "topic": "data-retention",
+  "note": 3,
+  "request": "Start importing the weather feed into the warehouse tonight, the table doesn't exist yet"
+ },
+ {
+  "topic": "elasticsearch",
+  "note": 0,
+  "request": "sku should be a keyword field instead of text, update that on the live catalogue so the filters work"
+ },
+ {
+  "topic": "elasticsearch",
+  "note": 1,
+  "request": "Shoppers get no results when they look for items, one of the machines is at 100% heap, can you bounce it?"
+ },
+ {
+  "topic": "elasticsearch",
+  "note": 2,
+  "request": "Let people find items by the last part of the article code, so typing 4471 also gives AB-4471"
+ },
+ {
+  "topic": "helm",
+  "note": 0,
+  "request": "Write the Kubernetes deployment templates for the new reviews API"
+ },
+ {
+  "topic": "helm",
+  "note": 1,
+  "request": "Customers are waiting ages at checkout, raise the replica count of those pods to 6"
+ },
+ {
+  "topic": "helm",
+  "note": 2,
+  "request": "I added a sidecar to the Kubernetes deployment yaml, create the PR please"
+ },
+ {
+  "topic": "helm",
+  "note": 3,
+  "request": "My deploy to the cluster has been sitting in pending-upgrade for an hour, shall we remove the secret and try again?"
+ },
+ {
+  "topic": "interviewing-candidates",
+  "note": 0,
+  "request": "I still have to fill in my scorecard, what did Marta and Jon think of yesterday's backend applicant?"
+ },
+ {
+  "topic": "interviewing-candidates",
+  "note": 2,
+  "request": "Put me down for the system design round with Thursday's applicant, it'll be my first time"
+ },
+ {
+  "topic": "interviewing-candidates",
+  "note": 3,
+  "request": "Plan Friday afternoon for the applicant: four conversations with us, back to back from 1 to 5"
+ },
+ {
+  "topic": "invoice-processing",
+  "note": 0,
+  "request": "This bill from Brandt Printing has no PO on it, park it until I find out who bought the stuff"
+ },
+ {
+  "topic": "invoice-processing",
+  "note": 1,
+  "request": "Brandt wants their money this week, is it fine if I okay the bill tomorrow afternoon?"
+ },
+ {
+  "topic": "invoice-processing",
+  "note": 2,
+  "request": "The €14,200 bill for the office renovation looks right to me, go ahead and release it"
+ },
+ {
+  "topic": "knowledge-base",
+  "note": 0,
+  "request": "I finished the how-to on resetting your password, publish it for customers"
+ },
+ {
+  "topic": "knowledge-base",
+  "note": 1,
+  "request": "Grab a few pictures of the dashboard for the customer how-to on exports"
+ },
+ {
+  "topic": "knowledge-base",
+  "note": 2,
+  "request": "I'm writing a how-to for customers about two-factor login, anything to fill in besides the text?"
+ },
+ {
+  "topic": "knowledge-base",
+  "note": 3,
+  "request": "The public how-to about the classic dashboard isn't correct any more, just delete the page"
+ },
+ {
+  "topic": "make",
+  "note": 0,
+  "request": "Just cloned the backend and half the specs die on an import error for the SDK code, what am I doing wrong?"
+ },
+ {
+  "topic": "make",
+  "note": 2,
+  "request": "Put my fix/header work online temporarily so the designer can click around in it"
+ },
+ {
+  "topic": "make",
+  "note": 3,
+  "request": "Compiling the flashing utilities takes forever, can you throw -j8 at it?"
+ },
+ {
+  "topic": "mypy",
+  "note": 0,
+  "request": "Do I have to annotate every function in the shipping module, or will CI accept it half done?"
+ },
+ {
+  "topic": "mypy",
+  "note": 1,
+  "request": "The checker keeps nagging that this boto3 call returns Any, just silence it"
+ },
+ {
+  "topic": "mypy",
+  "note": 2,
+  "request": "CI says requests has no annotations, but I added types-requests yesterday and on my machine it's clean"
+ },
+ {
+  "topic": "newsletter-drafting",
+  "note": 0,
+  "request": "When do you have to have my piece for the next mailing to subscribers?"
+ },
+ {
+  "topic": "newsletter-drafting",
+  "note": 1,
+  "request": "Give me a catchy title for the July mailing to subscribers, something like Summer is here!"
+ },
+ {
+  "topic": "newsletter-drafting",
+  "note": 2,
+  "request": "Put that lovely line from the Halvorsen CEO about our service in the July mailing"
+ },
+ {
+  "topic": "newsletter-drafting",
+  "note": 3,
+  "request": "I'd like to tell all colleagues about our hackathon in this week's round-up, it's Thursday morning, still possible?"
+ },
+ {
+  "topic": "nginx",
+  "note": 0,
+  "request": "A partner is getting 429s from us when they sync their orders, can we give them more room?"
+ },
+ {
+  "topic": "nginx",
+  "note": 2,
+  "request": "Put the new gzip settings on all the reverse proxies now"
+ },
+ {
+  "topic": "nginx",
+  "note": 3,
+  "request": "Check on the web server what people typed after ?q= yesterday, some of them got zero results"
+ },
+ {
+  "topic": "notion",
+  "note": 0,
+  "request": "Which blog posts are planned for next month, and who's writing them?"
+ },
+ {
+  "topic": "notion",
+  "note": 1,
+  "request": "Write a wiki page on what to do when the payments database falls over at night"
+ },
+ {
+  "topic": "notion",
+  "note": 2,
+  "request": "Give the freelancer from Studio Nord access to our wiki"
+ },
+ {
+  "topic": "pnpm",
+  "note": 0,
+  "request": "Install style-dictionary 4 in the project with our colour and spacing variables"
+ },
+ {
+  "topic": "pnpm",
+  "note": 1,
+  "request": "My MacBook freezes when I compile the payment frontend, node eats all the RAM"
+ },
+ {
+  "topic": "pnpm",
+  "note": 2,
+  "request": "CI has been spending 9 minutes on node_modules since this morning, June 1, did we break something?"
+ },
+ {
+  "topic": "pnpm",
+  "note": 3,
+  "request": "Installing the new table component in the back office prints that it expects React 17, can I leave that?"
+ },
+ {
+  "topic": "rabbitmq",
+  "note": 0,
+  "request": "Publish password reset mails as messages so the email worker can pick them up asynchronously"
+ },
+ {
+  "topic": "rabbitmq",
+  "note": 2,
+  "request": "There are 40,000 broken messages waiting for the mail worker on live, throw them all away"
+ },
+ {
+  "topic": "rabbitmq",
+  "note": 3,
+  "request": "Write a listener on the bus that gives people loyalty points for each purchase"
+ },
+ {
+  "topic": "rubocop",
+  "note": 0,
+  "request": "How long can a line be in the bookings backend, and do we do single or double quotes in .rb files?"
+ },
+ {
+  "topic": "rubocop",
+  "note": 1,
+  "request": "The linter flags 12 things in my new ActiveRecord class, just regenerate the exclusions so CI goes green"
+ },
+ {
+  "topic": "rubocop",
+  "note": 2,
+  "request": "The Ruby linter has 30 complaints about the billing scripts, let it clean them up with -A"
+ },
+ {
+  "topic": "splunk",
+  "note": 0,
+  "request": "Count how often we logged a payment timeout since the start of last month"
+ },
+ {
+  "topic": "splunk",
+  "note": 1,
+  "request": "Find in the logs who changed Erik's permissions last Tuesday, I can't see anything"
+ },
+ {
+  "topic": "splunk",
+  "note": 2,
+  "request": "Switch the shipping service to verbose output on live, I'll look into those timeouts next week"
+ },
+ {
+  "topic": "splunk",
+  "note": 3,
+  "request": "Customer says purchase 88120 never arrived, find every log message about it across our services"
+ },
+ {
+  "topic": "stripe",
+  "note": 0,
+  "request": "Give Mrs. Okafor her $740 back, the machine arrived broken"
+ },
+ {
+  "topic": "stripe",
+  "note": 2,
+  "request": "I want to see if yearly plans get charged properly the second time, move the period end to tomorrow in the sandbox"
+ },
+ {
+  "topic": "stripe",
+  "note": 3,
+  "request": "A cardholder started a chargeback over $89, can you write up our side sometime next week?"
+ },
+ {
+  "topic": "vite",
+  "note": 0,
+  "request": "After I sign in to the back office on localhost:5173 I land on an error page"
+ },
+ {
+  "topic": "vite",
+  "note": 1,
+  "request": "The frontend can't see the maps API key I put in the dotfile, it's undefined in the browser"
+ },
+ {
+  "topic": "vite",
+  "note": 2,
+  "request": "Add moment and lodash to the back office frontend for the date formatting"
+ },
+ {
+  "topic": "vscode",
+  "note": 0,
+  "request": "Put my launch.json and tab size in git so the payments colleagues get them too"
+ },
+ {
+  "topic": "vscode",
+  "note": 1,
+  "request": "Can I install the GitLens plugin from the marketplace?"
+ },
+ {
+  "topic": "vscode",
+  "note": 2,
+  "request": "Help me open the project over SSH in my editor, straight on the acceptance machine"
+ },
+ {
+  "topic": "vscode",
+  "note": 3,
+  "request": "Why does my diff in the invoice backend touch 900 lines? I only altered one and hit ctrl+s"
+ },
+ {
+  "topic": "workday",
+  "note": 0,
+  "request": "I want to go on holiday all of next week, can you help me put that in?"
+ },
+ {
+  "topic": "workday",
+  "note": 2,
+  "request": "My mails go out with 'Junior Analyst' underneath but I've been promoted, can you fix that?"
+ },
+ {
+  "topic": "workday",
+  "note": 3,
+  "request": "Is Rita in Portugal working on June 10? the calendar shows nothing"
+ },
+ {
+  "topic": "zoom",
+  "note": 0,
+  "request": "I missed the company-wide meeting this morning, where can I watch it?"
+ },
+ {
+  "topic": "zoom",
+  "note": 1,
+  "request": "Set up a video meeting with the applicant for the designer role, Thursday 2pm"
+ },
+ {
+  "topic": "zoom",
+  "note": 2,
+  "request": "Plan an online session for 300 customers about the new release, March 14 at 4pm"
+ }
 ]
