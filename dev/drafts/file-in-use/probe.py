@@ -1,9 +1,11 @@
 """Who has the note file in use when a save on Windows without Git Bash fails? python -I probe.py <plugin> [<plugin> ...], with SEED, ROUNDS and SHELLS, from the top of a checkout. On GitHub's Windows machines only.
 Five PowerShell processes save notes side by side, each ROUNDS times, into a few topics of a made-up home folder. In a copy of si.ps1 every read and write of a file is noted with the clock of the machine (the same for all processes) and
-the process. For each one that failed: which operation of another process on the same file overlapped it, and whom Windows names as holding it right then. One JSON line per plugin and shell. Counts and names, never a text."""
-import collections, json, os, random, re, shutil, subprocess, sys, tempfile, time
+the process. For each one that failed: which operation of another process on the same file overlapped it, and whom Windows names as holding it right then. Then `held`: one save each while another program holds the note, the history, the log or (bash) the notes page, let go at 11 different times.
+One JSON line per part, plugin and shell. Counts and names, never a text."""
+import collections, json, os, random, re, shutil, subprocess, sys, tempfile, threading, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-SEED = int(os.environ.get("SEED", "1")); ROUNDS = int(os.environ.get("ROUNDS", "40")); N = 5; rnd = random.Random(SEED)
+SEED = int(os.environ.get("SEED", "1")); ROUNDS = int(os.environ.get("ROUNDS", "40")); N = 5; PARTS = os.environ.get("PARTS", "saves held").split()
 NOTED = "$q0 = [Diagnostics.Stopwatch]::GetTimestamp(); $e0 = $null; try { %s } catch { $e0 = $_; throw } finally { Noted '%s' %s $q0 $e0 }"
 PLACES = [("$b = [IO.File]::ReadAllBytes($f)", "read, in the lock", "$f"), ("$l = [IO.File]::ReadAllText($f).Split([char]10);", "read by Lines", "$f"), ("[IO.File]::Move($tmp, $f)", "move", "$f"), ("[IO.File]::Replace($tmp, $f, [NullString]::Value)", "replace", "$f"),
           ("[IO.File]::Copy($tmp, $f, $true)", "copy over", "$f"), ("[IO.File]::AppendAllText($LOG, $l + \"`n\", $UTF8)", "append to the log", "$LOG")]
@@ -48,7 +50,46 @@ def run(plugin, exe, noted):
     shutil.rmtree(t, ignore_errors=True)
     return {"saves": N * ROUNDS, "answers": len(says), "said Saved": sum(x[2].startswith("Saved") for x in says), "said Saved, not there": sum(x[2].startswith("Saved") and not there(*x[:2]) for x in says), "said another thing": dict(collections.Counter(re.sub(r"'[^']*'|\"[^\"]*[/\\][^\"]*\"", "<path>", x[2])[:150] for x in says if not x[2].startswith("Saved"))),
             "said nothing changed, but there": sum(x[2].startswith("Nothing changed") and there(*x[:2]) for x in says), "places noted": found, "operations": dict(ops), "failed <- at the same time on that file": dict(who), "held, says Windows": dict(held), "died": [x[-300:] for x in text if x.strip()][:2], "seconds": round(took)}
+OPEN = {"nobody may open it": 0, "others may read it": 1}      # how the other program holds the file: FILE_SHARE_READ or nothing
+def held_one(plugin, shell, which, way, secs, old="alpha beta gamma".split()):
+    """One save of a fourth fact while WHICH is held from before the start until SECS after it. What is there afterwards, and is the answer true?"""
+    import ctypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True); k.CreateFileW.restype = ctypes.c_void_p; k.CloseHandle.argtypes = [ctypes.c_void_p]
+    t = Path(tempfile.mkdtemp(prefix="held ")); home = t / "home"; si = home / ".claude/self-improve"; si.mkdir(parents=True); R = home / ".claude/rules"; R.mkdir(); head = "<!-- managed by self-improve -->\n# Race: how we use it\n"
+    files = {"note": R / "race.md", "history": si / "history.md", "log": si / "log.md", "page": si / "notes.html"}; fact = "- {} is a fact (2026-10, told by user)"
+    (si / "settings.md").write_bytes(b"mode: auto\npage_refresh: off\n"); files["note"].write_bytes((head + "".join(fact.format(x) + "\n" for x in old)).encode()); files["log"].write_bytes(b"".join(f"- 2026-10-01 race.md: added \"{x} is a fact\"\n".encode() for x in old))
+    files["history"].write_bytes("".join(f"@{i + 1} 2026-10-01 add {i + 2} 0 race\n+{fact.format(x)}\n" for i, x in enumerate(old)).encode()); files["page"].write_bytes(b"old page")
+    env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home)}; env.pop("CLAUDE_CODE_SESSION_ID", None)
+    if shell == "bash": cmd = [BASH, str(plugin / "hooks/si.sh"), *(["page", str(t)] if which == "page" else ["note", "race"])]; data = b"delta is new\n"
+    else: cmd = [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"'delta is new' | & '{plugin / 'hooks/win/si.ps1'}' note race"]; data = b""
+    h = k.CreateFileW(str(files[which]), 0x80000000, OPEN[way], None, 3, 0, None); assert h and h != ctypes.c_void_p(-1).value; done = []
+    timer = threading.Timer(secs, lambda: done.append(k.CloseHandle(h))); timer.start(); t0 = time.time(); r = subprocess.run(cmd, input=data, capture_output=True, env=env, cwd=t); took = time.time() - t0; free = bool(done); timer.cancel()
+    if not free: k.CloseHandle(h)
+    out = (r.stdout + r.stderr).decode("utf-8", "replace").strip(); first = (out.splitlines() or [""])[0]; read = lambda f: f.read_text(encoding="utf-8") if f.exists() else ""; T = {n: read(f) for n, f in files.items()}; spare = sorted(x.name for x in [*R.iterdir(), *si.iterdir()] if "tmp" in x.name or x.name not in ("race.md", "history.md", "log.md", "notes.html", "settings.md")); shutil.rmtree(t, ignore_errors=True)
+    if which == "page": return "page: " + ("written" if T["page"] != "old page" else "kept, said so" if "could not write" in out else "KEPT, NOT SAID: " + first[:80]), took
+    kept = all(fact.format(x) in T["note"] for x in old); new = "delta is new" in T["note"]; hist = all(x in T["history"] for x in old), "delta is new" in T["history"]; log = all(f"{x} is" in T["log"] for x in old) and "delta" in T["log"]
+    if not kept: return "OLD NOTES LOST, answer: " + first[:60], took
+    if not hist[0]: return "OLD HISTORY LOST, answer: " + first[:60], took
+    if first.startswith("Saved: "): return ("saved, all there" if new and hist[1] and log else "SAID SAVED, missing in: " + " ".join(n for n, x in (("note", new), ("history", hist[1]), ("log", log)) if not x)) + ("" if "race.md" in first else ", in another file"), took
+    return ("refused, nothing changed" if not new else "changed and said so" if "were changed" in first else "SAID NOTHING CHANGED, but it was"), took
+def held(plugin, shell):
+    out = {}
+    with ThreadPoolExecutor(4) as pool:
+        for which in ("note", "history", "log") + (("page",) if shell == "bash" else ()):
+            for way in OPEN: out[f"{which}, {way}"] = [pool.submit(held_one, plugin, shell, which, way, s / 4) for s in range(0, 22, 2)]
+        return {k: dict(collections.Counter(j.result()[0] for j in v)) for k, v in out.items()}
+BASH = r"C:\Program Files\Git\bin\bash.exe"
+def bash_saves(plugin):
+    """The same five sessions with the bash script, without the notes about who held what."""
+    t = Path(tempfile.mkdtemp(prefix="use ")); home = t / "home"; (home / ".claude/self-improve").mkdir(parents=True); (home / ".claude/rules").mkdir(); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\ncap: 9999\npage_refresh: off\n"); env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home)}; env.pop("CLAUDE_CODE_SESSION_ID", None); t0 = time.time(); n_ = max(8, ROUNDS // 4)
+    def worker(i): return [(f"race{j % 4}", f"{i}-{j}", (subprocess.run([BASH, str(plugin / "hooks/si.sh"), "note", f"race{j % 4}"], input=f"fact number {i}-{j}\n".encode(), capture_output=True, env=env, cwd=t).stdout.decode("utf-8", "replace").splitlines() or [""])[0]) for j in range(n_)]
+    with ThreadPoolExecutor(N) as pool: says = sum(pool.map(worker, range(N)), [])
+    notes = {x.stem: x.read_text(encoding="utf-8") for x in (home / ".claude/rules").glob("race*.md")}; there = lambda x: f"- fact number {x[1]} (" in notes.get(x[0], ""); shutil.rmtree(t, ignore_errors=True)
+    return {"saves": len(says), "said Saved": sum(x[2].startswith("Saved") for x in says), "said Saved, not there": sum(x[2].startswith("Saved") and not there(x) for x in says), "said another thing": dict(collections.Counter(x[2][:100] for x in says if not x[2].startswith("Saved"))), "files": sorted(notes), "seconds": round(time.time() - t0)}
 d = subprocess.run(["powershell", "-NoProfile", "-Command", "try { $s = Get-MpComputerStatus; \"real-time $($s.RealTimeProtectionEnabled), service $($s.AMServiceEnabled)\" } catch { 'no answer' }"], capture_output=True, text=True).stdout.strip()
 print(json.dumps({"part": "machine", "seed": SEED, "virus scanner": d, "processors": os.cpu_count()}), flush=True)
 for p in sys.argv[1:]:
-    for exe in os.environ.get("SHELLS", "powershell pwsh").split(): print(json.dumps({"part": "saves", "seed": SEED, "plugin": Path(p).parent.name or p, "shell": exe, **run(Path(p).resolve(), exe, True)}), flush=True)
+    name = Path(p).resolve().parent.name; plugin = Path(p).resolve(); say = lambda part, shell, **k: print(json.dumps({"part": part, "seed": SEED, "plugin": name, "shell": shell, **k}), flush=True)
+    for shell in os.environ.get("SHELLS", "powershell pwsh bash").split():
+        if "saves" in PARTS: say("saves", shell, **(bash_saves(plugin) if shell == "bash" else run(plugin, shell, True)))
+        if "held" in PARTS: t0 = time.time(); say("held", shell, **held(plugin, shell), seconds=round(time.time() - t0))

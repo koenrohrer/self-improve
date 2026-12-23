@@ -46,7 +46,10 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
 
 function Test-Ask {      # does the user want to be asked before a note is written
   foreach ($h in $env:HOME, $env:USERPROFILE) {
-    $m = ''; try { if ($h) { foreach ($l in [IO.File]::ReadAllText("$h/.claude/self-improve/settings.md").Split([char]10)) { if ($l -cmatch '^\s*-?\s*mode:\s*(.*\S)') { $m = $Matches[1] } } } } catch { }
+    $m = ''; for ($i = 0; $h -and $i -lt 40; $i++) {      # in use for a moment: once more, for up to about 2 seconds
+      try { foreach ($l in [IO.File]::ReadAllText("$h/.claude/self-improve/settings.md").Split([char]10)) { if ($l -cmatch '^\s*-?\s*mode:\s*(.*\S)') { $m = $Matches[1] } }; break } catch { if (($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 32, 33) { break } }
+      [Threading.Thread]::Sleep(50)
+    }
     if ($m -ceq 'ask') { return $true }
   }
   return $false
