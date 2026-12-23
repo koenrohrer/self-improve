@@ -14,9 +14,9 @@ Seen on GitHub's Windows ([run 51205171906](https://github.com/koenrohrer/self-i
 
 ## The repair
 
-`plugin/hooks/lib/stop.sh`, 34 lines, read only by the three commands that need it. On Windows no signal is sent. Git Bash's `/proc` says which programs are the job's; PowerShell ends those and what they started. A child counts only when it began after its parent, and a number only when its program had begun before the numbers were read. Where PowerShell does not run, `taskkill` ends the job's own programs. macOS and Linux go the old way.
+`plugin/hooks/lib/stop.sh`, 31 lines, read only by the three commands that need it. On Windows no signal is sent. Git Bash's `/proc` says which programs are the job's; PowerShell ends those and what they started. A child counts only when it began after its parent, and a number only when its program had begun before the numbers were read. Where PowerShell does not run, `taskkill` ends the job's own programs. macOS and Linux go the old way.
 
-Three forms were wrong first, each found by measuring:
+The first three forms fell short, which only measuring showed:
 1. Between reading the numbers and PowerShell's look at them, a number could be given out again: 4 of the plugin's own PowerShells were ended in 3,000 stops.
 2. With few variables set, as in `test_team`, each command from a module of PowerShell takes 23 seconds. Telling it where its modules are did not help (form 3). Now it uses .NET only: 0.8 seconds (`env.py`).
 
