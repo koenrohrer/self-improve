@@ -30,6 +30,8 @@ The change was built against these same tests, so they are not new to it. On Git
 - `both` took 671 seconds with 46, with 24 rounds of steps. It has 12 now, so that it stays under 10 minutes.
 - Faults found and repaired on the way: curly quotes, which PowerShell takes for straight ones, `--%`, behind which no quote counts, and a tab or Windows line end behind a wildcard each opened a way round the lock. All are cases of `locks` now. The last one is in the bash script of experiment 239 as well (tab only since its repair), told to that session.
 - `'x' > file` first got past the lock in the app and was put down to the guard's filters. That was wrong: the rule for `>` did not know a path with a blank in it (repaired in experiment 239, and here).
+- **Trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51228469000), seeds 8471 to 8473, the commits of the stack, `run.yml` and `judge.py`): every condition held. `locks` 5,100 cases and `both` 908 steps, none different; Copilot's hooks 1,848 of 1,848, the real Claude Code and VS Code passed; medians 502 and 574 ms for the guard, 504 and 578 for the request, 795 and 805 for a refused call (PowerShell 5.1 and 7).
+  Slowed down: r lost 108 of 108 told lines, v 0 of 144. v refused 36 of 108 harmless new notes in ask mode when slowed, all by a shell command. The longest job took 18 minutes.
 
 ## Counting
 

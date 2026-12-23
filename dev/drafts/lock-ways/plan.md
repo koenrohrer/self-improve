@@ -26,6 +26,7 @@ Are both closed, without a harmless call refused that went through before?
 - **Seed 63, r and v,** same machines: as seed 62, with 10 harmless calls and none refused. Moved away in the command of the save, the record cost r the line on 5 of 6 and v on 0 of 6. On the Mac r kept it; the likely reason is that the app had written the record anew in time.
 - After that run the patterns were widened a little (a path in inner quotes, a `#` within a name, `cp` to `-proj/.`, more ways to delete or move). Checked by the scripts; the trial of the last state is in the report of the side session.
 - **Time,** on a Mac with bash 3.2, median of 12: an ordinary command 5 and 5 ms in r and v, an edit of a note in ask mode 185 and 185, a command that reads the record 5 and 23. A command of 40 KB that reads it: at most 0.5 s there. In PowerShell 7 and 5.1 on Windows it took 0.7 to 0.9 and 0.7 to 1.6 s, a short one 0.7 and 0.9.
+- **Trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51228469000), seeds 8551 to 8553, the two commits, `run.yml` and `judge.py`): every condition held. r lost 72 of 72 told lines by the quotes and 18 of 18 in each of the six ways that write to the record, v none; none of 180 harmless calls was refused. Moved away in the command of the save, r lost 15 of 18: one Linux machine kept the line with all three seeds.
 
 ## Counting
 

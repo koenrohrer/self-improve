@@ -22,6 +22,8 @@ keep a key out of the notes on a computer that needs more than 10, without costi
 - **A small cost, seen there:** in ask mode v refused 6 of 24 harmless new notes on the machines with bash as "more than could be checked in time", all written by a shell command. With 10 seconds they went through unchecked, like everything else.
 - With seed 51, an ordinary write: the guard took as long in v as in r (14 and 14, 16 and 16, 22 and 24, 142 and 146, 956 and 815, 670 and 666 ms).
 - For the record, the same with `"onFailure": "block"`, which Claude Code knows since 2.1.295: past 30 seconds it stopped every write, 12 keys and 12 harmless notes. It is not in v. The guard sees every shell command, so with it a guard that does not start would block all of them. The owner decided on 2026-12-22 to leave it out.
+- **Trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51228469000), seeds 8521 to 8523, the two commits, `run.yml` and `judge.py`): every condition held. v stopped 144 of 144 keys, r let 108 of 108 slowed ones through; told lines on the machines with bash: v kept 96 of 96, r lost 72 of 72 slowed ones. The guard took 14 and 14, 24 and 24, 26 and 27, 156 and 152, 688 and 712, 665 and 676 ms in r and v.
+  In ask mode v refused 18 of 108 harmless new notes when slowed, all by a shell command; r none.
 
 ## What is slowed
 
