@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/lib/note.sh b/plugin/hooks/lib/note.sh
-index d7a27d0b..eca9b32a 100644
+index 4e82989a..c2701706 100644
 --- a/plugin/hooks/lib/note.sh
 +++ b/plugin/hooks/lib/note.sh
 @@ -6,8 +6,8 @@
@@ -37,7 +37,7 @@ index d7a27d0b..eca9b32a 100644
      esac
      shift
    done
-@@ -128,7 +127,7 @@ mode_note() {
+@@ -130,7 +129,7 @@ mode_note() {
      # --from: where the fact came from, for the change log only; one short line
      from="${from//[$'\r\n\t']/ }"; from="${from#"${from%%[![:space:]]*}"}"; from="${from%"${from##*[![:space:]]}"}"; from="${from:0:120}"
      local sure=0
@@ -46,7 +46,7 @@ index d7a27d0b..eca9b32a 100644
        [ -n "$line" ] || continue
        note_secret "$line" && sure=0 || sure=$?
        if [ "$sure" = 2 ]; then
-@@ -232,10 +231,10 @@ mode_note() {
+@@ -234,10 +233,10 @@ mode_note() {
    local AG=() ABOVE=""
    if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
    W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
@@ -200,7 +200,7 @@ index ff02c124..f1e579b7 100644
      [ -f "$f" ] || continue
      name="${f##*/}"; name="${name%.md}"; read_lines "$f"
 diff --git a/plugin/hooks/si.sh b/plugin/hooks/si.sh
-index c56faec8..8894f33e 100644
+index 8836bb85..1372898e 100644
 --- a/plugin/hooks/si.sh
 +++ b/plugin/hooks/si.sh
 @@ -17,7 +17,7 @@
@@ -222,24 +222,24 @@ index c56faec8..8894f33e 100644
  INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
  SRC="${BASH_SOURCE[0]}"
 diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
-index 829d6a57..a3066706 100644
+index 14c2429e..f3e06c0e 100644
 --- a/plugin/hooks/win/si.ps1
 +++ b/plugin/hooks/win/si.ps1
-@@ -186,9 +186,9 @@ function Put-Note($t, $n) {      # write the lines, or take a topic file away th
+@@ -198,9 +198,9 @@ function Put-Note($t, $n) {      # write the lines, or take a topic file away th
  
  # ---------- commands ----------
  function Invoke-Note {
 -  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; alone = ''; with = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
--  for ($i = 1; $i -lt $rest.Count; $i++) {      # --answer, --alone and --with are known, so that the command runs; nothing is done with them here
+-  for ($i = 1; $i -lt $rest.Count; $i++) {      # --alone and --with are known, so that the command runs; nothing is done with them here
 -    if ($rest[$i] -cmatch '^--(found|replace|remove|from|alone|with|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
 +  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; with = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
-+  for ($i = 1; $i -lt $rest.Count; $i++) {      # --answer and --with are known, so that the command runs; nothing is done with them here
++  for ($i = 1; $i -lt $rest.Count; $i++) {      # --with is known, so that the command runs; nothing is done with it here
 +    if ($rest[$i] -cmatch '^--(found|replace|remove|from|with|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
      elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
-     else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--asked], with the fact piped in." }
+     else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--answer `"<the user's words>`"] [--asked], with the fact piped in." }
    }
 diff --git a/plugin/skills/capture-knowledge/SKILL.md b/plugin/skills/capture-knowledge/SKILL.md
-index 3b4af161..56aaa898 100644
+index 344544bd..aa1f3c2a 100644
 --- a/plugin/skills/capture-knowledge/SKILL.md
 +++ b/plugin/skills/capture-knowledge/SKILL.md
 @@ -62,28 +62,24 @@ Never write notes into the repo's `CLAUDE.md`, README or docs. Those belong to t
@@ -282,8 +282,8 @@ index 3b4af161..56aaa898 100644
  - `--found "<check>"`: for a fact you worked out. The check is the cheapest read-only command or `file:line` that proves it; it marks the fact as second-hand and lets the notes check test it later.
  - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.
  - `--remove "<part of the line>"`: for "forget that" and for "undo that" after a save.
--- `--ok`: in ask mode, after the user has agreed to what was proposed. Give the other words here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
-+- `--ok`: in ask mode, after the user has agreed to what was proposed. Give the eight requests here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
+-- `--ok`: in ask mode, after the user has agreed to what was proposed, or at once for what the user asked in so many words to have remembered ("remember that we deploy from the release branch"): that is their yes. Give the other words here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
++- `--ok`: in ask mode, after the user has agreed to what was proposed, or at once for what the user asked in so many words to have remembered ("remember that we deploy from the release branch"): that is their yes. Give the eight requests here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
  - `--answer "<their words>"`: in ask mode, together with `--ok`, when the line to replace or remove is one the user told you. It takes words from the message in which they agreed; the command compares them with that message and refuses without them. `undo` takes it as well. An edit of the file by hand is refused the same way.
  - `--asked`: while saving is paused or switched off for the repo, for the one thing the user asked in so many words to be remembered ("remember this one though"). Without it the command declines. It prints the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`; end your reply with both.
  
