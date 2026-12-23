@@ -20,8 +20,8 @@ function Told-Words([string]$t) {      # the words worth looking for (told_words
   }
   return $kw
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; false without a record
-  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $said = New-Object Text.StringBuilder; $f = ''
+function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there; false without a record
+  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $said = New-Object Text.StringBuilder; $f = ''
   if ([IO.Directory]::Exists("$H/.claude/projects")) {
     $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
@@ -39,12 +39,12 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
   } finally { $r.Close() }
   foreach ($l in $rows) {
     if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
-    $l += '"'      # a long one is cut, and closed again
+    $q = @(); $w = @(); $o = ''; $l += '"'      # a long one is cut, and closed again
     if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
     if ($l.Contains('"toolUseResult":{"questions"')) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
       $a = $l.Substring($l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal) + 28); [void]$said.Append(" $a"); $v = ''
-      $k = $a.IndexOf('"answers":{', [StringComparison]::Ordinal); if ($k -ge 0) { $a = $a.Substring($k + 11) }
-      while (($m = [regex]::Match($a, "\A,?$O_STR`:($O_STR|\[(?:$O_STR(?:,$O_STR)*)?\])", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $a = $a.Substring($m.Length) }
+      $k = $a.IndexOf('"answers":{', [StringComparison]::Ordinal); if ($k -ge 0) { $o = $a.Substring(0, $k); $a = $a.Substring($k + 11) } else { $o = $a }
+      while (($m = [regex]::Match($a, "\A,?$O_STR`:($O_STR|\[(?:$O_STR(?:,$O_STR)*)?\])", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $q += '"' + $m.Groups[1].Value + '"'; $w += $m.Groups[2].Value; $a = $a.Substring($m.Length) }
       $v = $v.Replace('[', ' ').Replace(']', ' ')
     } else {
       $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value
@@ -53,7 +53,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
       }
     }
     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
-    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear()
+    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o
   }
   return $true
 }
@@ -83,6 +83,16 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
       (Has $m "(\A|[^a-z])forget$O_S+(that|this|it|about|the|what|my)([^a-z]|\z)")) { return Own-Names $m $l $file }
   return $false
 }
+function Own-Tie([string]$l, [string]$file) {      # of a dialog with several questions, the answers to those that name the line, and those where a no may be about it: see own_tie
+  $all = $script:TkLast; if ($script:TkQ.Count -lt 2) { return $all, $all }
+  $f = Own-Plain (Fact $l); $tie = ''; $no = ''; $at = $false
+  for ($i = 0; $i -lt $script:TkQ.Count; $i++) {
+    $a = $script:TkA[$i]; $t = "$($script:TkQ[$i]) $a"; if (Own-Names $t $l $file 2) { $tie += " $a" }
+    if ($f.Trim(' ').Split(' ').Count -ge 3 -and (Own-Plain $script:TkQ[$i]).Contains($f)) { $at = $true }
+    if ((Own-Plain $t) -cmatch ' (it|its|that|this|them|they|these|those|same|both|either|neither|all|any|every|everything|anything|nothing|none|rest|other|others|first|second|third|last|previous|above|one|ones|sure|really) ' -or -not $script:TkAsk.Contains("`"label`":$a") -or (Own-Names $t $l $file)) { $no += " $a" }
+  }
+  return $(if ($tie) { $tie.Replace('[', ' ').Replace(']', ' ') } else { $all }), $(if ($at) { $no.Replace('[', ' ').Replace(']', ' ') } else { $all })
+}
 function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # has the user agreed to a change of the line? If not, WHY says what is missing
   $aye = '(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))'; $said = Own-Plain $answer
   $ask = 'End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
@@ -95,7 +105,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
   }
   if (Own-Request $l $file $undo $id) { return $true }
   if ($said -ceq ' ' -or $script:TkN -le 1) { return $false }
-  $last = Own-Plain $script:TkLast; $no = $last
+  $tie, $no = Own-Tie $l $file; $last = Own-Plain $tie; $no = Own-Plain $no; $all = $no
   if (-not $last.Contains($said)) {      # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
     $w = Own-Plain ($said -creplace '[^\x00-\x7f]', ' ')
     if ($w -cne ' ' -and (Own-Plain ($last -creplace '[^\x00-\x7f]', ' ')).Contains($w)) { $said = $last }
@@ -107,15 +117,15 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
     $script:WHY = 'Their latest message says no to something, and it cannot be told to what. Ask about this line alone, and wait.'
     if (-not (Has $no '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead) ') -or (Has $no '\A [a-z]+ (no|nope|nah|not|don t|dont|do not|never|stop|wait|keep|leave|cancel|skip|nein|nicht) ')) { return $false }
     if (Has $no ' (no|not|don t|dont|do not|never|keep|leave|except|but|skip) ([a-z]+ )?((it|that|this|them|these|those) |\z)') { return $false }      # no to "it" or "that": to what?
-    if (Own-Names $last $l $file) { return $false }
-    if ($said -cne $last) { $script:WHY = 'Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer.'; return $false }
+    if (Own-Names $all $l $file) { return $false }
+    if ($said -cne $all) { if ($last -ceq $all) { $script:WHY = 'Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer.' }; return $false }
   }
-  if ($script:TkLast.Contains('?') -and -not (Has $last "\A $aye ") -and -not (Has (Own-Plain $script:TkLast.Substring($script:TkLast.LastIndexOf('?') + 1)) "\A $aye ")) {      # a question is no yes, unless one stands beside it
+  if ($tie.Contains('?') -and -not (Has $last "\A $aye ") -and -not (Has (Own-Plain $tie.Substring($tie.LastIndexOf('?') + 1)) "\A $aye ")) {      # a question is no yes, unless one stands beside it
     $script:WHY = 'Their latest message is a question, not an answer. Answer it, ask about this line again, and wait.'; return $false
   }
   if (Own-Names $script:TkSaid $l $file 2) { return $true }
   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
-  if (-not $script:TkLast.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
+  if (-not $tie.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
   $script:WHY = "Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
   return $false
 }
