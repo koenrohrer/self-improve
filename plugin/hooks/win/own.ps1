@@ -130,10 +130,10 @@ function Own-Has([string]$t, [string]$l) {      # does TEXT, as it stands in JSO
 function Own-Fits([string]$name, [string]$glob) {      # bash's wildcards
   try { return Has $name ('\A' + ([regex]::Escape($glob).Replace('\*', '.*').Replace('\?', '.').Replace('\[!', '[^').Replace('\[\^', '[^').Replace('\[', '[')) + '\z') } catch { if ($_.Exception.GetBaseException() -is [ArgumentException]) { return $false }; throw }      # an open [ stands for itself: no notes file has one
 }
-function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as PowerShell gets it, line ends as ";", where a note command it begins with has lost the fact piped into it and its options:
+function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as PowerShell gets it, line ends as ";", where a note command it begins with, alone or behind a cd, has lost the fact piped into it and its options:
   # PowerShell takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at. A curly quote ends a text there like a straight one, and behind --% no quote counts
-  $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $end = "[\r\n][$one]@"; $str = "'[^$one]*'|`"[^$two``$]*`""
-  $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+(?:[A-Za-z0-9_./~:+=-]+|$str)(?=[ \t\r\n;|]|\z))*", '& si.ps1 note'
+  $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $end = "[\r\n][$one]@"; $str = "'[^$one]*'|`"[^$two``$]*`""; $w = "(?:[\p{L}\p{M}\p{N}_./\\~:+=-]+|$str)"      # a word without quotes: letters of any language, as in C:\srv\caf\u00e9
+  $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*((?:(?i:cd|Set-Location)(?:[ \t]+$w)+[ \t]*(?:;|&&|[\r\n])[ \t\r\n]*)*)(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+$w(?=[ \t\r\n;|]|\z))*", '$1& si.ps1 note'
   return ($c -creplace '[\r\n]+', ';' -creplace '[^\S ]', ' ') + ';'
 }
 function Own-Vars([string]$c) {      # names set in the same command: F=...; rm "$F", for f in ...; do
