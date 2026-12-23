@@ -33,7 +33,7 @@ One line in the list: `- Security fix: four ways in which a key could get past t
 3. The same line. Old:
    `punctuation inside a key that is not called a password,`
    New:
-   `punctuation inside a key that is not called a password (78 of 80 made-up ones pass; a rule for it caught 6 more of 15,285 real credentials and refused 2 more harmless lines, so it was left out in 0.2.N),`
+   `punctuation inside a key that is not called a password (76 to 78 of 80 made-up ones pass; a rule for it caught 6 more of 15,285 real credentials and refused 2 more harmless lines, so it was left out in 0.2.N),`
 
 4. The line that begins "For a shell command the guard reads the text and does not run it". Old:
    `a folder name that is itself split across variables, or a script that writes the file, still gets past.`
