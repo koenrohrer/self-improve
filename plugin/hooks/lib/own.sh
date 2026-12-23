@@ -161,15 +161,15 @@ own_vars() {  # names set in the same command c: F=...; rm "$F", for f in ...; d
     own_put "$w" "$b"
   done
 }
-own_record() {  # own_record COMMAND (from own_bare): would it write to a file named like the record of the session sid, in Claude Code's folder of records? Reading, copying away and removing are no matter. The usual ways only
-  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="\\.claude[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp
+own_record() {  # own_record COMMAND (from own_bare): would it write to, move or remove a file named like the record of the session sid, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
+  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="\\.claude[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp e z
   own_vars; own_put CLAUDE_CODE_SESSION_ID "$sid"; own_put env:CLAUDE_CODE_SESSION_ID "$sid"
   shopt -s nocasematch
-  k="$sid$q?\\.jsonl"; cp="$b(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$s$x"
+  k="$sid$q?\\.jsonl"; cp="$b(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$s[^;&|#]*"; e="$q?$s*(\$|[[:space:];&|)<>\`])"; z="[\\\\\"')]*"
   t="(\"([^\"[:space:]][^\"]*)?|'([^'[:space:]][^']*)?|([^[:space:]\"';&|<>]|\"[^\"[:space:]][^\"]*\"|'[^'[:space:]][^']*')*)$d[^[:space:];&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
   re="$b(cd|pushd|Set-Location)$s$x$d"; [[ $c =~ $re ]] && t="($t|$q?([.][/\\\\]+)?$k)"
-  [[ $c =~ $k ]] && for re in ">\\|?$s*$t" "$b(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$s([^;&|(<]*$s)?$t" "$b(sed|perl)$s($x$s)?(-[a-z0-9]*i|--in-place)$x$s$t" \
-    "$cp$s$t$q?$s*(\$|[;&|)#]|[12]?>)" "$cp$k$q?$s+$x$d" "open\\([^;]*$t[\"')]*$s*,$s*(mode=)?$q[rbt]*[wax+]" "(write|append)(File|All)[A-Za-z]*\\($s*$t" "$t[\"')]*\\.(write_|open\\($q[rbt]*[wax+])"; do
+  [[ $c =~ $k ]] && for re in "(^|[^=-])>\\|?$s*$t$e" "$b(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$s([^;&|(<]*$s)?$t$e" "$b(sed|perl)$s($x$s)?(-[a-z0-9]*i|--in-place)$x$s$t$e" \
+    "$cp$s$t$q?$s*(\$|[;&|)#]|[12]?>)" "$cp$k$q?$s+[^;&|#]*$d[\"'/\\\\A-Za-z0-9_-]*$s*(\$|[;&|)#]|[12]?>)" "$b(rm|unlink|del|mv|Remove-Item|Move-Item|Rename-Item)$s([^;&|#]*$s)?$t$e" "open\\([^;]*$t$z$s*,$s*(mode=)?[\\\\]?$q[rbt]*[wax+]" "(write|append)(File|All)[A-Za-z]*\\($s*$t[\\\\]?$q" "$t$z\\.(write_|open\\([\\\\]?$q[rbt]*[wax+])"; do
     [[ $c =~ $re ]] && { r=0; break; }
   done
   shopt -u nocasematch; return $r
@@ -199,7 +199,7 @@ own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this comma
      || $c =~ (^|[^>])\>\|?[[:space:]]*$p || ( -n "$d" && $c =~ (^|[^>])\>\|?[[:space:]]*[^\;\&\|\<\>]*"$d"/([^[:space:]\;\&\|\<\>]*/)?"$n" ) || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
 }
 mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
-  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would write to the record of this session, where the answers of the user are read. Reading it is allowed.'
+  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
   load_settings; setting mode auto; [ "$V" = ask ] || return 0
   [ "${#INPUT}" -le 500000 ] || { own_late now; return 0; }
   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
@@ -241,11 +241,11 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
           rest="${rest#*\"old_string\"}"; [ "$tool" = Edit ] || INPUT="\"old_string\"$rest"
           jfield old_string; old="$V"; jfield new_string; new="$V"
           [ -n "$old" ] || continue
-          if [ "$q" = 1 ] || [[ $text != *"$old"* ]]; then      # the Edit tool then takes curly and straight quotes for the same: all are made straight here, and in the lines below
+          i="$q"; if [ "$q" = 1 ] || [[ $text != *"$old"* ]]; then      # the Edit tool then takes curly and straight quotes for the same: all are made straight here, and in the lines below
             q=1; own_straight "$text" '\"'; text="$N"; own_straight "$old" '\"'; old="$N"; own_straight "$new" '\"'; new="$N"
             [[ $text == *"$old"* ]] || continue
           fi
-          if [[ $INPUT =~ \"replace_all\"[[:space:]]*:[[:space:]]*true ]]; then
+          if [ "$i" = 1 ] || [[ $INPUT =~ \"replace_all\"[[:space:]]*:[[:space:]]*true ]]; then      # behind an edit that made them straight it cannot be told which place is meant: all count
             line=""; while [[ $text == *"$old"* ]]; do own_late && return 0; line+="${text%%"$old"*}$new"; text="${text#*"$old"}"; done; text="$line$text"
           else text="${text%%"$old"*}$new${text#*"$old"}"; fi
         done ;;
