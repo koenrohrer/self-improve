@@ -39,8 +39,8 @@ def pass_(label, port, plugin=REPO / "plugin"):
     def cc(*a, cwd=proj): q = subprocess.run([exe, *a], capture_output=True, env=env, cwd=cwd, timeout=240, stdin=subprocess.DEVNULL); return q.returncode, q.stdout.decode("utf-8", "replace"), q.stderr.decode("utf-8", "replace")
     market = json.loads((REPO / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))["name"]
     a = cc("plugin", "marketplace", "add", str(src)); b = cc("plugin", "install", f"self-improve@{market}"); ok(label + "claude plugin install", a[0] == b[0] == 0, (a, b))
-    def session(plan, text, *more):
-        OLD[0] = len(results()) if more else 0; PLAN[:] = plan; SEEN.clear(); return cc("-p", text, *more, "--output-format", "stream-json", "--verbose", "--include-hook-events", "--permission-mode", "bypassPermissions")
+    def session(plan, text, *more, cwd=proj):
+        OLD[0] = len(results()) if more else 0; PLAN[:] = plan; SEEN.clear(); return cc("-p", text, *more, "--output-format", "stream-json", "--verbose", "--include-hook-events", "--permission-mode", "bypassPermissions", cwd=cwd)
     rc, out, err = session([], "hello"); first = SEEN[-1]["all"] if SEEN else ""
     ok(label + "first session: rules, welcome, and how to run the commands", "# Self-improvement rules" in first and "first session since the plugin was installed" in first and "has no Git Bash" in first, (rc, out[-2000:], err))
     ok(label + "there is a PowerShell tool and no Bash tool", SEEN and "PowerShell" in SEEN[-1]["tools"] and "Bash" not in SEEN[-1]["tools"], SEEN and SEEN[-1]["tools"])
@@ -64,6 +64,8 @@ def pass_(label, port, plugin=REPO / "plugin"):
     ok(label + "no hook failed", heard and not bad, bad[:3])
     for what, path in (("small letters", str(home) + r"\.claude\x.md"), ("a capital", str(home) + r"\.Claude\x.md")):      # how often the app starts the guard for one command: more than one entry of hooks.json can fit
         rc, out, err = session([run(f"Test-Path '{path}'")], "look"); COUNT[f"{label}guard starts for one command, {what}"] = sum('"hook_response"' in l and '"PreToolUse"' in l for l in out.splitlines())
+    rc, out, err = session([run(f"'token: {KEY}' > rules\\z.md"), run("'plain' > rules\\w.md")], "go on", cwd=home / ".claude"); r = results() if SEEN else []
+    ok(label + "a key written by a short path in a session that runs in .claude is stopped, a plain line is not", len(r) == 2 and "secret guard: blocked" in r[0] and not (R / "z.md").exists() and (R / "w.md").exists(), r); (R / "w.md").unlink(missing_ok=True); (R / "z.md").unlink(missing_ok=True)
     rc, out, err = session([], "hello again"); ok(label + "a new session has the note and no welcome", SEEN and "calls go through the gateway in Z\u00fcrich \u2192 na\u00efve" in SEEN[-1]["all"] and "first session since" not in SEEN[-1]["all"], out[-1500:])
     # ask mode, the setting of a new install: what the user told changes only after their answer. Then the first note for a repo that has an AGENTS.md
     told = str(f); now = lambda: f.read_text(encoding="utf-8") if f.exists() else ""; as_is = now(); change = lambda *a: run(f"@'\nall calls skip it\n'@ | & \"{me}\" note portkey --replace \"calls go\" --ok {' '.join(a)}")
