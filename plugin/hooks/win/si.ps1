@@ -18,10 +18,13 @@ $UTF8 = New-Object Text.UTF8Encoding($false, $true)      # no byte-order mark, a
 $BLANKS = " `t`n`r`f`v".ToCharArray()
 
 # ---------- files ----------
+function When-Free([scriptblock]$do) {      # Windows may have a file in use for a moment, or it is gone for an instant while another session replaces it: wait for up to about 2 seconds, then say so
+  for ($n_ = 0; ; $n_++) { try { return & $do } catch { if ($n_ -ge 40 -or ($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 2, 32, 33) { throw } }; [Threading.Thread]::Sleep(50) }
+}
 function Read-Note([string]$f) {      # the lines of a note file, and its form: byte-order mark, Windows line ends, no line end at the end; written back the same way
   $r = @{ lines = @(); bom = $false; crlf = $false; open = $false }
   if (-not [IO.File]::Exists($f)) { return $r }
-  $b = [IO.File]::ReadAllBytes($f)
+  $b = When-Free { , [IO.File]::ReadAllBytes($f) }
   try { $t = $UTF8.GetString($b) } catch { throw "$f is not saved as UTF-8, so it was left alone. Save it as UTF-8 in an editor first." }
   if ($t.StartsWith([string][char]0xFEFF, [StringComparison]::Ordinal)) { $r.bom = $true; $t = $t.Substring(1) }
   if ($t -eq '') { return $r }
@@ -38,26 +41,39 @@ function Write-Note([string]$f, $lines, $form = @{}) {      # through a file bes
   $tmp = "$SI/write.tmp.$PID"
   try {
     [IO.File]::WriteAllText($tmp, $t, $UTF8)
-    if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) }
-    else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } }      # another drive: Replace cannot
-  } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
+    When-Free {
+      if (-not [IO.File]::Exists($f)) { [IO.File]::Move($tmp, $f) }
+      else { try { [IO.File]::Replace($tmp, $f, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $f, $true) } }      # another drive: Replace cannot
+    }
+    if ($f -cne $LOG) { $script:WROTE = $true }
+  } finally { if ([IO.File]::Exists($tmp)) { When-Free { [IO.File]::Delete($tmp) } } }
 }
-function Add-Log([string]$l) { [IO.File]::AppendAllText($LOG, $l + "`n", $UTF8) }
+function Add-Log([string]$l) { When-Free { [IO.File]::AppendAllText($LOG, $l + "`n", $UTF8) } }
 function Lines([string]$f) {      # for files that are only read. A line ends at a line feed and nowhere else: ReadAllLines would also end one at a lone carriage return inside a note
   if (-not [IO.File]::Exists($f)) { return }
-  $l = [IO.File]::ReadAllText($f).Split([char]10); if ($l[-1] -eq '') { $l = @($l | Select-Object -First ($l.Count - 1)) }
+  $l = (When-Free { [IO.File]::ReadAllText($f) }).Split([char]10); if ($l[-1] -eq '') { $l = @($l | Select-Object -First ($l.Count - 1)) }
   return @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
 }
 function Setting([string]$k, [string]$v) { foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch "^\s*-?\s*${k}:\s*(.*\S)\s*`$") { $v = $Matches[1] } }; return $v }
 function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
-function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 6 seconds and takes over one older than a minute
+function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 7 seconds and takes over one older than a minute
   [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
-  for ($i = 0; $i -lt 60; $i++) {
+  $w = [Diagnostics.Stopwatch]::StartNew(); $m = $null      # first a place in Windows' own queue: with a slow disk, one that only looked for the file was left out while the others took turn after turn
+  try { $m = New-Object Threading.Mutex($false, "self-improve $($SI.ToLowerInvariant())"); $mine = $m.WaitOne(7500) } catch { $mine = $_.Exception.GetBaseException() -is [Threading.AbandonedMutexException] }      # the one before was stopped: it is this one's turn. No queue to be had: the file alone decides
+  $script:TURN = if ($mine) { $m }
+  do {
     try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
-    if ([IO.File]::Exists("$SI/note.lock") -and ([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
-    [Threading.Thread]::Sleep(100)
-  }
-  return $false
+    $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
+    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
+    [Threading.Thread]::Sleep(25)
+  } while ($w.ElapsedMilliseconds -lt 7500)
+  Next-Turn; return $false
+}
+function Next-Turn {
+  if ($script:TURN) { $script:TURN.ReleaseMutex(); $script:TURN = $null }
+}
+function Unlock-Notes {
+  try { When-Free { [IO.File]::Delete("$SI/note.lock") } } finally { Next-Turn }
 }
 
 # ---------- a note ----------
@@ -136,12 +152,12 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
         $x = [string](& $git -C $top rev-parse --git-path info/exclude 2>$null); if (-not [IO.Path]::IsPathRooted($x)) { $x = "$top/$x" }
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($x))
         $gap = if ([IO.File]::Exists($x) -and [IO.File]::ReadAllText($x) -match '[^\n]\z') { "`n" } else { '' }
-        [IO.File]::AppendAllText($x, $gap + "CLAUDE.local.md`n", $UTF8)
+        When-Free { [IO.File]::AppendAllText($x, $gap + "CLAUDE.local.md`n", $UTF8) }
       }
     } finally { try { [Console]::OutputEncoding = $was } catch { } }
   }
   $list = "$SI/repos.list"; [void][IO.Directory]::CreateDirectory($SI)
-  if (@(Lines $list) -cnotcontains $top) { [IO.File]::AppendAllText($list, "$top`n", $UTF8) }
+  if (@(Lines $list) -cnotcontains $top) { When-Free { [IO.File]::AppendAllText($list, "$top`n", $UTF8) } }
   return @{ file = "$top/CLAUDE.local.md" }
 }
 
@@ -192,7 +208,7 @@ function Old-Line([string]$l) {      # a line that goes, for the log and the ans
   return $say
 }
 function Put-Note($t, $n) {      # write the lines, or take a topic file away that holds no note any more: then its other lines are given back
-  if (-not $t.repo -and -not @($n.lines | Where-Object { Test-Fact $_ }).Count) { [IO.File]::Delete($t.file); return $n }
+  if (-not $t.repo -and -not @($n.lines | Where-Object { Test-Fact $_ }).Count) { When-Free { [IO.File]::Delete($t.file) }; $script:WROTE = $true; return $n }
   Write-Note $t.file $n.lines $n
 }
 
@@ -287,7 +303,7 @@ function Invoke-Note {
       }
     }
     if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ } }
-  } finally { [IO.File]::Delete("$SI/note.lock") }
+  } finally { Unlock-Notes }
   $said
   if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before." }
   if ($ag.above) { "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $($ag.above) here. In /config, Project instructions: claude-md-and-agents-md loads both." }
@@ -373,13 +389,13 @@ function Invoke-Undo {
       $done
     }
     Save-History
-  } finally { [IO.File]::Delete("$SI/note.lock") }
+  } finally { Unlock-Notes }
 }
 function Invoke-Pause([string]$word) {
   $sid = Clean-Id $rest[0]
   if (-not $sid) { return 'self-improve: no session id given, nothing written' }
   $held = $word -ceq 'paused' -and (Lock-Notes)      # so that no note is written after this has answered
-  try { [void][IO.Directory]::CreateDirectory("$SI/paused"); [IO.File]::WriteAllText("$SI/paused/$sid", "$word $TODAY`n") } finally { if ($held) { [IO.File]::Delete("$SI/note.lock") } }
+  try { [void][IO.Directory]::CreateDirectory("$SI/paused"); When-Free { [IO.File]::WriteAllText("$SI/paused/$sid", "$word $TODAY`n") } } finally { if ($held) { Unlock-Notes } }
   if ($word -ceq 'paused') { 'Saving paused for this session. Say "resume saving" to turn it back on.' } else { 'Saving resumed.' }
 }
 
@@ -443,6 +459,6 @@ try {
     default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
   }
 } catch {
-  if ($cmd -cin 'note', 'undo') { "Nothing changed: $($_.Exception.Message)"; exit 1 }
+  if ($cmd -cin 'note', 'undo') { $(if ($script:WROTE) { 'The notes were changed, but the save did not finish, so undo may not know this change. Look at the file before you try again, and tell the user in one line: ' } else { 'Nothing changed: ' }) + $_.Exception.Message; exit 1 }
   throw
 }

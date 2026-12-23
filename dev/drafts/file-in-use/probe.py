@@ -1,11 +1,11 @@
 """Who has the note file in use when a save on Windows without Git Bash fails? python -I probe.py <plugin> [<plugin> ...], with SEED, ROUNDS and SHELLS, from the top of a checkout. On GitHub's Windows machines only.
 Five PowerShell processes save notes side by side, each ROUNDS times, into a few topics of a made-up home folder. In a copy of si.ps1 every read and write of a file is noted with the clock of the machine (the same for all processes) and
-the process. For each one that failed: which operation of another process on the same file overlapped it, and whom Windows names as holding it right then. Then `held`: one save each while another program holds the note, the history, the log or (bash) the notes page, let go at 11 different times.
+the process. For each one that failed: which operation of another process on the same file overlapped it, and whom Windows names as holding it right then. `slow` is the same with a disk that is slow each time: every session keeps the lock 0.8 seconds longer. Then `held`: one save each while another program holds the note, the history, the log or (bash) the notes page, let go at 11 different times.
 One JSON line per part, plugin and shell. Counts and names, never a text."""
 import collections, json, os, random, re, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-SEED = int(os.environ.get("SEED", "1")); ROUNDS = int(os.environ.get("ROUNDS", "40")); N = 5; PARTS = os.environ.get("PARTS", "saves lock held").split()
+SEED = int(os.environ.get("SEED", "1")); ROUNDS = int(os.environ.get("ROUNDS", "40")); N = 5; PARTS = os.environ.get("PARTS", "saves slow lock held").split(); TIMES_ALL = int(os.environ.get("TIMES_ALL", "1")); SLOW_ROUNDS = 24; SLOW_MS = 800
 NOTED = "$q0 = [Diagnostics.Stopwatch]::GetTimestamp(); $e0 = $null; try { %s } catch { $e0 = $_; throw } finally { Noted '%s' %s $q0 $e0 }"
 PLACES = [("$b = [IO.File]::ReadAllBytes($f)", "read, in the lock", "$f"), ("$l = [IO.File]::ReadAllText($f).Split([char]10);", "read by Lines", "$f"), ("[IO.File]::Move($tmp, $f)", "move", "$f"), ("[IO.File]::Replace($tmp, $f, [NullString]::Value)", "replace", "$f"),
           ("[IO.File]::Copy($tmp, $f, $true)", "copy over", "$f"), ("[IO.File]::AppendAllText($LOG, $l + \"`n\", $UTF8)", "append to the log", "$LOG")]
@@ -30,11 +30,12 @@ function global:Noted($op, $f, $from, $err) { $to = [Diagnostics.Stopwatch]::Get
 $say = foreach ($i in 1..[int]$env:ROUNDS) { $t = "race$(($i + [int]$env:SEED) % 4)"; $o = @("fact number $env:ME-$i" | & $env:SI_PS1 note $t); "$t`t$env:ME-$i`t$([string]$o[0])" }
 [IO.File]::WriteAllLines("$env:OUT/$env:ME.say", [string[]]$say); [IO.File]::WriteAllLines("$env:OUT/$env:ME.seen", $global:SEEN)
 '''
-def run(plugin, exe, noted):
+def run(plugin, exe, noted, ROUNDS=ROUNDS, slow=0):
     t = Path(tempfile.mkdtemp(prefix="use ")); home = t / "home"; (home / ".claude/self-improve").mkdir(parents=True); (home / ".claude/rules").mkdir(); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\ncap: 9999\n"); out = t / "out"; out.mkdir()
     plug = t / "plugin"; shutil.copytree(plugin, plug); f = plug / "hooks/win/si.ps1"; s = f.read_text(encoding="utf-8"); found = 0
     for a, op, name in PLACES if noted else []:
         if s.count(a) == 1: s = s.replace(a, NOTED % (a.rstrip(";"), op, name) + (";" if a.endswith(";") else "")); found += 1
+    if slow: a = "function Save-History {"; assert s.count(a) == 1; s = s.replace(a, f"{a} [Threading.Thread]::Sleep({slow});")      # it is called in the lock, once for each save
     f.write_text(s, encoding="utf-8", newline="\n"); w = t / "worker.ps1"; w.write_text(WORKER, encoding="utf-8")
     env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home), "OUT": str(out), "ROUNDS": str(ROUNDS), "SI_PS1": str(f), "SEED": str(SEED)}; env.pop("CLAUDE_CODE_SESSION_ID", None); t0 = time.time()
     ps = [subprocess.Popen([exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(w)], env={**env, "ME": str(i)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") for i in range(N)]
@@ -52,12 +53,13 @@ def run(plugin, exe, noted):
             "said nothing changed, but there": sum(x[2].startswith("Nothing changed") and there(*x[:2]) for x in says), "places noted": found, "operations": dict(ops), "failed <- at the same time on that file": dict(who), "held, says Windows": dict(held), "died": [x[-300:] for x in text if x.strip()][:2], "seconds": round(took)}
 LOCKER = r"""
 $SI = $env:OUT; $RULES = $env:OUT; $s = [IO.File]::ReadAllText($env:SI_PS1); $two = 0; $none = 0; $bad = 0
-foreach ($f in 'When-Free', 'Lock-Notes') { $m = [regex]::Match($s, "(?ms)^function $f\b.*?^}"); if ($m.Success) { Invoke-Expression $m.Value } }
+foreach ($f in 'When-Free', 'Lock-Notes', 'Next-Turn', 'Unlock-Notes') { $m = [regex]::Match($s, "(?ms)^function $f\b.*?^}"); if ($m.Success) { Invoke-Expression $m.Value } }
 [IO.File]::WriteAllText("$env:OUT/$env:ME.ready", ''); while (-not [IO.File]::Exists("$env:OUT/go")) { [Threading.Thread]::Sleep(5) }
 $end = [DateTime]::Now.AddSeconds([int]$env:SECS); $n = 0
 while ([DateTime]::Now -lt $end) {
   try { if (-not (Lock-Notes)) { $none++; continue } } catch { $bad++; continue }
   $n++; $h = $null; try { $h = [IO.File]::Open("$env:OUT/inside", 'OpenOrCreate', 'ReadWrite', 'None'); [Threading.Thread]::Sleep(1) } catch { $two++ } finally { if ($h) { $h.Close() } }
+  if ($s.Contains('function Unlock-Notes')) { Unlock-Notes; continue }
   for ($i = 0; $i -lt 200; $i++) { try { [IO.File]::Delete("$SI/note.lock"); break } catch { [Threading.Thread]::Sleep(1) } }
 }
 [IO.File]::WriteAllText("$env:OUT/$env:ME.say", "$n $two $none $bad")
@@ -111,6 +113,7 @@ print(json.dumps({"part": "machine", "seed": SEED, "virus scanner": d, "processo
 for p in sys.argv[1:]:
     name = Path(p).resolve().parent.name; plugin = Path(p).resolve(); say = lambda part, shell, **k: print(json.dumps({"part": part, "seed": SEED, "plugin": name, "shell": shell, **k}), flush=True)
     for shell in os.environ.get("SHELLS", "powershell pwsh bash").split():
-        if "saves" in PARTS: say("saves", shell, **(bash_saves(plugin) if shell == "bash" else run(plugin, shell, True)))
+        for time_ in range(TIMES_ALL if "saves" in PARTS else 0): say("saves", shell, time=time_, **(bash_saves(plugin) if shell == "bash" else run(plugin, shell, True)))
+        if "slow" in PARTS and shell != "bash": say("slow", shell, **run(plugin, shell, False, SLOW_ROUNDS, SLOW_MS))
         if "lock" in PARTS and shell != "bash": say("lock", shell, **lock_alone(plugin, shell))
         if "held" in PARTS: t0 = time.time(); say("held", shell, **held(plugin, shell), seconds=round(time.time() - t0))
