@@ -1,502 +1,502 @@
 [
  {
-  "topic": "accessibility",
+  "topic": "intellij",
   "note": 0,
-  "request": "the redesigned payment page for the florist client is done, can you push it live this afternoon?"
+  "request": "I tweaked how invoices launch on my machine to add my own env vars, can you push it?"
  },
  {
-  "topic": "accessibility",
+  "topic": "intellij",
   "note": 1,
-  "request": "make the tiny fine-print links on the donation receipt our signature tangerine so they pop"
+  "request": "can you bump the max line width to 140 for everyone, the refund DTOs keep wrapping horribly"
  },
  {
-  "topic": "accessibility",
+  "topic": "intellij",
   "note": 2,
-  "request": "a blind shopper emailed saying she can't book a ferry ticket, how should I file and reply?"
+  "request": "fresh clone and every journal entry class is lit up red with missing symbols, what gives?"
  },
  {
-  "topic": "architecture-decisions",
-  "note": 1,
-  "request": "thinking of dropping Redis in for the parcel tracker's session cache, how do I get that greenlit?"
- },
- {
-  "topic": "architecture-decisions",
-  "note": 2,
-  "request": "our old writeup picking REST for the kiosk app is wrong now that we went gRPC, fix it"
- },
- {
-  "topic": "architecture-decisions",
+  "topic": "intellij",
   "note": 3,
-  "request": "nobody replied to my RFC about splitting the loyalty-points service since last Monday, can I start building?"
+  "request": "need to step through the returns pod on our cobalt pre-release setup live, which socket do I attach to?"
  },
  {
-  "topic": "bazel",
+  "topic": "android-studio",
   "note": 0,
-  "request": "can you set up my MacBook to upload its compiled outputs so Priya's compiles go faster?"
+  "request": "which flavour should I install on the handheld so Asha can try the new aisle-count screen?"
  },
  {
-  "topic": "bazel",
+  "topic": "android-studio",
   "note": 1,
-  "request": "I created a new library for coupon parsing in the big repo, wire it into the build"
+  "request": "newcomer Joel can't get the scan-and-collect handheld project to resolve dependencies on their brand new laptop, help"
  },
  {
-  "topic": "bazel",
-  "note": 2,
-  "request": "CI is red on the invoice exporter but passes on my machine, help me recreate it"
- },
- {
-  "topic": "board-reporting",
-  "note": 0,
-  "request": "put together September revenue for the directors' deck, the Japan subsidiary included"
- },
- {
-  "topic": "board-reporting",
-  "note": 1,
-  "request": "plot churn for the investor-meeting slides, I guess just since June is plenty?"
- },
- {
-  "topic": "board-reporting",
-  "note": 2,
-  "request": "the quarterly deck for the trustees looks final, email it to them for me"
- },
- {
-  "topic": "board-reporting",
+  "topic": "android-studio",
   "note": 3,
-  "request": "how many people are we? I need the figure for slide four of the directors' update"
+  "request": "popup says a newer Gradle tooling release is available for the van courier repo, shall I just click yes?"
  },
  {
-  "topic": "branching-strategy",
+  "topic": "circleci",
   "note": 0,
-  "request": "the loyalty redesign is a big one, set up a long-running feature line in git for it"
+  "request": "can you write the pipeline for our new loyalty microservice, orb-based like the old days?"
  },
  {
-  "topic": "branching-strategy",
+  "topic": "circleci",
   "note": 1,
-  "request": "prod is double-charging gift cards right now, where should I cut the patch from?"
+  "request": "rotate the upload token the brochure pages go live with, it leaked into a screenshot"
  },
  {
-  "topic": "branching-strategy",
+  "topic": "circleci",
   "note": 2,
-  "request": "start me off in git for the fix to the wonky date picker on the camping site"
+  "request": "the homepage banner still shows last week's colours after my restyle merged, any idea why?"
  },
  {
-  "topic": "budget-tracking",
-  "note": 1,
-  "request": "where do I charge Tomasz's PyCon ticket in Pittsburgh?"
- },
- {
-  "topic": "budget-tracking",
-  "note": 2,
-  "request": "marketing overspent by a fifth on the trade show booth, do I owe anybody anything?"
- },
- {
-  "topic": "budget-tracking",
+  "topic": "circleci",
   "note": 3,
-  "request": "the laptop order slipped to January, can we just spend this Q4 money then?"
+  "request": "the spring-sale landing page work is up on remote but nobody can see a temporary link for it"
  },
  {
-  "topic": "cmake",
+  "topic": "backstage",
   "note": 0,
-  "request": "just add -DCMAKE_C_COMPILER=arm-none-eabi-gcc to my command so the humidity probe code compiles for ARM"
+  "request": "we want the new coupon-validation API taking real customer requests on Monday, anything missing?"
  },
  {
-  "topic": "cmake",
+  "topic": "backstage",
   "note": 1,
-  "request": "ran the generator right in the game renderer's source directory and now the release tarball looks weird"
+  "request": "spin up an overnight task that recalculates gift card balances, what skeleton should I copy?"
  },
  {
-  "topic": "cmake",
+  "topic": "backstage",
   "note": 2,
-  "request": "can you require 3.30 at the top of CMakeLists so I get that shiny new preset syntax?"
+  "request": "Priti joined us but the developer portal dropped them again after I put them in yesterday"
  },
  {
-  "topic": "cmake",
+  "topic": "backstage",
   "note": 3,
-  "request": "pull in that MQTT client from GitHub for the greenhouse gateway"
+  "request": "where should I put the troubleshooting steps for the parcel tracker so the scorecard goes green?"
  },
  {
-  "topic": "conda",
+  "topic": "tilt",
   "note": 0,
-  "request": "the churn-modelling squad wants their own Python setup, where do I put the yml?"
+  "request": "my fans are screaming and the basket environment keeps getting OOM killed on this 16GB machine"
  },
  {
-  "topic": "conda",
+  "topic": "tilt",
   "note": 1,
-  "request": "it's December 30th, can you bump pandas for the sales projection script so it stops warning?"
+  "request": "just aim my local dev loop at the pre-production cluster so I can demo the voucher fix"
  },
  {
-  "topic": "conda",
+  "topic": "tilt",
+  "note": 3,
+  "request": "I tweaked the order-confirmation HTML and the local inbox still shows the old wording"
+ },
+ {
+  "topic": "nix",
+  "note": 0,
+  "request": "put a flake in the wishlist API so new joiners get the same toolchain"
+ },
+ {
+  "topic": "nix",
+  "note": 1,
+  "request": "the weighing unit image won't compile on the train with patchy wifi, where else can I make it?"
+ },
+ {
+  "topic": "nix",
   "note": 2,
-  "request": "quickly grab xgboost from PyPI into the common env so Ana's fraud experiment runs"
+  "request": "spring cleaning the device repo, can I delete that dusty sticker-machine patch file Tom left?"
  },
  {
-  "topic": "contract-renewals",
-  "note": 0,
-  "request": "set up a heads-up for the Harbourview Hotels agreement that lapses in June"
- },
- {
-  "topic": "contract-renewals",
-  "note": 1,
-  "request": "draft an email telling Mossback Dental their subscription goes up by a sixth next year"
- },
- {
-  "topic": "contract-renewals",
+  "topic": "nix",
   "note": 3,
-  "request": "Kettle & Co say they want out when their deal ends, what do I write down?"
+  "request": "let's refresh all pinned inputs on the scanner board code this afternoon before I go on leave"
  },
  {
-  "topic": "cost-optimization",
+  "topic": "golangci-lint",
+  "note": 0,
+  "request": "setting up my new Mac, just brew whatever Go static analyser is newest for me"
+ },
+ {
+  "topic": "golangci-lint",
   "note": 1,
-  "request": "spin up a quick throwaway VM for the demo next week, don't bother labelling it"
+  "request": "the API front door service complains about bare returned failures, can I silence that for this hotfix?"
  },
  {
-  "topic": "cost-optimization",
+  "topic": "golangci-lint",
   "note": 2,
-  "request": "let's commit to three-year instances for the video transcoder, place the order"
+  "request": "static analysis passed locally on the van routing code but CI found unused variables, why?"
  },
  {
-  "topic": "cost-optimization",
+  "topic": "golangci-lint",
   "note": 3,
-  "request": "my long load test on the sandbox cluster keeps dying around dinnertime, why?"
+  "request": "add a nolint comment on the card refund function so the merge goes through today"
  },
  {
-  "topic": "data-retention",
+  "topic": "tailwind",
   "note": 0,
-  "request": "can you find what that angry violin buyer typed to our helpdesk bot two years ago?"
+  "request": "marketing wants that exact teal, #1ab3a6, on the click-and-collect button, pop it in"
  },
  {
-  "topic": "data-retention",
+  "topic": "tailwind",
   "note": 1,
-  "request": "the gym that shut down asked us to erase everything, go ahead and wipe them"
+  "request": "starting a tiny gift-registry front end from scratch, what styling setup should it inherit?"
  },
  {
-  "topic": "data-retention",
+  "topic": "tailwind",
   "note": 2,
-  "request": "I want to compare individual page-view events from last Black Friday with this year's"
+  "request": "opening hours badges on the shop finder lose their green in prod but look fine locally"
  },
  {
-  "topic": "data-retention",
+  "topic": "tailwind",
   "note": 3,
-  "request": "ingest the new bike-share telemetry feed into the warehouse tonight"
+  "request": "give the self-service terminals a night theme toggle, Dana reckons it'd be easy on eyes"
  },
  {
-  "topic": "elasticsearch",
-  "note": 0,
-  "request": "the SKU field needs to be a keyword instead of text, update it on the live catalogue"
- },
- {
-  "topic": "elasticsearch",
+  "topic": "django",
   "note": 1,
-  "request": "the storefront lookup server two is eating heap, can you bounce it for me?"
+  "request": "create a table to track gift wrap options, where should the class live?"
  },
  {
-  "topic": "elasticsearch",
+  "topic": "django",
   "note": 2,
-  "request": "search for any part number ending in '-XL9' across the warranty catalogue"
+  "request": "wrote a management script to expire stale baskets, make it fire every night at two"
  },
  {
-  "topic": "elasticsearch",
+  "topic": "django",
   "note": 3,
-  "request": "shoppers typing sofa get no couches, can you patch the thesaurus?"
+  "request": "testing password reset on the emerald pre-release site and nothing ever arrives in my mailbox"
  },
  {
-  "topic": "helm",
+  "topic": "celery",
+  "note": 0,
+  "request": "add an async job that texts shoppers when their sofa leaves the depot"
+ },
+ {
+  "topic": "celery",
   "note": 1,
-  "request": "raise replicas to six in prod for the ticketing API before the concert sale"
+  "request": "I shipped the fix for the weekly sales summaries but the PDFs still show yesterday's bug"
  },
  {
-  "topic": "helm",
+  "topic": "celery",
   "note": 2,
-  "request": "I tweaked the memory limits on the notifier, go ahead and raise the PR"
+  "request": "send_push_v2 annoys me, drop the suffix everywhere, the phone app triggers it"
  },
  {
-  "topic": "helm",
-  "note": 3,
-  "request": "the recipe app rollout is hung in pending-upgrade, should I wipe its secrets and reinstall?"
+  "topic": "openapi-codegen",
+  "note": 0,
+  "request": "regenerate the Kotlin SDK for the loyalty endpoints, it should survive a flaky connection"
  },
  {
-  "topic": "interviewing-candidates",
+  "topic": "openapi-codegen",
   "note": 1,
-  "request": "the applicant only knows Elixir, do we need to reschedule their programming round?"
+  "request": "rebuild the wholesaler-facing library from the latest swagger file for Friday's release"
  },
  {
-  "topic": "interviewing-candidates",
+  "topic": "openapi-codegen",
+  "note": 3,
+  "request": "the delivery-slot definition crashes the client builder with some oneOf inside oneOf error"
+ },
+ {
+  "topic": "testcontainers",
+  "note": 0,
+  "request": "my new database integration step fails in the pipeline with cannot connect to Docker daemon"
+ },
+ {
+  "topic": "testcontainers",
+  "note": 1,
+  "request": "Øresund and Åberg customers come out in the wrong sequence in my spec, though prod seems fine"
+ },
+ {
+  "topic": "testcontainers",
   "note": 2,
-  "request": "Nadia just joined and wants to run a system design session solo on Friday, sort it"
+  "request": "weird one, my migration spec says the column already exists but only on my laptop"
  },
  {
-  "topic": "interviewing-candidates",
-  "note": 3,
-  "request": "build Monday's onsite schedule for the Android hire, pack four hour-long chats back to back"
- },
- {
-  "topic": "invoice-processing",
+  "topic": "snowplow",
   "note": 0,
-  "request": "the caterer's bill arrived with no PO, can you park it until someone finds one?"
+  "request": "add a tracking call for when someone taps save-for-later, ship it this afternoon"
  },
  {
-  "topic": "invoice-processing",
+  "topic": "snowplow",
   "note": 1,
-  "request": "when's the latest I can sign off the printer vendor's bill so they're paid this week?"
+  "request": "who has to okay the list of clicks we want to measure on the recipe pages?"
  },
  {
-  "topic": "invoice-processing",
+  "topic": "snowplow",
   "note": 2,
-  "request": "I OK'd the €14,500 forklift repair charge, send it on for payment"
+  "request": "tag the self-checkout taps with which shop they happened in"
  },
  {
-  "topic": "invoice-processing",
+  "topic": "snowplow",
   "note": 3,
-  "request": "save this PDF from Bramble Logistics to the shared finance folder with a sensible filename"
+  "request": "the new iOS version went live yesterday, anything I should verify about the analytics data?"
  },
  {
-  "topic": "knowledge-base",
+  "topic": "redshift",
   "note": 0,
-  "request": "publish my new how-to on exporting tax summaries, I've proofread it twice"
+  "request": "put together a weekly churn dashboard query in the warehouse for the marketing folks"
  },
  {
-  "topic": "knowledge-base",
+  "topic": "redshift",
   "note": 1,
-  "request": "grab a capture of the invoicing screen from Delgado Plumbing's login for the guide"
+  "request": "my ledger rollup at 8am is crawling, is something broken or should I wait?"
  },
  {
-  "topic": "knowledge-base",
-  "note": 3,
-  "request": "the page about our discontinued fax integration is obsolete, just delete it"
- },
- {
-  "topic": "make",
-  "note": 0,
-  "request": "fresh clone of the port authority backend and pytest blows up with absent modules, help"
- },
- {
-  "topic": "make",
-  "note": 1,
-  "request": "set up the build rules for the new geocoding microservice from scratch"
- },
- {
-  "topic": "make",
+  "topic": "redshift",
   "note": 2,
-  "request": "spin up a temporary demo of my coupon-rounding fix for the client to click through"
+  "request": "the clickstream facts are bloated after that delete, run a cleanup on them now"
  },
  {
-  "topic": "make",
+  "topic": "redshift",
   "note": 3,
-  "request": "speed up compiling the thermostat controller utilities with -j8"
+  "request": "some 2017 purchases have the wrong currency, write an UPDATE to fix them in the archive area"
  },
  {
-  "topic": "mypy",
+  "topic": "kibana",
   "note": 0,
-  "request": "turn on the strictest type checking for the shipping module while you're in there"
+  "request": "searching for yesterday's live payment timeouts and Discover shows absolutely nothing, help"
  },
  {
-  "topic": "mypy",
+  "topic": "kibana",
   "note": 1,
-  "request": "just slap a hush pragma on that complaint in the loyalty calculator so CI passes"
+  "request": "customer disputes a charge from six weeks ago, dig out what our servers printed then"
  },
  {
-  "topic": "mypy",
+  "topic": "kibana",
   "note": 2,
-  "request": "the type checker complains about boto in CI only, ever since yesterday's upgrade"
+  "request": "make me a reusable query for 502s on the basket page that the whole crew can open"
  },
  {
-  "topic": "mypy",
+  "topic": "kibana",
   "note": 3,
-  "request": "the type checker insists Customer.orders is a Column, looks bogus, where do I file that?"
+  "request": "the scanner says a pallet was shipped before it was picked, is our code broken?"
  },
  {
-  "topic": "newsletter-drafting",
+  "topic": "statuspage",
   "note": 0,
-  "request": "when should I have the first version of January's client bulletin ready?"
+  "request": "checkout's down and I'm just the on-call dev, post a notice to customers right now"
  },
  {
-  "topic": "newsletter-drafting",
+  "topic": "statuspage",
   "note": 1,
-  "request": "suggest a punchy title for the spring email to clients, something like \"Big news!! Everything just got faster\""
+  "request": "we launched the recommendations microservice, give it its own line on the public health page"
  },
  {
-  "topic": "newsletter-drafting",
+  "topic": "statuspage",
+  "note": 3,
+  "request": "the parcel firm is running late around Leeds only, should we tell the world?"
+ },
+ {
+  "topic": "s3",
+  "note": 0,
+  "request": "shop in Hull wants to print again the parcel sticker from an order back in August"
+ },
+ {
+  "topic": "s3",
+  "note": 1,
+  "request": "I need somewhere to dump the CCTV export files, just click one together in the console"
+ },
+ {
+  "topic": "s3",
   "note": 2,
-  "request": "add the nice thing Sunrise Bakery's owner said about us to the client email"
+  "request": "the flour wholesaler's price CSV vanished from the incoming folder before my script could open it"
  },
  {
-  "topic": "newsletter-drafting",
-  "note": 3,
-  "request": "we want to announce the office ski trip to everyone in the staff digest, how do we send it in?"
- },
- {
-  "topic": "nginx",
+  "topic": "sap",
   "note": 0,
-  "request": "bump the throttle on the partner endpoints, the weather-app folks keep hitting 429"
+  "request": "is item 40012876 something we use ourselves, like till rolls, or goods we sell on?"
  },
  {
-  "topic": "nginx",
+  "topic": "sap",
   "note": 1,
-  "request": "architects get 413 errors sending 80MB blueprint files, fix it"
+  "request": "branches got stale stock numbers this morning after that overnight hiccup, how did that happen?"
  },
  {
-  "topic": "nginx",
+  "topic": "sap",
   "note": 2,
-  "request": "apply the new gzip settings to all front proxies this afternoon"
+  "request": "just sneak one extra optional column into the feed going to the ERP, ship tomorrow"
  },
  {
-  "topic": "nginx",
-  "note": 3,
-  "request": "find which keywords visitors typed before the recipe page 500s, check the proxy records"
- },
- {
-  "topic": "notion",
+  "topic": "retool",
   "note": 0,
-  "request": "where can I see which blog posts are queued for the spring campaign?"
+  "request": "give agents a button on the returns dashboard to cancel a preorder"
  },
  {
-  "topic": "notion",
+  "topic": "retool",
   "note": 1,
-  "request": "write up restart steps for the barcode scanner daemon on a fresh wiki page"
+  "request": "a lorry's consignment is frozen at the bay, how does the floor supervisor unstick it?"
  },
  {
-  "topic": "notion",
+  "topic": "retool",
+  "note": 3,
+  "request": "hook the new fraud-lookup panel straight to the live primary database so it's fresh"
+ },
+ {
+  "topic": "refactoring",
+  "note": 0,
+  "request": "tidy up the discount stacking calculator, it's spaghetti, and tell me when it's safe"
+ },
+ {
+  "topic": "refactoring",
+  "note": 1,
+  "request": "while renaming those helpers, also fix the rounding bug in the same PR"
+ },
+ {
+  "topic": "refactoring",
   "note": 2,
-  "request": "invite our freelance copywriter Delphine to the workspace so she can edit the launch page"
+  "request": "the legacy multibuy code is hideous, let's rewrite it cleanly this sprint"
  },
  {
-  "topic": "pnpm",
-  "note": 0,
-  "request": "add the lodash library to the colour-and-spacing variables project for the converter script"
- },
- {
-  "topic": "pnpm",
-  "note": 1,
-  "request": "my MacBook froze compiling every package, I only care about the cart page"
- },
- {
-  "topic": "pnpm",
+  "topic": "refactoring",
   "note": 3,
-  "request": "the back-office dashboard prints a React version mismatch notice during setup, safe to ignore?"
+  "request": "I'm about to move half the order package into new folders, anything to do first?"
  },
  {
-  "topic": "rabbitmq",
+  "topic": "performance-profiling",
   "note": 0,
-  "request": "add a new message channel for SMS delivery receipts from the pharmacy reminder service"
+  "request": "find why product lookups are sluggish, I'll just hammer it with a loop of random words"
  },
  {
-  "topic": "rabbitmq",
+  "topic": "performance-profiling",
+  "note": 1,
+  "request": "where should I run the load benchmark so numbers reflect what the live site does?"
+ },
+ {
+  "topic": "performance-profiling",
   "note": 2,
-  "request": "there are 40k junk messages stuck in prod after the bad deploy, flush them"
+  "request": "the payment step takes 1.4s on the shop wifi, is that acceptable or should I dig?"
  },
  {
-  "topic": "rabbitmq",
-  "note": 3,
-  "request": "write the worker that emails a thank-you voucher each time a purchase event arrives"
+  "topic": "api-design",
+  "note": 0,
+  "request": "add ?offset style browsing to the new shop inventory GET route"
  },
  {
-  "topic": "rubocop",
+  "topic": "api-design",
   "note": 1,
-  "request": "linter's blocking my PR, just append the offending lines to the ignore list"
+  "request": "the bulk ordering POST for our trade buyers created three duplicates last night, sketch a new version"
  },
  {
-  "topic": "rubocop",
+  "topic": "api-design",
   "note": 2,
-  "request": "let the Ruby linter auto-repair the whole billing Rails app before the release"
+  "request": "make the voucher redemption failures just return a friendly sentence in JSON"
  },
  {
-  "topic": "rubocop",
-  "note": 3,
-  "request": "the 80-character line limit is driving me nuts, can we bump it to 120?"
- },
- {
-  "topic": "splunk",
+  "topic": "data-backfills",
   "note": 0,
-  "request": "pull up every 502 from the hotel booking gateway over the last quarter"
+  "request": "I've got a script to populate region codes on 3m addresses, kicking it off from my Mac now"
  },
  {
-  "topic": "splunk",
+  "topic": "data-backfills",
   "note": 2,
-  "request": "flip verbose output on for the courier dispatcher so we can watch it through the holidays"
+  "request": "some members lost reward balance in the outage, write the SQL to top them up"
  },
  {
-  "topic": "splunk",
+  "topic": "data-backfills",
   "note": 3,
-  "request": "a kayak shopper says purchase #88213 vanished, can you follow it through the logs?"
+  "request": "knock out a quick one-off loop to fill the empty currency column on old refunds"
  },
  {
-  "topic": "stripe",
+  "topic": "store-rollouts",
   "note": 0,
-  "request": "give the wedding venue their $1,200 deposit back through the dashboard"
+  "request": "new self-checkout build is ready, which branches get it first?"
  },
  {
-  "topic": "stripe",
+  "topic": "store-rollouts",
   "note": 1,
-  "request": "in the handler for successful charges, generate the PDF receipt, mail it, then return 200"
+  "request": "can we push the fresh till-side ordering screen to all branches this week?"
  },
  {
-  "topic": "stripe",
+  "topic": "store-rollouts",
+  "note": 3,
+  "request": "Norwich batch went fine Monday, can I send the next lot Tuesday morning?"
+ },
+ {
+  "topic": "support-rota",
+  "note": 0,
+  "request": "it's my week on call, where do the picking team usually shout for help?"
+ },
+ {
+  "topic": "support-rota",
+  "note": 1,
+  "request": "I've got a wedding that week, can Sam just take my shift informally?"
+ },
+ {
+  "topic": "support-rota",
   "note": 2,
-  "request": "need to verify yearly members get billed again, can I backdate their start in the sandbox?"
+  "request": "draw up January's cover schedule including Ollie who started three weeks ago"
  },
  {
-  "topic": "vite",
+  "topic": "design-handoff",
   "note": 0,
-  "request": "something's hogging the usual slot, just start the back-office frontend on 3000 instead"
+  "request": "Figma for the wishlist page looks great, only the happy path though, can I start building?"
  },
  {
-  "topic": "vite",
+  "topic": "design-handoff",
   "note": 1,
-  "request": "make the maps API key readable by the store locator page via .env"
+  "request": "buttons on the freezer aisle terminal mockup are tiny, anything to send back to Mia?"
  },
  {
-  "topic": "vite",
+  "topic": "design-handoff",
   "note": 3,
-  "request": "I hopped over to the holiday theme on the storefront and last year's snowflake graphics won't budge"
+  "request": "paste the wording from the Figma mockup for the loyalty signup banner straight into code"
  },
  {
-  "topic": "vscode",
+  "topic": "meeting-minutes",
   "note": 0,
-  "request": "check in my editor tweaks to the payments-gate project so Sam gets the same rulers"
+  "request": "turn my scribbled notes from the ops catch-up into a tidy write-up"
  },
  {
-  "topic": "vscode",
-  "note": 3,
-  "request": "turn on auto-tidy whenever I hit Ctrl+S in the ancient ledger service, indentation is a mess"
- },
- {
-  "topic": "vscode",
+  "topic": "meeting-minutes",
   "note": 1,
-  "request": "any objection if I add a Copilot-style plugin to my IDE for the Fern Travel project?"
+  "request": "where do I save yesterday's logistics committee recap and how should I title it?"
  },
  {
-  "topic": "vscode",
+  "topic": "meeting-minutes",
   "note": 2,
-  "request": "SSH my editor straight onto the pre-prod server so I can debug the florist checkout"
+  "request": "send our packaging vendor the record of what we discussed with them this morning"
  },
  {
-  "topic": "workday",
+  "topic": "email-drafting",
   "note": 0,
-  "request": "I want a whole week in March for my sister's wedding in Cork, thinking I'll submit next Monday-ish"
+  "request": "write to Harlow Grocers saying their pallets will definitely arrive Thursday, keep it chummy"
  },
  {
-  "topic": "workday",
+  "topic": "email-drafting",
+  "note": 1,
+  "request": "all-staff note about the car park closing, I want it out first thing Friday"
+ },
+ {
+  "topic": "email-drafting",
   "note": 2,
-  "request": "my sign-off block still calls me \"Junior Analyst\" but I got promoted in October"
+  "request": "tell the crate maker they overbilled us on last month's purchase, firmly but politely"
  },
  {
-  "topic": "workday",
-  "note": 1,
-  "request": "who does Ravi report to now after the mid-December reshuffle? check the HR system"
- },
- {
-  "topic": "zoom",
-  "note": 1,
-  "request": "set up the video link for tomorrow's chat with the QA applicant, defaults are fine"
- },
- {
-  "topic": "zoom",
-  "note": 3,
-  "request": "the Larkspur Vets demo is about to kick off, hit the capture button so I get the footage"
- },
- {
-  "topic": "zoom",
+  "topic": "policy-updates",
   "note": 0,
-  "request": "where can I watch yesterday's company-wide town hall, I was stuck at the dentist?"
+  "request": "send my revised hybrid working rules to Dev on the warehouse team for a sanity check"
+ },
+ {
+  "topic": "policy-updates",
+  "note": 2,
+  "request": "the new expenses limits should kick in from the 17th, put that in the doc"
+ },
+ {
+  "topic": "policy-updates",
+  "note": 3,
+  "request": "just save the new holiday handbook on top of last year's file"
+ },
+ {
+  "topic": "staff-directory",
+  "note": 0,
+  "request": "Nadia moved to payments but can't get repo permissions yet, where do I start?"
+ },
+ {
+  "topic": "staff-directory",
+  "note": 1,
+  "request": "put mobiles next to the Croydon branch team so couriers can ring them"
+ },
+ {
+  "topic": "staff-directory",
+  "note": 2,
+  "request": "I got promoted to senior engineer, can you just edit my profile?"
  }
 ]

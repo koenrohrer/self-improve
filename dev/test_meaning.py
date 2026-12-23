@@ -46,11 +46,15 @@ def stems(text):
     return "".join(f" {w}" for w in out) + " "
 STOP = set(re.search(r"STOP_WORDS='([^']*)'", (HERE.parent / "plugin/hooks/lib/layers.sh").read_text(encoding="utf-8")).group(1).split())
 def line(topic, w, fact):
-    """One line of the words file, as related_add writes it: w is the text given with --with, or the two lists of words that 0.2.132 took and wrote down as they were."""
-    if isinstance(w, str): w = {"alone": "", "with": " ".join(x for x in re.sub(r"[^A-Za-z0-9_]", " ", w).split() if x.lower() not in STOP)}
+    """One line of the words file, as related_add writes it: w is the text given with --with, or {"alone", "with"} for a line as 0.2.132 (two lists) or 0.2.133 (one, each word once) left it."""
     parts = {p[:-1] if p.endswith("s") else p for p in [topic, *topic.split("-")]}
-    own = [q for q in re.sub(r"[^A-Za-z0-9_]", " ", fact).split() if len(q) >= 4 and not re.fullmatch(r"[0-9_]+", q) and q.lower() not in STOP and (q[:-1] if q.lower().endswith("s") else q).lower() not in parts]
-    return "\t".join((topic, stems(w["alone"]), stems(" ".join([w["with"], *own])), fact)) + "\n"
+    own = " ".join(q for q in re.sub(r"[^A-Za-z0-9_]", " ", fact).split() if len(q) >= 4 and not re.fullmatch(r"[0-9_]+", q) and q.lower() not in STOP and (q[:-1] if q.lower().endswith("s") else q).lower() not in parts)
+    if not isinstance(w, str): return "\t".join((topic, stems(w["alone"]), stems(w["with"] + " " + own), fact)) + "\n"
+    kept = "".join(stems(" ".join(x for x in re.sub(r"[^A-Za-z0-9_]", " ", one).split() if x.lower() not in STOP))[1:] for one in w.split("/"))
+    return "\t".join((topic, "+", " " + kept + "".join(x + " " for x in stems(own).split() if x.lower() not in kept.lower().split()), fact)) + "\n"
+def before(text):
+    """What 0.2.133 and 0.2.134 kept of the eight requests: each word once."""
+    return {"alone": "", "with": " ".join(x for x in re.sub(r"[^A-Za-z0-9_]", " ", text).split() if x.lower() not in STOP)}
 def filled(plugin, words=None, seed=None):
     """All 120 notes, with the words of one writer or without: the files as the note command writes them (behaviour() compares), the rest made by one session start."""
     home = Home(plugin); notes = read("notes.json"); lines = []
@@ -79,7 +83,7 @@ def score(home, show=False):
             if g: print("    ordinary", g, "|", o)
     more = {}
     if (SET / "requests-sonnet.json").exists():          # a second writer for both kinds: a model finds the requests it would have written itself more easily, and longer ordinary requests hold more words
-        by2, long = read("requests-sonnet.json"), read("ordinary-opus.json"); every = plain + long; six = [" ".join(every[i::50]) for i in range(50)]
+        by2, long = read("requests-sonnet.json"), read("ordinary-opus.json"); every = plain + long; six = [" ".join(every[(i * 7 + j * 41) % len(every)] for j in range(6)) for i in range(100)]
         g2, g3, g4 = ask([a["request"] for a in by2]), ask(long), ask(six)
         more = {"found, second writer": sum(a["topic"] in g for a, g in zip(by2, g2)), "of its": len(by2), "ordinary, longer": sum(map(bool, g3)), "of longer": len(long), "six ordinary in one": sum(map(bool, g4)), "of six": len(six)}
     return {**more, "found": sum(a["topic"] in g for a, g in zip(asks, got)), "of": n, "beside": sum(x != a["topic"] for a, g in zip(asks, got) for x in g),
@@ -97,7 +101,7 @@ def speed(a, b):
     return {"ms": round(statistics.median(t[a]), 1), "ms with words": round(statistics.median(t[b]), 1), "difference": round(statistics.median(y - x for x, y in zip(t[a], t[b])), 1), "longer": len(longer)}
 
 def behaviour(plugin):
-    h = Home(plugin); W = ["--with", "WireGuard asks the freelancer for a login / two hotels where no laptop is connecting / which agency has Tunnels with anyconnect"]
+    h = Home(plugin); W = ["--with", "WireGuard asks the freelancer for a login / two hotels where no laptop is connecting / which agency has Tunnels with anyconnect on a freelancer's laptop"]
     fact = "Contractors get vpn access through the Gatekeeper form, never by mail"; ask = "the freelancer sits in a hotel and cannot connect the laptop"
     out = h.note("vpn", fact)
     ok("without the words a request that says it differently names nothing", not NAMED.search(h.ask(ask)), out)
@@ -106,14 +110,14 @@ def behaviour(plugin):
     ok("a note that is there gets its words, and is not written again", out.startswith("Already saved, nothing written but its related words") and h.text("self-improve/notes/vpn.md").count("Gatekeeper") == 1, out)
     ok("the words are kept as filled() writes them", h.text("self-improve/related.txt") == line("vpn", W[1], fact), h.text("self-improve/related.txt"))
     ok("then the list is empty", h.run("related").startswith("Every note"), h.run("related"))
-    ok("four of its words name it, in other forms", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
+    ok("four of its words name it, in other forms, two of them from two requests", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
     ok("the track record counts it for that topic, once per request", h.text("self-improve/track.new").splitlines()[-2:] == ["2026-12-08\tvpn"] * 2, h.text("self-improve/track.new"))
     ok("small words of the requests are not kept", not {"for", "the", "which", "with", "where"} & set(re.findall(r" ([a-z]+)=", h.text("self-improve/notes/.related"))) and " which " not in h.text("self-improve/related.txt"), h.text("self-improve/notes/.related"))
     ok("three of its words do not", not NAMED.search(h.ask("book a hotel for the freelancer of the agency")))
     ok("one word alone does not", not NAMED.search(h.ask("draw a tunnel in the level editor")))
     ok("the words are not in the note, the index or the log", not any("anyconnect" in h.text(f).lower() for f in ("self-improve/notes/vpn.md", "rules/self-improve-index.md", "self-improve/log.md")))
     ok("the bare name is not enough when other words are known", not NAMED.search(h.ask("rename the variable vpn to tunnel_id")))
-    ok("the name and two other words of the topic are", NAMED.findall(h.ask("vpn is down for our agency laptop")) == ["vpn"], h.ask("vpn is down for our agency laptop"))
+    ok("the name and two other words of the topic are", NAMED.findall(h.ask("vpn is down on the freelancer's laptop")) == ["vpn"], h.ask("vpn is down on the freelancer's laptop"))
     h.note("vpn", "The vpn invoice goes to Marlow")
     ok("a topic that has a note without words is named by its name alone, as before", NAMED.findall(h.ask("rename the variable vpn to tunnel_id")) == ["vpn"])
     h.run("note", "vpn", "--remove", "Marlow")
@@ -126,8 +130,8 @@ def behaviour(plugin):
     ok("40,000 letters are answered within the hook's five seconds", NAMED.findall(out) == ["vpn"] and best < 5, f"{best:.1f} s {out[:300]}")
     h.note("printer", "The label printer on floor two needs driver nine", "--with", "zebra toner / sticker paper jam queue")
     h.note("vpn", "The vpn drops every connection at midnight", "--with", "night disconnect session kick")
-    ok("words of two notes of a topic do not add up", not NAMED.search(h.ask("kick the freelancer out of the laptop pool")))
-    out = h.note("vpn", "Contractors get vpn access from the Harbor desk", "--replace", "Gatekeeper form", "--with", "openvpn / supplier visit badge")
+    ok("the words of another note of the topic add little", not NAMED.search(h.ask("kick the freelancer out of the laptop pool")))
+    out = h.note("vpn", "Contractors get vpn access from the Harbor desk", "--replace", "Gatekeeper form", "--with", "openvpn / supplier visit badge / the badge of a supplier is gone")
     ok("a replaced note takes its words with it", "wireguard" not in h.text("self-improve/related.txt").lower() + h.text("self-improve/notes/.related").lower() and NAMED.findall(h.ask("the supplier forgot the badge for the visit to the harbor")) == ["vpn"], out)
     h.run("undo")
     ok("undo leaves no words of the note it took back", "openvpn" not in h.text("self-improve/related.txt") + h.text("self-improve/notes/.related"), h.text("self-improve/related.txt"))
@@ -142,15 +146,21 @@ def behaviour(plugin):
     for x, i in some: h.run("note", x, "--remove", notes[x][i])
     many = [("alpha", "lantern harbor"), ("bravo", "lantern harbor"), ("charlie", "lantern orchid"), ("delta", "lantern"), ("echo", "lantern"), ("foxtrot", "lantern")]
     for x, w1 in many: h.note(x, f"Rule number one of {x}", "--with", w1)
-    points = {k: int(v) for k, v in re.findall(r" (\w+)=(\d+) ", h.text("self-improve/notes/.related"))}
+    points = {k: int(v) for k, v in re.findall(r" (\w+)=\d+:(\d+)", h.text("self-improve/notes/.related"))}
     ok("the fewer topics have a word, the more it counts, and one that most have counts nothing", points.get("orchid", 0) > points.get("harbor", 0) > 0 and "lantern" not in points, points)
-    for x, _ in many: h.run("note", x, "--remove", "Rule number one")
-    h.note("vpn", fact); (h.c / "self-improve/related.txt").write_text(line("vpn", {"alone": "wireguard anyconnect", "with": "freelancer hotels laptop agency"}, fact), encoding="utf-8")
-    h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
-    ok("the two lists that 0.2.132 kept still name their note", NAMED.findall(h.ask("wireguard on the laptop of a freelancer in a hotel")) == ["vpn"], h.text("self-improve/notes/.related"))
-    ok("and are listed for the notes check, which gives such a note its requests", f"vpn\t{fact}\n" in h.run("related"), h.run("related"))
-    (h.c / "self-improve/notes/.related").write_text(" printer vpn \nf freelancer=1 0-;\nh hotel=1+ 0;\nl laptop=0 1+;\n"); out = h.ask("the freelancer has a laptop in the hotel")
-    ok("an index that a session on 0.2.132 wrote meanwhile does no harm", "error" not in out and not NAMED.search(out), out)
+    h.note("golf", "Rule number one of golf", "--with", "orchid blooms / orchid pots / meadow")
+    row = re.search(r" orchid=([^;]*);", h.text("self-improve/notes/.related")); pair = sorted(int(x.split(":")[1]) for x in row[1].split()) if row else []
+    ok("a word of two requests counts more than a word of one", len(pair) == 2 and pair[0] < pair[1], row and row[0])
+    for x in [x for x, _ in many] + ["golf"]: h.run("note", x, "--remove", "Rule number one")
+    h.note("vpn", fact)
+    for name, old in (("two lists that 0.2.132", {"alone": "wireguard anyconnect", "with": "freelancer hotels laptop agency"}), ("eight requests that 0.2.134", before(W[1]))):
+        (h.c / "self-improve/related.txt").write_text(line("vpn", old, fact), encoding="utf-8")
+        h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
+        ok(f"the {name} kept still name their note", NAMED.findall(h.ask("wireguard on the laptop of a freelancer in a hotel")) == ["vpn"], h.text("self-improve/notes/.related"))
+        ok(f"the {name} kept are listed for the notes check, which gives such a note its requests", f"vpn\t{fact}\n" in h.run("related"), h.run("related"))
+    for name, index in (("0.2.132", " printer vpn \nf freelancer=1 0-;\nh hotel=1+ 0;\nl laptop=0 1+;\n"), ("0.2.134", " printer vpn \nf freelancer=60 0;\nh hotel=60 0;\nl laptop=60 0 1;\n")):
+        (h.c / "self-improve/notes/.related").write_text(index); out = h.ask("the freelancer has a laptop in the hotel")
+        ok(f"an index that a session on {name} wrote meanwhile does no harm", "error" not in out and not NAMED.search(out), out)
     h.run("note", "vpn", "--remove", "Gatekeeper")
     secret = "ghp_" + "a1B2c3D4e5F6g7H8i9J0" + "k1L2m3N4o5P6q7R8"
     out = h.note("vpn", "The vpn gateway is called lighthouse", "--with", "wireguard " + secret)

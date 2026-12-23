@@ -64,22 +64,22 @@ One fact per line. Each line has to make sense on its own in any repo, so it nam
 
 ## Requests that need the note
 
-A topic that is not loaded is named to a later session when the request sounds like it. So the command also takes eight requests that need this note, as they would be typed by people who have forgotten it; their words are kept beside the note, not in it. Give them with every note, except under `working-style`, `conventions`, `about-me` and `repo`, which are always loaded.
+A topic that is not loaded is named to a later session when the request sounds like it. So the command also takes twelve requests that need this note, as they would be typed by people who have forgotten it; their words are kept beside the note, not in it. Give them with every note, except under `working-style`, `conventions`, `about-me` and `repo`, which are always loaded.
 
-- `--with "<eight requests>"`: 6 to 14 words each, with ` / ` between them, the most likely ones first. Write them as different people would type them on a working day, each about another situation and in other words than the ones before: tasks that would go against the note; a question who, when, where or how long; a complaint about what goes wrong, with what the person sees; the job around it; one that names an example or a product.
+- `--with "<twelve requests>"`: 6 to 14 words each, with ` / ` between them, the most likely ones first. Write them as different people would type them on a working day, each about another situation and in other words than the ones before: tasks that would go against the note; a question who, when, where or how long; a complaint about what goes wrong, with what the person sees; the job around it; one that names an example or a product.
 
 None of them names the topic, and none uses the note's own words where another word would do. Say the things, people, places and actions; leave out politeness, invented names and numbers, and use no quotes, `$` or backticks. Example, topic `vpn`, note "Contractors get vpn access through the Gatekeeper form, never by mail":
 
 ```
---with "give our agency partner an account for remote work / the freelancer cannot reach the intranet from home, what does he need / external designer starts monday, set up her network access / who approves it when someone from outside has to log in / wireguard asks the consultant for a login on her laptop / mail the supplier how to get onto our servers / temp worker sits in a hotel and nothing connects / write the first day checklist for people we hire by the hour"
+--with "give our agency partner an account for remote work / the freelancer cannot reach the intranet from home, what does he need / external designer starts monday, set up her network access / who approves it when someone from outside has to log in / wireguard asks the consultant for a login on her laptop / mail the supplier how to get onto our servers / temp worker sits in a hotel and nothing connects / write the first day checklist for people we hire by the hour / where do the auditors request credentials for their two weeks here / our translator can only open the wiki when she sits in the building / how long until a new subcontractor can reach the test environment / install anyconnect for the interim manager's own computer"
 ```
 
 ## Saving
 
-One command writes the note. Give it the topic, the eight requests, and the fact on its own line between the two `FACT` markers (several facts for the same topic: one command each, since each has its own requests; they fit in one call):
+One command writes the note. Give it the topic, the twelve requests, and the fact on its own line between the two `FACT` markers (several facts for the same topic: one command each, since each has its own requests; they fit in one call):
 
 ```
-bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --session ${CLAUDE_SESSION_ID} --with "<eight requests>" <<'FACT'
+bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --session ${CLAUDE_SESSION_ID} --with "<twelve requests>" <<'FACT'
 All LLM calls go through the Portkey gateway; never call providers directly
 FACT
 ```
@@ -89,7 +89,7 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
 - `--found "<check>"`: for a fact you worked out. The check is the cheapest read-only command or `file:line` that proves it; it marks the fact as second-hand and lets the notes check test it later.
 - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.
 - `--remove "<part of the line>"`: for "forget that" and for "undo that" after a save.
-- `--ok`: in ask mode, after the user has agreed to what was proposed, or at once when the reminder on this very message says that it is their yes. The command checks both: without either it writes nothing and prints the `Proposed:` line, which then ends your reply. Give the eight requests here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
+- `--ok`: in ask mode, after the user has agreed to what was proposed, or at once when the reminder on this very message says that it is their yes. The command checks both: without either it writes nothing and prints the `Proposed:` line, which then ends your reply. Give the twelve requests here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
 - `--answer "<their words>"`: in ask mode, together with `--ok`, when the line to replace or remove is one the user told you. It takes words from the message in which they agreed; the command compares them with that message and refuses without them. `undo` takes it as well. An edit of the file by hand is refused the same way.
 - `--asked`: while saving is paused or switched off for the repo, for the one thing the user asked in so many words to be remembered ("remember this one though"). Without it the command declines. It prints the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`; end your reply with both.
 
