@@ -184,13 +184,13 @@ if __name__ == "__main__":
     if a.show or a.set: sys.exit()
     # What this version reaches on this set, less a little: the rule was chosen on it, so this holds a level and proves none (dev/meaning/README.md).
     none = scores["no words"]; asks = read("requests.json") + read("requests-sonnet.json")
-    ok("the set: 220 requests over 30 topics, none sharing a word with its note", len(asks) == 220 and not [x for x in asks if shared(x["request"], x["topic"], read("notes.json")[x["topic"]][x["note"]])])
+    ok("the set: 200 requests over 30 topics, none sharing a word with its note", len(asks) == 200 and not [x for x in asks if shared(x["request"], x["topic"], read("notes.json")[x["topic"]][x["note"]])])
     ok("without words hardly any is found", none["found"] <= 2, none)
-    for w, least, second in (("opus", 82, 45), ("sonnet", 84, 60)):
+    for w, least, second in (("opus", 72, 50), ("sonnet", 75, 66)):
         s = scores.get(w, none)
-        ok(f"with the words of {w} at least {least} of 120 are found, and {second} of the second writer's 100", s["found"] >= least and s["found, second writer"] >= second, s)
+        ok(f"with the words of {w} at least {least} of 100 are found, and {second} of the second writer's 100", s["found"] >= least and s["found, second writer"] >= second, s)
         ok(f"with the words of {w} no request that shares words with its note is served worse", s["same"] >= none["same"] and s != none, s)
-        ok(f"with the words of {w} no more ordinary requests get a note than when this was written", s["ordinary"] <= {"opus": 8, "sonnet": 12}[w] and s["ordinary, longer"] <= none["ordinary, longer"], s)
+        ok(f"with the words of {w} no more ordinary requests get a note than with 0.2.134", s["ordinary"] + s["ordinary, longer"] <= {"opus": 8, "sonnet": 10}[w], s)
         ok(f"with the words of {w} most long requests about other things get none", s["six ordinary in one"] <= s["of six"] / 2, s)
     behaviour(a.plugin)
     bad = [x for x in results if not x[1]]
