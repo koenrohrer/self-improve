@@ -1,8 +1,8 @@
 diff --git a/dev/test_windows.py b/dev/test_windows.py
-index 64a379ed..c06cad8c 100644
+index 789a4a53..78f905f6 100644
 --- a/dev/test_windows.py
 +++ b/dev/test_windows.py
-@@ -394,6 +394,23 @@ def alone():
+@@ -394,6 +394,31 @@ def alone():
          r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
          with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
          ok(P + "five sessions that save at once lose nothing", (read("rules/race.md") or b"").count(b"- fact number") == 5, outs)
@@ -19,10 +19,18 @@ index 64a379ed..c06cad8c 100644
 +        (SI_ / "settings.md").write_bytes(b"mode: ask\n"); ask_ = f"$h = [IO.File]::Open({q(str(SI_ / 'settings.md'))}, 'Open', 'Read', 'None'); " + f"$s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/secret-guard.ps1'))}); Invoke-Expression ([regex]::Match($s, '(?ms)^function Test-Ask .*?^}}').Value); Test-Ask; $h.Close(); Test-Ask"
 +        rc, out, err = tool(sh, ask_, env, proj); (SI_ / "settings.md").write_bytes(b"mode: auto\n"); ok(P + "settings in use count as ask mode", out.split() == ["True", "True"] and not err, (out, err))
 +        # the lock is given back and taken by a third session just when its age is looked at: it is no old one
-+        rc, out, err = tool(sh, f"$SI = {q(str(t / 'lock'))}; $RULES = $SI; [void][IO.Directory]::CreateDirectory($SI); [IO.File]::WriteAllText(\"$SI/note.lock\", 'the second'); $script:first = $true; $s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/si.ps1'))}); foreach ($f in 'When-Free', 'Lock-Notes') {{ $v = [regex]::Match($s, \"(?ms)^function $f\\b.*?^}}\").Value.Replace('-lt 60;', '-lt 4;').Replace('[IO.File]::GetLastWriteTimeUtc(', '(Age-Of '); if ($v) {{ Invoke-Expression $v }} }}; "
++        lock_ = f"$SI = {q((t / 'lock').as_posix())}; $RULES = $SI; [void][IO.Directory]::CreateDirectory($SI); $s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/si.ps1'))}); foreach ($f in 'When-Free', 'Lock-Notes', 'Next-Turn', 'Unlock-Notes') {{ $v = [regex]::Match($s, \"(?ms)^function $f\\b.*?^}}\").Value%s; if ($v) {{ Invoke-Expression $v }} }}; "
++        rc, out, err = tool(sh, lock_ % ".Replace('-lt 7500', '-lt 100').Replace('[IO.File]::GetLastWriteTimeUtc(', '(Age-Of ')" + "[IO.File]::WriteAllText(\"$SI/note.lock\", 'the second'); $script:first = $true; "
 +                                "function Age-Of($f) { if (-not $script:first) { return [IO.File]::GetLastWriteTimeUtc($f) }; $script:first = $false; [IO.File]::Delete($f); $a = [IO.File]::GetLastWriteTimeUtc($f); [IO.File]::WriteAllText($f, 'the third'); $a }; "
-+                                "Lock-Notes; [IO.File]::ReadAllText(\"$SI/note.lock\"); [IO.File]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes", env, proj)
++                                "Lock-Notes; [IO.File]::ReadAllText(\"$SI/note.lock\"); [IO.File]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes; Unlock-Notes", env, proj)
 +        ok(P + "a lock that has just been given back is not an old one, and an old one is taken over", out.split() == ["False", "the", "third", "True"] and not err, (out, err))
++        # one session waits, and the one that has the lock gives it back and wants it again at once, five times over: the one that waited is next
++        rc, out, err = tool(sh, lock_ % "" + "$said = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); $other = \"param(`$said, `$SI) `$RULES = `$SI`n\" + ((Get-Item function:When-Free, function:Lock-Notes, function:Next-Turn, function:Unlock-Notes | ForEach-Object { \"function $($_.Name) { $($_.Definition) }\" }) -join \"`n\") + \"`nif (Lock-Notes) { [void]`$said.Add('waited'); Unlock-Notes }\"; "
++                                "foreach ($i in 1..5) { [void](Lock-Notes); $p = [PowerShell]::Create().AddScript($other).AddArgument($said).AddArgument($SI); $a = $p.BeginInvoke(); [Threading.Thread]::Sleep(700); Unlock-Notes; if (Lock-Notes) { [void]$said.Add('again') }; Unlock-Notes; [void]$p.EndInvoke($a) }; $said -join ' '", env, proj)
++        ok(P + "whoever waits for the lock is next, not the session that just had it", out.split() == ["waited", "again"] * 5 and not err, (out, err))
++        # a session that was stopped in its turn does not stop the queue
++        rc, out, err = tool(sh, lock_ % "" + "$n = \"self-improve $($SI.ToLowerInvariant())\"; $keep = New-Object Threading.Mutex($false, $n); & (Get-Process -Id $PID).Path -NoProfile -Command \"`$m = New-Object Threading.Mutex(`$false, '$n'); `$m.WaitOne(0); [Environment]::Exit(0)\"; $w = [Diagnostics.Stopwatch]::StartNew(); Lock-Notes; $w.ElapsedMilliseconds -lt 3000; Unlock-Notes", env, proj)
++        ok(P + "a session that was stopped in its turn does not stop the others", out.split() == ["True"] * 3 and not err, (out, err))
          # the check for secrets broken: nothing is saved unchecked, and the rest goes on
          sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
          ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}

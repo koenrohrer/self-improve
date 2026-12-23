@@ -1,10 +1,13 @@
-# Experiment 259: a notes file that is in use on Windows without Git Bash
+# Second attempt of experiment 259: a notes file that is in use on Windows without Git Bash
 
-Written on 2026-12-22, before the counted run, on 1bdfaf77 (the lock's two ways, `dev/drafts/lock-ways`). The commits of `side/stack-133` are counted, one per change of 0.2.133.
+Written on 2026-12-23, before its counted run, on 434ef4d2 (`side/base-133i`). `e259b` in the names is a stand-in: the session that counts gives the number.
+
+**This is a second attempt.** The first one failed: experiment 259 on 2026-12-23, seeds 8571 to 8573 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)). Condition 1 did not hold: with PowerShell 5.1, seed 8573, 2 of 3,600 saves in v were refused with "Not saved: another session is writing notes and did not finish. Try again." No save was lost, and conditions 2 to 5 held. The change was left out of 0.2.133.
+What is different now: the lock has a queue. The conditions 1 to 5 are the ones of the first attempt, on more saves; condition 6 is new. No seed is used twice.
 
 ## Question
 
-A check with five sessions that save at once failed on GitHub: four saved, the fifth said "Nothing changed: ... The process cannot access the file". Who holds the file, and does the repair end it without a wrong answer?
+A check with five sessions that save at once failed on GitHub: four saved, the fifth said "Nothing changed: ... The process cannot access the file". Who holds the file, and does the repair end it without a wrong answer, and without a session that is left waiting?
 
 ## Who holds it (r alone and r against v, seeds 71 to 77, Windows Server 2025, PowerShell 5.1 and 7)
 
@@ -13,15 +16,37 @@ A check with five sessions that save at once failed on GitHub: four saved, the f
   It also explains one save in a trial that was answered with "Saved" and was not there; that one was not caught in the act.
 - **Not the virus scanner there:** its real-time part is off on GitHub's machines. On an ordinary computer it may hold a file too; that was not seen. In 3 of the saves with the repair, something that was not one of ours held the note for a moment while it was replaced.
 
+## Why a session was refused in the first attempt
+
+Measured with `holders.py` on the version that failed (5212a981), PowerShell 5.1, seeds 100 to 1617: 16 machines, 172,800 saves, each time the lock was taken or given back noted with the machine's clock ([run](https://github.com/koenrohrer/self-improve/actions/runs/51252642475)). 9 saves were refused.
+
+| seed | waited | turns the others took meanwhile | most by one of them | longest single hold |
+|---|---|---|---|---|
+| 1309 | 7.9 s | 11 | 4 | 1.2 s |
+| 1301 | 7.9 s | 17 | 7 | 1.9 s |
+| 1301 | 7.7 s | 6 | 3 | 1.9 s |
+| 1309 | 7.5 s | 7 | 3 | 1.6 s |
+| 1411 | 7.5 s | 21 | 6 | 0.7 s |
+| 1411 | 7.5 s | 18 | 8 | 0.8 s |
+| 1309 | 7.5 s | 14 | 5 | 1.0 s |
+| 1015 | 7.5 s | 22 | 7 | 1.6 s |
+| 1411 | 7.3 s | 11 | 4 | 1.3 s |
+
+- **Nobody held the lock for the whole time.** The longest single hold was at most a quarter of the wait.
+- **The session was left out.** The lock is held about nine tenths of the time when five save without a pause, and whoever happens to look in a free moment gets it. In these nine cases one of the others came back 3 to 8 times while one waited.
+- **And the disk was slow for a spell.** A save normally holds the lock for 0.06 s, here often for 0.3 to 1.9 s, always while a file was being replaced. That is why it happens on some machines only: 9 refusals in 4 of 288 rounds. It fits the 87 seconds of the failed round.
+- Each alone is harmless: in the same data, four holds in a row took 5.6 s at most, under the limit of about 7.5.
+
 ## Arms
 
-- **r:** cb14877f, with the changes of 0.2.133 up to the lock's two ways (258). **v:** 5212a981 on `side/stack-133b`, the commit behind it: `win/si.ps1` and `win/secret-guard.ps1`.
-- Every read and write of a note, the history, the log, the settings, the list of repos and a session's pause waits for up to about 2 seconds, 50 thousandths at a time, when the file is in use or gone for an instant. `win/copilot.ps1` and `win/own.ps1` read notes with the same function.
-- A lock that was just given back is not an old one. A session that waits for the lock looks every 25 thousandths of a second instead of every 100, for as long as before or a little longer.
-- If the note is written and the history or the log is not, the answer says so. Before it said "Nothing changed".
-- The guard took settings it could not read for "no ask mode", and skipped the lock on told lines. It waits, and then counts them as ask mode.
+- **r:** 434ef4d2, the joint state without this change. **v:** e6a45525 on `side/file-in-use-2`: `win/si.ps1` and `win/secret-guard.ps1`.
+- **New: a queue for the lock.** A session first takes a place in a queue that Windows keeps (a named mutex), and only the first one looks for the lock file. So each of the others goes first once at most. The file stays the lock, for the bash script too. When a session is stopped in its turn, Windows gives the turn to the next.
+- **The waiting time changed as well:** up to 15 s in the queue, and then up to 7.5 s for the file, as in the first attempt. Why: with the queue and the old limit for both together, 0 of 172,800 were refused, but the longest wait was 6.5 s, all of it four slow holds in a row. In the queue there are only sessions that are alive.
+- As in the first attempt: every read and write of a note, the history, the log, the settings, the list of repos and a session's pause waits for up to about 2 seconds when the file is in use or gone for an instant. A lock that was just given back is not an old one. If the note is written and the history or the log is not, the answer says so. The guard counts settings that it cannot read as ask mode.
 
-## Seen before the plan, r against v
+## Seen before the plan
+
+**In the first attempt** (seeds 74 to 80, r and v as they were then):
 
 | | r | v |
 |---|---|---|
@@ -30,36 +55,55 @@ A check with five sessions that save at once failed on GitHub: four saved, the f
 | said "Saved", not there | 0 of 4,800 | 1 of 2,400 before the repair of the lock, 0 of 2,400 after it |
 | held for 0 to 5 s: said "Nothing changed", but it was | in every late case of 3 of 6 ways | 0 |
 
-A save took as long as before: 600 took 28 to 72 seconds in both.
+**Now, the queue** (`holders.py`, the same 16 seeds, PowerShell 5.1):
 
-**First trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51228469000), seeds 8581 to 8583, `run.yml` and `judge.py`), with v as it was then (2e38a079): conditions 2 to 5 held, **condition 1 failed**.
-- With PowerShell 5.1, 2 of the 3,600 saves in v were refused with "Not saved: another session is writing notes and did not finish. Try again." (r: 9 of 3,600 failed, for the reasons above). None was lost or answered wrongly. Two at once in the lock: r 74 of 10,017, v 0 of 9,900.
-- **Why:** a waiting session looked at the lock 60 times, every 100 thousandths of a second. When four others save without a pause, it could be left out each time. [Measured](https://github.com/koenrohrer/self-improve/actions/runs/51233949171) with seeds 8591 to 8596: v refused 1 of 14,400, and the lock was then 24 thousandths of a second old, so nobody was stuck. The longest wait that succeeded was 5.7 seconds.
-- **Repaired, and in v now (5212a981):** it looks every 25 thousandths, 240 times. The conditions stayed as they were.
+| | first attempt's v | with the queue, 7.5 s in all | v |
+|---|---|---|---|
+| refused | 9 of 172,800 | 0 of 172,800 | 0 of 172,800 |
+| longest wait | 7.8 s, then refused | 6.5 s | 7.9 s |
+| turns of one other while a session waited 3 s or more | up to 19 | 1 | 1 |
+| | [run](https://github.com/koenrohrer/self-improve/actions/runs/51252642475) | [run](https://github.com/koenrohrer/self-improve/actions/runs/51257705313) | [run](https://github.com/koenrohrer/self-improve/actions/runs/51263835894) |
 
-**After the repair:** in the same measurement 0 of 14,400 saves were refused, the longest wait was 3.7 seconds, and never were two in the lock at once (0 of 17,940).
-[The whole trial again](https://github.com/koenrohrer/self-improve/actions/runs/51235122023), seeds 8587 to 8589, on 2e38a079 with the repair as a patch, which is the plugin of 5212a981: conditions 1 to 4 held. v refused 0 of 3,600 saves, r 7; two at once in v 0 of 9,182, in r 41 of 11,263.
-Condition 5 did not hold there: besides `docs`, `windows (check)` was red, over one time limit in `dev/test_team.py` (2.54 against 1.07 seconds). That test does not use a file that is changed here, and it passed in the two other runs of that evening. It was not repeated.
+In the last of these runs the disk stood still for 7.7 seconds once (the plain write of a small file by another program took 6.4 seconds then). Four sessions waited 7.8 to 7.9 seconds and were saved; with the old limit they would have been refused. So a hold of several seconds does happen, but it was not what refused the nine.
+
+**Trial of the count itself** ([run](https://github.com/koenrohrer/self-improve/actions/runs/51260717206)), seeds 8601 to 8608, with this `run.yml` and `judge.py` and all script checks: all six conditions held.
+
+| | r | v |
+|---|---|---|
+| PowerShell 5.1: saves not made | 63 of 19,200 | 0 of 19,200 |
+| PowerShell 7: saves not made | 62 of 19,200 | 0 of 19,200 |
+| said "Saved", not there | 7 of 38,400 | 0 of 38,400 |
+| slow disk: saves not made | 294 of 1,920, 288 of them left out | 0 of 1,920 |
+| two in the lock at once | 155 of 27,925 | 0 of 23,651 |
+
+600 saves took 20 to 83 seconds in v (middle 31) and 25 to 63 in r (middle 39). The judge was tried on 386 damaged copies of these logs and said NO each time.
 
 **Git Bash** (seeds 78 to 80), not changed: 450 saves by five sessions, none refused, none lost. When another program holds the note or the notes page, it says that it could not be written, and nothing is lost: 366 and 366 tries, let go at 61 different times. It does not wait. When the history or the log is held, it says "Saved" and not that undo or the log does not know it.
 **The notes page** exists with bash only.
 
 ## Counting
 
-`probe.py <plugin of r> <plugin of v>` with SEED 8571, 8572 and 8573, SHELLS "powershell pwsh", ROUNDS 120. On GitHub's Windows Server 2025 only, a machine for each PowerShell. No model, no account. `run.yml` holds the job, `judge.py <folder>` reads the logs, those of `checks.yml` too, and applies the conditions below.
+`probe.py <plugin of r> <plugin of v>` with SEED 8611 to 8618, a machine for each seed and PowerShell, ROUNDS 120, TIMES_ALL 4. On GitHub's Windows Server 2025 only. No model, no account. That is 19,200 saves by five sessions for each arm and PowerShell, against 1,800 in the first attempt. `run.yml` holds the job, `judge.py <folder>` reads the logs, those of `checks.yml` too, and applies the conditions below.
+New in the probe is the part `slow`: the same five sessions, 24 saves each, and every one keeps the lock 0.8 seconds longer, as on a machine with a slow disk. So the count does not depend on GitHub giving it such a machine.
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.133** if all of these hold, over the three seeds together:
+**Released in the version after 0.2.133** if all of these hold, over all seeds together:
 1. v: every save by the five processes is answered with "Saved" and is there;
 2. v: never two in the lock at once; r: at least once, otherwise the hole is not the one above;
 3. v: in `held` no answer begins with "SAID" or "OLD", and nothing is lost;
 4. v: a file let go within 1.5 seconds: the save is whole;
-5. every script check passes, but for `docs` over the release texts.
-How many saves fail in r is reported, not judged: it is a matter of luck.
+5. every script check passes, but for `docs` over the release texts;
+6. with the slow disk, v: every save is answered with "Saved" and is there; r: at least one is refused with "another session is writing notes", otherwise the part does not show the fault.
+How many saves fail in r is reported, not judged.
 
 ## What this cannot show
 
+- A disk so slow that four saves take more than 15 seconds: the fifth session is refused then. The same with many more than five sessions.
+- **With Git Bash there is no queue**, and a session there and one without it are not in line with each other: they share the lock file only. Not tried here.
+- Sessions that run as different Windows users or with different rights may have no common queue. Then the file alone decides, as in the first attempt. Not tried.
+- Windows does not promise the order of its queue. In what was measured it was kept.
+- A lock file left by a session that was stopped: the next one waits 7.5 seconds and is refused, for a minute, as before; a session behind it in the queue waits longer than before until it is told.
 - A file that stays in use for longer than about two seconds: the save is refused, or says what is missing.
 - How often this happens on an ordinary computer. Five sessions that save without a pause are not one.
 - Two sessions that take over a lock older than a minute in the same instant, after a crash. The code allows it; not tried.
