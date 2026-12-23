@@ -91,11 +91,12 @@ def held_one(plugin, shell, which, way, secs, old="alpha beta gamma".split()):
     if not hist[0]: return "OLD HISTORY LOST, answer: " + first[:60], took
     if first.startswith("Saved: "): return ("saved, all there" if new and hist[1] and log else "SAID SAVED, missing in: " + " ".join(n for n, x in (("note", new), ("history", hist[1]), ("log", log)) if not x)) + ("" if "race.md" in first else ", in another file"), took
     return ("refused, nothing changed" if not new else "changed and said so" if "were changed" in first else "SAID NOTHING CHANGED, but it was"), took
+TIMES = [float(x) for x in os.environ["TIMES"].split()] if "TIMES" in os.environ else [s / 2 for s in range(11)]
 def held(plugin, shell):
     out = {}
     with ThreadPoolExecutor(4) as pool:
         for which in ("note", "history", "log") + (("page",) if shell == "bash" else ()):
-            for way in OPEN: out[f"{which}, {way}"] = [pool.submit(held_one, plugin, shell, which, way, s / 4) for s in range(0, 22, 2)]
+            for way in OPEN: out[f"{which}, {way}"] = [pool.submit(held_one, plugin, shell, which, way, s) for s in TIMES]
         return {k: dict(collections.Counter(j.result()[0] for j in v)) for k, v in out.items()}
 BASH = r"C:\Program Files\Git\bin\bash.exe"
 def bash_saves(plugin):
@@ -103,7 +104,7 @@ def bash_saves(plugin):
     t = Path(tempfile.mkdtemp(prefix="use ")); home = t / "home"; (home / ".claude/self-improve").mkdir(parents=True); (home / ".claude/rules").mkdir(); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\ncap: 9999\npage_refresh: off\n"); env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home)}; env.pop("CLAUDE_CODE_SESSION_ID", None); t0 = time.time(); n_ = max(8, ROUNDS // 4)
     def worker(i): return [(f"race{j % 4}", f"{i}-{j}", (subprocess.run([BASH, (plugin / "hooks/si.sh").as_posix(), "note", f"race{j % 4}"], input=f"fact number {i}-{j}\n".encode(), capture_output=True, env=env, cwd=t).stdout.decode("utf-8", "replace").splitlines() or [""])[0]) for j in range(n_)]
     with ThreadPoolExecutor(N) as pool: says = sum(pool.map(worker, range(N)), [])
-    notes = {x.stem: x.read_text(encoding="utf-8") for x in (home / ".claude/rules").glob("race*.md")}; there = lambda x: f"- fact number {x[1]} (" in notes.get(x[0], ""); shutil.rmtree(t, ignore_errors=True)
+    notes = {x.stem: x.read_text(encoding="utf-8") for d_ in ("rules", "self-improve/notes") for x in (home / ".claude" / d_).glob("race*.md")}; there = lambda x: f"- fact number {x[1]} (" in notes.get(x[0], ""); shutil.rmtree(t, ignore_errors=True)
     return {"saves": len(says), "said Saved": sum(x[2].startswith("Saved") for x in says), "said Saved, not there": sum(x[2].startswith("Saved") and not there(x) for x in says), "said another thing": dict(collections.Counter(x[2][:100] for x in says if not x[2].startswith("Saved"))), "files": sorted(notes), "seconds": round(time.time() - t0)}
 d = subprocess.run(["powershell", "-NoProfile", "-Command", "try { $s = Get-MpComputerStatus; \"real-time $($s.RealTimeProtectionEnabled), service $($s.AMServiceEnabled)\" } catch { 'no answer' }"], capture_output=True, text=True).stdout.strip()
 print(json.dumps({"part": "machine", "seed": SEED, "virus scanner": d, "processors": os.cpu_count()}), flush=True)
