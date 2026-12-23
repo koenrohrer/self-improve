@@ -1,8 +1,8 @@
 diff --git a/dev/test_windows.py b/dev/test_windows.py
-index 583d81af..3aed3d38 100644
+index 64a379ed..c06cad8c 100644
 --- a/dev/test_windows.py
 +++ b/dev/test_windows.py
-@@ -393,6 +393,23 @@ def alone():
+@@ -394,6 +394,23 @@ def alone():
          r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
          with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
          ok(P + "five sessions that save at once lose nothing", (read("rules/race.md") or b"").count(b"- fact number") == 5, outs)

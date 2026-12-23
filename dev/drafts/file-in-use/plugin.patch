@@ -1,8 +1,8 @@
 diff --git a/hooks/win/secret-guard.ps1 b/hooks/win/secret-guard.ps1
-index 871a3f8a..9b17626f 100644
+index b3555721..094d179e 100644
 --- a/hooks/win/secret-guard.ps1
 +++ b/hooks/win/secret-guard.ps1
-@@ -46,7 +46,11 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
+@@ -64,7 +64,11 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
  
  function Test-Ask {      # does the user want to be asked before a note is written
    foreach ($h in $env:HOME, $env:USERPROFILE) {
@@ -16,7 +16,7 @@ index 871a3f8a..9b17626f 100644
    }
    return $false
 diff --git a/hooks/win/si.ps1 b/hooks/win/si.ps1
-index 917b960d..e454be55 100644
+index f4d83aac..040c2ce1 100644
 --- a/hooks/win/si.ps1
 +++ b/hooks/win/si.ps1
 @@ -18,10 +18,13 @@ $UTF8 = New-Object Text.UTF8Encoding($false, $true)      # no byte-order mark, a
@@ -34,7 +34,7 @@ index 917b960d..e454be55 100644
    try { $t = $UTF8.GetString($b) } catch { throw "$f is not saved as UTF-8, so it was left alone. Save it as UTF-8 in an editor first." }
    if ($t.StartsWith([string][char]0xFEFF, [StringComparison]::Ordinal)) { $r.bom = $true; $t = $t.Substring(1) }
    if ($t -eq '') { return $r }
-@@ -38,14 +41,17 @@ function Write-Note([string]$f, $lines, $form = @{}) {      # through a file bes
+@@ -38,24 +41,28 @@ function Write-Note([string]$f, $lines, $form = @{}) {      # through a file bes
    $tmp = "$SI/write.tmp.$PID"
    try {
      [IO.File]::WriteAllText($tmp, $t, $UTF8)
@@ -57,16 +57,20 @@ index 917b960d..e454be55 100644
    return @($l | ForEach-Object { if ($_.EndsWith("`r", [StringComparison]::Ordinal)) { $_.Substring(0, $_.Length - 1) } else { $_ } })
  }
  function Setting([string]$k, [string]$v) { foreach ($l in (Lines $SETTINGS)) { if ($l -cmatch "^\s*-?\s*${k}:\s*(.*\S)\s*`$") { $v = $Matches[1] } }; return $v }
-@@ -54,7 +60,8 @@ function Lock-Notes {      # the bash script's lock: a file that only one can cr
+ function Shared([string]$name) { return [regex]::Match([IO.File]::ReadAllText("$ROOT/hooks/si.sh"), "(?m)^$name='([^'\n]*)'\r?`$").Groups[1].Value }      # NAME='...' in si.sh
+ function Lock-Notes {      # the bash script's lock: a file that only one can create. Waits up to about 6 seconds and takes over one older than a minute
    [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
-   for ($i = 0; $i -lt 60; $i++) {
+-  for ($i = 0; $i -lt 60; $i++) {
++  for ($i = 0; $i -lt 240; $i++) {
      try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
 -    if ([IO.File]::Exists("$SI/note.lock") -and ([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
+-    [Threading.Thread]::Sleep(100)
 +    $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
 +    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
-     [Threading.Thread]::Sleep(100)
++    [Threading.Thread]::Sleep(25)      # look often: with 100 a session among five that save without a pause was at times left out for 6 seconds
    }
    return $false
+ }
 @@ -136,12 +143,12 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
          $x = [string](& $git -C $top rev-parse --git-path info/exclude 2>$null); if (-not [IO.Path]::IsPathRooted($x)) { $x = "$top/$x" }
          [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($x))
@@ -116,7 +120,7 @@ index 917b960d..e454be55 100644
    if ($word -ceq 'paused') { 'Saving paused for this session. Say "resume saving" to turn it back on.' } else { 'Saving resumed.' }
  }
  
-@@ -442,6 +449,6 @@ try {
+@@ -443,6 +450,6 @@ try {
      default { "This part of the plugin needs Git for Windows (https://git-scm.com/downloads/win). Here: note, history, undo, pause, resume."; exit 64 }
    }
  } catch {
