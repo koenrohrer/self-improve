@@ -1,46 +1,46 @@
-diff --git a/.github/workflows/checks.yml b/.github/workflows/checks.yml
-index 56e26db6..23b0e1c1 100644
---- a/.github/workflows/checks.yml
-+++ b/.github/workflows/checks.yml
+diff --git b/.github/workflows/checks.yml a/.github/workflows/checks.yml
+index 6ec9e34..e35952b 100644
+--- b/.github/workflows/checks.yml
++++ a/.github/workflows/checks.yml
 @@ -16,7 +16,7 @@ jobs:
        fail-fast: false
        matrix:
          os: [ubuntu-26.04, ubuntu-24.04, macos-15]
--        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try, test_sync, test_meaning]
-+        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try, test_sync, test_meaning, test_first_note]
+-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_stale, test_try, test_sync, test_meaning, test_real]
++        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_stale, test_try, test_sync, test_meaning, test_first_note, test_real]
      runs-on: ${{ matrix.os }}
      timeout-minutes: 15
      steps:
-diff --git a/dev/check.py b/dev/check.py
-index 851d33ba..af567002 100644
---- a/dev/check.py
-+++ b/dev/check.py
+diff --git b/dev/check.py a/dev/check.py
+index b1f5b76..44ab983 100644
+--- b/dev/check.py
++++ a/dev/check.py
 @@ -175,7 +175,7 @@ def main(words, times=False, save=None, changed=False, si=False):
      print(f"{len(res) - len(bad)}/{len(res)} passed in {len(todo)} of {len(p.own)} sections, {time.time() - t0:.0f} s", flush=True)
      if save: Path(save).write_text(json.dumps(res))
      if words or si: return bool(bad) or not todo
--    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_try.py", "test_meaning.py")))      # parts with a test file of their own
-+    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_try.py", "test_meaning.py", "test_first_note.py")))      # parts with a test file of their own
+-    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py")))      # parts with a test file of their own
++    with ThreadPoolExecutor(5) as ex: other = max(ex.map(lambda f: subprocess.run([sys.executable, "-B", str(HERE / f)]).returncode, ("test_import.py", "test_team.py", "test_track.py", "test_stale.py", "test_try.py", "test_meaning.py", "test_first_note.py")))      # parts with a test file of their own
      return bool(bad) or not todo or bool(other)
  
  if __name__ == "__main__":
-diff --git a/dev/release.py b/dev/release.py
-index 09f5538d..4016c909 100644
---- a/dev/release.py
-+++ b/dev/release.py
+diff --git b/dev/release.py a/dev/release.py
+index 4a41445..e4711a3 100644
+--- b/dev/release.py
++++ a/dev/release.py
 @@ -41,7 +41,7 @@ def page():
  def check():
      py = lambda f, *a, **env: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a, env=env)))
      cmd = lambda *a: (lambda: (lambda r: (r.returncode == 0, (r.stdout + r.stderr).strip().split("\n")[-1]))(sh(*a)))
--    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
-+    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "test_first_note": py("test_first_note.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
+-    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_stale": py("test_stale.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
++    jobs = {"test_docs, and with it every section of test_si": py("test_docs.py"), "test_secret_guard": py("test_secret_guard.py"), "test_import": py("test_import.py"), "test_team": py("test_team.py"), "test_track": py("test_track.py"), "test_stale": py("test_stale.py"), "test_try": py("test_try.py"), "test_sync, 20 of its 100 series": py("test_sync.py", SYNC_SERIES="20"), "test_meaning": py("test_meaning.py"), "test_first_note": py("test_first_note.py"), "self-test": cmd("bash", "plugin/hooks/si.sh", "--self-test"),
              "plugin validate": cmd("claude", "plugin", "validate", "plugin"), "secrets and personal data": scan, "notes page": page}
      def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
      # in three turns: the checks that time single calls must not wait for the others' programs
-diff --git a/dev/test_copilot_windows.py b/dev/test_copilot_windows.py
-index edbe696b..3e286701 100644
---- a/dev/test_copilot_windows.py
-+++ b/dev/test_copilot_windows.py
+diff --git b/dev/test_copilot_windows.py a/dev/test_copilot_windows.py
+index 7d123ab..b1743e0 100644
+--- b/dev/test_copilot_windows.py
++++ a/dev/test_copilot_windows.py
 @@ -66,7 +66,7 @@ def hooks(sh):
      plug = home / ".copilot/installed-plugins/_direct/self-improve \u00e9 [1]-39f8e696"; shutil.copytree(PLUGIN, plug); env = env_for(home, plug); me = str(plug / "hooks/win/si.ps1").replace("\\", "/")
      read = lambda rel: (C / rel).read_bytes() if (C / rel).exists() else None
@@ -50,11 +50,11 @@ index edbe696b..3e286701 100644
      ok(P + "the start answers in one JSON document", rc == 0 and not err and c, (rc, out[:500], err))
      ok(P + "the standing rules arrive, word for word", (PLUGIN / "context/standing-rules.md").read_text(encoding="utf-8").strip() in c, c[:400])
      ok(P + "the first session gets the welcome and the settings file", all(w in c for w in W.values()) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", c[-900:])
-diff --git a/dev/test_first_note.py b/dev/test_first_note.py
+diff --git b/dev/test_first_note.py a/dev/test_first_note.py
 new file mode 100644
-index 00000000..f8fe7bf4
+index 0000000..f8fe7bf
 --- /dev/null
-+++ b/dev/test_first_note.py
++++ a/dev/test_first_note.py
 @@ -0,0 +1,71 @@
 +#!/usr/bin/env python3
 +"""From install to a first saved, useful note: how many things does a new user do? Run: python3 dev/test_first_note.py
@@ -127,11 +127,11 @@ index 00000000..f8fe7bf4
 +shutil.rmtree(TOP, ignore_errors=True); bad = [r for r in results if not r[1]]
 +for n, _, d in bad: print("FAIL", n, "\n    ", d[:1500].encode("ascii", "backslashreplace").decode())
 +print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(bool(bad))
-diff --git a/dev/test_windows.py b/dev/test_windows.py
-index 96c7348f..5020775c 100644
---- a/dev/test_windows.py
-+++ b/dev/test_windows.py
-@@ -178,8 +178,8 @@ def alone():
+diff --git b/dev/test_windows.py a/dev/test_windows.py
+index b7ce3aa..881f2c1 100644
+--- b/dev/test_windows.py
++++ a/dev/test_windows.py
+@@ -320,8 +320,8 @@ def alone():
          # session start
          rc, out, err = say("SessionStart"); ok(P + "the rules arrive, word for word", rc == 0 and not err and out.strip() == (PLUGIN / "context/standing-rules.md").read_text(encoding="utf-8").strip(), (rc, out[:300], err))
          rc, out, err = say("SessionStart", 0, 1, source="startup")

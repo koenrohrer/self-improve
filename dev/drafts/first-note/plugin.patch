@@ -1,5 +1,5 @@
 diff --git a/hooks/lib/prompt.sh b/hooks/lib/prompt.sh
-index dba7a303..7d3ed464 100644
+index dba7a30..7d3ed46 100644
 --- a/hooks/lib/prompt.sh
 +++ b/hooks/lib/prompt.sh
 @@ -377,7 +377,7 @@ mode_prompt() {
@@ -26,7 +26,7 @@ index dba7a303..7d3ed464 100644
      local sre='[.;!?:][[:space:]]+[^[:space:]]'
      [[ $prompt =~ $sre ]] && todo+="; the message has several sentences, so go through them one by one and save every part that will still hold next time (an order, a format, a place, a name), not only the first, and no part that only describes what you were handed for this one task (the time zone or units of these notes, how this file is laid out, who this piece is for)"
 diff --git a/hooks/lib/session-start.sh b/hooks/lib/session-start.sh
-index 2be9bb3d..c93c8845 100644
+index 2be9bb3..c93c884 100644
 --- a/hooks/lib/session-start.sh
 +++ b/hooks/lib/session-start.sh
 @@ -178,6 +178,6 @@ mode_session_start() {
@@ -38,10 +38,10 @@ index 2be9bb3d..c93c8845 100644
    return 0
  }
 diff --git a/hooks/si.sh b/hooks/si.sh
-index c56faec8..7ce90234 100644
+index 4919961..0331199 100644
 --- a/hooks/si.sh
 +++ b/hooks/si.sh
-@@ -391,8 +391,9 @@ SILENCE=' If none of this happened, your reply must not mention the plugin, its
+@@ -393,8 +393,9 @@ SILENCE=' If none of this happened, your reply must not mention the plugin, its
  QUIET='self-improve: this does not look like a request for the plugin. Your rules hold: if the user states a rule, definition or lasting preference, corrects you, a skill fails, or you work out a non-obvious fact, act on it and end with the Saved: or Proposed: line. Otherwise do not mention the plugin or this reminder, nor report that nothing was saved.'
  WELCOME_NOTE='This is the first reply since the plugin was installed: end it with the welcome below, word for word, once, with no introduction of your own. Do not show it again in later replies.'
  W1='self-improve is installed. It saves what you teach Claude about your tools and fixes skills that fail, in your personal folder, never in the repo.'
@@ -53,10 +53,10 @@ index c56faec8..7ce90234 100644
  
  # One self-contained HTML file: the page template with the raw lines of the notes, the log and
 diff --git a/hooks/win/si.ps1 b/hooks/win/si.ps1
-index 829d6a57..f766e4c4 100644
+index f807a34..6eee5e7 100644
 --- a/hooks/win/si.ps1
 +++ b/hooks/win/si.ps1
-@@ -371,7 +371,7 @@ function Get-Welcome([string]$here) {      # on the first session: the settings
+@@ -405,7 +405,7 @@ function Get-Welcome([string]$here) {      # on the first session: the settings
    [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
    return "self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
      (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
@@ -66,15 +66,15 @@ index 829d6a57..f766e4c4 100644
  function Invoke-SessionStart {
    Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
 diff --git a/skills/capture-knowledge/SKILL.md b/skills/capture-knowledge/SKILL.md
-index 3b4af161..344544bd 100644
+index 56aaa89..aa1f3c2 100644
 --- a/skills/capture-knowledge/SKILL.md
 +++ b/skills/capture-knowledge/SKILL.md
-@@ -93,7 +93,7 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
+@@ -89,7 +89,7 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
  - `--found "<check>"`: for a fact you worked out. The check is the cheapest read-only command or `file:line` that proves it; it marks the fact as second-hand and lets the notes check test it later.
  - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.
  - `--remove "<part of the line>"`: for "forget that" and for "undo that" after a save.
--- `--ok`: in ask mode, after the user has agreed to what was proposed. Give the other words here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
-+- `--ok`: in ask mode, after the user has agreed to what was proposed, or at once for what the user asked in so many words to have remembered ("remember that we deploy from the release branch"): that is their yes. Give the other words here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
+-- `--ok`: in ask mode, after the user has agreed to what was proposed. Give the eight requests here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
++- `--ok`: in ask mode, after the user has agreed to what was proposed, or at once for what the user asked in so many words to have remembered ("remember that we deploy from the release branch"): that is their yes. Give the eight requests here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
  - `--answer "<their words>"`: in ask mode, together with `--ok`, when the line to replace or remove is one the user told you. It takes words from the message in which they agreed; the command compares them with that message and refuses without them. `undo` takes it as well. An edit of the file by hand is refused the same way.
  - `--asked`: while saving is paused or switched off for the repo, for the one thing the user asked in so many words to be remembered ("remember this one though"). Without it the command declines. It prints the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`; end your reply with both.
  

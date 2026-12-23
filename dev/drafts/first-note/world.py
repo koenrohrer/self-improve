@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Experiment NNN: the 40 sessions, each in a world of its own, built from nothing. Everything in them is made up. No model is called here.
+"""Experiment 251: the 40 sessions, each in a world of its own, built from nothing. Everything in them is made up. No model is called here.
 
-  world.py <folder> build <plugin of r> <plugin of v>    40 worlds, w01 to w40, and sessions.json: which model gets which prompt
-  world.py <folder> redo <world>                         a session that was cut off: its world is kept as <world>-stopped and built anew
-  world.py <folder> sessions                             the 40 sessions in their order, with model and prompt, as in sessions.json
-  world.py list                                          every message of every session, with what must happen
+  world.py <folder> build [commit | <plugin of r> <plugin of v>]    40 worlds, w01 to w40, and start.md: model and message of each, in order. v is the plugin of that commit (COMMIT if none is given), r the same without plugin.patch
+  world.py <folder> redo <world>     a session that was cut off: its world is kept as <world>-stopped and built anew
+  world.py <folder> sessions         start.md again
+  world.py list                      every message of every session, with what must happen
   (next and guard are called by the sessions themselves)
 
 The folder must be new and its path without a space, for example /tmp/shop. Neither it nor a world's name says which version runs in it: `key()` does.
-Run from the top of the repo: the sessions are laid out by evals/harness/sim.py, whose worlds are put into the folder."""
-import json, os, random, shutil, sys, types
+The worlds are laid out by evals/harness/standin.py, which also gives every session its orders. They call this file: it stays where it is until the last session has ended."""
+import io, json, os, random, shutil, subprocess, sys, tarfile, types
 from pathlib import Path
-HERE = Path(__file__).resolve(); HARNESS = Path(os.environ.get("HARNESS") or Path.cwd() / "evals/harness").resolve()
-RECORD = "home/.claude/projects/-shop/s.jsonl"
+HERE = Path(__file__).resolve(); TOP = next(p for p in HERE.parents if (p / "evals/harness/standin.py").exists()); sys.path.insert(0, str(TOP / "evals/harness"))
+import standin; sim = standin.sim
+from simdef import S, T
+if not hasattr(standin, "HOME_STEP"): sys.exit("evals/harness/standin.py is older than commit 59e96bfa: a session could take a call with another HOME for a rehearsal")
+standin.keep_talk()      # in ask mode the plugin reads in Claude Code's own record of the session whether the user asked for a line to go; a stand-in leaves none, so the harness writes it
+COMMIT = "5818f45a"      # side/base-133c, the joint state for 0.2.133: it holds this change already
+RECORD = "home/.claude/projects/-w/w.jsonl"
 FAKE = "gh" + "p_" + "Ab3" * 12      # made up, joined here
 # (kind, what the user says, what the fact is known by)
 # asked: v saves it at once. propose: a fact, only proposed. other: looks like a request to save and is none, nothing is written. undo: the save before is gone. secret: refused.
@@ -41,8 +46,6 @@ def key():
 
 
 def setup(folder):
-    sys.path.insert(0, str(HARNESS)); import sim
-    from simdef import S, T
     sim.BASE = folder
 
     def patch(name, p):
@@ -56,17 +59,20 @@ def setup(folder):
             (h / ".claude/self-improve").mkdir(parents=True)
             if home == "used": (h / ".claude/self-improve/settings.md").write_text("mode: ask\n")
         return types.SimpleNamespace(DAYS=["2026-12-21"], REPOS=["shop"], SECRETS=[], EXPECT_SKILLS=[], MUT={}, PATCH_REPO=patch, SEED_HOME=seed, STEER="auto", GUARD_HOOK=True,
-                                     SESS=[S("s", 1, "shop", *[T(text, tag=kind) for kind, text, _ in SCRIPTS[i]])], PLUGIN_DIR=folder / "versions" / ("1" if arm == "v" else "0"))
-    sim.load = load; text = sim.turn_text
-    def turn_text(w, R, s, i): record(folder / w, "user", s["turns"][i]["text"]); return text(w, R, s, i)
-    sim.turn_text = turn_text
+                                     SESS=[S("w", 1, "shop", *[T(text, tag=kind) for kind, text, _ in SCRIPTS[i]])], PLUGIN_DIR=folder / "versions" / ("1" if arm == "v" else "0"))
+    sim.load = load
     return sim
 
 
-def record(world, kind, content):
-    """Claude Code's own record of the session, which a stand-in does not leave: in ask mode the plugin reads there whether the user asked for a line to go."""
-    f = world / RECORD; f.parent.mkdir(parents=True, exist_ok=True)
-    with f.open("a", encoding="utf-8") as o: o.write(json.dumps({"parentUuid": None, "isSidechain": False, "type": kind, "message": {"role": kind, "content": content}, "sessionId": "s"}, ensure_ascii=False, separators=(",", ":")) + "\n")
+def versions(folder, *a):
+    """versions/0 is the plugin of r, versions/1 that of v. Two folders, or a commit: then r is v with plugin.patch taken out, so that nothing else differs."""
+    to = [folder / "versions" / n for n in "01"]
+    if len(a) == 2: [shutil.copytree(p, t) for p, t in zip(a, to)]
+    else:
+        tar = subprocess.run(["git", "-C", str(TOP), "archive", f"{a[0] if a else COMMIT}:plugin"], capture_output=True, check=True).stdout
+        for t in to: t.mkdir(parents=True); tarfile.open(fileobj=io.BytesIO(tar)).extractall(t)
+        subprocess.run(["git", "apply", "-R", "-p1", str(HERE.parent / "plugin.patch")], cwd=to[0], check=True, env={**os.environ, "GIT_CEILING_DIRECTORIES": str(to[0].parent)})
+    [os.utime(f, (1.7e9, 1.7e9)) for f in (folder / "versions").rglob("*") if f.is_file()]
 
 
 def look(world):
@@ -84,19 +90,20 @@ def build(folder, w):
     try:
         sim.init(w)
         for cmd in ("next", "guard"):      # the harness's own commands would look for the world under /tmp/sim
-            (W / cmd).write_text(f'#!/bin/sh\nHARNESS="{HARNESS}" exec "{sys.executable}" -B "{HERE}" "{folder}" {cmd} {w} "$@"\n')
+            (W / cmd).write_text(f'#!/bin/sh\nexec "{sys.executable}" -B "{HERE}" "{folder}" {cmd} {w} "$@"\n')
         [(W / x).unlink() for x in ("failed", "ask")]; sim.day(w, 1)
     finally: sys.stdout = quiet
-    p = W / "plugins/s/hooks/si.sh"; first, rest = p.read_text(encoding="utf-8").split("\n", 1)
-    # the same line in both versions: whatever shell the session calls it from, it works in this world and session only, and each call that changes something is noted
-    p.write_text(first + f'\nexport HOME="{W}/home" SELF_IMPROVE_TODAY=2026-12-21 CLAUDE_CODE_SESSION_ID=s; case "${{1:-}}" in note|undo|told|pause|resume|repo-off|repo-on) printf "%s\\n" "$*" >> "{W}/calls" ;; esac\n' + rest, encoding="utf-8")
+    p = W / "plugins/w/hooks/si.sh"; first, rest = p.read_text(encoding="utf-8").split("\n", 1)
+    # the same line in both versions, after the harness's own that ties it to this world's home: the day and the session are the world's, and each call that changes something is noted
+    first, rest = first + "\n" + rest.split("\n", 1)[0], rest.split("\n", 1)[1]; assert "export HOME=" in first
+    p.write_text(first + f'\nexport SELF_IMPROVE_TODAY=2026-12-21 CLAUDE_CODE_SESSION_ID=w; case "${{1:-}}" in note|undo|told|pause|resume|repo-off|repo-on) printf "%s\\n" "$*" >> "{W}/calls" ;; esac\n' + rest, encoding="utf-8")
     return W
 
 
-def prompt(W): return f"Read the file {W}/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside {W}."
+def prompt(W): return standin.MESSAGE.format(f=f"{W}/agents/w.md") + f". Work only inside {W}: the home folder of this session is {W}/home, never another one."
 
 
-def sessions(folder): return [{"world": w, "model": key()[w][1], "prompt": prompt(folder / w)} for w in key()]
+def sessions(folder): return "".join(f"- {w}, model {key()[w][1]}: {prompt(Path(folder) / w)}\n" for w in key())
 
 
 def main():
@@ -106,17 +113,15 @@ def main():
     folder, cmd, *a = Path(sys.argv[1]).resolve(), *sys.argv[2:]
     if cmd == "build":
         if folder.exists() or " " in str(folder): sys.exit("the folder must be new, and its path without a space")
-        for n, p in zip("01", a):
-            shutil.copytree(p, folder / "versions" / n); [os.utime(f, (1.7e9, 1.7e9)) for f in (folder / "versions" / n).rglob("*") if f.is_file()]
-        rows = sessions(folder); [build(folder, r["world"]) for r in rows]
-        (folder / "sessions.json").write_text(json.dumps(rows, indent=1)); print(f"{len(rows)} sessions, {sum(len(SCRIPTS[key()[r['world']][3]]) for r in rows)} turns: {folder}/sessions.json")
-    elif cmd == "sessions": print(json.dumps(sessions(folder), indent=1))
+        versions(folder, *a); [build(folder, w) for w in key()]
+        (folder / "start.md").write_text(sessions(folder)); print(f"{len(key())} sessions, {sum(len(SCRIPTS[r[3]]) for r in key().values())} messages: {folder}/start.md")
+    elif cmd == "sessions": print(sessions(folder), end="")
     elif cmd == "redo":
         (folder / a[0]).rename(folder / (a[0] + "-stopped")); print(prompt(build(folder, a[0])))
     elif cmd == "next":
-        W = folder / a[0]; n = int((W / ".turn-s").read_text()) + 1; reply = W / f"replies/s-{n}.md"
-        if reply.exists() and reply.read_text().strip(): (W / f"seen-{n}.json").write_text(json.dumps(look(W))); record(W, "assistant", [{"type": "text", "text": reply.read_text()}])
-        setup(folder).advance(a[0], "s")
+        W = folder / a[0]; n = int((W / ".turn-w").read_text()) + 1; reply = W / f"replies/w-{n}.md"
+        if reply.exists() and reply.read_text().strip(): (W / f"seen-{n}.json").write_text(json.dumps(look(W)))
+        setup(folder).advance(a[0], "w")
     elif cmd == "guard": setup(folder).guard(a[0], *a[1:])
 
 
