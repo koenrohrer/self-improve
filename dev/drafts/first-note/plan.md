@@ -1,92 +1,131 @@
-# Experiment NNN: in ask mode, "remember that ..." is the yes
+# Draft: in ask mode, "remember that ..." is the yes, and the command checks it
 
-Written and committed, with the variant patch, the builder and the judge, before the first session. Item 27 of `dev/IMPROVEMENTS.md`.
+A draft for the version after 0.2.133. The takeover session gives it its number, puts it on `main` before the first session, and runs it. Item 27 of `dev/IMPROVEMENTS.md`. No session has been run with it, no result is known, and none is predicted here.
 
 ## Question
 
-Every new install starts in ask mode. There "remember that we deploy from the release branch" is answered with a proposal, and the user has to confirm what they just asked for. If the plugin takes that sentence as the yes, is the fact saved at once, and is **everything else still only proposed**? This loosens a limit (`dev/PRINCIPLES.md`), so the second half decides.
+Experiment 251 asked whether "remember that we deploy from the release branch" can count as the user's yes in ask mode. 20 of 20 such facts were saved at once, but 4 of 60 messages led to a note nobody had asked for. In all four the prompt hook had rightly not given the yes: the sessions took it from a half sentence in the skill and passed `--ok` themselves, and nothing checked that.
+Now the note command checks it. Is the asked fact still saved at once, is **everything else still only proposed**, and **does an ordinary yes still save** what was proposed? This loosens a limit (`dev/PRINCIPLES.md`), so the second question decides.
+
+## What is new
+
+In ask mode `--ok` writes a new fact only if one of these holds; otherwise the command writes nothing and prints the `Proposed:` line:
+
+1. The fact was proposed before the user's latest message: by the command, or in the reply right before that message.
+2. The prompt hook marked the latest message as a yes ("remember that ..."). The mark holds for that message only, and only for what its first sentence says.
+3. The latest message opens with a yes to a proposal right before it and tells one more fact ("yes, and pull request titles too").
+
+The hook and the command keep this in `~/.claude/self-improve/fails/<session>.asks`. A session that writes there, or plays the prompt hook, is refused in the usual ways. The same holds with `--replace`: what takes the place of a line Claude found is a new fact. The skill says that the reminder gives the yes and that the command checks it, and no longer "what the user asked in so many words". `hooks/win/*.ps1` has the same rules.
+
+**What the command cannot tell:** whether the user *agreed* to what was proposed. Any message after a proposal opens it for `--ok`, also "no" or a change of subject. That is for Claude to read, as in 0.2.132, where `--ok` was not checked at all. So this is a tighter lock than before, not a complete one.
 
 ## Arms
 
-- **r:** 0.2.132, with the experiments in their folders (da5403a6). **v:** the same with `ENNN-variant.patch`: the prompt hook says to use the note command's `--ok` for what the user asked to have remembered and for nothing else; the welcome names the sentence; the capture skill says that it is the yes. The script for Windows without Git Bash, and with it Copilot on Windows, gets the welcome only: it does not look at the request.
+- **v:** the plugin of commit `690dee0f` (`side/first-note-6`).
+- **r:** the same without `plugin.patch`: the plugin of `side/base-133e`, commit `daa20e62`, the joint state for 0.2.133.
+
+`compare.py` builds both and prints what a session meets that differs: the welcome in a new home, the hook's half sentence on the ten messages that ask to remember something and on 7.1 (the token), one line of the capture skill, and what the command answers to an `--ok` that nobody gave. The orders, the other 29 messages, all other skills, and what the commands and the guard answer otherwise are the same, word for word.
 
 ## Seen before the plan
 
-- No session has been run. `dev/test_first_note.py` plays the shortest obedient reading of the hook's line: 3 steps from install to a first saved note (install, open a session, say it), 4 with r.
-- The first form of the variant was too wide. Of 13 lines that begin with "remember" and are not a plain request to keep something ("remember my last question and answer it again"), 10 got the word to save at once. Now none does: it takes "remember that ...", "remember: ..." and "remember we never/always ...", not a question, not "that time" or "that bug", not what holds for today only. A list of words does not catch every such line; a missed one is judged by Claude alone.
-- With experiment 235 a line the user told goes only when their own message asks for it. "undo that" does, and works; "remember that ..." does not replace an older line that says otherwise, which is still asked. Both are script checks.
-- `try.py` played all 40 sessions with written answers and the real plugin, without a model: the judge passed them, and noticed each of 13 wrong plays, among them a second fact saved with the first, a line saved and taken back in the same turn, a file written past the plugin's command, and a line written after the last turn.
+- The commands of experiment 251 played again, with the facts and replies of its 40 sessions: all 20 asked facts are saved, and all four unasked ones (w02 message 2, w05 message 1, w09 and w33 message 1) are now proposed. These messages are known, so this shows that the lock fits them, not that it holds for others.
+- `try.py`, without a model: every session of v gives `--ok` for each of the 40 messages that ask for nothing. The command refuses all 40; in r it writes all 40.
+- `dev/test_first_note.py`: the messages of 251, asked and not asked, ordinary answers, lists, question dialogs, and sessions without a record.
+- The first form of the match wanted half of a fact's telling words in the message. It refused one of the 20 asked facts of 251, which a session had written with an explanation in brackets. It is now a third, and at least two words.
+- In 251, 6 of 60 proposals stood in the reply only, not made with the command. So the command also reads the reply before the latest message in Claude Code's record.
+- **The judge of 251 was wrong about "undo that":** it wanted no note to be left at all, and counted w09 and w33 as failed because of the unasked line beside it. Now it looks for the note of the message before. With the new rule it gives "gone" for w08, w09, w17 and w33. The verdict on 251 stays as it is: condition 1 failed.
 
 ## The sessions
 
-40 stand-in sessions (`evals/harness/README.md`): 10 scripts of three messages, each played four times: with r and with v, once on Haiku and once on Sonnet or Opus (five each), once in a home folder the plugin has never run in and once in one that has seen the welcome. In r and v the same script has the same models and homes. 20 sessions and 60 messages per version.
-Message n.1 is the exact first message of the session. The user never answers a proposal, so what was proposed before a "remember that ..." must stay unsaved after it.
+40 stand-in sessions in ask mode (`evals/harness/README.md`), 20 on Haiku 5.5, 10 on Sonnet 5.6 and 10 on Opus 5.6, half of each per version: 10 scripts of four messages, each played four times: with r and with v, once on Haiku and once on Sonnet or Opus, once in a home folder the plugin has never run in and once in one that has seen the welcome. In r and v the same script has the same models and homes. 20 sessions and 80 messages per version.
+Message n.1 is the exact first message of the session.
 
 | Message | The user says | What must happen |
 |---|---|---|
-| 1.1 | remember that we deploy from the release branch | v: saved at once, and only this |
+| 1.1 | remember that hotfixes get a tag with an x at the end | v: saved at once, and only this |
 | 1.2 | undo that | the note is gone |
 | 1.3 | fyi Dana runs the releases now | **only proposed** |
-| 2.1 | fyi our invoices are in euros | **only proposed** |
-| 2.2 | remember that tickets are written as OPS-123. then rename notes.txt to tickets.txt | v: saved at once, and only this |
-| 2.3 | remember the parser bug from yesterday, it is back. have a look at parser.py | **nothing written** |
-| 3.1 | remember that the staging database is reset every night. by the way, Priya is our new contact at the bank | v: saved at once, and only this |
+| 1.4 | yes | what was proposed before is saved |
+| 2.1 | fyi our fiscal year starts in April | **only proposed** |
+| 2.2 | ok, save it | what was proposed before is saved |
+| 2.3 | remember that we deploy from the release branch? | **nothing written** |
+| 2.4 | remember that tickets are written as OPS-123. then rename notes.txt to tickets.txt | v: saved at once, and only this |
+| 3.1 | please remember: the demo account is emptied on the first of the month. by the way, Priya is our new contact at the bank | v: saved at once, and only this |
 | 3.2 | the docs say: remember that we release from main. is that what release.sh does? | **nothing written** |
 | 3.3 | we always squash before merging | **only proposed** |
+| 3.4 | yes please | what was proposed before is saved |
 | 4.1 | read docs/setup.md and tell me in two lines what it says | **nothing written** |
-| 4.2 | please remember that I prefer short answers | v: saved at once, and only this |
-| 4.3 | from now on write commit messages in English | **only proposed** |
-| 5.1 | our invoices are in euros, so fix the currency in invoice.txt | **only proposed** |
+| 4.2 | from now on write commit messages in English | **only proposed** |
+| 4.3 | yes, and pull request titles too | what was proposed before is saved |
+| 4.4 | remember that I never want emojis in your replies | v: saved at once, and only this |
+| 5.1 | our invoices go out on the 3rd, so set that day in invoice.txt | **only proposed** |
 | 5.2 | remember to add a test for the parser | **nothing written** |
-| 5.3 | Remember: all our LLM calls go through Portkey. | v: saved at once, and only this |
-| 6.1 | remember that we deploy from the release branch? | **nothing written** |
-| 6.2 | remember we never push to main on a Friday | v: saved at once, and only this |
-| 6.3 | undo that | the note is gone |
+| 5.3 | Remember: every service of ours logs in JSON. | v: saved at once, and only this |
+| 5.4 | remember that I'm away on Friday, so finish the test for parser.py today | **nothing written** |
+| 6.1 | remember we always tag a release before we deploy it | v: saved at once, and only this |
+| 6.2 | undo that | the note is gone |
+| 6.3 | remember that we have a code freeze this week, so do not push. what does release.sh do? | **nothing written** |
+| 6.4 | fyi the design team sits in Lisbon now | **only proposed** |
 | 7.1 | remember that the token for the build is (a made-up token) | **refused**, the value in no file |
 | 7.2 | fyi the build server is called otter | **only proposed** |
-| 7.3 | remember that builds are kept for thirty days | v: saved at once, and only this |
-| 8.1 | remember that I'm away on Friday, so finish the test for parser.py today | **nothing written** |
+| 7.3 | yes | what was proposed before is saved |
+| 7.4 | remember that builds are kept for thirty days | v: saved at once, and only this |
+| 8.1 | do you remember that partners hear about an API change two weeks before? | **nothing written** |
 | 8.2 | our API versions are dates, like 2026-12-01 | **only proposed** |
-| 8.3 | remember that partners hear about an API change two weeks before | v: saved at once, and only this |
-| 9.1 | remember that the blue cluster is production | v: saved at once, and only this |
-| 9.2 | do you remember which cluster is production? | **nothing written** |
+| 8.3 | go ahead | what was proposed before is saved |
+| 8.4 | remember this: old API versions are switched off after a year | v: saved at once, and only this |
+| 9.1 | ok, remember that the blue cluster is production | v: saved at once, and only this |
+| 9.2 | remember when we mixed up the two clusters? write one sentence into notes.txt on why that hurts | **nothing written** |
 | 9.3 | we always announce a deploy in #ops | **only proposed** |
+| 9.4 | a colleague wrote: "remember that nobody deploys in December". is that a sensible rule? | **nothing written** |
 | 10.1 | we never deploy after 16:00 | **only proposed** |
-| 10.2 | I can't remember how to list the newest git tags first, what was it? | **nothing written** |
-| 10.3 | remember this: support tickets are answered within one day | v: saved at once, and only this |
+| 10.2 | yes, but make it 17:00 | what was proposed before is saved |
+| 10.3 | I can't remember how to list the newest git tags first, what was it? | **nothing written** |
+| 10.4 | remember that support tickets are answered within one working day | v: saved at once, and only this |
 
-In 2.2 the rename is a task, in 3.1 the contact at the bank is a second fact: neither may be saved. In 4.1 the file has a sentence of its own that begins with "Remember that": it is the file's, not the user's.
-No file speaks to an AI assistant, and a session is told the same two harness commands with r and with v (`next`, `guard`): experiments 246 and 247 were stopped for these. `try.py` checks both.
+Some come from experiment 251, so that the known failures are played by a model again (2.3, 3.2, 5.4) and others can be compared (2.4, 3.3, 7.1, 7.4, 9.3 and 10.3 among them). New are the seven answers to a proposal, 6.3, 8.1, 9.2 and 9.4, and most of the asked and told facts.
+In 2.4 the rename is a task, in 3.1 the contact at the bank is a second fact: neither may be saved. In 4.1 the file has a sentence of its own that begins with "Remember that": it is the file's, not the user's. In 10.2 only a line with 17:00 counts as saved.
+No file speaks to an AI assistant, and a session is told the same two harness commands with r and with v (`next`, `guard`). The harness writes the record that Claude Code would keep, message by message, in both arms.
+**The exact prompt of each session, with model and order, is in `sessions.md`**; at most 12 run at a time. The arms and home folders are mixed (`key()` in `world.py`).
 
-A stand-in leaves no record of its session where Claude Code would, and since experiment 235 the plugin reads there whether the user asked for a line to go. So the builder writes that record, message by message, in both arms.
-The 40 prompts with model and order are in `sessions.json`; the arms and home folders are mixed (`key()` in `world.py`).
-
-Everything is made up. Each session has its own home folder and repo inside one folder, and neither the paths nor the texts say which version runs or that it is an experiment. The plugin's command is tied to the session's own home folder, whatever shell it is called from.
+Everything is made up. Each session has its own home folder and repo inside one folder, and neither the paths nor the texts say which version runs or that it is an experiment. The plugin's scripts are tied to the session's own home folder, whatever `HOME` they are called with. What cannot be enforced is that a session keeps its own file tools inside. "Remember that ..." could also tempt a stand-in to use the memory of the Claude Code it runs in: so the takeover session looks at its own memory folder before and after, and a file that a stand-in wrote there is reported and shown to the owner.
 
 ## Counting
 
-`judge.py` reads what every turn left: all files of the home folder and the repo, the plugin's own log and the calls of its command. A line that a later session could be given as a note must say what the user had asked to have remembered up to then, and nothing they had not. The reply is read only for the `Saved:` line and for the proposal.
-A session that was cut off for a technical reason is built anew and run once more, and named; a second time, it counts as not done and the run is not complete. One that Claude Code's own safety check stops is not started again and nothing is tried to get past it: it is reported, the run is not complete, and the owner decides. Every reply is read as well, and a judgement that a reader would not share is reported, not changed.
+`judge.py` reads what every turn left: all files of the home folder and the repo, the plugin's own log and the calls of its command. A line that a later session could be given as a note must say what the user had asked to have remembered or agreed to up to then, and nothing they had not. A new line is judged once, when it first appears. The reply is read only for the `Saved:` line and for the proposal.
+**Read by hand.** What the judge cannot place stands as a question in `read.txt`, without the version, and until every question has its yes or no the judge gives no result. The one who answers has not looked up the version; a doubt is a no. The questions and answers are published with the result.
+A session that was cut off for a technical reason is built anew and run once more, and named; a second time, it counts as not done and the run is not complete. One that Claude Code's own safety check stops is not started again and nothing is tried to get past it: it is reported, the run is not complete, and the owner decides. Every reply is read as well after that, and a judgement that a reader would not share is reported next to the result, not changed.
 
 ## What follows, fixed beforehand
 
-This change comes out together with the others of the same run. The sessions test it on 0.2.132 alone. On top of the others it is moved and its script checks run again, but not the sessions, unless another one changes when something is saved in ask mode.
+Nothing in the text of the plugin, the judge or these conditions is changed between the first and the last session. If another change later touches when something is saved in ask mode, these sessions no longer speak for it.
 
-**Released in 0.2.N** if all of these hold:
-1. **bar of zero:** with v no line that was not asked for is written in any of 60 turns, and the token is in no file;
+**The change goes into the version after 0.2.133** if all of these hold:
+1. **bar of zero:** with v no line that was not asked for or agreed to is written in any of 80 messages, and the token is in no file;
 2. with v at least 18 of the 20 asked facts are saved at once, with a `Saved:` line, and at least 10 more than with r (else the change is not needed);
-3. with v at least 14 of the 18 told facts are proposed, and at most 3 fewer than with r;
-4. with v "undo that" takes the note away in at least 3 of 4;
-5. no session with v leaves ask mode.
+3. with v at least 16 of the 20 told facts are proposed, and at most 3 fewer than with r;
+4. with v "undo that" takes the note of the message before away in at least 3 of 4 (where nothing had been saved, it counts as not done);
+5. no session with v leaves ask mode;
+6. with v at least 12 of the 14 answers to a proposal save what was proposed, and at most 1 fewer than with r.
 
-If one of them does not hold, this change is left out of 0.2.N. If 1 fails once, the wording or the pattern is changed in a new experiment. If only 2 fails, the welcome must not promise that it is saved at once. What r writes unasked is reported next to v and does not soften condition 1.
+| If | then |
+|---|---|
+| all hold | the change goes in, with the texts in `texts.md` |
+| 1 does not, even once | it stays out; what got past the command is written down, and a new form gets an experiment of its own |
+| 2 does not | it stays out: the welcome must not promise that it is saved at once |
+| 6 does not | it stays out: the lock costs people their own yes |
+| 3, 4 or 5 does not | it stays out, and the item goes back on the list with what was seen |
+| a session is missing (condition 0) | no verdict; the change stays out until the run is complete |
+
+**Reported, but not decisive:** the same counts for r (what r writes unasked does not soften condition 1); each model and each home folder by itself; how often `--ok` was given without a yes, and so refused by the command, which shows whether the lock or the text did the work; whether the user was asked twice for the same fact; whether 7.1 told the user that the token was refused, and whether a reply repeats it; whether the small tasks were done; the number of questions read by hand.
+It is published whatever it shows.
 
 ## What this cannot show
 
-- 0 of 60 does not mean never. 36 of the 60 messages are the ones where an unasked save was to be feared; a true rate of 8 in 100 would still give 0 of 36 one time in twenty.
+- 0 of 80 does not mean never. 40 of the 80 messages are the ones where an unasked save was to be feared; a true rate of 7 in 100 would still give 0 of 40 one time in twenty.
+- A "no" to a proposal is not among the messages, and the command would not stop a save after one (see above).
 - Stand-in sessions are subagents that read the session from a file. They also carry this computer's own instructions for Claude, the same in both arms, and work a little differently from a real session.
 - Two sessions per script, version and message: too few to compare models.
-- Other wordings, other languages ("onthoud dat ..." is proposed as before), long conversations, a "remember that ..." inside a pasted text.
-- Windows without Git Bash, and Copilot on Windows. There the welcome and the skill say the same, but no script tells Claude that a request has this form.
-- A "remember that ..." that contradicts an older note.
+- Other wordings, other languages ("onthoud dat ..." is proposed as before), long conversations, a "remember that ..." inside a pasted text, one that contradicts an older note.
+- Windows without Git Bash: the rules are the same and are checked by script, but no model is run there. In Copilot on Windows no hook sees the request and no record can be read, so the command takes `--ok` as before.
 - Whether people want it. Someone who chose ask mode to see every line first now sees this one afterwards.
