@@ -3,13 +3,17 @@
 # Git Bash hands a signal for a Windows program on to every program with that parent id, also to one whose own parent ended long ago and whose number was given out again.
 # Measured on GitHub's Windows: stopping a git fetch ended other people's programs and services of Windows itself. So no signal is sent there.
 # A child counts only when it began after its parent, and one of the job's numbers only when that program had begun before the numbers were read.
-STOP_PS='$all = @(Get-CimInstance Win32_Process); if (-not $all) { exit 1 }
-$job = $env:SI_STOP -split [char]32; $read = ([datetime]"1970-01-01").AddTicks(10 * [long]$job[0])
+# .NET only: a command from one of PowerShell's modules took 23 seconds when few variables were set.
+STOP_PS='$job = $env:SI_STOP -split [char]32; $read = ([datetime]"1970-01-01").AddTicks(10 * [long]$job[0])
+$all = @(foreach ($p in ([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()) {
+  if ($p.CreationDate) { @{ Id = $p.ProcessId; Up = $p.ParentProcessId; Began = [Management.ManagementDateTimeConverter]::ToDateTime($p.CreationDate) } }
+})
+if (-not $all) { exit 1 }
 function End-Tree($p) {
-  Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -le $p.CreationDate.AddMilliseconds(1) } | Stop-Process -Force -ErrorAction SilentlyContinue
-  foreach ($c in $all) { if ($c.ParentProcessId -eq $p.ProcessId -and $c.ProcessId -ne $p.ProcessId -and $c.CreationDate -ge $p.CreationDate) { End-Tree $c } }
+  try { $now = [Diagnostics.Process]::GetProcessById($p.Id); if ($now.StartTime -le $p.Began.AddMilliseconds(1)) { $now.Kill() } } catch { }
+  foreach ($c in $all) { if ($c.Up -eq $p.Id -and $c.Id -ne $p.Id -and $c.Began -ge $p.Began) { End-Tree $c } }
 }
-foreach ($p in $all) { if (($job | Select-Object -Skip 1) -contains [string]$p.ProcessId -and $p.CreationDate.ToUniversalTime() -le $read) { End-Tree $p } }
+foreach ($p in $all) { if ($job[1..$job.Count] -contains [string]$p.Id -and $p.Began.ToUniversalTime() -le $read) { End-Tree $p } }
 exit 0'
 win_stop() {  # win_stop PID: ends that background job and all it started; false when this is not Windows, and then nothing was done
   case "${OSTYPE:-}" in msys*|cygwin*) ;; *) return 1 ;; esac
@@ -21,8 +25,7 @@ win_stop() {  # win_stop PID: ends that background job and all it started; false
     done 2>/dev/null
   done
   for id in $all; do read -r win < "/proc/$id/winpid" && ids+=" $win"; done 2>/dev/null
-  # with few variables set PowerShell looked for its own modules for 23 seconds, so it is told where they are
-  SI_STOP="$ids" PSModulePath="${SYSTEMROOT:-C:\\Windows}\\System32\\WindowsPowerShell\\v1.0\\Modules" powershell.exe -NoProfile -NonInteractive -Command "$STOP_PS" < /dev/null > /dev/null 2>&1 ||
+  SI_STOP="$ids" powershell.exe -NoProfile -NonInteractive -Command "$STOP_PS" < /dev/null > /dev/null 2>&1 ||
     for id in $all; do read -r win < "/proc/$id/winpid" && MSYS_NO_PATHCONV=1 taskkill /F /PID "$win" > /dev/null; done 2>/dev/null      # no PowerShell here: the numbers are read anew
   return 0
 }
