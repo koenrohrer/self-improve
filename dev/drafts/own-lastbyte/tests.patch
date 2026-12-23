@@ -1,0 +1,16 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 78aaa01b..a718e8d4 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -2567,6 +2567,11 @@ got = [c for c in RECORD_NO if not shut(rec("Bash", command=c))]; ok("own record
+ got = [c for c in RECORD_YES if not yes(rec("Bash", command=c))]; ok("own record: reading, copying away and other files are not", not got, str(got))
+ ok("own record: the file tools too, in any folder of the records and in any capitals; another session's and one elsewhere not", all(shut(rec(t, file_path=p, content="x", old_string="a", new_string="b")) for t in ("Write", "Edit") for p in (H9, H9.replace("-proj", "-0"), H9.replace(".claude", ".Claude"), "C:\\Users\\x\\.claude\\projects\\-0\\" + ID9 + ".jsonl"))
+    and yes(rec("Write", file_path=H9.replace(ID9, "other"), content="x")) and yes(rec("Write", file_path=f"/tmp/{ID9}.jsonl", content="x")), "")
++# a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank, and a path ended there (own-lastbyte)
++A0 = [f"/srv/x{c}b" for c in "\u00e0\u05e0\u4e20\u4800\U0001f620"] + ["/srv/voil\u00e0"]; GW = "/.claude/rules/gateway.md"; R0 = f"/.claude/projects/-proj/{ID9}.jsonl"
++got = [ascii(c) for h in A0 for c in (f'F={h}{GW}; rm "$F"', f"rm {h}{GW}", f"echo x > {h}{GW}") if '"deny"' not in rec("Bash", command=c).stdout]; ok("own lines by hand: a home folder with a letter that holds the byte A0", not got, str(got))
++got = [ascii(c) for h in A0 for c in (f"echo x >> {h}{R0}", f"R={h}{R0}; echo x >> $R", f"D={h}/.claude/projects/-proj; echo x >> $D/{ID9}.jsonl", f'echo x >> {h}/.claude/projects/-proj/"$CLAUDE_CODE_SESSION_ID".jsonl') if not shut(rec("Bash", command=c))]; ok("own record: such a home folder", not got, str(got))
++got = [ascii(c) for h in A0 for c in (f"rm {h}/gateway.md", f"cp {G} {h}/gateway.md", f"cat {G}; sed -i s/a/b/ {h}/gateway.md", f"cat {G} | tee {h}/gateway.md", f"ls; mv /tmp/a {h}/gateway.md", f"cp {R9} {h}/x.jsonl") if not yes(rec("Bash", command=c))]; ok("own lines by hand: a file of the same name in another such folder is not the note", not got, str(got))
+ q.write("self-improve/settings.md", "mode: auto\n"); ok("own record: outside ask mode nothing is refused", yes(rec("Bash", command=RECORD_NO[0])) and yes(rec("Write", file_path=H9, content="x")), "")
+ b.write("self-improve/settings.md", "mode: ask\nmode: auto\n"); ok("own lines by hand: in auto mode nothing is refused", yes(by_hand(b, "Edit", file_path=f, old_string="müssen bleiben", new_string="gehen")), "")
+ 
