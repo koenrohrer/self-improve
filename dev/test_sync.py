@@ -355,7 +355,8 @@ def main():
             while True:      # nobody who called before counts
                 try: srv.accept()[0].close()
                 except BlockingIOError: break
-            srv.setblocking(True); a.quiet(False); a.note("portkey", "five"); a.quiet(True); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2"); dt = time.time() - t0
+            srv.setblocking(True); a.quiet(False); a.note("portkey", "five"); a.quiet(True); sent = root / "signals"; (root / "watch").write_bytes(b'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix().encode() + b'"; builtin kill "$@"; }\n'); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2", BASH_ENV=(root / "watch").as_posix()); dt = time.time() - t0
+            if NT: ok("git: on Windows it is stopped without a signal: Git Bash hands one on to programs that are not ours", not sent.exists(), sent.read_text() if sent.exists() else "")
             ok("git: a remote that does not answer: it stops after the time limit, says so, and the notes are here", dt < (60 if NT else 15) and "git could not pull" in o and "five" in str(a.lines()), f"{dt:.0f} s {o}")
             srv.settimeout(10); con = srv.accept()[0]; con.settimeout(10); left = False
             try:

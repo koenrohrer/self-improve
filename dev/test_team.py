@@ -152,6 +152,22 @@ for i in range(3): t = time.time(); o = w.start(f"s{i}", env=E); T.append(time.t
 t = time.time(); p = w.ask("s2"); asked = time.time() - t
 ok(f"a remote that never answers: the start takes no longer than without ({min(T):.2f} s, {base:.2f} s), shows the notes and says nothing of it", min(T) < base + 1 and OLD in o and "team has changed" not in o + p and not w.bad and asked < 2, (T, base, asked, w.bad, o))
 ok("a remote that never answers: git is stopped and the day is noted", until(lambda: (w.c / "self-improve/team-notes.failed").exists(), 15) and (NT or until(lambda: f":{deaf.getsockname()[1]}/x.git" not in subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout, 5)))
+deaf.settimeout(0.2)
+try:
+    while True: deaf.accept()[0].close()      # those before do not count
+except socket.timeout: pass
+sent = w.d / "signals"; put(w.d / "watch", 'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix() + '"; builtin kill "$@"; }\n'); held = []; deaf.settimeout(15)
+def hold():
+    try: c = deaf.accept()[0]; c.settimeout(20); [None for _ in iter(lambda: c.recv(4096), b"")]; held.append("closed")
+    except ConnectionResetError: held.append("closed")
+    except socket.timeout: held.append("open")
+h = threading.Thread(target=hold); h.start(); o = w.cmd("team-update", env={"SELF_IMPROVE_TEAM_WAIT": "2", "BASH_ENV": (w.d / "watch").as_posix()}); h.join()
+ok("a remote that never answers: the line to it is closed, so git's helper has ended too", "did not answer" in o and held == ["closed"], (o, held))
+if NT:      # Git Bash hands a signal on to programs that are not ours (lib/stop.sh)
+    ok("on Windows git is stopped without a signal", not sent.exists(), sent.read_text() if sent.exists() else "")
+    ps = subprocess.run([BASH, "-c", '. "$1"; printf %s "$STOP_PS"', "x", (PLUGIN / "hooks/lib/stop.sh").as_posix()], capture_output=True, text=True).stdout
+    fake = "function Get-CimInstance { @((10,5,3), (11,10,4), (12,11,5), (20,10,1), (21,20,6), (13,10,4)) | ForEach-Object { [pscustomobject]@{ ProcessId = $_[0]; ParentProcessId = $_[1]; CreationDate = [datetime]::new(2026, 12, 1, 0, 0, $_[2]) } } }; function Get-Process($Id) { $s = @{ 10 = 3; 11 = 4; 12 = 5; 20 = 1; 21 = 6; 13 = 9 }[[int]$Id]; [pscustomobject]@{ Id = $Id; StartTime = [datetime]::new(2026, 12, 1, 0, 0, $s) } }; function Stop-Process([switch]$Force) { process { [Console]::WriteLine($_.Id) } }\n"
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", fake + ps], capture_output=True, text=True, env={**os.environ, "SI_STOP": "10 "}); ok("a program that began before its parent id was given out again is nobody's child, and a number that was given out again since is left alone", r.stdout.split() == ["10", "11", "12"], (ps, r.stdout, r.stderr))
 later = lambda day: w.start("l" + day, env={**E, "SELF_IMPROVE_TODAY": day})
 ok("after two weeks without an update the session says so, not before, with the day it began", "could not be updated from its remote since 2026-12-21" not in later("2027-01-03") and "could not be updated from its remote since 2026-12-21" in later("2027-01-05"))
 class No(http.server.BaseHTTPRequestHandler):
