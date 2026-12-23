@@ -1,0 +1,28 @@
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index 583d81af..3aed3d38 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -393,6 +393,23 @@ def alone():
+         r2 = t / "a repo"; (r2 / ".git").mkdir(parents=True); rc, out, err = note("note", "repo", facts="here", cwd=r2); ok(P + "in a git repo without git to ask, the repo's file is not written", bool(shutil.which("git")) or (out.startswith("Not saved: this folder is a git repository") and not (r2 / "CLAUDE.local.md").exists()), out + err)
+         with ThreadPoolExecutor(5) as pool: outs = list(pool.map(lambda i: note("note", "race", facts=f"fact number {i}")[1], range(5)))
+         ok(P + "five sessions that save at once lose nothing", (read("rules/race.md") or b"").count(b"- fact number") == 5, outs)
++        # a file that is in use: another session that replaces it, or a virus scanner. FREE: let go after that many thousandths of a second, or only when the save has answered
++        SI_ = C / "self-improve"; use = {}; full = lambda: {n: read(f) or b"" for n, f in (("note", "rules/used.md"), ("history", "self-improve/history.md"), ("log", "self-improve/log.md"))}
++        def used(f, free, text):
++            held_ = f"$h = [IO.File]::Open({q(str(f))}, 'Open', 'Read', 'None'); $p = [PowerShell]::Create().AddScript({{ param($h, $ms) [Threading.Thread]::Sleep($ms); $h.Close() }}).AddArgument($h).AddArgument({free}); $a = $p.BeginInvoke(); " if free else f"$h = [IO.File]::Open({q(str(f))}, 'Open', 'Read', 'None'); "
++            return tool(sh, held_ + f"'{text}' | & {q(str(plug / 'hooks/win/si.ps1'))} note used; " + ("[void]$p.EndInvoke($a)" if free else "$h.Close()"), env, proj)
++        note("note", "used", facts="the first one")
++        for n, f in (("note", C / "rules/used.md"), ("history", SI_ / "history.md"), ("log", SI_ / "log.md")):
++            rc, out, err = used(f, 1200, f"held {n} for a moment"); now_ = full(); ok(P + f"the {n} in use for a moment: the save waits and is whole", out.startswith(f"Saved: held {n} for a moment") and not err and all(f"held {n} for a moment".encode() in x and b"the first one" in x for x in now_.values()), (out, err, now_))
++            was_ = full(); rc, out, err = used(f, 0, f"held {n} to the end"); now_ = full(); there = f"held {n} to the end".encode() in now_["note"]
++            ok(P + f"the {n} in use all the time: the answer says what was written", (out.startswith("Nothing changed: ") and now_ == was_ if n != "log" else out.startswith("The notes were changed, but the save did not finish") and there) and not (SI_ / "note.lock").exists() and not list(SI_.glob("write.tmp*")), (out, err, there, now_ == was_))
++        (SI_ / "settings.md").write_bytes(b"mode: ask\n"); ask_ = f"$h = [IO.File]::Open({q(str(SI_ / 'settings.md'))}, 'Open', 'Read', 'None'); " + f"$s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/secret-guard.ps1'))}); Invoke-Expression ([regex]::Match($s, '(?ms)^function Test-Ask .*?^}}').Value); Test-Ask; $h.Close(); Test-Ask"
++        rc, out, err = tool(sh, ask_, env, proj); (SI_ / "settings.md").write_bytes(b"mode: auto\n"); ok(P + "settings in use count as ask mode", out.split() == ["True", "True"] and not err, (out, err))
++        # the lock is given back and taken by a third session just when its age is looked at: it is no old one
++        rc, out, err = tool(sh, f"$SI = {q(str(t / 'lock'))}; $RULES = $SI; [void][IO.Directory]::CreateDirectory($SI); [IO.File]::WriteAllText(\"$SI/note.lock\", 'the second'); $script:first = $true; $s = [IO.File]::ReadAllText({q(str(plug / 'hooks/win/si.ps1'))}); foreach ($f in 'When-Free', 'Lock-Notes') {{ $v = [regex]::Match($s, \"(?ms)^function $f\\b.*?^}}\").Value.Replace('-lt 60;', '-lt 4;').Replace('[IO.File]::GetLastWriteTimeUtc(', '(Age-Of '); if ($v) {{ Invoke-Expression $v }} }}; "
++                                "function Age-Of($f) { if (-not $script:first) { return [IO.File]::GetLastWriteTimeUtc($f) }; $script:first = $false; [IO.File]::Delete($f); $a = [IO.File]::GetLastWriteTimeUtc($f); [IO.File]::WriteAllText($f, 'the third'); $a }; "
++                                "Lock-Notes; [IO.File]::ReadAllText(\"$SI/note.lock\"); [IO.File]::SetLastWriteTimeUtc(\"$SI/note.lock\", [DateTime]::UtcNow.AddMinutes(-2)); Lock-Notes", env, proj)
++        ok(P + "a lock that has just been given back is not an old one, and an old one is taken over", out.split() == ["False", "the", "third", "True"] and not err, (out, err))
+         # the check for secrets broken: nothing is saved unchecked, and the rest goes on
+         sentence = re.search(r'echo "(Not saved: the check for secrets did not answer[^"]*)"', (PLUGIN / "hooks/lib/note.sh").read_text(encoding="utf-8"))[1]; whole = (PLUGIN / "hooks/win/find-secret.ps1").read_text(encoding="utf-8")
+         ways = {"gone": None, "empty": "", "cut off in the middle": whole[:len(whole) // 2], "dying": "'hm'; throw 'x'\n", "with a rule that fails": whole + "\nfunction Find-Secret { throw 'x' }\n", "that always says no": whole + "\nfunction Find-InEscaped { return '' }\n"}
