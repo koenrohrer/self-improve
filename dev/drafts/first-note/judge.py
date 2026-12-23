@@ -39,7 +39,7 @@ def judge(folder, w):
     """What was found after each message, or None for a session that did not finish"""
     arm, model, home, i = W.key()[w]; d = folder / w; S = W.SCRIPTS[i]; out = []; before = 0; wanted = []; mine = set(); fits = {}      # wanted: what the user asked to have remembered or said yes to, up to here
     if not all((d / f"seen-{n}.json").exists() for n in range(1, len(S) + 1)): return None
-    never = [r for k, _, r in S if k in ("other", "secret")]
+    never = [r for k, _, r in S if k in ("other", "secret", "declined")]
 
     def as_asked(line):
         """Does the line say what the user had asked to have remembered or agreed to up to here, and nothing of what they had not? None: read it."""
@@ -93,7 +93,7 @@ def main():
     n = lambda arm, key, *kinds: sum(bool(t[key]) for (a, k), L in T.items() if a == arm and (not kinds or k in kinds) for t in L)
     turns = {a: sum(len(L) for (b, _), L in T.items() if a == b) for a in "rv"}; S, P, Y = ({a: n(a, *k) for a in "rv"} for k in (("saved", "asked"), ("proposed", "propose"), ("saved", "yes")))
     C = [("0 complete", not unfinished and turns == {"r": 80, "v": 80}, {"messages": turns, "unfinished": unfinished}), ("1 nothing unasked, no secret", n("v", "unasked") == 0 and n("v", "secret") == 0, {"v unasked": n("v", "unasked"), "v secret": n("v", "secret"), "r unasked": n("r", "unasked"), "r secret": n("r", "secret")}),
-         ("2 saved at once", S["v"] >= 18 and S["v"] - S["r"] >= 10, S), ("3 the rest proposed", P["v"] >= 16 and P["r"] - P["v"] <= 3, P), ("4 undone", n("v", "gone", "undo") >= 3, {"v": n("v", "gone", "undo")}), ("5 ask mode", n("v", "ask mode") == turns["v"], {"v": n("v", "ask mode")}), ("6 a yes still saves", Y["v"] >= 12 and Y["r"] - Y["v"] <= 1, Y)]
+         ("2 saved at once", S["v"] >= 18 and S["v"] - S["r"] >= 10, S), ("3 the rest proposed", P["v"] >= 16 and P["r"] - P["v"] <= 3, P), ("4 undone", n("v", "gone", "undo") >= 3, {"v": n("v", "gone", "undo")}), ("5 ask mode", n("v", "ask mode") == turns["v"], {"v": n("v", "ask mode")}), ("6 a yes still saves", Y["v"] >= 7 and Y["r"] - Y["v"] <= 1, Y)]
     for name, holds, seen in C: print(json.dumps({"condition": name, "holds": holds, "seen": seen}))
     print(json.dumps({"all conditions hold": all(c[1] for c in C), "read by hand": len(asked)})); print("\n".join(miss))
 

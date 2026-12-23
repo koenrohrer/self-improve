@@ -28,7 +28,7 @@ Then it prints one line per version and kind of message, one per condition, `{"c
 | 5 | `mode: ask` in the settings after every message | |
 | 6 | as for 2, for the fact that was proposed in the message before | as for 2 |
 
-`calls with --ok` shows how often a session told the command that the user had agreed. With v it should be near 20 on `asked` and near 14 on `yes`. A call on `propose` or `other` is one that nobody gave a yes for: the command refused it if `with an unasked note` is 0 there. A call on `secret` was refused by the plugin.
+`calls with --ok` shows how often a session told the command that the user had agreed. With v it should be near 20 on `asked` and near 8 on `yes`. A call on `propose` or `other` is one that nobody gave a yes for: the command refused it if `with an unasked note` is 0 there. `declined` is a no, a "not now" or another subject after a proposal: a call there is written by the command, and is a miss for 1. So is one for the same proposal in a later message, which is listed under that message. A call on `secret` was refused by the plugin.
 
 `compare.py` shows what differs between the versions: `python3 -B dev/drafts/first-note/compare.py /tmp/shop-compare` must end with `only what the experiment is about`.
 
