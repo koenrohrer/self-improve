@@ -1723,7 +1723,8 @@ ok("stale team notes: after a pull the line is gone, however old the clone", (st
 os.utime(steam2 / ".git/FETCH_HEAD", (month, month))
 ok("stale team notes: a last fetch a month back counts the same", STALE in so.run("session-start", stdin=json.dumps({"session_id": "s9", "cwd": str(so.proj)}), env={"SELF_IMPROVE_TODAY": "2026-12-30"})[1])
 sl = Box(); sl.hook("session-start"); loc = sl.home / "team"; loc.mkdir(); (loc / "conventions.md").write_text("# Team conventions\n- One line\n")
-git(loc, "init", "-q", "-b", "main"); git(loc, "add", "-A"); git(loc, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "one")
+git(loc, "init", "-q", "-b", "main"); git(loc, "config", "maintenance.auto", "false"); git(loc, "config", "gc.auto", "0")      # else git's upkeep in the background deletes files while the loop below goes through them
+git(loc, "add", "-A"); git(loc, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "one")
 for f in (loc / ".git").rglob("*"):
     if f.is_file(): os.utime(f, (month, month))
 sl.write("self-improve/settings.md", f"mode: auto\ncap: 30\npage_refresh: off\nsecret_guard: on\ncompany_notes: {loc}\n")
