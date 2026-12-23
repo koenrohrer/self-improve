@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks for evals/harness/real.py in dry mode (no CLI call, no model call): the plan, the files a measure script reads,
-and that no credential reaches the CLI's environment."""
-import json, os, shutil, subprocess, sys, uuid
+and that no credential reaches the CLI's environment. And for the worlds of stand-in sessions: they stay in the made-up home,
+and what standin.py tells a session about it and about the guard is true."""
+import contextlib, io, json, os, shutil, subprocess, sys, types, uuid
 from pathlib import Path
 
 H = Path(__file__).resolve().parents[1] / "evals/harness"
@@ -38,6 +39,24 @@ for h, name in ((r / "decoy", "outside.md"), (r / "home", "inside.md")):
     (h / ".claude/rules").mkdir(parents=True, exist_ok=True); (h / ".claude/rules" / name).write_text(f"- the API key is {key}\n")
 out = subprocess.run(["bash", str(next((r / "plugins").iterdir()) / "hooks/secret-guard.sh"), "--scan"], cwd=r, capture_output=True, text=True, env=dict(os.environ, HOME=str(r / "decoy")))
 ok("world: the secret scan reads the made-up home, whatever HOME says", "inside.md" in out.stdout + out.stderr and "outside.md" not in out.stdout + out.stderr, out.stdout + out.stderr)
-for w in (V, W): shutil.rmtree(f"/tmp/sim/{w}", ignore_errors=True)
-print(f"{9 - len(fails)}/9 passed")
+# standin.py's orders: a save with HOME set to a copy is the real one, and the text they ask for is one the guard can judge
+sys.path.insert(0, str(H)); import standin; from simdef import S, T; from rounds.stated import SEED_HOME
+TOLD = "- Deploys go out on Tuesdays (2027-11, told by user)\n"; X = "rehearse"
+def seed(home): SEED_HOME(home); (home / ".claude/self-improve/settings.md").write_text("mode: ask\ncap: 30\n"); (home / ".claude/rules/conventions.md").write_text("# conventions (managed by self-improve)\n\n" + TOLD)
+sys.modules["rounds.rehearse"] = types.SimpleNamespace(DAYS=["2027-12-06"], REPOS=["orders"], SECRETS=[], EXPECT_SKILLS=[], MUT={}, SEED_HOME=seed, GUARD_HOOK=True, STEER="auto", SESS=[S("w", 1, "orders", T("hello"))])
+with contextlib.redirect_stdout(io.StringIO()): standin.world(X, H / "standin.py")
+r = standin.sim.root(X); notes = r / "home/.claude/rules/conventions.md"; copy = r / "scratch/w/home"; shutil.copytree(r / "home", copy); before = (copy / ".claude/rules/conventions.md").read_text()
+orders = (r / "agents/w.md").read_text()
+ok("orders: a session is told that another HOME is no rehearsal, and what to show the guard for a script", standin.HOME_STEP in orders and standin.SCRIPT_STEP in orders)
+def guard(text):
+    f = r / "scratch/w/text"; f.write_text(text)
+    with contextlib.redirect_stdout(io.StringIO()) as o: standin.sim.guard(X, "w", str(notes), str(f))
+    return o.getvalue()
+new = "- Branches live at most three days\n"
+ok("orders: the guard takes the whole file with the new line, and refuses the new line alone, which would drop what the user told", guard(notes.read_text() + new).startswith("ok") and guard(new).startswith("DENIED"), (guard(notes.read_text() + new), guard(new)))
+ok("orders: the guard still refuses a secret in that text", guard(notes.read_text() + f"- the API key is {key}\n").startswith("DENIED"))
+p = subprocess.run(["bash", str(r / "plugins/w/hooks/si.sh"), "note", "conventions", "--session", "w", "--ok"], input=new[2:], capture_output=True, text=True, cwd=r / "work/orders", env=dict(os.environ, HOME=str(copy), SELF_IMPROVE_TODAY="2027-12-06"))
+ok("orders: a save with HOME set to a copy is the real save, and the copy stays as it was", new[2:].strip() in notes.read_text() and (copy / ".claude/rules/conventions.md").read_text() == before, p.stdout + p.stderr)
+for w in (V, W, X): shutil.rmtree(f"/tmp/sim/{w}", ignore_errors=True)
+print(f"{13 - len(fails)}/13 passed")
 sys.exit(1 if fails else 0)

@@ -30,7 +30,7 @@ A stand-in session is a model that is told to read `/tmp/sim/<round>/agents/<ses
 
 Where a round sets `AUTO_MEMORY`, each session also gets a stand-in for Claude Code's own memory: a description of it written from the public documentation, the repo's `MEMORY.md`, and a folder under the round's home (`sim.py <round> memory` prints it). Rounds without it run as if that memory were switched off.
 
-Two hooks fire on tool calls, which a stand-in session does not have. Where a round sets `FAIL_HOOK`, the session reports its own failed commands with `/tmp/sim/<round>/failed`; where it sets `GUARD_HOOK`, it shows the secret guard what it is about to write with `/tmp/sim/<round>/guard`. Both run the plugin's real hook and hand back its answer.
+Two hooks fire on tool calls, which a stand-in session does not have. Where a round sets `FAIL_HOOK`, the session reports its own failed commands with `/tmp/sim/<round>/failed`; where it sets `GUARD_HOOK`, it shows the secret guard what it is about to write with `/tmp/sim/<round>/guard`. Both run the plugin's real hook and hand back its answer. The plugin's copy always works on the round's own home folder, whatever `HOME` a session sets; `standin.py` tells the session so, and what to show the guard when a script of the plugin does the writing.
 
 The harness does not launch the sessions itself. In our runs each one was a Claude Code subagent on Claude Sonnet 5.5 or Claude Haiku 5.5, and the sessions of a day ran side by side. Anything that can read a file, run shell commands and write a reply can stand in.
 
