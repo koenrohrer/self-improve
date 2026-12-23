@@ -178,6 +178,6 @@ mode_session_start() {
   for line in "${fails[@]}"; do [ "$n" -lt 3 ] && printf '%s\n' "$line"; n=$((n + 1)); done
   printf '%s\n' "$W2"
   printf '%s\n\n' "$W3"
-  printf '%s\n' "The setting is already \`mode: ask\` in ~/.claude/self-improve/settings.md, $WELCOME_ASK $WELCOME_ANSWER"
+  printf '%s\n' "The setting is already \`mode: ask\` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. $WELCOME_ANSWER"
   return 0
 }

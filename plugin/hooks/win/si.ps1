@@ -405,7 +405,7 @@ function Get-Welcome([string]$here) {      # on the first session: the settings 
   [IO.File]::WriteAllText($SETTINGS, "mode: ask`ncap: 30`npage_refresh: on`nsecret_guard: on`n")
   return "self-improve: this is the first session since the plugin was installed. Do what the user asks as usual. Then end your first reply with the welcome below, word for word, once. Do not show it again in later replies.`n`n" +
     (Shared 'W1') + "`n$here`n" + (Shared 'W2') + "`n" + (Shared 'W3') +
-    "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, " + (Shared 'WELCOME_ASK') + " " + (Shared 'WELCOME_ANSWER')
+    "`n`nThe setting is already ``mode: ask`` in ~/.claude/self-improve/settings.md, so propose saves this session instead of writing them. " + (Shared 'WELCOME_ANSWER')
 }
 function Invoke-SessionStart {
   Read-Hook; if ($script:HOOK.Contains('"agent_id"')) { return }
