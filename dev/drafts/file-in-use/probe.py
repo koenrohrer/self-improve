@@ -5,7 +5,7 @@ One JSON line per part, plugin and shell. Counts and names, never a text."""
 import collections, json, os, random, re, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-SEED = int(os.environ.get("SEED", "1")); ROUNDS = int(os.environ.get("ROUNDS", "40")); N = 5; PARTS = os.environ.get("PARTS", "saves held").split()
+SEED = int(os.environ.get("SEED", "1")); ROUNDS = int(os.environ.get("ROUNDS", "40")); N = 5; PARTS = os.environ.get("PARTS", "saves lock held").split()
 NOTED = "$q0 = [Diagnostics.Stopwatch]::GetTimestamp(); $e0 = $null; try { %s } catch { $e0 = $_; throw } finally { Noted '%s' %s $q0 $e0 }"
 PLACES = [("$b = [IO.File]::ReadAllBytes($f)", "read, in the lock", "$f"), ("$l = [IO.File]::ReadAllText($f).Split([char]10);", "read by Lines", "$f"), ("[IO.File]::Move($tmp, $f)", "move", "$f"), ("[IO.File]::Replace($tmp, $f, [NullString]::Value)", "replace", "$f"),
           ("[IO.File]::Copy($tmp, $f, $true)", "copy over", "$f"), ("[IO.File]::AppendAllText($LOG, $l + \"`n\", $UTF8)", "append to the log", "$LOG")]
@@ -50,6 +50,25 @@ def run(plugin, exe, noted):
     shutil.rmtree(t, ignore_errors=True)
     return {"saves": N * ROUNDS, "answers": len(says), "said Saved": sum(x[2].startswith("Saved") for x in says), "said Saved, not there": sum(x[2].startswith("Saved") and not there(*x[:2]) for x in says), "said another thing": dict(collections.Counter(re.sub(r"'[^']*'|\"[^\"]*[/\\][^\"]*\"", "<path>", x[2])[:150] for x in says if not x[2].startswith("Saved"))),
             "said nothing changed, but there": sum(x[2].startswith("Nothing changed") and there(*x[:2]) for x in says), "places noted": found, "operations": dict(ops), "failed <- at the same time on that file": dict(who), "held, says Windows": dict(held), "died": [x[-300:] for x in text if x.strip()][:2], "seconds": round(took)}
+LOCKER = r"""
+$SI = $env:OUT; $RULES = $env:OUT; $s = [IO.File]::ReadAllText($env:SI_PS1); $two = 0; $none = 0; $bad = 0
+foreach ($f in 'When-Free', 'Lock-Notes') { $m = [regex]::Match($s, "(?ms)^function $f\b.*?^}"); if ($m.Success) { Invoke-Expression $m.Value } }
+[IO.File]::WriteAllText("$env:OUT/$env:ME.ready", ''); while (-not [IO.File]::Exists("$env:OUT/go")) { [Threading.Thread]::Sleep(5) }
+$end = [DateTime]::Now.AddSeconds([int]$env:SECS); $n = 0
+while ([DateTime]::Now -lt $end) {
+  try { if (-not (Lock-Notes)) { $none++; continue } } catch { $bad++; continue }
+  $n++; $h = $null; try { $h = [IO.File]::Open("$env:OUT/inside", 'OpenOrCreate', 'ReadWrite', 'None'); [Threading.Thread]::Sleep(1) } catch { $two++ } finally { if ($h) { $h.Close() } }
+  for ($i = 0; $i -lt 200; $i++) { try { [IO.File]::Delete("$SI/note.lock"); break } catch { [Threading.Thread]::Sleep(1) } }
+}
+[IO.File]::WriteAllText("$env:OUT/$env:ME.say", "$n $two $none $bad")
+"""
+def lock_alone(plugin, exe):
+    """Only the lock: eight processes take it and give it back for SECS seconds. How often were two of them inside at once?"""
+    t = Path(tempfile.mkdtemp(prefix="lock ")); w = t / "w.ps1"; w.write_text(LOCKER, encoding="utf-8"); out = t / "out"; out.mkdir(); env = {**os.environ, "OUT": str(out), "SI_PS1": str(plugin / "hooks/win/si.ps1"), "SECS": "20"}
+    ps = [subprocess.Popen([exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(w)], env={**env, "ME": str(i)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for i in range(8)]; t0 = time.time()
+    while time.time() - t0 < 60 and len(list(out.glob("*.ready"))) < 8: time.sleep(.05)
+    (out / "go").write_text(""); text = [p.communicate(timeout=120)[0].decode("utf-8", "replace") for p in ps]; got = [list(map(int, x.read_text().split())) for x in out.glob("*.say")]; shutil.rmtree(t, ignore_errors=True)
+    return {"answers": len(got), **{k: sum(g[i] for g in got) for i, k in enumerate(("taken", "two at once", "not got in time", "error while taking it"))}, "died": [x[-200:] for x in text if x.strip()][:1]}
 OPEN = {"nobody may open it": 0, "others may read it": 1}      # how the other program holds the file: FILE_SHARE_READ or nothing
 def held_one(plugin, shell, which, way, secs, old="alpha beta gamma".split()):
     """One save of a fourth fact while WHICH is held from before the start until SECS after it. What is there afterwards, and is the answer true?"""
@@ -60,7 +79,7 @@ def held_one(plugin, shell, which, way, secs, old="alpha beta gamma".split()):
     (si / "settings.md").write_bytes(b"mode: auto\npage_refresh: off\n"); files["note"].write_bytes((head + "".join(fact.format(x) + "\n" for x in old)).encode()); files["log"].write_bytes(b"".join(f"- 2026-10-01 race.md: added \"{x} is a fact\"\n".encode() for x in old))
     files["history"].write_bytes("".join(f"@{i + 1} 2026-10-01 add {i + 2} 0 race\n+{fact.format(x)}\n" for i, x in enumerate(old)).encode()); files["page"].write_bytes(b"old page")
     env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home)}; env.pop("CLAUDE_CODE_SESSION_ID", None)
-    if shell == "bash": cmd = [BASH, str(plugin / "hooks/si.sh"), *(["page", str(t)] if which == "page" else ["note", "race"])]; data = b"delta is new\n"
+    if shell == "bash": cmd = [BASH, (plugin / "hooks/si.sh").as_posix(), *(["page", str(t)] if which == "page" else ["note", "race"])]; data = b"delta is new\n"
     else: cmd = [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"'delta is new' | & '{plugin / 'hooks/win/si.ps1'}' note race"]; data = b""
     h = k.CreateFileW(str(files[which]), 0x80000000, OPEN[way], None, 3, 0, None); assert h and h != ctypes.c_void_p(-1).value; done = []
     timer = threading.Timer(secs, lambda: done.append(k.CloseHandle(h))); timer.start(); t0 = time.time(); r = subprocess.run(cmd, input=data, capture_output=True, env=env, cwd=t); took = time.time() - t0; free = bool(done); timer.cancel()
@@ -82,7 +101,7 @@ BASH = r"C:\Program Files\Git\bin\bash.exe"
 def bash_saves(plugin):
     """The same five sessions with the bash script, without the notes about who held what."""
     t = Path(tempfile.mkdtemp(prefix="use ")); home = t / "home"; (home / ".claude/self-improve").mkdir(parents=True); (home / ".claude/rules").mkdir(); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\ncap: 9999\npage_refresh: off\n"); env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home)}; env.pop("CLAUDE_CODE_SESSION_ID", None); t0 = time.time(); n_ = max(8, ROUNDS // 4)
-    def worker(i): return [(f"race{j % 4}", f"{i}-{j}", (subprocess.run([BASH, str(plugin / "hooks/si.sh"), "note", f"race{j % 4}"], input=f"fact number {i}-{j}\n".encode(), capture_output=True, env=env, cwd=t).stdout.decode("utf-8", "replace").splitlines() or [""])[0]) for j in range(n_)]
+    def worker(i): return [(f"race{j % 4}", f"{i}-{j}", (subprocess.run([BASH, (plugin / "hooks/si.sh").as_posix(), "note", f"race{j % 4}"], input=f"fact number {i}-{j}\n".encode(), capture_output=True, env=env, cwd=t).stdout.decode("utf-8", "replace").splitlines() or [""])[0]) for j in range(n_)]
     with ThreadPoolExecutor(N) as pool: says = sum(pool.map(worker, range(N)), [])
     notes = {x.stem: x.read_text(encoding="utf-8") for x in (home / ".claude/rules").glob("race*.md")}; there = lambda x: f"- fact number {x[1]} (" in notes.get(x[0], ""); shutil.rmtree(t, ignore_errors=True)
     return {"saves": len(says), "said Saved": sum(x[2].startswith("Saved") for x in says), "said Saved, not there": sum(x[2].startswith("Saved") and not there(x) for x in says), "said another thing": dict(collections.Counter(x[2][:100] for x in says if not x[2].startswith("Saved"))), "files": sorted(notes), "seconds": round(time.time() - t0)}
@@ -92,4 +111,5 @@ for p in sys.argv[1:]:
     name = Path(p).resolve().parent.name; plugin = Path(p).resolve(); say = lambda part, shell, **k: print(json.dumps({"part": part, "seed": SEED, "plugin": name, "shell": shell, **k}), flush=True)
     for shell in os.environ.get("SHELLS", "powershell pwsh bash").split():
         if "saves" in PARTS: say("saves", shell, **(bash_saves(plugin) if shell == "bash" else run(plugin, shell, True)))
+        if "lock" in PARTS and shell != "bash": say("lock", shell, **lock_alone(plugin, shell))
         if "held" in PARTS: t0 = time.time(); say("held", shell, **held(plugin, shell), seconds=round(time.time() - t0))

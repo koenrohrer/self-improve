@@ -18,8 +18,8 @@ $UTF8 = New-Object Text.UTF8Encoding($false, $true)      # no byte-order mark, a
 $BLANKS = " `t`n`r`f`v".ToCharArray()
 
 # ---------- files ----------
-function When-Free([scriptblock]$do) {      # Windows may have a file in use for a moment, such as while another session replaces it: wait for up to about 2 seconds, then say so
-  for ($n_ = 0; ; $n_++) { try { return & $do } catch { if ($n_ -ge 40 -or ($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 32, 33) { throw } }; [Threading.Thread]::Sleep(50) }
+function When-Free([scriptblock]$do) {      # Windows may have a file in use for a moment, or it is gone for an instant while another session replaces it: wait for up to about 2 seconds, then say so
+  for ($n_ = 0; ; $n_++) { try { return & $do } catch { if ($n_ -ge 40 -or ($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 2, 32, 33) { throw } }; [Threading.Thread]::Sleep(50) }
 }
 function Read-Note([string]$f) {      # the lines of a note file, and its form: byte-order mark, Windows line ends, no line end at the end; written back the same way
   $r = @{ lines = @(); bom = $false; crlf = $false; open = $false }
@@ -60,7 +60,8 @@ function Lock-Notes {      # the bash script's lock: a file that only one can cr
   [void][IO.Directory]::CreateDirectory($SI); [void][IO.Directory]::CreateDirectory($RULES)
   for ($i = 0; $i -lt 60; $i++) {
     try { [IO.File]::Open("$SI/note.lock", 'CreateNew').Close(); return $true } catch { }
-    if ([IO.File]::Exists("$SI/note.lock") -and ([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
+    $at = [IO.File]::GetLastWriteTimeUtc("$SI/note.lock")      # the year 1601 when it has just been given back: then it is not an old one
+    if ($at.Year -gt 1601 -and ([DateTime]::UtcNow - $at).TotalSeconds -gt 60) { [IO.File]::Delete("$SI/note.lock"); continue }
     [Threading.Thread]::Sleep(100)
   }
   return $false
