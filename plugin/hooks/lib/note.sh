@@ -228,9 +228,10 @@ mode_note() {
       own_shown "${cur[$k]}"; echo "Not changed: the user told you this line, and in ask mode it changes only after their answer: \"$FT\" ($shown). $WHY"
       note_unlock; return 0
     fi
-    if [ "$mode" = ask ] && [ -n "$replace" ] && ! own_line "${cur[$k]}" && ! own_asked "$answer" "$sid" "${cur[$k]}" "$topic"; then      # a line Claude found needs no answer of its own, but the new one is a new fact
+    clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"
+    if [ "$mode" = ask ] && [ -n "$replace" ] && ! own_line "${cur[$k]}" && ! { own_talk "$line" && own_request "${cur[$k]}" "$topic"; }; then      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
       local why="" WHY OK_OLD OK_JUST OK_YES OK_N OK_TALK OK_SAID OK_MSG
-      clean_id "${CLAUDE_CODE_SESSION_ID:-$sid}"; line="$ID"; [ -z "$line" ] || ok_read "$line"
+      [ -z "$line" ] || ok_read "$line"
       for i in "${!facts[@]}"; do ok_given "${facts[$i]}" "$line" || { why="$WHY"; break; }; done
       if [ -n "$why" ]; then
         for i in "${!facts[@]}"; do echo "Proposed: ${new[$i]#- } -> $shown (replacing the line containing \"$replace\")"; ok_proposed "${facts[$i]}" "$line"; done

@@ -280,7 +280,7 @@ function Invoke-Note {
       if ($mode -ceq 'ask' -and (Own-Line $n.lines[$k]) -and -not (Own-Asked $o.answer $sid $n.lines[$k] $(if (-not $t.repo) { $topic }))) {
         return "Not changed: the user told you this line, and in ask mode it changes only after their answer: `"$(Own-Shown $n.lines[$k])`" ($($t.shown)). $($script:WHY)"
       }
-      if ($mode -ceq 'ask' -and $o.replace -and -not (Own-Line $n.lines[$k]) -and -not (Own-Asked $o.answer $sid $n.lines[$k] $(if (-not $t.repo) { $topic }))) {      # a line Claude found needs no answer of its own, but the new one is a new fact
+      if ($mode -ceq 'ask' -and $o.replace -and -not (Own-Line $n.lines[$k]) -and -not ($me -and (Own-Talk $me) -and (Own-Request $n.lines[$k] $(if (-not $t.repo) { $topic })))) {      # a line Claude found needs no answer of its own, but the new one is a new fact, unless the user asks for the change
         $told = if ($me) { Ok-Read $me } else { @{ sid = '' } }; $why = ''
         foreach ($f in $facts) { if (-not (Ok-Given $f $told)) { $why = $script:WHY; break } }
         if ($why) {
