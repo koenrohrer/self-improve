@@ -14,25 +14,35 @@ jobs:
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
-      - run: python dev/drafts/win-names/probe_sync.py plugin
-  app:
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r && git archive -o ../r/r.tar 9dd80d46 plugin && tar -xf ../r/r.tar -C ../r
+          python dev/drafts/win-names/probe_sync.py r=../r/plugin v=plugin
+  capitals:
     strategy:
       fail-fast: false
-      matrix: {bash: ["yes", "no"]}
+      matrix: {os: [ubuntu-24.04, macos-15]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r && git archive -o ../r/r.tar 9dd80d46 plugin && tar -xf ../r/r.tar -C ../r
+          npm install -g @anthropic-ai/claude-code
+          python3 dev/drafts/win-names/probe_app.py now=../r/plugin words=plugin
+  app:
     runs-on: windows-2025
-    timeout-minutes: 60
+    timeout-minutes: 40
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
       - shell: pwsh
         run: |
           npm install -g @anthropic-ai/claude-code
-          foreach ($a in 'words', 'all') { Copy-Item -Recurse plugin "../$a"; python dev/drafts/win-names/filters.py "../$a" $a }
-      - if: matrix.bash == 'no'
-        shell: pwsh
-        run: |
           foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
           $wsl = 'C:\Windows\System32\bash.exe'
           if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
       - shell: powershell
-        run: python dev/drafts/win-names/probe_app.py now=plugin words=../words all=../all
+        run: python dev/test_windows_app.py
