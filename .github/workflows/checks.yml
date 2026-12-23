@@ -115,3 +115,21 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  # Item 7, candidate t. Append below jobs: of checks.yml. MMM is the experiment's number, SEEDS a list with commas; ddf8f833 and 8d53a845e3c2965cd9efff4df1d0618f7fa05954 are two commits whose plugins differ by this change alone.
+  # The other jobs of checks.yml belong to it: condition 11 is read from their logs, so the checkout must have v's plugin. For a rehearsal: TRIAL: "1".
+  e999-meaning:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+        seed: [8311, 8312, 8313]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", TRIAL: "1", R: "ddf8f833", V: "8d53a845e3c2965cd9efff4df1d0618f7fa05954"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive "$R" plugin | tar -x -C ../r && git archive "$V" plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/meaning-5/probe.py ../r/plugin ../v/plugin
