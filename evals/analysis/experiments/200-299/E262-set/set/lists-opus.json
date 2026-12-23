@@ -1,0 +1,542 @@
+{
+ "access-reviews": [
+  {
+   "alone": "recertification attestation entitlement sailpoint saviynt iga uar rbac deprovision reattest",
+   "with": "deadline confirm role user account manager revoke lose login audit month january april july october calendar reminder overdue finish certify group admin locked right suddenly denied employee approve keep colleague late compliance privilege quarter okta disappear"
+  },
+  {
+   "alone": "recertification attestation entitlement sailpoint saviynt iga uar nonhuman cyberark deprovision",
+   "with": "bot robot machine technical integration credentials token key responsible person name assign shared inbox email group contact department audit compliance orphan login user robotic automation script daemon colleague leave register field certify privilege api accountable okta"
+  },
+  {
+   "alone": "recertification attestation entitlement sailpoint saviynt iga uar soc2 iso27001 sox auditor",
+   "with": "proof screenshot store folder upload audit csv spreadsheet pdf archive location sharepoint report quarter permission user document record keep retain name timestamp external regulator inspect download send attach finish result signoff okta certify history"
+  },
+  {
+   "alone": "recertification attestation entitlement sailpoint saviynt iga uar rbac segregation selfapproval",
+   "with": "boss director supervisor lead confirm self permission role privilege account conflict duty audit signature signoff admin right user reviewer button blocked escalate hierarchy senior delegate vacation absent employee report quarter compliance team certify okta superior click"
+  }
+ ],
+ "ansible": [
+  {
+   "alone": "nornir ansiblelint netmiko napalm netconf nxos junos ansiblevault awx dryrun",
+   "with": "switch router firewall cisco juniper wifi vlan port configuration push apply deploy rollout automation simulate preview diff dry rehearsal evidence jira servicenow approve outage downtime config building floor cable admin deployment script log maintenance infrastructure paste"
+  },
+  {
+   "alone": "playbook awx groupvars ansiblevault hostvars dynamicinventory ansiblelint ansiblecfg jinja idempotent",
+   "with": "host server machine group hostname address ip missing disappear revert lost gone manual morning overnight yesterday cmdb register source sync automation configuration target decommission variable laptop rack entry script deploy regenerate restore servicenow datacenter infrastructure fleet"
+  },
+  {
+   "alone": "playbook awx winrm ansiblelint ansiblecfg groupvars ansiblevault plc scada",
+   "with": "plant production line shopfloor robot assembly controller conveyor industrial device deploy rollout ssh connect unreachable timeout refuse laptop pipeline ci job agent gitlab github network server permission denied automation script push configuration patch site warehouse allow remote"
+  },
+  {
+   "alone": "playbook idempotent groupvars molecule awx hostvars jinja ansiblevault ansiblecfg ansiblelint",
+   "with": "reuse common module duplicate copy repository git semantic pin release import dependency task template library install nginx docker postgres provision server automation deploy configuration colleague semver branch store publish central break upgrade infrastructure collection"
+  }
+ ],
+ "bigquery": [
+  {
+   "alone": "bq dataform bigframes googlesql dryrun pandasgbq colab dremel looker gbq",
+   "with": "jupyter sql python pandas select scan table warehouse google cloud expensive price bill invoice budget spend money euro dollar quota analyst data science dataframe explore analysis terabyte gigabyte huge large cap restrict accidental month statistics"
+  },
+  {
+   "alone": "bq dbt looker lookml dataform gbq googlesql datamart dremel",
+   "with": "sales income turnover money sum total double wrong number mismatch report dashboard finance table warehouse sql select source truth analyst month quarter profit order invoice figure euro reliable clean google cloud data transaction kpi count high repeat"
+  },
+  {
+   "alone": "bq partitiontime partitiondate googlesql ga4 dataform pubsub gbq dbt",
+   "with": "timezone utc midnight yesterday daily count mismatch click pageview log analytics sql select filter warehouse google cloud report dashboard missing late arrive user activity shift hour country region timestamp scan expensive analyst row load wrong offset"
+  },
+  {
+   "alone": "bq googlesql dataform dbt gbq dremel looker bigframes ctas",
+   "with": "disappear gone vanish lost missing intermediate test experiment scratch staging copy store save result keep week weekend monday warehouse google cloud sql select create delete cleanup retention analyst notebook query join output export draft location schema playground"
+  }
+ ],
+ "capacity-planning": [
+  {
+   "alone": "headroom overprovision rightsizing autoscaling loadtest scaleout blackfriday cybermonday k6 locust",
+   "with": "busy season christmas holiday discount shopping customer visitor order request server load scale handle forecast expect crash slow growth multiply factor budget infrastructure prepare rush autumn simulate stress webshop checkout spike cluster instance estimate enough webpage"
+  },
+  {
+   "alone": "headroom overprovision rightsizing diskspace petabyte san netapp ceph",
+   "with": "disk space full grow growth predict estimate trend database backup s3 bucket terabyte gigabyte buy order hardware volume usage calendar deadline refresh schedule number projection infrastructure budget server cloud report meeting week archive exhaust purchase future"
+  },
+  {
+   "alone": "overprovision rightsizing autoscaling scaleout vcpu nodepool hpa loadtest",
+   "with": "server cpu memory ram gpu machine cluster kubernetes node instance bigger more need extend scale form ask approve spreadsheet contact resource quota limit budget slow infrastructure cloud aws colleague launch project reserve purchase hardware size powerful"
+  },
+  {
+   "alone": "headroom overprovision rightsizing autoscaling scaleout vcpu hpa loadavg throttling",
+   "with": "busy hot load slow processor usage utilization high threshold limit percentage server memory meeting discuss alert graph metric prometheus monitor scale cluster instance kubernetes container spike constant overload performance raise topic infrastructure machine bottleneck resource latency"
+  }
+ ],
+ "cargo": [
+  {
+   "alone": "rustc rustup crate rust glibc crosscompile rustlang openwrt zigbuild aarch64",
+   "with": "compile binary static link linker board router arm embedded firmware version missing symbol crash start release ship deploy architecture toolchain linux old install docker image executable dynamic hardware box iot field portable platform libc cross"
+  },
+  {
+   "alone": "rustc rust rustup clippy miri geiger borrowck unsafecell transmute ffi",
+   "with": "pointer raw memory dereference pull request merge approve explain justify undefined behavior lint danger risky code segfault performance optimize c binding library lifetime colleague ask sign remark buffer security audit function keyword soundness dependency invariant"
+  },
+  {
+   "alone": "rustc rust rustup rustlang kellnr alexandrie cratesio rustdoc yank",
+   "with": "release version package library upload push laptop local internal dependency token login denied ci pipeline git share team host store artifact source reject failure bump semver manifest install repository main branch automation deploy distribute colleague"
+  },
+  {
+   "alone": "rustc rust rustup nextest rustlang tokio proptest rstest serialport",
+   "with": "parallel concurrent flaky random fail hang intermittent sequential simultaneous device usb uart modbus mock simulator meter ci pipeline suite slow speed lock conflict busy resource unit integration pass locally race deadlock hardware emulator electricity sometimes"
+  }
+ ],
+ "confluence": [
+  {
+   "alone": "atlassian wiki adr rfc knowledgebase notion madr gitbook",
+   "with": "architecture choice choose document documentation justify reason rationale history proposal alternative page team engineer jira meeting agree technical option tradeoff archive log past background discuss store location form outcome postgres kafka framework library motivation"
+  },
+  {
+   "alone": "atlassian wiki knowledgebase notion gitbook intranet sharepoint docusaurus",
+   "with": "documentation document disappear gone missing lost old outdated delete restore recover cleanup automatic obsolete tag keep permanent handbook guide manual onboarding howto article search link broken jira retention month notification expire read runbook reference inactive"
+  },
+  {
+   "alone": "atlassian wiki knowledgebase notion minutes pagetree subpage gitbook sharepoint",
+   "with": "standup retrospective retro sync call agenda summary attendee action decision discuss weekly monday document documentation store save location name heading order sort transcript kickoff workshop colleague share folder jira participant recap planning client format post"
+  },
+  {
+   "alone": "atlassian wiki knowledgebase notion pii pseudonym codename nda",
+   "with": "client supplier confidential secret privacy gdpr mention brand logo document documentation publish share everyone public internal space report incident postmortem case project number restrict sensitive anonymous hide reveal sales contract redact support example partner screenshot"
+  }
+ ],
+ "cypress": [
+  {
+   "alone": "playwright selenium e2e webdriver webdriverio testcafe puppeteer smoketest",
+   "with": "browser release rollout staging production url acceptance pipeline ci pass fail red green verify click login page frontend website message announce slack inform team sanity critical quick automatic finish job github rollback ship live regression"
+  },
+  {
+   "alone": "playwright selenium e2e webdriver getbyrole queryselector xpath testcafe datatestid",
+   "with": "button click selector locator locate html frontend react component page break redesign translation language label input form style brittle flaky browser id tag dom markup rename missing login menu dropdown modal website ui automation stable"
+  },
+  {
+   "alone": "playwright selenium e2e webdriver testcafe testuser cy cypressio",
+   "with": "nightly login password session logout expire user schedule cron hour evening morning random browser pipeline ci suite wipe seed data credentials unauthorized disappear abort interrupt stop halfway staging job frontend timeout state environment clock break duration"
+  },
+  {
+   "alone": "playwright selenium e2e webdriver testcafe flake flakiness unquarantine",
+   "with": "random unstable intermittent sometimes retry rerun red green pipeline ci suite skip disable ignore mute contact responsible report browser timeout frontend annoying unreliable block merge pull request slack ticket pass colleague occasionally automation ui twice inconsistent"
+  }
+ ],
+ "disaster-recovery": [
+  {
+   "alone": "failover rto rpo gameday dr bcp tabletop drp",
+   "with": "outage exercise rehearsal simulate practice rebuild backup service rank priority sequence invoice payment shop customer catastrophe emergency datacenter spring calendar schedule annual year plan crash critical database elasticsearch infrastructure team participate offline recover continuity date"
+  },
+  {
+   "alone": "failover rto rpo dr bcp georedundant crossregion pitr offsite",
+   "with": "copy replicate replication snapshot restore database s3 bucket aws azure cloud location datacenter store storage lose data outage fire flood second europe zone nickname code infrastructure retention archive standby replica host geographic safe duplicate dump"
+  },
+  {
+   "alone": "failover rto rpo dr bcp drp blackout ransomware",
+   "with": "paper binder copy document instruction manual procedure emergency offline unavailable power outage internet down wiki unreachable step guide key office desk front lobby building physical fire crash datacenter restore hardcopy safe contact crisis colleague drawer laminate"
+  },
+  {
+   "alone": "drp rto rpo dr bcp switchover failback hotsite",
+   "with": "outage down emergency crisis approve authorize permission boss cto manager call phone contact responsible escalate switch region datacenter backup standby production serious major severity incident night weekend trigger start activate vacation absent oncall aws restore catastrophe"
+  }
+ ],
+ "event-planning": [
+  {
+   "alone": "teambuilding retreat daytrip venuehire airbnb awayday heisessie kickoff",
+   "with": "location hotel book reserve party trip price offer supplier budget compare crowd outing weekend dinner restaurant pay payment invoice sign contract room group summer christmas travel barbecue accommodation office cost cabin beach organize colleague vendor overnight"
+  },
+  {
+   "alone": "caterer lunch buffet canape vegan vegetarian glutenfree halal kosher sandwich",
+   "with": "food drink meal eat snack pizza coffee breakfast dinner allergy allergic nut lactose deadline late reserve meeting workshop party guest attendee headcount supplier kitchen tray cake borrel friday launch training visitor hungry participant deliver celebration number"
+  },
+  {
+   "alone": "keynote exhibitor eventbrite sponsorship expo tradeshow usergroup cvent",
+   "with": "conference client visitor guest invite invitation agenda schedule program session speaker ticket venue hotel budget sponsor contact responsible organize yearly register plan location date task track status booth talk stage host overview document deadline"
+  },
+  {
+   "alone": "keynote panelist lecturer webinar livestream slidedeck emcee cfp",
+   "with": "talk presentation guest conference meetup video film capture camera permission consent contract signature agreement legal photo youtube upload broadcast program schedule invite workshop session stage moderator website announce host portrait copyright privacy client summit slide"
+  }
+ ],
+ "go-modules": [
+  {
+   "alone": "golang gomod goprivate gosum gonosumdb goproxy sumdb gonoproxy",
+   "with": "download package dependency library import fetch install 404 410 error fail verify hash repository git github gitlab token credentials laptop environment variable docker ci pipeline compile company server internal missing resolve terminal version authentication service pull"
+  },
+  {
+   "alone": "golang gomod goproxy gosum gosumdb goget gopkg apidiff",
+   "with": "breaking release upgrade semver library package dependency slack channel message warn inform notify team api incompatible tag import wait week integrate pull request service consumer downstream signature remove deprecate common plan colleague communicate publish migrate compile"
+  },
+  {
+   "alone": "golang gomod gosum goproxy gowork gosumdb modfile goimports",
+   "with": "local path laptop override fork dependency library package development test debug commit push merge pull request reject ci pipeline fail compile temporary directory pointer relative import version git forget leftover redirect lint block experiment copy"
+  },
+  {
+   "alone": "golang gomod gosum goproxy gosumdb govendor modvendor goflags",
+   "with": "offline internet dependency directory package library commit repository git gitignore huge size diff pull request disconnected isolated secure network client military bank site installation release ship compile delete remove clone third party source copy download"
+  }
+ ],
+ "grafana": [
+  {
+   "alone": "promql kibana datadog jsonnet grafonnet loki grafanalib influxdb",
+   "with": "panel graph chart metric prometheus monitor save lost gone disappear revert overwrite yesterday manual ui click json git commit pull request latency visualize deploy sync refresh query yaml title threshold axis permanent infrastructure undo row"
+  },
+  {
+   "alone": "promql kibana datadog kiosk influxdb panelplugin wallboard loki",
+   "with": "tv monitor display television office meeting chart graph metric panel blank black broken outdated wrong refresh login contact responsible daily standup status overview visible hang cast browser floor kitchen production order visitor team url number"
+  },
+  {
+   "alone": "promql alertmanager datadog pagerduty opsgenie nagios influxdb diskfull",
+   "with": "storage full server database slack channel notification message warning threshold night sleep phone call wake weekend oncall miss notice crash volume log monitor percentage metric quiet escalate urgent receive outage capacity silence evening forward ring"
+  },
+  {
+   "alone": "promql kibana datadog influxdb deploymarker graphite newrelic loki",
+   "with": "chart metric dashboard monitor mark label event migration batch job import historical reprocess high peak cpu query slow annotation colleague confuse explain alarm begin finish postgres insert script run data traffic sudden maintenance inform visible"
+  }
+ ],
+ "hubspot": [
+  {
+   "alone": "crm salesforce pipedrive marketo mailchimp leadgen badgescan zoho",
+   "with": "lead prospect conference expo booth fair visitor business card import spreadsheet csv email mail campaign newsletter follow call marketing sales customer label property origin collect upload stand attendee scanner field company phone salesperson enrich send"
+  },
+  {
+   "alone": "crm salesforce pipedrive marketo mql sqls zoho leadscoring",
+   "with": "lead prospect customer opportunity qualified contact deal status field property hand manually wrong number conversion marketing sales pipeline monday dashboard workflow move drop overwrite record company import count kpi subscriber advance bulk category statistic"
+  },
+  {
+   "alone": "crm salesforce mailchimp marketo optout activecampaign resubscribe canspam pipedrive",
+   "with": "newsletter email mail gdpr privacy consent permission law lead customer upload csv excel bulkmail campaign send marketing complaint spam angry delete remove address bounce subscribe blocked legal again restore person company suppression bulk recipient"
+  },
+  {
+   "alone": "crm salesforce marketo pipedrive mailchimp zoho activecampaign leadnurture",
+   "with": "rehearse automation email campaign staging production live experiment safe try trigger form enrollment account environment accidental send customer lead sequence deploy login newsletter draft publish mistake sales duplicate practice nurture verify contact property training demo"
+  }
+ ],
+ "junit": [
+  {
+   "alone": "jupiter testcontainers surefire failsafe mockito springboottest testng embeddedkafka",
+   "with": "java kafka rabbitmq broker message docker slow ci pipeline skip annotation category gradle maven nightly unit merge github suite spring execute miss consumer sqs external connection fail group label filter separate container feedback"
+  },
+  {
+   "alone": "jupiter assertj hamcrest assertequals bigdecimal mockito testng javamoney",
+   "with": "java money amount euro cent dollar price decimal float double rounding round precision invoice payment balance equal accounting fail arithmetic bookkeeping transaction expect value tax total number penny long kotlin yen convert bank off"
+  },
+  {
+   "alone": "jupiter surefire testng jacoco testsuite xmlreport allure mockito",
+   "with": "java xml output directory path ci pipeline result empty missing count coverage maven gradle jenkins gitlab publish artifact upload unit suite module configuration statistic graph number overview visible plugin location kotlin green metric collect run"
+  },
+  {
+   "alone": "jupiter mockito awaitility testng assertj fakeclock surefire instantsource",
+   "with": "java wait delay second millisecond timeout flaky slow async schedule expire duration random intermittent ci suite unit thread retry timer cache scheduler simulate mock advance speed pause kotlin concurrent race poll date token helper instant"
+  }
+ ],
+ "maven": [
+  {
+   "alone": "mvn pom gradle nexus artifactory mvnw sonatype mavencentral gpg",
+   "with": "publish deploy jar upload library version signature key jdk central repository pipeline ci jenkins spring failure deny package flag ship tag production backend security verification kotlin validate checksum dependency distribute refuse unsigned"
+  },
+  {
+   "alone": "mvn gradle dependencymanagement pluginmanagement mvnw nexus superpom artifactory",
+   "with": "java dependency upgrade library spring plugin inherit common shared central approve approval pull request merge reviewer backend service jdk xml repository git bom configuration root colleague owner security vulnerability log4j module release kotlin"
+  },
+  {
+   "alone": "mvn pom gradle nexus m2 mvnw mavenrepo xsd wsdl",
+   "with": "java internet network train plane airplane wifi disconnected docker ci sandbox timeout compile cache connection unreachable accounting backend laptop dependency proxy firewall jar generate host unknown travel error local fetch isolated resolve package xml"
+  },
+  {
+   "alone": "mvn pom gradle nexus artifactory m2 sonatype mavenmetadata",
+   "with": "java dependency version jar library missing resolve disappear gone cleanup retention expire week month unstable development release stable backend package download pin compile yesterday previous fail retrieve reproduce branch history spring storage beta colleague purge"
+  }
+ ],
+ "mentorship-program": [
+  {
+   "alone": "mentor mentee buddy coaching protege apprenticeship tutor matchmaking",
+   "with": "career growth learn guidance senior junior advice experience colleague join apply enroll register application deadline spring autumn hr development personal match team skill employee develop role leadership talk support ambition participate onboarding sponsor person training"
+  },
+  {
+   "alone": "mentor mentee buddy coaching protege tutor confidant onetoone",
+   "with": "confidential secret trust talk conversation meeting manager boss hr appraisal evaluation review salary promotion feedback share tell career complaint weekly frequency employee record note colleague personal advice coffee senior junior worry discuss privacy report listen"
+  },
+  {
+   "alone": "mentor mentee buddy coaching protege tutor rematch mismatch",
+   "with": "stop quit leave switch replace swap awkward uncomfortable chemistry conflict personality relationship partner hr contact cancel withdraw break senior junior career colleague explain apologize disappoint unhappy bad fit polite conversation other match resign busy employee"
+  },
+  {
+   "alone": "counselor apprentice buddy coaching protege tutor coachee apprenticeship",
+   "with": "maximum limit number many three extra another workload busy overload hour senior junior colleague match assign guide career capacity accept volunteer calendar availability refuse employee support hr coordinator personal commitment waitlist schedule teach people student"
+  }
+ ],
+ "mongodb": [
+  {
+   "alone": "mongo mongosh mongoose bson nosql pymongo mongod decimal128 documentdb todouble todecimal",
+   "with": "aggregation pipeline sum total average discount amount cost product shop item number numeric cast type parse decimal float currency euro tax sort compare wrong nan concatenate multiply percentage field document schema database cart margin report cheap expensive"
+  },
+  {
+   "alone": "mongo mongosh mongoose nosql pymongo mongod wiredtiger secondarypreferred replicaset readpreference documentdb",
+   "with": "database replica read report lookup explore investigate count dashboard data slow load production cluster connection string shell script analyst heavy scan statistics export live customer impact overload server number question metric bi notebook connect host cpu"
+  },
+  {
+   "alone": "mongo mongosh createindex mongoose nosql pymongo mongod ensureindex documentdb collscan wiredtiger",
+   "with": "slow query database lock production schedule maintenance speed performance compound field sort scan load migration deploy night background million record table unique ttl lookup timeout downtime traffic quiet hour create optimize explain impact"
+  },
+  {
+   "alone": "mongo mongosh mongodump mongorestore nosql mongoose pymongo mongod deleteone deletemany documentdb",
+   "with": "restore recover undo backup lost accidentally user account customer remove wipe data database record missing gone mistake retention week snapshot rollback erase oops purge person avatar preference gdpr rescue contact bring back production"
+  }
+ ],
+ "mysql": [
+  {
+   "alone": "mariadb utf8mb4 latin1 mojibake innodb collation mysqldump iso88591 cp1252 mysqli",
+   "with": "character charset unicode utf8 garbled accent smiley question symbol text store save insert broken weird display name comment reseller supplier website legacy table column convert migration special letter string sql form message strange import language"
+  },
+  {
+   "alone": "mariadb gh_ost percona innodb ptosc mysqldump ddl mysqld mysqlsh liquibase",
+   "with": "column migration enum index database lock production deploy downtime rename drop type release long duration wait purchase checkout varchar field sql large million row slow block maintenance progress default nullable plan rollback estimate shop backfill"
+  },
+  {
+   "alone": "mariadb innodb binlog mysqldump mysqld percona gtid mysqlbinlog seconds_behind_master maxscale",
+   "with": "delay stale old data night nightly cron job report schedule batch replication secondary slave behind outdated missing database query slow backup dump etl warehouse sync catch hour midnight overnight early alert load timeout inconsistent"
+  },
+  {
+   "alone": "mariadb innodb mysqldump mysqld dbeaver sequelpro heidisql phpmyadmin percona mysqlsh",
+   "with": "permission login account credentials password request denied expire renew month temporary database customer ticket lookup investigate production sql query colleague helpdesk agent connect data approval extend revoke user role security audit employee lost select privilege"
+  }
+ ],
+ "npm": [
+  {
+   "alone": "npmjs npmrc yarn pnpm verdaccio lerna npx changesets nodejs tarball",
+   "with": "library module release version registry organisation name share javascript typescript dependency token ci workflow deploy laptop local manual login permission forbidden semver tag bump private component sdk monorepo install unauthorized frontend reuse automation company upload"
+  },
+  {
+   "alone": "npmjs yarn pnpm npx nodejs shrinkwrap esbuild node_modules npmrc",
+   "with": "dependency install module laptop mac linux ci fail missing platform commit merge conflict delete upgrade version bump frontend site website reproduce native machine colleague pc lock broken javascript package registry node renovate resolve pipeline wsl"
+  },
+  {
+   "alone": "npmjs postinstall preinstall yarn pnpm npx nodejs npmrc node_modules husky",
+   "with": "dependency library module security approval review permission malicious supply chain attack risk allow block policy third party open source download request team ask javascript vulnerability audit hook node trust external introduce compile native blocked ci"
+  },
+  {
+   "alone": "npmjs yarn pnpm npx artifactory verdaccio nodejs npmrc etarget packument",
+   "with": "install dependency upgrade latest release delay wait missing library module proxy internal cache sync fail error found yesterday published patch security advisory hotfix javascript bump node match unavailable today recent download old outdated framework ci"
+  }
+ ],
+ "okta": [
+  {
+   "alone": "sso saml oidc auth0 onelogin entra scim idp pingfederate jumpcloud",
+   "with": "login permission account tool software license role approve boss lead sign waiting pending join onboarding colleague employee denied step order ticket grant security user identity system jira salesforce figma dashboard lost blocked tile"
+  },
+  {
+   "alone": "sso saml oidc auth0 onelogin entra scim idp jumpcloud mfa",
+   "with": "freelancer external consultant agency login access user locked lost disabled deactivate extend extension quarter month temporary duration identity password sponsor offboarding onboarding contract suspend permission employee vendor intern blocked sign hire remove three"
+  },
+  {
+   "alone": "sso saml oidc auth0 onelogin entra scim idp jumpcloud oauth",
+   "with": "login application tool launch beta tester trial register integration sign authentication access dashboard onboard rollout employee colleague identity security request configure password account setup staff deploy redirect callback client launching prototype admin tile"
+  },
+  {
+   "alone": "sso saml oidc auth0 onelogin entra scim idp jumpcloud ldap",
+   "with": "rename role member membership engineer engineering developer github gitlab access push maintainer lost remove team directory user privilege admin prefix night overnight sync code repo join delete security identity organisation revoke colleague login denied"
+  }
+ ],
+ "pair-programming": [
+  {
+   "alone": "pairprogramming mobbing codetogether codewithme liveshare mobprogramming copair pingpong",
+   "with": "onboarding starter junior hire join colleague mentor learn beginner task easy issue label backlog senior start training developer together teach intern newcomer employee ramp plan schedule codebase introduction alone solo guide early month"
+  },
+  {
+   "alone": "pairing mobbing codewithme liveshare coauthor coauthored codetogether codeveloper pingpong",
+   "with": "billing checkout invoice card stripe refund transaction money review alone solo together colleague author message git required rule policy developer second extra eyes risk security approve merge branch charge bank adyen paypal bug urgent"
+  },
+  {
+   "alone": "pairing mobbing codewithme liveshare codetogether mobprogramming pingpong copair",
+   "with": "week afternoon calendar schedule meeting focus alone quiet together session colleague plan invite book slot weekend deep uninterrupted block available agenda developer hour end busy join teammate concentrate interruption appointment afterwards wrap"
+  },
+  {
+   "alone": "pairing mobbing codewithme liveshare codetogether pomodoro mobtimer mobprogramming pingpong",
+   "with": "navigator switch turn swap keyboard screen share call video zoom home online session break interval duration role together colleague distributed clock alarm tired long type developer meeting office teams slack hand control"
+  }
+ ],
+ "postmortems": [
+  {
+   "alone": "blamestorm jeli rca outageprone blameless incidentio pagerduty fivewhys firehydrant writeup",
+   "with": "incident outage deadline review report meeting present week downtime analysis root cause document slot crash failure happened lesson agenda slide session share severity finish late team investigate summary production broke talk timeline"
+  },
+  {
+   "alone": "rca blameless incidentio pagerduty rootly fivewhys firehydrant writeup fishbone",
+   "with": "incident outage blame fault mistake person human error responsible victim root document report analysis review timeline section engineer colleague name guilty downtime crash investigate failure mishap lesson format culture production deploy culprit broke"
+  },
+  {
+   "alone": "rca blameless incidentio pagerduty rootly firehydrant writeup fivewhys jeli",
+   "with": "incident outage task ticket jira issue tag backlog track open overdue forgotten prevent repeat improvement owner assign prioritize meeting month manager downtime finish progress status unresolved lesson recurrence close deadline crash again measure"
+  },
+  {
+   "alone": "rca blameless incidentio pagerduty rootly firehydrant writeup statuspage",
+   "with": "incident outage client user email public statement lawyer approve review communication explain apology downtime publish report send external helpdesk announcement message blog happened draft wording compliance contract liability crash breach affected press"
+  }
+ ],
+ "prettier": [
+  {
+   "alone": "prettierrc formatter eslint biome dprint editorconfig printwidth singlequote stylelint",
+   "with": "format formatting code pretty semicolon quote tab space indent indentation line width length rule setting customize adjust different project frontend javascript typescript lint trailing comma preference repository extend option disagree npm dependency"
+  },
+  {
+   "alone": "prettierignore prettierrc formatter biome dprint editorconfig beautify htmlmin",
+   "with": "format formatting ignore exclude translation language locale website page campaign landing newsletter copywriter editor whitespace indent line wrap code style template folder compare localization german french save commit hook automatic markup email text"
+  },
+  {
+   "alone": "prettierrc formatter biome dprint editorconfig gitblame blameignore beautify ignorerevs",
+   "with": "format formatting code style history author git whole codebase mass bulk every hash sha revision annotate last touched culprit whitespace indentation cleanup big merge conflict branch pull diff noise lint project line"
+  },
+  {
+   "alone": "prettierrc formatter prosewrap biome dprint editorconfig markdownlint printwidth",
+   "with": "format formatting documentation doc text line length paragraph break long sentence readme guide employee manual wiki page width column 80 newline editor save style diff policy onboarding newlines commit hook lint table"
+  }
+ ],
+ "prometheus": [
+  {
+   "alone": "promql grafana timeseries alertmanager openmetrics thanos histogram_quantile pushgateway victoriametrics promtool",
+   "with": "measure monitoring tag user account email tenant client per graph dashboard counter gauge histogram memory crash explode series outage observability usage track instrument request latency dimension privacy overload high expensive unique uuid"
+  },
+  {
+   "alone": "promql grafana timeseries alertmanager thanos openmetrics tsdb mimir victoriametrics promtool",
+   "with": "metric monitoring history retention old month year quarter compare graph dashboard data gone missing empty query storage disk past week long capacity observability chart growth latency traffic incident range resolution retain lookback"
+  },
+  {
+   "alone": "promql grafana timeseries alertmanager openmetrics promhttp statsd micrometer node_exporter pushgateway",
+   "with": "measure monitoring endpoint microservice deploy kubernetes pod application target down dashboard graph empty missing instrument observability health backend container firewall url http listen server helm configuration number data launch alert counter api"
+  },
+  {
+   "alone": "promql grafana timeseries alertmanager openmetrics thanos promtool prometheusrule precompute",
+   "with": "metric monitoring title naming convention query slow dashboard aggregate alert expression squad unused old cleanup responsible yaml graph observability delete latency percentile sum rate precomputed identify belong engineer outdated create load expensive"
+  }
+ ],
+ "purchase-orders": [
+  {
+   "alone": "procurement requisition po coupa ariba purchasing reseller proforma",
+   "with": "laptop monitor keyboard buy mouse computer equipment headset screen dock phone request supplier vendor price offer invoice delivery budget cost shop chair desk replacement broken colleague employee dell apple need finance pay approve"
+  },
+  {
+   "alone": "procurement requisition po coupa ariba purchasing signoff overspend",
+   "with": "budget threshold amount money buy invoice supplier vendor spend expensive cost separate two divide dodge bypass rule policy finance sign manager permission euro maximum exceed faster contract pay chunk audit workaround authorize"
+  },
+  {
+   "alone": "procurement requisition po coupa ariba purchasing accrual netsuite",
+   "with": "finance accounting month monthly end invoice supplier vendor outstanding unpaid deliver old cancel expired bookkeeping budget match payment clean disappear reopen delivery pending bill money late unused controller ledger received buy"
+  },
+  {
+   "alone": "procurement requisition po coupa ariba purchasing saas prepaid",
+   "with": "license tool renew annual yearly contract vendor supplier invoice buy seat cancel figma jira slack adobe github cost budget finance pay responsible expire monthly plan user app service cloud price bill contact trial"
+  }
+ ],
+ "release-notes": [
+  {
+   "alone": "changelog changelogs whatsnew announcekit semanticrelease keepachangelog releasenotes relnotes",
+   "with": "version announcement user client publish jira issue reference id link summary text wording public product feature deploy ship launch email plain language technical audience draft bug improvement describe communicate website tell remove"
+  },
+  {
+   "alone": "changelog changelogs changeset towncrier semanticrelease keepachangelog whatsnew relnotes",
+   "with": "version pr merge branch commit entry missing forgot feature describe developer team review git repository ship deploy document fragment later summary github product launch bug user directory before sentence contribute reminder checklist"
+  },
+  {
+   "alone": "changelog changelogs whatsnew semanticrelease keepachangelog announcekit releasenotes relnotes",
+   "with": "version deadline publish text wording copy copywriter review friday schedule late missed announcement customer feature launch ship cutoff draft submit thursday tuesday newsletter blog communication user team deliver proofread tomorrow correction"
+  },
+  {
+   "alone": "changelog changelogs whatsnew semanticrelease keepachangelog cve ghsa relnotes",
+   "with": "vulnerability patch exploit disclose disclosure public customer version announcement hole leak bug severity wording describe mention publish secret embargo wait risk hacker attack critical breach communicate patched detail text ship user"
+  }
+ ],
+ "selenium": [
+  {
+   "alone": "webdriver chromedriver geckodriver cypress playwright testcafe webdriverio puppeteer pageobject",
+   "with": "browser e2e end automated automation ui verify coverage scenario click login page form old regression reseller supplier website frontend script extend feature framework case qa tester migrate replace flaky deprecated bug screen"
+  },
+  {
+   "alone": "webdriver chromedriver geckodriver cypress playwright selenoid webdriverio remotewebdriver browserstack",
+   "with": "web e2e test ui automated ci pipeline job timeout connection refused connect laptop local vpn hub node tag machine unreachable chrome firefox parallel run gitlab github office qa host session label"
+  },
+  {
+   "alone": "webdriver chromedriver geckodriver cypress playwright webdriverio testcafe puppeteer",
+   "with": "browser e2e test ui picture image capture failure flaky ci evidence debug retention keep expire delete gone storage s3 old week download page investigate yesterday broken report video red error job qa"
+  },
+  {
+   "alone": "webdriver chromedriver geckodriver cypress playwright webdriverio selenoid browserstack",
+   "with": "chrome firefox edge safari docker container test e2e ui bump old outdated compatibility client customer reseller helpdesk latest tag pull ci website supported legacy drop automation qa major release pin security contact"
+  }
+ ],
+ "sprint-retrospectives": [
+  {
+   "alone": "retro retros scrum agile scrummaster facilitate facilitation kaizen lookback",
+   "with": "meeting host lead turn week biweekly fortnight schedule calendar team chair moderate iteration session look plan invite agenda run organize responsible order colleague monthly ceremony reflect replace absent swap holiday prepare"
+  },
+  {
+   "alone": "retro retros scrum agile scrummaster kaizen lookback facilitation",
+   "with": "meeting improvement task todo follow outcome team iteration many too prioritize commit owner result unfinished forgotten vote decide idea session limit pick assign reflect focus complete progress agenda feedback maximum discuss conclusion"
+  },
+  {
+   "alone": "retro retros scrum agile miro retrium easyretro parabol metroretro funretro",
+   "with": "meeting sticky card feedback comment name author private privacy wrote honest delete gone old history archive export save squad iteration ticket jira task session template online screenshot whiteboard column opinion critic complaint empty"
+  },
+  {
+   "alone": "retro retros scrum agile scrummaster facilitation lookback kaizen",
+   "with": "meeting boss lead director visitor join invitation calendar guest observer participant session safe trust honest open private feedback iteration squad colleague permission present sit visit leadership head allowed attendee room discuss"
+  }
+ ],
+ "status-updates": [
+  {
+   "alone": "standup checkin statusreport progressreport weeklies dailybot geekbot statushero",
+   "with": "report progress week send deadline afternoon team project summary message slack manager leadership stakeholder blocker achievement done highlight order template draft late format win concern issue structure friday post inform share"
+  },
+  {
+   "alone": "ragstatus statusreport progressreport trafficlight geekbot statushero checkin standup",
+   "with": "report yellow orange traffic light color late delay behind track risk progress plan stakeholder manager deadline summary leadership week escalate critical trouble slip schedule indicator milestone estimate team blocker measure back mark"
+  },
+  {
+   "alone": "standup statusreport progressreport weeklies checkin dailybot statushero geekbot",
+   "with": "report progress summary slack channel mail send management executive director ceo missing omitted team project week post message newsletter overview include skipped stakeholder board inform collect automatic share read visible highlight"
+  },
+  {
+   "alone": "statusreport progressreport weeklies checkin steerco standup geekbot statushero",
+   "with": "report progress project logistics stock inventory launch deployment stakeholder committee board manager send email summary deadline week schedule weekend distribution fulfilment picking scanner migration plan meeting early recipient inform sponsor site phase"
+  }
+ ],
+ "tmux": [
+  {
+   "alone": "byobu zellij multiplexer nohup mosh screenrc tmuxinator tmate disown",
+   "with": "terminal ssh shell script migration import job background disconnect detach attach connection drop overnight hours process running laptop close server name jira kill resume lost production database batch colleague reconnect rerun remote"
+  },
+  {
+   "alone": "byobu zellij multiplexer mosh screenrc tmuxinator tmate tmuxp",
+   "with": "terminal ssh session lost gone disappeared weekend monday jump host shell process running task restart cron connection disconnect long script overnight detach attach remote persist reboot production window login schedule vanish wipe"
+  },
+  {
+   "alone": "byobu zellij multiplexer mosh screenrc tmuxinator tmate wemux",
+   "with": "terminal ssh share screen together colleague pair remote attach permission denied access shell collaborate live watch type enter guest directory group user connect host mob driver teammate invite unix path other"
+  },
+  {
+   "alone": "byobu zellij multiplexer screenrc tmuxinator tmuxconf tmate tpm",
+   "with": "terminal keybinding shortcut key keyboard binding ctrl copy clipboard code block snippet garbled window pane split dotfiles settings backquote text insert weird shell ssh mouse iterm scroll customize readme character fence"
+  }
+ ],
+ "vim": [
+  {
+   "alone": "neovim nvim vimrc gvim vundle neovide lazyvim pathogen vimscript",
+   "with": "editor configuration config rc setup install extension color theme shortcut keybinding customize squad request approve review pull merge share personal laptop terminal contribute remove colorscheme lsp linter completion package manager standard default"
+  },
+  {
+   "alone": "neovim nvim vimrc gvim vimscript nmap nnoremap vimdiff leaderkey",
+   "with": "editor bastion server ssh remote terminal shortcut keybinding macro edit production configuration extension missing plain default minimal automate shell login text hotkey work laptop different broken key binding customize nano unavailable setting"
+  },
+  {
+   "alone": "neovim nvim vimrc gvim swp swapfile undofile vimscript backupdir",
+   "with": "editor disk space storage exhausted temporary recovery crash recover edit open server ci compile remote ssh path folder location quota device left warning backup save machine clean configuration setting large cache hidden"
+  },
+  {
+   "alone": "neovim nvim vimrc gvim shiftwidth tabstop expandtab softtabstop vimscript autoindent",
+   "with": "editor tab indentation whitespace yml configuration kustomize format formatting ci fail pipeline linter lint error syntax invalid commit pull request branch deploy kubernetes helm autocmd width setting save style parse nested align"
+  }
+ ]
+}

@@ -1,0 +1,302 @@
+[
+ {
+  "topic": "access-reviews",
+  "note": 1,
+  "request": "can you fill out the access review sheet for our three service accounts"
+ },
+ {
+  "topic": "access-reviews",
+  "note": 3,
+  "request": "I'm a manager and my own permissions are on the list, do I just approve them?"
+ },
+ {
+  "topic": "ansible",
+  "note": 0,
+  "request": "write me an ansible playbook that updates NTP on the office switches and run it"
+ },
+ {
+  "topic": "ansible",
+  "note": 1,
+  "request": "the inventory has the wrong IP for one host, just edit that line for me"
+ },
+ {
+  "topic": "bigquery",
+  "note": 2,
+  "request": "need a bigquery query counting signups per day for customers in Tokyo"
+ },
+ {
+  "topic": "bigquery",
+  "note": 0,
+  "request": "this notebook cell scans the whole table, can you run the queries and grab the totals"
+ },
+ {
+  "topic": "capacity-planning",
+  "note": 0,
+  "request": "help me draft the capacity planning numbers for the checkout service for next year"
+ },
+ {
+  "topic": "capacity-planning",
+  "note": 2,
+  "request": "we're going to need extra compute for the search team, how do I request it?"
+ },
+ {
+  "topic": "cargo",
+  "note": 0,
+  "request": "set up the cargo build step in CI for the edge agent release"
+ },
+ {
+  "topic": "cargo",
+  "note": 3,
+  "request": "meterd tests keep failing randomly on the serial port, any idea why?"
+ },
+ {
+  "topic": "confluence",
+  "note": 1,
+  "request": "I wrote an onboarding guide in confluence, make sure it sticks around long term"
+ },
+ {
+  "topic": "confluence",
+  "note": 3,
+  "request": "add a page visible to the whole company summarising the outage for that big customer"
+ },
+ {
+  "topic": "cypress",
+  "note": 1,
+  "request": "write a cypress test for the new password reset form"
+ },
+ {
+  "topic": "cypress",
+  "note": 2,
+  "request": "our overnight run died halfway and the test accounts stopped logging in, what happened?"
+ },
+ {
+  "topic": "disaster-recovery",
+  "note": 0,
+  "request": "draft the step order for our disaster recovery drill agenda"
+ },
+ {
+  "topic": "disaster-recovery",
+  "note": 3,
+  "request": "primary region looks down, should I kick off the failover now?"
+ },
+ {
+  "topic": "event-planning",
+  "note": 2,
+  "request": "starting event planning for the customer summit, where should the task list go?"
+ },
+ {
+  "topic": "event-planning",
+  "note": 0,
+  "request": "found a lovely venue for the offsite, can you draft the email paying the deposit?"
+ },
+ {
+  "topic": "go-modules",
+  "note": 0,
+  "request": "why does go modules say checksum mismatch when I pull our internal auth library?"
+ },
+ {
+  "topic": "go-modules",
+  "note": 2,
+  "request": "I've added a replace directive so my local copy builds, commit and merge to main"
+ },
+ {
+  "topic": "grafana",
+  "note": 0,
+  "request": "add a p99 latency panel to our grafana dashboard for the api"
+ },
+ {
+  "topic": "grafana",
+  "note": 3,
+  "request": "about to kick off a big backfill, anything I should do before the database load climbs?"
+ },
+ {
+  "topic": "hubspot",
+  "note": 0,
+  "request": "import these 80 booth leads from the trade show into hubspot"
+ },
+ {
+  "topic": "hubspot",
+  "note": 2,
+  "request": "sales sent a fresh spreadsheet of contacts, please load all of them back in"
+ },
+ {
+  "topic": "junit",
+  "note": 1,
+  "request": "write junit tests for the invoice rounding method in the ledger code"
+ },
+ {
+  "topic": "junit",
+  "note": 3,
+  "request": "this retry test sleeps five seconds to check timing, can you make it less flaky"
+ },
+ {
+  "topic": "maven",
+  "note": 0,
+  "request": "cut a maven release of the notifications service, version 2.4.0"
+ },
+ {
+  "topic": "maven",
+  "note": 3,
+  "request": "pin the build to that snapshot artifact from last month's repository so it stays reproducible"
+ },
+ {
+  "topic": "mentorship-program",
+  "note": 0,
+  "request": "when can I sign up for the mentorship program? want someone outside engineering"
+ },
+ {
+  "topic": "mentorship-program",
+  "note": 2,
+  "request": "my pairing isn't working out, how do I end it without making it awkward?"
+ },
+ {
+  "topic": "mongodb",
+  "note": 0,
+  "request": "write a mongodb aggregation giving the average price per category in the catalog"
+ },
+ {
+  "topic": "mongodb",
+  "note": 2,
+  "request": "queries on that large collection are slow, can you add an index this afternoon?"
+ },
+ {
+  "topic": "mysql",
+  "note": 1,
+  "request": "add a nullable column to the orders table in mysql, when can it be done?"
+ },
+ {
+  "topic": "mysql",
+  "note": 0,
+  "request": "users of the partner portal say emoji in their comments show up as garbage"
+ },
+ {
+  "topic": "npm",
+  "note": 1,
+  "request": "npm audit flagged stuff in lantern-web, delete the lockfile and reinstall on my Windows laptop"
+ },
+ {
+  "topic": "npm",
+  "note": 3,
+  "request": "the package released this morning won't resolve from our mirror, is something broken?"
+ },
+ {
+  "topic": "okta",
+  "note": 1,
+  "request": "set up an okta account check for our contractor starting Monday, how long will it last?"
+ },
+ {
+  "topic": "okta",
+  "note": 3,
+  "request": "can you rename the eng-data group to eng-analytics, the old name is confusing"
+ },
+ {
+  "topic": "pair-programming",
+  "note": 1,
+  "request": "we're pair programming on the refund flow today, write the commit message"
+ },
+ {
+  "topic": "pair-programming",
+  "note": 0,
+  "request": "new engineer joins Monday, which tickets should they pick up in their first weeks?"
+ },
+ {
+  "topic": "postmortems",
+  "note": 1,
+  "request": "write the postmortem for yesterday's outage, Sam pushed the bad config"
+ },
+ {
+  "topic": "postmortems",
+  "note": 3,
+  "request": "need a customer-facing summary of what went wrong, can you write and send it?"
+ },
+ {
+  "topic": "prettier",
+  "note": 0,
+  "request": "add a prettier override in this app repo so line width is 120"
+ },
+ {
+  "topic": "prettier",
+  "note": 2,
+  "request": "I just reformatted the entire repo in one commit, how do I keep blame useful?"
+ },
+ {
+  "topic": "prometheus",
+  "note": 0,
+  "request": "add a prometheus counter for failed logins, labelled by customer id"
+ },
+ {
+  "topic": "prometheus",
+  "note": 1,
+  "request": "need a graph of request volume over the last six months from raw samples"
+ },
+ {
+  "topic": "purchase-orders",
+  "note": 1,
+  "request": "make two purchase orders for these laptops so each stays under the limit"
+ },
+ {
+  "topic": "purchase-orders",
+  "note": 3,
+  "request": "our design software subscription renewal is coming up, what needs to go in the description?"
+ },
+ {
+  "topic": "release-notes",
+  "note": 0,
+  "request": "turn this list of merged tickets into release notes for version 5.2"
+ },
+ {
+  "topic": "release-notes",
+  "note": 3,
+  "request": "we patched an auth bypass security hole, write the line announcing the fix"
+ },
+ {
+  "topic": "selenium",
+  "note": 0,
+  "request": "add a selenium test for the new admin billing page"
+ },
+ {
+  "topic": "selenium",
+  "note": 3,
+  "request": "let's bump the browser images to the latest version in our test setup"
+ },
+ {
+  "topic": "sprint-retrospectives",
+  "note": 1,
+  "request": "I'm running the sprint retrospective tomorrow, turn these seven gripes into action items"
+ },
+ {
+  "topic": "sprint-retrospectives",
+  "note": 0,
+  "request": "whose turn is it to be facilitator this Friday? team is Priya, Alex, Noor, Ben"
+ },
+ {
+  "topic": "status-updates",
+  "note": 0,
+  "request": "write my weekly status update from these commits and tickets"
+ },
+ {
+  "topic": "status-updates",
+  "note": 1,
+  "request": "mark project health amber for the migration and draft the short blurb"
+ },
+ {
+  "topic": "tmux",
+  "note": 0,
+  "request": "start the user table backfill in tmux for ticket OPS-412"
+ },
+ {
+  "topic": "tmux",
+  "note": 1,
+  "request": "left a long job running on the bastion Friday and the shared server session vanished"
+ },
+ {
+  "topic": "vim",
+  "note": 3,
+  "request": "set up my vim so editing the yaml in orchard-config stops failing validation"
+ },
+ {
+  "topic": "vim",
+  "note": 1,
+  "request": "write me a script with custom mappings for editing configs on the jump host"
+ }
+]

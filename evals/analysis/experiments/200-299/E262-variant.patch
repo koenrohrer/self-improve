@@ -1,0 +1,302 @@
+diff --git a/hooks/lib/note.sh b/hooks/lib/note.sh
+index 4e82989a..c2701706 100644
+--- a/hooks/lib/note.sh
++++ b/hooks/lib/note.sh
+@@ -6,8 +6,8 @@
+ # lock, so two sessions that add to one file at the same moment both keep their line. Claude decides
+ # what is worth a note and which topic it belongs to; the rest is here, where it cannot be got wrong.
+ #
+-#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--alone "<words>"] [--with "<words>"] [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+-#   --alone and --with: other words for the note, which the prompt hook knows it by (related_notes)
++#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--with "<requests that need it>"] [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]   (facts on stdin, one per line)
++#   --with: a few requests that need the note, by whose words the prompt hook knows it (related_notes)
+ #   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]
+ note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
+   OTHERWISE=""
+@@ -86,7 +86,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
+ }
+ 
+ mode_note() {
+-  local where="${1:-}" check="" replace="" remove="" from="" alone="" with="" answer="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
++  local where="${1:-}" check="" replace="" remove="" from="" with="" answer="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
+   shift 2>/dev/null || true
+   while [ "$#" -gt 0 ]; do
+     case "$1" in
+@@ -95,13 +95,12 @@ mode_note() {
+       --remove)  remove="${2:-}"; shift ;;
+       --from)    from="${2:-}"; shift ;;
+       --answer)  answer="${2:-}"; shift ;;
+-      --alone)   alone="${2:-}"; shift ;;
+       --with)    with="${2:-}"; shift ;;
+       --ok)      okd=1 ;;
+       --asked)   asked=1 ;;
+       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
+       --dir)     dir="${2:-}"; shift ;;
+-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--alone \"<words>\"] [--with \"<words>\"] [--ok] [--answer \"<the user's words>\"] [--asked], with the fact on stdin."; return 2 ;;
++      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--with \"<requests that need it>\"] [--ok] [--answer \"<the user's words>\"] [--asked], with the fact on stdin."; return 2 ;;
+     esac
+     shift
+   done
+@@ -130,7 +129,7 @@ mode_note() {
+     # --from: where the fact came from, for the change log only; one short line
+     from="${from//[$'\r\n\t']/ }"; from="${from#"${from%%[![:space:]]*}"}"; from="${from%"${from##*[![:space:]]}"}"; from="${from:0:120}"
+     local sure=0
+-    for line in "${facts[@]}" "$check" "$from" "${alone:+$alone }$with"; do
++    for line in "${facts[@]}" "$check" "$from" "$with"; do
+       [ -n "$line" ] || continue
+       note_secret "$line" && sure=0 || sure=$?
+       if [ "$sure" = 2 ]; then
+@@ -234,10 +233,10 @@ mode_note() {
+   local AG=() ABOVE=""
+   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
+   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
+-  [ -n "$topic" ] || { alone=""; with=""; }      # a repo's own notes are always loaded there
++  [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
+   for line in "${new[@]}"; do
+     fact_text "$line"; low="$FT"
+-    [ -z "$alone$with" ] || related_add "${name%.md}" "$alone" "$with" "$low"
++    [ -z "$with" ] || related_add "${name%.md}" "$with" "$low"
+     # already there, word for word?
+     n=0
+     shopt -s nocasematch
+diff --git a/hooks/lib/related.sh b/hooks/lib/related.sh
+index ff02c124..f1e579b7 100644
+--- a/hooks/lib/related.sh
++++ b/hooks/lib/related.sh
+@@ -1,7 +1,7 @@
+ # self-improve helper, one part: which topics that are not loaded a request is about, also when it says so in other words than the notes do. si.sh loads it and says for which commands.
+-# Claude gives such words when it saves a note (--alone, --with). They stand beside the notes in $RELATED and never in them, one line per note: topic,
+-# telling words, supporting words, the note. A line goes when its note goes, however that happened, so nothing of a removed note stays.
+-# A telling word counts two, a supporting one and the note's own words one, and it takes four within one note.
++# Claude gives eight such requests when it saves a note (--with). Their words stand beside the notes in $RELATED and never in them, one line per note: topic,
++# a list that only 0.2.132 took, the words, the note. A line goes when its note goes, however that happened, so nothing of a removed note stays.
++# A word counts the more, the fewer topics have it, and 100 points within one note name its topic, more in a long request. The weights are in the index: see RELATED_INDEX.
+ stems() {  # stems TEXT -> OUT: its words without their endings, so that "merged" meets "merging", each once, a blank around each. What is kept and what a request says go through it alike
+   local LC_ALL=C IFS=$' \t\n' w p; OUT=" "; set -f          # C: only plain letters matter, and in other languages a-z may hold more. Word by word: see flat_words
+   for w in $1; do for p in ${w//[^A-Za-z0-9_]/ }; do
+@@ -12,43 +12,45 @@ stems() {  # stems TEXT -> OUT: its words without their endings, so that "merged
+ 
+ # --- For a request
+ cold_fit() {  # the topics the request (flat2) is about -> knames: the one that fits best, two when they fit equally well
+-  local LC_ALL=C kline kname kwords kw khits kdone kbest=2 topics=" " fits=" " names=() got=()
++  local LC_ALL=C w kline kname kwords kw khits kdone kpts kbest=2 need=100 topics=" " fits=" " names=() got=()
+   shopt -s nocasematch          # and C above: names and key words are plain letters, and a long request takes many times as long to search in UTF-8
+   [ -f "$COLD/.related" ] && related_fit
++  [ "${#got[@]}" -gt 10 ] && need=$((50 + 5 * ${#got[@]}))          # a long request holds many words, so it takes more of them: else nearly each one of 80 words would name a topic
+   read_lines "$COLD/.keys"; knames=()
+   for kline in "${L[@]}"; do
+     kname="${kline%%$'\t'*}"; kwords="${kline#*$'\t'}"
+     [ -n "$kname" ] && [ -f "$COLD/$kname.md" ] || continue
+-    khits=0; kw="${kname%%-*}"
++    khits=0; kpts=0; kw="${kname%%-*}"
++    [[ $fits == *" $kname:"* ]] && for w in $fits; do [ "${w%:*}" = "$kname" ] && [ "${w##*:}" -gt "$kpts" ] && kpts="${w##*:}"; done
+     # a word counts with or without a plural s ("postmortem" for the topic postmortems). What all forms begin with is looked for first: in a long request each search counts
+-    if [[ $flat2 == *" ${kw%s}"* ]] && [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && named_well; then khits=99
+-    else
+-      # two of its key words name a topic
++    if [[ $flat2 == *" ${kw%s}"* ]] && [[ $flat2 == *" $kname "* || $flat2 == *" ${kname//-/ } "* || $flat2 == *" ${kname}s "* || $flat2 == *" ${kname%s} "* ]] && named_well; then khits=9999
++    elif [ "$kpts" -ge "$need" ]; then khits="$kpts"
++    elif [ "$kpts" -ge $((need * 3 / 5)) ] || [[ $topics != *" $kname "* ]]; then
++      # two of its key words name a topic; one of which every note has other words needs 60 of the 100 points beside them
+       kdone=" "         # a keys file written before 0.2.64 may still hold both forms of a word: count the word once
+       for kw in $kwords; do
+         [[ $flat2 == *" ${kw%s}"* && $kdone != *" ${kw%s} "* ]] || continue
+         [[ $flat2 == *" $kw "* || $flat2 == *" ${kw}s "* || $flat2 == *" ${kw%s} "* ]] && { khits=$((khits + 1)); kdone+="${kw%s} "; [ "$khits" = 2 ] && break; }
+       done
+       [ "$khits" = 2 ] || khits=0
+-      [[ $fits == *" $kname:"* ]] && for kw in $fits; do [ "${kw%:*}" = "$kname" ] && [ "${kw##*:}" -gt "$khits" ] && khits="${kw##*:}"; done
+     fi
+     [ "$khits" -gt "$kbest" ] && { kbest="$khits"; knames=(); }
+     [ "$khits" = "$kbest" ] && [ "${#knames[@]}" -lt 2 ] && knames+=("$kname")
+-    [ "$kbest" = 99 ] && [ "${#knames[@]}" = 2 ] && break
++    [ "$kbest" = 9999 ] && [ "${#knames[@]}" = 2 ] && break
+   done
+   shopt -u nocasematch
+ }
+-named_well() {  # the request holds the name kname. That is enough for a topic without other words; else two more of its words have to be there: "airflow" may be about a fan
++named_well() {  # the request holds the name kname. That is enough for a topic without other words; else others of its words have to bring 60 of the 100 points: "airflow" may be about a fan
+   [[ $topics == *" $kname "* ]] || return 0
+-  local w n k=0; stems "${kname//-/ }"
++  local w n v k=0; stems "${kname//-/ }"
+   for w in "${got[@]}"; do
+     [[ $OUT == *" ${w%%=*} "* ]] && continue
+-    for n in ${w#*=}; do [ "${names[${n%[-+]}]}" = "$kname" ] && { k=$((k + 1)); break; }; done
++    v="${w#*=}"; for n in ${v#* }; do [ "${names[$n]}" = "$kname" ] && { k=$((k + ${v%% *})); break; }; done
+   done
+-  [ "$k" -ge 2 ]
++  [ "$k" -ge $((need * 3 / 5)) ]
+ }
+-related_fit() {  # looks the request up in the index below -> names: the topic of each note, topics: those of which every note has words, got: "word=notes" for each word found, fits: "topic:score" of each note with four or more
+-  local IFS=$' \t\n' line c w n re at=()
++related_fit() {  # looks the request up in the index below -> names: the topic of each note, topics: those of which every note has words, got: "word=points notes" for each word found, fits: "topic:points" of each note with 60 or more
++  local IFS=$' \t\n' line c w n v re at=()
+   stems "${flat2:0:2000}"; IFS=$'\n'
+   for line in $(< "$COLD/.related"); do          # not read: Git Bash reads byte by byte, 40 ms for 120 notes
+     IFS=' '
+@@ -56,35 +58,38 @@ related_fit() {  # looks the request up in the index below -> names: the topic o
+     c="${line:0:1}"; [[ $OUT == *" $c"* ]] || continue
+     for w in $OUT; do
+       [[ $w == "$c"* && $line == *" $w="* ]] || continue
+-      re=" $w=([^;]*);"; [[ $line =~ $re ]] || continue
++      re=" $w=([0-9 ]*);"; [[ $line =~ $re ]] || continue
+       got+=("$w=${BASH_REMATCH[1]}")
+-      for n in ${BASH_REMATCH[1]}; do case "$n" in *+) n="${n%+}"; at[$n]=$((${at[$n]:-0} + 2)) ;; *-) ;; *) at[$n]=$((${at[$n]:-0} + 1)) ;; esac; done
++      v="${BASH_REMATCH[1]}"; for n in ${v#* }; do at[$n]=$((${at[$n]:-0} + ${v%% *})); done
+     done
+   done
+-  for n in "${!at[@]}"; do [ "${at[$n]}" -ge 4 ] && fits+="${names[$n]}:${at[$n]} "; done
++  for n in "${!at[@]}"; do [ "${at[$n]}" -ge 60 ] && fits+="${names[$n]}:${at[$n]} "; done
+ }
+ 
+ # --- When notes are written
+-related_add() {  # related_add TOPIC TELLING SUPPORTING NOTE: one line for RNEW. The note's own words support it as well, so that a request may mix them with the others
+-  local LC_ALL=C w own="" a
++related_add() {  # related_add TOPIC WITH NOTE: one line for RNEW, without the small words. The note's own words count as well, so that a request may mix them with the others
++  local LC_ALL=C w own=""
+   shopt -s nocasematch
+-  for w in ${4//[^A-Za-z0-9_]/ }; do
++  for w in ${2//[^A-Za-z0-9_]/ }; do [[ $STOP_WORDS == *" $w "* ]] || own+=" $w"; done
++  for w in ${3//[^A-Za-z0-9_]/ }; do
+     [ "${#w}" -ge 4 ] && ! [[ $w =~ ^[0-9_]+$ || $STOP_WORDS == *" $w "* || " $1 ${1//-/ } " =~ \ (${w%s}|${w}s?)\  ]] && own+=" $w"
+   done
+-  stems "$2"; a="$OUT"; stems "$3$own"
++  stems "$own"
+   shopt -u nocasematch
+-  RNEW+=("$1"$'\t'"$a"$'\t'"$OUT"$'\t'"$4")
++  RNEW+=("$1"$'\t \t'"$OUT"$'\t'"$3")
+ }
+ # The hook has a few milliseconds, so it reads an index of the topics that are not loaded, $COLD/.related: first the topic of each note, with a ! when
+-# the topic has notes without words, then a line per first letter with, for each word, the numbers of its notes: + behind a number where the word is a
+-# telling one, - where it is a supporting one of more than ten topics. Such a word says nothing about the note, only that the topic's name is meant.
++# the topic has notes without words, then a line per first letter with, for each word, its points and the numbers of its notes. The fewer of the topics (T)
++# have a word, the more points; the root keeps the hundred as hard to reach with three topics as with thirty. A word of more than half the topics says
++# nothing and is left out; one or two topics cannot show which words those are, so there the short ones go.
+ RELATED_INDEX='BEGIN { FS = "\t" }
+-{ name[NR] = $1; have[$1]++; all[$1] = $4; for (p = 2; p <= 3; p++) { m = split(tolower($p), w, " "); for (i = 1; i <= m; i++) { k = w[i]
+-    if ((k, NR) in had) continue
+-    had[k, NR] = 1; if (!((k, $1) in of)) { of[k, $1] = 1; topics[k]++; one[k] = one[k] " " NR - 1 "-" }
+-    if (p == 2) at[k] = at[k] " " NR - 1 "+"; else with[k] = with[k] " " NR - 1 } } }
++{ name[NR] = $1; if (!have[$1]++) T++; all[$1] = $4; m = split(tolower($2 " " $3), w, " ")
++  for (i = 1; i <= m; i++) { k = w[i]; if ((k, NR) in had) continue
++    had[k, NR] = 1; at[k] = at[k] " " NR - 1; if (!((k, $1) in of)) { of[k, $1] = 1; topics[k]++ } } }
+ END { for (i = 1; i <= NR; i++) printf " %s%s", name[i], (have[name[i]] < all[name[i]] ? "!" : ""); print " "
+-  for (k in topics) line[substr(k, 1, 1)] = line[substr(k, 1, 1)] " " k "=" at[k] (topics[k] > 10 ? one[k] : with[k]) ";"
++  n = T < 3 ? 3 : T
++  for (k in topics) { d = topics[k]; if (d > 2 ? d > T / 2 : T < 3 && length(k) < 4) continue
++    c = substr(k, 1, 1); line[c] = line[c] " " k "=" int(26.4 * log(n / d + .5) / sqrt(log(n + .5)) + .5) at[k] ";" }
+   for (c in line) print c line[c] }'
+ related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note is gone, and write the index
+   [ -f "$RELATED" ] || [ "${#RNEW[@]}" -gt 0 ] || return 0
+@@ -105,9 +110,9 @@ related_notes() {  # put the lines of RNEW into $RELATED, drop those whose note
+   else rm -f "$COLD/.related" "$SI/write.tmp.$$" 2>/dev/null; fi
+   RNEW=()
+ }
+-mode_related() {  # the notes that are not loaded and have no such words yet, for the notes check
++mode_related() {  # the notes that are not loaded and have no such words yet, or the lists of 0.2.132, for the notes check
+   local f name line n=0 all=""
+-  read_lines "$RELATED"; printf -v all '%s\n' "${L[@]}"
++  read_lines "$RELATED"; for line in "${L[@]}"; do [[ $line == *$'\t \t'* ]] && all+="$line"$'\n'; done
+   for f in "$COLD"/*.md; do
+     [ -f "$f" ] || continue
+     name="${f##*/}"; name="${name%.md}"; read_lines "$f"
+diff --git a/hooks/si.sh b/hooks/si.sh
+index 2c27c0e2..b9723f1f 100644
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -17,7 +17,7 @@
+ #   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
+ #   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
+ #   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
+-#   si.sh related                the notes that are not loaded and have no other words beside them yet (notes-cleanup skill)
++#   si.sh related                the notes that are not loaded and have no example requests beside them yet (notes-cleanup skill)
+ #   si.sh sync on <folder>|off|status|now|keep   the same notes on more than one computer, through a folder the user names (settings skill)
+ #   si.sh stale [dir]            the notes that may be out of date, each with what speaks against it (notes-cleanup skill)
+ #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
+@@ -50,7 +50,7 @@ LOG="$SI/log.md"
+ PAGE="$SI/notes.html"
+ COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
+ INDEX="$RULES/self-improve-index.md"
+-RELATED="$SI/related.txt"  # other words for a note, one line per note (lib/related.sh)
++RELATED="$SI/related.txt"  # the words of example requests for a note, one line per note (lib/related.sh)
+ HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
+ INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
+ SRC="${BASH_SOURCE[0]}"
+diff --git a/hooks/win/si.ps1 b/hooks/win/si.ps1
+index 040c2ce1..7e6b126c 100644
+--- a/hooks/win/si.ps1
++++ b/hooks/win/si.ps1
+@@ -205,9 +205,9 @@ function Put-Note($t, $n) {      # write the lines, or take a topic file away th
+ 
+ # ---------- commands ----------
+ function Invoke-Note {
+-  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; alone = ''; with = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
+-  for ($i = 1; $i -lt $rest.Count; $i++) {      # --alone and --with are known, so that the command runs; nothing is done with them here
+-    if ($rest[$i] -cmatch '^--(found|replace|remove|from|alone|with|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
++  $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; with = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
++  for ($i = 1; $i -lt $rest.Count; $i++) {      # --with is known, so that the command runs; nothing is done with it here
++    if ($rest[$i] -cmatch '^--(found|replace|remove|from|with|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
+     elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
+     else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--answer `"<the user's words>`"] [--asked], with the fact piped in." }
+   }
+diff --git a/skills/capture-knowledge/SKILL.md b/skills/capture-knowledge/SKILL.md
+index 3b4af161..56aaa898 100644
+--- a/skills/capture-knowledge/SKILL.md
++++ b/skills/capture-knowledge/SKILL.md
+@@ -62,28 +62,24 @@ Never write notes into the repo's `CLAUDE.md`, README or docs. Those belong to t
+ 
+ One fact per line. Each line has to make sense on its own in any repo, so it names what it applies to: the tool, the system, or the repo and command. Write "Terraform prod applies in infra-live (`make apply-prod`) need CHANGE_TICKET=CHG-<number>", not "Prod applies need a change ticket". The test: would a session in a different repo know whether this line is about its work?
+ 
+-## Other words for the note
++## Requests that need the note
+ 
+-A topic that is not loaded is named to a later session when the request sounds like it. So the command also takes the words that such a request may use when it needs this note but says it differently; they are kept beside the note, not in it. Give both lists with every note, except under `working-style`, `conventions`, `about-me` and `repo`, which are always loaded.
++A topic that is not loaded is named to a later session when the request sounds like it. So the command also takes eight requests that need this note, as they would be typed by people who have forgotten it; their words are kept beside the note, not in it. Give them with every note, except under `working-style`, `conventions`, `about-me` and `repo`, which are always loaded.
+ 
+-Before you choose them, picture six requests as people type them, by someone who has forgotten the note and names neither the topic nor its words: a task that would go against the note; a question who, when, where or how long; a complaint about what goes wrong; the job around it; one that only names an example of the thing (a product, a place, a kind); one by someone who is not an expert. Take the words from those.
++- `--with "<eight requests>"`: 6 to 14 words each, with ` / ` between them, the most likely ones first. Write them as different people would type them on a working day, each about another situation and in other words than the ones before: tasks that would go against the note; a question who, when, where or how long; a complaint about what goes wrong, with what the person sees; the job around it; one that names an example or a product.
+ 
+-- `--alone "<words>"`: 8 to 12 words that mean this topic and nothing else: other names for the thing, names of products that do it, its parts, commands and jargon, typical examples of it. Test each one: if it could also stand in a request about something else ("tunnel" in a game, "proxy" in code), it goes into `--with`.
+-- `--with "<words>"`: 30 to 40 words that fit the note but other work too, of which two or three together point to it: nouns and verbs from the six requests, for the thing, the people and places involved, what they do and what they see; also plain words for it that a non-expert would use, and examples of its kind (for a vpn: hotel, train, airport).
+-
+-Single lower-case words, base form, no phrases and no hyphens. Not the note's own words, no question words (who, when, how), and none that fit any work at all (add, fix, change, check, update, write, show, find, build, command, time, day, new, next, problem, file, list). Example, topic `vpn`, note "Contractors get vpn access through the Gatekeeper form, never by mail":
++None of them names the topic, and none uses the note's own words where another word would do. Say the things, people, places and actions; leave out politeness, invented names and numbers, and use no quotes, `$` or backticks. Example, topic `vpn`, note "Contractors get vpn access through the Gatekeeper form, never by mail":
+ 
+ ```
+---alone "wireguard anyconnect openvpn tailscale openconnect intranet globalprotect zscaler"
+---with "tunnel proxy freelancer external agency consultant connect home hotel laptop login network reach account credentials temporary office remote join client unreachable outside colleague wifi internal partner device phone travel abroad permission blocked timeout server desk"
++--with "give our agency partner an account for remote work / the freelancer cannot reach the intranet from home, what does he need / external designer starts monday, set up her network access / who approves it when someone from outside has to log in / wireguard asks the consultant for a login on her laptop / mail the supplier how to get onto our servers / temp worker sits in a hotel and nothing connects / write the first day checklist for people we hire by the hour"
+ ```
+ 
+ ## Saving
+ 
+-One command writes the note. Give it the topic, the other words, and the fact on its own line between the two `FACT` markers (several facts for the same topic: one command each, since each has its own words; they fit in one call):
++One command writes the note. Give it the topic, the eight requests, and the fact on its own line between the two `FACT` markers (several facts for the same topic: one command each, since each has its own requests; they fit in one call):
+ 
+ ```
+-bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --session ${CLAUDE_SESSION_ID} --alone "<words>" --with "<words>" <<'FACT'
++bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" note <topic> --session ${CLAUDE_SESSION_ID} --with "<eight requests>" <<'FACT'
+ All LLM calls go through the Portkey gateway; never call providers directly
+ FACT
+ ```
+@@ -93,7 +89,7 @@ The command picks the file (`~/.claude/rules/<topic>.md`, which loads in every s
+ - `--found "<check>"`: for a fact you worked out. The check is the cheapest read-only command or `file:line` that proves it; it marks the fact as second-hand and lets the notes check test it later.
+ - `--replace "<part of the old line>"`: the new fact takes the place of a line that is no longer true, because the user said so or because the work of this turn changed it (the keys were renamed, the convention moved). Do not keep the old value inside the new line; the log holds it. Then look for the old value elsewhere, in the other notes files and the personal skills (`grep -rn`), and update each place that repeats it, a skill the way the skill-upkeep skill describes.
+ - `--remove "<part of the line>"`: for "forget that" and for "undo that" after a save.
+-- `--ok`: in ask mode, after the user has agreed to what was proposed. Give the other words here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
++- `--ok`: in ask mode, after the user has agreed to what was proposed. Give the eight requests here; a proposal keeps none. When the yes comes with one more fact ("yes, and hotfix notes go to #pricing-hotfix"), that fact is the user's own word and needs no second yes: save it with `--ok` in the same turn, as a line of its own. A task that comes with the yes ("yes, and run the tests") is not a fact; do it and save nothing for it. Anything told in a later message is proposed again as usual.
+ - `--answer "<their words>"`: in ask mode, together with `--ok`, when the line to replace or remove is one the user told you. It takes words from the message in which they agreed; the command compares them with that message and refuses without them. `undo` takes it as well. An edit of the file by hand is refused the same way.
+ - `--asked`: while saving is paused or switched off for the repo, for the one thing the user asked in so many words to be remembered ("remember this one though"). Without it the command declines. It prints the `Saved:` line and `Saving is otherwise paused.` or `Saving is otherwise off in this repo.`; end your reply with both.
+ 
+diff --git a/skills/notes-cleanup/SKILL.md b/skills/notes-cleanup/SKILL.md
+index 57c75c25..7a03e2ab 100644
+--- a/skills/notes-cleanup/SKILL.md
++++ b/skills/notes-cleanup/SKILL.md
+@@ -41,7 +41,7 @@ Then tidy each file: merge lines that say the same thing, and bring the file to
+ 
+ ## Other words for older notes
+ 
+-A topic that is not loaded is named to a session when a request holds the words kept beside its notes. Notes saved by an older version of the plugin, or changed by hand, have none. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" related`: it lists the notes that are not loaded and lack them, topic first, then the note. For each of the first 40, choose the two lists as the capture-knowledge skill describes under "Other words for the note" and run its command with `--ok`, that topic and the note exactly as listed. The note is not written again and nothing the user reads changes, so this needs no OK and no log line; the summary says in a few words how many got them and how many are left.
++A topic that is not loaded is named to a session when a request holds the words kept beside its notes. Notes saved by an older version of the plugin, or changed by hand, have none. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" related`: it lists the notes that are not loaded and lack them, topic first, then the note. For each of the first 40, write the eight requests as the capture-knowledge skill describes under "Requests that need the note" and run its command with `--ok`, that topic and the note exactly as listed. The note is not written again and nothing the user reads changes, so this needs no OK and no log line; the summary says in a few words how many got them and how many are left.
+ 
+ ## Applying the changes
+ 

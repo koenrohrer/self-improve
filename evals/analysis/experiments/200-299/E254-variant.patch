@@ -1,0 +1,306 @@
+diff --git a/hooks/lib/note.sh b/hooks/lib/note.sh
+index d7a27d0b..f3e817e9 100644
+--- a/hooks/lib/note.sh
++++ b/hooks/lib/note.sh
+@@ -105,7 +105,9 @@ mode_note() {
+     esac
+     shift
+   done
+-  dir="${dir//\\//}"; check="${check//[[:cntrl:]]/ }"      # one fact, one line: a line break in the check would write a second one
++  dir="${dir//\\//}"
++  [[ $check == *[[:cntrl:]]* || $check == *[![:ascii:]]* ]] && check="$(LC_ALL=C; c="${check//[[:cntrl:]]/ }"; c="${c//$'\xc2'[$'\x80'-$'\x9f']/ }"; c="${c//$'\xe2\x80'[$'\xa8\xa9']/ }"; c="${c//$'\xe2\x80'[$'\xaa'-$'\xae']/}"; printf '%s' "${c//$'\xe2\x81'[$'\xa6'-$'\xa9']/}")"
++    # one fact, one line: a line break in the check would write a second one, nor may it steer a terminal or turn the reading direction. As bytes, see jstr
+   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
+   load_settings
+   # saving is off: nothing is saved, except the one thing the user asked for in so many words (--asked)
+diff --git a/hooks/secret-guard.sh b/hooks/secret-guard.sh
+index e9a1a5e4..917dc27e 100755
+--- a/hooks/secret-guard.sh
++++ b/hooks/secret-guard.sh
+@@ -25,24 +25,38 @@ SCOPE='\.claude[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)|CL
+ # A shell variable followed by one of the plugin's folders ("$d/rules/x.md", "${D}\\skills\\..."). Looked at
+ # only when the command also names .claude: the variable may be holding that folder.
+ VARSCOPE='\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?[^A-Za-z0-9]{1,4}(rules|skills|self-improve)([^A-Za-z0-9.-]|$)'
++# The folder .claude itself (or a project's folder in it), and behind it a path that begins inside: "cd ~/.claude; ... > rules/x.md". The
++# folder the command runs in counts too. Two searches, one behind the other: a single one takes time with the square of the length.
++INFOLDER='\.claude([/\]+projects([/\]+[^/\[:space:]]+)?)?[/\]*(\\[nrt"]|[^A-Za-z0-9_./\-]|$)'
++SHORTPATH='(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\]+memory|memory)([^A-Za-z0-9.-]|$)'
++# Into the folder of the projects: behind it every .../memory counts, however the project's own folder is written (a star, a variable, in quotes).
++INPROJECTS='(\.claude[/\]+|(^|[^A-Za-z0-9_./\$}-])([.][/\]+)*)projects([^A-Za-z0-9.-]|$)'
++MEMORYPATH='[/\]memory([^A-Za-z0-9.-]|$)'
+ Q="[\"'\`*]"       # the quoting characters that may surround a value
+ NQ="[^[:space:]\"'\`*]"
+ VAL='[A-Za-z0-9/+_.=-]{16,}'
+ 
+ in_scope() { # in_scope TEXT TOOL : does it name one of the plugin's folders? In any capitals: .Claude/Rules is the same folder on a Mac and on Windows
+-  local r=1; shopt -s nocasematch
++  local r=1 x had=${LC_ALL+x} old=${LC_ALL-}; shopt -s nocasematch; LC_ALL=C      # byte by byte: every pattern here is ASCII, and it is faster
+   [[ $1 =~ $SCOPE ]] && r=0
+-  [ $r = 0 ] || case $2 in Bash|PowerShell|any) [[ $1 == *.claude* && $1 =~ $VARSCOPE ]] && r=0 ;; esac
+-  shopt -u nocasematch; return $r
++  [ $r = 0 ] || case $2 in Bash|PowerShell|any) if [[ $1 == *.claude* ]]; then
++    if [[ $1 == *\$* && $1 =~ $VARSCOPE ]]; then r=0
++    elif [[ ( $OSTYPE == msys* || $OSTYPE == cygwin* ) && $1 != *rules* && $1 != *skills* && $1 != *self-improve* && $1 != *memory* ]]; then :      # in Git Bash the next search takes 12 ms for 30 KB, these four 2
++    elif [[ $1 =~ $INFOLDER ]]; then x=${BASH_REMATCH[0]}; x+=${1#*"$x"}
++      if [[ ${x#*"${BASH_REMATCH[0]}"} =~ $SHORTPATH ]]; then r=0
++      elif [[ $x =~ $INPROJECTS ]]; then [[ ${x#*"${BASH_REMATCH[0]}"} =~ $MEMORYPATH ]] && r=0; fi
++    fi
++  fi ;; esac
++  shopt -u nocasematch; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return $r
+ }
+-parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD and TEXT (new content), JSON-escaped.
++parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD, CWD and TEXT (new content), JSON-escaped.
+   # The input is cut at every double quote, in memory, and the pieces are walked once: a piece that
+   # ends in an odd number of backslashes ends in an escaped quote, so its string goes on. This takes
+   # time in proportion to the input. (A regular expression for a whole JSON string, or cutting the
+   # input again at each quote, takes time that grows with the square of its length.)
+   local IFS='"' P p idx=-1 mode=out a=0 str="" simple=0 want="" o t k val oldb=0 whole=""
+   (( BASH_VERSINFO[0] < 4 )) && oldb=1
+-  TOOL=""; TARGET=""; CMD=""; TEXT=""
++  TOOL=""; TARGET=""; CMD=""; CWD=""; TEXT=""
+   set -f; P=($INPUT); set +f
+   for p in "${P[@]}"; do
+     idx=$((idx + 1))
+@@ -59,13 +73,14 @@ parse() { # parse: one pass over $INPUT. Sets TOOL, TARGET (the file path), CMD
+               [ -n "$TARGET" ] || TARGET=$val
+               # a file tool writing somewhere else: nothing to check, and no need to walk the content
+               if [ -n "$TOOL" ] && [ "$TOOL" != Bash ] && [ "$TOOL" != PowerShell ] && ! in_scope "$TARGET" file; then return 0; fi ;;
++            cwd) [ -n "$CWD" ] || CWD=$val ;;
+             command) CMD+="${CMD:+$'\n'}$val" ;;
+             *) TEXT+="${TEXT:+$'\n'}$val" ;;
+           esac
+           want=""
+         elif [ "$simple" = 1 ]; then
+           case $str in
+-            tool_name|file_path|notebook_path|command|content|new_string|new_source)
++            tool_name|file_path|notebook_path|cwd|command|content|new_string|new_source)
+               o=${p//[$' \t\r\n']/}
+               [ "$o" = ":" ] && want=$str ;;
+           esac
+@@ -181,7 +196,7 @@ name_by_parts() { # true when a string of 16 characters or more reads as a name:
+     [[ $p == *[0-9]* && $p == *[A-Za-z]* ]] && mixed=$((mixed + 1))
+     if [[ $p =~ ^(([a-z]+([A-Z][a-z]+)*|[A-Z]+|([A-Z][a-z]+)+)[0-9]*|[0-9]+([a-z]{1,3}|[A-Z]{1,3})?|[0-9A-F]+|[A-Za-z][0-9][0-9]?[A-Za-z])$ ]]; then plain=$((plain + ${#p})); continue; fi
+     [ "${#p}" -ge 12 ] || continue
+-    [[ $p =~ ^[0-9a-f]+$ ]] && continue      # the hash of a commit, an image or a layer in a name
++    if [[ $p =~ ^[0-9a-f]+$ ]]; then [ "${#p}" -ge 16 ] && return 1; continue; fi      # up to 15: the short hash of a commit, an image or a layer in a name
+     c=${p//[0-9]/0}; c=${c//[a-z]/l}; c=${c//[A-Z]/U}      # 0, no letter: the next step would take it for one
+     x=${c//l0/}; t=$(( (${#c} - ${#x}) / 2 ))
+     x=${c//0l/}; t=$(( t + (${#c} - ${#x}) / 2 ))
+@@ -543,9 +558,33 @@ find_in_parts() { # find_in_parts TEXT: find_secret, for a long text on one part
+     at=$next
+   done
+ }
++plain_signs() { # plain_signs TEXT, in the C locale: OUT = the text with "-" for a long dash and "->" for an arrow (separators in front of a value), a plain
++  # blank for every other kind, and without the signs that nobody sees: a copied "token: <one of them>x" hid its value. Cut at the first byte of
++  # those signs and walked once, so that a long text takes no longer than its length.
++  local b p a first IFS=$' \t\n'
++  OUT=$1
++  for b in $'\xe2' $'\xc2' $'\xef\xbb\xbf' $'\xe3\x80\x80' $'\xe1\x9a\x80'; do
++    case $OUT in *"$b"*) b=${b:0:1} ;; *) continue ;; esac
++    set -f; IFS=$b; a=($OUT.); IFS=$' \t\n'; set +f
++    OUT=""; first=1
++    for p in "${a[@]}"; do
++      if [ "$first" = 1 ]; then OUT=$p; first=0; continue; fi
++      case $b$p in
++        $'\xe2\x80\x93'*|$'\xe2\x80\x94'*) OUT+=-${p#??} ;;
++        $'\xe2\x86\x92'*) OUT+="->${p#??}" ;;
++        $'\xc2\xa0'*|$'\xc2\x85'*) OUT+=" ${p#?}" ;;
++        $'\xe2\x80'[$'\x80'-$'\x8a'$'\xa8'$'\xa9'$'\xaf']*|$'\xe2\x81\x9f'*|$'\xe3\x80\x80'*|$'\xe1\x9a\x80'*) OUT+=" ${p#??}" ;;
++        $'\xc2\xad'*) OUT+=${p#?} ;;
++        $'\xe2\x80'[$'\x8b'-$'\x8f'$'\xaa'-$'\xae']*|$'\xe2\x81'[$'\xa0'-$'\xaf']*|$'\xef\xbb\xbf'*) OUT+=${p#??} ;;
++        *) OUT+=$b$p ;;
++      esac
++    done
++    OUT=${OUT%.}
++  done
++}
+ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where one replacement in a 100 KB text takes over a minute:
+   # the text is split at its backslashes instead, once for the escapes of one letter and once for the doubled backslash.
+-  local t=$1 p a d first two IFS=$' \t\n'
++  local t=$1 p a first two IFS=$' \t\n'
+   case $t in *\\*)
+     set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
+     t=""; first=1                                              # in order: bash 3.2 finds a[i] by walking there from the start
+@@ -556,6 +595,8 @@ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where
+         [rt]*) t+=" ${p#?}" ;;
+         \"*) t+=$p ;;
+         u201[34]*) t+=-${p#?????} ;;
++        u200[b-fB-F]*|u202[a-eA-E]*|u206*|u[fF][eE][fF][fF]*|u00[aA][dD]*) t+=${p#?????} ;;
++        u1680*|u200[0-9aA]*|u202[89fF]*|u205[fF]*|u3000*|u00[aA]0*|u0085*) t+=" ${p#?????}" ;;
+         u2192*) t+="->${p#?????}" ;;
+         u003[cC]*) t+=${LT:-U}${p#?????} ;;
+         u003[eE]*) t+=${GT:-U}${p#?????} ;;
+@@ -565,13 +606,6 @@ unescape_old() { # the same text as unescape gives, for macOS's bash 3.2, where
+     done
+     t=${t%.} ;;
+   esac
+-  for d in $'\xe2\x80\x94' $'\xe2\x80\x93' $'\xe2\x86\x92'; do
+-    case $t in *"$d"*) ;; *) continue ;; esac
+-    a=-; [ "$d" = $'\xe2\x86\x92' ] && a="->"
+-    p=$t; t=""
+-    while [[ $p == *"$d"* ]]; do t+=${p%%"$d"*}$a; p=${p#*"$d"}; done
+-    t+=$p
+-  done
+   case $t in *'\\'*)
+     set -f; IFS='\'; a=($t.); IFS=$' \t\n'; set +f
+     t=""; first=1; two=0
+@@ -590,13 +624,15 @@ unescape() { # unescape TEXT: OUT = the text that the JSON-escaped TEXT stands f
+   # This runs in the C locale, where bash replaces byte by byte. In a UTF-8 locale the same replacements took
+   # some forty times as long on a large file (eight seconds for 250 KB). The patterns are ASCII, and no byte of
+   # a longer UTF-8 character is an ASCII byte, so the text that comes out is the same.
+-  local t=$1 had=${LC_ALL+x} old=${LC_ALL-}
+-  LC_ALL=C
++  local t had=${LC_ALL+x} old=${LC_ALL-}
++  LC_ALL=C; plain_signs "$1"; t=$OUT
+   if (( BASH_VERSINFO[0] < 4 )); then unescape_old "$t"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; return; fi
+   t=${t//\\n/$'\n'}; t=${t//\\r/ }; t=${t//\\t/ }
+   # A long dash or an arrow before a value is a separator, written out or as an escape: both become "-" and "->".
+-  case $t in *\\u20[12]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac
+-  case $t in *$'\xe2\x80'*|*$'\xe2\x86'*) t=${t//$'\xe2\x80\x94'/-}; t=${t//$'\xe2\x80\x93'/-}; t=${t//$'\xe2\x86\x92'/->} ;; esac
++  case $t in *\\u20[012]*|*\\u21*) t=${t//\\u201[34]/-}; t=${t//\\u2192/->} ;; esac
++  case $t in *\\u20[0256]*|*\\u[fF][eE]*|*\\u00[aA8]*|*\\u30*|*\\u1680*)      # the same blanks and unseen signs as in plain_signs
++    t=${t//\\u200[b-fB-F]/}; t=${t//\\u202[a-eA-E]/}; t=${t//\\u206?/}; t=${t//\\u[fF][eE][fF][fF]/}; t=${t//\\u00[aA][dD]/}
++    t=${t//\\u200[0-9aA]/ }; t=${t//\\u202[89fF]/ }; t=${t//\\u205[fF]/ }; t=${t//\\u3000/ }; t=${t//\\u1680/ }; t=${t//\\u00[aA]0/ }; t=${t//\\u0085/ } ;; esac
+   case $LT$t in *\<*\\u003*) t=${t//\\u003[cC]/<}; t=${t//\\u003[eE]/>} ;; esac
+   t=${t//\\u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]/U}
+   t=${t//\\\"/\"}
+@@ -612,7 +648,7 @@ guard() { # guard: reads $INPUT, sets $REASON and returns 2 to deny, 0 to allow
+   guard_off && return 0
+   parse
+   case $TOOL in
+-    Bash|PowerShell) target=$CMD; text=$CMD ;;
++    Bash|PowerShell) target=$CWD$'\n'$CMD; text=$CMD ;;
+     *) target=$TARGET; text=$TEXT ;;
+   esac
+   in_scope "$target" "$TOOL" || return 0
+@@ -704,6 +740,7 @@ speed_test() { # how long one real call takes on this machine: a new bash, the i
+   echo "reading 4000 characters one at a time: $(( t1 - t0 )) ms"
+ }
+ 
++as_saved() { local had=${LC_ALL+x} old=${LC_ALL-}; LC_ALL=C; plain_signs "$1"; if [ -n "$had" ]; then LC_ALL=$old; else unset LC_ALL; fi; }      # a line as the check of a save reads it
+ scan() { # scan [FILE...]: the lines already saved that look like they hold a secret, by file and number, never the value. Without a file:
+   # the notes, the log, the backups, the skills and the CLAUDE.local.md of this folder. An older guard may have let one in.
+   local home="${HOME:-${USERPROFILE:-}}" f line files=0 hits=0 at more i show
+@@ -724,12 +761,12 @@ scan() { # scan [FILE...]: the lines already saved that look like they hold a se
+         line="${line%$'\r'}"; L+=("$line"); [ "$more" = 1 ] || break
+       done
+       [ "${#L[@]}" -gt 0 ] || break
+-      SECONDS=0; printf -v line '%s\n' "${L[@]}"; find_in_parts "$line"          # forty lines at once; one by one only where there is something
++      SECONDS=0; printf -v line '%s\n' "${L[@]}"; as_saved "$line"; find_in_parts "$OUT"          # forty lines at once; one by one only where there is something
+       if [ -n "$KIND" ]; then
+         local all=$KIND before=$hits
+         for i in "${!L[@]}"; do
+           [ -n "${L[i]}" ] || continue
+-          SECONDS=0; find_in_parts "${L[i]}"
++          SECONDS=0; as_saved "${L[i]}"; find_in_parts "$OUT"
+           [ -z "$KIND" ] || { hits=$((hits + 1)); echo "$show:$((at + i + 1)): $KIND"; }
+         done
+         [ "$hits" -gt "$before" ] || { hits=$((hits + 1)); echo "$show:$((at + 1)) to $((at + ${#L[@]})): $all"; }
+diff --git a/hooks/win/copilot.ps1 b/hooks/win/copilot.ps1
+index e249322d..b53ba2e6 100644
+--- a/hooks/win/copilot.ps1
++++ b/hooks/win/copilot.ps1
+@@ -5,7 +5,8 @@
+ function As-Claude([string]$tool, [string]$path, [string]$text) {
+   # not ConvertTo-JsonText: that writes < as an escape, which the guard first reads as a letter, and then <0000000> looks like a value
+   $j = @($path, $text | ForEach-Object { $_.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t').Replace("`n", '\n') -creplace '[\x00-\x1f\x7f]', ' ' })
+-  return '{"tool_name":"' + $tool + '","file_path":"' + $j[0] + '","' + $(if ($tool -ceq 'PowerShell') { 'command' } else { 'content' }) + '":"' + $j[1] + '"}'
++  $k = if ($tool -ceq 'PowerShell') { 'cwd', 'command' } else { 'file_path', 'content' }      # for a command PATH is the folder it runs in
++  return '{"tool_name":"' + $tool + '","' + $k[0] + '":"' + $j[0] + '","' + $k[1] + '":"' + $j[1] + '"}'
+ }
+ function Add-Values($x, [string]$name) {      # every text in the tool's input: where it writes, and what
+   if ($x -is [string]) {
+@@ -21,7 +22,7 @@ function ConvertFrom-Copilot([string]$json) {
+   $script:Paths = @(); $script:Texts = @(); Add-Values $a 'input'
+   $text = $script:Texts -join "`n"
+   $tool = "$($x.toolName)$($x.tool_name)"
+-  if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' '' $text }
++  if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' ([string]$x.cwd) $text }
+   if ($tool -match 'patch') {      # the files it names, and the lines it adds
+     $l = $text.Split([char]10)
+     $script:Paths += @($l | ForEach-Object { if ($_ -match '^\*\*\* (?:(?:Add|Update) File|Move to): (.*\S)') { $Matches[1] } })
+diff --git a/hooks/win/find-secret.ps1 b/hooks/win/find-secret.ps1
+index 66dd6d9f..5086d405 100644
+--- a/hooks/win/find-secret.ps1
++++ b/hooks/win/find-secret.ps1
+@@ -67,6 +67,7 @@ function Test-NameByParts([string]$v) {
+     if ($p -match '[0-9]' -and $p -cmatch '[A-Za-z]') { $mixed++ }
+     if ($RPlain.IsMatch($p)) { $plain += $p.Length; continue }
+     if ($p.Length -lt 12) { continue }
++    if ($p.Length -ge 16 -and $p -cmatch '^[0-9a-f]+\z') { return $false }      # shorter: the hash of a commit, an image or a layer in a name
+     $t = 0      # how often letters, capitals and digits take turns; a small letter behind a capital does not count
+     foreach ($w in '[a-z][0-9]', '[0-9][a-z]', '[a-z][A-Z]', '[A-Z][0-9]', '[0-9][A-Z]') { $t += [regex]::Matches($p, $w).Count }
+     if ($t -ge 4 -and $t * 5 -ge $p.Length) { return $false }
+@@ -295,6 +296,7 @@ function Find-InParts([string]$t) {      # part after part, so that the time gro
+ function Unescape([string]$t, [bool]$brackets) {      # what a JSON-escaped text stands for, near enough for the rules: other escapes become a letter
+   $t = $t.Replace('\n', "`n").Replace('\r', ' ').Replace('\t', ' ') -creplace '\\u201[34]', '-'
+   $t = $t.Replace('\u2192', '->').Replace([string][char]0x2014, '-').Replace([string][char]0x2013, '-').Replace([string][char]0x2192, '->')
++  $t = $t -replace '\\u(200[b-f]|202[a-e]|206.|feff|00ad)', '' -replace '\\u(200[0-9a]|202[89f]|205f|1680|3000|00a0|0085)', ' ' -creplace '[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]', ''      # what nobody sees
+   if ($brackets) { $t = $t -creplace '\\u003[cC]', '<' -creplace '\\u003[eE]', '>' }
+   $t = ($t -creplace '\\u[0-9a-fA-F]{4}', 'U').Replace('\"', '"').Replace('\\', '\')
+   return $t -creplace '[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]', ' '      # every kind of blank is a blank
+diff --git a/hooks/win/secret-guard.ps1 b/hooks/win/secret-guard.ps1
+index 0ad5bab3..11a1b955 100644
+--- a/hooks/win/secret-guard.ps1
++++ b/hooks/win/secret-guard.ps1
+@@ -14,25 +14,43 @@ $E = '[^A-Za-z0-9]{1,4}'; $END = '([^A-Za-z0-9.-]|\z)'
+ $RScope = Rx "\.claude$E(rules|skills|self-improve)$END|CLAUDE\.local\.md|\.claude${E}projects$E[^/\\ \t\n\r\f\v]+${E}memory$END" -i
+ $RVarScope = Rx "\$[{]?[A-Za-z_][A-Za-z0-9_:]*[}]?$E(rules|skills|self-improve)$END" -i      # "$d\rules\x.md", where $d may hold the .claude folder
+ $RDotClaude = Rx '\.claude' -i
++# The folder itself, and behind it a path that begins inside: "cd ~\.claude; ... > rules\x.md". The folder the command runs in counts too.
++$RInFolder = Rx '\.claude([/\\]+projects([/\\]+[^/\\ \t\n\r\f\v]+)?)?[/\\]*(\\[nrt"]|[^A-Za-z0-9_./\\-]|\z)' -i
++$RShortPath = Rx "(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*(rules|skills|self-improve|(-|[A-Za-z]--)[A-Za-z0-9._-]*[/\\]+memory|memory)$END" -i
++# Into the folder of the projects: behind it every ...\memory counts, however the project's own folder is written (a star, a variable, in quotes).
++$RInProjects = Rx "(\.claude[/\\]+|(^|[^A-Za-z0-9_./\\`$}-])([.][/\\]+)*)projects$END" -i; $RMemoryPath = Rx "[/\\]memory$END" -i
++function Test-Scope([string]$t) {      # does a command, or the whole input, name one of the plugin's folders
++  try {
++    if ($RScope.IsMatch($t)) { return $true }
++    if (-not $RDotClaude.IsMatch($t)) { return $false }
++    if ($RVarScope.IsMatch($t)) { return $true }
++    $x = $RInFolder.Match($t)
++    if (-not $x.Success) { return $false }
++    if ($RShortPath.IsMatch($t.Substring($x.Index + $x.Length))) { return $true }
++    $y = $RInProjects.Match($t, $x.Index)
++    return $y.Success -and $RMemoryPath.IsMatch($t.Substring($y.Index + $y.Length))
++  } catch { return $true }      # took too long: then the text is checked
++}
+ # The input as a row of JSON strings: a name we look for with its value, or any other string.
+-$RString = New-Object Text.RegularExpressions.Regex('"(tool_name|file_path|notebook_path|command|content|new_string|new_source)"[ \t\r\n]*:[ \t\r\n]*"((?>[^"\\]+|\\.)*)"|"(?>[^"\\]+|\\.)*"', 'Singleline')
++$RString = New-Object Text.RegularExpressions.Regex('"(tool_name|file_path|notebook_path|cwd|command|content|new_string|new_source)"[ \t\r\n]*:[ \t\r\n]*"((?>[^"\\]+|\\.)*)"|"(?>[^"\\]+|\\.)*"', 'Singleline')
+ 
+ function Get-Refusal([string]$json) {      # the reason to refuse the call, or ''
+-  if (-not ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)))) { return '' }      # most calls never mention these files
+-  $tool = ''; $target = ''; $text = New-Object Collections.Generic.List[string]; $cmd = New-Object Collections.Generic.List[string]
++  if (-not (Test-Scope $json)) { return '' }      # most calls never mention these files
++  $tool = ''; $target = ''; $cwd = ''; $text = New-Object Collections.Generic.List[string]; $cmd = New-Object Collections.Generic.List[string]
+   foreach ($x in $RString.Matches($json)) {
+     if (-not $x.Groups[1].Success) { continue }
+     $v = $x.Groups[2].Value
+     switch -CaseSensitive ($x.Groups[1].Value) {
+       'tool_name' { if (-not $tool) { $tool = $v } }
+       { $_ -ceq 'file_path' -or $_ -ceq 'notebook_path' } { if (-not $target) { $target = $v } }
++      'cwd' { if (-not $cwd) { $cwd = $v } }
+       'command' { $cmd.Add($v) }
+       { $_ -clike 'content' -or $_ -clike 'new_*' } { $text.Add($v) }
+     }
+   }
+   if ($tool -ceq 'Bash' -or $tool -ceq 'PowerShell') {
+     $all = $cmd -join "`n"
+-    if (-not ($RScope.IsMatch($all) -or ($RDotClaude.IsMatch($all) -and $RVarScope.IsMatch($all)))) { return '' }
++    if (-not (Test-Scope ($cwd + "`n" + $all))) { return '' }
+   } else {
+     if (-not $RScope.IsMatch($target)) { return '' }
+     $all = $text -join "`n"
+diff --git a/hooks/win/si.ps1 b/hooks/win/si.ps1
+index 917b960d..f2a3306d 100644
+--- a/hooks/win/si.ps1
++++ b/hooks/win/si.ps1
+@@ -215,7 +215,7 @@ function Invoke-Note {
+   if (-not $o.remove) {
+     $facts = @((($piped | ForEach-Object { [string]$_ }) -join "`n").Split([char]10) | ForEach-Object { One-Line $_ } | Where-Object { $_ } | ForEach-Object { Fact $_ } | Where-Object { $_ })
+     if (-not $facts.Count) { return 'Not saved: no fact was given. Pipe it in, one fact per line.' }
+-    $o.from = One-Line $o.from; $o.found = $o.found -creplace '[\x00-\x1f\x7f]', ' '; if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
++    $o.from = One-Line $o.from; $o.found = $o.found -creplace '[\x00-\x1f\x7f-\x9f\u2028\u2029]', ' ' -creplace '[\u202a-\u202e\u2066-\u2069]', ''; if ($o.from.Length -gt 120) { $o.from = $o.from.Substring(0, 120) }
+     $unguarded = try { Test-GuardOff } catch { (Setting 'secret_guard' 'on') -ceq 'off' }
+     if (-not $unguarded) {
+       foreach ($l in $facts + $o.found + $o.from) {

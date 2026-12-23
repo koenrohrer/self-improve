@@ -1,0 +1,108 @@
+diff --git a/hooks/lib/import.sh b/hooks/lib/import.sh
+index 8ec64b99..59435571 100644
+--- a/hooks/lib/import.sh
++++ b/hooks/lib/import.sh
+@@ -166,7 +166,7 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
+     done
+     if [ "$ind" -lt 4 ] && [[ $s =~ ^#+$ ]]; then M[$i]=m; continue; fi
+     if [ "$ind" -lt 4 ] && [[ $s =~ $head ]]; then
+-      c="${#BASH_REMATCH[1]}"; t="${BASH_REMATCH[2]}"; [[ $t =~ ^(.*[^[:space:]])[[:space:]]+#+$ ]] && t="${BASH_REMATCH[1]}"
++      c="${#BASH_REMATCH[1]}"; t="${BASH_REMATCH[2]}"; [[ $t =~ ^(.*$INK)[[:space:]]+#+$ ]] && t="${BASH_REMATCH[1]}"
+       while [[ $t == *: ]]; do t="${t%:}"; done
+       imp_head "$c" "$t"; M[$i]=h; continue
+     fi
+diff --git a/hooks/lib/note.sh b/hooks/lib/note.sh
+index f3e817e9..4e82989a 100644
+--- a/hooks/lib/note.sh
++++ b/hooks/lib/note.sh
+@@ -39,7 +39,7 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir
+ note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && lock_drop; NOTE_LOCKED=0; }
+ fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
+   FT="${1#- }"
+-  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
++  local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
+   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
+   return 0
+ }
+diff --git a/hooks/lib/own.sh b/hooks/lib/own.sh
+index 4432ef7e..61e24a4b 100644
+--- a/hooks/lib/own.sh
++++ b/hooks/lib/own.sh
+@@ -115,7 +115,7 @@ own_ends() {  # own_ends B: behind the month in REST stands B, and then the line
+   [ "$k" -ge "${#rest}" ] || [[ ${rest:$k:2} == \\[nr] ]]
+ }
+ own_has() {  # own_has TEXT LINE: does TEXT, as it stands in JSON, still have LINE, as a line of its own and marked as it was? The month may differ
+-  local rest="\\n$1" re='^(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*[^[:space:]])[[:space:]]*$' N FT a b
++  local rest="\\n$1" re='^(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*'"$INK"')[[:space:]]*$' N FT a b
+   [[ $2 =~ $re ]] || return 1
+   a="${BASH_REMATCH[1]}"; b="${BASH_REMATCH[2]}"; own_json "$a"; a="\\n$N"; own_json "$b"; b="$N"
+   while [[ $rest == *"$a"* ]]; do
+diff --git a/hooks/lib/status.sh b/hooks/lib/status.sh
+index d5f74aa9..359d6616 100644
+--- a/hooks/lib/status.sh
++++ b/hooks/lib/status.sh
+@@ -65,7 +65,7 @@ mode_status() {
+     printf 'Waiting: nothing\n'
+   fi
+ 
+-  local re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' offs=""
++  local re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$' offs=""
+   for line in "${SET[@]}"; do [[ $line =~ $re ]] && offs+="${offs:+, }${BASH_REMATCH[1]}"; done
+   [ -n "$offs" ] && printf 'Saving is off in: %s\n' "$offs"
+ 
+diff --git a/hooks/lib/switches.sh b/hooks/lib/switches.sh
+index d2f228da..81422a66 100644
+--- a/hooks/lib/switches.sh
++++ b/hooks/lib/switches.sh
+@@ -58,7 +58,7 @@ mode_repo() {  # mode_repo off|on [DIR]
+   [ -n "$dir" ] && [ ! -d "$dir" ] && dir=""   # not a folder (a session id, say): the switch is for the repo the command runs in
+   repo_root "$dir"
+   load_settings
+-  norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$'
++  norm "$R"; local want="$N" line keep=() found=0 re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$'
+   for line in "${SET[@]}"; do
+     if [[ $line =~ $re ]]; then
+       norm "${BASH_REMATCH[1]}"
+diff --git a/hooks/lib/try.sh b/hooks/lib/try.sh
+index 93840182..034209bb 100644
+--- a/hooks/lib/try.sh
++++ b/hooks/lib/try.sh
+@@ -32,7 +32,7 @@ try_parts() {  # try_parts COMMAND -> PART: its commands one by one, cut at && |
+   PART+=("$cur")
+ }
+ try_plain() {  # try_plain COMMAND -> N: one space between words, and without what only shortens its output
+-  local re='^(.*[^[:space:]])[[:space:]]*(2>&1|\|[[:space:]]*(tail|head)([[:space:]]+-n?[[:space:]]*[0-9]+)?)$'
++  local re='^(.*'"$INK"')[[:space:]]*(2>&1|\|[[:space:]]*(tail|head)([[:space:]]+-n?[[:space:]]*[0-9]+)?)$'
+   N="${1//$'\t'/ }"; while [[ $N == *"  "* ]]; do N="${N//  / }"; done; N="${N# }"; N="${N% }"
+   while [[ $N =~ $re ]]; do N="${BASH_REMATCH[1]}"; done
+ }
+diff --git a/hooks/si.sh b/hooks/si.sh
+index c56faec8..135d3bd9 100644
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -63,6 +63,7 @@ STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
+ EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
+ HAVE_INPUT=
+ BARE_NOTES=
++INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
+ 
+ # ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
+ today() {  # sets T
+@@ -122,7 +123,7 @@ read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order ma
+ }
+ setting() {  # setting KEY DEFAULT -> sets V from settings.md (last matching line wins)
+   V="$2"
+-  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*[^[:space:]])[[:space:]]*$"
++  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*$INK)[[:space:]]*$"
+   for line in "${SET[@]}"; do [[ $line =~ $re ]] && V="${BASH_REMATCH[1]}"; done
+ }
+ load_settings() { read_lines "$SETTINGS"; SET=("${L[@]}"); }
+@@ -363,7 +364,7 @@ paused() { # paused SESSION
+ repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save; sets OFF_REPO
+   OFF_REPO=""
+   [ -n "$1" ] || return 1
+-  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' here
++  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$' here
+   local listed off=()
+   norm "$1"; here="$N"
+   for line in "${SET[@]}"; do
