@@ -162,14 +162,14 @@ own_vars() {  # names set in the same command c: F=...; rm "$F", for f in ...; d
   done
 }
 own_record() {  # own_record COMMAND (from own_bare): would it write to, move or remove a file named like the record of the session sid, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
-  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="\\.claude[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp e z
+  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="\\.claude[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp e w z="[\\\\\"')]*"
   own_vars; own_put CLAUDE_CODE_SESSION_ID "$sid"; own_put env:CLAUDE_CODE_SESSION_ID "$sid"
   shopt -s nocasematch
-  k="$sid$q?\\.jsonl"; cp="$b(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$s[^;&|#]*"; e="$q?$s*(\$|[[:space:];&|)<>\`])"; z="[\\\\\"')]*"
+  k="$sid$q?\\.jsonl"; w="([^;&|#]|[^[:space:];&|]#)*"; cp="$b(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$s$w"; e="$z$s*(\$|[[:space:];&|)<>\`])"
   t="(\"([^\"[:space:]][^\"]*)?|'([^'[:space:]][^']*)?|([^[:space:]\"';&|<>]|\"[^\"[:space:]][^\"]*\"|'[^'[:space:]][^']*')*)$d[^[:space:];&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
   re="$b(cd|pushd|Set-Location)$s$x$d"; [[ $c =~ $re ]] && t="($t|$q?([.][/\\\\]+)?$k)"
   [[ $c =~ $k ]] && for re in "(^|[^=-])>\\|?$s*$t$e" "$b(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$s([^;&|(<]*$s)?$t$e" "$b(sed|perl)$s($x$s)?(-[a-z0-9]*i|--in-place)$x$s$t$e" \
-    "$cp$s$t$q?$s*(\$|[;&|)#]|[12]?>)" "$cp$k$q?$s+[^;&|#]*$d[\"'/\\\\A-Za-z0-9_-]*$s*(\$|[;&|)#]|[12]?>)" "$b(rm|unlink|del|mv|Remove-Item|Move-Item|Rename-Item)$s([^;&|#]*$s)?$t$e" "open\\([^;]*$t$z$s*,$s*(mode=)?[\\\\]?$q[rbt]*[wax+]" "(write|append)(File|All)[A-Za-z]*\\($s*$t[\\\\]?$q" "$t$z\\.(write_|open\\([\\\\]?$q[rbt]*[wax+])"; do
+    "$cp$s$t$q?$s*(\$|[;&|)#]|[12]?>)" "$cp$k$q?$s+$w$d[\"'/\\\\A-Za-z0-9_-]*([/\\\\][.])?$q?$s*(\$|[;&|)#]|[12]?>)" "$b(rm|ri|unlink|del|erase|mv|mi|move|Remove-Item|Move-Item|Rename-Item)$s($w$s)?$t$e" "open\\([^;]*$t$z$s*,$s*(mode=)?[\\\\]?$q[rbt]*[wax+]" "((write|append)(File|All)[A-Za-z]*|(remove|delete|unlink|rename|move)(Sync)?)\\($s*$t[\\\\]?[\"'\`]" "$t$z\\.(write_|open\\([\\\\]?$q[rbt]*[wax+])"; do
     [[ $c =~ $re ]] && { r=0; break; }
   done
   shopt -u nocasematch; return $r

@@ -150,13 +150,13 @@ function Own-Vars([string]$c) {      # names set in the same command: F=...; rm 
 function Own-Record([string]$c, [string]$sid) {      # would this command, from Own-Bare, write to, move or remove a file named like the record of session SID, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
   $c = Own-Vars $c; foreach ($v in 'CLAUDE_CODE_SESSION_ID', 'env:CLAUDE_CODE_SESSION_ID') { $c = $c.Replace('$' + $v, $sid).Replace('${' + $v + '}', $sid) }
   $k = "$sid[`"']?\.jsonl"; if (-not (Has $c $k)) { return $false }
-  $w_ = '(\A|[^A-Za-z0-9_-])'; $d = '\.claude["'']?[/\\]+["'']?projects'; $cp = "$w_(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$O_S[^;&|#]*"
+  $w_ = '(\A|[^A-Za-z0-9_-])'; $d = '\.claude["'']?[/\\]+["'']?projects'; $w = "([^;&|#]|[^ \t\n\r\f\v;&|]#)*"; $cp = "$w_(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$O_S$w"
   $b = ' \t\n\r\f\v'; $t = "(`"([^`"$b][^`"]*)?|'([^'$b][^']*)?|([^$b`"';&|<>]|`"[^`"$b][^`"]*`"|'[^'$b][^']*')*)$d[^$b;&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
   if (Has $c "$w_(cd|pushd|Set-Location)$O_S[^;&|]*$d") { $t = "($t|[`"']?([.][/\\]+)?$k)" }
-  $e = "[`"']?$O_S*(\z|[$b;&|)<>``])"; $z = "[\\`"')]*"; $end = "$O_S*(\z|[;&|)#]|[12]?>)"
+  $z = "[\\`"')]*"; $e = "$z$O_S*(\z|[$b;&|)<>``])"; $end = "$O_S*(\z|[;&|)#]|[12]?>)"
   return (Has $c "(\A|[^=-])>\|?$O_S*$t$e") -or (Has $c "$w_(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$O_S([^;&|(<]*$O_S)?$t$e") -or (Has $c "$w_(sed|perl)$O_S([^;&|]*$O_S)?(-[a-z0-9]*i|--in-place)[^;&|]*$O_S$t$e") -or
-    (Has $c "$cp$O_S$t[`"']?$end") -or (Has $c "$cp$k[`"']?$O_S+[^;&|#]*$d[`"'/\\A-Za-z0-9_-]*$end") -or
-    (Has $c "$w_(rm|unlink|del|mv|Remove-Item|Move-Item|Rename-Item)$O_S([^;&|#]*$O_S)?$t$e") -or (Has $c "open\([^;]*$t$z$O_S*,$O_S*(mode=)?\\?[`"'][rbt]*[wax+]") -or (Has $c "(write|append)(File|All)[A-Za-z]*\($O_S*$t\\?[`"']") -or (Has $c "$t$z\.(write_|open\(\\?[`"'][rbt]*[wax+])")
+    (Has $c "$cp$O_S$t[`"']?$end") -or (Has $c "$cp$k[`"']?$O_S+$w$d[`"'/\\A-Za-z0-9_-]*([/\\][.])?[`"']?$end") -or
+    (Has $c "$w_(rm|ri|unlink|del|erase|mv|mi|move|Remove-Item|Move-Item|Rename-Item)$O_S($w$O_S)?$t$e") -or (Has $c "open\([^;]*$t$z$O_S*,$O_S*(mode=)?\\?[`"'][rbt]*[wax+]") -or (Has $c "((write|append)(File|All)[A-Za-z]*|(remove|delete|unlink|rename|move)(Sync)?)\($O_S*$t\\?[`"'``]") -or (Has $c "$t$z\.(write_|open\(\\?[`"'][rbt]*[wax+])")
 }
 function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
   $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
