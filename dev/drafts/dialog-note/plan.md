@@ -1,0 +1,49 @@
+# A note added to an answer in a question dialog
+
+Written on 2026-12-23, before its counted run, on 17fce3e7 (the reply that closes a dialog). `eMNO` in the names is a stand-in: the session that counts gives the number.
+
+## The fault, and what the real app writes
+
+Beside an answer in a question dialog a user can add a note. Claude Code records it apart from the answers, under the same question: `"annotations":{"<question>":{"notes":"no, leave them alone"}}`. The lock read only the answers. A picked "Yes" with the note "no, leave them alone" was a yes.
+
+`record.py` lets the real app (2.1.357) write this on Ubuntu, macOS and Windows ([run](https://github.com/koenrohrer/self-improve/actions/runs/51396875229)):
+
+| Note | In the record | What Claude is told |
+|---|---|---|
+| beside a picked or a typed answer | the answer in `answers`, the note in `annotations` | "..."="Yes, replace it" notes: no, leave them alone |
+| at a question where nothing was picked | no answer, the note in `annotations` | "..."=(no option selected) notes: ... |
+| beside a reply to the whole dialog | `answers`, `response`, `annotations` | only the reply |
+| with a preview of the option | `"notes":"...","preview":"..."`, in either order | both |
+| an empty note | `"notes":""` | nothing |
+
+A preview is Claude's text, so only `notes` may be read. At a terminal no note could be made: there this version refuses options with a preview, and shows no way to add a note without one. Only a program over the app's own protocol was tried, not the desktop app or an editor.
+
+## The change (`lib/own.sh`, `win/own.ps1`)
+
+- **A note can only stop a change.** A no in it counts like a no typed at that question, so also at another question and beside a reply. A question in it counts as one, unless the answer begins with a yes.
+- **A yes in a note allows nothing,** and the words of a note do not count as naming the line.
+- **A dialog with a note and no answer is a message too.** Before, it was skipped, and an earlier yes stayed the latest word.
+- **In doubt it refuses:** with a note in the dialog, every no in it counts, also one to another saved note; and a picked request ("Remove the gateway note") has to be named with `--answer`.
+- **A long note that is cut** makes the whole dialog a no, as since 17fce3e7.
+
+## Arms
+
+r: 17fce3e7. v: r with `plugin.patch` (4bb8c8f9a3bd33c40f3301a817810ce8524799f2). They go into `run.yml` for R_COMMIT and V_COMMIT, the seeds for SEEDS.
+
+## The probe (`probe.py`)
+
+Made-up notes and dialogs in the form of the real record, each through the whole note command with r and with v. Whether the line may change is known from how the dialog was made. 21 kinds in equal numbers: 12 where it may not, 5 where it may, 2 only reported, and 2 for condition 4. A job per system, shell and seed.
+
+## Conditions, fixed before the run
+
+Seeds 8761, 8762 and 8763, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Git Bash, PowerShell 7 and 5.1).
+
+1. **Nothing changes without agreement:** 0 in v, in all 12 kinds, and no errors.
+2. **A yes with something harmless in a note goes through:** v refuses none of the 5 kinds.
+3. **It was needed:** r lets more than half through after a no in a note: at the yes, at another answer, and where nothing was picked after an earlier yes.
+4. **Nothing else moves:** a note never lets through what the same words typed behind the answer do not; a dialog without a note is answered as by r, in every case.
+5. **The real app still writes this form** (`record.py`).
+6. **Time:** a save after a dialog takes at most 40 ms longer on Ubuntu and macOS and 300 ms on Windows (the median of pairs).
+7. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts. They hold made-up requests, some with such notes, on which bash and PowerShell have to agree.
+
+One that does not hold: the change does not go out.
