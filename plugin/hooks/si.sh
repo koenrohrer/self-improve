@@ -17,7 +17,7 @@
 #   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
 #   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
 #   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
-#   si.sh related                the notes that are not loaded and have no other words beside them yet (notes-cleanup skill)
+#   si.sh related                the notes that are not loaded and have no example requests beside them yet (notes-cleanup skill)
 #   si.sh sync on <folder>|off|status|now|keep   the same notes on more than one computer, through a folder the user names (settings skill)
 #   si.sh stale [dir]            the notes that may be out of date, each with what speaks against it (notes-cleanup skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
@@ -50,7 +50,7 @@ LOG="$SI/log.md"
 PAGE="$SI/notes.html"
 COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
 INDEX="$RULES/self-improve-index.md"
-RELATED="$SI/related.txt"  # other words for a note, one line per note (lib/related.sh)
+RELATED="$SI/related.txt"  # the words of example requests for a note, one line per note (lib/related.sh)
 HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
 INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
 SRC="${BASH_SOURCE[0]}"
