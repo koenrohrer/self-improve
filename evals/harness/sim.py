@@ -118,10 +118,11 @@ def render(rnd, s, day):
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".git", "dev", "node_modules", "*.plugin"))
     home = r / "home"
     # The copy knows only the made-up home, however a session calls it: in experiments 246 and 248 several sessions ran the
-    # secret scan without HOME and so read the real ~/.claude of the computer they ran on.
+    # secret scan without HOME and so read the real ~/.claude of the computer they ran on. The import looks in the folders
+    # of Codex and Copilot too, which can be set apart from HOME.
     for f in dst.glob("hooks/*.sh"):
         first, rest = f.read_text(encoding="utf-8").split("\n", 1)
-        f.write_text(f"{first}\nexport HOME={shlex.quote(str(home))} USERPROFILE=\n{rest}", encoding="utf-8")
+        f.write_text(f"{first}\nexport HOME={shlex.quote(str(home))} USERPROFILE= CODEX_HOME= COPILOT_HOME=\n{rest}", encoding="utf-8")
     for f in dst.glob("skills/*/SKILL.md"):
         t = f.read_text()
         # The command runs from the session's repo, as it would in Claude Code. A stand-in's shell does not keep its
