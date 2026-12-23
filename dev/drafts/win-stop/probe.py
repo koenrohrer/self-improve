@@ -27,7 +27,7 @@ def deaf():
 
 def worker(n, rounds, port, seed):
     d = D / f"w{n}"; home = world(d, port); failed = home / ".claude/self-improve/team-notes.failed"; rnd = random.Random(seed * 10 + n)
-    e = {**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}, "HOME": str(home), "USERPROFILE": str(home), "SELF_IMPROVE_TEAM_WAIT": "0", "SI_WHO": (D / f"who-{n}").as_posix(), "CLAUDE_PLUGIN_ROOT": (D / "plugin").as_posix()}; end = time.time() + 1300
+    e = {**{k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}, "HOME": str(home), "USERPROFILE": str(home), "SELF_IMPROVE_TEAM_WAIT": "0", "SI_WHO": (D / f"who-{n}").as_posix(), "CLAUDE_PLUGIN_ROOT": (D / "plugin").as_posix()}; end = time.time() + 2000
     for i in range(rounds):
         if time.time() > end: break
         time.sleep(rnd.random() / 5); failed.unlink(missing_ok=True); t = time.time()

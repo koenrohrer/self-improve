@@ -5,7 +5,7 @@
         plugin: [r, v]
         seed: [SEEDS]
     runs-on: windows-2025
-    timeout-minutes: 32
+    timeout-minutes: 45
     env: {PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5

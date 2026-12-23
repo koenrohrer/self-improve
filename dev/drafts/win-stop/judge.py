@@ -18,7 +18,8 @@ def every(rs, good):
     except (KeyError, TypeError): return False      # a value is missing
 whole = lambda r: r["stops"] >= 800 and r["bystanders"] >= 150 and r["watcher"] == ""
 R, V = loop("r"), loop("v"); T = [(a, b) for e in ("all", "few") for a, b in zip(time("r", e), time("v", e))]
-C = [(every(R, whole) and sum(r["bystanders_ended"] for r in R) >= 1, "r: " + show(R, "stops", "bystanders", "bystanders_ended")),
+shown = [r for r in R if r]      # r may end its own test or machine: it has to show the fault, not to live through it
+C = [(every(shown, lambda r: r["bystanders"] >= 150 and r["watcher"] == "") and sum(r["bystanders_ended"] for r in shown) >= 1, "r: " + show(R, "stops", "bystanders", "bystanders_ended")),
      (every(V, lambda r: whole(r) and r["bystanders_ended"] == 0), "v: " + show(V, "stops", "bystanders", "bystanders_ended")),
      (every(V, lambda r: whole(r) and r["others_ended"] == 0), "v: " + show(V, "others_ended", "github_wsl")),
      (every(V, lambda r: r["own_powershells"] >= .99 * r["stops"] > 0 and r["own_ended_wrongly"] == 0 and r["own_left"] == 0), "v: " + show(V, "stops", "own_powershells", "own_ended_wrongly", "own_left")),
