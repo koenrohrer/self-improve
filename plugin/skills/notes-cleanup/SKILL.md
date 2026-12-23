@@ -41,7 +41,7 @@ Then tidy each file: merge lines that say the same thing, and bring the file to 
 
 ## Other words for older notes
 
-A topic that is not loaded is named to a session when a request holds the words kept beside its notes. Notes saved by an older version of the plugin, or changed by hand, have none. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" related`: it lists the notes that are not loaded and lack them, topic first, then the note. For each of the first 40, choose the two lists as the capture-knowledge skill describes under "Other words for the note" and run its command with `--ok`, that topic and the note exactly as listed. The note is not written again and nothing the user reads changes, so this needs no OK and no log line; the summary says in a few words how many got them and how many are left.
+A topic that is not loaded is named to a session when a request holds the words kept beside its notes. Notes saved by an older version of the plugin, or changed by hand, have none. Run `bash "${CLAUDE_PLUGIN_ROOT}/hooks/si.sh" related`: it lists the notes that are not loaded and lack them, topic first, then the note. For each of the first 40, write the eight requests as the capture-knowledge skill describes under "Requests that need the note" and run its command with `--ok`, that topic and the note exactly as listed. The note is not written again and nothing the user reads changes, so this needs no OK and no log line; the summary says in a few words how many got them and how many are left.
 
 ## Applying the changes
 
