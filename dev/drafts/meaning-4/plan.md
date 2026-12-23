@@ -15,7 +15,7 @@ Does the prompt hook find at least 70 of 100 such notes with the examples of eac
   3. A topic has the points of its best note and a quarter of what its other notes have.
   4. From the 13th known word on, 8 more points are needed for each.
   5. A topic's bare name and two of its key words need 55 of the 100.
-- Notes with the words of 0.2.132 to 0.2.134 go on working under the new rule, each word times 1.15, and `si.sh related` lists them, so the notes check gives them twelve requests. A session that still runs an older version ignores the new index, and a new one ignores an old index, until the next session start or save writes it anew.
+- Notes with the words of 0.2.132 to 0.2.134 go on working under the new rule, each word times 1.15, and `si.sh related` lists them, so the notes check gives them twelve requests. A session that still runs an older version finds no example words in the new index, and a new one none in an old index, until the next session start or save writes it anew; a topic's name and its key words work on.
 
 ## Which requests were still missed, and what a repair of each kind brings
 
@@ -41,7 +41,7 @@ Neither repair does it alone: twelve requests under r's rule bring more known wo
 |---|---|---|---|---|---|---|
 | r, Opus | 62 | 46 | 8 | 31 | 5 | 53 |
 | r, Sonnet | 65 | 64 | 10 | 30 | 5 | 54 |
-| s, Opus | 76 | 54 | 5 | 22 | 1 | 52 |
+| s, Opus | 76 | 54 | 5 | 27 | 1 | 53 |
 | s, Sonnet | 79 | 71 | 7 | 23 | 4 | 55 |
 
   r's row is from the model of the hook in Python; the model of s gave the hook's own answer in 2,240 of 2,240 lookups.
@@ -50,13 +50,15 @@ Neither repair does it alone: twelve requests under r's rule bring more known wo
 - **What it costs:** Claude writes about 660 letters of examples for a note, 460 before.
 - **What is expected of the held-back set:** about 75, with a chance of about 4 either way for each writer.
 
+- **The rehearsal** (TRIAL=1, seeds 8001 to 8003, run 51355102355, commit `05234216`) met every condition but 9 and 10: the lookup took 1.6 ms more on the Mac and 3.3 ms more on Windows, and saving a note 254 ms more on the Mac. The limits stayed; the script was changed: the index now says itself which topics have words for all their notes, and two places no longer cut long texts in a way that is slow in the old bash of a Mac. The points of a word beside a topic's name are now those of the note that counts it most, because the new index has no first note. On the work set that made 27 of 22 long requests with Opus's examples and 53 of 52 in `same`, and left every other count as it was (the table shows the new ones). A second rehearsal (seeds 8011 to 8013) follows. Rule, wording and conditions are otherwise the same. The held-back set had not been scored.
+
 ## Material
 
 `set/`: 30 topics that are not in the work set, 120 notes, 100 requests by Opus and 100 by Sonnet that share no word with their note, 100 short and 100 longer ordinary requests, 60 that share words. Committed (`ca586062`) before any rule was chosen. `twelve-*` for s and `eight-*` for r were written by fresh agents of both models that saw the notes and the instruction only, after the wording was frozen (`c627ac45`; the eight are the wording of 0.2.134). The session that built s has read none of it and scored nothing on it; it knows the names of the topics, because it drew up the list of 60 that was split. `tune/`: r's eight requests for the work set.
 
 ## Counting
 
-`probe.py <plugin of r> <plugin of s>` on Windows Server 2025, Ubuntu 26.04 and macOS 15 with three seeds: nine jobs, `run.yml`, in one run of the checks workflow with all its other jobs, on a checkout that has s's plugin. SEED puts the topics in another order, which decides ties only: the runs repeat one result and are not independent samples. No session is started. `judge.py <folder>` reads the logs of all jobs and applies the list below. First a rehearsal with TRIAL=1 (seeds 8001 to 8003) on the work set, then once on the held-back set (seeds 8101 to 8103).
+`probe.py <plugin of r> <plugin of s>` on Windows Server 2025, Ubuntu 26.04 and macOS 15 with three seeds: nine jobs, `run.yml`, in one run of the checks workflow with all its other jobs, on a checkout that has s's plugin. SEED puts the topics in another order, which decides ties only: the runs repeat one result and are not independent samples. No session is started. `judge.py <folder>` reads the logs of all jobs and applies the list below. First rehearsals with TRIAL=1 (seeds 8001 to 8003, then 8011 to 8013) on the work set, then once on the held-back set (seeds 8101 to 8103).
 
 ## What follows, fixed beforehand
 

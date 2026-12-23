@@ -109,6 +109,9 @@ def behaviour(plugin):
     out = h.note("vpn", fact, *W)
     ok("a note that is there gets its words, and is not written again", out.startswith("Already saved, nothing written but its related words") and h.text("self-improve/notes/vpn.md").count("Gatekeeper") == 1, out)
     ok("the words are kept as filled() writes them", h.text("self-improve/related.txt") == line("vpn", W[1], fact), h.text("self-improve/related.txt"))
+    odd = "Größe und Maß of a crate – naïve, 5 % off"; h.note("crate", odd, "--with", "how wide is the box"); h.note("crate", odd, "--with", "how wide is the parcel"); rows = [x for x in h.text("self-improve/related.txt").splitlines() if x.startswith("crate\t")]
+    ok("words given again replace those that were there, also beside a note with other letters than a to z", len(rows) == 1 and " parcel " in rows[0] and " box " not in rows[0] and rows[0].endswith("\t" + odd), rows)
+    h.run("note", "crate", "--remove", "Größe und Maß")
     ok("then the list is empty", h.run("related").startswith("Every note"), h.run("related"))
     ok("four of its words name it, in other forms, two of them from two requests", NAMED.findall(h.ask(ask)) == ["vpn"], h.ask(ask))
     ok("the track record counts it for that topic, once per request", h.text("self-improve/track.new").splitlines()[-2:] == ["2026-12-08\tvpn"] * 2, h.text("self-improve/track.new"))
@@ -146,11 +149,11 @@ def behaviour(plugin):
     for x, i in some: h.run("note", x, "--remove", notes[x][i])
     many = [("alpha", "lantern harbor"), ("bravo", "lantern harbor"), ("charlie", "lantern orchid"), ("delta", "lantern"), ("echo", "lantern"), ("foxtrot", "lantern")]
     for x, w1 in many: h.note(x, f"Rule number one of {x}", "--with", w1)
-    points = {k: int(v) for k, v in re.findall(r" (\w+)=\d+:(\d+)", h.text("self-improve/notes/.related"))}
+    points = {k: int(v) for k, v in re.findall(r" (\w+)=:(\d+)", h.text("self-improve/notes/.related"))}
     ok("the fewer topics have a word, the more it counts, and one that most have counts nothing", points.get("orchid", 0) > points.get("harbor", 0) > 0 and "lantern" not in points, points)
     h.note("golf", "Rule number one of golf", "--with", "orchid blooms / orchid pots / meadow")
-    row = re.search(r" orchid=([^;]*);", h.text("self-improve/notes/.related")); pair = sorted(int(x.split(":")[1]) for x in row[1].split()) if row else []
-    ok("a word of two requests counts more than a word of one", len(pair) == 2 and pair[0] < pair[1], row and row[0])
+    row = re.search(r" orchid=([^;]*);", h.text("self-improve/notes/.related")); pair = [int(x) for x in re.findall(r":(\d+)", row[1])] if row else []
+    ok("a word of two requests counts more than a word of one", len(set(pair)) == 2, row and row[0])
     for x in [x for x, _ in many] + ["golf"]: h.run("note", x, "--remove", "Rule number one")
     h.note("vpn", fact)
     for name, old in (("two lists that 0.2.132", {"alone": "wireguard anyconnect", "with": "freelancer hotels laptop agency"}), ("eight requests that 0.2.134", before(W[1]))):
