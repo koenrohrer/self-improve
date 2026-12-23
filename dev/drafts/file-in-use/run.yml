@@ -6,7 +6,7 @@
         shell: [powershell, pwsh]
     runs-on: windows-2025
     timeout-minutes: 60
-    env: {PYTHONUTF8: "1", ROUNDS: "120", SHELLS: "${{ matrix.shell }}", R_COMMIT: "cb14877f", V_COMMIT: "2e38a079", SEEDS: "8571 8572 8573"}
+    env: {PYTHONUTF8: "1", ROUNDS: "120", SHELLS: "${{ matrix.shell }}", R_COMMIT: "cb14877f", V_COMMIT: "5212a981", SEEDS: "8571 8572 8573"}
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
