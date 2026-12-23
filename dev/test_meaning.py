@@ -79,7 +79,7 @@ def score(home, show=False):
             if g: print("    ordinary", g, "|", o)
     more = {}
     if (SET / "requests-sonnet.json").exists():          # a second writer for both kinds: a model finds the requests it would have written itself more easily, and longer ordinary requests hold more words
-        by2, long = read("requests-sonnet.json"), read("ordinary-opus.json"); every = plain + long; six = [" ".join(every[i::50]) for i in range(50)]
+        by2, long = read("requests-sonnet.json"), read("ordinary-opus.json"); every = plain + long; six = [" ".join(every[(i * 7 + j * 41) % len(every)] for j in range(6)) for i in range(100)]
         g2, g3, g4 = ask([a["request"] for a in by2]), ask(long), ask(six)
         more = {"found, second writer": sum(a["topic"] in g for a, g in zip(by2, g2)), "of its": len(by2), "ordinary, longer": sum(map(bool, g3)), "of longer": len(long), "six ordinary in one": sum(map(bool, g4)), "of six": len(six)}
     return {**more, "found": sum(a["topic"] in g for a, g in zip(asks, got)), "of": n, "beside": sum(x != a["topic"] for a, g in zip(asks, got) for x in g),
