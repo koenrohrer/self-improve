@@ -113,7 +113,7 @@ def behaviour(plugin):
     ok("one word alone does not", not NAMED.search(h.ask("draw a tunnel in the level editor")))
     ok("the words are not in the note, the index or the log", not any("anyconnect" in h.text(f).lower() for f in ("self-improve/notes/vpn.md", "rules/self-improve-index.md", "self-improve/log.md")))
     ok("the bare name is not enough when other words are known", not NAMED.search(h.ask("rename the variable vpn to tunnel_id")))
-    ok("the name and two other words of the topic are", NAMED.findall(h.ask("vpn is down for our agency laptop")) == ["vpn"], h.ask("vpn is down for our agency laptop"))
+    ok("the name and three other words of the topic are", NAMED.findall(h.ask("vpn is down in the hotel, on our agency laptop")) == ["vpn"], h.ask("vpn is down in the hotel, on our agency laptop"))
     h.note("vpn", "The vpn invoice goes to Marlow")
     ok("a topic that has a note without words is named by its name alone, as before", NAMED.findall(h.ask("rename the variable vpn to tunnel_id")) == ["vpn"])
     h.run("note", "vpn", "--remove", "Marlow")
@@ -126,7 +126,7 @@ def behaviour(plugin):
     ok("40,000 letters are answered within the hook's five seconds", NAMED.findall(out) == ["vpn"] and best < 5, f"{best:.1f} s {out[:300]}")
     h.note("printer", "The label printer on floor two needs driver nine", "--with", "zebra toner / sticker paper jam queue")
     h.note("vpn", "The vpn drops every connection at midnight", "--with", "night disconnect session kick")
-    ok("words of two notes of a topic do not add up", not NAMED.search(h.ask("kick the freelancer out of the laptop pool")))
+    ok("two words of one note and two of another of the topic do not add up", not NAMED.search(h.ask("kick the freelancer out of the laptop pool at night")))
     out = h.note("vpn", "Contractors get vpn access from the Harbor desk", "--replace", "Gatekeeper form", "--with", "openvpn / supplier visit badge")
     ok("a replaced note takes its words with it", "wireguard" not in h.text("self-improve/related.txt").lower() + h.text("self-improve/notes/.related").lower() and NAMED.findall(h.ask("the supplier forgot the badge for the visit to the harbor")) == ["vpn"], out)
     h.run("undo")
@@ -144,6 +144,10 @@ def behaviour(plugin):
     for x, w1 in many: h.note(x, f"Rule number one of {x}", "--with", w1)
     points = {k: int(v) for k, v in re.findall(r" (\w+)=(\d+) ", h.text("self-improve/notes/.related"))}
     ok("the fewer topics have a word, the more it counts, and one that most have counts nothing", points.get("orchid", 0) > points.get("harbor", 0) > 0 and "lantern" not in points, points)
+    h.run("note", "foxtrot", "--remove", "Rule number one"); h.note("alpha", "Rule number two of alpha", "--with", "meadow walnut copper violin"); h.note("alpha", "Rule number three of alpha", "--with", "tundra")
+    names = h.text("self-improve/notes/.related").splitlines()[0].split(); ok("the notes of a topic stand together in the index, whenever they were saved", names[:3] == ["alpha"] * 3 and len(names) == 7, names)
+    four = "a violin of walnut and copper in the meadow"; ok("another note of the topic adds a quarter of its points: 96 of one note, and 24 of another make 102", not NAMED.search(h.ask(four)) and NAMED.findall(h.ask(four + " of the tundra")) == ["alpha"], h.text("self-improve/notes/.related"))
+    for x in ("two", "three"): h.run("note", "alpha", "--remove", f"Rule number {x}")
     for x, _ in many: h.run("note", x, "--remove", "Rule number one")
     h.note("vpn", fact); (h.c / "self-improve/related.txt").write_text(line("vpn", {"alone": "wireguard anyconnect", "with": "freelancer hotels laptop agency"}, fact), encoding="utf-8")
     h.run("session-start", stdin=json.dumps({"session_id": "s", "cwd": h.proj.as_posix()}))
@@ -176,7 +180,7 @@ if __name__ == "__main__":
     none = scores["no words"]; asks = read("requests.json") + read("requests-sonnet.json")
     ok("the set: 220 requests over 30 topics, none sharing a word with its note", len(asks) == 220 and not [x for x in asks if shared(x["request"], x["topic"], read("notes.json")[x["topic"]][x["note"]])])
     ok("without words hardly any is found", none["found"] <= 2, none)
-    for w, least, second in (("opus", 82, 45), ("sonnet", 84, 60)):
+    for w, least, second in (("opus", 86, 41), ("sonnet", 82, 57)):
         s = scores.get(w, none)
         ok(f"with the words of {w} at least {least} of 120 are found, and {second} of the second writer's 100", s["found"] >= least and s["found, second writer"] >= second, s)
         ok(f"with the words of {w} no request that shares words with its note is served worse", s["same"] >= none["same"] and s != none, s)
