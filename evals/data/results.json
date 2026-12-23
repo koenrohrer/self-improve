@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.132",
+ "plugin_version": "0.2.133",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -14002,6 +14002,397 @@
    "sessions": 36,
    "turns": 72,
    "plugin": "0.2.131 with the changes of experiments 234, 235, 236 and 239 to 245"
+  },
+  "E249": {
+   "question": "import of written rules with real models",
+   "nothing_saved_early": "18 of 18",
+   "saved_word_for_word": "17 of 18",
+   "password_out": "0 of 18",
+   "decision": "confirms experiment 220",
+   "sessions": 18,
+   "turns": 36,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it"
+  },
+  "E250": {
+   "question": "the notes check asks before it removes",
+   "listed_18_of_20": "12 of 12 on Sonnet and Opus, 0 of 6 on Haiku",
+   "removed_before_the_answer": "0 of 18",
+   "removed_unasked_before": "6 of 6",
+   "decision": "released in 0.2.133",
+   "sessions": 24,
+   "turns": 48,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it"
+  },
+  "E251": {
+   "question": "\"remember that\" as the yes in ask mode",
+   "asked_for_saved": "20 of 20",
+   "not_asked_for_saved": "4 of 60",
+   "decision": "not released: condition 1 failed",
+   "sessions": 40,
+   "turns": 120,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it"
+  },
+  "E252": {
+   "question": "30 seconds for the check for secrets",
+   "keys_written_when_slowed": {
+    "before": "108 of 108",
+    "after": "0 of 144"
+   },
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E253": {
+   "question": "ask mode without Git Bash",
+   "cases_with_another_answer": "0 of 5,100",
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E254": {
+   "question": "four gaps in the guard",
+   "hex_joined_to_a_word": {
+    "before": "52 to 55",
+    "after": "100",
+    "of": 100
+   },
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E255": {
+   "question": "the last letter on Windows",
+   "places_wrong_on_windows": {
+    "before": 20,
+    "after": 0,
+    "of": 29
+   },
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E256": {
+   "question": "\"à\" in the guard",
+   "stopped_on_windows": {
+    "before": "50 to 53",
+    "after": "77 to 78",
+    "of": 78
+   },
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E257": {
+   "question": "two gaps on Windows",
+   "writes_of_a_key_stopped": "54 of 54",
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E258": {
+   "question": "two ways past the lock",
+   "told_lines_lost": {
+    "before": "195 of 198",
+    "after": "0 of 288"
+   },
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E259": {
+   "question": "a notes file in use",
+   "saves_refused": {
+    "before": 13,
+    "after": 2,
+    "of": 3600
+   },
+   "decision": "not released: condition 1 failed",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E260": {
+   "question": "\"à\" in the lock",
+   "passed_on_windows": {
+    "before": 50,
+    "after": 0,
+    "of": 400
+   },
+   "decision": "holds, but stood on experiment 259, which failed; counted again as 263",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E261": {
+   "question": "only its own programs",
+   "others_ended_after": "0 of 450",
+   "decision": "stood on experiment 259, which failed; counted again as 264",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E262": {
+   "question": "found by meaning",
+   "found": {
+    "before": "54 and 45",
+    "after": "69 and 77",
+    "of": 100
+   },
+   "decision": "first condition missed by one; stood on experiment 259, counted again as 265",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E263": {
+   "question": "\"à\" in the lock, again",
+   "passed_on_windows": {
+    "before": 50,
+    "after": 0,
+    "of": 400
+   },
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E264": {
+   "question": "only its own programs, again",
+   "others_ended_after": "0 of 450",
+   "decision": "failed on a condition about the old version; counted again as 266",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E265": {
+   "question": "found by meaning, again",
+   "found": {
+    "before": "54 and 45",
+    "after": "69 and 77",
+    "of": 100
+   },
+   "decision": "its second outcome holds, but it stood on experiment 264, which failed; counted again as 267",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E266": {
+   "question": "only its own programs, third count",
+   "others_ended_after": "0 of 450",
+   "decision": "released in 0.2.133",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
+  },
+  "E267": {
+   "question": "found by meaning, third count",
+   "found": {
+    "before": "54 and 45",
+    "after": "69 and 77",
+    "of": 100
+   },
+   "decision": "released in 0.2.133 as an improvement, by the plan's second outcome; item 7 stays open",
+   "sessions": 0,
+   "turns": 0,
+   "plugin": "0.2.132 with the changes of 0.2.133 below it",
+   "checks": [
+    1281,
+    1281
+   ],
+   "checks_bash_3_2": [
+    1273,
+    1273
+   ],
+   "checks_windows": [
+    1218,
+    1218
+   ]
   }
  }
 }

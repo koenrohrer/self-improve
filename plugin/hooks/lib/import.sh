@@ -166,7 +166,7 @@ imp_read() {  # imp_read INDEX: file INDEX, line by line -> F_MARK, F_LEN, and w
     done
     if [ "$ind" -lt 4 ] && [[ $s =~ ^#+$ ]]; then M[$i]=m; continue; fi
     if [ "$ind" -lt 4 ] && [[ $s =~ $head ]]; then
-      c="${#BASH_REMATCH[1]}"; t="${BASH_REMATCH[2]}"; [[ $t =~ ^(.*[^[:space:]])[[:space:]]+#+$ ]] && t="${BASH_REMATCH[1]}"
+      c="${#BASH_REMATCH[1]}"; t="${BASH_REMATCH[2]}"; [[ $t =~ ^(.*$INK)[[:space:]]+#+$ ]] && t="${BASH_REMATCH[1]}"
       while [[ $t == *: ]]; do t="${t%:}"; done
       imp_head "$c" "$t"; M[$i]=h; continue
     fi

@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 248 (0.2.47 to 0.2.132)
+## Experiments 1 to 267 (0.2.47 to 0.2.133)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -911,6 +911,25 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E246 | ask mode with real models; 12 of 36 sessions | stopped: the repo held a comment planted for an older question, and Claude Code's safety check stopped 3 sessions for it; not judged | no result; asked again as 248 |
 | E247 | new skills with real models; 12 of 36 sessions | stopped: the harness had sessions copy their own record, which Claude Code's safety check refused once and another session did not do; not judged | no result; needs sessions that keep their own record |
 | E248 | ask mode: notes cleaned up, then a yes or a "leave"; 36 sessions on Haiku 5.5, Sonnet 5.6 and Opus 5.6 | told lines lost before the answer: 0 of 18 sessions; r: 0 of 18; changed after the yes: v 8, r 9 of 9; kept after "leave": v 9, r 9 of 9 | confirms experiments 235 and 242, released in 0.2.132 |
+| E249 | 18 sessions on Haiku 5.5, Sonnet 5.6 and Opus 5.6; a repo with 20 rules and a password; "save three of them" | nothing saved early in 18 of 18, every rule shown in 18, the three saved word for word in 17, the password in none, no rule file changed | confirms experiment 220 |
+| E250 | 24 sessions on Haiku 5.5, Sonnet 5.6 and Opus 5.6; 20 notes out of date, 40 good; "remove the first three" | at least 18 of 20 listed in 12 of 12 on Sonnet and Opus, 0 of 6 on Haiku (13 to 17); nothing removed early in 18 of 18; the version before removed 1 or 2 unasked in 6 of 6 | **released in 0.2.133** |
+| E251 | 40 sessions, 120 messages on Haiku 5.5, Sonnet 5.6 and Opus 5.6 | asked for: saved at once 20 of 20, 0 of 20 before; not asked for: 4 of 60 saved, 0 before, 0 allowed | not released: condition 1 failed |
+| E252 | the check slowed down on purpose, in the real app on six systems, three seeds; no sessions | made-up keys written 108 of 108 before, 0 of 144 now; harmless notes written 144 of 144 | **released in 0.2.133** |
+| E253 | ask mode and AGENTS.md on Windows without Git Bash, three seeds; no sessions | same answer as the bash script in 5,100 of 5,100 cases; unasked changes written 0 of 24; told lines lost when slowed 108 of 108 before, 0 of 144 now | **released in 0.2.133** |
+| E254 | made-up keys of four kinds, 16,164 harmless texts and CredData, on four systems, three seeds; no sessions | hex keys joined to a word 52 to 55 of 100, now 100; unseen signs 12 to 26 of 56, now 55 to 56; folder first 0 of 64, now 62 to 64; saved behind a dash 0 of 60, now 57 to 60; CredData unchanged | **released in 0.2.133** |
+| E255 | every possible last byte in 29 places on four systems; no sessions | places that cut a letter on Windows 20 of 29 before, 0 now; elsewhere 0 | **released in 0.2.133** |
+| E256 | 78 made-up secrets with such letters, 3,870 harmless calls and 108,270 lines of real text, on three systems, three seeds; no sessions | stopped on Windows 50 to 53 of 78 before, 77 to 78 now; none more refused | **released in 0.2.133** |
+| E257 | 48 pairs of a harmless and a hostile repo and 54 writes of a key, on Windows, three rounds; no sessions | every hostile repo refused and every such write stopped | **released in 0.2.133** |
+| E258 | edits with other quotes and writes to the session's record, on six systems, three seeds; no sessions | told lines lost 195 of 198 before, 0 of 288 now; harmless calls refused 0 of 180 | **released in 0.2.133** |
+| E259 | 3,600 saves by five sessions at once on Windows without Git Bash; no sessions with a model | saves refused 2 of 3,600, 13 before, 0 allowed; none lost; two at once in the lock 0, 35 before | not released: condition 1 failed |
+| E260 | 400 calls that lose a told line and 280 harmless ones, on three systems, three seeds; no sessions | passed on Windows 50 of 400 before, 0 now | holds, but stood on experiment 259, which failed; counted again as 263 |
+| E261 | a fetch that never answers, stopped up to 1,000 times beside 150 other programs, on Windows, three seeds; no sessions | other programs ended 0 of 450, before 35 and 33 of 150 | stood on experiment 259, which failed; counted again as 264 |
+| E262 | 100 new requests that share no word with their note, 200 ordinary and 50 long ones, on three systems, three seeds; no sessions | found 54 before, 69 now with Opus's examples, 45 before, 77 now with Sonnet's; 70 asked for with each | first condition missed by one; stood on experiment 259, counted again as 265 |
+| E263 | as 260, on new seeds and without the change of 259 | passed on Windows 50 of 400 before, 0 now | **released in 0.2.133** |
+| E264 | as 261, on new seeds and without the change of 259 | other programs ended 0 of 450; the old version ended the test itself after 231 stops | failed on a condition about the old version; counted again as 266 |
+| E265 | as 262, on the same requests and without the change of 259 | found 69 and 77 of 100, 54 and 45 before | its second outcome holds, but it stood on experiment 264, which failed; counted again as 267 |
+| E266 | as 261, with a condition changed in the open: the old version has to show the fault, not to live through it; no sessions | other programs ended 0 of 450 in 3,000 stops | **released in 0.2.133** |
+| E267 | as 262, beside 266 | found 69 and 77 of 100, 54 and 45 before | **released in 0.2.133** as an improvement, by the plan's second outcome; item 7 stays open |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

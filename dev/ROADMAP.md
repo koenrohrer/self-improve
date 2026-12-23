@@ -502,6 +502,25 @@ step behind its own experiment with the plan committed first:
      Experiment 246: ask mode with real models. Stopped after 12 sessions, a fault of the harness; 248 is the second attempt.
      Experiment 247: new skills with real models. Stopped after 12 sessions, a fault of the harness; needs sessions that keep their own record.
      Experiment 248: sessions with real models in ask mode; confirms 235 and 242. **0.2.132.**
+     Experiment 249: import of written rules with real models; confirms experiment 220.
+     Experiment 250: the notes check asks before it removes; **0.2.133.**
+     Experiment 251: "remember that" as the yes in ask mode; not released: condition 1 failed.
+     Experiment 252: 30 seconds for the check for secrets; **0.2.133.**
+     Experiment 253: ask mode without Git Bash; **0.2.133.**
+     Experiment 254: four gaps in the guard; **0.2.133.**
+     Experiment 255: the last letter on Windows; **0.2.133.**
+     Experiment 256: "à" in the guard; **0.2.133.**
+     Experiment 257: two gaps on Windows; **0.2.133.**
+     Experiment 258: two ways past the lock; **0.2.133.**
+     Experiment 259: a notes file in use; not released: condition 1 failed.
+     Experiment 260: "à" in the lock; holds, but stood on experiment 259, which failed; counted again as 263.
+     Experiment 261: only its own programs; stood on experiment 259, which failed; counted again as 264.
+     Experiment 262: found by meaning; first condition missed by one; stood on experiment 259, counted again as 265.
+     Experiment 263: "à" in the lock, again; **0.2.133.**
+     Experiment 264: only its own programs, again; failed on a condition about the old version; counted again as 266.
+     Experiment 265: found by meaning, again; its second outcome holds, but it stood on experiment 264, which failed; counted again as 267.
+     Experiment 266: only its own programs, third count; **0.2.133.**
+     Experiment 267: found by meaning, third count; **0.2.133.**
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script

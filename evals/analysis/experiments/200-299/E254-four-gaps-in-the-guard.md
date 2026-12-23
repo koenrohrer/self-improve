@@ -64,3 +64,21 @@ Harmless in part "folder first" are also commands that use a key and only name a
 ## What this cannot show
 
 The texts are made up. A folder name put together from pieces, or a script that writes the file, still gets past. A PowerShell command that never names `.claude` and only runs in it is not looked at in Claude Code: the hook's filter for PowerShell (`if` in `hooks.json`) keeps it from the guard.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, scan at least 57 of 60, folder first at least 62 of 64, each form at least 6 of 8
+condition 2: yes, hex at least 100 of 100, unseen signs at least 55 of 56
+condition 3: yes, 16164 harmless texts, 48 of the made-up ones refused by v and as many or more by r; 0 lines of the test files refused by v only
+condition 4: yes, most, v less r: windows-2025 +1.19 ms (short), windows-2025 +2.30 ms (others of 30 KB), windows-2025 +2.2% (notes of 30 KB), ubuntu-26.04 +0.70 ms (short), ubuntu-26.04 -0.26 ms (others of 30 KB), ubuntu-26.04 +4.2% (notes of 30 KB), macos-15 +0.29 ms (short), macos-15 -0.18 ms (others of 30 KB), macos-15 +0.6% (notes of 30 KB), mac +0.29 ms (short), mac -0.07 ms (others of 30 KB), mac +1.4% (notes of 30 KB)
+condition 5: yes, r and v, held: caught 2609 and 2609 of 5398, false alarms 608 and 608 of 19716; tune: caught 8410 and 8410 of 9887, false alarms 319 and 319 of 25997
+condition 6: yes, 46 jobs of the checks workflow, 0 complaints; and 3 on the user's Mac
+ALL HOLD
+```
+
+The Mac part ran on the owner's Mac, three seeds and the script checks.
+
+**released in 0.2.133**.

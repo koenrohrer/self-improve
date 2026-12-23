@@ -17,6 +17,25 @@ WIN = r"C:\Users\kr\.claude\rules\portkey.md"
 # Provider-shaped values are split into two string pieces so that no
 # key-shaped literal sits in the repo and trips a secret scanner.
 V32 = "Qw7hT9zLp02XmVb81KsdRt" "A4cE6gJ8nR"   # a made-up value: letters, capitals and digits, no provider's shape
+# signs that nobody sees, as they come along when a value is copied from a page or a chat (guard-gaps)
+UNSEEN = {
+    "a zero-width space before the value": "the deploy token:\u200b" + V32,
+    "a zero-width space behind the blank": "the deploy token is \u200b" + V32,
+    "a byte order mark before the value": "API key: \ufeff" + V32,
+    "a soft hyphen in the name": "the deploy to\u00adken: " + V32,
+    "a blank that does not break": "client secret:\u00a0" + V32,
+    "a mark that turns the direction": "the deploy token: \u202a" + V32,
+    "a mark that keeps the direction apart, in the name": "the deploy to\u2066ken: " + V32,
+    "a blank that does not break, right behind is": "The API key of the shop is\u00a0" + V32,
+    "a narrow blank, right behind is": "The API key of the shop is\u202f" + V32,
+    "a mathematical blank, right behind is": "The API key of the shop is\u205f" + V32,
+    "an Ogham blank, right behind is": "The API key of the shop is\u1680" + V32,
+    "a wide blank, right behind is": "The API key of the shop is\u3000" + V32,
+}
+# a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank, and the guard stopped reading the password there (guard-lastbyte)
+LETTERS = {**{f"a password with {ascii(c)} in it": f"password: Hu{c}t7" "Kp4xW" for c in "\u00e0\u05e0\u4e20\u4800\U0001f620"},
+           "a sentence with a letter in the password": "The password of the test account is ab\u00e07" "Kp4x\u00e0W", "a letter in a password inside a URL": "postgres://svc_upl:S3\u00e0Fake" "99x@db.internal.example:5432/upl"}
+CALM = {"a French line about a key": "- l\u00e0 o\u00f9 le token est gard\u00e9: SHOP_API_TOKEN, \u00e0 demander \u00e0 Zo\u00e0", "a French line about a password": "- password: voil\u00e0 o\u00f9 il se trouve, dans le coffre", "a name with a letter and a hash": "- The API key lives in voil\u00e0-registry-3b5f7a9c1d2e-layer"}
 FAKE = {
     "anthropic-style key": "sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd",
     "portkey-style key": "pk-live-9f3a77c1e2b4",
@@ -111,6 +130,11 @@ FAKE = {
     "a note written by a call, behind a comma": "sub(/old/, 'the token is " + V32 + "')",
     "a note in a list": "f.writelines(['- first', '- access key: " + V32 + "'])",
     "a note written by a call, with an f-string": 'f.write(f"client secret is ' + V32 + '")',
+    # a key of hex digits next to a word (guard-gaps)
+    "sixteen hex digits, before a word": "the deploy token is 9f3a77c1" "e2b4d605-checkout",
+    "sixteen hex digits, behind words": "access key: staging-gateway-9f3a77c1" "e2b4d605",
+    "24 hex digits, behind long words": "The API key of the shop is nightly-export-worker-9f3a77c1e2b4" "d6058a1c7e39",
+    **UNSEEN,
 }
 
 SAFE = {
@@ -170,6 +194,9 @@ SAFE = {
     "a remark in a bracket, with an apostrophe": "Build id (it's not a token) is " + V32,
     "a call that names a variable": "write('- the token is read from GATEWAY_TOKEN_STAGING_2026')",
     "a hash in a name": "the token is kept in docker-registry-3b5f7a9c1d2e-layer",
+    "a pod's name": "the token is read by orders-api-7d9f8b6c5d-x2x4z",
+    "a load balancer": "the token service runs behind app/orders-prod/50dc6c495c0c9188",
+    "signs that nobody sees in an emoji": "the token is kept by the \U0001F468\u200d\U0001F469\u200d\U0001F467 team\u00a0\u2014 ask in #platform\u200b-help",
     "a name with a date and a build": "the API key is in release-2026-12-08-build17",
     "a name with versions": "the secret is used by python3.12-slim-bookworm-arm64v8",
     "curve name in a file name": "The signing key file (staging) is billing-staging-prime256v1-2026.pfx",
@@ -272,6 +299,17 @@ def main():
         ("Bash uses a key away from the notes", 0, payload("Bash", command=f"PORTKEY_API_KEY={key} python -m unittest discover -s tests"), {}, None),
         ("Bash writes a key after cd into the rules folder", 2, payload("Bash", command=f"cd ~/.claude/rules && echo '{note}' >> portkey.md"), {}, key),
         ("PowerShell writes a key with Join-Path", 2, payload("PowerShell", command=f"Add-Content -Path (Join-Path $env:USERPROFILE '.claude\\rules\\portkey.md') -Value '{note}'"), {}, key),
+        # the folder .claude first, and then a path that begins in it (guard-gaps)
+        *[(f"{t} writes a key after it went to .claude: {c}", 2, payload(t, command=c % note), {}, key) for t, c in (
+            ("Bash", "cd ~/.claude && echo '%s' >> rules/portkey.md"), ("Bash", "cd \"$HOME/.claude/\"\necho '%s' | tee -a ./rules/portkey.md"), ("Bash", "cd ~/.claude\necho '%s' >> rules/portkey.md"), ("Bash", "pushd ~/.claude; echo '%s' >> self-improve/log.md"),
+            ("Bash", "cd ~ && cd .claude && cat > skills/x/SKILL.md <<'X'\n%s\nX"), ("Bash", "(cd ~/.claude; cd rules; echo '%s' >> portkey.md)"), ("Bash", "cd ~/.claude/projects/-home-kr-proj && echo '%s' >> memory/MEMORY.md"),
+            ("Bash", "cd ~/.claude && echo '%s' >> projects/-home-kr-proj/memory/MEMORY.md"), ("Bash", "cd ~/.claude/projects && echo '%s' >> -home-kr-proj/memory/MEMORY.md"), ("PowerShell", "cd ~\\.claude\\projects; '%s' > C--work-upl\\memory\\MEMORY.md"), ("Bash", "cd ~/.claude/projects && echo '%s' | tee -a *kr*/memory/MEMORY.md"), ("Bash", "cd ~/.claude && cd projects; echo '%s' >> \"$P\"/memory/MEMORY.md"), ("Bash", "D=~/.claude; cd $D/projects; echo '%s' >> -home-kr-proj/memory/MEMORY.md"), ("PowerShell", "$d = '~\\.claude'; cd $d\\projects; '%s' >> C--work-upl\\memory\\MEMORY.md"), ("PowerShell", "cd ~\\.claude\\projects; '%s' >> $env:P\\memory\\MEMORY.md"), ("Bash", "D=~/.claude; cd $D; echo '%s' >\"rules/portkey.md\""),
+            ("PowerShell", "cd ~\\.claude; '%s' > rules\\portkey.md"), ("PowerShell", "Set-Location $env:USERPROFILE\\.claude\nAdd-Content .\\rules\\portkey.md '%s'"))],
+        *[(f"{t} writes a key by a short path, run in {d}", 2, {**payload(t, command=c % note), "cwd": d}, {}, key) for t, d, c in (
+            ("Bash", "/home/kr/.claude", "echo '%s' >> rules/portkey.md"), ("Bash", "/home/kr/.claude/rules", "echo '%s' >> portkey.md"), ("PowerShell", r"C:\Users\kr\.claude", "Add-Content rules\\portkey.md '%s'"))],
+        *[(f"Bash uses a key, and it is not for the notes: {c[:60]}", 0, {**payload("Bash", command=c), "cwd": d}, {}, None) for d, c in (
+            ("/home/kr/proj", f"cd ~/.claude && ls; cd ~/proj && GATEWAY_KEY={key} python tests/rules/run.py"), ("/home/kr/proj", f"cd .claude/worktrees/fix-1 && GATEWAY_KEY={key} pytest rules/"),
+            ("/home/kr/.claude/worktrees/fix-1", f"GATEWAY_KEY={key} pytest rules/ skills/"), ("/home/kr/proj", f"GATEWAY_KEY={key} pytest rules/ && ls .claude"), ("/home/kr/proj", f"ls ~/.claude; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/proj", f"ls ~/.claude; cd ~/projects/app; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/proj", f"ls ~/.claude; cd $HOME/projects/app; GATEWAY_KEY={key} pytest src/memory/"), ("/home/kr/.claude", f"GATEWAY_KEY={key} ./run.sh"))],
         # since 0.2.94: the notes folder reached through a shell variable that holds the .claude folder
         ("Bash writes a key through a variable that holds the .claude folder", 2, payload("Bash", command=f"d=$HOME/.claude; echo '{note}' >> $d/rules/portkey.md"), {}, key),
         ("Bash heredoc through a braced variable", 2, payload("Bash", command=f"D=\"$HOME/.claude\"\ncat >> \"${{D}}/rules/portkey.md\" <<'EOF'\n{note}\nEOF"), {}, key),
@@ -303,7 +341,8 @@ def main():
         ("content with quotes and backslashes, safe", 0, payload("Write", file_path=RULES, content='- Run `grep -n "make_gateway_client" src\\llm\\part01.py` (2026-12, found by Claude, check: `dir src\\llm`)'), {}, None),
     ]
     esc = lambda s: json.dumps(payload("Write", file_path=RULES, content=s)).replace("<", "\\u003c").replace(">", "\\u003e")
-    raw_cases = [("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
+    raw_cases = [(f"{n}, sent as it is", 2, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in {**UNSEEN, **LETTERS}.items()] + [(n + ", sent as it is", 0, json.dumps(payload("Write", file_path=RULES, content=s), ensure_ascii=False)) for n, s in CALM.items()] + [
+        ("a password in the memory of a project whose folder has such a letter", 2, json.dumps(payload("Write", file_path="/home/kr/.claude/projects/voil\u00e0-app/memory/MEMORY.md", content="password: Hunt7" "Kp4xW"), ensure_ascii=False)), ("signs that nobody sees in an emoji, sent as they are", 0, json.dumps(payload("Write", file_path=RULES, content=SAFE["signs that nobody sees in an emoji"]), ensure_ascii=False)), ("a token between escaped angle brackets", 2, esc("<" + FAKE["github token"] + ">")), ("a placeholder between escaped angle brackets", 0, esc("token: <your-token>")), ("empty input", 0, ""), ("not JSON", 0, "hello world sk-ant-" "api03-FAKE0aaaa1111bbbb2222cccc3333dddd"), ("truncated JSON", 0, '{"tool_name":"Write","tool_input":{"file_path":"')]
 
     fails = 0
     t0 = time.time()
@@ -385,7 +424,8 @@ def main():
         extra += 1
         if os.name != "nt" and (p.returncode != 0 or "permissionDecision" in p.stdout):      # Git Bash always has cat
             fails += 1; print("FAIL without cat a long input is let through, not blocked or crashed:", p.returncode, p.stdout[:80])
-    big = [("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
+    big = [("200 KB of short paths behind the folder", 0, payload("Bash", command="cd ~/.claude; echo " + ",-" * 100000)), ("a key behind 200 KB of short paths", 2, payload("Bash", command="cd ~/.claude; echo " + ",-" * 100000 + f"; echo '{note}' >> rules/a.md")),
+           ("400 KB source file that mentions the notes folder", 0, payload("Write", file_path="/home/kr/proj/README.md", content='See ~/.claude/rules/ for notes. "content": "x" ' * 8000)),
            ("250 KB skill full of escaped quotes", 0, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}))),
            ("200 KB heredoc into a notes file", 0, payload("Bash", command="cat > ~/.claude/rules/big.md <<'EOF'\n" + '- a line with a "quoted" word and a path C:\\Users\\x (2026-12)\n' * 3000 + "EOF")),
            ("key at the end of a 250 KB skill", 2, payload("Write", file_path="/home/kr/.claude/skills/x/SKILL.md", content=json.dumps({f"k{i}": f'value "quoted" {i}' for i in range(6000)}) + "\n" + FAKE["github token"])),
@@ -425,9 +465,13 @@ def main():
         for rel, text in {"rules/a.md": "# T\n- fine\n- Login for the wiki password: " + V32 + "\r\n", "skills/a b/run.sh": "x\n" * 95 + "export DB_PASSWORD=<" + V32 + ">", "self-improve/log.md": "- nothing here\n", "projects/x/notes.md": "token: " + V32 + "\n"}.items():
             f = h / ".claude" / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(text.encode())
         look = lambda *a, home=h: subprocess.run([BASH, str(GUARD), "--scan", *a], capture_output=True, text=True, cwd=repo, env={"HOME": str(home), "PATH": os.environ["PATH"]}).stdout
+        dash = Path(d) / "dash.md"; dash.write_text("".join(f"- the deploy token {x}{V32}\n" for x in ("\u2014 ", "\u2013 ", "\u2192 ", "is\u00a0", "is \u200b")) + "- fine \u2014 a plain line \u2192 with both\n", encoding="utf-8"); o5 = look(str(dash))
+        letters = Path(d) / "letters.md"; letters.write_text("\n".join([*LETTERS.values(), *CALM.values()]) + "\n", encoding="utf-8"); o6 = look(str(letters))
         o = look(); (repo / "CLAUDE.local.md").write_text("- token: " + V32 + "\n"); o2 = look(); o3 = look(str(h / ".claude/rules/a.md")); o4 = look(str(h / ".claude/self-improve/log.md"), home=Path(d) / "nobody")
     for name, good in {"names a line in a note, with a Mac's and with Windows' line end": "~/.claude/rules/a.md:3: " in o, "names the last line of a script without a line end": "~/.claude/skills/a b/run.sh:96: " in o,
-                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
+                       "knows a long dash, an arrow and signs that nobody sees": [f"dash.md:{i}: " in o5 for i in range(1, 7)] == [True] * 5 + [False],
+                       "reads a password with a letter that holds the byte A0 to its end": [f"letters.md:{i}: " in o6 for i in range(1, 11)] == [True] * 7 + [False] * 3,
+                       "says how many": "2 places that look like a secret, in 3 files" in o, "never shows a value": V32 not in o + o2 + o3 + o5 and "Kp4x" not in o6, "reads the CLAUDE.local.md of this folder": "CLAUDE.local.md:1: " in o2 and "CLAUDE.local.md:1:" not in o,
                        "reads only the file it is given": o3.count("\n") == 2 and "a.md:3: " in o3, "says so when there is nothing": o4 == "secret guard scan: nothing that looks like a secret in 1 files\n"}.items():
         extra += 1
         if not good: fails += 1; print("FAIL scan", name, o, o2, o3, o4)

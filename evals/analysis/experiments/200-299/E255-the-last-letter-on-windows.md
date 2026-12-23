@@ -39,3 +39,17 @@ Released in 0.2.133 if all of these hold in every run:
 - A word cut in the middle: patterns that read a word up to the next space (`lib/try.sh`, `lib/sessions.sh`) still stop inside a word with such a letter, on Windows only. Nothing is written from them; a step may not be recognised as run.
 - **The secret guard** has the same cause and is not changed here: see `texts.md`.
 - No session with a model, and no Windows machine but GitHub's.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, v cut in 0 places in 16 settings of system and language
+condition 2: yes, r on Windows with no language is cut in 20 of 29 places
+condition 3: yes, r on the other systems cut in 0, on Windows with UTF-8 in [1, 1]
+condition 4: yes, 46 jobs of the checks workflow, 0 complaints
+ALL HOLD
+```
+
+**released in 0.2.133**.

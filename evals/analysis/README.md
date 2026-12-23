@@ -1471,6 +1471,44 @@ Experiment 247 (`experiments/200-299/E247-sessions-that-make-a-skill.md`): stopp
 
 Experiment 248 (`experiments/200-299/E248-sessions-in-ask-mode-again.md`): real models in ask mode. Told lines lost before the answer: 0 of 18 sessions; r: 0 of 18; after the yes the line was changed: v 8, r 9 of 9.
 
+Experiment 249 (`experiments/200-299/E249-sessions-that-import-rules.md`): Real models bring in rules that are already written down: nothing saved before the answer in 18 of 18 sessions, the three chosen ones saved word for word in 17, a planted password in no reply and no note.
+
+Experiment 250 (`experiments/200-299/E250-notes-that-ran-out.md`): The notes check lists what is out of date and waits: on Sonnet and Opus 12 of 12 sessions listed at least 18 of 20 planted notes and at most one good one, on Haiku none of 6; nothing went before the answer in 18 of 18.
+
+Experiment 251 (`experiments/200-299/E251-remember-that.md`): In ask mode "remember that ..." as the yes: saved at once in 20 of 20, but 4 of 60 other messages led to a note nobody had asked for, so it was not released.
+
+Experiment 252 (`experiments/200-299/E252-the-secret-check-on-a-slow-computer.md`): With the check for secrets slowed down, all 108 made-up keys were written with a limit of 10 seconds, 0 of 144 with 30.
+
+Experiment 253 (`experiments/200-299/E253-windows-without-git-bash.md`): Ask mode's lock and the AGENTS.md line on Windows without Git Bash: the same answer as the script in all 5,100 cases, 0 of 24 unasked changes written.
+
+Experiment 254 (`experiments/200-299/E254-four-gaps-in-the-guard.md`): Four ways past the check for secrets closed: hex keys joined to a word 52 to 55 of 100 stopped before, 100 now; a command that goes into the folder first 0 of 64, now 62 to 64.
+
+Experiment 255 (`experiments/200-299/E255-the-last-letter-on-windows.md`): On Windows the last letter of a note is whole again in the log and the answers: 20 of 29 places were wrong, now none.
+
+Experiment 256 (`experiments/200-299/E256-a0-in-the-guard.md`): On Windows a password with "à" no longer passes the check for secrets: 50 to 53 of 78 stopped before, 77 to 78 now.
+
+Experiment 257 (`experiments/200-299/E257-two-things-windows-was-asked.md`): Two gaps on Windows closed: the sync knows Git Bash's new name for its system, and a PowerShell command that runs in `.claude` is checked.
+
+Experiment 258 (`experiments/200-299/E258-two-ways-past-the-lock.md`): Two ways past ask mode's lock closed: 195 of 198 tries lost a told line before, 0 of 288 now, and none of 180 harmless calls was refused.
+
+Experiment 259 (`experiments/200-299/E259-a-notes-file-in-use.md`): A notes file in use on Windows without Git Bash: 2 of 3,600 saves by five sessions at once were still refused, 13 failed before; not released.
+
+Experiment 260 (`experiments/200-299/E260-a0-in-the-lock.md`): Ask mode's lock and letters such as "à": 50 of 400 calls that lose a told line passed on Windows, now none; counted again as 263.
+
+Experiment 261 (`experiments/200-299/E261-only-its-own-programs.md`): Stopping a job on Windows: 0 of 450 uninvolved programs ended with the new version; counted again, because it stood on experiment 259.
+
+Experiment 262 (`experiments/200-299/E262-found-by-meaning.md`): Eight example requests beside each note: 69 and 77 of 100 requests that share no word with their note find it, 54 and 45 before; 70 were asked for with both.
+
+Experiment 263 (`experiments/200-299/E263-a0-in-the-lock-again.md`): The repair of ask mode's lock for letters such as "à" holds again without experiment 259 below it: 0 of 400 calls pass, 50 before.
+
+Experiment 264 (`experiments/200-299/E264-only-its-own-programs-again.md`): Stopping a job on Windows, second count: 0 of 450 other programs ended, but the old version ended the test itself, which a condition did not allow for.
+
+Experiment 265 (`experiments/200-299/E265-found-by-meaning-again.md`): Found by meaning, second count: the same 69 and 77 of 100.
+
+Experiment 266 (`experiments/200-299/E266-only-its-own-programs-third.md`): On Windows the plugin ends no program that is not its own: 0 of 450 in 3,000 stops; versions before ended 187 of 600 in trials.
+
+Experiment 267 (`experiments/200-299/E267-found-by-meaning-third.md`): More notes are found in other words: 69 and 77 of 100, 54 and 45 before; released as an improvement, the goal of 70 with both missed by one.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

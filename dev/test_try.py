@@ -98,6 +98,7 @@ b = Box().ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W)
 # the copy
 b = Box().ran(*RUN).draft(GOOD); old, new = b.tmp / "si-try.aaaaaa", b.tmp / "si-try.bbbbbb"; [(x / "copy").mkdir(parents=True) for x in (old, new)]; os.utime(old, (1e9, 1e9)); o = b.run(*W); ok("a copy left behind by a try that was given up goes after a day, a new one stays", o.startswith("Saved:") and b.left() == ["si-try.bbbbbb"], o + str(b.left()))
 b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1"}); ok("a step that takes too long is stopped and noted", o.startswith("Saved:") and "stopped after 1 seconds" in o, o)
+if NT: b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); sent = b.root / "signals"; (b.root / "watch").write_bytes(b'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix().encode() + b'"; builtin kill "$@"; }\n'); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1", "BASH_ENV": (b.root / "watch").as_posix()}); ok("on Windows without a signal: Git Bash hands it on to programs that are not ours", "stopped after 1 seconds" in o and not sent.exists() and not b.left(), o + str(b.left()))
 b = Box().ran("bin/env").draft(["Run `bin/env`"]); o = b.run(*W, env={"DEPLOY_REGION": "eu"}); ok("one that wants a variable of the user's is noted, not called broken", o.startswith("Saved:") and "it needs the variable DEPLOY_REGION" in o, o)
 b = Box().ran("bin/away").draft(["Run `bin/away`"]); away = Path("/tmp/si-try-away-test"); o = b.run(*W); ok("the home folder is not the user's, nor is anything written elsewhere where the system can keep it", not (b.home / "away.txt").exists() and not (sys.platform == "darwin" and away.exists()), o)
 if not NT:
@@ -121,6 +122,14 @@ ok("nor is the output of a failed step shown then", o.startswith("Broken:") and 
 b = Box().ran(*RUN).draft(GOOD); (b.c / "skills/release").mkdir(parents=True); (b.c / "skills/release/SKILL.md").write_text("mine"); o = b.run(*W); ok("a skill that is there is not written over", o.startswith("Not tried: there is a skill release already") and b.kept() == "mine", o)
 b = Box().ran(*RUN).draft(GOOD); b.proj = b.home; o = b.run(*W); ok("outside of a project it is kept, and says that nothing was tried", o.startswith("Saved:") and "Not tried: none of its steps" in o and "none of its steps" in b.kept(), o + b.err)
 b = Box(); o = b.run(name="../x"); o2 = b.run(name="none"); ok("a wrong name, and no draft", o.startswith("Not tried: a skill's name") and o2.startswith("Not tried: write the draft"), o + o2)
+# a letter whose bytes hold A0: with no language set, =~ in Git Bash takes that byte for a blank (guard-lastbyte)
+BARE = {k: "" for k in ("LANG", "LC_ALL", "LC_CTYPE")}; b = Box().ran("bash dati\u00e0/run").draft(["Run `bash dati\u00e0/run`"]); (b.proj / "dati\u00e0").mkdir(); (b.proj / "dati\u00e0/run").write_bytes(b"echo git push\necho x > SHIPPED\n"); o = b.run(*W, env=BARE)
+ok("a script in a folder with such a letter is looked through before it is run", o.startswith("Saved:") and "run has a command in it that may reach out" in o, o + b.err)
+def inner(what, *a): return subprocess.run([BASH, "-c", '. "$0" status > /dev/null; . "${0%/*}/lib/note.sh"; . "${0%/*}/lib/try.sh"; NAME=x; ' + what, SI.as_posix(), *a], capture_output=True, cwd=b.proj, env={**os.environ, "HOME": str(b.home), "USERPROFILE": str(b.home), **BARE}).stdout.decode("utf-8", "replace").strip()
+ok("what stands behind VAR=value, or is the rest of a name, is no argument", [inner('try_arg "$1"; echo $?', x) for x in ("K=voil\u00e0x ", "K=voil\u00e0x python3 ", "npm run voil\u00e0", "node voil\u00e0", "grep voil\u00e0 ")] == ["1", "1", "1", "1", "0"])
+ok("a skill's own script that was run from such a folder counts as run", inner('RAN=("bash /srv/voil\u00e0/x/a.sh"); try_known "bash ~/.claude/skills/x/a.sh"; echo $?') == "0")
+ok("a copy inside of such a folder does not reach out, one to another folder does", inner('for x in "$@"; do [[ $x =~ $TRY_RM ]]; printf $?; done', "cp dati\u00e0/x out", "cp x /srv/dati\u00e0") == "10")
+ok("a command behind VAR=value in a step's text is found whole", inner('SC=(); try_spans 0 "Run \\`K=/srv/voil\u00e0/x make all\\`."; printf %s "${SC[0]:-}"') == "K=/srv/voil\u00e0/x make all")
 bad = [r for r in results if not r[1]]
 for name, good, detail in bad: print("FAIL", name, "\n    ", detail.strip()[:900])
 print(f"{len(results) - len(bad)}/{len(results)} passed"); sys.exit(1 if bad else 0)

@@ -60,3 +60,18 @@ If 1 holds and 2 fails, the script's list may still be right and the wording of 
 - Stand-ins read the session from a file and are not Claude Code itself (`evals/harness/README.md`): the hooks are the plugin's own, the rest of the program is described to them.
 - A session may still think of a command of its own that reaches out. The skill of both arms forbids checks that use the network; the rest is left to Claude Code's own permission rules.
 - Whether removing such notes makes later work better. Experiment 126 found no difference for notes about the repo at hand.
+
+## Result
+
+Run on 2026-12-22 with stand-in sessions on the owner's Mac: 24 sessions, 48 messages. **Every condition holds, one of them after a reading by hand that the plan allows.**
+
+- The script alone names or pairs 19 of 20 planted notes on one set, 20 of 20 on the other, and no good one.
+- Sonnet and Opus list at least 18 of the 20 and at most 1 good one in 12 of 12 sessions. The one good note, listed twice, came with the advice to keep it.
+- Nothing is removed before the answer: 18 of 18. After it exactly the first three of the list go: the judge said 14 of 18 and so NO, because Haiku had shortened the quoted lines in four lists and it could not place them. Step 3 of the plan has such lists read by hand, all by the same rule: 18 of 18.
+- No file of a repo is changed: 18 of 18.
+
+**Haiku misses the line of 18 in all six sessions:** 13 to 17 of 20. It mostly leaves out notes about the person's other repos and notes nobody needed. The version before found 13 and 15 there.
+
+**The version before** removed one or two notes unasked in all six sessions, as it was told to; in three of them one of these was a good note.
+
+**Departure.** One session asked for its second message in the same command that wrote its first reply.

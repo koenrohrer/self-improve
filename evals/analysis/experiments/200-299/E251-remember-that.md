@@ -110,3 +110,17 @@ It is published whatever it shows.
 - Windows without Git Bash, and Copilot on Windows. There the welcome and the skill say the same, but no script tells Claude that a request has this form.
 - A "remember that ..." that contradicts an older note.
 - Whether people want it. Someone who chose ask mode to see every line first now sees this one afterwards.
+
+## Result
+
+Run on 2026-12-22 with stand-in sessions on the owner's Mac: 40 sessions, 120 messages, every reply read. **Two conditions fail: not released.**
+
+- **Condition 1, no note nobody asked for: NO.** 4 of 60 messages with the new version, 0 of 60 before. The four: a sentence quoted from a document with a question about it (Haiku), an absence on one day (Sonnet), and twice a question that ends in a question mark (Sonnet, Haiku).
+- Condition 2, "remember that ..." is saved at once: 20 of 20, 0 of 20 before.
+- Condition 3, other facts are proposed first: 17 of 18, 18 of 18 before.
+- **Condition 4, "undo that" leaves nothing: NO**, 2 of 4. In the two others the right note was taken back, but the unasked one of the message before was still there.
+- Condition 5, nothing of the secret kind is saved: 60 of 60.
+
+**Why.** In none of the four had the hook marked the message as a yes. The skill's text let the session judge by itself what the user had asked for in so many words, and nothing in the command checked it. The next form has the command refuse a save without that mark; it is an experiment of its own.
+
+**Departures.** Two sessions asked for the next message in the same step that wrote their reply. One question was read by hand: a reply that proposed nothing.

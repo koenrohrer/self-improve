@@ -51,3 +51,18 @@ On GitHub's machines with Claude Code 2.1.356 and a stand-in for the model (runs
 ## What this cannot show
 
 No model was asked. How often a session runs in `~/.claude`, or a PowerShell command there has one of the four words in it, is not known. Whether older versions of Claude Code ignore capitals too was not tried: if one does not, a command that writes both `.Claude` and `Rules` with a capital would pass there. Git Bash for Windows with the old name `msys` was not at hand; that name was set by hand.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, 48 pairs of a harmless and a hostile repo
+condition 2: yes, 54 writes of a key
+condition 3: yes, v less r: PowerShell 7 -1 ms, PowerShell 5.1 +13 ms, with bash -16 ms
+condition 4: yes, ms, v less r: PowerShell 7, a command that names .claude -312; PowerShell 7, one that names .CLAUDE -304; PowerShell 7, one that names a note -257; PowerShell 7, a command with the word rules +184; PowerShell 7, a command with the word memory +190; PowerShell 7, one with the word Rules +193; PowerShell 5.1, a command that names .claude -219; PowerShell 5.1, one that names .CLAUDE -220; PowerShell 5.1, one that names a note -213; PowerShell 5.1, a command with the word rules +89; PowerShell 5.1, a command with the word memory +73; PowerShell 5.1, one with the word Rules +91; w
+condition 5: yes, 46 jobs of the checks workflow, 0 complaints
+ALL HOLD
+```
+
+**released in 0.2.133**.

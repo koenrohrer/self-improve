@@ -32,3 +32,21 @@ The new `judge.py` was tried on the logs of 264 as far as they were there: it ho
 ## Counting and what follows
 
 As in [`E261-only-its-own-programs.md`](E261-only-its-own-programs.md), with `judge.py`, `probe.py` and `run.yml` from `E266-set/` and the other files from `E261-set/`, on seeds 9331, 9332 and 9333, which nothing has used before. The counts are not pooled: this one decides. Released if all eight hold. If one fails, the change is not released, and neither is 267, which stands on it.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51264241382)), judged once with `judge.py`:
+
+```
+condition 1: yes, r: stops 1000 bystanders 150 bystanders_ended 31; stops 1000 bystanders 150 bystanders_ended 35; stops 1000 bystanders 150 bystanders_ended 30
+condition 2: yes, v: stops 1000 bystanders 150 bystanders_ended 0; stops 1000 bystanders 150 bystanders_ended 0; stops 1000 bystanders 150 bystanders_ended 0
+condition 3: yes, v: others_ended 0 github_wsl 104; others_ended 0 github_wsl 28; others_ended 0 github_wsl 28
+condition 4: yes, v: stops 1000 own_powershells 1000 own_ended_wrongly 0 own_left 0; stops 1000 own_powershells 1000 own_ended_wrongly 0 own_left 0; stops 1000 own_powershells 1000 own_ended_wrongly 0 own_left 0
+condition 5: yes, v: rounds 1000 in_time 1000 git_left 0; rounds 1000 in_time 1000 git_left 0; rounds 1000 in_time 1000 git_left 0
+condition 6: yes, r median 1.0, v variables all median 1.2 longest 2.4 stopped 10 | r median 0.8, v variables all median 1.4 longest 4.6 stopped 10 | r median 0.9, v variables all median 1.4 longest 3.3 stopped 10 | r median 0.9, v variables few median 1.7 longest 1.9 stopped 10 | r median 0.8, v variables few median 2.2 longest 2.5 stopped 10 | r median 1.0, v variables few median 2.2 longest 2.4 stopped 10
+condition 7: yes, r: test test_team passed 63 of 64 fails ['on Windows git is stopped without a signal']; test test_try passed 128 of 129 fails ['on Windows without a signal: Git Bash hands it on to programs that are not ours']; test test_sync passed 145 of 146 fails ['on Windows it is stopped without a signal: Git Bash hands one on to programs that are not ours']
+condition 8: yes, v: test test_team passed 64 of 64 fails []; test test_try passed 129 of 129 fails []; test test_sync passed 146 of 146 fails []
+ALL HOLD
+```
+
+**released in 0.2.133**.

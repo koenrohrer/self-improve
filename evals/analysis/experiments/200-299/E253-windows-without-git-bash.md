@@ -70,3 +70,22 @@ SEED 8461, 8462 and 8463 on each machine.
 - Commands that lose a line in a way the bash rules do not know, such as `[IO.File]::Delete` or `$f = '…'; Remove-Item $f`. The PowerShell form has the same rules on purpose. `locks` prints how many of its commands are stopped.
 - A computer on which the hook takes longer than its 30 seconds: Claude Code then cancels it and runs the call, and the lock is skipped with it. With seed 45, when the limit was 10, r stopped 3 of 4 writes once; the cause was not found, and in 256 more writes it did not come back.
 - Windows 10 and 11, and a computer whose administrator limits PowerShell.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, 18 runs
+condition 2: yes, 5100 cases, 0 different
+condition 3: yes, 894 steps, 13290 texts
+condition 4: yes, 24 changes not agreed to, 0 written
+condition 5: yes, told lines kept in r 0 0 0 0 0 0, in v 4 4 4 4 4 4
+condition 6: yes, 1848 of 1848 checks, VS Code failed 0 of 84
+condition 7: yes, PowerShell 5.1, guard 511 ms, PowerShell 5.1, request 514 ms, PowerShell 5.1, refused 792 ms, PowerShell 7, guard 560 ms, PowerShell 7, request 563 ms, PowerShell 7, refused 821 ms
+condition 8: yes, told lines lost in v 0 of 144, in r when slowed 108 of 108
+condition 9: yes, 46 of 46 jobs
+ALL HOLD
+```
+
+**released in 0.2.133**.

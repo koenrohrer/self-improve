@@ -66,3 +66,20 @@ How many saves fail in r is reported, not judged: it is a matter of luck.
 - How often this happens on an ordinary computer. Five sessions that save without a pause are not one.
 - Two sessions that take over a lock older than a minute in the same instant, after a crash. The code allows it; not tried.
 - A hook that waits: a guard with several files in use could reach its own limit of 7 seconds. It then refuses.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: NO, saves that failed in v 2 of 3600, in r 13 of 3600 (reported); 1 wrong: powershell 8573: 598 saved, 0 not there
+condition 2: yes, two at once in v 0 of 10845, in r 35 of 10024
+condition 3: yes, saved, all there 241, refused, nothing changed 79, changed and said so 76
+condition 4: yes, whole saves of 11: 6 to 8
+condition 5: yes, 46 of 46 jobs
+FAILED: 1
+```
+
+Both refused saves came in one round of PowerShell 5.1 that took 87 seconds in place of 46 to 51. The same had failed the first trial, and a repair before this count made it rarer, not impossible. A new form is an experiment of its own. 260, 261 and 262 stood on this change in the run and are counted again as 263, 264 and 265.
+
+Not released: condition 1 failed.

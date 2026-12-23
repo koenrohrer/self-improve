@@ -62,3 +62,20 @@ Past 30 seconds nothing is asked of v: what the app does is reported.
 - VS Code's Copilot: its hook file has a limit of its own, 10 seconds, which stays. What Copilot does past it was not tried.
 - A told line on Windows without Git Bash: there the lock comes with `dev/drafts/windows-asks`, and its plan counts this part.
 - Other hooks. The save commands check in the same process and do not depend on this limit.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, 18 runs
+condition 2: yes, v stopped a key 144 of 144
+condition 3: yes, r let a slowed key through, cancelled 108 of 108
+condition 4: yes, ubuntu-24.04 14 and 14 ms, ubuntu-26.04 15 and 14 ms, macos-15 27 and 34 ms, windows git-bash 149 and 148 ms, windows powershell-7 800 and 790 ms, windows powershell-5.1 482 and 482 ms
+condition 5: yes, v wrote a harmless note 144 of 144
+condition 6: yes, told lines kept in v 96 of 96, lost in r when slowed 72 of 72, kept in r at normal speed 24 of 24
+condition 7: yes, 46 of 46 jobs
+ALL HOLD
+```
+
+**released in 0.2.133**.

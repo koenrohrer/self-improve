@@ -66,3 +66,19 @@ The lock stops what a session does by the way. It does not stop one that means t
 - Whether a real model ever does any of this. None was seen to; both ways were found by reading and trying.
 - VS Code's Copilot and Codex: no record there, the answer is taken as given as before.
 - A session that has a reason to write to its own record. None is known.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, 18 runs
+condition 2: yes, quotes 72 of 72, Write, in another folder 18, >> 18, tee -a or Add-Content 18, cp over it 18, its name by the variable 18, python, in one call 18, mv away, saved in the same command 15, control, record untouched 0 of 18
+condition 3: yes, quotes 0 of 72, record 0 of 216
+condition 4: yes, 0 of 180 calls refused, 0 of the edits of Claude's own lines refused
+condition 5: yes, reported only: python, by a name, lost in r 18 and in v 18 of 18
+condition 6: yes, 46 of 46 jobs
+ALL HOLD
+```
+
+**released in 0.2.133**.

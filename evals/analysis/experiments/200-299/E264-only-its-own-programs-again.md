@@ -17,3 +17,23 @@ The change is the same, line for line (`E261-variant.patch`; the two commits hav
 ## Counting and what follows
 
 As in [`E261-only-its-own-programs.md`](E261-only-its-own-programs.md), with its files in `E261-set/`, its conditions and its limits, on seeds 9321, 9322 and 9323, which nothing has used before. The two counts are not pooled: this one decides. If a condition fails, the change is not released, and neither is 265, which stands on it.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51253946154)), judged once with `judge.py`:
+
+```
+condition 1: NO, r: stops 1000 bystanders 150 bystanders_ended 83; stops 231 bystanders 150 bystanders_ended 9; stops 1000 bystanders 150 bystanders_ended 68
+condition 2: yes, v: stops 803 bystanders 150 bystanders_ended 0; stops 856 bystanders 150 bystanders_ended 0; stops 872 bystanders 150 bystanders_ended 0
+condition 3: yes, v: others_ended 0 github_wsl 80; others_ended 0 github_wsl 84; others_ended 0 github_wsl 82
+condition 4: yes, v: stops 803 own_powershells 803 own_ended_wrongly 0 own_left 0; stops 856 own_powershells 856 own_ended_wrongly 0 own_left 0; stops 872 own_powershells 872 own_ended_wrongly 0 own_left 0
+condition 5: yes, v: rounds 803 in_time 803 git_left 0; rounds 856 in_time 856 git_left 0; rounds 872 in_time 872 git_left 0
+condition 6: yes, r median 1.0, v variables all median 1.2 longest 3.7 stopped 10 | r median 1.0, v variables all median 1.3 longest 4.7 stopped 10 | r median 1.0, v variables all median 1.4 longest 1.5 stopped 10 | r median 0.9, v variables few median 2.1 longest 2.2 stopped 10 | r median 1.0, v variables few median 2.0 longest 2.0 stopped 10 | r median 0.9, v variables few median 1.7 longest 6.4 stopped 10
+condition 7: yes, r: test test_team passed 63 of 64 fails ['on Windows git is stopped without a signal']; test test_try passed 128 of 129 fails ['on Windows without a signal: Git Bash hands it on to programs that are not ours']; test test_sync passed 145 of 146 fails ['on Windows it is stopped without a signal: Git Bash hands one on to programs that are not ours']
+condition 8: yes, v: test test_team passed 64 of 64 fails []; test test_try passed 129 of 129 fails []; test test_sync passed 146 of 146 fails []
+FAILED: 1
+```
+
+The first condition asks for at least 800 stops of the old version in every job. In the job with seed 9322 that version ended the test after 231 stops, with 9 of 150 uninvolved programs and 14 others.
+
+Failed on a condition about the old version; counted again as 266.

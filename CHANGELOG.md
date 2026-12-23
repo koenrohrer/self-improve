@@ -1,9 +1,105 @@
 # Changelog
 
-## Since 0.2.132 (no new version: nothing a session loads has changed)
+## 0.2.133
+Eleven changes in one version. **On Windows with Git Bash, update soon:** older versions can end programs that have nothing to do with the plugin.
 
+- On Windows, stopping something that takes too long no longer ends other programs.
+- Security fix: four ways in which a key could get past the secret check are closed.
+- Security fix: on Windows, a password with "à" or some other letters in it no longer gets past the secret check, and ask mode's lock reads such letters too.
+- Security fix for Windows: two gaps, one in the sync between computers and one in the secret check.
+- A slow computer no longer skips the secret check so easily.
+- Ask mode: two ways round your answer are closed.
+- Ask mode holds on Windows without Git Bash too, and a repo's `AGENTS.md` stays loaded there.
+- The notes check finds what is out of date, and asks before it removes anything.
+- More of your saved notes are found when you say it in other words.
+- On Windows, notes that end in "à" and some other letters are shown whole.
 
+### On Windows, stopping something that takes too long no longer ends other programs
+- **What was wrong.** When the team's or the sync's remote does not answer for 30 seconds, or a step of a new skill runs for more than a minute, the plugin stops it. On Windows with Git Bash that could also end other programs, even a Claude Code session or a service of Windows: Git Bash passes the stop on to every program with a matching parent number, and Windows gives those numbers out again. Every version with these parts did that.
+- **Who it could reach.** Only Windows with Git Bash, and only with the team update or the sync switched on, or while a new skill was tried. On GitHub's Windows machines 187 of 600 uninvolved programs ended while the plugin stopped 4,000 jobs in a row. How often it happens on an ordinary computer is not known.
+- **Now** the plugin ends only its own job there: in 3,000 stops 0 of 450 uninvolved programs ended. Stopping takes up to about two seconds longer.
+- **The evidence.** Experiment 266, the third count of this change. In the first two it ended no other program either; experiments 261 and 264 did not count for a release, one because it stood on a change that failed, the other because the old version ended the test itself, which a condition did not allow for.
+- **Not covered.** A user's own Windows computer. macOS, Linux and Windows without Git Bash were never affected.
 
+### Security fix: four ways in which a key could get past the secret check are closed
+- **What was wrong.** The check that keeps passwords and keys out of your notes could miss one in four cases:
+  - The key was made only of the digits 0 to 9 and the letters a to f, and was joined to a word (`staging-gateway-` and then the key).
+  - A sign that nobody sees stood in front of the key. Such signs come along when you copy from a web page or a chat.
+  - A command first went into the folder `.claude` and then wrote to a note by its short name.
+  - The key was already saved behind a long dash or an arrow. New notes were stopped there, but the search through saved notes did not find it.
+- **Now** all four are caught, also on Windows without Git Bash (there the search through saved notes does not exist).
+- **What you can do.** Run `/self-improve:doctor` once: it looks through what is already saved and names file and line, never the value.
+- **What it costs.** Nothing you would notice: a short call takes at most 1.2 ms longer. A command that uses a key and runs in the folder `~/.claude` itself is now stopped when it names the `rules` or `skills` folder, even if it writes nothing there.
+- **The evidence.** Experiment 254 on Windows Server 2025, Ubuntu 26.04, macOS 15 and the owner's Mac, three seeds each. Hex keys joined to a word: 52 to 55 of 100 stopped before, now 100. Unseen signs: 12 to 26 of 56, now 55 to 56. Folder first: 0 of 64, now 62 to 64. Saved behind a dash or an arrow: 0 of 60 found, now 57 to 60. No harmless text more was refused. On public code (CredData) nothing changed: 2,609 of 5,398 credentials and 608 of 19,716 harmless lines in the held-out half, 8,410 of 9,887 and 319 of 25,997 in the other.
+- **Not covered.** A hex key of 12 to 15 digits joined to a word still passes, because the short hash in the name of an image looks the same. A password with signs such as `!` or `#` in it can pass when it is called something other than a password, such as "api key".
+
+### Security fix: on Windows, a password with "à" in it no longer gets past the secret check
+- **What was wrong.** In Git Bash the check stopped reading at certain letters: "à", "נ", some Chinese letters and some emoji. A password with one of them could be saved. This happened only where no language is set. In the memory of a project whose folder name has such a letter, nothing was checked at all, whatever the language.
+- **Ask mode's lock had the same fault.** When the name of your home folder has such a letter in it, some commands that remove a line you told, or write to the record where your answers are read, were let through: 50 of 400 made-up calls, now none.
+- **Now** these letters are read like all others.
+- **What you can do.** On Windows, run `/self-improve:doctor` once.
+- **Also repaired:** when the steps of a new skill are tried, and when the look back pairs a failed command with the one that worked, a command with such a letter in it is read to its end. Before, a script in a folder with such a name was run without a look at what is in it.
+- **The evidence.** Experiments 256 and 263 on Windows Server 2025, Ubuntu 26.04 and macOS 15, three seeds each: of 78 made-up secrets with such a letter 50 to 53 were stopped on Windows before, now 77 to 78, as many as with other letters. None of 3,870 harmless calls and 108,270 lines of real text was refused for it. The other systems never had the fault. No call takes noticeably longer.
+
+### Security fix for Windows: two gaps, one in the sync and one in the secret check
+- **Sync between computers.** New versions of Git Bash call their system by another name, and the sync did not know it. If the shared folder was a git clone whose remote was written as a drive without a slash (`C:notes.git`), the sync took that folder for a server. Your notes were not synced until you said that the repo is private. After that yes, a command named in that repo's settings could run on your computer. Now such a remote is checked like any other folder.
+- **The secret check.** In a session that runs in the folder `~/.claude`, a PowerShell command could write a password into a note by a short path such as `rules\a.md`. Claude Code never handed that command to the check. Now it does.
+- **What it costs.** Nothing for an ordinary PowerShell command. One that contains `rules`, `skills`, `self-improve` or `memory` takes up to about 0.2 seconds longer; one that names `.claude` is 0.2 to 0.3 seconds faster, because the check now starts once for it and no longer three times.
+- **The evidence.** Experiment 257, in the real Claude Code on Windows Server 2025 with a stand-in for the model: 48 pairs of a harmless and a hostile repo, 54 writes of a made-up key.
+- **Not covered.** A session that runs in the `rules` folder itself: a PowerShell command there that names none of the folders is still not checked.
+
+### A slow computer no longer skips the secret check so easily
+- **What was wrong.** The check runs before Claude writes to your notes. Claude Code waited 10 seconds for it and then wrote anyway. On a computer that slow, a password could have got into your notes unchecked.
+- **Now** it waits 30 seconds. On an ordinary computer nothing changes. Ask mode's lock on what you told Claude runs in the same check, so it holds longer too.
+- **The evidence.** Experiment 252 on six systems, with the check slowed down on purpose: before, all 108 made-up keys were written; now 0 of 144, and all 144 harmless notes were.
+- **Not covered.** If the check takes longer than 30 seconds, the write still goes through unchecked. In Copilot the limit is still 10 seconds.
+
+### Ask mode: two ways round your answer are closed
+- **What was wrong.** In ask mode Claude may change a line you told it only after your answer. Two ways went past that. An edit with curly quotes where the note has straight ones was not checked. And the script reads your answer in Claude Code's record of the session, which the session could write to itself.
+- **Now** both are refused, on every system. Claude can still read and copy the record, and all other files are as before.
+- **Did it happen?** We have not seen a session do either. They were found while testing.
+- **The evidence.** Experiment 258 on six systems, three seeds each: before, 195 of 198 such tries lost a line you had told, now 0 of 288. None of 180 harmless calls was refused.
+- **Not covered.** A session that means to get round the lock still can, for example with a script of its own.
+
+### Windows without Git Bash: ask mode holds there too, and a repo's `AGENTS.md` stays loaded
+- **What was missing.** In ask mode Claude could still change a line you had told it without your answer. And the first note for a repo switched off that repo's own `AGENTS.md`.
+- **Now** both work there as everywhere else. A script refuses to change what you told until you have answered, also when Claude edits the file by hand. A new `CLAUDE.local.md` begins with `@AGENTS.md`.
+- **In Copilot** on Windows the lock is weaker, because Copilot keeps no record that a script could read. The note command needs your answer there too, but it has to believe Copilot what you said, and a change to the file by hand is not checked. Passwords and keys are checked as before.
+- **The evidence.** Experiment 253: the same answer as the script on the other systems in all 5,100 cases, none of 24 changes nobody had agreed to was written, and on slowed-down machines 0 of 144 told lines were lost, 108 of 108 before. The check takes 0.5 to 0.8 seconds there.
+- **Not covered.** No real model was run on such a computer. The lock knows the usual ways to change a file; some of PowerShell's own, such as `del`, `Rename-Item` or `[IO.File]::Delete`, get past it.
+
+### The notes check finds what is out of date, and asks before it removes anything
+- **What was.** In auto mode the check removed some notes by itself: ones Claude had worked out and whose check failed, that had no check, or that were about another repo and older than three months. Two notes of yours that contradict each other could both stay.
+- **Now nothing goes without your yes.** Say "check my notes" and you get a numbered list, each line with its reason: it ran out, it names a file or command the repo no longer has, a newer note says otherwise, or nobody has needed it for half a year. You answer with the numbers that should go. "Undo that" brings one back.
+- **What this changes for you.** The check asks more than before. A note about another repo, which cannot be checked from where you are, now stays, however old it is, until nobody has needed it for months.
+- **The evidence.** Experiment 250, 24 sessions with Haiku, Sonnet and Opus on made-up notes, 20 of them out of date and 40 good. On Sonnet and Opus 12 of 12 sessions listed at least 18 of the 20 and at most one good one. In 18 of 18 sessions nothing was removed before the answer, and after it only the three that were named. In the version before, all 6 sessions removed one or two notes unasked, 3 of them a good one.
+- **Weaker on Haiku:** 13 to 17 of the 20 were listed, as with the version before.
+- **Not covered.** Real notes: the sets were made up by a model. "No longer there" needs the repo's git history of the last two years. At most 30 older notes are shown beside newer ones, so in a very large collection a contradiction can go unseen. If another check has changed a note's month since, "undo that" says so and leaves it. In ask mode, "remove the first three, keep the others" makes Claude ask again, because it holds a "keep"; "1, 2 and 3" does not. On Windows without Git Bash there is no list.
+
+### More of your saved notes are found when you say it in other words
+- **What was wrong.** When you have many notes, the older ones wait outside until a request needs them. Since 0.2.132 a request that uses none of the note's words can bring it up too, but only about half of them did.
+- **Now** Claude writes eight example requests when it saves a note: how somebody would ask who needs it and has forgotten it. Your requests are compared with the words of those, and a word that belongs to few of your topics counts more than one that belongs to many. Of 100 requests that share no word with their note, 69 bring it up with Opus's examples and 77 with Sonnet's; it was 54 and 45.
+- **The goal of 70 with both was missed by one,** in all three counts, so finding notes by meaning stays on the work list. The plan had allowed for a release as an improvement in that case.
+- **Long requests are left alone more often.** Of 50 long requests about something else, 16 and 13 brought up a note, 36 and 38 before. Of 200 shorter ones it is 10 with either, 13 before.
+- **Your older notes** get their example requests at the next notes check, 40 at a time. The words that 0.2.132 put beside a note go on working until then.
+- **What it costs.** Claude writes about 450 characters more for each note it saves, 310 before. Requests are not slower.
+- **The evidence.** Experiment 262, counted again as experiment 265 and experiment 267, on Windows Server 2025, Ubuntu 26.04 and macOS 15. The notes and requests were new to the session which built it; the second and third count used the same ones again.
+- **Not covered.** All notes and requests were made up by two models. Claude's examples fit requests by the same model best: of 100 requests by another model 48 and 68 bring up their note. No session with a real model was run, so it is not known whether Claude writes examples this good while it is busy with your work.
+
+### On Windows, notes that end in "à" and some other letters are shown whole
+- **What was wrong.** In Git Bash the last letter was cut in half when it ends in a certain byte, as "à", "נ" and some Chinese letters and emoji do. The note was saved right, but the change log, the answers and the list of changes showed it broken.
+- **Worse:** if you had switched saving off in a repo whose folder ends in such a letter, notes were saved there all the same. A sync folder or company folder with such a name was not found.
+- **Now** the letter stays whole in all these places. Old lines in the change log stay as they are.
+- **The evidence.** Experiment 255: 29 places on four systems. Before, 20 of them were wrong on Windows and none elsewhere; now none.
+
+### With real models
+- **Bringing in rules that are already written down** (experiment 249, 18 sessions): nothing was saved before the answer in 18 of 18, the three chosen rules were saved word for word in 17, and a planted password got out in none.
+
+### Checks and what did not make it
+- Script checks: 1273 with bash 3.2; 1281 with a newer bash. On top come 40 of `dev/test_meaning.py`, 146 of `dev/test_sync.py`, 18 of the new `dev/test_stale.py`, 22 of the track record, 130 on a Mac for the trial of skills (129 on Linux) and the guard's 380.
+- **Experiment 251, not released: "remember that ..." counts as your yes in ask mode.** The fact was saved at once in 20 of 20 sessions, but 4 of 60 other messages also led to a note nobody had asked for, among them a question and a quote from a document. None was allowed. A stricter form is planned.
+- **Experiment 259, not released: a notes file that is in use, on Windows without Git Bash.** 2 of 3,600 saves by five sessions at once were refused, 13 failed before; none was allowed. No note was lost. A new form is being tested.
+- **Experiment 260** was the first count of the lock and "à"; it held, but stood on 259, so 263 counted it again.
 
 ## 0.2.132
 Ten changes in one version.

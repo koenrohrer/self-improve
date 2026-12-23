@@ -61,3 +61,18 @@ Seeds 9211, 9212 and 9213, which no trial used, on Windows Server 2025, Ubuntu 2
 ## What this cannot show
 
 The commands are made up. Only GitHub's Windows was measured. What gets past the lock with plain letters (`dev/drafts/lock-ways/plan.md`) gets past it with these too.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, v refused at least 400 of 400; r on Windows with no language 350 to 350
+condition 2: yes, 5040 harmless calls
+condition 3: yes, changed after 6 to 6 of 16 messages, as in r
+condition 4: yes, most, v less r: windows-2025 +0.26 ms (short), windows-2025 +0.7% (long), ubuntu-26.04 +0.02 ms (short), ubuntu-26.04 +0.1% (long), macos-15 +0.21 ms (short), macos-15 +0.4% (long)
+condition 5: yes, with r 3 new checks looked for, 0 others fail; 46 jobs of the checks workflow, 0 complaints
+ALL HOLD
+```
+
+Holds, but stood on experiment 259, which failed; counted again as 263.

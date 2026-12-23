@@ -17,8 +17,9 @@
 #   si.sh track [topic|repo] [dir]   each note with its track record: how often it came up, was corrected and re-checked (notes-show skill)
 #   si.sh checked [dir]          the notes on stdin were just compared with the repo and still hold (notes-cleanup skill)
 #   si.sh own-edit               called by the secret guard in ask mode (hook JSON on stdin): refuses an edit that would lose a line the user told
-#   si.sh related                the notes that are not loaded and have no other words beside them yet (notes-cleanup skill)
+#   si.sh related                the notes that are not loaded and have no example requests beside them yet (notes-cleanup skill)
 #   si.sh sync on <folder>|off|status|now|keep   the same notes on more than one computer, through a folder the user names (settings skill)
+#   si.sh stale [dir]            the notes that may be out of date, each with what speaks against it (notes-cleanup skill)
 #   si.sh told [dir]             for each "told by user" line, the lines of this repo that use the same words (notes-cleanup skill)
 #   si.sh import [save ...]      what CLAUDE.md and the rule files of other tools already say, as a numbered list; saves the chosen numbers (learn-repo skill)
 #   si.sh team-update            bring the team's shared notes up to date now (settings skill); with company_update on, every session start does it in the background
@@ -49,7 +50,7 @@ LOG="$SI/log.md"
 PAGE="$SI/notes.html"
 COLD="$SI/notes"          # topic notes that are not loaded in every session; the index in the rules folder lists them
 INDEX="$RULES/self-improve-index.md"
-RELATED="$SI/related.txt"  # other words for a note, one line per note (lib/related.sh)
+RELATED="$SI/related.txt"  # the words of example requests for a note, one line per note (lib/related.sh)
 HIST="$SI/history.md"      # the last 100 changes the script made to notes, each with what it takes to undo it
 INDEX_MARK='<!-- self-improve index: bookkeeping, not notes -->'
 SRC="${BASH_SOURCE[0]}"
@@ -63,6 +64,7 @@ STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
 EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
 HAVE_INPUT=
 BARE_NOTES=
+INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
 
 # ---------- dates (pure bash, no `date` program needed for the arithmetic) ----------
 today() {  # sets T
@@ -122,7 +124,7 @@ read_lines() {  # read_lines FILE -> fills array L (CR stripped, a byte-order ma
 }
 setting() {  # setting KEY DEFAULT -> sets V from settings.md (last matching line wins)
   V="$2"
-  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*[^[:space:]])[[:space:]]*$"
+  local line re="^[[:space:]]*-?[[:space:]]*$1:[[:space:]]*(.*$INK)[[:space:]]*$"
   for line in "${SET[@]}"; do [[ $line =~ $re ]] && V="${BASH_REMATCH[1]}"; done
 }
 load_settings() { read_lines "$SETTINGS"; SET=("${L[@]}"); }
@@ -363,7 +365,7 @@ paused() { # paused SESSION
 repo_off() {  # repo_off DIR -> true when DIR is inside a repo listed as no_save; sets OFF_REPO
   OFF_REPO=""
   [ -n "$1" ] || return 1
-  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*[^[:space:]])[[:space:]]*$' here
+  local line re='^[[:space:]]*-?[[:space:]]*no_save:[[:space:]]*(.*'"$INK"')[[:space:]]*$' here
   local listed off=()
   norm "$1"; here="$N"
   for line in "${SET[@]}"; do
@@ -507,18 +509,19 @@ case "${1:-}" in
   page-edit)                       load page-edit page memory note history layers related switches track own ;;
   status)                          load status memory ;;
   pause|resume)                    load switches note ;;
-  try-skill)                       load try note switches ;;
+  try-skill)                       load try stop note switches ;;
   repo-off|repo-on|repo-notes)     load switches ;;
   own-memory)                      load memory ;;
   told)                            load told note ;;
-  team-update)                     load team ;;
+  team-update)                     load team stop ;;
   team-news)                       load team note ;;
   note)                            load note history layers related switches track own ;;
   related)                         load related note ;;
   track|checked)                   load track note ;;
+  stale)                           load track stale ;;
   history)                         load history note ;;
   undo)                            load history note layers related track own ;;
-  sync)                            load sync sync-git note history layers related agents track team ;;
+  sync)                            load sync sync-git stop note history layers related agents track team ;;
   sessions)                        load sessions note ;;
   import)                          load import note history layers related switches track own ;;
   agents|agent-start)              load agents ;;
@@ -551,6 +554,7 @@ case "${1:-}" in
   team-news)     mode_team_news "${2:-}"; exit 0 ;;
   note)          shift; mode_note "$@" && sync_kick ;;
   track)         mode_track "${2:-}" "${3:-}" ;;
+  stale)         mode_stale "${2:-}" ;;
   checked)       mode_checked "${2:-}" ;;
   related)       mode_related ;;
   history)       mode_history "${2:-}" ;;
@@ -564,5 +568,5 @@ case "${1:-}" in
   own-edit)      read_input; mode_own_edit "${2:-0}" ;;
   --self-test)   self_test ;;
   --speed)       speed_test ;;
-  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|team-update|note|related|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
+  *) echo "usage: si.sh rules|session-start|prompt|subagent|page-refresh|page|status|pause|resume|repo-off|repo-on|repo-notes|own-memory|told|track|checked|stale|team-update|note|related|history|undo|sessions|--self-test|--speed" >&2; exit 64 ;;
 esac

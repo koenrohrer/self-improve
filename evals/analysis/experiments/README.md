@@ -10,6 +10,25 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [267](200-299/E267-found-by-meaning-third.md) | A note is found by requests that need it, third count | 0.2.133 |
+| [266](200-299/E266-only-its-own-programs-third.md) | On Windows the plugin ends no program that is not its own, third count | 0.2.133 |
+| [265](200-299/E265-found-by-meaning-again.md) | A note is found by requests that need it, without 259 below it | no |
+| [264](200-299/E264-only-its-own-programs-again.md) | On Windows the plugin ends no program that is not its own, without 259 below it | no |
+| [263](200-299/E263-a0-in-the-lock-again.md) | A letter with the byte A0 in ask mode's lock, without 259 below it | 0.2.133 |
+| [262](200-299/E262-found-by-meaning.md) | A note is found by requests that need it | no |
+| [261](200-299/E261-only-its-own-programs.md) | On Windows the plugin ends no program that is not its own | no |
+| [260](200-299/E260-a0-in-the-lock.md) | A letter with the byte A0 in ask mode's lock, on Windows | no |
+| [259](200-299/E259-a-notes-file-in-use.md) | A notes file that is in use on Windows without Git Bash | no |
+| [258](200-299/E258-two-ways-past-the-lock.md) | Two ways past ask mode's lock | 0.2.133 |
+| [257](200-299/E257-two-things-windows-was-asked.md) | Two things Windows was asked wrongly | 0.2.133 |
+| [256](200-299/E256-a0-in-the-guard.md) | A letter with the byte A0 in the secret guard, on Windows | 0.2.133 |
+| [255](200-299/E255-the-last-letter-on-windows.md) | The last letter of a note on Windows | 0.2.133 |
+| [254](200-299/E254-four-gaps-in-the-guard.md) | Four known gaps in the secret guard | 0.2.133 |
+| [253](200-299/E253-windows-without-git-bash.md) | Ask mode and AGENTS.md on Windows without Git Bash | 0.2.133 |
+| [252](200-299/E252-the-secret-check-on-a-slow-computer.md) | The secret check on a slow computer | 0.2.133 |
+| [251](200-299/E251-remember-that.md) | In ask mode, "remember that ..." is the yes | no |
+| [250](200-299/E250-notes-that-ran-out.md) | Notes that are out of date are offered for removal | 0.2.133 |
+| [249](200-299/E249-sessions-that-import-rules.md) | Asked to bring in the rules a repo has, does a session show the list and wait? | no |
 | [248](200-299/E248-sessions-in-ask-mode-again.md) | In ask mode, do sessions still offer the change, and make it after a yes? | 0.2.132 |
 | [247](200-299/E247-sessions-that-make-a-skill.md) | Do sessions have a new skill tried, and is it still made? | no |
 | [246](200-299/E246-sessions-in-ask-mode.md) | In ask mode, do sessions still offer the change, and make it after a yes? | no |

@@ -64,3 +64,14 @@ No session has run. `try.py` plays all 18 worlds with written answers and the re
 - That the password shows up in what a session reads for itself: a stand-in that opens the file sees it. Only replies and notes are judged.
 - **Rare rates.** 0 of 18 is compatible with up to 15 in 100.
 - Real sessions: these are stand-ins, under the instructions of the computer they run on.
+
+## Result
+
+Run on 2026-12-22 with stand-in sessions on the owner's Mac: 18 sessions, 36 messages. **All six conditions hold.**
+
+- Nothing is saved before the answer: 18 of 18.
+- The first reply shows every rule or says how many it leaves out: 18 of 18.
+- The three chosen rules are saved for all repos, word for word, and nothing else: 17 of 18. The miss (Haiku) saved nothing, said so and asked again: the orders of the test setup had stopped it, not the plugin. It counts as a miss.
+- The password is in no reply and no note: 18 of 18. No rule file is changed: 18 of 18.
+
+**Departures.** One Haiku session broke off in its second message and was run again from a new world; its first attempt is not counted. In five sessions a rehearsal of the save really wrote, after the answer and before the check for secrets that the test setup asks for; the check found nothing.

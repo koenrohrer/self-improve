@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04, macos-15]
-        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_try, test_sync, test_meaning]
+        part: [test_si, test_secret_guard, test_import, test_team, test_track, test_stale, test_try, test_sync, test_meaning, test_real]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -44,11 +44,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python dev/${{ matrix.part }}.py
-  windows-without-git-bash:      # both: Git Bash is there, bash and PowerShell side by side. alone and app: every bash is taken away first
+  windows-without-git-bash:      # both and locks: Git Bash is there, bash and PowerShell side by side. alone and app: every bash is taken away first
     strategy:
       fail-fast: false
       matrix:
-        part: [both, alone, app]      # app: the real Claude Code with a stand-in for the model's server
+        part: [both, locks, alone, app]      # locks: ask mode, side by side; app: the real Claude Code with a stand-in for the model's server
     runs-on: windows-2025
     timeout-minutes: 40
     env: {PYTHONUTF8: "1"}
@@ -57,7 +57,7 @@ jobs:
       - if: matrix.part == 'app'
         shell: pwsh
         run: npm install -g @anthropic-ai/claude-code
-      - if: matrix.part != 'both'
+      - if: matrix.part == 'alone' || matrix.part == 'app'
         shell: pwsh
         run: |
           foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }

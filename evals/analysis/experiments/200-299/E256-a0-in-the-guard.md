@@ -63,3 +63,18 @@ Seeds 9111, 9112 and 9113, which no trial used, on Windows Server 2025, Ubuntu 2
 ## What this cannot show
 
 The secrets are made up. Only GitHub's Windows was measured. CredData was not run again: outside of Git Bash v differs from r only in how one pattern names its blanks.
+
+## Result
+
+Counted on 2026-12-22 and 2026-12-23 with the other changes of the version ([run](https://github.com/koenrohrer/self-improve/actions/runs/51245053330)), judged once with `judge.py`:
+
+```
+condition 1: yes, v stopped 77 to 78 of 78 with A0, as many as with A1; r on Windows with no language 50 to 53
+condition 2: yes, 3870 harmless calls, 108270 lines of real text
+condition 3: yes, 324 cases
+condition 4: yes, most, v less r: windows-2025 +0.27 ms (short), windows-2025 +2.9% (long), ubuntu-26.04 +0.01 ms (short), ubuntu-26.04 +0.1% (long), macos-15 +0.09 ms (short), macos-15 +0.5% (long)
+condition 5: yes, with r 15 new checks looked for, 0 others fail; 46 jobs of the checks workflow, 0 complaints
+ALL HOLD
+```
+
+**released in 0.2.133**.
