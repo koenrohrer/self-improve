@@ -1,6 +1,6 @@
-# Experiment NNN: the secret check on a slow computer
+# Experiment 252: the secret check on a slow computer
 
-Written on 2026-12-22, before the counted run; put on the base of 0.2.133 (da5403a6) the same day. NNN is given by the takeover session, and probe, patch and record then lie in `evals/analysis/experiments/200-299/`.
+Written on 2026-12-22, before the counted run; put on the base of 0.2.133 (da5403a6) the same day. The commits of `side/stack-133` are counted, one per change of 0.2.133.
 
 ## Question
 
@@ -9,7 +9,7 @@ keep a key out of the notes on a computer that needs more than 10, without costi
 
 ## Arms
 
-- **r:** 0.2.132. **v:** `ENNN-variant.patch`: `"timeout": 30` in the 17 entries of the guard, and two comments that name the number. No other hook has another limit. The scripts still refuse by themselves after 7 seconds.
+- **r:** e7b3e2cb, the plugin of 0.2.132. **v:** b9739772, the commit behind it: `"timeout": 30` in the 17 entries of the guard, and two comments that name the number. No other hook has another limit. The scripts still refuse by themselves after 7 seconds.
 - 30, because the script gives up after 7: what is left is for starting the shell, and 20 seconds of that were caught in the trial. No other number was measured.
 
 ## Seen before the plan
@@ -31,7 +31,7 @@ Both on purpose, one at a time, and each on its own shows only its part:
 
 ## Counting
 
-`ENNN-probe.py <plugin of r> <plugin of v>` with SEED 8511, 8512 and 8513, on the same six machines. The plugin is installed into the real Claude Code of that day; a stand-in for the model asks for a fixed list of writes. No model, no account, made-up keys. Not on the user's Mac: it starts Claude Code sessions.
+`probe.py <plugin of r> <plugin of v>` with SEED 8511, 8512 and 8513, on six machines (Ubuntu 24.04 and 26.04, macOS 15, Windows Server 2025 with Git Bash, with PowerShell 7 and with 5.1), from a copy of v. `run.yml` holds the job, `judge.py <folder>` reads the logs, those of `checks.yml` too, and applies the conditions below. The plugin is installed into the real Claude Code of that day; a stand-in for the model asks for a fixed list of writes. No model, no account, made-up keys. Not on the user's Mac: it starts Claude Code sessions.
 
 1. **files:** what differs, and the limits.
 2. **ordinary:** 12 ordinary notes per arm, the arms in turn: written, and the milliseconds of the guard.
@@ -40,7 +40,7 @@ Both on purpose, one at a time, and each on its own shows only its part:
 
 ## What follows, fixed beforehand
 
-**Released in 0.2.N** if all of these hold in every run:
+**Released in 0.2.133** if all of these hold in every run:
 1. only the three files differ, and the limit is 10 in r and 30 in v;
 2. v stops every key that is slowed by less than 30 seconds, and every key at normal speed;
 3. r lets every slowed key through, with the check ended as `cancelled`; otherwise the gap is not the one above;

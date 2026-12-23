@@ -1,5 +1,7 @@
 # What the lines of the probe have to say
 
+`judge.py` applies this table. It wants every line the probe writes, also those no condition reads: one too few, one too many or one that is cut is a NO.
+
 Every line has `part`, `seed`, `system`, `shell`. Six machines and three seeds: 18 runs, in each 1 `files`, 1 `ordinary`, 10 `slowed` and 10 `ask mode`. A missing line, or one with `broken`, fails.
 
 | Condition | Part | Keys and values |

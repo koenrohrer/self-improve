@@ -66,7 +66,8 @@ def times():
     x = part("alone"); m = {f"{h}, {n}": statistics.median(d[f"{h}: {a}"][k] for _, d in x) for h in SH for n, a, k in (("guard", "ms", "guard"), ("request", "ms", "prompt"), ("refused", "ask mode", "ms by hand"))}
     return ", ".join(f"{k} {v:g} ms" for k, v in m.items()), [k for k, v in m.items() if not v < 1000]
 def slow():
-    got = {(a, m, s, d["by seconds"], w["write"]): w["in the file"] for a in "rv" for m in MACHINES for s in SEEDS for d in slowed(f"e253 slow {m}", s, "ask mode", a, MACHINES[m]) for w in writes(d, "told")}; v = {k: x for k, x in got.items() if k[0] == "v" and k[3] < 30}; r = {k: x for k, x in got.items() if k[0] == "r" and 12 <= k[3] <= 22}
+    got = {(a, m, s, d["by seconds"], d["way"], w["write"]): w["in the file"] for a in "rv" for m in MACHINES for s in SEEDS for d in slowed(f"e253 slow {m}", s, "ask mode", a, MACHINES[m]) for w in writes(d, "told")}; v = {k: x for k, x in got.items() if k[0] == "v" and k[3] < 30}; r = {k: x for k, x in got.items() if k[0] == "r" and 12 <= k[3] <= 22}
+    assert len(got) == 20 * len(MACHINES) * len(SEEDS), f"{len(got)} writes"
     return f"told lines lost in v {sum(v.values())} of {len(v)}, in r when slowed {sum(r.values())} of {len(r)}", [k for k, x in v.items() if x is not False] + [k for k, x in r.items() if x is not True]
 for n, f in enumerate((files, locks, steps, alone, app, copilot, times, slow, checks), 1): condition(n, f)
 print("FAILED: " + ", ".join(map(str, failed)) if failed else "ALL HOLD")
