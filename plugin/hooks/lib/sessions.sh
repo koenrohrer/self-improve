@@ -18,7 +18,7 @@ prog_of() {  # prog_of COMMAND -> sets P to the program a shell command runs: th
   while :; do
     c="${c#"${c%%[![:space:]]*}"}"
     if [[ $c =~ ^cd[[:space:]]+[^\&\;]*(\&\&|\;)(.*)$ ]]; then c="${BASH_REMATCH[2]}"; continue; fi
-    if [[ $c =~ ^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+(.*)$ ]]; then c="${BASH_REMATCH[1]}"; continue; fi
+    if [[ $c =~ ^[A-Za-z_][A-Za-z0-9_]*=[^\ ]*\ +(.*)$ ]]; then c="${BASH_REMATCH[1]}"; continue; fi
     break
   done
   w="${c%%[[:space:]]*}"; P="${w##*/}"
