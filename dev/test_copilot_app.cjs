@@ -128,6 +128,11 @@ async function main(code, from, only) {
         ok('two facts are saved, a secret is not', /^Saved: MARKER_SAVED "Zürich" → 你好 -> ~\/\.claude\/rules\/portkey\.md/.test(t[0]) && /^Saved: MARKER_REPO/.test(t[1]) && !/^Saved/.test(t[2] || '') && !read(claude + '/rules/portkey.md').includes(KEY), t);
         r = await ed.session([['Next day', [['powershell', {command: `& "${(form.match(/& "([^"]+)"/) || [])[1]}" undo`, description: 'undo'}]]]], {keep: true}); ok('the next session has both, once', count(r.first, 'MARKER_SAVED') === 1 && count(r.first, '[this repo] MARKER_REPO') === 1, r.first.slice(-1500));
         ok('undo takes the last one back', /^Undone: no longer saved: MARKER_REPO/.test(r.turns[0].results[0] || ''), r.turns[0].results);
+        // ask mode: a line the user told changes with their answer, and only then; a change by hand goes through, since nobody can say here what was agreed to
+        const asks = claude + '/rules/asks.md', set = claude + '/self-improve/settings.md', other = (more, text) => { const c = save(text, 'asks'); c[1].command += ' --replace "MARKER_ASK" ' + more; return c; }; write(asks, HEAD + '- MARKER_ASK one (2026-12, told by user)\n'); write(set, 'mode: ask\n');
+        const asked = await ed.session([['Tidy up', [other('--ok', 'MARKER_TWO'), other('--ok --answer "yes, do that"', 'MARKER_THREE'), ['edit', {path: asks, old_str: 'MARKER_THREE', new_str: 'MARKER_FOUR'}]]]]); t = asked.turns[0].results; const text = read(asks);
+        counts.ask = {without: /^Not changed: the user told you this line/.test(t[0] || ''), with: /^Saved: MARKER_THREE/.test(t[1] || ''), by_hand: text.includes('MARKER_FOUR')}; ok('ask mode: refused without the answer, changed with it, and by hand', counts.ask.without && counts.ask.with && counts.ask.by_hand, [t, text]);
+        fs.rmSync(asks, {force: true}); write(set, 'mode: auto\n');
         // the same chat after VS Code was closed
         const open = r.channel, before = r.first; await ed.close(); ed = await editor({code, lab});
         counts.next_day = count(before, 'MARKER_SAVED') + count(before, '[this repo] MARKER_REPO'); ed.model.silent = only === 'hang';

@@ -79,6 +79,7 @@ Only note, history, undo, pause and resume are there. For another command do wha
 "@
   $w = Get-Welcome 'In Copilot on Windows saving, undo and the check for secrets work; the weekly digest and some other parts need Claude Code.'
   if ($w) { $text += "`n`n" + $w.Replace('/self-improve:home shows what it has saved and what you can say.', 'Ask "what have you saved?" to see your notes.') }
+  Mark-Session (Clean-Id $sid) 365      # Copilot keeps no record that own.ps1 could read: with this mark it takes the user's answer (--answer) as given, as the bash script does for other apps. A chat can go on after months
   if (-not $old) { $n = Get-CopilotNotes $cwd; if ($n) { $text += "`n`n" + $n } }
   $j = '"' + (@($text.Replace("`r", '').Split([char]10) | ForEach-Object { ConvertTo-JsonText $_ }) -join '\n') + '"'
   Say $(if ($old) { '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":' + $j + '}}' } else { '{"additionalContext":' + $j + '}' })
