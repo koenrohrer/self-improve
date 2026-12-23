@@ -115,3 +115,31 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e6-dialogs:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [8734]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PY: "${{ matrix.os == 'windows-2025' && 'python' || 'python3' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive ddf8f833 plugin | tar -x -C ../r && git archive 1d01234f4c27d9adb7bf061a84cab9fc2cd13f7e plugin | tar -x -C ../v
+          CASES=${{ matrix.os == 'windows-2025' && '360' || '1200' }} $PY -I dev/drafts/dialog-answers/probe.py ../r/plugin ../v/plugin
+          if [ ${{ matrix.os }} = windows-2025 ]; then SHELLS="pwsh powershell" $PY -I dev/drafts/dialog-answers/probe.py ../r/plugin ../v/plugin; fi
+  e6-record:      # the form of the real app's record
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: |
+          npm install -g @anthropic-ai/claude-code && claude --version
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} dev/drafts/dialog-answers/record.py
