@@ -1,0 +1,33 @@
+  counted-sync:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r && git archive -o ../r/r.tar 9dd80d46 plugin && tar -xf ../r/r.tar -C ../r
+          python dev/drafts/win-names/probe_sync.py r=../r/plugin v=plugin
+  counted-app:
+    strategy:
+      fail-fast: false
+      matrix: {bash: ["yes", "no"], round: [1, 2, 3]}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir ../r && git archive -o ../r/r.tar 9dd80d46 plugin && tar -xf ../r/r.tar -C ../r
+      - shell: pwsh
+        run: npm install -g @anthropic-ai/claude-code
+      - if: matrix.bash == 'no'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - shell: powershell
+        run: python dev/drafts/win-names/probe_app.py r=../r/plugin v=plugin
