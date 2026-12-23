@@ -122,6 +122,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
 
 # ---------- after the secret guard: the same for a file changed by hand ----------
 function Own-Json([string]$t) { return $t.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t') }      # as the text stands in the hook's JSON
+function Own-Straight([string]$t, [string]$two) { return $t.Replace([char]0x2018, [char]39).Replace([char]0x2019, [char]39).Replace([string][char]0x201C, $two).Replace([string][char]0x201D, $two) }      # straight quotes, TWO for a double one
 function Own-Has([string]$t, [string]$l) {      # does TEXT, as it stands in JSON, still have LINE, as a line of its own and marked as it was? The month may differ
   $m = [regex]::Match($l, "\A(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*[^ \t\n\r\f\v])$O_S*\z", 'Singleline'); if (-not $m.Success) { return $false }
   return [regex]::IsMatch('\n' + $t, [regex]::Escape('\n' + (Own-Json $m.Groups[1].Value)) + '20[0-9][0-9]-[0-9][0-9]' + [regex]::Escape((Own-Json $m.Groups[2].Value)) + "$O_S{0,200}(\\[nr]|\z)")
@@ -135,15 +136,31 @@ function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as Pow
   $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+(?:[A-Za-z0-9_./~:+=-]+|$str)(?=[ \t\r\n;|]|\z))*", '& si.ps1 note'
   return ($c -creplace '[\r\n]+', ';' -creplace '[^\S ]', ' ') + ';'
 }
-function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
-  $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
-  for ($i = 0; $i -lt 8; $i++) {      # names set in the same command: F=...; rm "$F", for f in ...; do
+function Own-Vars([string]$c) {      # names set in the same command: F=...; rm "$F", for f in ...; do
+  $q = '["'']?'
+  for ($i = 0; $i -lt 8; $i++) {
     if (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;&|(])([A-Za-z_][A-Za-z0-9_]*)=$q([^ \t\n\r\f\v;&|`"']+)")).Success) { $o = "$($m.Groups[2].Value)="; $to = "$($m.Groups[2].Value) " }
     elseif (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;])for$O_S+([A-Za-z_][A-Za-z0-9_]*)$O_S+in$O_S+([^;]+);")).Success) { $o = 'for'; $to = 'each' }
     else { break }
     $k = $c.IndexOf($o, [StringComparison]::Ordinal); $c = $c.Substring(0, $k) + $to + $c.Substring($k + $o.Length)
     $c = $c.Replace('$' + $m.Groups[2].Value, $m.Groups[3].Value).Replace('${' + $m.Groups[2].Value + '}', $m.Groups[3].Value)
   }
+  return $c
+}
+function Own-Record([string]$c, [string]$sid) {      # would this command, from Own-Bare, write to, move or remove a file named like the record of session SID, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
+  $c = Own-Vars $c; foreach ($v in 'CLAUDE_CODE_SESSION_ID', 'env:CLAUDE_CODE_SESSION_ID') { $c = $c.Replace('$' + $v, $sid).Replace('${' + $v + '}', $sid) }
+  $k = "$sid[`"']?\.jsonl"; if (-not (Has $c $k)) { return $false }
+  $w_ = '(\A|[^A-Za-z0-9_-])'; $d = '\.claude["'']?[/\\]+["'']?projects'; $w = "([^;&|#]|[^ \t\n\r\f\v;&|]#)*"; $cp = "$w_(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$O_S$w"
+  $b = ' \t\n\r\f\v'; $t = "(`"([^`"$b][^`"]*)?|'([^'$b][^']*)?|([^$b`"';&|<>]|`"[^`"$b][^`"]*`"|'[^'$b][^']*')*)$d[^$b;&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
+  if (Has $c "$w_(cd|pushd|Set-Location)$O_S[^;&|]*$d") { $t = "($t|[`"']?([.][/\\]+)?$k)" }
+  $z = "[\\`"')]*"; $e = "$z$O_S*(\z|[$b;&|)<>``])"; $end = "$O_S*(\z|[;&|)#]|[12]?>)"
+  return (Has $c "(\A|[^=-])>\|?$O_S*$t$e") -or (Has $c "$w_(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$O_S([^;&|(<]*$O_S)?$t$e") -or (Has $c "$w_(sed|perl)$O_S([^;&|]*$O_S)?(-[a-z0-9]*i|--in-place)[^;&|]*$O_S$t$e") -or
+    (Has $c "$cp$O_S$t[`"']?$end") -or (Has $c "$cp$k[`"']?$O_S+$w$d[`"'/\\A-Za-z0-9_-]*([/\\][.])?[`"']?$end") -or
+    (Has $c "$w_(rm|ri|unlink|del|erase|mv|mi|move|Remove-Item|Move-Item|Rename-Item)$O_S($w$O_S)?$t$e") -or (Has $c "open\([^;]*$t$z$O_S*,$O_S*(mode=)?\\?[`"'][rbt]*[wax+]") -or (Has $c "((write|append)(File|All)[A-Za-z]*|(remove|delete|unlink|rename|move)(Sync)?)\($O_S*$t\\?[`"'``]") -or (Has $c "$t$z\.(write_|open\(\\?[`"'][rbt]*[wax+])")
+}
+function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
+  $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
+  $c = Own-Vars $c
   $in = { param($a) $c.IndexOf($a, [StringComparison]::OrdinalIgnoreCase) -ge 0 }
   if ((& $in $n) -and (Has $c '(write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|["'']w[b+]?["''])')) { return $true }
   $c = @($c.Replace('"', '').Replace("'", '').Split([char[]]'\/') | Where-Object { $_ -cne '' -and $_ -cne '.' }) -join '/'
@@ -171,6 +188,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
   if ((Setting 'mode' 'auto') -cne 'ask') { return '' }
   if ($json.Length -gt 500000) { return $late }
   $at = { param($t, $k) [regex]::Match($t, "`"$k`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value }
+  $q = $false; $record = 'not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
   $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
   # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
   if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
@@ -181,13 +199,17 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
     if (($cmd.Contains('si.sh') -and $cmd -cmatch $names) -or ((Has $cmd 'si\.ps1') -and (Has $cmd $names)) -or $cmd.Contains('agent-notes.sh')) {
       return 'not run. Ask mode is on. In Claude Code notes are changed with "si.sh note", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save.'
     }
+    if ($sid -and (Own-Record $cmd $sid)) { return $record }
     $dir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR.Replace('\', '/') } else { (& $at $json 'cwd').Replace('\\', '/') }
     $files = @(foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { $l = @([IO.Directory]::GetFiles($d) | ForEach-Object { $_.Replace('\', '/') } | Where-Object { $_ -cmatch '/[^./][^/]*\.md\z' }); [Array]::Sort($l, [StringComparer]::Ordinal); $l } })
     if ($dir) {
       $files += "$dir/CLAUDE.local.md"; $top = $dir.TrimEnd('/'); while ($top -and -not (Test-Path -LiteralPath "$top/.git")) { $k = $top.LastIndexOf('/'); $top = if ($k -gt 0) { $top.Substring(0, $k) } }
       if ($top -and $top -ne $dir.TrimEnd('/')) { $files += "$top/CLAUDE.local.md" }
     }
-  } else { $files = @((& $at $json 'file_path').Replace('\\', '/')) }
+  } else {
+    $files = @((& $at $json 'file_path').Replace('\\', '/'))
+    if ($sid -and (Has $files[0] "/\.claude/projects/.*/$sid\.jsonl\z")) { return $record }
+  }
   foreach ($f in $files) {
     $name = $f.Substring($f.LastIndexOf('/') + 1); if (-not $f -or -not [IO.File]::Exists($f)) { continue }
     $all = @(Lines $f); if ($name -ne 'CLAUDE.local.md' -and -not ($all.Count -and $all[0].Contains($MARK))) { continue }
@@ -202,15 +224,17 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
       while (($k = $left.IndexOf('"old_string"', [StringComparison]::Ordinal)) -ge 0) {
         if (Own-Late) { return $late }
         $left = $left.Substring($k + 12); if ($tool -cne 'Edit') { $here = '"old_string"' + $left }
-        $old = & $at $here 'old_string'; $new = & $at $here 'new_string'; $k = if ($old) { $text.IndexOf($old, [StringComparison]::Ordinal) } else { -1 }
+        $old = & $at $here 'old_string'; $new = & $at $here 'new_string'; if (-not $old) { continue }
+        $was = $q; $k = if ($q) { -1 } else { $text.IndexOf($old, [StringComparison]::Ordinal) }
+        if ($k -lt 0) { $q = $true; $text, $old, $new = $text, $old, $new | ForEach-Object { Own-Straight $_ '\"' }; $k = $text.IndexOf($old, [StringComparison]::Ordinal) }      # the Edit tool then takes curly and straight quotes for the same: all are made straight here, and in the lines below
         if ($k -lt 0) { continue }
-        $text = if ($here -cmatch "`"replace_all`"$O_S*:$O_S*true") { $text.Replace($old, $new) } else { $text.Substring(0, $k) + $new + $text.Substring($k + $old.Length) }
+        $text = if ($was -or $here -cmatch "`"replace_all`"$O_S*:$O_S*true") { $text.Replace($old, $new) <# behind an edit that made them straight it cannot be told which place is meant: all count #> } else { $text.Substring(0, $k) + $new + $text.Substring($k + $old.Length) }
       }
     }
     foreach ($l in $all) {      # each line that would go has to be one the user asked about
       if (-not (Own-Line $l)) { continue }
       if (Own-Late) { return $late }
-      if (Own-Has $text $l) { continue }
+      if (Own-Has $text $(if ($q) { Own-Straight $l '"' } else { $l })) { continue }
       if ($null -eq $talk) { $talk = $sid -and (Own-Talk $sid) }
       if ($talk -and (Own-Request $l ($name -creplace '\.md\z', ''))) { continue }
       return "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: `"$(Own-Shown $l)`". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer `"<their words>`". Other lines of the file can still be edited."
