@@ -355,8 +355,7 @@ def main():
             while True:      # nobody who called before counts
                 try: srv.accept()[0].close()
                 except BlockingIOError: break
-            srv.setblocking(True); a.quiet(False); a.note("portkey", "five"); a.quiet(True); sent = root / "signals"; (root / "watch").write_bytes(b'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix().encode() + b'"; builtin kill "$@"; }\n'); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2", BASH_ENV=(root / "watch").as_posix()); dt = time.time() - t0
-            if NT: ok("git: on Windows it is stopped without a signal: Git Bash hands one on to programs that are not ours", not sent.exists(), sent.read_text() if sent.exists() else "")
+            srv.setblocking(True); a.quiet(False); a.note("portkey", "five"); a.quiet(True); t0 = time.time(); o = a.sync(SELF_IMPROVE_SYNC_WAIT="2"); dt = time.time() - t0
             ok("git: a remote that does not answer: it stops after the time limit, says so, and the notes are here", dt < (60 if NT else 15) and "git could not pull" in o and "five" in str(a.lines()), f"{dt:.0f} s {o}")
             srv.settimeout(10); con = srv.accept()[0]; con.settimeout(10); left = False
             try:
@@ -450,7 +449,8 @@ def main():
             ok("marks for notes that nobody knows are not taken along", "Synced through" in o and st.read_bytes() == was, o[:300] + str(len(st.read_bytes()))); plant(a, *[new(k, f"filler {k}") for k in range(1, 2001)]); t0 = time.time(); o = a.sync(); dt = time.time() - t0
             ok("two thousand notes on one topic: said, and none taken", "2000 of them on portkey" in o.replace("2001", "2000") and st.read_bytes() == was and dt < (120 if NT else 30), f"{dt:.0f} s {o[:300]}"); (d / "eeeeeeeeeeee.txt").unlink(); a.quiet(False); a.note("portkey", "two"); a.quiet(True); settle(a, b, c); ok("once that is cleared, all goes on", same(a, b) and len(b.lines()["portkey"]) == 2, a.said)
             own_ = d / (own(a) + ".txt"); own_.unlink(); own_.mkdir(); a.quiet(False); a.note("portkey", "three"); a.quiet(True); o = a.sync(); ok("a folder in the place of this computer's own file: said", "could not be written" in o, o); own_.rmdir() if not list(own_.iterdir()) else shutil.rmtree(own_)
-            slow = root / "slow"; slow.write_bytes(b"cat() { sleep 60; }\n"); t0 = time.time(); o = a.sync(BASH_ENV=slow.as_posix(), SELF_IMPROVE_SYNC_WAIT="2"); ok("a file that cannot be read to its end holds nobody up", "could not be read in time" in o and time.time() - t0 < 40, f"{time.time() - t0:.0f} s {o}")
+            slow = root / "slow"; sent = root / "signals"; slow.write_bytes(b'cat() { sleep 60; }\nkill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix().encode() + b'"; builtin kill "$@"; }\n'); t0 = time.time(); o = a.sync(BASH_ENV=slow.as_posix(), SELF_IMPROVE_SYNC_WAIT="2"); ok("a file that cannot be read to its end holds nobody up", "could not be read in time" in o and time.time() - t0 < 40, f"{time.time() - t0:.0f} s {o}")
+            if NT: ok("on Windows it is stopped without a signal: Git Bash hands one on to programs that are not ours", not sent.exists(), sent.read_text() if sent.exists() else "")
             settle(a, b, c); ok("and the next sync brings all", same(a, b) and len(b.lines()["portkey"]) == 3, b.lines())
         with Box() as root:      # a shared folder in which somebody puts a clone before the second computer is switched on
             a, b, c = pair(root, "folder", init=False); hit = (root / "hit").as_posix(); a.on(root / "share") if not a.folder else None; share = Path(a.folder); git("init", "-q", "--bare", root / "x.git"); git("clone", "-q", root / "x.git", root / "x"); shutil.copytree(root / "x/.git", share / ".git"); git("config", "remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack", cwd=share)

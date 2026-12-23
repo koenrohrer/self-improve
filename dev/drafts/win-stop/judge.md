@@ -1,7 +1,7 @@
-# Conditions, fixed before the counted run (2026-12-22)
+# Conditions for the counted run (`counted-run.yml`), written 2026-12-22 before it; the takeover session runs it
 
 One job is 1,000 stops of a fetch that never answers (five workers, 200 each) on a Windows machine of GitHub's, beside 150 bystanders: programs that have nothing to do with the plugin and whose own parent has ended.
-Seen before: with 0.2.132, 116 of 450 bystanders ended in three jobs. With the repair, in its first two forms, 0 of 1,050 in seven.
+Seen before, so these are no surprises: `plan.md`, "Measured so far".
 
 | # | Condition | Where |
 |---|---|---|

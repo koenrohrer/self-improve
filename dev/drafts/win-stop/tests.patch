@@ -1,0 +1,72 @@
+diff --git a/dev/test_sync.py b/dev/test_sync.py
+index 4b0dc9eb..9b387ffa 100644
+--- a/dev/test_sync.py
++++ b/dev/test_sync.py
+@@ -449,7 +449,8 @@ def main():
+             ok("marks for notes that nobody knows are not taken along", "Synced through" in o and st.read_bytes() == was, o[:300] + str(len(st.read_bytes()))); plant(a, *[new(k, f"filler {k}") for k in range(1, 2001)]); t0 = time.time(); o = a.sync(); dt = time.time() - t0
+             ok("two thousand notes on one topic: said, and none taken", "2000 of them on portkey" in o.replace("2001", "2000") and st.read_bytes() == was and dt < (120 if NT else 30), f"{dt:.0f} s {o[:300]}"); (d / "eeeeeeeeeeee.txt").unlink(); a.quiet(False); a.note("portkey", "two"); a.quiet(True); settle(a, b, c); ok("once that is cleared, all goes on", same(a, b) and len(b.lines()["portkey"]) == 2, a.said)
+             own_ = d / (own(a) + ".txt"); own_.unlink(); own_.mkdir(); a.quiet(False); a.note("portkey", "three"); a.quiet(True); o = a.sync(); ok("a folder in the place of this computer's own file: said", "could not be written" in o, o); own_.rmdir() if not list(own_.iterdir()) else shutil.rmtree(own_)
+-            slow = root / "slow"; slow.write_bytes(b"cat() { sleep 60; }\n"); t0 = time.time(); o = a.sync(BASH_ENV=slow.as_posix(), SELF_IMPROVE_SYNC_WAIT="2"); ok("a file that cannot be read to its end holds nobody up", "could not be read in time" in o and time.time() - t0 < 40, f"{time.time() - t0:.0f} s {o}")
++            slow = root / "slow"; sent = root / "signals"; slow.write_bytes(b'cat() { sleep 60; }\nkill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix().encode() + b'"; builtin kill "$@"; }\n'); t0 = time.time(); o = a.sync(BASH_ENV=slow.as_posix(), SELF_IMPROVE_SYNC_WAIT="2"); ok("a file that cannot be read to its end holds nobody up", "could not be read in time" in o and time.time() - t0 < 40, f"{time.time() - t0:.0f} s {o}")
++            if NT: ok("on Windows it is stopped without a signal: Git Bash hands one on to programs that are not ours", not sent.exists(), sent.read_text() if sent.exists() else "")
+             settle(a, b, c); ok("and the next sync brings all", same(a, b) and len(b.lines()["portkey"]) == 3, b.lines())
+         with Box() as root:      # a shared folder in which somebody puts a clone before the second computer is switched on
+             a, b, c = pair(root, "folder", init=False); hit = (root / "hit").as_posix(); a.on(root / "share") if not a.folder else None; share = Path(a.folder); git("init", "-q", "--bare", root / "x.git"); git("clone", "-q", root / "x.git", root / "x"); shutil.copytree(root / "x/.git", share / ".git"); git("config", "remote.origin.uploadpack", f"touch '{hit}'; git-upload-pack", cwd=share)
+diff --git a/dev/test_team.py b/dev/test_team.py
+index bb580751..ce9c722e 100644
+--- a/dev/test_team.py
++++ b/dev/test_team.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """A correction one person merged reaches another person's next session (lib/team.sh). Run: python3 dev/test_team.py
+ Two made-up people, throwaway home folders, a remote on this disk; the hooks run as hooks.json registers them. PLUGIN=<folder> checks another copy of the plugin, WAIT=2 does not wait long for what never comes."""
+-import http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
++import calendar, http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
+@@ -151,7 +151,31 @@ w = World({"conventions.md": A}); git(w.team, "remote", "set-url", "origin", f"h
+ for i in range(3): t = time.time(); o = w.start(f"s{i}", env=E); T.append(time.time() - t)
+ t = time.time(); p = w.ask("s2"); asked = time.time() - t
+ ok(f"a remote that never answers: the start takes no longer than without ({min(T):.2f} s, {base:.2f} s), shows the notes and says nothing of it", min(T) < base + 1 and OLD in o and "team has changed" not in o + p and not w.bad and asked < 2, (T, base, asked, w.bad, o))
+-ok("a remote that never answers: git is stopped and the day is noted", until(lambda: (w.c / "self-improve/team-notes.failed").exists(), 15) and (NT or until(lambda: f":{deaf.getsockname()[1]}/x.git" not in subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout, 5)))
++t0 = time.time(); ok("a remote that never answers: git is stopped and the day is noted", until(lambda: (w.c / "self-improve/team-notes.failed").exists(), 25 if NT else 15) and (NT or until(lambda: f":{deaf.getsockname()[1]}/x.git" not in subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout, 5)), f"{time.time() - t0:.0f} s")
++deaf.settimeout(0.2)
++try:
++    while True: deaf.accept()[0].close()      # those before do not count
++except socket.timeout: pass
++sent = w.d / "signals"; put(w.d / "watch", 'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix() + '"; builtin kill "$@"; }\n'); held = []; deaf.settimeout(15)
++def hold():
++    try: c = deaf.accept()[0]; c.settimeout(20); [None for _ in iter(lambda: c.recv(4096), b"")]; held.append("closed")
++    except ConnectionResetError: held.append("closed")
++    except socket.timeout: held.append("open")
++h = threading.Thread(target=hold); h.start(); o = w.cmd("team-update", env={"SELF_IMPROVE_TEAM_WAIT": "2", "BASH_ENV": (w.d / "watch").as_posix()}); h.join()
++ok("a remote that never answers: the line to it is closed, so git's helper has ended too", "did not answer" in o and held == ["closed"], (o, held))
++if NT:      # Git Bash hands a signal on to programs that are not ours (lib/stop.sh)
++    ok("on Windows git is stopped without a signal", not sent.exists(), sent.read_text() if sent.exists() else "")
++    put(w.d / "watch", "powershell.exe() { return 1; }\n"); t0 = time.time(); o = w.cmd("team-update", env={"SELF_IMPROVE_TEAM_WAIT": "2", "BASH_ENV": (w.d / "watch").as_posix()}); ok("on Windows without PowerShell git is stopped too", "did not answer" in o and time.time() - t0 < 20, (o, time.time() - t0))
++    ps = subprocess.run([BASH, "-c", '. "$1"; printf %s "$STOP_PS"', "x", (PLUGIN / "hooks/lib/stop.sh").as_posix()], capture_output=True, text=True).stdout
++    def play(rows, sent):      # the script with a made-up list of programs: (id, parent, second it began, second the one with that id now began)
++        text = ps
++        for a, b in (('([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()', "$rows"), ("[Diagnostics.Process]::GetProcessById($p.Id)", "(Now $p.Id)")): assert text.count(a) == 1, a; text = text.replace(a, b)
++        head = "$rows = @(" + ", ".join(f"[pscustomobject]@{{ ProcessId = {i}; ParentProcessId = {up}; CreationDate = '202612010000{b:02}.000000+000'; Now = {n} }}" for i, up, b, n in rows) + ")\n"
++        head += "function Now($id) { $r = $rows | Where-Object { $_.ProcessId -eq $id }; [pscustomobject]@{ Id = $id; StartTime = [datetime]::new(2026, 12, 1, 0, 0, $r.Now, [DateTimeKind]::Utc).ToLocalTime() } | Add-Member -PassThru ScriptMethod Kill { [Console]::WriteLine($this.Id) } }\n"
++        r = subprocess.run(["powershell", "-NoProfile", "-Command", head + text], capture_output=True, text=True, env={**os.environ, "SI_STOP": sent}); return r.returncode, r.stdout.split(), r.stderr
++    at = calendar.timegm((2026, 12, 1, 0, 0, 4)); r = play([(10, 5, 3, 3), (11, 10, 4, 4), (12, 11, 5, 5), (20, 10, 1, 1), (21, 20, 6, 6), (13, 10, 4, 9), (30, 1, 6, 6)], f"{at}500000 10 30")
++    ok("a program that began before its parent id was given out again is nobody's child, and a number that was given out again since, or while the job was looked at, is left alone", r[:2] == (0, ["10", "11", "12"]), r)
++    r = play([], f"{at}500000 10"); ok("when Windows names no programs, that is not taken for done", r[0] == 1, r)
+ later = lambda day: w.start("l" + day, env={**E, "SELF_IMPROVE_TODAY": day})
+ ok("after two weeks without an update the session says so, not before, with the day it began", "could not be updated from its remote since 2026-12-21" not in later("2027-01-03") and "could not be updated from its remote since 2026-12-21" in later("2027-01-05"))
+ class No(http.server.BaseHTTPRequestHandler):
+diff --git a/dev/test_try.py b/dev/test_try.py
+index 4cb6324d..151ae82e 100644
+--- a/dev/test_try.py
++++ b/dev/test_try.py
+@@ -98,6 +98,7 @@ b = Box().ran(*RUN).draft(["Set the version in `VERSION`.", GOOD[4]]); b.run(*W)
+ # the copy
+ b = Box().ran(*RUN).draft(GOOD); old, new = b.tmp / "si-try.aaaaaa", b.tmp / "si-try.bbbbbb"; [(x / "copy").mkdir(parents=True) for x in (old, new)]; os.utime(old, (1e9, 1e9)); o = b.run(*W); ok("a copy left behind by a try that was given up goes after a day, a new one stays", o.startswith("Saved:") and b.left() == ["si-try.bbbbbb"], o + str(b.left()))
+ b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1"}); ok("a step that takes too long is stopped and noted", o.startswith("Saved:") and "stopped after 1 seconds" in o, o)
++if NT: b = Box().ran(*RUN, "bin/slow").draft(["Run `bin/slow`"]); sent = b.root / "signals"; (b.root / "watch").write_bytes(b'kill() { [ "$1" = -0 ] || echo "$*" >> "' + sent.as_posix().encode() + b'"; builtin kill "$@"; }\n'); o = b.run(*W, env={"SELF_IMPROVE_TRY_SECS": "1", "BASH_ENV": (b.root / "watch").as_posix()}); ok("on Windows without a signal: Git Bash hands it on to programs that are not ours", "stopped after 1 seconds" in o and not sent.exists() and not b.left(), o + str(b.left()))
+ b = Box().ran("bin/env").draft(["Run `bin/env`"]); o = b.run(*W, env={"DEPLOY_REGION": "eu"}); ok("one that wants a variable of the user's is noted, not called broken", o.startswith("Saved:") and "it needs the variable DEPLOY_REGION" in o, o)
+ b = Box().ran("bin/away").draft(["Run `bin/away`"]); away = Path("/tmp/si-try-away-test"); o = b.run(*W); ok("the home folder is not the user's, nor is anything written elsewhere where the system can keep it", not (b.home / "away.txt").exists() and not (sys.platform == "darwin" and away.exists()), o)
+ if not NT:

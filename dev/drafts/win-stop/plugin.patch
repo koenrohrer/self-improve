@@ -1,0 +1,103 @@
+diff --git a/hooks/lib/stop.sh b/hooks/lib/stop.sh
+new file mode 100644
+index 00000000..7e168caf
+--- /dev/null
++++ b/hooks/lib/stop.sh
+@@ -0,0 +1,31 @@
++# self-improve helper, one part: how a program that takes too long is ended on Windows. si.sh loads it for the commands that wait for one.
++
++# Git Bash hands a signal for a Windows program on to every program with that parent id, also to one whose own parent ended long ago and whose number was given out again.
++# Measured on GitHub's Windows: stopping a git fetch ended other people's programs and services of Windows itself. So no signal is sent there.
++# A child counts only when it began after its parent, and one of the job's numbers only when that program had begun before the numbers were read.
++# .NET only: a command from one of PowerShell's modules took 23 seconds when few variables were set.
++STOP_PS='$job = $env:SI_STOP -split [char]32; $read = ([datetime]"1970-01-01").AddTicks(10 * [long]$job[0])
++$all = @(foreach ($p in ([wmisearcher]"SELECT ProcessId, ParentProcessId, CreationDate FROM Win32_Process").Get()) {
++  if ($p.CreationDate) { @{ Id = $p.ProcessId; Up = $p.ParentProcessId; Began = [Management.ManagementDateTimeConverter]::ToDateTime($p.CreationDate) } }
++})
++if (-not $all) { exit 1 }
++function End-Tree($p) {
++  try { $now = [Diagnostics.Process]::GetProcessById($p.Id); if ($now.StartTime -le $p.Began.AddMilliseconds(1)) { $now.Kill() } } catch { }
++  foreach ($c in $all) { if ($c.Up -eq $p.Id -and $c.Id -ne $p.Id -and $c.Began -ge $p.Began) { End-Tree $c } }
++}
++foreach ($p in $all) { if ($job[1..$job.Count] -contains [string]$p.Id -and $p.Began.ToUniversalTime() -le $read) { End-Tree $p } }
++exit 0'
++win_stop() {  # win_stop PID: ends that background job and all it started; false when this is not Windows, and then nothing was done
++  case "${OSTYPE:-}" in msys*|cygwin*) ;; *) return 1 ;; esac
++  local d id up group win all=" $1 " n="" ids="${EPOCHREALTIME/[.,]/}"
++  while [ "$n" != "$all" ]; do                             # Git Bash's own numbers: the job, its group, and what they started
++    n="$all"
++    for d in /proc/[0-9]*; do
++      id="${d#/proc/}"; [[ $all != *" $id "* ]] && read -r up < "$d/ppid" && read -r group < "$d/pgid" && [[ $group = "$1" || $all == *" $up "* ]] && all+="$id "
++    done 2>/dev/null
++  done
++  for id in $all; do read -r win < "/proc/$id/winpid" && ids+=" $win"; done 2>/dev/null
++  SI_STOP="$ids" powershell.exe -NoProfile -NonInteractive -Command "$STOP_PS" < /dev/null > /dev/null 2>&1 ||
++    for id in $all; do read -r win < "/proc/$id/winpid" && MSYS_NO_PATHCONV=1 taskkill /F /PID "$win" > /dev/null; done 2>/dev/null      # no PowerShell here: the numbers are read anew
++  return 0
++}
+diff --git a/hooks/lib/sync.sh b/hooks/lib/sync.sh
+index 6cfd80f1..76f23a8d 100644
+--- a/hooks/lib/sync.sh
++++ b/hooks/lib/sync.sh
+@@ -295,7 +295,8 @@ sync_conflicts() {  # -> CF, one line for the user per conflict; CP, the ids of
+ }
+ 
+ # ---------- the folder ----------
+-sync_stop() {  # sync_stop PID: ends it and what it started: git leaves its helper for the network running. Git for Windows ends the helper with git, and its ps knows no -o
++sync_stop() {  # sync_stop PID: ends it and what it started: git leaves its helper for the network running
++  win_stop "$1" && return
+   local all=" $1 " n="" p c list; list="$(ps -A -o pid= -o ppid= 2>/dev/null)"
+   while [ "$n" != "$all" ]; do n="$all"; while read -r p c; do [[ $all == *" $c "* && $all != *" $p "* ]] && all+="$p "; done <<< "$list"; done
+   kill $all 2>/dev/null
+diff --git a/hooks/lib/team.sh b/hooks/lib/team.sh
+index 74fd9cd4..8ccef8a9 100644
+--- a/hooks/lib/team.sh
++++ b/hooks/lib/team.sh
+@@ -49,7 +49,7 @@ mode_team_update() {  # fetch and move forward; one line says how it went (nobod
+   team_git fetch -q --no-tags --no-recurse-submodules > /dev/null 2>&1 & pid=$!
+   set +m
+   while kill -0 "$pid" 2>/dev/null; do      # a remote that never answers
+-    [ $((SECONDS - t)) -le "${SELF_IMPROVE_TEAM_WAIT:-30}" ] || { kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null; break; }
++    [ $((SECONDS - t)) -le "${SELF_IMPROVE_TEAM_WAIT:-30}" ] || { win_stop "$pid" || kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null; break; }
+     sleep 0.1 2>/dev/null || sleep 1
+   done
+   wait "$pid" 2>/dev/null; rc=$?
+diff --git a/hooks/lib/try.sh b/hooks/lib/try.sh
+index 93840182..75094a43 100644
+--- a/hooks/lib/try.sh
++++ b/hooks/lib/try.sh
+@@ -249,7 +249,7 @@ try_run() {  # try_run COMMAND -> RC, OUT (the last lines): in the copy, with a
+   ( cd "$TRY_CWD" && exec env -i "${e[@]}" "${BOX[@]+"${BOX[@]}"}" bash "$p.sh" ) > "$p.out" 2>&1 < /dev/null &
+   pid=$!; set +m
+   while kill -0 "$pid" 2>/dev/null && [ "$i" -lt $((TRY_SECS * 5)) ]; do sleep 0.2; i=$((i + 1)); done
+-  if kill -0 "$pid" 2>/dev/null; then kill -TERM -- "-$pid" 2>/dev/null; sleep 0.3; kill -KILL -- "-$pid" 2>/dev/null; wait "$pid" 2>/dev/null; RC=late
++  if kill -0 "$pid" 2>/dev/null; then win_stop "$pid" || { kill -TERM -- "-$pid" 2>/dev/null; sleep 0.3; kill -KILL -- "-$pid" 2>/dev/null; }; wait "$pid" 2>/dev/null; RC=late
+   else wait "$pid"; RC=$?; fi
+   OUT="$(grep -v xcrun "$p.out" 2>/dev/null | tail -n 4 | cut -c1-300)"
+   if [ -f "$at" ] && [ ! -L "$at" ]; then IFS= read -r v < "$at"; [[ $v/ == "$TRY_DIR/copy/"* && -d $v ]] && TRY_CWD="$v"; fi
+diff --git a/hooks/si.sh b/hooks/si.sh
+index c56faec8..1183cef1 100644
+--- a/hooks/si.sh
++++ b/hooks/si.sh
+@@ -507,18 +507,18 @@ case "${1:-}" in
+   page-edit)                       load page-edit page memory note history layers related switches track own ;;
+   status)                          load status memory ;;
+   pause|resume)                    load switches note ;;
+-  try-skill)                       load try note switches ;;
++  try-skill)                       load try stop note switches ;;
+   repo-off|repo-on|repo-notes)     load switches ;;
+   own-memory)                      load memory ;;
+   told)                            load told note ;;
+-  team-update)                     load team ;;
++  team-update)                     load team stop ;;
+   team-news)                       load team note ;;
+   note)                            load note history layers related switches track own ;;
+   related)                         load related note ;;
+   track|checked)                   load track note ;;
+   history)                         load history note ;;
+   undo)                            load history note layers related track own ;;
+-  sync)                            load sync sync-git note history layers related agents track team ;;
++  sync)                            load sync sync-git stop note history layers related agents track team ;;
+   sessions)                        load sessions note ;;
+   import)                          load import note history layers related switches track own ;;
+   agents|agent-start)              load agents ;;

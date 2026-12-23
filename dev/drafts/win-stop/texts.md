@@ -6,7 +6,7 @@
 
 - **What was.** When the team's or the sync's remote does not answer for 30 seconds, or a step of a new skill runs for more than a minute, the plugin stops it. On Windows with Git Bash that could also end other programs, even a Claude Code session or a service of Windows: Git Bash passes the stop on to every program with a matching parent number, and Windows gives those numbers out again. In every version with these parts so far.
 - **Who it could reach.** Only Windows with Git Bash, and only with the team update or the sync switched on, or while a new skill was tried. On GitHub's Windows machines a stop ended one of 150 uninvolved programs about once in 26 stops (116 in 3,000). That was measured with many stops in a row; how often it happens on an ordinary computer is not known.
-- **Now** the plugin ends only its own job there: SENTENCE WITH THE NUMBERS OF THE COUNTED RUN. Stopping takes about a second longer.
+- **Now** the plugin ends only its own job there: in STOPS stops ENDED of BYSTANDERS uninvolved programs ended. Stopping takes up to about two seconds longer.
 - macOS, Linux and Windows without Git Bash were never affected.
 
 ## docs/limits.md, new line after "- On Windows the helper script keeps its files under"
