@@ -1,0 +1,442 @@
+diff --git a/hooks/win/copilot.ps1 b/hooks/win/copilot.ps1
+index 04413488..e249322d 100644
+--- a/hooks/win/copilot.ps1
++++ b/hooks/win/copilot.ps1
+@@ -79,6 +79,7 @@ Only note, history, undo, pause and resume are there. For another command do wha
+ "@
+   $w = Get-Welcome 'In Copilot on Windows saving, undo and the check for secrets work; the weekly digest and some other parts need Claude Code.'
+   if ($w) { $text += "`n`n" + $w.Replace('/self-improve:home shows what it has saved and what you can say.', 'Ask "what have you saved?" to see your notes.') }
++  Mark-Session (Clean-Id $sid) 365      # Copilot keeps no record that own.ps1 could read: with this mark it takes the user's answer (--answer) as given, as the bash script does for other apps. A chat can go on after months
+   if (-not $old) { $n = Get-CopilotNotes $cwd; if ($n) { $text += "`n`n" + $n } }
+   $j = '"' + (@($text.Replace("`r", '').Split([char]10) | ForEach-Object { ConvertTo-JsonText $_ }) -join '\n') + '"'
+   Say $(if ($old) { '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":' + $j + '}}' } else { '{"additionalContext":' + $j + '}' })
+diff --git a/hooks/win/own.ps1 b/hooks/win/own.ps1
+new file mode 100644
+index 00000000..f44ac646
+--- /dev/null
++++ b/hooks/win/own.ps1
+@@ -0,0 +1,220 @@
++# self-improve helper on Windows without Git Bash: ../lib/own.sh for PowerShell. In ask mode, what the user told changes only after their answer; what counts
++# as one is explained there. si.ps1 loads this file. Same questions in the same order as there, same words (dev/test_windows.py compares them).
++$O_S = '[ \t\n\r\f\v]'; $O_STR = '"((?>[^"\\]+|\\.)*)"'      # a blank, and a string in JSON
++function Has([string]$t, [string]$re, [int]$seconds = 3) { return (New-Object Text.RegularExpressions.Regex($re, 'IgnoreCase, CultureInvariant, Singleline', [TimeSpan]::FromSeconds($seconds))).IsMatch($t) }      # \z where the bash script has $. Out of time is an error, and that a refusal
++function Own-Line([string]$l) {      # told by the user, and not given to the team since: about such a line the team's word holds
++  return (Test-Fact $l) -and $l.Contains(', told by user') -and $l -cnotmatch '\([^()]*, told by user, shared with the team\)\s*\z'
++}
++function Own-Shown([string]$l) { $f = Fact $l; if (Test-Secret $f) { return '(not repeated: it looks like it holds a secret, or could not be checked)' }; return $f }
++function Own-Plain([string]$t) {      # its words, one space around each: a quote may differ in its commas. Only A to Z change to small letters, as in the bash script
++  $t = $t.Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' '); foreach ($c in 65..90) { $t = $t.Replace([char]$c, [char]($c + 32)) }
++  $t = [regex]::Replace($t, '[ \t\n\r\f\v!-/:-@\[-`{-~]+', ' ').Trim(' '); if ($t) { return " $t " }; return ' '
++}
++function Told-Words([string]$t) {      # the words worth looking for (told_words in si.sh)
++  $stop = Shared 'TOLD_STOP'; $kw = @()
++  foreach ($w in ($t.ToLowerInvariant() -creplace '[^a-z0-9]', ' ').Split(' ')) {
++    if ($w.Length -lt 3 -or $w -cnotmatch '[a-z]' -or $stop.Contains(" $w ")) { continue }
++    $cut = if ($w -cmatch 'ing\z') { if ($w.Length -ge 7) { 3 } } elseif ($w -cmatch 'e[ds]\z') { if ($w.Length -ge 6) { 2 } } elseif ($w -cmatch '[^s]s\z') { if ($w.Length -ge 5) { 1 } }
++    $s = $w.Substring(0, $w.Length - [int]$cut)
++    if ($kw -cnotcontains $s) { $kw += $s; if ($kw.Count -ge 8) { break } }
++  }
++  return $kw
++}
++function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; false without a record
++  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $said = New-Object Text.StringBuilder; $f = ''
++  if ([IO.Directory]::Exists("$H/.claude/projects")) {
++    $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
++    foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
++  }
++  if (-not $f) { return $false }
++  $rows = New-Object Collections.Generic.Queue[string]; $r = New-Object IO.StreamReader((New-Object IO.FileStream($f, 'Open', 'Read', 'ReadWrite, Delete')), (New-Object Text.UTF8Encoding($false)))      # Claude Code may be writing to it
++  try {
++    while ($null -ne ($l = $r.ReadLine())) {
++      $k = if ($l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
++      if ($k -lt 0 -or ($k -gt 0 -and $l.IndexOf('"type":"text"', $k, [StringComparison]::Ordinal) -lt 0)) { continue }
++      if ($l.Contains('"isSidechain":true') -or $l.Contains('"isMeta":true') -or $l.Contains('"isCompactSummary":true') -or $l.Contains('"type":"api-request-blob"')) { continue }      # the last one: newer records keep copies of earlier messages in between
++      if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"')) { continue }
++      $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
++    }
++  } finally { $r.Close() }
++  foreach ($l in $rows) {
++    if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
++    $l += '"'      # a long one is cut, and closed again
++    if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
++    if ($l.Contains('"toolUseResult":{"questions"')) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
++      $a = $l.Substring($l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal) + 28); [void]$said.Append(" $a"); $v = ''
++      $k = $a.IndexOf('"answers":{', [StringComparison]::Ordinal); if ($k -ge 0) { $a = $a.Substring($k + 11) }
++      while (($m = [regex]::Match($a, "\A,?$O_STR`:($O_STR|\[(?:$O_STR(?:,$O_STR)*)?\])", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $a = $a.Substring($m.Length) }
++      $v = $v.Replace('[', ' ').Replace(']', ' ')
++    } else {
++      $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value
++      if (-not $m.Success) {      # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
++        foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $a = $m.Groups[1].Value; if ($a -cmatch '\A<command-') { $v += $a } elseif ($a -cnotmatch '\A<') { $v += $(if ($v) { ' ' }) + $a } }
++      }
++    }
++    if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
++    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear()
++  }
++  return $true
++}
++function Own-Names([string]$t, [string]$l, [string]$file, [int]$want = 1) {      # does TEXT use WANT telling words of the line or its topic (all there are, when fewer)?
++  $file = $file.Replace('-', ' '); $kw = @(Told-Words "$(Fact $l) $file"); if (-not $kw.Count) { $kw = @($file) }
++  $t = Own-Plain $t; $n = @($kw | Where-Object { $t.IndexOf(" $_", [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count
++  return $n -ge $want -or $n -eq $kw.Count
++}
++function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # does the user's latest message itself ask for the line to be changed, removed or taken back?
++  $m = $script:TkLast; if ($m.Length -gt 2000) { $m = $m.Substring(0, 2000) }
++  $verb = '(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)'; $no = '(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
++  $ask = "\A$O_S*((and|but|so|hey|wait)(,|$O_S)+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)$O_S"
++  if ((Has $m "(\A|[^a-z])$no(,|$O_S)([^.;!?]*$O_S)?$verb") -or (Has $m $ask)) { return $false }      # "don't ever delete ...", "why did you delete ...?"
++  if ($m.Contains('?') -and -not (Has $m "(can|could|would|will)$O_S+(you|we)$O_S+((please|also|just)$O_S+)*$verb$O_S") -and -not (Has $m "\A$O_S*((please|ok|okay)(,|$O_S)+)*$verb$O_S")) { return $false }
++  if (Has $m "\A$O_S*((please|pls|ok|okay|no|actually)(,|$O_S)+)*(undo|revert|forget|take)($O_S+(that|it|this|the${O_S}last$O_S(one|change|thing|note)))?($O_S+back)?[ \t\n\r\f\v.!]*\z") {
++    if ($undo -and -not $id) { return $true }
++    $at = ''; $last = @()
++    foreach ($h_ in (Lines $HIST)) {      # every line of the latest save
++      if ($h_.StartsWith('@', [StringComparison]::Ordinal)) { $x = $h_.Split(' ')[0]; if ($x -cne $at) { $last = @() }; $at = $x } elseif ($h_.StartsWith('+', [StringComparison]::Ordinal)) { $last += $h_.Substring(1) }
++    }
++    if ($last -ccontains $l) { return $true }
++    $script:WHY = 'For "undo that" run the undo command. If they mean this line, they have to say so.'; return $false
++  }
++  if ($id -and (Has $m "(\A|[^a-z])(undo|revert)$O_S+([a-z]+$O_S+){0,3}$id([^0-9]|\z)")) { return $true }
++  if ((Has $m "\A$O_S*(Remove${O_S}this${O_S}note${O_S}from|Change${O_S}this${O_S}note${O_S}in)$O_S") -or
++      (Has $m "(\A|[^a-z])(remove|delete|drop|correct|update|change|replace|reword|fix)$O_S+(the|that|this|my|your)$O_S+([^ \t\n\r\f\v]+$O_S+){0,3}note([^a-z]|\z)") -or
++      (Has $m "(\A|[^a-z])forget$O_S+(that|this|it|about|the|what|my)([^a-z]|\z)")) { return Own-Names $m $l $file }
++  return $false
++}
++function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # has the user agreed to a change of the line? If not, WHY says what is missing
++  $aye = '(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))'; $said = Own-Plain $answer
++  $ask = 'End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
++  $script:WHY = "They have not been asked. $ask"
++  if ($env:CLAUDE_CODE_SESSION_ID) { $sid = $env:CLAUDE_CODE_SESSION_ID }; $sid = Clean-Id $sid
++  if (-not $sid) { $script:WHY = 'Run it again with --session and the id of this session.'; return $false }
++  if (-not (Own-Talk $sid)) {
++    if (-not [IO.File]::Exists("$SI/fails/$sid.at")) { $script:WHY = "No session with the id $sid is known here. Run it again with --session and the id of this session."; return $false }
++    return $said -cne ' '
++  }
++  if (Own-Request $l $file $undo $id) { return $true }
++  if ($said -ceq ' ' -or $script:TkN -le 1) { return $false }
++  $last = Own-Plain $script:TkLast; $no = $last
++  if (-not $last.Contains($said)) {      # an emoji or accent may arrive garbled in a Windows terminal: then the rest has to match
++    $w = Own-Plain ($said -creplace '[^\x00-\x7f]', ' ')
++    if ($w -cne ' ' -and (Own-Plain ($last -creplace '[^\x00-\x7f]', ' ')).Contains($w)) { $said = $last }
++  }
++  if (-not $last.Contains($said)) { $script:WHY = "--answer has to be words from their latest message. If that message was no answer to this, they have not been asked. $ask"; return $false }
++  foreach ($w in 'problem', 'worries', 'objection', 'objections') { if ($no.StartsWith(" no $w", [StringComparison]::Ordinal)) { $no = $no.Substring(4 + $w.Length) } }
++  $k = $no.IndexOf(' why not ', [StringComparison]::Ordinal); if ($k -ge 0) { $no = $no.Substring(0, $k) + ' ' + $no.Substring($k + 9) }
++  if (Has $no ' (no|nope|nah|not|don t|dont|do not|never|stop|wait|keep|leave|stay|stays|unchanged|cancel|skip|except|but|nein|nicht|kein|keine|lass|bleibt|non|pas) ') {
++    $script:WHY = 'Their latest message says no to something, and it cannot be told to what. Ask about this line alone, and wait.'
++    if (-not (Has $no '\A (yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead) ') -or (Has $no '\A [a-z]+ (no|nope|nah|not|don t|dont|do not|never|stop|wait|keep|leave|cancel|skip|nein|nicht) ')) { return $false }
++    if (Has $no ' (no|not|don t|dont|do not|never|keep|leave|except|but|skip) ([a-z]+ )?((it|that|this|them|these|those) |\z)') { return $false }      # no to "it" or "that": to what?
++    if (Own-Names $last $l $file) { return $false }
++    if ($said -cne $last) { $script:WHY = 'Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer.'; return $false }
++  }
++  if ($script:TkLast.Contains('?') -and -not (Has $last "\A $aye ") -and -not (Has (Own-Plain $script:TkLast.Substring($script:TkLast.LastIndexOf('?') + 1)) "\A $aye ")) {      # a question is no yes, unless one stands beside it
++    $script:WHY = 'Their latest message is a question, not an answer. Answer it, ask about this line again, and wait.'; return $false
++  }
++  if (Own-Names $script:TkSaid $l $file 2) { return $true }
++  # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
++  if (-not $script:TkLast.Contains('?') -and (Has $last ' (yes|yep|ok|okay|sure|ja|oui|si|change|replace|correct|update|remove|delete|drop|fix|forget) ') -and (Own-Names $last $l $file 2)) { return $true }
++  $script:WHY = "Your reply before their latest message did not name this line, so that message was no answer about it. $ask"
++  return $false
++}
++
++# ---------- after the secret guard: the same for a file changed by hand ----------
++function Own-Json([string]$t) { return $t.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t') }      # as the text stands in the hook's JSON
++function Own-Has([string]$t, [string]$l) {      # does TEXT, as it stands in JSON, still have LINE, as a line of its own and marked as it was? The month may differ
++  $m = [regex]::Match($l, "\A(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*[^ \t\n\r\f\v])$O_S*\z", 'Singleline'); if (-not $m.Success) { return $false }
++  return [regex]::IsMatch('\n' + $t, [regex]::Escape('\n' + (Own-Json $m.Groups[1].Value)) + '20[0-9][0-9]-[0-9][0-9]' + [regex]::Escape((Own-Json $m.Groups[2].Value)) + "$O_S{0,200}(\\[nr]|\z)")
++}
++function Own-Fits([string]$name, [string]$glob) {      # bash's wildcards
++  try { return Has $name ('\A' + ([regex]::Escape($glob).Replace('\*', '.*').Replace('\?', '.').Replace('\[!', '[^').Replace('\[\^', '[^').Replace('\[', '[')) + '\z') } catch { if ($_.Exception.GetBaseException() -is [ArgumentException]) { return $false }; throw }      # an open [ stands for itself: no notes file has one
++}
++function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as PowerShell gets it, line ends as ";", where a note command it begins with has lost the fact piped into it and its options:
++  # PowerShell takes those as plain text, so nothing in them is a command. In doubt a part stays, and is looked at. A curly quote ends a text there like a straight one, and behind --% no quote counts
++  $one = "'\u2018-\u201B"; $two = '"\u201C-\u201E'; $end = "[\r\n][$one]@"; $str = "'[^$one]*'|`"[^$two``$]*`""
++  $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+(?:[A-Za-z0-9_./~:+=-]+|$str)(?=[ \t\r\n;|]|\z))*", '& si.ps1 note'
++  return ($c -creplace '[\r\n]+', ';' -creplace '[^\S ]', ' ') + ';'
++}
++function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
++  $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
++  for ($i = 0; $i -lt 8; $i++) {      # names set in the same command: F=...; rm "$F", for f in ...; do
++    if (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;&|(])([A-Za-z_][A-Za-z0-9_]*)=$q([^ \t\n\r\f\v;&|`"']+)")).Success) { $o = "$($m.Groups[2].Value)="; $to = "$($m.Groups[2].Value) " }
++    elseif (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;])for$O_S+([A-Za-z_][A-Za-z0-9_]*)$O_S+in$O_S+([^;]+);")).Success) { $o = 'for'; $to = 'each' }
++    else { break }
++    $k = $c.IndexOf($o, [StringComparison]::Ordinal); $c = $c.Substring(0, $k) + $to + $c.Substring($k + $o.Length)
++    $c = $c.Replace('$' + $m.Groups[2].Value, $m.Groups[3].Value).Replace('${' + $m.Groups[2].Value + '}', $m.Groups[3].Value)
++  }
++  $in = { param($a) $c.IndexOf($a, [StringComparison]::OrdinalIgnoreCase) -ge 0 }
++  if ((& $in $n) -and (Has $c '(write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|["'']w[b+]?["''])')) { return $true }
++  $c = @($c.Replace('"', '').Replace("'", '').Split([char[]]'\/') | Where-Object { $_ -cne '' -and $_ -cne '.' }) -join '/'
++  $D_ = [regex]::Escape($d); $N_ = [regex]::Escape($n)
++  if ($d -and (& $in $d)) {      # a wildcard that takes in the file counts as its name
++    foreach ($w in $c.Split([char[]]' ', [StringSplitOptions]::RemoveEmptyEntries)) {
++      if ($w -cnotmatch '[*?[]') { continue }
++      $b = ($w -creplace '[;&|)].*\z', ''); $b = $b.Substring($b.LastIndexOf('/') + 1)
++      if ($b -and (Own-Fits $n $b) -and ($k = $c.IndexOf($w, [StringComparison]::Ordinal)) -ge 0) { $c = $c.Substring(0, $k) + $w.Substring(0, $w.LastIndexOf('/') + 1) + "$n " + $c.Substring($k + $w.Length) }
++    }
++    if ((Has $c "$w_(rm|unlink|Remove-Item)$O_S[^;&|]*$D_/?$q$e") -or (Has $c "$w_(mv|Move-Item)$O_S[^;&|]*$D_/?$q$O_S+$x") -or
++        (Has $c "find$O_S[^;&|]*$D_.*(-delete|-exec$O_S+(rm|mv|sed|perl))") -or (Has $c "$w_(cp|mv|rsync|install|ln)$O_S[^;&|]*$N_$q$O_S+[^;&|]*$D_/?$q$e")) { return $true }
++  }
++  if (-not (& $in $n)) { return $false }
++  # the file itself, not one of the same name elsewhere: a path with its folder in it, or one that does not begin at / or ~
++  $y = '[^ \t\n\r\f\v;&|<>]*'; $p = if ($d) { "($y$D_/($y/)?|([^/~ \t\n\r\f\v;&|<>]$y/)?)$N_" } else { "$y$N_" }
++  return (Has $c "$w_(rm|mv|truncate|unlink|Remove-Item|Move-Item|Clear-Content|Set-Content|Out-File)$O_S([^;&|]*$O_S)?$p") -or (Has $c "(sed|perl)($O_S.*)?$O_S(-[a-zA-Z0-9]*i|--in-place).*$O_S$p") -or
++    (Has $c "(\A|[^>])>\|?$O_S*$p") -or ($d -and (Has $c "(\A|[^>])>\|?$O_S*[^;&|<>]*$D_/($y/)?$N_")) -or (Has $c "$w_(cp|rsync|install|ln)$O_S[^;&|]*$O_S$p$q$O_S*(\z|[;&|)#]|[12]?>)") -or (Has $c "${w_}tee$O_S+([^- \t\n\r\f\v;&|][^;&|]*$O_S)?$p")
++}
++function Own-Late {      # true when the hook's time is nearly over
++  return ([DateTime]::Now - $script:OwnSince).TotalSeconds -ge 7
++}
++function Own-Edit([string]$json) {      # the reason to refuse the call in the hook's JSON, when a line the user told would be lost without their answer; or ''
++  $late = 'not run. Ask mode is on, and this is more than could be checked in time for the lines the user told. Do it in smaller parts.'
++  if ((Setting 'mode' 'auto') -cne 'ask') { return '' }
++  if ($json.Length -gt 500000) { return $late }
++  $at = { param($t, $k) [regex]::Match($t, "`"$k`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value }
++  $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
++  # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
++  if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
++  if ($shell) {
++    # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
++    $cmd = Own-Bare (& $at $json 'command')
++    $names = "CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(\A|[^A-Za-z])env$O_S"      # PowerShell takes them in any capitals
++    if (($cmd.Contains('si.sh') -and $cmd -cmatch $names) -or ((Has $cmd 'si\.ps1') -and (Has $cmd $names)) -or $cmd.Contains('agent-notes.sh')) {
++      return 'not run. Ask mode is on. In Claude Code notes are changed with "si.sh note", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save.'
++    }
++    $dir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR.Replace('\', '/') } else { (& $at $json 'cwd').Replace('\\', '/') }
++    $files = @(foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { $l = @([IO.Directory]::GetFiles($d) | ForEach-Object { $_.Replace('\', '/') } | Where-Object { $_ -cmatch '/[^./][^/]*\.md\z' }); [Array]::Sort($l, [StringComparer]::Ordinal); $l } })
++    if ($dir) {
++      $files += "$dir/CLAUDE.local.md"; $top = $dir.TrimEnd('/'); while ($top -and -not (Test-Path -LiteralPath "$top/.git")) { $k = $top.LastIndexOf('/'); $top = if ($k -gt 0) { $top.Substring(0, $k) } }
++      if ($top -and $top -ne $dir.TrimEnd('/')) { $files += "$top/CLAUDE.local.md" }
++    }
++  } else { $files = @((& $at $json 'file_path').Replace('\\', '/')) }
++  foreach ($f in $files) {
++    $name = $f.Substring($f.LastIndexOf('/') + 1); if (-not $f -or -not [IO.File]::Exists($f)) { continue }
++    $all = @(Lines $f); if ($name -ne 'CLAUDE.local.md' -and -not ($all.Count -and $all[0].Contains($MARK))) { continue }
++    if ($shell) {
++      if (Own-Late) { return $late }
++      $d = if ($f.StartsWith("$RULES/", [StringComparison]::Ordinal)) { '.claude/rules' } elseif ($f.StartsWith("$COLD/", [StringComparison]::Ordinal)) { 'self-improve/notes' } else { '' }
++      if (-not (Own-Shell $cmd $name $d)) { continue }
++      $text = ''
++    } elseif ($tool -ceq 'Write') { $text = & $at $json 'content' }
++    else {      # Edit, and MultiEdit with its list: every old text in turn, as the tool will do it
++      $text = -join @($all | ForEach-Object { (Own-Json $_) + '\n' }); $left = $json; $here = $json
++      while (($k = $left.IndexOf('"old_string"', [StringComparison]::Ordinal)) -ge 0) {
++        if (Own-Late) { return $late }
++        $left = $left.Substring($k + 12); if ($tool -cne 'Edit') { $here = '"old_string"' + $left }
++        $old = & $at $here 'old_string'; $new = & $at $here 'new_string'; $k = if ($old) { $text.IndexOf($old, [StringComparison]::Ordinal) } else { -1 }
++        if ($k -lt 0) { continue }
++        $text = if ($here -cmatch "`"replace_all`"$O_S*:$O_S*true") { $text.Replace($old, $new) } else { $text.Substring(0, $k) + $new + $text.Substring($k + $old.Length) }
++      }
++    }
++    foreach ($l in $all) {      # each line that would go has to be one the user asked about
++      if (-not (Own-Line $l)) { continue }
++      if (Own-Late) { return $late }
++      if (Own-Has $text $l) { continue }
++      if ($null -eq $talk) { $talk = $sid -and (Own-Talk $sid) }
++      if ($talk -and (Own-Request $l ($name -creplace '\.md\z', ''))) { continue }
++      return "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: `"$(Own-Shown $l)`". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer `"<their words>`". Other lines of the file can still be edited."
++    }
++  }
++  return ''
++}
+diff --git a/hooks/win/secret-guard.ps1 b/hooks/win/secret-guard.ps1
+index c64c01d7..0ad5bab3 100644
+--- a/hooks/win/secret-guard.ps1
++++ b/hooks/win/secret-guard.ps1
+@@ -2,6 +2,7 @@
+ # It reads the hook's JSON from stdin and refuses, by printing a decision, a call that would write something like a secret into the notes, the
+ # personal skills, the plugin's own folder, CLAUDE.local.md or Claude Code's own memory. It never prints the secret and always exits 0.
+ # Stricter than the bash script in two things: every kind of blank counts as one, and a text whose check fails is refused, as one that takes too long is.
++# In ask mode it also refuses a call that would lose a line the user told, without their answer: own.ps1.
+ #   secret-guard.ps1 --self-test     the cases of the bash script's own self-test
+ #   secret-guard.ps1 --copilot       the hook of VS Code's Copilot, see copilot.ps1
+ param([string]$Mode)
+@@ -43,6 +44,14 @@ function Get-Refusal([string]$json) {      # the reason to refuse the call, or '
+   return "self-improve secret guard: blocked. The text about to be written to a notes, skill or log file looks like it contains $kind. Never save secret values there. Save where the secret lives instead (the name of the env var, or the vault path) and tell the user in one line that the value itself was not saved. If it is a real secret, do not try another way to write it and do not suggest switching the guard off, also when the user asked for it: they can put it in a file themselves. Only if it is not a secret at all (a false alarm), tell the user what was blocked; for that case they can switch the guard off with the line 'secret_guard: off' in ~/.claude/self-improve/settings.md."
+ }
+ 
++function Test-Ask {      # does the user want to be asked before a note is written
++  foreach ($h in $env:HOME, $env:USERPROFILE) {
++    $m = ''; try { if ($h) { foreach ($l in [IO.File]::ReadAllText("$h/.claude/self-improve/settings.md").Split([char]10)) { if ($l -cmatch '^\s*-?\s*mode:\s*(.*\S)') { $m = $Matches[1] } } } } catch { }
++    if ($m -ceq 'ask') { return $true }
++  }
++  return $false
++}
++
+ if ($Mode -ceq '--self-test') {
+   $n = 0; $bad = 0; $on = $false; $a = 'ABCDEFGHIJKLMNOPQRSTUVWX'; $b = 'ABCDEFGH01234567'
+   foreach ($l in [IO.File]::ReadAllLines("$PSScriptRoot/../secret-guard.sh")) {
+@@ -60,8 +69,14 @@ if ($Mode -ceq '--self-test') {
+ 
+ $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
+ if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
+-if ($json -and -not (Test-GuardOff)) {
+-  $why = Get-Refusal $json
+-  if ($why) { [Console]::Out.WriteLine('{' + $(if ($Mode) { '"permissionDecision":"deny","permissionDecisionReason":"' + $why + '",' }) + '"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"' + $why + '"}}') }
++$why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
++if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh')) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
++  try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
++  if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
++}
++if ($why) {
++  $no = '"permissionDecision":"deny","permissionDecisionReason":"' + $why + '"'
++  $b = (New-Object Text.UTF8Encoding($false)).GetBytes('{' + $(if ($Mode) { "$no," }) + '"hookSpecificOutput":{"hookEventName":"PreToolUse",' + $no + "}}`n")
++  $o = [Console]::OpenStandardOutput(); $o.Write($b, 0, $b.Length); $o.Flush()
+ }
+ exit 0
+diff --git a/hooks/win/si.ps1 b/hooks/win/si.ps1
+index 829d6a57..917b960d 100644
+--- a/hooks/win/si.ps1
++++ b/hooks/win/si.ps1
+@@ -93,6 +93,7 @@ function Heading([string]$name) {
+   return @("<!-- $MARK -->", $title)
+ }
+ function Norm([string]$p) { return (($p.Replace('\', '/') -replace '/{2,}', '/').ToLowerInvariant() -replace '^/([a-z])(?=/|$)', '$1:').TrimEnd('/') }
++function Clean-Id([string]$s) { $s = $s -creplace '[^A-Za-z0-9_-]', ''; return $s.Substring(0, [Math]::Min(80, $s.Length)) }
+ function Test-Paused([string]$sid) { return $sid -and ([string]@(Lines "$SI/paused/$sid")[0]).StartsWith('paused', [StringComparison]::Ordinal) }
+ function Real([string]$p) {      # PATH with every link in it followed, as far as that goes; short names such as RUNNER~1 stay
+   $p = $p.Replace('\', '/').TrimEnd('/'); $left = 40
+@@ -144,6 +145,17 @@ function Get-RepoFile([string]$dir) {      # the CLAUDE.local.md of this repo, w
+   return @{ file = "$top/CLAUDE.local.md" }
+ }
+ 
++function Get-AgentsMd([string]$dir) {      # before the first CLAUDE.local.md in DIR: with one, Claude Code no longer loads AGENTS.md by itself (agents_md in lib/note.sh). The lines that load it again, and one in a folder further up
++  $ag = @(); $above = ''; $mine = Norm (Real "$H/.claude/CLAUDE.md"); $d = $dir
++  while ($d) {
++    foreach ($s in 'CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md') { if ([IO.File]::Exists("$d/$s") -and (Norm (Real "$d/$s")) -cne $mine) { return @{ lines = @(); above = '' } } }      # one of these: it was not loaded before either
++    foreach ($s in 'AGENTS.md', '.claude/AGENTS.md') { if ([IO.File]::Exists("$d/$s")) { if ($d -ceq $dir) { $ag += "@$s" } elseif (-not $above) { $above = "$d/$s" } } }
++    $k = $d.LastIndexOf('/'); $d = if ($k -gt 0) { $d.Substring(0, $k) }
++  }
++  if (($ag.Count -or $above) -and [IO.File]::Exists("$H/.claude/settings.json") -and [IO.File]::ReadAllText("$H/.claude/settings.json") -cmatch '"instructionFiles"\s*:\s*"([^"]*)"' -and $Matches[1] -cne 'claude-md-or-agents-md') { return @{ lines = @(); above = '' } }      # the user chose which of the two files load
++  return @{ lines = $ag; above = $above }
++}
++
+ # ---------- the history: "@ID DATE OP LINE UNDOES WHERE", then "-old", "+new", " what else an emptied file held", "=its form"; see lib/history.sh ----------
+ function Read-History {
+   $script:HI = @(Lines $HIST); $script:NEW = @(); $script:MAX = 0; $script:E = @()
+@@ -187,12 +199,12 @@ function Put-Note($t, $n) {      # write the lines, or take a topic file away th
+ # ---------- commands ----------
+ function Invoke-Note {
+   $where = [string]$rest[0]; $o = @{ found = ''; replace = ''; remove = ''; from = ''; alone = ''; with = ''; session = ''; answer = ''; dir = $PWD.ProviderPath }; $ok = $false; $asked = $false
+-  for ($i = 1; $i -lt $rest.Count; $i++) {      # --answer, --alone and --with are known, so that the command runs; nothing is done with them here
++  for ($i = 1; $i -lt $rest.Count; $i++) {      # --alone and --with are known, so that the command runs; nothing is done with them here
+     if ($rest[$i] -cmatch '^--(found|replace|remove|from|alone|with|session|dir|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] }
+     elseif ($rest[$i] -ceq '--ok') { $ok = $true } elseif ($rest[$i] -ceq '--asked') { $asked = $true }
+-    else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--asked], with the fact piped in." }
++    else { return "Not saved: unknown option $($rest[$i]). Usage: si.ps1 note <topic|repo> [--found `"<check>`"] [--replace `"<part of the old line>`"] [--remove `"<part of the line>`"] [--from `"<where it came from>`"] [--ok] [--answer `"<the user's words>`"] [--asked], with the fact piped in." }
+   }
+-  $sid = $o.session -creplace '[^A-Za-z0-9_-]', ''
++  $sid = Clean-Id $o.session
+   $dir = $o.dir.Replace('\', '/'); if ($dir -cmatch '^[a-z]:') { $dir = $dir.Substring(0, 1).ToUpperInvariant() + $dir.Substring(1) }
+   $refuse = { param($x) "Not saved: $($x[0]). If the user asked in so many words for this one thing to be remembered, run the command again with --asked." }
+   $off = Test-Off $sid $dir
+@@ -225,10 +237,11 @@ function Invoke-Note {
+   $src = if ($o.found) { "found by Claude, check: ``$($o.found)``" } else { 'told by user' }
+   $new = @($facts | ForEach-Object { "- $_ ($($TODAY.Substring(0, 7)), $src)" })
+   $t = Where-Is $topic
+-  if ((Setting 'mode' 'auto') -ceq 'ask' -and -not $ok) {
++  $mode = Setting 'mode' 'auto'
++  if ($mode -ceq 'ask' -and -not $ok) {
+     if ($o.remove) { "Proposed: remove the line containing `"$($o.remove)`" -> $($t.shown)" }
+     else { foreach ($l in $new) { "Proposed: $($l.Substring(2)) -> $($t.shown)" + $(if ($o.replace) { " (replacing the line containing `"$($o.replace)`")" }) } }
+-    return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees.'
++    return 'Ask mode: nothing was written. End your reply with the Proposed line and run this again with --ok after the user agrees' + $(if ($o.replace + $o.remove) { ', and with --answer "<their words>" when the old line is one they told you' }) + '.'
+   }
+ 
+   if (-not (Lock-Notes)) { return 'Not saved: another session is writing notes and did not finish. Try again.' }
+@@ -246,6 +259,9 @@ function Invoke-Note {
+         return
+       }
+       $k = $hits[0]
++      if ($mode -ceq 'ask' -and (Own-Line $n.lines[$k]) -and -not (Own-Asked $o.answer $sid $n.lines[$k] $(if (-not $t.repo) { $topic }))) {
++        return "Not changed: the user told you this line, and in ask mode it changes only after their answer: `"$(Own-Shown $n.lines[$k])`" ($($t.shown)). $($script:WHY)"
++      }
+     }
+     Read-History; $script:MAX++
+     if ($o.remove) {
+@@ -255,6 +271,8 @@ function Invoke-Note {
+       return "Removed: $(Fact $old) -> $($t.shown)" + $(if ($left) { ' (the file held nothing else and is gone)' })
+     }
+     if (-not [IO.File]::Exists($t.file) -and -not $t.repo) { $n.lines = Heading $t.name }
++    $ag = if ($t.repo -and -not (Test-Path -LiteralPath $t.file)) { Get-AgentsMd ($t.file -creplace '/[^/]*\z', '') } else { @{ lines = @(); above = '' } }
++    if ($ag.lines.Count) { $n.lines = @($ag.lines) + '' }
+     $said = @(); $logged = @(); $from = if ($o.from) { " (from $($o.from))" } else { '' }
+     foreach ($l in $new) {
+       $f = Fact $l; $there = $false
+@@ -271,6 +289,8 @@ function Invoke-Note {
+     if ($logged.Count) { Write-Note $t.file $n.lines $n; Save-History; $logged | ForEach-Object { Add-Log $_ } }
+   } finally { [IO.File]::Delete("$SI/note.lock") }
+   $said
++  if ($ag.lines.Count) { "Say so in half a sentence: CLAUDE.local.md is new, and with one Claude Code no longer loads this repo's AGENTS.md by itself. Its first line, $($ag.lines -join ' '), loads it as before." }
++  if ($ag.above) { "Say so in one sentence: this repo now has a CLAUDE.local.md, and with one Claude Code no longer loads $($ag.above) here. In /config, Project instructions: claude-md-and-agents-md loads both." }
+   if ($off) { $off[1] }
+   $all = @($n.lines | Where-Object { Test-Fact $_ })
+   if ($all.Count -gt [int]$cap) { "Note for your reply: $($t.shown) now holds $($all.Count) notes, over the cap of $cap. Say so in the Saved line and mention the notes check." }
+@@ -293,7 +313,8 @@ function Invoke-History {
+ }
+ function Test-Counts($a, $b, [int]$want) { return $a.where -ceq $b.where -and $a.undoes -le $want -and -not $script:GONE[$a.id] }      # does change a, later than b in the same file, still count
+ function Invoke-Undo {
+-  $left = @(); for ($i = 0; $i -lt $rest.Count; $i++) { if ($rest[$i] -cmatch '^--(session|answer)$') { $i++ } else { $left += [string]$rest[$i] } }; $rest = $left
++  $o = @{ session = ''; answer = '' }; $left = @(); for ($i = 0; $i -lt $rest.Count; $i++) { if ($rest[$i] -cmatch '^--(session|answer)$') { $o[$Matches[1]] = [string]$rest[++$i] } else { $left += [string]$rest[$i] } }; $rest = $left
++  $ask = (Setting 'mode' 'auto') -ceq 'ask' -and "$($o.session)$env:CLAUDE_CODE_SESSION_ID$env:CLAUDECODE"      # typed by the user in a terminal, there is no session
+   if ([string]$rest[0] -cnotmatch '^[0-9]{0,9}$') { return 'Use: undo, or undo <number> with a number that history shows.' }
+   if (-not (Lock-Notes)) { return 'Not undone: another session is writing notes and did not finish. Try again.' }
+   try {
+@@ -311,6 +332,9 @@ function Invoke-Undo {
+       if ($e.op -ceq 'remove') { continue }
+       $t = Where-Is $e.where
+       if ((Read-Note $t.file).lines -cnotcontains $e.new) { return "Not undone: `"$(Fact $e.new)`" is not in $($t.shown) any more as it was saved. It was changed or removed since; history shows what came after change $want." }
++      if ($ask -and (Own-Line $e.new) -and -not (Own-Asked $o.answer $o.session $e.new ($t.name -creplace '\.md\z', '') $true ([string]$rest[0]))) {
++        return "Not undone: the user told you this line, and in ask mode it goes only when they say so: `"$(Own-Shown $e.new)`" ($($t.shown)). $($script:WHY)"
++      }
+     }
+     $script:MAX++
+     foreach ($i in $ids) {
+@@ -352,7 +376,7 @@ function Invoke-Undo {
+   } finally { [IO.File]::Delete("$SI/note.lock") }
+ }
+ function Invoke-Pause([string]$word) {
+-  $sid = ([string]$rest[0]) -creplace '[^A-Za-z0-9_-]', ''
++  $sid = Clean-Id $rest[0]
+   if (-not $sid) { return 'self-improve: no session id given, nothing written' }
+   $held = $word -ceq 'paused' -and (Lock-Notes)      # so that no note is written after this has answered
+   try { [void][IO.Directory]::CreateDirectory("$SI/paused"); [IO.File]::WriteAllText("$SI/paused/$sid", "$word $TODAY`n") } finally { if ($held) { [IO.File]::Delete("$SI/note.lock") } }
+@@ -363,6 +387,9 @@ function Invoke-Pause([string]$word) {
+ function Read-Hook { $script:HOOK = (New-Object IO.StreamReader([Console]::OpenStandardInput(), (New-Object Text.UTF8Encoding($false)))).ReadToEnd() }      # as bytes: the console's own encoding is an old code page
+ function Field([string]$k) { return [regex]::Match($script:HOOK, "`"$k`"\s*:\s*`"((?>[^`"\\]+|\\.)*)`"").Groups[1].Value.Replace('\\', '/') }
+ function Say([string]$t) { $b = $UTF8.GetBytes($t.TrimEnd() + "`n"); $o = [Console]::OpenStandardOutput(); $o.Write($b, 0, $b.Length); $o.Flush() }
++function Mark-Session([string]$sid, [int]$days) {      # that there is such a session, for win/own.ps1. The marks go after a week, and DAYS more
++  if ($sid -and [IO.Directory]::Exists($SI)) { try { [void][IO.Directory]::CreateDirectory("$SI/fails"); [IO.File]::WriteAllText("$SI/fails/$sid.at", ''); [IO.File]::SetLastWriteTimeUtc("$SI/fails/$sid.at", [DateTime]::UtcNow.AddDays($days)) } catch { } }
++}
+ function Get-Welcome([string]$here) {      # on the first session: the settings file, and the text that shows the welcome with the line HERE in it
+   $first = -not [IO.File]::Exists($SETTINGS) -and -not [IO.File]::Exists($LOG) -and -not [IO.File]::Exists("$RULES/self-improve-state.md")
+   if ($first) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { foreach ($f in [IO.Directory]::GetFiles($d, '*.md')) { if (Test-Managed $f) { $first = $false } } } } }
+@@ -383,18 +410,21 @@ self-improve: this computer has no Git Bash. Where one of its skills says ``bash
+ '@ | & "$me" note <topic> --session <session id>
+ Only note, history, undo, pause and resume are there. For another command do what the skill says for a computer without bash; if it says nothing, tell the user in one line that this needs Git for Windows (https://git-scm.com/downloads/win). Otherwise do not mention any of this.
+ "@
++  if ([IO.Directory]::Exists("$SI/fails")) { foreach ($f in [IO.Directory]::GetFiles("$SI/fails")) { if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($f)).TotalDays -ge 8) { try { [IO.File]::Delete($f) } catch { } } } }      # marks of old sessions, as the bash script does
+   $w = Get-Welcome 'This computer has no Git Bash: saving, undo and the check for secrets work, the weekly digest and some other parts need Git for Windows.'
+   if ($w) { $text += "`n`n$w" }
+   Say $text
+ }
+ function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
+-  Read-Hook; $repo = Off-Repo (Field 'cwd')
+-  if (Test-Paused ((Field 'session_id') -creplace '[^A-Za-z0-9_-]', '')) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
++  Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
++  Mark-Session $sid 0
++  if (Test-Paused $sid) { $off = 'saving is paused for this session' } elseif ($repo) { $off = "saving is switched off for this repo ($repo)" } else { $off = '' }
+   if ($off) { Say "self-improve: $off at the user's request. Write nothing to notes, skills, the change log or the state file, and do not bring the plugin up. If the user tells you a fact you would normally save, add the one line ``Not saved: $off.`` and nothing more about it. One exception: if the user explicitly asks you to remember or save something, save that one thing with the note command and its ``--asked`` option, and end with the lines it prints." }
+   else { Say ((Shared 'FALLBACK_HEAD') + (Shared 'FALLBACK_TAIL') + (Shared 'SILENCE')) }
+ }
+ 
+ try {
++  if ($cmd -cin 'note', 'undo', 'own-edit') { . "$PSScriptRoot/own.ps1" }
+   switch -CaseSensitive ($cmd) {
+     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
+     'session-start' { Invoke-SessionStart }
+@@ -405,6 +435,7 @@ try {
+     'undo' { Invoke-Undo }
+     'pause' { Invoke-Pause 'paused' }
+     'resume' { Invoke-Pause 'resumed' }
++    'own-edit' { $script:OwnSince = $args[2]; Own-Edit ([string]$args[1]) }      # called by secret-guard.ps1 in ask mode: why the call has to be refused, or ''
+     'try-skill' { "The steps cannot be tried here: that needs Git for Windows. In ask mode show the draft and wait for the user's OK. Then move its folder from ~/.claude/self-improve/drafts/ to ~/.claude/skills/ yourself, and tell the user that no step was tried." }
+     'checked' { 'Checks are not counted here: that needs Git for Windows. Set the month of the lines Claude found to this one yourself, in their file.' }
+     'sync' { 'Notes are not kept in step with other computers here: that needs Git for Windows (https://git-scm.com/downloads/win). Nothing was sent or fetched; what is saved here stays here.'; exit 64 }

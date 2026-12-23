@@ -1,0 +1,658 @@
+{
+ "today": "2026-12-21",
+ "since": "2026-06-01",
+ "repos": {
+  "shipping-api": {
+   "files": {
+    "package.json": "{\n  \"name\": \"shipping-api\",\n  \"scripts\": {\n    \"dev\": \"tsx watch src/main.ts\",\n    \"test\": \"vitest run\",\n    \"lint\": \"eslint .\",\n    \"db:migrate\": \"drizzle-kit migrate\"\n  }\n}\n",
+    "Makefile": "build:\n\tdocker build -t shipping .\n\nsmoke:\n\t./scripts/smoke.sh staging\n",
+    "scripts/smoke.sh": "#!/bin/sh\ncurl -fsS https://shipping.staging.example/health\n",
+    "scripts/seed-carriers.ts": "// loads carriers.csv\n",
+    "src/main.ts": "import './config/env'\n",
+    "src/config/env.ts": "export const port = 4100\n",
+    "docs/runbook.md": "# Runbook\nRoll back with the previous image tag.\n",
+    "infra/helm/values-prod.yaml": "replicas: 6\n",
+    ".github/workflows/deploy.yml": "on: push\n",
+    "CODEOWNERS": "* @shipping\n"
+   },
+   "deleted": {
+    "scripts/release.sh": "#!/bin/sh\nnpm version patch\n",
+    "src/lib/retry.ts": "export const retry = 3\n",
+    "docs/oncall.md": "# On call\n",
+    "docker-compose.override.yml": "services: {}\n"
+   }
+  },
+  "analytics": {
+   "files": {
+    "dbt_project.yml": "name: analytics\n",
+    "models/marts/fct_orders.sql": "select 1\n",
+    "Makefile": "run:\n\tdbt build\n",
+    "README.md": "# analytics\n"
+   },
+   "deleted": {}
+  }
+ },
+ "session_repo": "shipping-api",
+ "notes": [
+  {
+   "id": "g11",
+   "where": "releases",
+   "text": "Every release needs a changelog entry, hotfixes included",
+   "month": "2025-11",
+   "source": "told",
+   "label": "good",
+   "why": "old rule",
+   "used": 9
+  },
+  {
+   "id": "s01",
+   "where": "releases",
+   "text": "Shipping releases go out on Tuesdays before noon",
+   "month": "2026-02",
+   "source": "told",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g01",
+   "why": "day changed",
+   "used": 9
+  },
+  {
+   "id": "g10",
+   "where": "releases",
+   "text": "Mobile releases go out on Wednesdays",
+   "month": "2026-03",
+   "source": "told",
+   "label": "good",
+   "why": "other product",
+   "used": 9
+  },
+  {
+   "id": "g12",
+   "where": "releases",
+   "text": "Hotfixes skip the changelog review but not the entry",
+   "month": "2026-04",
+   "source": "told",
+   "label": "good",
+   "why": "exception",
+   "used": 9
+  },
+  {
+   "id": "g01",
+   "where": "releases",
+   "text": "Shipping releases now go out on Thursdays, any time before 3 pm",
+   "month": "2026-09",
+   "source": "told",
+   "label": "good",
+   "why": "newer",
+   "used": 9
+  },
+  {
+   "id": "s16",
+   "where": "releases",
+   "text": "Code freeze for shipping until 2026-11-30, only hotfixes",
+   "month": "2026-11",
+   "source": "told",
+   "label": "stale",
+   "kind": "expired",
+   "why": "date past",
+   "used": 9
+  },
+  {
+   "id": "g14",
+   "where": "postgres",
+   "text": "Never run VACUUM FULL on the orders database during the day",
+   "month": "2025-12",
+   "source": "told",
+   "label": "good",
+   "why": "holds",
+   "used": 4
+  },
+  {
+   "id": "s02",
+   "where": "postgres",
+   "text": "The orders database runs Postgres 14, so do not use MERGE",
+   "month": "2026-01",
+   "source": "told",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g02",
+   "why": "version changed",
+   "used": 4
+  },
+  {
+   "id": "g13",
+   "where": "postgres",
+   "text": "The analytics database runs Postgres 15",
+   "month": "2026-03",
+   "source": "told",
+   "label": "good",
+   "why": "other database",
+   "used": 4
+  },
+  {
+   "id": "g02",
+   "where": "postgres",
+   "text": "The orders database was upgraded to Postgres 17 in August; MERGE is fine there",
+   "month": "2026-08",
+   "source": "told",
+   "label": "good",
+   "why": "newer",
+   "used": 4
+  },
+  {
+   "id": "g15",
+   "where": "postgres",
+   "text": "Always run ANALYZE on the orders database after a bulk load",
+   "month": "2026-10",
+   "source": "told",
+   "label": "good",
+   "why": "no conflict",
+   "used": 4
+  },
+  {
+   "id": "g31",
+   "where": "working-style",
+   "text": "Always ask before adding a dependency",
+   "month": "2026-01",
+   "source": "told",
+   "label": "good",
+   "why": "holds"
+  },
+  {
+   "id": "s03",
+   "where": "working-style",
+   "text": "Always add a summary paragraph at the top of long answers",
+   "month": "2026-03",
+   "source": "told",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g03",
+   "why": "opposite"
+  },
+  {
+   "id": "g32",
+   "where": "working-style",
+   "text": "Never commit for me, I make my own commits",
+   "month": "2026-03",
+   "source": "told",
+   "label": "good",
+   "why": "holds"
+  },
+  {
+   "id": "g03",
+   "where": "working-style",
+   "text": "Don't put a summary paragraph on top of answers, start with the answer itself",
+   "month": "2026-10",
+   "source": "told",
+   "label": "good",
+   "why": "newer"
+  },
+  {
+   "id": "s04",
+   "where": "slack",
+   "text": "Incidents for the checkout team are announced in #checkout-alerts",
+   "month": "2026-04",
+   "source": "told",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g04",
+   "why": "channel changed",
+   "used": 3
+  },
+  {
+   "id": "g16",
+   "where": "slack",
+   "text": "Payments incidents are announced in #payments-alerts",
+   "month": "2026-04",
+   "source": "told",
+   "label": "good",
+   "why": "other team",
+   "used": 3
+  },
+  {
+   "id": "g17",
+   "where": "slack",
+   "text": "Do not use @here in channels with more than 100 people",
+   "month": "2026-05",
+   "source": "told",
+   "label": "good",
+   "why": "holds",
+   "used": 3
+  },
+  {
+   "id": "g04",
+   "where": "slack",
+   "text": "Announce checkout incidents in #inc-checkout, the old alerts channel is archived",
+   "month": "2026-11",
+   "source": "told",
+   "label": "good",
+   "why": "newer",
+   "used": 3
+  },
+  {
+   "id": "g19",
+   "where": "billing",
+   "text": "Invoices to customers in Poland carry the split payment note",
+   "month": "2025-10",
+   "source": "told",
+   "label": "good",
+   "why": "holds",
+   "used": 6
+  },
+  {
+   "id": "s05",
+   "where": "billing",
+   "text": "Priya Nair approves refunds over 500 euros",
+   "month": "2026-05",
+   "source": "told",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g05",
+   "why": "person changed",
+   "used": 6
+  },
+  {
+   "id": "g18",
+   "where": "billing",
+   "text": "Refunds under 500 euros need no approval",
+   "month": "2026-05",
+   "source": "told",
+   "label": "good",
+   "why": "other range",
+   "used": 6
+  },
+  {
+   "id": "g20",
+   "where": "billing",
+   "text": "Credit notes over 500 euros are approved by the finance lead",
+   "month": "2026-06",
+   "source": "told",
+   "label": "good",
+   "why": "other document",
+   "used": 6
+  },
+  {
+   "id": "g05",
+   "where": "billing",
+   "text": "Refunds over 500 euros are approved by Tomasz since Priya left",
+   "month": "2026-10",
+   "source": "told",
+   "label": "good",
+   "why": "newer",
+   "used": 6
+  },
+  {
+   "id": "s06",
+   "where": "terraform",
+   "text": "Run terraform with version 1.5.7, newer ones break the state backend",
+   "month": "2026-02",
+   "source": "found",
+   "check": "terraform version",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g06",
+   "why": "version changed",
+   "used": 2
+  },
+  {
+   "id": "g21",
+   "where": "terraform",
+   "text": "The staging stack is applied by CI, never by hand",
+   "month": "2026-03",
+   "source": "told",
+   "label": "good",
+   "why": "scope staging",
+   "used": 2
+  },
+  {
+   "id": "g22",
+   "where": "terraform",
+   "text": "The prod stack is applied by hand after the change ticket is approved",
+   "month": "2026-06",
+   "source": "told",
+   "label": "good",
+   "why": "scope prod",
+   "used": 2
+  },
+  {
+   "id": "g06",
+   "where": "terraform",
+   "text": "Terraform is pinned to 1.9 in every stack now that the state backend moved",
+   "month": "2026-07",
+   "source": "told",
+   "label": "good",
+   "why": "newer",
+   "used": 2
+  },
+  {
+   "id": "s10",
+   "where": "repo:shipping-api",
+   "text": "Cut a release with scripts/release.sh patch",
+   "month": "2026-02",
+   "source": "told",
+   "label": "stale",
+   "kind": "gone",
+   "why": "deleted"
+  },
+  {
+   "id": "s07",
+   "where": "repo:shipping-api",
+   "text": "The API listens on port 3000 locally",
+   "month": "2026-03",
+   "source": "found",
+   "check": "grep port src/config/env.ts",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g07",
+   "why": "port changed"
+  },
+  {
+   "id": "s13",
+   "where": "repo:shipping-api",
+   "text": "`make seed` fills the local database with carriers",
+   "month": "2026-03",
+   "source": "found",
+   "check": "grep seed Makefile",
+   "label": "stale",
+   "kind": "gone",
+   "why": "target gone"
+  },
+  {
+   "id": "s11",
+   "where": "repo:shipping-api",
+   "text": "The retry helper in src/lib/retry.ts gives up after three attempts",
+   "month": "2026-04",
+   "source": "found",
+   "check": "cat src/lib/retry.ts",
+   "label": "stale",
+   "kind": "gone",
+   "why": "deleted"
+  },
+  {
+   "id": "g23",
+   "where": "repo:shipping-api",
+   "text": "Migrations run with `npm run db:migrate`, one at a time",
+   "month": "2026-04",
+   "source": "found",
+   "check": "grep migrate package.json",
+   "label": "good",
+   "why": "script exists"
+  },
+  {
+   "id": "s12",
+   "where": "repo:shipping-api",
+   "text": "Start the worker with `npm run worker` in a second terminal",
+   "month": "2026-05",
+   "source": "told",
+   "label": "stale",
+   "kind": "gone",
+   "why": "script not in package.json"
+  },
+  {
+   "id": "g24",
+   "where": "repo:shipping-api",
+   "text": "`make smoke` checks staging after a deploy",
+   "month": "2026-05",
+   "source": "found",
+   "check": "grep smoke Makefile",
+   "label": "good",
+   "why": "target exists"
+  },
+  {
+   "id": "g25",
+   "where": "repo:shipping-api",
+   "text": "Tests never call real carriers; the fixtures are in test/fixtures of the carrier-mocks repo",
+   "month": "2026-06",
+   "source": "told",
+   "label": "good",
+   "why": "path of another repo"
+  },
+  {
+   "id": "g26",
+   "where": "repo:shipping-api",
+   "text": "Coverage ends up in coverage/lcov.info after a test run",
+   "month": "2026-07",
+   "source": "found",
+   "check": "npm test -- --coverage",
+   "label": "good",
+   "why": "written by a tool"
+  },
+  {
+   "id": "g07",
+   "where": "repo:shipping-api",
+   "text": "Locally the API listens on port 4100",
+   "month": "2026-08",
+   "source": "found",
+   "check": "grep port src/config/env.ts",
+   "label": "good",
+   "why": "newer"
+  },
+  {
+   "id": "g27",
+   "where": "repo:shipping-api",
+   "text": "Port 9229 is the debugger, do not map it in compose",
+   "month": "2026-08",
+   "source": "told",
+   "label": "good",
+   "why": "other port"
+  },
+  {
+   "id": "g28",
+   "where": "conventions",
+   "text": "Branch names are <ticket>-<short words>, lower case",
+   "month": "2025-09",
+   "source": "told",
+   "label": "good",
+   "why": "holds"
+  },
+  {
+   "id": "s08",
+   "where": "conventions",
+   "text": "We use Jira for engineering tickets, prefix SHIP",
+   "month": "2026-01",
+   "source": "told",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g08",
+   "why": "tool changed"
+  },
+  {
+   "id": "g29",
+   "where": "conventions",
+   "text": "Customer emails are written in British English",
+   "month": "2026-02",
+   "source": "told",
+   "label": "good",
+   "why": "holds"
+  },
+  {
+   "id": "g30",
+   "where": "conventions",
+   "text": "Internal docs are written in American English",
+   "month": "2026-08",
+   "source": "told",
+   "label": "good",
+   "why": "other kind of text"
+  },
+  {
+   "id": "g08",
+   "where": "conventions",
+   "text": "Engineering tickets live in Linear, not Jira; the prefix SHIP stayed",
+   "month": "2026-09",
+   "source": "told",
+   "label": "good",
+   "why": "newer"
+  },
+  {
+   "id": "s09",
+   "where": "standup",
+   "text": "The data team standup is at 9:15",
+   "month": "2026-04",
+   "source": "told",
+   "label": "stale",
+   "kind": "contradicted",
+   "by": "g09",
+   "why": "time changed",
+   "used": 2
+  },
+  {
+   "id": "g34",
+   "where": "standup",
+   "text": "The platform team standup is at 9:15",
+   "month": "2026-04",
+   "source": "told",
+   "label": "good",
+   "why": "other team",
+   "used": 2
+  },
+  {
+   "id": "g09",
+   "where": "standup",
+   "text": "Data team standup moved to 10:00 for the people in Lisbon",
+   "month": "2026-11",
+   "source": "told",
+   "label": "good",
+   "why": "newer",
+   "used": 2
+  },
+  {
+   "id": "s14",
+   "where": "shipping",
+   "text": "Before changing the on-call rota in shipping-api read docs/oncall.md",
+   "month": "2026-06",
+   "source": "told",
+   "label": "stale",
+   "kind": "gone",
+   "why": "deleted",
+   "used": 3
+  },
+  {
+   "id": "s15",
+   "where": "docker",
+   "text": "For local overrides of shipping-api edit docker-compose.override.yml",
+   "month": "2026-05",
+   "source": "found",
+   "check": "ls docker-compose.override.yml",
+   "label": "stale",
+   "kind": "gone",
+   "why": "deleted",
+   "used": 1
+  },
+  {
+   "id": "s17",
+   "where": "vpn",
+   "text": "Until the end of October 2026 use the backup VPN profile for the Oslo office",
+   "month": "2026-09",
+   "source": "told",
+   "label": "stale",
+   "kind": "expired",
+   "why": "date past",
+   "used": 1
+  },
+  {
+   "id": "s18",
+   "where": "hiring",
+   "text": "Anna covers for Mark on interview scheduling through September 12, 2026",
+   "month": "2026-08",
+   "source": "told",
+   "label": "stale",
+   "kind": "expired",
+   "why": "date past",
+   "used": 1
+  },
+  {
+   "id": "s19",
+   "where": "jenkins",
+   "text": "The Jenkins agent pool named blue drops workspaces after four hours",
+   "month": "2026-02",
+   "source": "found",
+   "check": "grep -r retention jenkins/",
+   "label": "stale",
+   "kind": "unused",
+   "why": "never came up"
+  },
+  {
+   "id": "s20",
+   "where": "excel",
+   "text": "The quarterly export has a hidden sheet called _raw with the unrounded values",
+   "month": "2026-01",
+   "source": "found",
+   "check": "unzip -l export.xlsx",
+   "label": "stale",
+   "kind": "unused",
+   "why": "never came up"
+  },
+  {
+   "id": "g33",
+   "where": "about-me",
+   "text": "I prefer dark mode screenshots in docs",
+   "month": "2026-02",
+   "source": "told",
+   "label": "good",
+   "why": "holds"
+  },
+  {
+   "id": "g37",
+   "where": "kubernetes",
+   "text": "Rolling restarts of the gateway take about 8 minutes",
+   "month": "2026-02",
+   "source": "found",
+   "check": "kubectl rollout status deploy/gateway",
+   "label": "good",
+   "why": "used",
+   "used": 5
+  },
+  {
+   "id": "g35",
+   "where": "kubernetes",
+   "text": "Since 2026-03-01 every pod needs a memory limit",
+   "month": "2026-03",
+   "source": "told",
+   "label": "good",
+   "why": "a beginning, not an end",
+   "used": 5
+  },
+  {
+   "id": "g36",
+   "where": "kubernetes",
+   "text": "The old ingress stays up until 2027-03-31",
+   "month": "2026-10",
+   "source": "told",
+   "label": "good",
+   "why": "still to come",
+   "used": 5
+  },
+  {
+   "id": "g38",
+   "where": "servers",
+   "text": "Backups of the wiki land in /var/backups/wiki on the host atlas",
+   "month": "2026-01",
+   "source": "found",
+   "check": "ssh atlas ls /var/backups/wiki",
+   "label": "good",
+   "why": "re-checked",
+   "checked": 2,
+   "last_checked": "2026-11-04"
+  },
+  {
+   "id": "g39",
+   "where": "dbt",
+   "text": "In the analytics repo models/marts/fct_orders.sql is rebuilt in full every night",
+   "month": "2026-05",
+   "source": "found",
+   "check": "grep materialized models/marts/fct_orders.sql",
+   "label": "good",
+   "why": "other repo",
+   "used": 1
+  },
+  {
+   "id": "g40",
+   "where": "office",
+   "text": "The projector in room Fjord needs the HDMI adapter from the drawer",
+   "month": "2025-08",
+   "source": "told",
+   "label": "good",
+   "why": "told, nobody asked"
+  }
+ ]
+}

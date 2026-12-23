@@ -50,7 +50,7 @@ def same_cases(proj):
         if not isinstance(i, dict): continue
         if t == "Write" and "content" in i and "file_path" in i: c = call("create", {"path": i["file_path"], "file_text": i["content"]}, proj)
         elif t == "Edit" and "new_string" in i and "file_path" in i: c = call("edit", {"path": i["file_path"], "old_str": i.get("old_string", ""), "new_str": i["new_string"]}, proj)
-        elif t in ("Bash", "PowerShell") and "command" in i: c = call("powershell", {"command": i["command"], "description": "x"}, proj)
+        elif t in ("Bash", "PowerShell") and "command" in i: c = call("powershell", {"command": i["command"], "description": "x"}, d.get("cwd") or proj)
         else: continue
         if all(isinstance(v, str) for v in c["toolArgs"].values()): out.append((name, want, c, secret, raw))
     return out
@@ -66,7 +66,7 @@ def hooks(sh):
     plug = home / ".copilot/installed-plugins/_direct/self-improve \u00e9 [1]-39f8e696"; shutil.copytree(PLUGIN, plug); env = env_for(home, plug); me = str(plug / "hooks/win/si.ps1").replace("\\", "/")
     read = lambda rel: (C / rel).read_bytes() if (C / rel).exists() else None
     # ---------- the first session ----------
-    rc, out, err, _ = begin(sh, env, proj); c = context(out); W = dict(re.findall(r"^(W1|W2|WELCOME_ANSWER)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
+    rc, out, err, _ = begin(sh, env, proj); c = context(out); W = dict(re.findall(r"^(W1|W2|WELCOME_ASK|WELCOME_ANSWER)='([^'\n]*)'$", (PLUGIN / "hooks/si.sh").read_text(encoding="utf-8"), re.M))
     ok(P + "the start answers in one JSON document", rc == 0 and not err and c, (rc, out[:500], err))
     ok(P + "the standing rules arrive, word for word", (PLUGIN / "context/standing-rules.md").read_text(encoding="utf-8").strip() in c, c[:400])
     ok(P + "the first session gets the welcome and the settings file", all(w in c for w in W.values()) and read("self-improve/settings.md") == b"mode: ask\ncap: 30\npage_refresh: on\nsecret_guard: on\n", c[-900:])
@@ -88,6 +88,20 @@ def hooks(sh):
     c = context(begin(sh, env, short[0].lower() + short[1:])[1]); ok(P + "the folder given by its short name: the repo's note is there", "~" in short and "- [this repo] from the repo" in c, (short, c[-500:]))
     L.write_bytes((short.replace("\\", "/") + "\n").encode()); c = context(begin(sh, env, proj)[1]); L.write_bytes(long_); ok(P + "the short name in the list: the same", "- [this repo] from the repo" in c, c[-500:])
     (proj / ".git").mkdir(); c = context(begin(sh, env, proj)[1]); ok(P + "in a git repo without git to ask, its notes file is not handed over", c and "from the repo" not in c, c[-500:]); (proj / ".git").rmdir()
+    # ---------- ask mode: there is no record of the chat, so the answer that the command names is taken as given, and nothing is refused for good ----------
+    (C / "self-improve/settings.md").write_bytes(b"mode: ask\n"); F = C / "rules/asks.md"; lines = (HEAD + f"# T\n- the port of Z\u00fcrich is 1 {MONTH}\n- found one (2026-11, found by Claude, check: `x`)\n").encode(); F.write_bytes(lines); begin(sh, env, proj); n = {}
+    def change(name, more, good, part="port of", e=env, says=()):
+        F.write_bytes(lines); rc, out, err = tool(sh, form.replace("<the fact>", "it is 2").replace("<topic or repo>", "asks") + f' --replace "{part}" ' + more, e, proj); n[name] = F.read_bytes() != lines
+        ok(P + f"ask mode, {name}: {'changed' if good else 'not changed'}", n[name] == good and out.startswith("Saved:" if good else ("Not changed:", "Proposed:")) and all(x in out for x in says) and not err, out + err)
+    change("a told line, nothing agreed", "", False, says=["Proposed", "--answer"]); change("a told line without the answer", "--ok", False, says=["They have not been asked", '--answer "<their words>"']); change("a told line with the answer", '--ok --answer "yes, do that"', True); change("a line Claude found", "--ok", True, part="found one")
+    tool(sh, form.replace("<the fact>", "one more").replace("<topic or repo>", "asks") + " --ok", env, proj); rc, out, err = tool(sh, run + "undo --session 5f0c-1", env, proj); there = b"one more" in F.read_bytes(); rc, out2, err = tool(sh, run + 'undo --session 5f0c-1 --answer "undo that"', env, proj); ok(P + "ask mode, undo: with the user's words", out.startswith("Not undone: the user told you this line") and there and out2.startswith("Undone:") and b"one more" not in F.read_bytes(), out + out2 + err)
+    F.write_bytes(lines); hand = [denied(hook(sh, GUARD, call(*x, proj), env)) for x in (("edit", {"path": str(F), "old_str": "is 1", "new_str": "is 2"}), ("create", {"path": str(F), "file_text": "x"}), ("powershell", {"command": f"Remove-Item '{F}'"}))]; ok(P + "ask mode, by hand: no change is refused, as nobody could say that it was agreed to", hand == [0, 0, 0], hand)
+    keys = [denied(hook(sh, GUARD, call(*x, proj), env)) for x in (("edit", {"path": str(F), "old_str": "is 1", "new_str": KEY}), ("powershell", {"command": f"'{KEY}' > '{F}'"}))]; ok(P + "ask mode: a key is refused as ever", keys == [2, 2], keys)
+    (C / "projects/-p").mkdir(parents=True); (C / "projects/-p/s-1.jsonl").write_bytes(tw.talk([("tidy up", "Proposed: the port of Z\u00fcrich is 2. Shall I?"), "no, keep it"]).encode()); change("Claude Code with the id of a Copilot chat", '--ok --answer "yes, do that"', False, e={**env, "CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "s-1"})
+    mark = C / "self-improve/fails/5f0c-1.at"; far = mark.exists() and mark.stat().st_mtime - time.time() > 300 * 86400; ok(P + "ask mode: a chat that goes on after months is still known", far, mark.exists())
+    tw.COUNT[P + "ask mode in Copilot"] = {"told line without an answer, changed": n["a told line without the answer"], "with one, changed": n["a told line with the answer"], "by hand, refused of 3": sum(x != 0 for x in hand), "keys refused of 2": keys.count(2), "Claude Code with a Copilot id, changed": n["Claude Code with the id of a Copilot chat"]}
+    for f in (F, C / "projects/-p/s-1.jsonl"): f.unlink()
+    (C / "self-improve/settings.md").write_bytes(b"mode: auto\n")
     # ---------- which notes ----------
     R = C / "rules"; note = lambda n, *l, head=HEAD: (R / f"{n}.md").write_bytes((head + "# T\n" + "".join(x + "\n" for x in l)).encode())
     note("working-style", f"- answers are short {MONTH}", "- a check (2026-11, found by Claude, check: `x`)"); note("about-me", f"- private thing {MONTH}"); note("mine", f"- my own file {MONTH}", head="")

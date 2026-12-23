@@ -5,7 +5,8 @@
 function As-Claude([string]$tool, [string]$path, [string]$text) {
   # not ConvertTo-JsonText: that writes < as an escape, which the guard first reads as a letter, and then <0000000> looks like a value
   $j = @($path, $text | ForEach-Object { $_.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t').Replace("`n", '\n') -creplace '[\x00-\x1f\x7f]', ' ' })
-  return '{"tool_name":"' + $tool + '","file_path":"' + $j[0] + '","' + $(if ($tool -ceq 'PowerShell') { 'command' } else { 'content' }) + '":"' + $j[1] + '"}'
+  $k = if ($tool -ceq 'PowerShell') { 'cwd', 'command' } else { 'file_path', 'content' }      # for a command PATH is the folder it runs in
+  return '{"tool_name":"' + $tool + '","' + $k[0] + '":"' + $j[0] + '","' + $k[1] + '":"' + $j[1] + '"}'
 }
 function Add-Values($x, [string]$name) {      # every text in the tool's input: where it writes, and what
   if ($x -is [string]) {
@@ -21,7 +22,7 @@ function ConvertFrom-Copilot([string]$json) {
   $script:Paths = @(); $script:Texts = @(); Add-Values $a 'input'
   $text = $script:Texts -join "`n"
   $tool = "$($x.toolName)$($x.tool_name)"
-  if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' '' $text }
+  if ($tool -match 'shell|bash|terminal') { return As-Claude 'PowerShell' ([string]$x.cwd) $text }
   if ($tool -match 'patch') {      # the files it names, and the lines it adds
     $l = $text.Split([char]10)
     $script:Paths += @($l | ForEach-Object { if ($_ -match '^\*\*\* (?:(?:Add|Update) File|Move to): (.*\S)') { $Matches[1] } })
@@ -79,6 +80,7 @@ Only note, history, undo, pause and resume are there. For another command do wha
 "@
   $w = Get-Welcome 'In Copilot on Windows saving, undo and the check for secrets work; the weekly digest and some other parts need Claude Code.'
   if ($w) { $text += "`n`n" + $w.Replace('/self-improve:home shows what it has saved and what you can say.', 'Ask "what have you saved?" to see your notes.') }
+  Mark-Session (Clean-Id $sid) 365      # Copilot keeps no record that own.ps1 could read: with this mark it takes the user's answer (--answer) as given, as the bash script does for other apps. A chat can go on after months
   if (-not $old) { $n = Get-CopilotNotes $cwd; if ($n) { $text += "`n`n" + $n } }
   $j = '"' + (@($text.Replace("`r", '').Split([char]10) | ForEach-Object { ConvertTo-JsonText $_ }) -join '\n') + '"'
   Say $(if ($old) { '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":' + $j + '}}' } else { '{"additionalContext":' + $j + '}' })

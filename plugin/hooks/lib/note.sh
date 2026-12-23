@@ -6,8 +6,8 @@
 # lock, so two sessions that add to one file at the same moment both keep their line. Claude decides
 # what is worth a note and which topic it belongs to; the rest is here, where it cannot be got wrong.
 #
-#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--alone "<words>"] [--with "<words>"] [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]   (facts on stdin, one per line)
-#   --alone and --with: other words for the note, which the prompt hook knows it by (related_notes)
+#   si.sh note <topic|repo> [--found "<check>"] [--replace "<part of the old line>"] [--from "<where it came from>"] [--with "<requests that need it>"] [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]   (facts on stdin, one per line)
+#   --with: a few requests that need the note, by whose words the prompt hook knows it (related_notes)
 #   si.sh note <topic|repo> --remove "<part of the line>" [--ok] [--answer "<the user's words>"] [--session ID] [--dir DIR]
 note_off() {  # note_off SESSION DIR ASKED -> false, with the line for Claude printed, when saving is off and the user did not ask for this one; OTHERWISE is set when it is off and they did
   OTHERWISE=""
@@ -39,7 +39,7 @@ note_lock() {  # note_lock [TRIES]: the lock is a file, not a folder: the mkdir 
 note_unlock() { [ "${NOTE_LOCKED:-0}" = 1 ] && lock_drop; NOTE_LOCKED=0; }
 fact_text() {  # fact_text LINE -> FT = the fact without its leading "- " and its closing "(2026-12, told by user)"
   FT="${1#- }"
-  local re='^(.*[^[:space:]])[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
+  local re='^(.*'"$INK"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user[^)]*|found by Claude[^)]*)\)[[:space:]]*$'
   [[ $FT =~ $re ]] && FT="${BASH_REMATCH[1]}"
   return 0
 }
@@ -86,7 +86,7 @@ note_target() {  # note_target TOPIC -> NT_FILE, NT_SHOWN (as told to the user),
 }
 
 mode_note() {
-  local where="${1:-}" check="" replace="" remove="" from="" alone="" with="" answer="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
+  local where="${1:-}" check="" replace="" remove="" from="" with="" answer="" okd=0 asked=0 otherwise="" sid="" dir="$HERE"
   shift 2>/dev/null || true
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -95,17 +95,18 @@ mode_note() {
       --remove)  remove="${2:-}"; shift ;;
       --from)    from="${2:-}"; shift ;;
       --answer)  answer="${2:-}"; shift ;;
-      --alone)   alone="${2:-}"; shift ;;
       --with)    with="${2:-}"; shift ;;
       --ok)      okd=1 ;;
       --asked)   asked=1 ;;
       --session) clean_id "${2:-}"; sid="$ID"; shift ;;
       --dir)     dir="${2:-}"; shift ;;
-      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--alone \"<words>\"] [--with \"<words>\"] [--ok] [--answer \"<the user's words>\"] [--asked], with the fact on stdin."; return 2 ;;
+      *) echo "Not saved: unknown option $1. Usage: si.sh note <topic|repo> [--found \"<check>\"] [--replace \"<part of the old line>\"] [--remove \"<part of the line>\"] [--from \"<where it came from>\"] [--with \"<requests that need it>\"] [--ok] [--answer \"<the user's words>\"] [--asked], with the fact on stdin."; return 2 ;;
     esac
     shift
   done
-  dir="${dir//\\//}"; check="${check//[[:cntrl:]]/ }"      # one fact, one line: a line break in the check would write a second one
+  dir="${dir//\\//}"
+  [[ $check == *[[:cntrl:]]* || $check == *[![:ascii:]]* ]] && check="$(LC_ALL=C; c="${check//[[:cntrl:]]/ }"; c="${c//$'\xc2'[$'\x80'-$'\x9f']/ }"; c="${c//$'\xe2\x80'[$'\xa8\xa9']/ }"; c="${c//$'\xe2\x80'[$'\xaa'-$'\xae']/}"; printf '%s' "${c//$'\xe2\x81'[$'\xa6'-$'\xa9']/}")"
+    # one fact, one line: a line break in the check would write a second one, nor may it steer a terminal or turn the reading direction. As bytes, see jstr
   today; is_date "$T" || { echo "Not saved: the date could not be read."; return 1; }
   load_settings
   # saving is off: nothing is saved, except the one thing the user asked for in so many words (--asked)
@@ -128,7 +129,7 @@ mode_note() {
     # --from: where the fact came from, for the change log only; one short line
     from="${from//[$'\r\n\t']/ }"; from="${from#"${from%%[![:space:]]*}"}"; from="${from%"${from##*[![:space:]]}"}"; from="${from:0:120}"
     local sure=0
-    for line in "${facts[@]}" "$check" "$from" "${alone:+$alone }$with"; do
+    for line in "${facts[@]}" "$check" "$from" "$with"; do
       [ -n "$line" ] || continue
       note_secret "$line" && sure=0 || sure=$?
       if [ "$sure" = 2 ]; then
@@ -232,10 +233,10 @@ mode_note() {
   local AG=() ABOVE=""
   if [ ! -e "$f" ] && [ "$shown" = CLAUDE.local.md ]; then agents_md "${f%/*}"; [ "${#AG[@]}" -gt 0 ] && cur=("${AG[@]}" ""); fi
   W=("${cur[@]}"); HNEW=(); hist_load; HMAX=$((HMAX + 1)); RNEW=()
-  [ -n "$topic" ] || { alone=""; with=""; }      # a repo's own notes are always loaded there
+  [ -n "$topic" ] || with=""      # a repo's own notes are always loaded there
   for line in "${new[@]}"; do
     fact_text "$line"; low="$FT"
-    [ -z "$alone$with" ] || related_add "${name%.md}" "$alone" "$with" "$low"
+    [ -z "$with" ] || related_add "${name%.md}" "$with" "$low"
     # already there, word for word?
     n=0
     shopt -s nocasematch

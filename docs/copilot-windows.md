@@ -70,4 +70,5 @@ There is no way around that, and please do not look for one. Ask your IT departm
 
 - The weekly digest, the look back and the notes page need Claude Code.
 - In Claude Code a short reminder comes with every message. Copilot does not pass it on, so it may miss something worth saving. Say `remember that` when it matters.
+- If you chose to be asked first: Copilot is told to ask before it changes something you told it, and the command that saves needs your answer. But nothing can check there what you really said.
 - On a Mac or on Linux this plugin does nothing in Copilot yet.

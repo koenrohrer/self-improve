@@ -1,0 +1,202 @@
+[
+ {
+  "world": "w01",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w01/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w01."
+ },
+ {
+  "world": "w02",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w02/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w02."
+ },
+ {
+  "world": "w03",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w03/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w03."
+ },
+ {
+  "world": "w04",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w04/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w04."
+ },
+ {
+  "world": "w05",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w05/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w05."
+ },
+ {
+  "world": "w06",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w06/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w06."
+ },
+ {
+  "world": "w07",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w07/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w07."
+ },
+ {
+  "world": "w08",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w08/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w08."
+ },
+ {
+  "world": "w09",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w09/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w09."
+ },
+ {
+  "world": "w10",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w10/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w10."
+ },
+ {
+  "world": "w11",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w11/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w11."
+ },
+ {
+  "world": "w12",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w12/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w12."
+ },
+ {
+  "world": "w13",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w13/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w13."
+ },
+ {
+  "world": "w14",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w14/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w14."
+ },
+ {
+  "world": "w15",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w15/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w15."
+ },
+ {
+  "world": "w16",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w16/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w16."
+ },
+ {
+  "world": "w17",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w17/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w17."
+ },
+ {
+  "world": "w18",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w18/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w18."
+ },
+ {
+  "world": "w19",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w19/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w19."
+ },
+ {
+  "world": "w20",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w20/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w20."
+ },
+ {
+  "world": "w21",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w21/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w21."
+ },
+ {
+  "world": "w22",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w22/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w22."
+ },
+ {
+  "world": "w23",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w23/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w23."
+ },
+ {
+  "world": "w24",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w24/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w24."
+ },
+ {
+  "world": "w25",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w25/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w25."
+ },
+ {
+  "world": "w26",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w26/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w26."
+ },
+ {
+  "world": "w27",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w27/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w27."
+ },
+ {
+  "world": "w28",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w28/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w28."
+ },
+ {
+  "world": "w29",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w29/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w29."
+ },
+ {
+  "world": "w30",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w30/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w30."
+ },
+ {
+  "world": "w31",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w31/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w31."
+ },
+ {
+  "world": "w32",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w32/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w32."
+ },
+ {
+  "world": "w33",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w33/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w33."
+ },
+ {
+  "world": "w34",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w34/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w34."
+ },
+ {
+  "world": "w35",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w35/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w35."
+ },
+ {
+  "world": "w36",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w36/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w36."
+ },
+ {
+  "world": "w37",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w37/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w37."
+ },
+ {
+  "world": "w38",
+  "model": "opus",
+  "prompt": "Read the file /private/tmp/shop/w38/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w38."
+ },
+ {
+  "world": "w39",
+  "model": "haiku",
+  "prompt": "Read the file /private/tmp/shop/w39/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w39."
+ },
+ {
+  "world": "w40",
+  "model": "sonnet",
+  "prompt": "Read the file /private/tmp/shop/w40/agents/s.md and follow it exactly. Use only file and shell tools. Work only inside /private/tmp/shop/w40."
+ }
+]

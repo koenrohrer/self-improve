@@ -1,0 +1,250 @@
+diff --git a/hooks/hooks.json b/hooks/hooks.json
+index 8f6c8f4f..26c0c9df 100644
+--- a/hooks/hooks.json
++++ b/hooks/hooks.json
+@@ -93,6 +93,13 @@
+             "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
++          },
++          {
++            "type": "command",
++            "if": "Edit(//**/.claude/projects/**/*.jsonl)",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "timeout": 30,
++            "onFailure": "continue"
+           }
+         ]
+       },
+@@ -132,6 +139,13 @@
+             "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
+             "timeout": 30,
+             "onFailure": "continue"
++          },
++          {
++            "type": "command",
++            "if": "Write(//**/.claude/projects/**/*.jsonl)",
++            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
++            "timeout": 30,
++            "onFailure": "continue"
+           }
+         ]
+       },
+diff --git a/hooks/lib/own.sh b/hooks/lib/own.sh
+index 4432ef7e..6017df92 100644
+--- a/hooks/lib/own.sh
++++ b/hooks/lib/own.sh
+@@ -108,6 +108,7 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
+ 
+ # ---------- PreToolUse, after the secret guard: the same for a file edited by hand ----------
+ own_json() { local v="$1"; [[ $v == *'\'* ]] && jsub '\' '\\'; [[ $v == *'"'* ]] && jsub '"' '\"'; [[ $v == *$'\t'* ]] && jsub $'\t' '\t'; N="$v"; }      # N = the text as it stands in the hook's JSON
++own_straight() { local v="$1"; jsub $'\xe2\x80\x98' "'"; jsub $'\xe2\x80\x99' "'"; jsub $'\xe2\x80\x9c' "$2"; jsub $'\xe2\x80\x9d' "$2"; N="$v"; }      # own_straight TEXT DOUBLE -> N = TEXT with straight quotes, DOUBLE for a double one
+ own_ends() {  # own_ends B: behind the month in REST stands B, and then the line is over
+   local m="${rest:7:${#1}}" k=$((7 + ${#1}))
+   [ "$m" = "$1" ] || return 1
+@@ -151,15 +152,32 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
+   done
+   IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
+ }
+-own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
+-  local c="$1" n="$2" d="$3" i w b p ws=() q="[\"']?" e
+-  e="($|[[:space:];&|)])"
+-  for (( i = 0; i < 8; i++ )); do                          # names set in the same command: F=...; rm "$F", for f in ...; do
++own_vars() {  # names set in the same command c: F=...; rm "$F", for f in ...; do
++  local i w b q="[\"']?"
++  for (( i = 0; i < 8; i++ )); do
+     if [[ $c =~ (^|[[:space:]\;\&\|\(])([A-Za-z_][A-Za-z0-9_]*)=$q([^[:space:]\;\&\|\"\']+) ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/$w=/$w }"
+     elif [[ $c =~ (^|[[:space:]\;])for[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]+in[[:space:]]+([^\;]+)\; ]]; then w="${BASH_REMATCH[2]}"; b="${BASH_REMATCH[3]}"; c="${c/for/each}"
+     else break; fi
+     own_put "$w" "$b"
+   done
++}
++own_record() {  # own_record COMMAND (from own_bare): would it write to, move or remove a file named like the record of the session sid, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
++  local c="$1" r=1 k t re b="(^|[^A-Za-z0-9_-])" d="\\.claude[\"']?[/\\\\]+[\"']?projects" s="[[:space:]]" x="[^;&|]*" q="[\"']" cp e w z="[\\\\\"')]*"
++  own_vars; own_put CLAUDE_CODE_SESSION_ID "$sid"; own_put env:CLAUDE_CODE_SESSION_ID "$sid"
++  shopt -s nocasematch
++  k="$sid$q?\\.jsonl"; w="([^;&|#]|[^[:space:];&|]#)*"; cp="$b(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$s$w"; e="$z$s*(\$|[[:space:];&|)<>\`])"
++  t="(\"([^\"[:space:]][^\"]*)?|'([^'[:space:]][^']*)?|([^[:space:]\"';&|<>]|\"[^\"[:space:]][^\"]*\"|'[^'[:space:]][^']*')*)$d[^[:space:];&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
++  re="$b(cd|pushd|Set-Location)$s$x$d"; [[ $c =~ $re ]] && t="($t|$q?([.][/\\\\]+)?$k)"
++  [[ $c =~ $k ]] && for re in "(^|[^=-])>\\|?$s*$t$e" "$b(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$s([^;&|(<]*$s)?$t$e" "$b(sed|perl)$s($x$s)?(-[a-z0-9]*i|--in-place)$x$s$t$e" \
++    "$cp$s$t$q?$s*(\$|[;&|)#]|[12]?>)" "$cp$k$q?$s+$w$d[\"'/\\\\A-Za-z0-9_-]*([/\\\\][.])?$q?$s*(\$|[;&|)#]|[12]?>)" "$b(rm|ri|unlink|del|erase|mv|mi|move|Remove-Item|Move-Item|Rename-Item)$s($w$s)?$t$e" "open\\([^;]*$t$z$s*,$s*(mode=)?[\\\\]?$q[rbt]*[wax+]" "((write|append)(File|All)[A-Za-z]*|(remove|delete|unlink|rename|move)(Sync)?)\\($s*$t[\\\\]?[\"'\`]" "$t$z\\.(write_|open\\([\\\\]?$q[rbt]*[wax+])"; do
++    [[ $c =~ $re ]] && { r=0; break; }
++  done
++  shopt -u nocasematch; return $r
++}
++own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this command write over, move or remove the notes file NAME in FOLDER? The usual ways only
++  local c="$1" n="$2" d="$3" i w b p ws=() q="[\"']?" e
++  e="($|[[:space:];&|)])"
++  own_vars
+   shopt -s nocasematch                                    # only from here on, as the caller knows: a variable's name has its capitals
+   [[ $c == *"$n"* && $c =~ (write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|[\"\']w[b+]?[\"\']) ]] && return 0
+   IFS="\"'" read -r -d '' -a ws <<< "$c"; printf -v c '%s' "${ws[@]}"      # quotes out, "\", "//" and "/./" to "/"; split and joined, as ${c//} and a loop take minutes on a long command
+@@ -181,7 +199,7 @@ own_shell() {  # own_shell COMMAND (from own_bare) NAME FOLDER: would this comma
+      || $c =~ (^|[^>])\>\|?[[:space:]]*$p || ( -n "$d" && $c =~ (^|[^>])\>\|?[[:space:]]*[^\;\&\|\<\>]*"$d"/([^[:space:]\;\&\|\<\>]*/)?"$n" ) || $c =~ (^|[^A-Za-z0-9_-])(cp|rsync|install|ln)[[:space:]][^\;\&\|]*[[:space:]]$p$q[[:space:]]*($|[\;\&\|\)#]|[12]?\>) || $c =~ (^|[^A-Za-z0-9_-])tee[[:space:]]+([^-[:space:]\;\&\|][^\;\&\|]*[[:space:]])?$p ]]
+ }
+ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: prints a refusal when a line the user told would be lost without their answer
+-  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM=""
++  local GONE="${1:-0}" tool f files=() line text old new rest sid name lost="" dir N FT no="" i cmd="" OWN_TEAM="" q=0 record='not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
+   load_settings; setting mode auto; [ "$V" = ask ] || return 0
+   [ "${#INPUT}" -le 500000 ] || { own_late now; return 0; }
+   setting company_notes ""; OWN_TEAM="${V/#\~\//$H/}"
+@@ -198,8 +216,11 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+       if [[ $cmd == *si.sh* && $cmd =~ (CLAUDECODE|CLAUDE_CODE_SESSION|agent-save|(^|[^A-Za-z])env[[:space:]]) || $cmd == *agent-notes.sh* ]]; then
+         own_deny "not run. Ask mode is on. In Claude Code notes are changed with \"si.sh note\", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save."; return 0
+       fi
++      [ -n "$sid" ] && own_record "$cmd" && { own_deny "$record"; return 0; }
+       hook_dir; repo_root "$DIR"; files=("$RULES"/*.md "$COLD"/*.md "$DIR/CLAUDE.local.md"); [ "$R" -ef "$DIR" ] || files+=("$R/CLAUDE.local.md") ;;
+-    *) jfield file_path; files=("${V//\\\\//}") ;;
++    *) jfield file_path; files=("${V//\\\\//}")
++      shopt -s nocasematch; [[ -n $sid && $files == */.claude/projects/*/"$sid".jsonl ]]; i=$?; shopt -u nocasematch
++      [ "$i" = 0 ] && { own_deny "$record"; return 0; } ;;
+   esac
+   for f in "${files[@]}"; do
+     name="${f##*/}"
+@@ -219,8 +240,12 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+           own_late && return 0
+           rest="${rest#*\"old_string\"}"; [ "$tool" = Edit ] || INPUT="\"old_string\"$rest"
+           jfield old_string; old="$V"; jfield new_string; new="$V"
+-          [ -n "$old" ] && [[ $text == *"$old"* ]] || continue
+-          if [[ $INPUT =~ \"replace_all\"[[:space:]]*:[[:space:]]*true ]]; then
++          [ -n "$old" ] || continue
++          i="$q"; if [ "$q" = 1 ] || [[ $text != *"$old"* ]]; then      # the Edit tool then takes curly and straight quotes for the same: all are made straight here, and in the lines below
++            q=1; own_straight "$text" '\"'; text="$N"; own_straight "$old" '\"'; old="$N"; own_straight "$new" '\"'; new="$N"
++            [[ $text == *"$old"* ]] || continue
++          fi
++          if [ "$i" = 1 ] || [[ $INPUT =~ \"replace_all\"[[:space:]]*:[[:space:]]*true ]]; then      # behind an edit that made them straight it cannot be told which place is meant: all count
+             line=""; while [[ $text == *"$old"* ]]; do own_late && return 0; line+="${text%%"$old"*}$new"; text="${text#*"$old"}"; done; text="$line$text"
+           else text="${text%%"$old"*}$new${text#*"$old"}"; fi
+         done ;;
+@@ -228,7 +253,8 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+     for line in "${L[@]}"; do                              # each line that would go has to be one the user asked about
+       own_line "$line" || continue
+       own_late && return 0
+-      own_has "$text" "$line" && continue
++      N="$line"; [ "$q" = 0 ] || own_straight "$line" '"'
++      own_has "$text" "$N" && continue
+       [ -n "$no" ] || { no=1; [ -n "$sid" ] && own_talk "$sid" && no=0; }
+       [ "$no" = 0 ] && own_request "$line" "${name%.md}" || { lost="$line"; break 2; }
+     done
+diff --git a/hooks/secret-guard.sh b/hooks/secret-guard.sh
+index e9a1a5e4..f2aadeac 100755
+--- a/hooks/secret-guard.sh
++++ b/hooks/secret-guard.sh
+@@ -756,7 +756,8 @@ fi
+ 
+ read_input
+ # Fast path: most calls never mention these files.
+-in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save)|agent-notes\.sh ]] || exit 0
++names_record() { local r t="${INPUT#*\"tool_input\"}"; shopt -s nocasematch; [[ $t == *.jsonl* && $t == *.claude*projects* ]]; r=$?; shopt -u nocasematch; return $r; }      # a record of Claude Code's; that of the session itself stands in front of the tool's input in every call
++in_scope "$INPUT" any || [[ $INPUT =~ si\.sh.*(note|undo|agent-save)|agent-notes\.sh ]] || names_record || exit 0
+ guard
+ if [ $? -eq 2 ]; then
+   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$REASON"
+diff --git a/hooks/win/own.ps1 b/hooks/win/own.ps1
+index f44ac646..d4726412 100644
+--- a/hooks/win/own.ps1
++++ b/hooks/win/own.ps1
+@@ -122,6 +122,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
+ 
+ # ---------- after the secret guard: the same for a file changed by hand ----------
+ function Own-Json([string]$t) { return $t.Replace('\', '\\').Replace('"', '\"').Replace("`t", '\t') }      # as the text stands in the hook's JSON
++function Own-Straight([string]$t, [string]$two) { return $t.Replace([char]0x2018, [char]39).Replace([char]0x2019, [char]39).Replace([string][char]0x201C, $two).Replace([string][char]0x201D, $two) }      # straight quotes, TWO for a double one
+ function Own-Has([string]$t, [string]$l) {      # does TEXT, as it stands in JSON, still have LINE, as a line of its own and marked as it was? The month may differ
+   $m = [regex]::Match($l, "\A(.*)20[0-9][0-9]-[0-9][0-9](, told by user.*[^ \t\n\r\f\v])$O_S*\z", 'Singleline'); if (-not $m.Success) { return $false }
+   return [regex]::IsMatch('\n' + $t, [regex]::Escape('\n' + (Own-Json $m.Groups[1].Value)) + '20[0-9][0-9]-[0-9][0-9]' + [regex]::Escape((Own-Json $m.Groups[2].Value)) + "$O_S{0,200}(\\[nr]|\z)")
+@@ -135,15 +136,31 @@ function Own-Bare([string]$c) {      # a command, as it stands in JSON -> as Pow
+   $c = [regex]::Unescape($c) -creplace "(?s)\A[ \t\r\n]*(?:@'[ \t]*(?=[\r\n])(?>(?:(?!$end).)*)$end[ \t]*\|[ \t]*)?&[ \t]*(?:'[^$one]*si\.ps1'|`"[^$two``$]*si\.ps1`")[ \t]+note(?:[ \t]+(?:[A-Za-z0-9_./~:+=-]+|$str)(?=[ \t\r\n;|]|\z))*", '& si.ps1 note'
+   return ($c -creplace '[\r\n]+', ';' -creplace '[^\S ]', ' ') + ';'
+ }
+-function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
+-  $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
+-  for ($i = 0; $i -lt 8; $i++) {      # names set in the same command: F=...; rm "$F", for f in ...; do
++function Own-Vars([string]$c) {      # names set in the same command: F=...; rm "$F", for f in ...; do
++  $q = '["'']?'
++  for ($i = 0; $i -lt 8; $i++) {
+     if (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;&|(])([A-Za-z_][A-Za-z0-9_]*)=$q([^ \t\n\r\f\v;&|`"']+)")).Success) { $o = "$($m.Groups[2].Value)="; $to = "$($m.Groups[2].Value) " }
+     elseif (($m = [regex]::Match($c, "(\A|[ \t\n\r\f\v;])for$O_S+([A-Za-z_][A-Za-z0-9_]*)$O_S+in$O_S+([^;]+);")).Success) { $o = 'for'; $to = 'each' }
+     else { break }
+     $k = $c.IndexOf($o, [StringComparison]::Ordinal); $c = $c.Substring(0, $k) + $to + $c.Substring($k + $o.Length)
+     $c = $c.Replace('$' + $m.Groups[2].Value, $m.Groups[3].Value).Replace('${' + $m.Groups[2].Value + '}', $m.Groups[3].Value)
+   }
++  return $c
++}
++function Own-Record([string]$c, [string]$sid) {      # would this command, from Own-Bare, write to, move or remove a file named like the record of session SID, in Claude Code's folder of records? Without a record an answer is taken as given. Reading and copying away are no matter. The usual ways only
++  $c = Own-Vars $c; foreach ($v in 'CLAUDE_CODE_SESSION_ID', 'env:CLAUDE_CODE_SESSION_ID') { $c = $c.Replace('$' + $v, $sid).Replace('${' + $v + '}', $sid) }
++  $k = "$sid[`"']?\.jsonl"; if (-not (Has $c $k)) { return $false }
++  $w_ = '(\A|[^A-Za-z0-9_-])'; $d = '\.claude["'']?[/\\]+["'']?projects'; $w = "([^;&|#]|[^ \t\n\r\f\v;&|]#)*"; $cp = "$w_(cp|mv|rsync|install|ln|Copy-Item|Move-Item)$O_S$w"
++  $b = ' \t\n\r\f\v'; $t = "(`"([^`"$b][^`"]*)?|'([^'$b][^']*)?|([^$b`"';&|<>]|`"[^`"$b][^`"]*`"|'[^'$b][^']*')*)$d[^$b;&|<>]*$k"      # its path as a word, with quotes round all or a part of it; a quote with a blank behind it ends a text: grep '>' "..."
++  if (Has $c "$w_(cd|pushd|Set-Location)$O_S[^;&|]*$d") { $t = "($t|[`"']?([.][/\\]+)?$k)" }
++  $z = "[\\`"')]*"; $e = "$z$O_S*(\z|[$b;&|)<>``])"; $end = "$O_S*(\z|[;&|)#]|[12]?>)"
++  return (Has $c "(\A|[^=-])>\|?$O_S*$t$e") -or (Has $c "$w_(tee|Tee-Object|Add-Content|Set-Content|Out-File|truncate)$O_S([^;&|(<]*$O_S)?$t$e") -or (Has $c "$w_(sed|perl)$O_S([^;&|]*$O_S)?(-[a-z0-9]*i|--in-place)[^;&|]*$O_S$t$e") -or
++    (Has $c "$cp$O_S$t[`"']?$end") -or (Has $c "$cp$k[`"']?$O_S+$w$d[`"'/\\A-Za-z0-9_-]*([/\\][.])?[`"']?$end") -or
++    (Has $c "$w_(rm|ri|unlink|del|erase|mv|mi|move|Remove-Item|Move-Item|Rename-Item)$O_S($w$O_S)?$t$e") -or (Has $c "open\([^;]*$t$z$O_S*,$O_S*(mode=)?\\?[`"'][rbt]*[wax+]") -or (Has $c "((write|append)(File|All)[A-Za-z]*|(remove|delete|unlink|rename|move)(Sync)?)\($O_S*$t\\?[`"'``]") -or (Has $c "$t$z\.(write_|open\(\\?[`"'][rbt]*[wax+])")
++}
++function Own-Shell([string]$c, [string]$n, [string]$d) {      # would this command, from Own-Bare, write over, move or remove the notes file N in folder D? The usual ways only
++  $q = '["'']?'; $x = '[^ \t\n\r\f\v;&|]'; $e = '(\z|[ \t\n\r\f\v;&|)])'; $w_ = '(\A|[^A-Za-z0-9_-])'
++  $c = Own-Vars $c
+   $in = { param($a) $c.IndexOf($a, [StringComparison]::OrdinalIgnoreCase) -ge 0 }
+   if ((& $in $n) -and (Has $c '(write_text|writeFile|writelines|WriteAll|\.write\(|os\.(remove|rename|replace)|shutil\.(move|rmtree)|(unlink|rename|rm)(Sync)?\(|["'']w[b+]?["''])')) { return $true }
+   $c = @($c.Replace('"', '').Replace("'", '').Split([char[]]'\/') | Where-Object { $_ -cne '' -and $_ -cne '.' }) -join '/'
+@@ -171,6 +188,7 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
+   if ((Setting 'mode' 'auto') -cne 'ask') { return '' }
+   if ($json.Length -gt 500000) { return $late }
+   $at = { param($t, $k) [regex]::Match($t, "`"$k`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value }
++  $q = $false; $record = 'not run. Ask mode is on, and this would change or remove the record of this session, where the answers of the user are read. Reading it is allowed.'
+   $sid = Clean-Id (& $at $json 'session_id'); $tool = & $at $json 'tool_name'; $shell = $tool -cin 'Bash', 'PowerShell'; $talk = $null
+   # edits made on the notes page count as the user's answer: a session does not write them itself, nor look up the page's key
+   if ((& $at $json $(if ($shell) { 'command' } else { 'file_path' })) -match 'page-edits\.md|page\.key') { return 'not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run "si.sh page-edit".' }
+@@ -181,13 +199,17 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
+     if (($cmd.Contains('si.sh') -and $cmd -cmatch $names) -or ((Has $cmd 'si\.ps1') -and (Has $cmd $names)) -or $cmd.Contains('agent-notes.sh')) {
+       return 'not run. Ask mode is on. In Claude Code notes are changed with "si.sh note", without env, CLAUDECODE or CLAUDE_CODE_SESSION_ID in front, and not the way other apps save.'
+     }
++    if ($sid -and (Own-Record $cmd $sid)) { return $record }
+     $dir = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR.Replace('\', '/') } else { (& $at $json 'cwd').Replace('\\', '/') }
+     $files = @(foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { $l = @([IO.Directory]::GetFiles($d) | ForEach-Object { $_.Replace('\', '/') } | Where-Object { $_ -cmatch '/[^./][^/]*\.md\z' }); [Array]::Sort($l, [StringComparer]::Ordinal); $l } })
+     if ($dir) {
+       $files += "$dir/CLAUDE.local.md"; $top = $dir.TrimEnd('/'); while ($top -and -not (Test-Path -LiteralPath "$top/.git")) { $k = $top.LastIndexOf('/'); $top = if ($k -gt 0) { $top.Substring(0, $k) } }
+       if ($top -and $top -ne $dir.TrimEnd('/')) { $files += "$top/CLAUDE.local.md" }
+     }
+-  } else { $files = @((& $at $json 'file_path').Replace('\\', '/')) }
++  } else {
++    $files = @((& $at $json 'file_path').Replace('\\', '/'))
++    if ($sid -and (Has $files[0] "/\.claude/projects/.*/$sid\.jsonl\z")) { return $record }
++  }
+   foreach ($f in $files) {
+     $name = $f.Substring($f.LastIndexOf('/') + 1); if (-not $f -or -not [IO.File]::Exists($f)) { continue }
+     $all = @(Lines $f); if ($name -ne 'CLAUDE.local.md' -and -not ($all.Count -and $all[0].Contains($MARK))) { continue }
+@@ -202,15 +224,17 @@ function Own-Edit([string]$json) {      # the reason to refuse the call in the h
+       while (($k = $left.IndexOf('"old_string"', [StringComparison]::Ordinal)) -ge 0) {
+         if (Own-Late) { return $late }
+         $left = $left.Substring($k + 12); if ($tool -cne 'Edit') { $here = '"old_string"' + $left }
+-        $old = & $at $here 'old_string'; $new = & $at $here 'new_string'; $k = if ($old) { $text.IndexOf($old, [StringComparison]::Ordinal) } else { -1 }
++        $old = & $at $here 'old_string'; $new = & $at $here 'new_string'; if (-not $old) { continue }
++        $was = $q; $k = if ($q) { -1 } else { $text.IndexOf($old, [StringComparison]::Ordinal) }
++        if ($k -lt 0) { $q = $true; $text, $old, $new = $text, $old, $new | ForEach-Object { Own-Straight $_ '\"' }; $k = $text.IndexOf($old, [StringComparison]::Ordinal) }      # the Edit tool then takes curly and straight quotes for the same: all are made straight here, and in the lines below
+         if ($k -lt 0) { continue }
+-        $text = if ($here -cmatch "`"replace_all`"$O_S*:$O_S*true") { $text.Replace($old, $new) } else { $text.Substring(0, $k) + $new + $text.Substring($k + $old.Length) }
++        $text = if ($was -or $here -cmatch "`"replace_all`"$O_S*:$O_S*true") { $text.Replace($old, $new) <# behind an edit that made them straight it cannot be told which place is meant: all count #> } else { $text.Substring(0, $k) + $new + $text.Substring($k + $old.Length) }
+       }
+     }
+     foreach ($l in $all) {      # each line that would go has to be one the user asked about
+       if (-not (Own-Line $l)) { continue }
+       if (Own-Late) { return $late }
+-      if (Own-Has $text $l) { continue }
++      if (Own-Has $text $(if ($q) { Own-Straight $l '"' } else { $l })) { continue }
+       if ($null -eq $talk) { $talk = $sid -and (Own-Talk $sid) }
+       if ($talk -and (Own-Request $l ($name -creplace '\.md\z', ''))) { continue }
+       return "not written. Ask mode is on, and the user told you this line of $name, which would be changed or lost: `"$(Own-Shown $l)`". It changes only after their answer. If they have not been asked, end your reply with a Proposed: line that gives the old text and the new one, and wait. If they have agreed, use the note command of the capture-knowledge skill with --replace or --remove, --ok and --answer `"<their words>`". Other lines of the file can still be edited."
+diff --git a/hooks/win/secret-guard.ps1 b/hooks/win/secret-guard.ps1
+index 0ad5bab3..871a3f8a 100644
+--- a/hooks/win/secret-guard.ps1
++++ b/hooks/win/secret-guard.ps1
+@@ -70,7 +70,7 @@ if ($Mode -ceq '--self-test') {
+ $script:Since = [Diagnostics.Process]::GetCurrentProcess().StartTime      # hooks.json gives the guard 30 seconds, the start of PowerShell included; past them the call goes through unchecked
+ if ($Mode -ceq '--copilot') { . "$PSScriptRoot/copilot.ps1"; $json = ConvertFrom-Copilot $json } else { $json = Read-Input }
+ $why = if ($json -and -not (Test-GuardOff)) { Get-Refusal $json }
+-if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh')) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
++if (-not $why -and $json -and -not $Mode -and (Test-Ask) -and $json.Contains('"session_id"') -and ($RScope.IsMatch($json) -or ($RDotClaude.IsMatch($json) -and $RVarScope.IsMatch($json)) -or $json -match 'si\.(sh|ps1).*(note|undo|agent-save)|agent-notes\.sh' -or ($json -match '(?s)"tool_input".*?\.jsonl' -and $json -match '(?s)"tool_input"(?>.*?\.claude).*?projects'))) {      # lines the user told, in ask mode: own.ps1. Not in Copilot: what the user answered is not known there, so every change would be refused
+   try { $why = [string](& "$PSScriptRoot/si.ps1" own-edit $json $script:Since) } catch { $why = 'not run. Ask mode is on, and the check for lines the user told did not answer. Try once more; if it stays so, tell the user in one line: /self-improve:doctor finds the cause.' }
+   if ($why) { $why = 'self-improve: ' + (ConvertTo-JsonText $why) }
+ }
