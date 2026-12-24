@@ -1,5 +1,5 @@
 # self-improve helper on Windows without Git Bash: the part of ../si.sh that saves, loads and takes back notes, for Windows PowerShell 5.1 and 7.
-#   si.ps1 rules | session-start | prompt | copilot-start      hooks (JSON on stdin)
+#   si.ps1 rules | session-start | prompt | <app>-start      hooks (JSON on stdin); <app>: another app, which has a file in apps/
 #   <facts> | si.ps1 note <topic|repo> [...]         the options of si.sh note; also history [N], undo [N], pause|resume <session>
 # Same files, same formats and same answers as the bash script, so either can go on where the other stopped (dev/test_windows.py runs both side by side).
 # Not here: everything else si.sh does; session-start says so. Texts the two share are read from si.sh. This file is plain ASCII, see find-secret.ps1.
@@ -471,7 +471,7 @@ try {
     'rules' { Say ([IO.File]::ReadAllText("$ROOT/context/standing-rules.md")) }
     'session-start' { Invoke-SessionStart }
     'prompt' { Invoke-Prompt }
-    'copilot-start' { . "$PSScriptRoot/copilot.ps1"; Invoke-CopilotStart }      # VS Code's Copilot, which has hooks of its own
+    { $_ -cmatch '\A[a-z]+-start\z' -and $_ -cnotin 'session-start', 'agent-start' } { . "$PSScriptRoot/apps/$($cmd -creplace '-start').ps1"; Invoke-AppStart }      # another app, with hooks of its own; agent-start is a command of si.sh
     'note' { Invoke-Note }
     'history' { Invoke-History }
     'undo' { Invoke-Undo }
