@@ -1,0 +1,70 @@
+# Draft: the PowerShell core names no other app (item 17 of `dev/IMPROVEMENTS.md`)
+
+A draft, no experiment yet: it has no number, **the probe and the judge do not exist yet** (see "Open"), and nothing was counted.
+
+## Question
+
+On Windows without Git Bash, `win/si.ps1` and `win/secret-guard.ps1` name Copilot to call its adapter. Can they load the adapter by its name instead, so that another app needs one file more and no change to the core, while everything that Claude Code, Codex and Copilot get stays the same?
+
+## The change
+
+r: `2f6c770c` (0.2.135). v: `b3473916` on `side/adapters-17`.
+
+- `hooks/win/copilot.ps1` moves to `hooks/win/apps/copilot.ps1`, as `hooks/lib/apps/copilot.sh` lies on the bash side. Two of its functions get a name that fits every app: `Invoke-AppStart` and `ConvertFrom-App`. The rest of it changes in two comments only.
+- `si.ps1 <app>-start` and `secret-guard.ps1 --<app>` load `apps/<app>.ps1`. Copilot's hook file still gives the same two commands, so it does not change.
+- No bash script changes.
+
+## The yardstick
+
+The one of experiment 213: Claude Code's own name, folder and tools may stand in the core, no other app's. An adapter is under 150 lines. A made-up fourth app is added in a check without touching the core. In the PowerShell check the one file is the adapter; the two hook commands are given by the check, as an app's own hook file would give them.
+
+## What differs on purpose, and is not counted
+
+No hook file gives these commands:
+
+- `si.ps1 <word>-start` with a word in small letters that is no app: r says that this part needs Git for Windows and ends with 64, v ends with an error. `session-start` and `agent-start` are left as they were.
+- `secret-guard.ps1 --<word>` with such a word: r looks at the input as Claude Code's, v first fails to load the file.
+
+## Counting
+
+The same events for r and v, in the same folders, one arm after the other, compared after every event: output, exit status, and every file in the made-up home.
+
+- **PowerShell part:** Windows Server 2025, in Windows PowerShell 5.1 and PowerShell 7. All hook events of Claude Code's hook file, and both of Copilot's, each with the command in that file.
+- **bash part:** Ubuntu 26.04, macOS 15 and Windows with Git Bash. The same events of Claude Code, and the start hooks of Codex and Copilot, for reading and with saving. Codex has no PowerShell code; on Windows the switch refuses it.
+- **Random cases:** homes in ask and auto mode, with and without settings (the first session), with notes, a repo's notes, a planted notes file, a saved made-up secret, the guard switched off. The guard gets the cases of `dev/test_secret_guard.py` in both apps' forms and made-up texts from `test_windows.texts`. About one input in ten is cut off, empty or no JSON. Between the events notes are saved, replaced, removed and undone.
+- **A plugin that lost a file:** in every sixth home of the PowerShell part Copilot's adapter, `find-secret.ps1` or `own.ps1` is missing, in both arms.
+- **Time:** six hook calls in each PowerShell, 21 pairs by turns.
+
+A guard that answers that it had no time is asked again, up to four times, in both arms; how often is reported.
+
+## Conditions, fixed beforehand
+
+Seeds 8841, 8842 and 8843, on each system. None has been used.
+
+1. **The same:** every event gives the same exit status, output and files with r and v, in every run. An error text comes with both or with neither.
+2. **Enough of each,** in every run and each PowerShell: at least 500 events; at least 20 starts in Copilot with notes in them; at least 20 calls refused and 20 let through by the guard, for Claude Code and for Copilot each; at least one first session. In the bash part outside Windows: at least 8 starts with notes in Codex and 8 in Copilot.
+3. **Nothing else changed:** the plugin's files differ in `win/si.ps1`, `win/secret-guard.ps1`, `win/copilot.ps1` (gone) and `win/apps/copilot.ps1` (new), and in no other.
+4. **Time:** v less r, the median of the 21 pairs, is at most 30 ms for each of the six calls.
+5. **The definition:** the checks below pass on v, and failed on r.
+6. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts.
+
+One that does not hold: the change does not go out, and item 17 stays "part done". A missing or broken line of a run counts as a no.
+
+A job of the checks that fails only on its own time limit, in code the change does not touch, is started again once, and both results are reported. The jobs of this experiment get no second go.
+
+## The checks (`1925add2`)
+
+- `dev/test_si.py`, on every system: the PowerShell core names no other app, comments included, and its adapters are under 150 lines.
+- `dev/test_copilot_windows.py`, in both PowerShells: a made-up app is added with one file. Its start gets the notes in its own form, its chat is known, the guard refuses a key in the notes and nothing else, Copilot goes on as before, and no other file of the plugin differs.
+
+On 0.2.135 with these checks, [run 51682071032](https://github.com/koenrohrer/self-improve/actions/runs/51682071032): two of the four new Windows checks failed in each PowerShell (the start and the guard of the made-up app), all others passed. The check in `dev/test_si.py` failed on a Mac.
+
+## Not covered
+
+- Codex and Copilot with a real model.
+- How an app comes to start the two commands: a real fourth app also needs its own hook file in the plugin, as Copilot has in `com.github.copilot/`. That file is outside the core.
+- The adapter for Copilot still holds the choice of the notes that a session gets. On the bash side that is in the core (`lib/agents.sh`). The definition does not ask for it, and moving it would be a larger change.
+
+## Open
+
+**The probe.** A first draft was refused by the guard of the installed plugin before anything was written or run, so there has been no trial and no seed was used. The limit of condition 4 and the numbers of condition 2 were therefore set without a trial. If a trial with seeds 1 to 9 shows that they do not fit, they are changed here before the count, and the plan says so.
