@@ -25,7 +25,7 @@ The documentation does not say how the record of a session holds these words. Th
 
 ## Arms
 
-r: `aa0d79cc`, 0.2.135 as drafted. v: `0dc53434`, r with this change (`plugin.patch`; its checks are `tests.patch`).
+r: `aa0d79cc`, 0.2.135 as drafted. The released 0.2.135 is `2f6c770c`; its plugin is byte for byte the same, so r is the released version and is not built again. v: `0dc53434`, r with this change (`plugin.patch`; its checks are `tests.patch`).
 
 ## The probe (`probe.py`)
 
