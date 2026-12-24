@@ -221,19 +221,22 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
   done
   IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
 }
-own_place() {  # own_place PATH -> Q = the path from the folder D on; false when it names or really leads to a folder with a dot, as .git or .config, or into Claude's own folder (REAL). A worktree of Claude Code is no such folder
-  local r p x='(^|/)([.][^/]|CLAUDE[.]local[.]md$)|[.]asks$'
+own_place() {  # own_place PATH -> Q = the path from the folder D on; true only when its real place is in the session's folder (ROOT) or the one for temporary files, and there not in a folder with a dot, as .git, nor in Claude's own (REAL) or a Library of a Mac, from where programs start. A worktree of Claude Code is no such folder
+  local r p x='(^|/)([.][^/]|CLAUDE[.]local[.]md$)|[.]asks$' w='/.claude/worktrees/'
   case "$1" in "~/"*) Q="$HOME/${1:2}" ;; "~"*) return 1 ;; /*) Q="$1" ;; *) Q="$D/$1" ;; esac      # ~NAME is a variable in zsh
-  r="$Q"; while [ ! -d "$r" ] && [[ $r == */* ]]; do r="${r%/*}"; done
-  r="$(cd -P "${r:-/}" 2>/dev/null && pwd)" && p="${r/\/.claude\/worktrees\///}" || return 1
-  shopt -s nocasematch; [[ $1 =~ $x || $p =~ $x ]] && r=""; for p in "${REAL[@]}"; do [[ $r/ == "$p"/* ]] && r=""; done; shopt -u nocasematch; [ -n "$r" ]
+  [ "${#Q}" -lt 900 ] || return 1                         # of a path that is too long the disk says that nothing is there
+  r="$Q"; while [ ! -d "$r" ] && [[ $r == */* ]]; do [ ! -L "$r" ] || return 1; r="${r%/*}"; done
+  r="$(cd -P "${r:-/}" 2>/dev/null && pwd)" && [[ $r/ == "$ROOT"/* || $r/ == "$TEMP"/* ]] || return 1
+  p="${r/$w//}"; shopt -s nocasematch; [[ ${1/$w//} =~ $x || $p =~ $x || ( $r/ == */Library/* && $r/ != */Library/Application\ Support/Claude/scratch-workspaces/* ) ]] && r=""; for p in "${REAL[@]}"; do [[ $r/ == "$p"/* ]] && r=""; done; shopt -u nocasematch; [ -n "$r" ]
 }
-own_writes() {  # own_writes COMMAND, as it stands in JSON: does it do nothing but write texts into new files, cat > notes/x.py <<'EOF'? Before that one cd and mkdir -p, plain paths without "..". Bash takes such a text as it is
-  # and runs nothing in it, and a new file in an ordinary folder is run by nobody by itself. Anything else is refused as before. In a subshell
-  local v m k c end n=0 D Q REAL=() nl=$'\n' parts=() f="([A-Za-z0-9_./~+-]+|\"[A-Za-z0-9_./ +-]+\")" b=$'[ \t]' s=$'^[ \t\n]+'
+own_writes() {  # own_writes COMMAND, as it stands in JSON: does it do nothing but write texts into new files of the project, cat > notes/x.py <<'EOF'? Before that one cd and mkdir -p, plain paths without "..". Bash takes such a text as it is
+  # and runs nothing in it, and no new file there is run by the computer by itself. Anything else is refused as before. In a subshell
+  local v m k c end n=0 D Q ROOT TEMP REAL=() nl=$'\n' parts=() f="([A-Za-z0-9_./~+-]+|\"[A-Za-z0-9_./ +-]+\")" b=$'[ \t]' s=$'^[ \t\n]+'
   [[ $1 != *'\u00'* ]] || return 1      # a line end written that way is not seen as one by the bash of a Mac
   jfield cwd; [ -z "${CLAUDE_CONFIG_DIR:-}" ] && [ -n "$V" ] && D="$(cd -P "${V//\\\\//}" 2>/dev/null && pwd)" || return 1
-  for m in "$SI/.." "$SI" "$RULES"; do m="$(cd -P "$m" 2>/dev/null && pwd)" && REAL+=("$m"); done; [ -n "${REAL:-}" ] && own_place . || return 1
+  ROOT="$D"; m="$(cd -P "$HOME" && pwd)" && TEMP="$(cd -P /tmp 2>/dev/null && pwd || echo /tmp)" && [[ $D != / && $m/ != "$D"/* && $D/ != /System/* ]] || return 1      # not the home folder itself, nor one around it
+  for m in "$SI/.." "$SI" "$RULES" "$SI"/../* "$SI"/* "$RULES"/* "$D/.claude"; do case "$m" in "$SI/.."|"$SI"|"$RULES") ;; *) [ -L "$m" ] || continue ;; esac; m="$(cd -P "$m" 2>/dev/null && pwd)" && REAL+=("$m"); done
+  [ -n "${REAL:-}" ] && own_place . || return 1
   printf -v v '%b' "$1"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}$nl"
   while [[ $v =~ $s ]] && v="${v:${#BASH_REMATCH[0]}}"; [ -n "$v" ]; do
     n=$((n + 1)); [ "$n" -le 20 ] || return 1
