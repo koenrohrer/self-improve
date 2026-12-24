@@ -1,0 +1,502 @@
+[
+{
+"topic": "xcode",
+"note": 0,
+"request": "the driver handheld build for Friday's Leeds rollout needs a certificate setup, can you sort it?"
+},
+{
+"topic": "xcode",
+"note": 1,
+"request": "Apple rejected our parcel drop-off upload as a duplicate version, please increment it and resubmit"
+},
+{
+"topic": "xcode",
+"note": 2,
+"request": "drop a new BarcodeOverlayView.swift into the scanner target for the Belfast trial"
+},
+{
+"topic": "buildkite",
+"note": 1,
+"request": "the gift voucher integration suite failed for the third time this morning, just kick it off again"
+},
+{
+"topic": "buildkite",
+"note": 2,
+"request": "add a lint stage to the returns portal's CI config, wherever that is"
+},
+{
+"topic": "buildkite",
+"note": 3,
+"request": "why didn't last night's full regression for the loyalty app run? it's the 29th"
+},
+{
+"topic": "renovate",
+"note": 0,
+"request": "nine dependency bump PRs are sitting on the rota planner, should I just click them all through now?"
+},
+{
+"topic": "renovate",
+"note": 1,
+"request": "upgrade every outdated package in the billing document generator, it's been ages"
+},
+{
+"topic": "renovate",
+"note": 2,
+"request": "I want the booking widget's bot to group all eslint bumps together, where do I change that?"
+},
+{
+"topic": "launch-scripts",
+"note": 0,
+"request": "I ran start-api from inside services/search and it came up with nothing loaded, why?"
+},
+{
+"topic": "launch-scripts",
+"note": 1,
+"request": "I want my catalogue service on port 5544, just for me, not for the others"
+},
+{
+"topic": "launch-scripts",
+"note": 3,
+"request": "add a --seed-demo option to run-dev for the Bristol sales walkthrough"
+},
+{
+"topic": "devcontainers",
+"note": 0,
+"request": "new starter Femi is at home and their first environment setup hangs on the FROM line, help"
+},
+{
+"topic": "devcontainers",
+"note": 1,
+"request": "I need realistic rows to try the churn notebook, can you pull some in on startup?"
+},
+{
+"topic": "devcontainers",
+"note": 2,
+"request": "add ffmpeg to the common Dockerfile everyone's workspace sits on, the video folks want it today"
+},
+{
+"topic": "devcontainers",
+"note": 3,
+"request": "npm keeps throwing SSL handshake errors inside my fresh workspace for the booking site"
+},
+{
+"topic": "ruff",
+"note": 0,
+"request": "what should I set my editor's wrap column to for the stock forecasting backend?"
+},
+{
+"topic": "ruff",
+"note": 1,
+"request": "sort out the messy block of dependencies at the top of the discount engine files before my PR"
+},
+{
+"topic": "ruff",
+"note": 2,
+"request": "just slap a noqa on that complexity warning in the returns api so it passes"
+},
+{
+"topic": "ruff",
+"note": 3,
+"request": "the old month-end summary job shows forty style violations, do I have to fix them to merge?"
+},
+{
+"topic": "typescript",
+"note": 0,
+"request": "set up the tsconfig for our new gift registry library"
+},
+{
+"topic": "typescript",
+"note": 1,
+"request": "the backend added a deliveryWindow field, can you put it on the Order interface in the frontend?"
+},
+{
+"topic": "typescript",
+"note": 2,
+"request": "add a helper that splits a basket total three ways for the pay-with-friends feature"
+},
+{
+"topic": "nextjs",
+"note": 0,
+"request": "can we use the built-in edge image optimisation and analytics for the shop front's Christmas banner?"
+},
+{
+"topic": "nextjs",
+"note": 1,
+"request": "Tom changed a kettle description moments ago and the site still shows old copy, broken?"
+},
+{
+"topic": "nextjs",
+"note": 2,
+"request": "add an order gift-wrap step between basket and payment on the web store"
+},
+{
+"topic": "nextjs",
+"note": 3,
+"request": "Irish visitors are landing on the UK site, tweak the geo bounce logic and merge it"
+},
+{
+"topic": "spring-boot",
+"note": 0,
+"request": "scaffold a bare Java backend for supplier invoices, keep it minimal"
+},
+{
+"topic": "spring-boot",
+"note": 1,
+"request": "the CVE scanner flags our framework version on the payout reconciliation app, bump it"
+},
+{
+"topic": "spring-boot",
+"note": 2,
+"request": "I need config overrides for the pre-release environment of the gift card ledger, which yaml file?"
+},
+{
+"topic": "temporal",
+"note": 0,
+"request": "reorder the two activities in the money-back flow so the email goes after the bank call"
+},
+{
+"topic": "temporal",
+"note": 1,
+"request": "my prototype reorder jobs from last week have all vanished from the test area, what happened?"
+},
+{
+"topic": "temporal",
+"note": 2,
+"request": "we'll need triple the worker throughput for January returns, who do I ask and when?"
+},
+{
+"topic": "temporal",
+"note": 3,
+"request": "order 88231's fulfilment run is wedged on live, kill it for me"
+},
+{
+"topic": "wiremock",
+"note": 0,
+"request": "the VAT calculator dummy returns last year's Irish rate, where do I fix it?"
+},
+{
+"topic": "wiremock",
+"note": 1,
+"request": "write an end-to-end spec that books a van collection for the Sheffield depot"
+},
+{
+"topic": "wiremock",
+"note": 2,
+"request": "delete that weird slow postcode response, it's making the suite take forever"
+},
+{
+"topic": "pre-commit-hooks",
+"note": 0,
+"request": "git keeps rejecting my 6MB product dump for the search specs, help"
+},
+{
+"topic": "pre-commit-hooks",
+"note": 2,
+"request": "add a yamllint check that runs before git saves anything on the notification service"
+},
+{
+"topic": "pre-commit-hooks",
+"note": 3,
+"request": "why does the scale driver code complain about a missing copyright banner when other code doesn't?"
+},
+{
+"topic": "fivetran",
+"note": 0,
+"request": "Priya wants sales data in the warehouse refreshed every five minutes, can you flip that on?"
+},
+{
+"topic": "fivetran",
+"note": 1,
+"request": "accounting rows look wrong on the 31st, reload the whole finance feed from scratch"
+},
+{
+"topic": "fivetran",
+"note": 2,
+"request": "setting up a new pipeline for the Zendesk staging data, what should I call it?"
+},
+{
+"topic": "fivetran",
+"note": 3,
+"request": "Monday again and the shipping company's data didn't land overnight, any idea why?"
+},
+{
+"topic": "tableau",
+"note": 0,
+"request": "I've built a footfall report for Cardiff, can you put it alongside the official head office ones?"
+},
+{
+"topic": "tableau",
+"note": 1,
+"request": "the Norwich manager says takings on the report don't include all the vouchers sold, bug?"
+},
+{
+"topic": "tableau",
+"note": 2,
+"request": "my 5am check shows Saturday's figures are way low for Glasgow, is something broken?"
+},
+{
+"topic": "tableau",
+"note": 3,
+"request": "new hire Sunita needs to build her own charts, how do we get her access?"
+},
+{
+"topic": "honeycomb",
+"note": 0,
+"request": "I can only find a handful of requests for category pages from yesterday, is instrumentation dropping?"
+},
+{
+"topic": "honeycomb",
+"note": 1,
+"request": "instrument the click-and-collect endpoint so we can work out why it drags sometimes"
+},
+{
+"topic": "honeycomb",
+"note": 3,
+"request": "log the delivery street and postcode on each request so we can reproduce the courier errors"
+},
+{
+"topic": "cloudflare",
+"note": 0,
+"request": "block that scraper hammering our sitemap, their IPs are in the ticket, quickest way please"
+},
+{
+"topic": "cloudflare",
+"note": 1,
+"request": "the sofa prices are stale mid-Boxing Day offers, just flush everything on the CDN"
+},
+{
+"topic": "cloudflare",
+"note": 2,
+"request": "trade buyers at Hartley's keep getting 429s signing in, should we change something?"
+},
+{
+"topic": "cloudflare",
+"note": 3,
+"request": "the returns subdomain points at the wrong host and customers are seeing errors, fix the record"
+},
+{
+"topic": "lambda",
+"note": 0,
+"request": "set the serverless supplier CSV importer to run for up to five minutes"
+},
+{
+"topic": "lambda",
+"note": 1,
+"request": "thumbnails for the garden furniture range come out stretched, who do I talk to?"
+},
+{
+"topic": "lambda",
+"note": 2,
+"request": "ship my fix for the SMS sender function straight to live traffic, it's tiny"
+},
+{
+"topic": "lambda",
+"note": 3,
+"request": "carrier callbacks are being throttled, raise the parallel execution limit to 500"
+},
+{
+"topic": "shopify",
+"note": 0,
+"request": "the Brighton kiosk stall numbers don't match the warehouse system today, should I worry?"
+},
+{
+"topic": "shopify",
+"note": 1,
+"request": "change the hero banner colour on the temporary shop's site, customers are on it right now"
+},
+{
+"topic": "shopify",
+"note": 2,
+"request": "make a 15% voucher for Saturday's Camden market stall visitors"
+},
+{
+"topic": "shopify",
+"note": 3,
+"request": "a customer bought candles at the Bath pop-up and wants money back, where do I process it?"
+},
+{
+"topic": "production-deployments",
+"note": 0,
+"request": "it's 3:30 and nearly home time before Saturday, can I release the typo fix on the store locator?"
+},
+{
+"topic": "production-deployments",
+"note": 1,
+"request": "wishlist fix is merged, get it out to real customers now please"
+},
+{
+"topic": "production-deployments",
+"note": 2,
+"request": "roll the new basket payment screen out everywhere, starting wherever makes sense"
+},
+{
+"topic": "production-deployments",
+"note": 3,
+"request": "the release an hour ago broke search filters, undo my commit on master"
+},
+{
+"topic": "debugging-production",
+"note": 0,
+"request": "I need to peek at live database logs for the stuck voucher issue, how do I get in?"
+},
+{
+"topic": "debugging-production",
+"note": 2,
+"request": "some loyalty points balances look negative on live, let me poke at the real tables"
+},
+{
+"topic": "debugging-production",
+"note": 3,
+"request": "the site's throwing 500s, restart the search pod and tail its output for me"
+},
+{
+"topic": "schema-design",
+"note": 0,
+"request": "the rental items model needs a price field, a float is fine right?"
+},
+{
+"topic": "schema-design",
+"note": 1,
+"request": "draft the models holding shoppers' birthdays and pets for the birthday treat scheme"
+},
+{
+"topic": "schema-design",
+"note": 2,
+"request": "work out how to record each branch's trading schedule so the website can show 'closing soon'"
+},
+{
+"topic": "secrets-rotation",
+"note": 0,
+"request": "when should we swap the Parcelforce API key, it's been sitting there a while"
+},
+{
+"topic": "secrets-rotation",
+"note": 1,
+"request": "replace the card processor's webhook signing key tonight and revoke the previous one immediately"
+},
+{
+"topic": "secrets-rotation",
+"note": 2,
+"request": "we changed the shipping password an hour ago and parcel stickers have stopped printing"
+},
+{
+"topic": "flaky-test-triage",
+"note": 0,
+"request": "the basket merge spec fails randomly, just skip it and move on"
+},
+{
+"topic": "flaky-test-triage",
+"note": 1,
+"request": "the delivery slot spec only broke on last night's 23:58 run, where do I look?"
+},
+{
+"topic": "flaky-test-triage",
+"note": 2,
+"request": "who's up this week for sorting out the intermittent CI failures?"
+},
+{
+"topic": "partner-integrations",
+"note": 0,
+"request": "connect the new florist supplier's API and send a test purchase through"
+},
+{
+"topic": "partner-integrations",
+"note": 1,
+"request": "Greenfield Nurseries' account manager is chasing for API keys, send some over"
+},
+{
+"topic": "partner-integrations",
+"note": 3,
+"request": "the Kestrel Toys feed went live six weeks ago and is erroring, who picks that up?"
+},
+{
+"topic": "tech-debt-planning",
+"note": 0,
+"request": "can we slot the loyalty redesign into the week of the 15th of February?"
+},
+{
+"topic": "tech-debt-planning",
+"note": 1,
+"request": "write up a proposal to refactor the creaky label queue so it gets picked up"
+},
+{
+"topic": "tech-debt-planning",
+"note": 2,
+"request": "log the ancient cron mess in the stock importer somewhere we'll actually revisit it"
+},
+{
+"topic": "weekly-metrics-email",
+"note": 1,
+"request": "draft the sales summary that goes round, showing whether we're up or down on footwear"
+},
+{
+"topic": "weekly-metrics-email",
+"note": 2,
+"request": "Derby was shut two days for a burst pipe, write up the trading numbers for leadership"
+},
+{
+"topic": "weekly-metrics-email",
+"note": 3,
+"request": "add Marcus from finance to whoever receives the Monday performance round-up"
+},
+{
+"topic": "slide-decks",
+"note": 0,
+"request": "build me a twelve page presentation on the returns backlog for the directors' meeting"
+},
+{
+"topic": "slide-decks",
+"note": 2,
+"request": "my talk on new shift rotas for employee reps is Thursday, I'll email it Wednesday"
+},
+{
+"topic": "calendar-management",
+"note": 0,
+"request": "find two hours after lunch midweek for the checkout retro with all the devs"
+},
+{
+"topic": "calendar-management",
+"note": 2,
+"request": "put the Oakridge Packaging rep in at 10 and the candidate chat straight after at 11"
+},
+{
+"topic": "stationery-orders",
+"note": 0,
+"request": "we're out of whiteboard markers in the third floor room, can you get more today?"
+},
+{
+"topic": "firmware-updates",
+"note": 0,
+"request": "flash the new software onto every weighing unit in the Reading branch at once tonight"
+},
+{
+"topic": "slide-decks",
+"note": 1,
+"request": "which look should I use for the pitch to the landlords about the Exeter refit?"
+},
+{
+"topic": "calendar-management",
+"note": 1,
+"request": "I need thirty minutes with whoever runs the monthly directors' sync diary now, can you book it?"
+},
+{
+"topic": "stationery-orders",
+"note": 1,
+"request": "the Swindon shop is out of pens and sticky notes, shall I get them from Ryman like HQ does?"
+},
+{
+"topic": "stationery-orders",
+"note": 2,
+"request": "packing bay has almost no thermal sticker reels left, add them to this month's pens-and-paper request"
+},
+{
+"topic": "firmware-updates",
+"note": 1,
+"request": "the new build for the handheld weighers is ready, can I certify it from my laptop?"
+},
+{
+"topic": "firmware-updates",
+"note": 2,
+"request": "Croydon says their tag machines died halfway through last night's software push, why?"
+}
+]

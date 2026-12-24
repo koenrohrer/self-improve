@@ -14426,6 +14426,132 @@
    "sessions": 40,
    "turns": 160,
    "plugin": "0.2.133 with the changes of 0.2.134 below it"
+  },
+  "E270": {
+   "question": "in ask mode, does a save go through from a folder with any letter in its name",
+   "harmless_saves_refused": {
+    "before": 6936,
+    "after": 0,
+    "of": 8156
+   },
+   "losing_commands_refused": {
+    "before": 41838,
+    "after": 41838,
+    "of": 42312
+   },
+   "files_changed_by_what_is_new": "0 in 18,143 runs",
+   "check_jobs": "48 of 49",
+   "failed_conditions": [
+    6
+   ],
+   "decision": "not released: condition 6 failed, one check job over its time limit; second attempt planned",
+   "plugin": "0.2.134",
+   "checks": [
+    1286,
+    1286
+   ],
+   "checks_bash_3_2": [
+    1277,
+    1278
+   ],
+   "checks_windows": [
+    1223,
+    1223
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E271": {
+   "question": "in ask mode, does each answer of a dialog count for its own question only",
+   "changed_without_agreement": {
+    "before": 3148,
+    "after": 0,
+    "of": 6444
+   },
+   "agreed_to_and_refused": {
+    "before": 1092,
+    "after": 0,
+    "of": 2184
+   },
+   "check_jobs": "48 of 49",
+   "failed_conditions": [
+    6
+   ],
+   "decision": "not released: condition 6 failed, one check job over its time limit; second attempt planned",
+   "plugin": "0.2.134 with the change of experiment 270 below it",
+   "checks": [
+    1286,
+    1286
+   ],
+   "checks_bash_3_2": [
+    1277,
+    1278
+   ],
+   "checks_windows": [
+    1223,
+    1223
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E272": {
+   "question": "do twelve example requests for each note and a new weighing find at least 70 of 100 notes, with no more wrong ones",
+   "found": {
+    "before": "69 and 68",
+    "after": "76 and 72",
+    "of": 100
+   },
+   "wrong_notes": {
+    "before": 13,
+    "after": 14
+   },
+   "ordinary_requests_with_a_note": {
+    "before": 30,
+    "after": 18,
+    "of": 400
+   },
+   "check_jobs": "46 of 47",
+   "failed_conditions": [
+    4,
+    11
+   ],
+   "plan_on_main_before_run": false,
+   "decision": "not released: conditions 4 and 11 failed; counted again on a new set as 273",
+   "plugin": "0.2.134",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E273": {
+   "question": "the same change as in 272, on a new set",
+   "found": {
+    "before": "73 and 67",
+    "after": "72 and 63",
+    "of": 100
+   },
+   "found_second_writer": {
+    "before": "55 and 64",
+    "after": "49 and 55",
+    "of": 100
+   },
+   "wrong_notes": {
+    "before": 9,
+    "after": 3
+   },
+   "ordinary_requests_with_a_note": {
+    "before": 16,
+    "after": 8,
+    "of": 400
+   },
+   "check_jobs": "47 of 47",
+   "failed_conditions": [
+    1,
+    6
+   ],
+   "plan_on_main_before_run": false,
+   "decision": "not released: conditions 1 and 6 failed",
+   "plugin": "0.2.134",
+   "sessions": 0,
+   "turns": 0
   }
  }
 }

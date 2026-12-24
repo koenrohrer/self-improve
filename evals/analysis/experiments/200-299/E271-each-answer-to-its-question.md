@@ -59,3 +59,21 @@ The rates of r say how often the made-up dialogs hit the fault, not how often it
 - **A free reply in place of the answers** (`"response"` in the record) is not read, neither before nor now: a no given that way is not seen. Another change.
 - **A line without a word in Latin letters** changes only when the question names the note's file as well, as before.
 - Sessions with a real model: not run.
+
+## Result
+
+Counted once on 2026-12-23 together with experiment 270, on commit `1ebb7eb2` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51388838543), 84 jobs), judged once with `judge.py`:
+
+```
+condition 1: yes, of 6444 not agreed to, changed by r 3148, by v 0
+condition 2: yes, of 2184 agreed to, refused by r 1092, by v 0
+condition 3: yes, r changed 0 of 546 beside a no to another saved note, and 434 of 540 and 540 of 540 where only another question got a yes
+condition 4: yes, the real app keeps each answer under its question
+condition 5: yes, a save after a dialog, v less r: ubuntu-26.04 8721 bash 10.33 ms, ubuntu-26.04 8722 bash 8.53 ms, ubuntu-26.04 8723 bash 12.64 ms, macos-15 8721 bash 23.01 ms, macos-15 8722 bash 15.67 ms, macos-15 8723 bash 26.1 ms, windows-2025 8721 bash 177.57 ms, windows-2025 8721 pwsh 20.34 ms, windows-2025 8721 powershell 29.72 ms, windows-2025 8722 bash 120.37 ms, windows-2025 8722 pwsh 20.82 ms, windows-2025 8722 powershell 23.25 ms, windows-2025 8723 bash 189.99 ms, windows-2025 8723 pwsh 23.06 ms, windows-2025 8723 powershell 28.91 ms
+condition 6: NO, 48 of 49 jobs; 1 wrong: scripts (macos-15, test_si): failed
+FAILED: 6
+```
+
+**Condition 6** failed on one job, `scripts (macos-15, test_si)`: "nine full files and a 1,500-line log build in under a second" measured 1,140 ms, 1,277 of 1,278 checks passed. That is the building of the notes page; the code of neither change (`lib/own.sh`, `win/own.ps1`) is part of it. The plan makes no exception for that, so the change does not go out. Of the 84 jobs of the run one more failed, `docs`, over the count of script checks in the changelog; the plan allows that one. The judge reads 49 jobs of the checks.
+
+**Not released: condition 6 failed.** Conditions 1 to 5 held, but that is not enough by the plan, and these counts are not used again. A second attempt, declared as one and with fresh seeds, follows as experiment 275.

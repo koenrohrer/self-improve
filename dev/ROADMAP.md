@@ -523,6 +523,10 @@ step behind its own experiment with the plan committed first:
      Experiment 267: found by meaning, third count; **0.2.133.**
      Experiment 268: a queue for the notes lock; **0.2.134.**
      Experiment 269: "remember that", checked by the command; **0.2.134.**
+     Experiment 270: a save from a folder with any letter, in ask mode; not released: condition 6 failed, one check job over its time limit; 274 is to be the second attempt.
+     Experiment 271: each answer of a dialog belongs to its question; not released: condition 6 failed, in the same run as 270; 275 is to be the second attempt.
+     Experiment 272: found by meaning with twelve example requests; not released: conditions 4 and 11 failed; plan on a side branch before the run, not on `main`.
+     Experiment 273: the same change on a new set; not released: conditions 1 and 6 failed; plan on a side branch before the run, not on `main`.
      Next: the undo history and the split of `si.sh` (items 15 and 16 of `dev/IMPROVEMENTS.md`); then an experiment on
      what a session does with a line of the user's that the repo contradicts (29 of 108 first replies
      proposed replacing it, 2 of 108 replaced it without asking in ask mode); then an experiment on reading a check's script
