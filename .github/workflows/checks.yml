@@ -115,3 +115,41 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e278-control:      # the script checks with the two scripts from before the change: exactly the new checks have to fail
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          git checkout 17fce3e7 -- plugin/hooks/lib/prompt.sh plugin/hooks/win/si.ps1
+          for f in $(git diff --cached --name-only); do echo "CONTROL old $f"; done
+      - if: runner.os != 'Windows'
+        run: python3 dev/test_si.py || true
+      - if: runner.os == 'Windows'      # every bash is taken away first, as in the job windows-without-git-bash (alone)
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+          python dev/test_windows.py alone; exit 0
+  e279-guard:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [10, 11, 12]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", CASES: "${{ matrix.os == 'windows-2025' && '700' || '4000' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          command -v zsh > /dev/null || [ "$RUNNER_OS" != Linux ] || { sudo apt-get update -q > /dev/null; sudo apt-get install -qy zsh > /dev/null; }
+          mkdir ../r ../v && git archive 0a6f7da8 plugin | tar -x -C ../r && git archive 37aac598 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/guard-writes/probe.py ../r/plugin ../v/plugin

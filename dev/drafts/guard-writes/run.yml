@@ -1,7 +1,7 @@
-  eGRD-guard:
+  e279-guard:
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [SEEDS]}
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [10, 11, 12]}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", CASES: "${{ matrix.os == 'windows-2025' && '700' || '4000' }}"}
@@ -11,5 +11,5 @@
       - shell: bash
         run: |
           command -v zsh > /dev/null || [ "$RUNNER_OS" != Linux ] || { sudo apt-get update -q > /dev/null; sudo apt-get install -qy zsh > /dev/null; }
-          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          mkdir ../r ../v && git archive 0a6f7da8 plugin | tar -x -C ../r && git archive 37aac598 plugin | tar -x -C ../v
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/guard-writes/probe.py ../r/plugin ../v/plugin
