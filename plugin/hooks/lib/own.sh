@@ -221,8 +221,8 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
   done
   IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
 }
-own_place() {  # own_place PATH cd|mkd|cat -> Q = the path from the folder D on; false when it names or really leads to (links) a folder with a dot, as .git, .claude and .config, to one of hooks, or to the plugin's record
-  local r x='(^|/)([.][^./]|(fails|hooks|LaunchAgents|LaunchDaemons)(/|$))|[.]asks'
+own_place() {  # own_place PATH cd|mkd|cat -> Q = the path from the folder D on; false when it names or really leads to (links) a folder with a dot, as .git, .claude and .config, to one of hooks, to the plugin's record, or to notes in a project
+  local r x='(^|/)([.][^./]|(fails|hooks|LaunchAgents|LaunchDaemons|CLAUDE[.]local[.]md)(/|$))|[.]asks'
   case "$1" in "~/"*) Q="$HOME/${1:2}" ;; "~"*) return 1 ;; /*) Q="$1" ;; *) Q="$D/$1" ;; esac      # ~NAME is a variable in zsh
   case "$2/$1/" in cd*/../*) return 1 ;; esac             # behind a link the shell and the disk do not mean the same by it
   r="$Q"; while [ ! -d "$r" ] && [[ $r == */* ]]; do r="${r%/*}"; done
@@ -302,7 +302,8 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
   [ "$i" = 0 ] && { own_deny "not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run \"si.sh page-edit\"."; return 0; }
   # nor does it write down itself that the user said yes: the prompt hook does (ok_given). own_writes looks byte by byte: with UTF-8 the bash of a Mac needs ten times as long
   shopt -s nocasematch; [[ $V =~ self-improve[^[:space:]]*fails|\.asks || ( $tool =~ ^(Bash|PowerShell)$ && $V =~ si\.(sh|ps1)[^[:alnum:][:space:]]*[[:space:]]+[^[:alnum:][:space:]]*prompt ) ]]; i=$?; shopt -u nocasematch
-  [ "$i" = 0 ] && ! { [ "$tool" = Bash ] && ( LC_ALL=C; own_writes "$V" ); } && { own_deny "not run. Ask mode is on, and whether the user said yes is noted by the plugin's own hook alone. To save something, use the note command: it says what is missing."; return 0; }
+  [ "$i" = 0 ] && { [ "$tool" = Bash ] && ( LC_ALL=C; own_writes "$V" ) && return 0      # nothing in it is run, and no notes are where it writes
+    own_deny "not run. Ask mode is on, and whether the user said yes is noted by the plugin's own hook alone. To save something, use the note command: it says what is missing."; return 0; }
   case "$tool" in
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
