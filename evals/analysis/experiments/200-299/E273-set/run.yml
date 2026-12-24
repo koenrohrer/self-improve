@@ -1,0 +1,18 @@
+  # Third round of item 7. Append below jobs: of checks.yml. R_COMMIT and V_COMMIT are commits, SEEDS is a list with commas, TRIAL_ is 1 for the set the rule was chosen on, else empty; SET_ is set or set2.
+  # The other jobs of checks.yml belong to it: condition 10 is read from their logs, so the checkout must have v's plugin.
+  meaning4:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-26.04, macos-15]
+        seed: [SEEDS]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", TRIAL: "TRIAL_", SET_DIR: "SET_", R: "R_COMMIT", V: "V_COMMIT"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive "$R" plugin | tar -x -C ../r && git archive "$V" plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/meaning-4/probe.py ../r/plugin ../v/plugin

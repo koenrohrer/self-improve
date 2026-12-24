@@ -1,0 +1,182 @@
+{
+ "xcode": [
+  "Xcode signing for the courier app uses the profile named Courier Dist Internal, never the automatically managed one.",
+  "Bump the Xcode build number through the tag-ios script, because hand edits get overwritten during the nightly archive.",
+  "Our Xcode projects are generated from a yaml spec, so adding files in the navigator alone will be lost.",
+  "The Xcode simulator tests for the kiosk app must run on an iPad mini profile, matching the hardware in stores."
+ ],
+ "buildkite": [
+  "Buildkite jobs that touch payment code must run on the sealed-runners queue, never the default one.",
+  "To retry a flaky Buildkite step, use the retry button only twice, then post in #ci-gremlins.",
+  "Buildkite pipeline definitions live in the toolbox repo, not beside each service, and Ravine team reviews changes.",
+  "The Buildkite nightly pipeline is paused during the last week of each month to protect finance close."
+ ],
+ "renovate": [
+  "Renovate pull requests are batched on Tuesday mornings, and the rotating gardener merges them before lunch.",
+  "Keep Renovate away from the pdf rendering library, because version four broke invoice layouts for us.",
+  "The shared Renovate preset lives in the toolbox repo under presets, so edit it there, not per repo.",
+  "Renovate may automerge patch updates only for repos tagged tier-three in the service catalogue."
+ ],
+ "launch-scripts": [
+  "Launch scripts in the tools folder assume you run them from the repo root, and silently misbehave elsewhere.",
+  "The launch scripts read local overrides from a file named env.mine, which is ignored by version control.",
+  "Start the order stack with the launch scripts in sequence: stores first, then brokers, then the api.",
+  "Brook team maintains the launch scripts, and they want new flags documented in the header comment."
+ ],
+ "devcontainers": [
+  "Our devcontainers pull base images from the internal mirror, so connect to the office network for first builds.",
+  "The devcontainers setup for data tools mounts sample files from the fixtures bucket copy, never real customer exports.",
+  "Changes to the shared devcontainers base image go through the Orchard team and ship every other Monday.",
+  "In devcontainers, run the trust-certs step before installing packages, or the internal registry rejects connections."
+ ],
+ "ruff": [
+  "Ruff line length in our Python services is one hundred and ten, matching the old house style.",
+  "Do not enable Ruff autofix in the pricing repo, because import reordering there triggers a circular import.",
+  "The shared Ruff config is inherited from the toolbox repo, and local ignores need a comment explaining why.",
+  "Ruff runs as a blocking check for new services, but only warns on the legacy reporting code."
+ ],
+ "typescript": [
+  "TypeScript strict mode is required for new packages, while the admin portal remains exempt until its rewrite.",
+  "Regenerate the TypeScript api client with the sync-types task instead of editing anything under the generated folder.",
+  "In our TypeScript monorepo, shared money helpers live in the coinage package, so never write new rounding code.",
+  "The TypeScript project references must list the design tokens package first, or incremental builds break."
+ ],
+ "nextjs": [
+  "The Next.js storefront deploys as a standalone server, so features relying on the hosted platform will not work.",
+  "Product pages in the Next.js storefront revalidate every ten minutes, which merchandising has agreed is acceptable.",
+  "New Next.js routes go in the app folder, but checkout stays on the old pages router for now.",
+  "The Next.js middleware handles region redirects, and Harbor team must review any change to it."
+ ],
+ "spring-boot": [
+  "Spring Boot services must use our starter called keel, which wires logging, health checks and tracing.",
+  "Do not upgrade Spring Boot in the settlement service before the bank adapter has been recertified.",
+  "Spring Boot profiles are named after clusters here, so staging-blue is a profile, not just staging.",
+  "Every Spring Boot service exposes its readiness endpoint on the management port, which the balancer checks."
+ ],
+ "temporal": [
+  "Temporal workflows for refunds need a version marker on every change, or in-flight refunds get stuck.",
+  "The Temporal namespace for experiments is called sandpit, and it is wiped every Friday night.",
+  "Cedar team owns the Temporal cluster, and capacity requests go to them a sprint in advance.",
+  "Manual termination of a Temporal workflow in production requires a second person watching on a call."
+ ],
+ "wiremock": [
+  "WireMock stubs for the tax provider live in the fakes repo and are refreshed every quarter.",
+  "Integration tests must never call the real courier sandbox; use the WireMock server on port 8890.",
+  "The WireMock recording of the address lookup contains a deliberate timeout case that the retry test depends on.",
+  "Name new WireMock mappings after the scenario they cover, not after the ticket that created them."
+ ],
+ "pre-commit-hooks": [
+  "Our pre-commit hooks block any file over two megabytes, so large fixtures belong in the fixtures bucket.",
+  "Skipping pre-commit hooks is acceptable only during an outage, and you must say so in the pull request.",
+  "The pre-commit hooks config is copied from the template repo monthly by a bot, so local edits vanish.",
+  "A pre-commit hooks step checks licence headers only in the firmware and partner integration repos."
+ ],
+ "fivetran": [
+  "Fivetran syncs from the order system are set to hourly, and faster schedules need finance approval for cost.",
+  "Never trigger a full Fivetran resync of the ledger connector during month end close.",
+  "Fivetran connector names follow source then environment then owner squad, so analysts can trace failures.",
+  "When a Fivetran sync fails on the carrier feed, it is usually their password rotating on Sundays."
+ ],
+ "tableau": [
+  "Certified Tableau dashboards sit in the Company Metrics folder, and only analysts may publish there.",
+  "The Tableau revenue view excludes gift card sales until redemption, which often confuses new store managers.",
+  "Tableau extracts refresh at six in the morning, so yesterday's numbers are incomplete before then.",
+  "Request Tableau creator licences through Ingrid's old queue, now handled by the Prism squad."
+ ],
+ "honeycomb": [
+  "Honeycomb traces are sampled at five percent for browsing but kept in full for checkout.",
+  "Add the store code attribute to Honeycomb spans, since most latency problems turn out to be regional.",
+  "The Honeycomb board named Friday Rush is what Cedar watches during weekend promotions.",
+  "Do not send customer addresses to Honeycomb; the collector strips only fields named on its list."
+ ],
+ "cloudflare": [
+  "Cloudflare firewall rule changes go through the edge-config repo, never the web console.",
+  "Purging the whole Cloudflare cache during a sale is forbidden; purge by product tag instead.",
+  "The Cloudflare rate limit on the login path is tighter for wholesale, which shares office addresses.",
+  "Harbor team holds Cloudflare admin rights, and urgent DNS changes are requested in #edge-desk."
+ ],
+ "lambda": [
+  "Our Lambda functions must stay under a thirty second timeout; longer work belongs on the worker queues.",
+  "The Lambda that resizes product photos is owned by Lantern, not by the platform squad.",
+  "Deploy Lambda changes to the canary alias first and leave them there for one hour.",
+  "Lambda concurrency is capped for the webhook receiver because bursts once exhausted our database connections."
+ ],
+ "shopify": [
+  "Shopify runs only our pop-up stores, and its stock counts are reconciled manually on Mondays.",
+  "Never edit the live Shopify theme directly; duplicate it and have merchandising preview first.",
+  "Shopify discount codes are created by the campaigns squad with a prefix showing the event.",
+  "Refunds for Shopify orders are issued in Shopify, then mirrored in the returns system by support."
+ ],
+ "production-deployments": [
+  "Production deployments stop at two on Fridays and stay frozen through the whole promotion weekend.",
+  "Before production deployments, post the change in #ship-lane and wait for any objection for ten minutes.",
+  "Production deployments of checkout go to the northern region first because its traffic is lightest.",
+  "Rollback for production deployments means redeploying the previous tag, never reverting on the main branch."
+ ],
+ "debugging-production": [
+  "When debugging production, ask for a temporary read role through the access bot; it expires after four hours.",
+  "Debugging production checkout issues starts from the order reference, which appears in every related log line.",
+  "Debugging production data problems must happen on the masked copy called mirrorpool whenever possible.",
+  "Note every command run while debugging production in the incident thread, even the harmless looking ones."
+ ],
+ "schema-design": [
+  "Schema design here stores money as integer minor units with a separate currency column, without exceptions.",
+  "Every schema design for customer data needs a named deletion path reviewed by the privacy lead.",
+  "In schema design, store times in universal time plus the store's zone for opening hour logic.",
+  "Schema design proposals go to the Thursday data clinic before any table is created."
+ ],
+ "secrets-rotation": [
+  "Secrets rotation for carrier integrations happens in the first week of each quarter, coordinated by Brook.",
+  "Secrets rotation on the payment side requires both old and new values to work for one day.",
+  "After secrets rotation, restart the label service by hand because it reads credentials only at startup.",
+  "The secrets rotation calendar lives in the platform squad's shared calendar, not in any ticket."
+ ],
+ "flaky-test-triage": [
+  "Flaky test triage means quarantining with a ticket, and quarantined tests are deleted after thirty days.",
+  "During flaky test triage, check the clock first, since many failures happen near midnight.",
+  "The weekly flaky test triage rota starts with Orchard and moves alphabetically through squads.",
+  "Flaky test triage results are tallied on the wall board by the kitchen on Mondays."
+ ],
+ "partner-integrations": [
+  "New partner integrations start in the sandbox called trading-post with synthetic orders only.",
+  "Partner integrations require a named technical contact on both sides before credentials are issued.",
+  "Our partner integrations accept comma separated files only from wholesalers signed before the new platform.",
+  "Brook owns partner integrations after launch, while the project squad owns them for the first month."
+ ],
+ "tech-debt-planning": [
+  "Tech debt planning reserves every fifth week, which squads protect from feature requests.",
+  "Items for tech debt planning need an estimate of hours lost per month to be considered.",
+  "Nadia's former tech debt planning board was archived; the live one is titled Rust List.",
+  "Tech debt planning decisions are summarised for leadership in one paragraph per squad."
+ ],
+ "weekly-metrics-email": [
+  "The weekly metrics email goes out Monday at eleven, after Prism confirms the weekend numbers.",
+  "In the weekly metrics email, compare against the same trading week last year, not the previous week.",
+  "Store closures must be footnoted in the weekly metrics email, or regional figures look alarming.",
+  "The weekly metrics email distribution list is managed by the chief of staff's office."
+ ],
+ "slide-decks": [
+  "Slide decks for the leadership forum are capped at five slides plus an appendix.",
+  "Use the harbour blue template for slide decks; the green one belonged to the old brand.",
+  "Slide decks going to the works council must be sent four days before the session.",
+  "Figures in slide decks are rounded to thousands and name their source dashboard in small print."
+ ],
+ "calendar-management": [
+  "In calendar management, Wednesday afternoons are kept free of meetings across all engineering squads.",
+  "Calendar management for Rafael's old leadership slot now sits with the operations assistant.",
+  "Book interviews and supplier visits in calendar management with fifteen minutes of buffer either side.",
+  "For calendar management, mark warehouse visit days as out of office because signal there is poor."
+ ],
+ "stationery-orders": [
+  "Stationery orders are collected by the front desk and placed on the second Thursday monthly.",
+  "Stationery orders for stores come from the supplies catalogue, never the head office supplier.",
+  "Label rolls are not stationery orders; the warehouse buys them through its own stock process.",
+  "Anything over the desk allowance in stationery orders needs the office manager's approval."
+ ],
+ "firmware-updates": [
+  "Firmware updates for shelf scales are pushed overnight, one aisle group at a time, never a whole store.",
+  "The hardware squad signs firmware updates on the offline machine in the lab cupboard.",
+  "Firmware updates to label printers fail on low paper, so ask store staff to load a full roll.",
+  "Keep the previous two images after firmware updates, because scales sometimes need rolling back after calibration."
+ ]
+}

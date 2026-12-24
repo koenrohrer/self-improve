@@ -58,3 +58,23 @@ One that does not hold: the change does not go out.
 - A call of the PowerShell tool on Windows **with** Git Bash is still looked at whole: there a save behind `cd` can still be refused.
 - Sessions with a real model: not run. Old zsh or fish as the shell of a session: not run.
 - Whether Claude writes such commands often was not measured.
+
+## Result
+
+Counted once on 2026-12-23 together with experiment 271, on commit `1ebb7eb2` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51388838543), 84 jobs), judged once with `judge.py`:
+
+```
+condition 1: yes, of 8156 harmless saves refused by r 6936, by v 0
+condition 2: yes, of 42312 losing commands refused by r 41838, by v 41838
+condition 3: yes, 20760 mixed; 18143 runs of what passes v and not r; control: 330 of 330 seen to lose
+condition 4: yes, 69663 calls of 235, 242, 258 and 263, 720 answered differently
+condition 5: yes, v less r at most 0.52 ms in bash, 6.31 in PowerShell
+condition 6: NO, 48 of 49 jobs; 1 wrong: scripts (macos-15, test_si): failed
+FAILED: 6
+```
+
+**Condition 6** failed on one job, `scripts (macos-15, test_si)`: "nine full files and a 1,500-line log build in under a second" measured 1,140 ms, 1,277 of 1,278 checks passed. That is the building of the notes page; the code of neither change (`lib/own.sh`, `win/own.ps1`) is part of it. The plan makes no exception for that, so the change does not go out. Of the 84 jobs of the run one more failed, `docs`, over the count of script checks in the changelog; the plan allows that one. The judge reads 49 jobs of the checks.
+
+The 720 calls answered differently in condition 4 are 80 for each seed and system, all of the form that the plan allows.
+
+**Not released: condition 6 failed.** Conditions 1 to 5 held, but that is not enough by the plan, and these counts are not used again. A second attempt, declared as one and with fresh seeds, follows as experiment 274.
