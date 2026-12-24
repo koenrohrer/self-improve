@@ -1140,8 +1140,10 @@ HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
 # PostModelSwitch on 2.1.250: "Hook load failed ... Invalid key in record"). Only events that old versions know.
 # SubagentStart is in Claude Code's changelog for 2.0.43, long before that version.
 ok("hooks.json: only hook events that older Claude Code versions know", set(HOOKS) <= {"SessionStart", "UserPromptSubmit", "Stop", "PreToolUse", "PostToolUseFailure", "PreCompact", "SubagentStart"}, str(sorted(HOOKS)))
-FILTERS = [x["if"][12:-2].lower() for m in HOOKS["PreToolUse"] if m["matcher"] == "PowerShell" for x in m["hooks"]]      # "PowerShell(*rules*)": the app starts the guard only for a command with one of these words, in any capitals
+FILTERS = [x["if"][12:-2].lower() for m in HOOKS["PreToolUse"] if m["matcher"] == "PowerShell" for x in m["hooks"] if "if" in x]      # "PowerShell(*rules*)": the app starts the guard only for a command with one of these words, in any capitals
 ok("hooks.json: a PowerShell command that names a folder of the notes gets to the guard, also one that runs in .claude and does not name that", all(any(w in c.lower() for w in FILTERS) for c in ("'x' > ~\\.Claude\\a", "'x' > rules\\a.md", "ac Skills\\x\\SKILL.md x", "'x' > self-improve\\log.md", "'x' >> memory\\MEMORY.md", "ac claude.local.md x")), FILTERS)
+DIRECT = [x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x]      # one entry is a program and not a text for a shell: it looks at the folder, see dev/test_windows.py
+ok("hooks.json: every PowerShell command starts the look at the folder it runs in", [(x["command"], "if" in x, x["args"][-1]) for x in DIRECT] == [("cmd.exe", False, "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1")], DIRECT)
 def hook_cmd(event, i=0, j=0):
     return HOOKS[event][i]["hooks"][j]["command"]
 def run_cmd_in(shell, command, stdin, home, extra=None):

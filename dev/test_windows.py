@@ -485,6 +485,14 @@ def alone():
         ts = sorted((lambda t0: (guard(sh, W_(tg.RULES, "- a plain fact"), env), time.time() - t0)[1])(time.time()) for _ in range(5)); tp = sorted((lambda t0: (say("UserPromptSubmit", prompt="x"), time.time() - t0)[1])(time.time()) for _ in range(5))
         COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
         print(P + f"guard {ts[2] * 1000:.0f} ms, prompt {tp[2] * 1000:.0f} ms (median of 5, with the start of PowerShell); long texts, seconds: {slow}", flush=True)
+        # a command that runs in the notes' own folders and names none of them: one program looks at the folder, and starts the guard only there
+        look = next(x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x); ms = []
+        for name, want in ((".claude/rules", 2), (".Claude/Rules/deep er", 2), (".claude/skills/x", 2), (".claude/self-improve", 2), (".claude/projects/C--x/memory", 2), (".claude", 0), (".claude/worktrees/a", 0), ("rules", 0), ("a & echo hacked", 0), ("a & b (1)/.claude/rules", 2), ("x!y%PATH%z^/.claude/rules", 2), ("x!y%PATH%z^", 0)):
+            d = home / "look" / name; d.mkdir(parents=True, exist_ok=True); seen = []
+            for text in (f"'{tg.FAKE['github token']}' > a.md", "'a plain note' > a.md"):
+                t0 = time.time(); r = subprocess.run([look["command"], *look["args"]], input=json.dumps({**tg.payload("PowerShell", command=text), "cwd": str(d)}).encode(), capture_output=True, env=env, cwd=d); ms += [time.time() - t0] if not want else []; seen.append((r.returncode, 2 if b'"permissionDecision":"deny"' in r.stdout else 0, r.stderr))
+            ok(P + f"a PowerShell command that runs in {name}", seen == [(0, want, b""), (0, 0, b"")], seen)
+        COUNT[P + "ms"]["look at the folder"] = round(1000 * sorted(ms)[len(ms) // 2]); print(P + f"the look at the folder {COUNT[P + 'ms']['look at the folder']} ms", flush=True)
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
         shutil.rmtree(t, ignore_errors=True)

@@ -215,6 +215,13 @@
             "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/secret-guard.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" ;; *) bash \"$f\" ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/secret-guard.ps1\"\n<#\nPS\n#>",
             "timeout": 30,
             "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "cmd.exe",
+            "args": ["/d", "/v:on", "/c", "for", "%p", "in", "(rules", "skills", "self-improve", "projects)", "do", "@set", "d=!CD:.claude\\%p=!&if", "not", "!d!==!CD!", "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ".", "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1"],
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       }
