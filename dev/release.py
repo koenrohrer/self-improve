@@ -37,7 +37,7 @@ def page():
     if all("playwright is not installed" in r.stdout + r.stderr for r in rs) and not git("status", "--porcelain"):        # then GitHub's run of exactly this commit counts, which has them in three browsers
         head = git("rev-parse", "HEAD").strip(); r = sh("gh", "run", "list", "--commit", head, "--json", "databaseId,headSha,conclusion", "-q", f'[.[] | select(.headSha == "{head}" and .conclusion == "success") | .databaseId][0]')
         if r.stdout.strip().isdigit(): return True, "both page tests passed on GitHub on this commit, run " + r.stdout.strip()
-    return all(r.returncode == 0 and "passed" in r.stdout for r in rs), "\n     ".join((r.stdout + r.stderr).strip()[-300:] for r in rs)
+    return all(r.returncode == 0 and "passed" in r.stdout for r in rs), "\n     ".join("\n     ".join(re.findall(r"(?m)^ *FAIL .*\n?.*", r.stdout)[:5] or [(r.stdout + r.stderr).strip()[-300:]]) for r in rs)
 
 def check():
     py = lambda f, *a, **env: (lambda: (lambda r: (r.returncode == 0, "\n     ".join((r.stdout + r.stderr).strip().split("\n")[-(1 if r.returncode == 0 else 8):])))(sh(sys.executable, "-B", "dev/" + f, *a, env=env)))
