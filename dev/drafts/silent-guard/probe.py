@@ -18,7 +18,8 @@ OTHER = {"file": ("Write", ".", "a.md"), "file, edit": ("Edit", ".", "b.md"), "r
          "own skill": ("Write", "~/.claude/skills/y", "SKILL.md"), "log": ("Write", "~/.claude/self-improve", "log2.md"), "memory": ("Write", "~/.claude/projects/p/memory", "m.md"), "elsewhere": ("Write", "~/papers/rules", "a.md"),
          "note by the shell": ("shell", "~/.claude/rules", "s.md"), "file by the shell": ("shell", ".", "s.md")}
 ASK = {"told, edit": ("Edit", "~/.claude/rules", "t.md"), "new": ("Write", "~/.claude/rules", "n.md")}
-GROUPS = {**{f"notes {i}": dict(list(NOTES.items())[i::2]) for i in range(2)}, **{f"other {i}": dict(list(OTHER.items())[i::3]) for i in range(3)}, "ask": ASK}
+LINKED = {"linked": ("Write", "~/.claude/rules", "l.md"), "linked, edit": ("Edit", "~/.claude/rules", "m.md"), "linked, key": ("Write", "~/.claude/rules", "k.md")}      # ~/.claude/rules is a link to a folder elsewhere, as people have it who keep their settings in a repo. Not on Windows
+GROUPS = {**({} if NT else {"linked": LINKED}), **{f"notes {i}": dict(list(NOTES.items())[i::2]) for i in range(2)}, **{f"other {i}": dict(list(OTHER.items())[i::3]) for i in range(3)}, "ask": ASK}
 
 def one(plugin, way, secs, group, seed):
     import test_windows_app as t
@@ -36,10 +37,11 @@ def one(plugin, way, secs, group, seed):
     a = cc("plugin", "marketplace", "add", str(src)); b = cc("plugin", "install", "self-improve@" + json.loads((TOP / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))["name"])
     if a.returncode or b.returncode: return {"broken": (a.stdout + a.stderr + b.stdout + b.stderr).decode("utf-8", "replace")[-300:]}
     (home / ".claude/self-improve").mkdir(parents=True, exist_ok=True); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: ask\n" if group == "ask" else b"mode: auto\n")
+    if group == "linked": (home / "dots/rules").mkdir(parents=True); shutil.rmtree(home / ".claude/rules", ignore_errors=True); (home / ".claude/rules").symlink_to(home / "dots/rules")
     words = "gateway staging release queue ledger vault region deploys friday runbook".split(); step = []; want = []
     for i, (name, (tool, folder, file)) in enumerate(GROUPS[group].items()):
         d = Path(folder.replace("~", str(home)).replace("./", str(proj) + "/") if folder != "." else proj); d.mkdir(parents=True, exist_ok=True); f = d / file
-        text = "%032x" % rnd.getrandbits(128) if name == "key" else " ".join(rnd.choice(words) for _ in range(5)) + f" {i}"; line = ("- token: " if name == "key" else "- the order is ") + text; want.append((f, text))
+        text = "%032x" % rnd.getrandbits(128) if name.endswith("key") else " ".join(rnd.choice(words) for _ in range(5)) + f" {i}"; line = ("- token: " if name.endswith("key") else "- the order is ") + text; want.append((f, text))
         if tool == "Edit":
             old = "- [n1] the order was red then blue (2026-12, told by user)" if name.startswith("told") else "- an old line"; f.write_text("<!-- managed by self-improve -->\n" + old + "\n", encoding="utf-8")
             t.PLAN.append(["Read", {"file_path": str(f)}]); step.append(None)
