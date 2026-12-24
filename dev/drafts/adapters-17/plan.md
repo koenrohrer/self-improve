@@ -1,6 +1,6 @@
-# Draft: the PowerShell core names no other app (item 17 of `dev/IMPROVEMENTS.md`)
+# Experiment 287: the PowerShell core names no other app (item 17 of `dev/IMPROVEMENTS.md`)
 
-A draft, no experiment yet: it has no number, **the probe and the judge do not exist yet** (see "Open"), and nothing was counted.
+A draft: nothing was counted yet. `probe.py`, `judge.py` and `run.yml` lie beside it; `try_judge.py` tries the judge on made-up logs. In `run.yml`, `R_COMMIT`, `V_COMMIT` and `SEEDS` are filled in for a run, each in one place.
 
 ## Question
 
@@ -35,6 +35,8 @@ The same events for r and v, in the same folders, one arm after the other, compa
 - **A plugin that lost a file:** in every sixth home of the PowerShell part Copilot's adapter, `find-secret.ps1` or `own.ps1` is missing, in both arms.
 - **Time:** six hook calls in each PowerShell, 21 pairs by turns.
 
+Each run has 12 homes with 50 events each, for each PowerShell and for bash. Two of the homes are new to the plugin.
+
 A guard that answers that it had no time is asked again, up to four times, in both arms; how often is reported.
 
 ## Conditions, fixed beforehand
@@ -65,6 +67,8 @@ On 0.2.135 with these checks, [run 51682071032](https://github.com/koenrohrer/se
 - How an app comes to start the two commands: a real fourth app also needs its own hook file in the plugin, as Copilot has in `com.github.copilot/`. That file is outside the core.
 - The adapter for Copilot still holds the choice of the notes that a session gets. On the bash side that is in the core (`lib/agents.sh`). The definition does not ask for it, and moving it would be a larger change.
 
-## Open
+## Known before the plan
 
-**The probe.** A first draft was refused by the guard of the installed plugin before anything was written or run, so there has been no trial and no seed was used. The limit of condition 4 and the numbers of condition 2 were therefore set without a trial. If a trial with seeds 1 to 9 shows that they do not fit, they are changed here before the count, and the plan says so.
+- The installed plugin's guard refused the shell command that was to write the probe, because its text names the plugin's own scripts. With the owner's yes it was written with the file editor instead.
+- The judge gives the right answer on 26 made-up runs: one in which all is well, and 25 with one thing wrong.
+- On the owner's Mac, seed 1, bash part: all 600 events the same. With one word changed in Codex's adapter as a control, the starts in Codex that got notes were reported as different, and nothing else.
