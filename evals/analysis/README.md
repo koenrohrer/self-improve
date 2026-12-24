@@ -1535,6 +1535,8 @@ Experiment 279 (`experiments/200-299/E279-a-command-that-only-writes.md`): In as
 
 Experiment 280 (`experiments/200-299/E280-found-by-meaning-last.md`): A new weighing of the words, with the eight example requests that notes already have: 67 and 74 of 100 found, 60 and 66 with 0.2.134; not released.
 
+Experiment 281 (`experiments/200-299/E281-long-texts-timed.md`): The secret guard takes 720 to 1,182 ms for 200 KB of ordinary text and 6.9 to 12.4 ms for a note, on one Mac; both conditions hold, nothing changed.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
