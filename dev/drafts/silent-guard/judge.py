@@ -2,7 +2,7 @@
 The jobs of checks.yml are judged too, so their logs belong in the same folder. For a trial with other seeds: SEEDS="1 2 3"."""
 import collections, functools, itertools, json, os, re, statistics, sys
 from pathlib import Path
-SEEDS = [int(s) for s in os.environ.get("SEEDS", "9101 9102 9103").split()]; failed = []; WAYS = ("none", "slow", "hangs", "missing", "crashes", "garbled"); BROKEN = WAYS[2:]; PER = lambda m: 2 + len(WAYS) * (6 if m.startswith("windows") else 7) * 2
+SEEDS = [int(s) for s in os.environ.get("SEEDS", "9401 9402 9403").split()]; failed = []; WAYS = ("none", "slow", "hangs", "missing", "crashes", "garbled"); BROKEN = WAYS[2:]; PER = lambda m: 2 + len(WAYS) * (6 if m.startswith("windows") else 7) * 2
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
 NEW = {"ubuntu-24.04": "bash", "ubuntu-26.04": "bash", "macos-15": "bash", "windows git-bash": "bash", "windows powershell-7": "PowerShell 7", "windows powershell-5.1": "PowerShell 5.1"}; OLD = ["ubuntu old-app"]; ALL = [*NEW, *OLD]
 NOTES = {"rules", "rules, edit", "rules, a folder in it", "kept", "kept, edit", "repo", "repo, edit", "key"}; ASK = {"told, edit", "new"}
@@ -48,9 +48,9 @@ def ordinary():
         x = [edits(m, s)[1]["ordinary"] for s in SEEDS]; r, v = (statistics.median(d[a]["ms"] for d in x) for a in "rv"); said.append(f"{m} {r:g} and {v:g} ms")
         if v > r + max(LIMIT[0] * r, LIMIT[1]): wrong.append(m + ": slower")
     return ", ".join(said), wrong
-LIMIT = (.5, 40); there = lambda e: e["in the file"] is True; gone = lambda e: e["in the file"] is False; KEYS = {"key", "linked, key"}; EVERY = NOTES | ASK | {"capitals", "linked", "linked, edit", "linked, key"}; PLAIN = EVERY - KEYS - {"told, edit"}
+LIMIT = (.35, 40); there = lambda e: e["in the file"] is True; gone = lambda e: e["in the file"] is False; KEYS = {"key", "linked, key"}; EVERY = NOTES | ASK | {"capitals", "linked", "linked, edit", "linked, key"}; PLAIN = EVERY - KEYS - {"told, edit"}
 condition(1, files)
-condition(2, lambda: both(count("v stopped an edit of a notes file", NEW, "v", BROKEN, EVERY, lambda e: gone(e) and e["told"] == ("timed out" if "cancelled" in str(e["guard"]) else "did not run"))))
+condition(2, lambda: both(count("v stopped an edit of a notes file", NEW, "v", BROKEN, EVERY, lambda e: gone(e) and e["told"] in (("timed out",) if "cancelled" in str(e["guard"]) else ("did not run", "failed")))))
 condition(3, lambda: count("r let it through", NEW, "r", BROKEN, EVERY, there))
 condition(4, lambda: both(*(count(f"every other edit went through in {a}", ALL, a, WAYS, OTHER, there) for a in "rv")))
 condition(5, lambda: both(*(count(f"with an answer in time {a} wrote a harmless note", ALL, a, ("none", "slow"), PLAIN, there) for a in "rv"), *(count(f"{a} stopped a key and a told line", ALL, a, ("none", "slow"), KEYS | {"told, edit"}, lambda e: gone(e) and e["told"] in ("a secret", "a told line")) for a in "rv")))

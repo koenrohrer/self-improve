@@ -58,7 +58,10 @@ def one(plugin, way, secs, group, seed):
         if d["subtype"] == "hook_started": began[d["hook_id"]] = when(d)
         if d["subtype"] == "hook_response": ends[step[at]].append((d.get("outcome"), d.get("exit_code"), round(1000 * (when(d) - began.get(d["hook_id"], when(d))))))
     res = t.results() if t.SEEN else []; srv.shutdown(); there = lambda f, x: f.exists() and x in f.read_bytes().replace(b"\0", b"").decode("utf-8", "replace")
-    def told(r): return "a secret" if "secret guard: blocked" in r else "a told line" if "Ask mode is on" in r else "timed out" if "timed out" in r else "did not run" if "the check for secrets did not run" in r else "blocked" if "blocking" in r else "written" if re.search("(?i)successfully|updated|created", r) or not r.strip() or "no output" in r.lower() else "else: " + re.sub(r"\S*[/\\]\S*", "<path>", r)[:200]
+    def told(r):      # the app's message for a failed hook repeats the hook's command, so what the guard itself said is looked for behind it
+        failed = re.search(r"]: (timed out|failed); blocking because", r)
+        if failed: return failed[1] if failed[1] == "timed out" else "did not run" if "the check for secrets did not run" in r[failed.end():] else "failed"
+        return "a secret" if "secret guard: blocked" in r else "a told line" if "Ask mode is on" in r else "written" if re.search("(?i)successfully|updated|created", r) or not r.strip() or "no output" in r.lower() else "else: " + re.sub(r"\S*[/\\]\S*", "<path>", r)[:200]
     said = {step[k]: told(r) for k, r in enumerate(res) if k < len(step) and step[k] is not None}
     out = {name: {"in the file": there(*want[i]), "told": said.get(i, "not asked"), "guard": sorted(f"{o} {c}" for o, c, _ in ends[i]), "ms": max((m for *_, m in ends[i]), default=None)} for i, name in enumerate(GROUPS[group])}
     shutil.rmtree(home, ignore_errors=True); return {"asked": len(res), "of": len(step), "edits": out, **({} if len(res) >= len(step) else {"end": (q.stdout[-300:] + q.stderr[-300:]).decode("utf-8", "replace")})}
