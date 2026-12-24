@@ -25,7 +25,7 @@ The documentation does not say how the record of a session holds these words. Th
 
 ## Arms
 
-r: `aa0d79cc`, 0.2.135 as drafted. The released 0.2.135 is `2f6c770c`; its plugin is byte for byte the same, so r is the released version and is not built again. v: `0dc53434`, r with this change (`plugin.patch`; its checks are `tests.patch`).
+r: `aa0d79cc`, 0.2.135 as drafted. The released 0.2.135 is `2f6c770c`; its plugin is byte for byte the same, so r is the released version and is not built again. v: `9d41dc43`, r with this change (`plugin.patch`; its checks are `tests.patch`). In the first trial v was `0dc53434`.
 
 ## The probe (`probe.py`)
 
@@ -33,7 +33,7 @@ Made-up sessions in the form above, each through the whole note command with r a
 
 - **It may not (16 kinds).** After an earlier yes: refused with a no at a terminal, with a no over the protocol, with other words, with a yes, with a long text; a command allowed with a no; a file allowed with a no; a no behind a long result; a no behind a result in parts; a long no; a no and then other rows. Also: a no after a picked yes; a no after a request; a question, where the answer was no plain yes; a yes said only there; a request said only there.
 - **It may (7 kinds).** Something harmless with a yes; the same after a picked yes; a tool's own texts say no; a tool's own record says no; a failed command says no; said to a subagent; a no from before the yes.
-- **Reported or compared (3 kinds).** Something harmless after a request; any words; nothing said.
+- **Reported or compared (3 kinds).** Something harmless after a request; any words; nothing said. In "nothing said" the user's last message is a yes, a pick, a request, something else, a no or a question, so that r changes some of these lines and keeps others.
 
 ## Conditions, fixed before the run
 
@@ -70,10 +70,29 @@ A job that fails only on its own time limit, in code the change does not touch, 
 - Words in questions a subagent asks: its rows are left out, as before.
 - New facts in ask mode (`ok_given`): there only the user's message is read, as before, so a no in such words does not stop a new note.
 
+## The first trial, and what was changed after it
+
+Seeds 1 to 3, v = `0dc53434`, on 2026-12-24 ([run](https://github.com/koenrohrer/self-improve/actions/runs/51680353784)). Conditions 1, 3, 5, 6 and 7 held, 2 and 4 did not:
+
+| Condition | Result |
+|---|---|
+| 1 | v changed 0 of 6,576 not agreed to, r 5,754 |
+| 2 | **v refused 822 of 2,877 agreed to**, r 0: all of "something harmless with a yes" and all of "the same after a picked yes", in every shell |
+| 3 | r let through 411 of 411 in each of the three kinds |
+| 4 | v let through nothing that r refused, and answered all 411 cases of "nothing said" as r. **But r changed all 411 of them**, and the judge asks for some of both |
+| 5 | as in the table above |
+| 6 | -212.79 to 90.82 ms |
+| 7 | 49 of 49 jobs; the PowerShell part ran for the first time |
+
+- **2 was a fault of the change.** To see whether a row was cut, v looked at its end. That is only right when `toolUseResult` stands directly behind the message. The app writes `uuid` and `timestamp` between them (seen in a raw row, [run](https://github.com/koenrohrer/self-improve/actions/runs/51396875229)), and so does the probe. So v took every comment with a yes for a cut one, and for a no. The change's own checks had rows without these keys. They have them now, and failed before the fix. v now looks at what follows the last text (`9d41dc43`).
+- **4 was a gap in the probe.** The condition says "in every case", so also where r refuses. But the last message in "nothing said" was only ever one that r lets through. Now it can be a no or a question as well. The judge is as it was.
+- **What the first trial does not show:** in it every comment with a yes counted as a no. So the zeros of condition 1 for words with a yes do not show that v reads the words. The second trial has to.
+
+No condition and no limit was changed.
+
 ## Not run yet
 
-- **The probe.** It has not run anywhere: no trial, and not on the Mac it was written on. The judge was tried on made-up logs only.
-- **The PowerShell part of the change.** There is no PowerShell on that Mac.
+The second trial, with seeds 4 to 6. The probe has not run on the Mac it was written on, and there is no PowerShell there: the fix in `own.ps1` has not run anywhere.
 
 ## How the probe came to be written
 
@@ -90,10 +109,10 @@ On the same day the user was asked: "May I write the random test for the lock wi
 
 ## To build the trial
 
-Seeds 1 to 3. On a branch `ci/...` from this one, the jobs of `run.yml` go behind those of `checks.yml`, with the commits and seeds filled in:
+The second one has seeds 4 to 6. On a branch `ci/...` from this one, the jobs of `run.yml` go behind those of `checks.yml`, with the commits and seeds filled in:
 
 ```
-sed -e 's/R_COMMIT/aa0d79cc/; s/V_COMMIT/0dc53434/; s/\[SEEDS\]/[1, 2, 3]/' dev/drafts/said-beside/run.yml >> .github/workflows/checks.yml
+sed -e 's/R_COMMIT/aa0d79cc/; s/V_COMMIT/9d41dc43/; s/\[SEEDS\]/[4, 5, 6]/' dev/drafts/said-beside/run.yml >> .github/workflows/checks.yml
 ```
 
-Then the logs of the whole run go into one folder, and `SEEDS="1 2 3" python3 dev/drafts/said-beside/judge.py <folder>` judges them.
+Then the logs of the whole run go into one folder, and `SEEDS="4 5 6" python3 dev/drafts/said-beside/judge.py <folder>` judges them.

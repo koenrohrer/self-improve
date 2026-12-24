@@ -30,7 +30,7 @@ def cases(R, n):
     for i in range(n):
         kind = list(KINDS)[i % len(KINDS)]; how, after, may = KINDS[kind]; (t, x), (o, _), (q, _) = [(f.format(*x), x) for f, x in ((f, [word() for _ in range(3)]) for f in R.sample(FACTS, 3))]; fill = lambda s: s if s in NO else s.format(a=x[0], b=x[1]); said = []
         def S(l): said.append(fill(R.choice(l))); return said[-1]
-        how = R.choice(["yes", "flat", "off", "request", "picked"]) if how == "any" else how; mine = fill(R.choice({"yes": YES, "before": YES, "flat": FLAT, "off": OFF, "request": REQ, "picked": ["Yes, replace it"]}[how])); rows = after(R, S); front = [denied(R.choice(NO)), allowed(R.choice(NO))] if how == "before" else []
+        how = R.choice(["yes", "flat", "off", "request", "picked", *(["no", "back"] if kind == "nothing said" else [])]) if how == "any" else how; mine = fill(R.choice({"no": NO[:-1], "back": BACK, "yes": YES, "before": YES, "flat": FLAT, "off": OFF, "request": REQ, "picked": ["Yes, replace it"]}[how])); rows = after(R, S); front = [denied(R.choice(NO)), allowed(R.choice(NO))] if how == "before" else []
         start = [row("user", "clean up my notes"), says(f"The repo says otherwise.\nProposed: {t} -> {o}"), *front, picked(f'Replace "{t}" by "{o}"?', mine) if how == "picked" else row("user", mine), says("Shall I go on?")]
         yield {"kind": kind, "may": may, "line": t, "others": [o, q], "part": x[0], "answer": ("" if how == "request" else said[0] if kind.endswith("only there") else mine).replace("\n", " "), "said": f"{mine} | {said[:3]}", "rows": start + rows}
 def one(arm, c, i):

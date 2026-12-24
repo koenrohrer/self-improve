@@ -1,5 +1,5 @@
 diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
-index 12369ac5..bef4fdfb 100644
+index 12369ac5..f28e69b3 100644
 --- a/plugin/hooks/lib/own.sh
 +++ b/plugin/hooks/lib/own.sh
 @@ -18,13 +18,33 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
@@ -32,7 +32,7 @@ index 12369ac5..bef4fdfb 100644
 +    case "$INPUT" in      # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
 +      '"refused"'*) TK_NOTE+=" no"; continue ;;
 +      '"allowed"'*) a="$INPUT"; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; V="${BASH_REMATCH[1]}"; [[ $V =~ ^\<[a-z]+[-_][a-z_-]*\> ]] || TK_NOTE+=" $V"; done      # not what the app adds ("<system-reminder>...")
-+        [[ $INPUT == *'}]}"' ]] || TK_NOTE+=" no"; continue ;;      # one that is cut may go on with a no
++        [[ $a == '}]}'* ]] || TK_NOTE+=" no"; continue ;;      # not closed behind the last one: it is cut, and may go on with a no
 +    esac
      if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
      q=(); w=(); o=""; p=""; n=""
@@ -47,7 +47,7 @@ index 12369ac5..bef4fdfb 100644
  }
  own_kw() {  # own_kw LINE FILE -> KW = the telling words of the line and its topic
 diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
-index a311026e..343db3d0 100644
+index a311026e..40ce991f 100644
 --- a/plugin/hooks/win/own.ps1
 +++ b/plugin/hooks/win/own.ps1
 @@ -20,7 +20,14 @@ function Told-Words([string]$t) {      # the words worth looking for (told_words
@@ -82,8 +82,8 @@ index a311026e..343db3d0 100644
 +    # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
 +    if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
 +    if ($l.StartsWith('"allowed"', [StringComparison]::Ordinal)) {
-+      foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>') { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
-+      if (-not $l.EndsWith('}]}"', [StringComparison]::Ordinal)) { $script:TkNote += ' no' }; continue      # one that is cut may go on with a no
++      $e = 0; foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $e = $m.Index + $m.Length; if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>') { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
++      if (-not $l.Substring($e).StartsWith('}]}', [StringComparison]::Ordinal)) { $script:TkNote += ' no' }; continue      # not closed behind the last one: it is cut, and may go on with a no
 +    }
      if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
      if ($k -ge 0) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
