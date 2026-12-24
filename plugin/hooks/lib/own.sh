@@ -18,6 +18,7 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
 }
 own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
+own_sent() { [[ $1 =~ ^$SENT || $1 == *"$SENT_END" ]]; }      # own_sent TEXT: sent by Claude Code or another session, not by the user
 own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers; fails without a record
   local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
   TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
@@ -28,17 +29,22 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
     q=(); w=(); o=""; p=""; n=""
     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
-      a="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${a%%\"answers\":\{*}"; r=""
-      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
-      [[ $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == *'}"' ]] || r+=" no"
-      t="$a"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; t="${t#*"${BASH_REMATCH[0]}"}"; done      # a note can only stop it as well, also one where nothing was picked
-      if [ -z "$r$n" ]; then said+=" $a"; else said+=" $o"; fi; a="${a#*\"answers\":\{}"; V=""
+      p="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${p%%\"answers\":\{*}"; r=""
+      t="$p"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; t="${t#*"${BASH_REMATCH[0]}"}"; done      # a note can only stop it as well, also one where nothing was picked
+      a="${p#*\"answers\":\{}"; V=""
       while [[ $a =~ $qa ]]; do V+=" ${BASH_REMATCH[3]}"; q+=("${BASH_REMATCH[1]}"); w+=("${BASH_REMATCH[3]}"); a="${a:${#BASH_REMATCH[0]}}"; done
+      # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. It stands behind the answers: a question can be called "response" too. Answers that cannot be read to their end, or a row that is cut, may go on with a no
+      [[ $a == "}"* && $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == "}"*'}"' ]] || r+=" no"
+      if [ -z "$r$n" ]; then said+=" $p"; else said+=" $o"; fi; p=""
       a="$o"; while [[ $a =~ $qu ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; [[ ${q[*]} == *"${BASH_REMATCH[1]}"* ]] || { q+=("${BASH_REMATCH[1]}"); w+=('""'); }; done      # one left open has no answer there
       V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }; V="${V:-${n:+ }}"
-    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"
+    elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"; own_sent "$V" && continue
     else                                                     # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
-      a="$INPUT"; V=""; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; case "${BASH_REMATCH[1]}" in "<command-"*) V+="${BASH_REMATCH[1]}" ;; "<"*) ;; *) V+="${V:+ }${BASH_REMATCH[1]}" ;; esac; done
+      a="$INPUT"; V=""; t=""
+      while [[ $a =~ $tx ]]; do
+        a="${a#*"${BASH_REMATCH[0]}"}"; r="${BASH_REMATCH[1]}"
+        case "$r" in "<command-"*) V+="$r" ;; "<"*) ;; *) if own_sent "$r"; then t=1; elif [ -n "$t" ]; then n+=" $r"; else V+="${V:+ }$r"; fi ;; esac      # what follows a part that was sent may belong to it: like a note it can only stop
+      done; [ -n "$V" ] || TK_NOTE+="$n"
     fi
     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
     TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"

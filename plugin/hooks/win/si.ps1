@@ -452,7 +452,7 @@ Only note, history, undo, pause and resume are there. For another command do wha
 }
 function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
-  if ($script:HOOK -cmatch '"prompt"\s*:\s*"(\\n|\s)*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message[\s>])' -or $script:HOOK.Contains('</side-sessions-event>"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
+  if ($script:HOOK -cmatch ('"prompt"\s*:\s*"' + (Shared 'SENT')) -or $script:HOOK.Contains((Shared 'SENT_END') + '"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
   Mark-Session $sid 0; $yes = ''
   if ($sid -and [IO.Directory]::Exists("$SI/fails")) {      # for Ok-Given in own.ps1: a new message, and whether it is itself a yes ("remember that ..."; the same patterns as in lib/prompt.sh)
     $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'"); $s = '[ \t\n\r\f\v]'

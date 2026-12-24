@@ -62,6 +62,10 @@ MARK='managed by self-improve'
 TEMPLATE="$ROOT/skills/notes-page/scripts/notes-page.template.html"
 STATE_MARK='<!-- self-improve state: bookkeeping, not notes -->'
 EDITS_HEAD='Save these edits from my notes page ('      # a text copied from the notes page begins like this; see lib/page-edit.sh
+# What Claude Code itself or another session sends arrives like a message of the user's: it begins like the first, or ends in the second. As JSON has it, and
+# written so that bash and PowerShell read it alike; the prompt hook and the lock (lib/own.sh) both go by it
+SENT='(\\[nrt]| )*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message( |>|\\[nrt])|Another Claude session sent a message:(\\[nrt]| )*<agent-message from=)'
+SENT_END='</side-sessions-event>'
 HAVE_INPUT=
 BARE_NOTES=
 INK=$'[^ \t\r\n\v\f]'     # in a pattern: the last character of a text. Not [^[:space:]]: with no language set, =~ in Git Bash takes the single byte A0 for a space, and an a with a grave accent and many other letters end in it
