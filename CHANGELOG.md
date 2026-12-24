@@ -1,11 +1,45 @@
 # Changelog
 
-## Since 0.2.134 (no new version: nothing a session loads has changed)
+## 0.2.135
+Six changes in one version. Five of them are for you if the plugin asks before it saves.
 
-- **Experiment 273, not released: the same change on a new set of requests.** It found 72 and 63 of 100, 0.2.134 73 and 67. It brings up fewer wrong notes, 3 instead of 9, but it does not find more. Its plan, too, was on a side branch only.
-- **Experiment 272, not released: more saved notes found in other words, with twelve example requests for each.** 76 and 72 of 100 were found, 69 and 68 with 0.2.134, but wrong notes rose from 13 to 14, and one check on Windows was over its time limit. The plan was on a public side branch before the run, not on `main`.
-- **Experiment 271, not released: in ask mode, each answer of a dialog belongs to its question.** Counted in the same run as 270 and failed on the same check. A second attempt follows.
-- **Experiment 270, not released: in ask mode, a save from a folder with any letter in its name.** Five of six conditions held; the sixth, that every check passes, did not: on one Mac the notes page took 1.14 s to build, 1 s is allowed. A second attempt follows.
+- When Claude Code asks several questions at once, only the answer about your line counts as your yes.
+- A "no" that closes the questions is heard.
+- A note beside an answer is heard.
+- A save from a folder with an accent in its name goes through.
+- A command that only writes a file is no longer refused because of what the file says.
+- Messages that Claude Code sends by itself are no longer taken for yours.
+
+### When the plugin asks before saving: only your answer about that line counts
+- **What was wrong.** Claude Code can ask several questions at once. A yes to one of them could pass for a yes to replacing a line you told, and a no to one stopped a yes to another. If you closed the questions with a reply of your own, or added a note to an answer, the check did not read it: after "no, leave them alone" an earlier yes could still pass as your answer.
+- **Now** the yes has to stand at the question about that line. A no to another saved note that is quoted in its question no longer stops it. A reply that closes the questions counts like a message you typed. A no in a note keeps the line, wherever in the questions it stands; a yes in a note alone allows nothing.
+- **When in doubt the line stays,** and Claude asks again, about this line alone. That is so when it cannot be told what a no was about, and for every no as soon as a note stands beside one of the answers.
+- **The evidence.** By script, on Windows Server 2025, Ubuntu 26.04 and macOS 15, with made-up dialogs in the form the real Claude Code records. Several questions (experiment 275, the second attempt of 271): of 6,444 changes nobody had agreed to 3,136 went through before, 0 now; of 2,184 agreed ones 1,092 were refused before, 0 now. A reply of your own (experiment 276): 3,704 of 5,640 went through before, 0 now. A note beside an answer (experiment 277): 3,934 of 5,904 before, 0 now. The dialogs were made to hit the fault; how often it happens to people is not known.
+- **Not covered.** Not tried with a real model, the desktop app or an editor. Words you add when you allow or refuse a command, a file change or a plan are not read by the check: an earlier yes may still pass after them.
+
+### When the plugin asks before saving: a save from a folder with an accent in its name goes through
+- **What was wrong.** If Claude was in a folder like `/srv/café` and saved a note that mentions a command such as `rm`, the save could be refused, although a note is only text. On Windows without Git Bash this happened in any folder Claude changed to first.
+- **Now** such a save goes through, whatever letters the folder has. Commands that would remove a line you told are refused as before.
+- **The evidence.** Experiment 274, the second attempt of 270, on the same three systems by script: of 8,156 harmless saves 6,936 were refused before, 0 now. Of 42,312 commands that lose a line 41,838 were refused before and 41,838 now. 18,034 real runs of what is let through and was not before changed no file.
+- **Not covered.** On Windows with Git Bash, a save through the PowerShell tool can still be refused in such a folder. Not tried with a real model.
+
+### When the plugin asks before saving: a command that only writes a file is no longer refused
+- **What was wrong.** Only the plugin's own hook may note that you said yes, so a command that calls that hook is refused. A command that only wrote a text in which the hook is named was refused as well.
+- **Now** a command that does nothing but write texts into new files, in the project or the folder for temporary files, goes through. One that runs something as well is refused as before.
+- **The evidence.** Experiment 279, by script on the same three systems: of 2,610 commands that only write, 2,610 were refused before and 0 now; all 2,610 that call the hook were refused. 20,880 mixed ones: 7,392 go through that did not before, and in 19,203 real runs of those the hook was never called.
+- **Not covered.** A script that was written earlier and is run later is not looked into, as before. So the file that such a command writes can be one that another tool runs later, as a Makefile. [Limits](docs/limits.md)
+
+### Messages that Claude Code sends by itself are no longer taken for yours
+- **What was wrong.** Claude Code also sends messages itself: a task in the background is done, another session writes. The plugin took them for something you had typed. They got the reminder to save, and could end up on the list of things you asked for once. When the plugin asks before saving, they counted as your next message, which opens a proposal you had not answered.
+- **Now** such a message gets no reminder, goes on no list and is no answer of yours. Messages of your own are treated as before.
+- **The evidence.** Experiment 278, by script, on Windows without Git Bash, Ubuntu and macOS: the new check passes, and fails on all three with the two old scripts put back.
+- **Not covered.** They are known by how they begin or end. A form that is not on the list still counts as yours, and a message of your own that begins with such a tag, a pasted one for instance, does not. No session with the real Claude Code was run for this.
+
+### Checks and what did not make it
+- Script checks: 1284 with bash 3.2; 1292 with a newer bash. On top come 157 of `dev/test_first_note.py`.
+- **Experiments 270 and 271** were the first counts of the folder with an accent and of the dialog with several questions. Their own conditions held, but one check of the notes page was over its time limit on a Mac, 1.14 s where 1 s is allowed. So neither went out, and 274 and 275 counted them again with fresh numbers.
+- **Experiments 272 and 273, not released: twelve example requests for each note.** 76 and 72 of 100 notes were found, 69 and 68 with 0.2.134, but wrong notes rose from 13 to 14 and one check on Windows was over its time limit. On a new set it found 72 and 63, 0.2.134 73 and 67. Their plans were on a public side branch before the runs, not on `main`.
+- **Experiment 280, not released: the last try to find more notes in other words.** 67 and 74 of 100 were found, 60 and 66 with 0.2.134 on the same requests. It failed on condition 1. Finding notes stays as it is in 0.2.134, and this item on the work list is closed.
 
 ## 0.2.134
 Two changes in one version.

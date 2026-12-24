@@ -10,6 +10,13 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [280](200-299/E280-found-by-meaning-last.md) | A note is found by meaning, the last candidate: the new weighing with the eight requests that notes already have | no |
+| [279](200-299/E279-a-command-that-only-writes.md) | In ask mode a command that only writes texts into new files of the project may name the prompt hook | 0.2.135 |
+| [278](200-299/E278-messages-that-are-no-requests.md) | Messages that Claude Code or another session sends are no requests | 0.2.135 |
+| [277](200-299/E277-a-note-added-to-an-answer.md) | In ask mode a note added to an answer in a question dialog is read | 0.2.135 |
+| [276](200-299/E276-a-reply-that-closes-the-dialog.md) | In ask mode a reply that closes a question dialog is the user's latest message | 0.2.135 |
+| [275](200-299/E275-each-answer-to-its-question-again.md) | In ask mode each answer of a dialog belongs to its question, second attempt | 0.2.135 |
+| [274](200-299/E274-a-folder-with-any-letter-again.md) | In ask mode a save goes through from a folder with any letter in its name, second attempt | 0.2.135 |
 | [273](200-299/E273-twelve-example-requests-second.md) | A note is found by meaning, with twelve example requests, second count on a new set | no |
 | [272](200-299/E272-twelve-example-requests.md) | A note is found by meaning, with twelve example requests and a new weighing | no |
 | [271](200-299/E271-each-answer-to-its-question.md) | In ask mode each answer of a dialog belongs to its question | no |

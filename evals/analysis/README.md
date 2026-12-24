@@ -1521,6 +1521,20 @@ Experiment 272 (`experiments/200-299/E272-twelve-example-requests.md`): Twelve e
 
 Experiment 273 (`experiments/200-299/E273-twelve-example-requests-second.md`): Twelve example requests, second count on a new set: 72 and 63 of 100 found, 73 and 67 with 0.2.134, and wrong notes 3 instead of 9; it is quieter and does not find more; not released.
 
+Experiment 274 (`experiments/200-299/E274-a-folder-with-any-letter-again.md`): In ask mode a save from a folder with any letter in its name, counted again: 0 of 8,156 harmless saves refused, 6,936 before; released.
+
+Experiment 275 (`experiments/200-299/E275-each-answer-to-its-question-again.md`): In ask mode each answer of a dialog belongs to its question, counted again: 0 of 6,444 changes made without agreement, 3,136 before; released.
+
+Experiment 276 (`experiments/200-299/E276-a-reply-that-closes-the-dialog.md`): In ask mode a reply that closes a question dialog is heard: 0 of 5,640 changes made without agreement, 3,704 before; released.
+
+Experiment 277 (`experiments/200-299/E277-a-note-added-to-an-answer.md`): In ask mode a note added to an answer in a question dialog is heard: 0 of 5,904 changes made without agreement, 3,934 before; released.
+
+Experiment 278 (`experiments/200-299/E278-messages-that-are-no-requests.md`): Messages that Claude Code or another session sends are no requests: the new script check passes, and fails on all three systems with the two old scripts put back; released.
+
+Experiment 279 (`experiments/200-299/E279-a-command-that-only-writes.md`): In ask mode a command that only writes a file may name the plugin's hook: 0 of 2,610 refused, 2,610 before, and all 2,610 that call the hook still are; released.
+
+Experiment 280 (`experiments/200-299/E280-found-by-meaning-last.md`): A new weighing of the words, with the eight example requests that notes already have: 67 and 74 of 100 found, 60 and 66 with 0.2.134; not released.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.

@@ -40,3 +40,19 @@ A job that fails only on its own time limit, in code the change does not touch, 
 - **A free reply in place of the answers** (`"response"` in the record) is not read, neither before nor now: a no given that way is not seen. Another change, experiment 276.
 - **A line without a word in Latin letters** changes only when the question names the note's file as well, as before.
 - Sessions with a real model: not run.
+
+## Result
+
+Counted once together with the others of 274 to 280, on commit `9213674f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51659878135)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 6444 not agreed to, changed by r 3136, by v 0
+condition 2: yes, of 2184 agreed to, refused by r 1092, by v 0
+condition 3: yes, r changed 0 of 546 beside a no to another saved note, and 427 of 540 and 540 of 540 where only another question got a yes
+condition 4: yes, the real app keeps each answer under its question
+condition 5: yes, a save after a dialog, v less r: ubuntu-26.04 8724 bash 10.78 ms, ubuntu-26.04 8725 bash 6.85 ms, ubuntu-26.04 8726 bash 13.65 ms, macos-15 8724 bash 25.12 ms, macos-15 8725 bash 14.57 ms, macos-15 8726 bash 24.75 ms, windows-2025 8724 bash 192.23 ms, windows-2025 8724 pwsh 23.54 ms, windows-2025 8724 powershell 24.96 ms, windows-2025 8725 bash 96.23 ms, windows-2025 8725 pwsh -0.61 ms, windows-2025 8725 powershell 15.73 ms, windows-2025 8726 bash 190.44 ms, windows-2025 8726 pwsh 19.59 ms, windows-2025 8726 powershell 28.98 ms
+condition 6: yes, 49 of 49 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.135.

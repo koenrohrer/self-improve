@@ -1,6 +1,6 @@
 {
  "about": "Every number in evals/README.md and its charts comes from this file. The file is written by hand from the grader output and the hand checks recorded in dev/GOLDEN.md. Run evals/build.py after changing it.",
- "plugin_version": "0.2.134",
+ "plugin_version": "0.2.135",
  "models": {
   "Sonnet": "Claude Sonnet 5.5",
   "Haiku": "Claude Haiku 5.5"
@@ -14550,6 +14550,163 @@
    "plan_on_main_before_run": false,
    "decision": "not released: conditions 1 and 6 failed",
    "plugin": "0.2.134",
+   "sessions": 0,
+   "turns": 0
+  },
+  "E274": {
+   "question": "in ask mode, does a save go through from a folder with any letter in its name (second attempt of 270)",
+   "harmless_saves_refused": "0 of 8,156",
+   "refused_before": "6,936",
+   "decision": "released in 0.2.135",
+   "plugin": "0.2.134 with the changes of 0.2.135 below it",
+   "checks": [
+    1292,
+    1292
+   ],
+   "checks_bash_3_2": [
+    1284,
+    1284
+   ],
+   "checks_windows": [
+    1229,
+    1229
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E275": {
+   "question": "in ask mode, does each answer of a dialog count for its own question only (second attempt of 271)",
+   "changed_without_agreement": "0 of 6,444",
+   "before": "3,136",
+   "decision": "released in 0.2.135",
+   "plugin": "0.2.134 with the changes of 0.2.135 below it",
+   "checks": [
+    1292,
+    1292
+   ],
+   "checks_bash_3_2": [
+    1284,
+    1284
+   ],
+   "checks_windows": [
+    1229,
+    1229
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E276": {
+   "question": "in ask mode, is a reply that closes a question dialog heard",
+   "changed_without_agreement": "0 of 5,640",
+   "before": "3,704",
+   "decision": "released in 0.2.135",
+   "plugin": "0.2.134 with the changes of 0.2.135 below it",
+   "checks": [
+    1292,
+    1292
+   ],
+   "checks_bash_3_2": [
+    1284,
+    1284
+   ],
+   "checks_windows": [
+    1229,
+    1229
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E277": {
+   "question": "in ask mode, is a note added to an answer in a question dialog heard",
+   "changed_without_agreement": "0 of 5,904",
+   "before": "3,934",
+   "decision": "released in 0.2.135",
+   "plugin": "0.2.134 with the changes of 0.2.135 below it",
+   "checks": [
+    1292,
+    1292
+   ],
+   "checks_bash_3_2": [
+    1284,
+    1284
+   ],
+   "checks_windows": [
+    1229,
+    1229
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E278": {
+   "question": "are messages that Claude Code or another session sends told apart from the user's requests",
+   "control_fails_only_the_new_check": true,
+   "decision": "released in 0.2.135",
+   "plugin": "0.2.134 with the changes of 0.2.135 below it",
+   "checks": [
+    1292,
+    1292
+   ],
+   "checks_bash_3_2": [
+    1284,
+    1284
+   ],
+   "checks_windows": [
+    1229,
+    1229
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E279": {
+   "question": "in ask mode, may a command that only writes texts into new files name the prompt hook",
+   "harmless_refused": "0 of 2,610",
+   "refused_before": "2,610",
+   "hook_called_in_real_runs": "0 of 19,203",
+   "decision": "released in 0.2.135",
+   "plugin": "0.2.134 with the changes of 0.2.135 below it",
+   "checks": [
+    1292,
+    1292
+   ],
+   "checks_bash_3_2": [
+    1284,
+    1284
+   ],
+   "checks_windows": [
+    1229,
+    1229
+   ],
+   "sessions": 0,
+   "turns": 0
+  },
+  "E280": {
+   "question": "a new weighing with the eight example requests that notes already have",
+   "found": {
+    "before": "60 and 66",
+    "after": "67 and 74",
+    "of": 100
+   },
+   "wrong_notes": {
+    "before": 18,
+    "after": 14
+   },
+   "failed_conditions": [
+    1
+   ],
+   "decision": "not released: condition 1 failed; item 7 is closed",
+   "plugin": "0.2.134 with the changes of 0.2.135 below it",
+   "checks": [
+    1292,
+    1292
+   ],
+   "checks_bash_3_2": [
+    1284,
+    1284
+   ],
+   "checks_windows": [
+    1229,
+    1229
+   ],
    "sessions": 0,
    "turns": 0
   }

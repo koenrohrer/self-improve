@@ -101,3 +101,26 @@ This session knows the names of the topics and what a script says about the shap
 - This is the third held-back set for this item. Three tries make it easier for one of them to pass by chance. The numbers of all three are reported together, whatever comes out.
 - No session with a real model: whether Claude writes requests this good while it is busy with the user's work, and how often it leaves them out.
 - No request by a person. All of the material is made up by two models, in English.
+
+## Result
+
+Counted once together with the others of 274 to 280, on commit `9213674f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51659878135)), judged with this experiment's judge:
+
+```
+r c3a62280 v e5c3b271 seeds 8301 8302 8303
+condition 1: NO, opus 60 -> 67, sonnet 66 -> 74 of 100
+condition 2: yes, opus 10 -> 7, sonnet 9 -> 6 of 200, together 19 -> 13, without words 21
+condition 3: yes, opus 30 -> 20, sonnet 30 -> 24 of 100, together 60 -> 44
+condition 4: yes, opus 9 -> 9, sonnet 9 -> 5, together 18 -> 14
+condition 5: yes, opus 54 -> 49, sonnet 53 -> 57 of 60, together 107 -> 106
+condition 6: yes, opus 53 -> 53, sonnet 62 -> 67 of 100
+condition 7: yes, found of 200: opus 113 -> 120, sonnet 128 -> 141; ordinary of 200: opus 10 -> 7, sonnet 9 -> 6
+condition 8: yes, r [0, 0, 40, 9, 12], t [0, 0, 40, 9, 12]
+condition 9: yes, ms more without words, opus, sonnet: {'windows-2025': [0.0, 0.9, 0.9], 'ubuntu-26.04': [-0.0, 0.2, 0.4], 'macos-15': [0.0, 0.6, 0.7]}, longer texts 0
+condition 10: yes, s more for 40,000 letters, first and later: {'windows-2025': [-0.02, -0.01], 'ubuntu-26.04': [0.0, -0.01], 'macos-15': [0.06, -0.01]}; ms more to save a note: {'windows-2025': -7, 'ubuntu-26.04': -2, 'macos-15': -2}
+condition 11: yes, 47 of 47 jobs passed; they ran on v's plugin: yes; longest part 593 lines
+the held-back set: set
+FAILED: 1
+```
+
+**Condition 1 did not hold.** The change is not in 0.2.135, and by the plan item 7 is closed for good.
