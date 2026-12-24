@@ -1,0 +1,40 @@
+# Draft, never run yet. A newcomer's first hour: a fresh clone, what CONTRIBUTING.md says to install, and its one command.
+# To run it: copy it to .github/workflows/fresh-clone.yml on a branch named ci/fresh-clone and push that branch.
+# The clone is of main as it is public, so what is tested has to be on main first.
+name: fresh-clone
+on:
+  push:
+    branches: [ci/fresh-clone]
+permissions:
+  contents: read
+jobs:
+  newcomer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash      # on Windows this is Git Bash
+    steps:
+      - name: clone
+        run: git clone https://github.com/koenrohrer/self-improve && cd self-improve && git log -1 --oneline
+      - name: Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: what CONTRIBUTING.md says to install
+        working-directory: self-improve
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then python -m venv ../si-venv; . ../si-venv/Scripts/activate; else python3 -m venv ../si-venv; . ../si-venv/bin/activate; fi
+          pip install fonttools brotli matplotlib playwright
+          (cd dev && npm install)
+      - name: the one command
+        working-directory: self-improve
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then . ../si-venv/Scripts/activate; else . ../si-venv/bin/activate; fi
+          python dev/release.py check
+      - name: what it left behind in the clone
+        if: always()
+        working-directory: self-improve
+        run: git status --short
