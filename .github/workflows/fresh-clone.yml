@@ -1,0 +1,40 @@
+# A newcomer's first hour: a fresh clone, what CONTRIBUTING.md says to install, and its one command.
+# To run it: copy it to .github/workflows/fresh-clone.yml on a branch named ci/fresh-clone2 and push that branch.
+# The clone is of that branch. Windows is left out: the command is for a Mac or Linux, as CONTRIBUTING.md says.
+name: fresh-clone
+on:
+  push:
+    branches: [ci/fresh-clone2]
+permissions:
+  contents: read
+jobs:
+  newcomer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: clone
+        run: git clone -b ci/fresh-clone2 https://github.com/koenrohrer/self-improve && cd self-improve && git log -1 --oneline
+      - name: Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: what CONTRIBUTING.md says to install
+        working-directory: self-improve
+        run: |
+          python3 -m venv ../si-venv && . ../si-venv/bin/activate
+          pip install fonttools brotli matplotlib playwright
+          (cd dev && npm install)
+      - name: the one command
+        working-directory: self-improve
+        run: |
+          . ../si-venv/bin/activate
+          python dev/release.py check
+      - name: what it left behind in the clone
+        if: always()
+        working-directory: self-improve
+        run: git status --short
