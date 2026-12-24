@@ -1,5 +1,12 @@
 # Changelog
 
+## Since 0.2.134 (no new version: nothing a session loads has changed)
+
+- **Experiment 273, not released: the same change on a new set of requests.** It found 72 and 63 of 100, 0.2.134 73 and 67. It brings up fewer wrong notes, 3 instead of 9, but it does not find more. Its plan, too, was on a side branch only.
+- **Experiment 272, not released: more saved notes found in other words, with twelve example requests for each.** 76 and 72 of 100 were found, 69 and 68 with 0.2.134, but wrong notes rose from 13 to 14, and one check on Windows was over its time limit. The plan was on a public side branch before the run, not on `main`.
+- **Experiment 271, not released: in ask mode, each answer of a dialog belongs to its question.** Counted in the same run as 270 and failed on the same check. A second attempt follows.
+- **Experiment 270, not released: in ask mode, a save from a folder with any letter in its name.** Five of six conditions held; the sixth, that every check passes, did not: on one Mac the notes page took 1.14 s to build, 1 s is allowed. A second attempt follows.
+
 ## 0.2.134
 Two changes in one version.
 

@@ -93,6 +93,8 @@ too.
     the commit itself, before the push. (0.2.114 was pushed with the audit failing: the plan and patch had been pushed
     before the run, but on the experiment's branch, not on `main`. It stays a breach in the audit's count. Since then a
     plan goes to `main` before the run, as step 5 says.)
+    A Mac has to stay awake meanwhile: lid open, plugged in, `caffeinate -i -s` in front. The first try for 0.2.134 failed five
+    checks because the lid was closed; all of them ran again on the same commit, and passed (2026-12-23).
 
 16. **One commit, on main, pushed.** The subject starts with the version. No force push, and a push
     refused by a protection is fixed, never bypassed. *Today:* the commit also carries the trailer

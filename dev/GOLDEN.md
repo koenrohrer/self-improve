@@ -657,7 +657,7 @@ Two stand-in sessions called a scheduling tool against their instructions, creat
 
 `evals/analysis/` (ledgers.py, replay.py, heldout.py). Round 48: Claude Haiku 5.5, two sessions, 28 messages from the untouched half of the independent set. Kept: 14 of 14 (the automatic check counts 13). Messages with nothing to keep: one save after six false alarms ("for this export the retention is 90 days, legal asked"), none after eight without a cue. One automatic hit is an artefact: asked to "make it a bit shorter", the session shortened its previous reply and repeated that reply's Saved line.
 
-## Experiments 1 to 269 (0.2.47 to 0.2.134)
+## Experiments 1 to 273 (0.2.47 to 0.2.134)
 
 Plans and results: `evals/analysis/experiments/`. Each plan was committed before its sessions ran (commits 12d1d41, 504d17d, 62f79bd, a6de1ce, bd49eb1, af42c5d, a84c3ab, dd9be0d, de3e3a9, b2ed892, f8f8179, 2819f48, 60b7bd3, 0833bfd).
 
@@ -932,6 +932,10 @@ Plans and results: `evals/analysis/experiments/`. Each plan was committed before
 | E267 | as 262, beside 266 | found 69 and 77 of 100, 54 and 45 before | **released in 0.2.133** as an improvement, by the plan's second outcome; item 7 stays open |
 | E268 | 38,400 saves by five sessions at once and 1,920 with a slow disk, on Windows without Git Bash, eight seeds; no sessions with a model | refused or lost 0 of 38,400, before 107 of 38,400 refused and 2 of 38,400 lost; two at once in the lock 0, before 201 of 27,032 | **released in 0.2.134** |
 | E269 | 40 sessions, 160 messages on Haiku 5.5, Sonnet 5.6 and Opus 5.6 | asked for: saved at once 20 of 20, 0 of 20 before; not asked for: 0 of 80; after a no or a change of subject 0 of 10; an ordinary yes still saves 8 of 8 | **released in 0.2.134** |
+| E270 | 8,156 harmless saves from folders with any letter, 42,312 commands that lose a told line, 20,760 calls changed at random and 69,663 calls of four earlier experiments, on three systems, three seeds; no sessions with a model | harmless saves refused 6,936 before, 0 now; losing commands refused 41,838 before and now; no file changed in 18,143 runs of what passes now and did not before; one check of 49 jobs over its time limit, 1,140 ms for a page | not released: condition 6 failed; second attempt planned |
+| E271 | 6,444 changes that were not agreed to and 2,184 that were, in made-up dialogs of two to four questions, on three systems, three seeds; the real app's record on three systems; no sessions with a model | changed without agreement 3,148 before, 0 now; agreed to and refused 1,092 before, 0 now; the same check job as in 270 failed | not released: condition 6 failed; second attempt planned |
+| E272 | 100 new requests that share no word with their note, by each of two writers, 200 ordinary and 100 long ones, on three systems, three seeds; twelve example requests a note and a new weighing against 0.2.134; no sessions | found 69 before, 76 now with Opus's examples, 68 before, 72 now with Sonnet's; ordinary requests with a note 30 of 400 before, 18 now; wrong notes 13 before, 14 now; one Windows check over its time limit | not released: conditions 4 and 11 failed; the plan was on a side branch before the run, not on `main` |
+| E273 | as 272, the same plugin on a new set of notes and requests; no sessions | found 73 before, 72 now with Opus's examples, 67 before, 63 now with Sonnet's; requests by the second writer 55 and 64 before, 49 and 55 now; wrong notes 9 before, 3 now | not released: conditions 1 and 6 failed; the plan was on a side branch before the run, not on `main`; item 7 stays open |
 
 Correction made in E7: the automatic save check matches key words anywhere in the notes, and in E4 to E6 six instructions of the analysed sets (nine with those left out of the analysis) were counted as saved on another note's words. Every "saved" without a `Saved:` line is now read by hand.
 

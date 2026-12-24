@@ -10,6 +10,10 @@ This list is built by `evals/experiments_page.py`.
 
 | | What was asked | Released |
 |---|---|---|
+| [273](200-299/E273-twelve-example-requests-second.md) | A note is found by meaning, with twelve example requests, second count on a new set | no |
+| [272](200-299/E272-twelve-example-requests.md) | A note is found by meaning, with twelve example requests and a new weighing | no |
+| [271](200-299/E271-each-answer-to-its-question.md) | In ask mode each answer of a dialog belongs to its question | no |
+| [270](200-299/E270-a-folder-with-any-letter.md) | In ask mode a save goes through from a folder with any letter in its name | no |
 | [269](200-299/E269-remember-that-checked.md) | In ask mode "remember that ..." is the yes, and the command checks it | 0.2.134 |
 | [268](200-299/E268-a-notes-file-in-use-again.md) | A notes file in use on Windows without Git Bash, second attempt | 0.2.134 |
 | [267](200-299/E267-found-by-meaning-third.md) | A note is found by requests that need it, third count | 0.2.133 |
