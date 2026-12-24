@@ -222,10 +222,10 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
   IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
 }
 own_writes() {  # own_writes COMMAND, as it stands in JSON: does it do nothing but write texts into files, cat > notes/x.py <<'EOF'? Beside that only cd and mkdir, plain paths, none with a name that begins with a dot. Bash takes such a text as it is and runs nothing in it
-  local v m k end nl=$'\n' parts=() f="([A-Za-z0-9_./~+-]+|\"[A-Za-z0-9_./ +-]+\")" b="[[:blank:]]" n=0
+  local v m k end nl=$'\n' parts=() f="([A-Za-z0-9_./~+-]+|\"[A-Za-z0-9_./ +-]+\")" b=$'[ \t]' s=$'^[ \t\n]+' n=0
   [[ $1 != *'\u00'* ]] || return 1      # a line end written that way is not seen as one by the bash of a Mac
   printf -v v '%b' "$1"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}$nl"
-  while [[ $v =~ ^[[:space:]]+ ]] && v="${v:${#BASH_REMATCH[0]}}"; [ -n "$v" ]; do
+  while [[ $v =~ $s ]] && v="${v:${#BASH_REMATCH[0]}}"; [ -n "$v" ]; do
     if [[ ${v:0:2000} =~ ^(cd|mkdir($b+-p)?)$b+$f$b*(\&\&|\;|$nl) ]]; then m="${BASH_REMATCH[3]}"; end=""
     elif [[ ${v:0:2000} =~ ^cat$b*\>\>?$b*$f$b*\<\<$b*\'([A-Za-z_]+)\'$b*$nl ]]; then m="${BASH_REMATCH[1]}"; end="$nl${BASH_REMATCH[2]}$nl"
     else return 1; fi
@@ -291,9 +291,9 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
   case "$tool" in Bash|PowerShell) jfield command ;; *) jfield file_path ;; esac
   shopt -s nocasematch; [[ $V == *page-edits.md* || $V == *page.key* ]]; i=$?; shopt -u nocasematch
   [ "$i" = 0 ] && { own_deny "not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run \"si.sh page-edit\"."; return 0; }
-  # nor does it write down itself that the user said yes: the prompt hook does (ok_given)
+  # nor does it write down itself that the user said yes: the prompt hook does (ok_given). own_writes looks byte by byte: with UTF-8 the bash of a Mac needs ten times as long
   shopt -s nocasematch; [[ $V =~ self-improve[^[:space:]]*fails|\.asks || ( $tool =~ ^(Bash|PowerShell)$ && $V =~ si\.(sh|ps1)[^[:alnum:][:space:]]*[[:space:]]+[^[:alnum:][:space:]]*prompt ) ]]; i=$?; shopt -u nocasematch
-  [ "$i" = 0 ] && ! { [ "$tool" = Bash ] && own_writes "$V"; } && { own_deny "not run. Ask mode is on, and whether the user said yes is noted by the plugin's own hook alone. To save something, use the note command: it says what is missing."; return 0; }
+  [ "$i" = 0 ] && ! { [ "$tool" = Bash ] && ( LC_ALL=C; own_writes "$V" ); } && { own_deny "not run. Ask mode is on, and whether the user said yes is noted by the plugin's own hook alone. To save something, use the note command: it says what is missing."; return 0; }
   case "$tool" in
     Bash|PowerShell)
       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here
