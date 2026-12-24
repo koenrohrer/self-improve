@@ -8,7 +8,8 @@
 #   CLAUDE.local.md and Claude Code's own memory, <home>/.claude/projects/<project>/memory/.
 # It denies by printing a JSON decision and always exits 0, so nothing that goes
 # wrong inside the guard (a bad copy of this file, a missing program) can stop real
-# work: the call just goes through. It never prints the secret.
+# work: the call just goes through. One exception, in hooks.json: an edit of a notes file (rules/, self-improve/notes/,
+# CLAUDE.local.md) is stopped when this script does not start, ends with an error or takes over 30 seconds. It never prints the secret.
 #
 # Speed matters: this runs before every file write and shell command. Starting a
 # program is slow on Windows (Git Bash), and so is reading a pipe with bash's own

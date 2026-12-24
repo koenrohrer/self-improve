@@ -1188,8 +1188,16 @@ ok("hook config: the guard is filtered to the plugin's files for Edit, Write and
    all(f"{t}(//**/{q})" in conds for t in ("Edit", "Write") for q in (".claude/rules/**", ".claude/skills/**", ".claude/self-improve/**", "CLAUDE.local.md", ".claude/projects/**/*.jsonl"))
    and all(f"PowerShell({q})" in conds for q in ("*.claude*", "*CLAUDE.local.md*")) and not any(str(c).startswith("Bash(") for c in conds)
    and [len(g["hooks"]) for g in HOOKS["PreToolUse"] if g["matcher"] == "Bash"] == [1], str(conds))
-ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer, and never blocks on failure; no other hook got longer",
-   all(h.get("timeout") == 30 and h.get("onFailure") == "continue" for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
+STOPS = {h.get("if") for g in HOOKS["PreToolUse"] for h in g["hooks"] if h.get("onFailure") != "continue"}
+ok("hook config: a guard that gives no answer stops a file edit in the notes folders, and nothing else: no shell command, no other file", STOPS == {f"{t}({q})" for t in ("Edit", "Write") for q in ("~/.claude/rules/**", "~/.claude/self-improve/notes/**", "//**/CLAUDE.local.md")}, str(STOPS))
+bad_guard = Box().root / "broken"
+for how, text in (("missing", None), ("not a script", "if then fi (\n"), ("killed", "kill -9 $$\n"), ("an error", "exit 7\n")):
+    shutil.rmtree(bad_guard, ignore_errors=True); shutil.copytree(PLUGIN, bad_guard); f = bad_guard / "hooks/secret-guard.sh"; f.unlink() if text is None else f.write_text(text)
+    for label, shell, extra in SHELLS:
+        got = {(h["onFailure"], run_cmd_in(shell, h["command"], "{}", tempfile.gettempdir(), {**extra, "CLAUDE_PLUGIN_ROOT": str(bad_guard)})[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}
+        ok(f"hook command, {label}: a guard that is broken ({how}) stops the edit in the notes folders alone", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), str(got))
+ok("hook config: the guard has 30 seconds, because the app lets a call through when its hook takes longer; no other hook got longer",
+   all(h.get("timeout") == 30 for g in HOOKS["PreToolUse"] for h in g["hooks"]) and all(h["timeout"] <= 20 for e, l in HOOKS.items() if e != "PreToolUse" for g in l for h in g["hooks"]), "")
 pb = Box(); pb.hook("session-start"); pb.hook("prompt", prompt="hello")
 for words in ["every job prints one summary line at the end, job=<name> rows=<n>. add it to the jobs we have", "each service exposes /healthz on port 8081, add it where it is missing", "every route carries a cost center"]:
     rc, out, err = pb.hook("prompt", prompt=words)

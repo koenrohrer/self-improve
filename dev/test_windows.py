@@ -487,6 +487,8 @@ def alone():
         print(P + f"guard {ts[2] * 1000:.0f} ms, prompt {tp[2] * 1000:.0f} ms (median of 5, with the start of PowerShell); long texts, seconds: {slow}", flush=True)
         # a computer that lets no script run
         rc, out, err = hook(sh, HOOKS["SessionStart"][0]["hooks"][0]["command"], {"session_id": "s", "cwd": str(proj)}, env, proj, policy="Restricted"); ok(P + "where scripts are blocked the rules still arrive, with a word about it", "# Self-improvement rules" in out and "does not let the scripts of the plugin run" in out, out[-400:] + err)
+        for what, k, there in (("where scripts are blocked", {"policy": "Restricted"}, plug), ("with the guard gone", {}, t / "nowhere")):
+            got = {(h["onFailure"], hook(sh, h["command"], {"tool_name": "Write"}, {**env, "CLAUDE_PLUGIN_ROOT": str(there)}, proj, **k)[0]) for g in HOOKS["PreToolUse"] for h in g["hooks"]}; ok(P + what + " an edit in the notes folders is stopped, and nothing else", {w for w, _ in got} == {"block", "continue"} and all(rc != (0 if w == "block" else 2) for w, rc in got), got)
         shutil.rmtree(t, ignore_errors=True)
         rc, out, err = tool(sh, "Set-StrictMode -Version Latest; . " + q(str(PLUGIN / "hooks/win/find-secret.ps1")) + "; 'all there'", env_for(Path.home(), PLUGIN)); ok(P + "no pattern is built from a name that does not exist", out.strip() == "all there" and not err, out + err)
     src = "".join(f.read_text(encoding="utf-8") for f in (PLUGIN / "hooks").rglob("*") if f.is_file()); ok("nothing changes the execution policy", "Set-ExecutionPolicy" not in src)
