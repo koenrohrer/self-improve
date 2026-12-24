@@ -43,3 +43,19 @@ A job that fails only on its own time limit, in code the change does not touch, 
 - A call of the PowerShell tool on Windows **with** Git Bash is still looked at whole: there a save behind `cd` can still be refused.
 - Sessions with a real model: not run. Old zsh or fish as the shell of a session: not run.
 - Whether Claude writes such commands often was not measured.
+
+## Result
+
+Counted once together with the others of 274 to 280, on commit `9213674f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51659878135)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 8156 harmless saves refused by r 6936, by v 0
+condition 2: yes, of 42312 losing commands refused by r 41838, by v 41838
+condition 3: yes, 20760 mixed; 18034 runs of what passes v and not r; control: 330 of 330 seen to lose
+condition 4: yes, 69636 calls of 235, 242, 258 and 263, 720 answered differently
+condition 5: yes, v less r at most 0.66 ms in bash, 2.75 in PowerShell
+condition 6: yes, 49 of 49 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.135.

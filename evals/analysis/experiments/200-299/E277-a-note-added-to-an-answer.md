@@ -85,3 +85,20 @@ The rates of r say how often the made-up dialogs hit the fault, not how often it
 A message typed while Claude works is recorded as an ordinary message, and that is read. Not looked at: questions asked by a subagent, whose rows the lock leaves out, and forms of MCP servers.
 
 Also not covered: the desktop app, editors, and sessions with a real model.
+
+## Result
+
+Counted once together with the others of 274 to 280, on commit `9213674f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51659878135)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 5904 not agreed to, changed by r 3934, by v 0
+condition 2: yes, of 2460 agreed to, refused by r 0, by v 0
+condition 3: yes, r changed 492 of 492 (a no at the yes) and 492 of 492 (a no at another answer) and 492 of 492 (a no where nothing was picked, after an earlier yes)
+condition 4: yes, of 492 yeses with any words in a note 278 changed the line, with the same words typed in the answer 278; 492 dialogs without a note are answered as before (86 changed it)
+condition 5: yes, the real app keeps a note as "notes" under its question
+condition 6: yes, v less r, from -7.36 to 59.14 ms
+condition 7: yes, 49 of 49 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.135.

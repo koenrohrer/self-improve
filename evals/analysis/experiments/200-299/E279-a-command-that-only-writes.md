@@ -92,3 +92,18 @@ That three reviews found something does not show that a fourth would find nothin
 - **A file that comes to be there between the look and the writing:** not looked at.
 - Shells other than bash and zsh, and zsh on Windows: not run.
 - Sessions with a real model: not run. How often Claude writes such commands was not measured.
+
+## Result
+
+Counted once together with the others of 274 to 280, on commit `9213674f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51659878135)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 2610 commands that only write, refused by r 2610, by v 0
+condition 2: yes, of 2610 that call the hook, refused by r 2610, by v 2610
+condition 3: yes, 20880 mixed, 7392 of them pass v and not r; 19203 real runs, the hook called in 0; control 5010 of 5010
+condition 4: yes, v less r, at most: an ordinary command 0.17 ms, one that names the hook and is refused 16.25 ms, one that only writes, 40 KB 308.04 ms
+condition 5, the jobs of the checks: judged for the whole run, see the plan
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.135.

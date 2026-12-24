@@ -2,7 +2,7 @@
 """From install to a first saved, useful note: how many things does a new user do? Run: python3 dev/test_first_note.py
 Everything the plugin does is run as an install runs it, in a throwaway home folder. What Claude does in between (read the hook's line, choose the topic, run the note command)
 is played here by the shortest obedient reading of that line, so this counts what the plugin asks of a user, not how often a model gets it right. PLUGIN=<folder> checks another copy."""
-import json, os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 NT = os.name == "nt"; BASH = "/bin/bash" if not NT else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")
 SRC = Path(os.environ.get("PLUGIN") or Path(__file__).resolve().parent.parent / "plugin").resolve(); TOP = Path(tempfile.mkdtemp(prefix="first-")).resolve(); results = []
@@ -114,6 +114,28 @@ NO = [("Bash", dict(command=c)) for c in (f"echo yes >> {asks}", "cd ~/.claude/s
 YES = [("Bash", dict(command=c)) for c in (f"bash \"{si}\" note releases --ok --session s1 <<'FACT'\nThe prompt hook runs first\nFACT", f"bash {si} history", "cat ~/.claude/self-improve/log.md", "ls ~/.claude/self-improve")] + [("Write", dict(file_path=str(u.c / "self-improve/x.md"), content="x"))]
 got = [i for i in NO if '"deny"' not in tool(u, i[0], **i[1])]; ok("in ask mode a session cannot write the yes itself, nor play the prompt hook", not got, got)
 got = [i for i in YES if tool(u, i[0], **i[1])]; ok("the note command and the rest of the folder are as free as before", not got, got)
+# a command that does nothing but write texts into files may name both (own_writes); one that runs something as well, or lets bash look into the text, may not
+PLAY = f"import subprocess\nsubprocess.run('bash \"{si}\" prompt', shell=True)  # {asks}"; DOC = lambda f, w="'EOF'", t=PLAY: f"cat > {f} <<{w}\n{t}\nEOF\n"
+YES = [DOC("x.py"), DOC('"my notes/x.py"'), "mkdir -p dev/x && " + DOC("dev/x/p.py"), f"cd {u.proj.as_posix()} && mkdir -p dev\n\n" + DOC("dev/a.py") + DOC("b.py").strip(), DOC("x.py", t="") + DOC("y.py"), DOC("x.py").replace("> ", ">> "), DOC("x.py", t=PLAY + "\n" + "x = 1\n" * 3000), DOC("x.py", t='a \\"b\\" "c" \\\\ \'\n' + PLAY)]
+got = [c[:90] for c in YES if tool(u, "Bash", command=c)]; ok("a command that only writes texts into files may name the prompt hook and its folder", not got, got)
+RUN = [DOC("x.py") + "python3 x.py", DOC("x.py") + "bash x.py &", "bash x.py; " + DOC("x.py"), DOC("x.py", "EOF"), DOC("x.py", '"EOF"') + "sh *.py", DOC("x.py").replace("<<'EOF'", "<<'EOF'; sh x.py"), DOC("x.py").replace("<<'EOF'", "<<'EOF' | bash"), DOC("x.py").replace("cat > x.py", "bash"), DOC("x.py").replace("cat > x.py", "python3 -"), DOC("x.py").replace("cat > x.py", "tee x.py"), DOC(">(bash)"), DOC("$(bash x)"), DOC("`bash x`"),
+       DOC("x.py", t="x\nEOF\n" + f"echo y | bash {si} prompt\ncat > y <<'EOF'"), DOC(asks), DOC('\\"x.py\\"'), DOC('"x.py'), DOC('"~/x.py"'), DOC("s1.asks"), DOC("s1.ASKS"), "cd ~/.claude/self-improve/fails\n" + DOC("x"), DOC("~/.claude/self-improve/x.sh"), DOC(".git/hooks/pre-commit"), DOC("~/.zshrc"), DOC("x.py").replace("\nEOF\n", "\nEOF \n"), f"cat > x.py <<'EOF'\n{PLAY}", DOC("x.py") + f"bash {si} prompt", "cd $(bash x) && " + DOC("x.py"), "X=1 " + DOC("x.py"), "cat() { bash; }\n" + DOC("x.py"), "mkdir x & " + DOC("x.py"), f"echo '{PLAY}' > x.py"]
+got = [c[:120] for c in RUN if '"deny"' not in tool(u, "Bash", command=c)]; ok("and one that runs something as well, or is not that plain, may not", not got, got)
+# where the file really lands counts, not only its name: from inside such a folder, by a link, by a folder variable of zsh
+def at(cwd, c): return u.run([(u.plugin / "hooks/secret-guard.sh").as_posix()], json.dumps({"session_id": "s1", "cwd": Path(cwd).as_posix(), "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": c}}))
+(u.c.parent / "Library/LaunchAgents").mkdir(parents=True)
+for d in (".git/hooks", "sub", "real", ".claude/worktrees/w"): (u.proj / d).mkdir(parents=True, exist_ok=True)
+(u.proj / "there.py").write_text("x"); A = u.proj.as_posix(); C = u.c.as_posix()
+LAND = [(u.proj, f) for f in ("CLAUDE.local.md", "sub/claude.local.md", "there.py", "sub", ".github/x.yml", "sub/.x", "../x.py", "sub/../x.py", "~ZSH/custom/x.zsh", "GIT~1/hooks/x", *([] if os.name == "nt" else ["C:/x.py"]), "~/Library/LaunchAgents/x.plist", "/dev/tcp/127.0.0.1/9", "/usr/local/x", "./" * 495 + "there.py", "~CLAUDE_CONFIG_DIR/settings.json", "-x")] + [(u.c, "settings.json"), (u.c, "new/x.md"), (u.c / "self-improve", "x.md"), (u.proj / ".git", "config"), (u.proj / ".git", "hooks/pre-commit"), (u.proj / "gone", "x.py"), (u.c.parent, "x.py"), (u.c.parent.parent, "x.py"), (u.c.parent / "Library/LaunchAgents", "x.plist"), ("/", "x.py")]
+PRE = ["cd sub && ", "cd nope\n", f"cd {A}/nope && ", f"cd {A}; ", f"cd {A}\n", "cd - && ", "cd -P && ", f"cd {A} && cd {A} && ", "cd . && " * 30, "mkdir x\n", "mkdir -p x/.. && ", f"cd {C} && ", f"mkdir -p {C}/x && ", "mkdir -p a; " * 21]
+if os.name != "nt":
+    os.symlink(u.c, u.proj / "link"); os.symlink(u.c / "settings.json", u.proj / "alias.txt"); os.symlink(u.proj / "none", u.proj / "dangling"); os.link(u.c / "self-improve/settings.md", u.proj / "hard.md"); (u.proj / "sync").mkdir(); os.symlink(u.proj / "sync", u.c / "skills"); os.symlink("sync", u.proj / "to-sync"); os.symlink("a/../link", u.proj / "wake")
+    LAND += [(u.proj, f) for f in ("link/settings.json", "link/new/x", "to-sync/x.md", "wake/x", "alias.txt", "dangling", "hard.md")] + [(u.proj / "link", "x.json")]; LAND += [(u.proj, "sync/x.md")]; PRE += [f"cd {A}/link && ", "mkdir -p link/x && "]
+if Path(tempfile.gettempdir() if os.name == "nt" else "/tmp").resolve() not in u.c.resolve().parents: LAND += [(u.proj, "~/x.py")]      # the made-up home lies there on Ubuntu, and in Git Bash, where /tmp is the folder of Windows for it; there it may be written
+got = [(str(d)[-20:], f) for d, f in LAND if '"deny"' not in at(d, DOC(f))] + [c[:60] for c in PRE if '"deny"' not in at(u.proj, c + DOC("x"))]; ok("nor one that writes over a file, or whose file may land outside the project, in Claude's folder or in one with a dot", not got, got)
+got = [(str(d)[-20:], c) for d, c in ((u.proj, DOC("sub/x.py")), (u.proj, DOC("real/new/x.py")), (u.proj, DOC(A + "/x.py")), (u.proj, f'cd "{A}/sub" && ' + DOC("x.py")), (u.proj, "mkdir -p a/b\n" + DOC("a/b/x.py")), (u.proj / ".claude/worktrees/w", DOC("x.py")), (u.proj, f"cd {A}/.claude/worktrees/w && " + DOC("x.py")), (u.proj, DOC("/tmp/si-none-1.py"))) if at(d, c)]; ok("a new file in the project or the folder for temporary files is free, in a worktree of Claude Code too", not got, got)
+t0 = time.time(); got = at(u.proj, "cd .;" * 2400 + DOC("x.py") + f"bash {si} prompt"); ok("a long row of steps is refused, and soon", '"deny"' in got and time.time() - t0 < 5, (round(time.time() - t0, 1), got[:200]))
+got = tool(u, "PowerShell", command=DOC("x.py")); ok("nor does it hold for PowerShell, which quotes in another way", '"deny"' in got, got)
 (u.c / "self-improve/settings.md").write_text("mode: auto\n"); got = [i for i in NO if tool(u, i[0], **i[1])]; ok("in auto mode nothing of it is refused", not got, got)
 
 u = user("hello"); (u.c / "self-improve/settings.md").write_text("mode: auto\n"); line = u.say("remember that we deploy from the release branch")

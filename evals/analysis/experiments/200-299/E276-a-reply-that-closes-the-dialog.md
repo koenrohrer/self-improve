@@ -75,3 +75,20 @@ The rates of r say how often the made-up dialogs hit the fault, not how often it
 - **A note added to a single answer** (`"annotations":{"<question>":{"notes":"no, leave them alone"}}`) is not read, neither before nor now. The app does tell Claude about it. Another change, experiment 277.
 - **A new fact with `--ok`:** the reply counts there too as the latest message, but whether it was a yes is read by Claude and not by the script, as for a typed one.
 - The desktop app and editors were not tried; sessions with a real model were not run.
+
+## Result
+
+Counted once together with the others of 274 to 280, on commit `9213674f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51659878135)), judged with this experiment's judge:
+
+```
+condition 1: yes, of 5640 not agreed to, changed by r 3704, by v 0
+condition 2: yes, of 2256 agreed to, refused by r 2256, by v 0
+condition 3: yes, r changed 564 of 564 (a no, after an earlier yes) and 468 of 564 (a no beside a yes picked)
+condition 4: yes, 564 replies count as the same words typed (382 of them changed the line); 564 dialogs without a reply are answered as before (158 changed it)
+condition 5: yes, the real app keeps a reply as "response", right behind the answers
+condition 6: yes, v less r, from -311.06 to 22.19 ms
+condition 7: yes, 49 of 49 jobs
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.135.

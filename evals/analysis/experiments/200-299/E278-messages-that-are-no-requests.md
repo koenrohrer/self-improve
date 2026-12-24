@@ -48,3 +48,17 @@ Tried on a Mac on 2026-12-24, with the scripts in `dev/drafts/joint-274/`: with 
 - **A message of the user's own that begins with one of these tags**, or ends with the last one, for instance a pasted one, counts as no request now.
 - **Git Bash on Windows:** the checks with the new version run there, the control does not.
 - Whether such messages had led to a wrong save was not measured.
+
+## Result
+
+Counted once together with the others of 274 to 280, on commit `9213674f` ([run](https://github.com/koenrohrer/self-improve/actions/runs/51659878135)), judged with this experiment's judge:
+
+```
+condition 1: yes, with the new version 1292 of 1292 in scripts (ubuntu-26.04, test_si), 1284 of 1284 in scripts (macos-15, test_si), 851 of 851 in windows-without-git-bash (alone)
+condition 2: yes, with the old scripts failed: 1 on ubuntu-26.04, 1 on macos-15
+condition 3: yes, with the old scripts failed: 2 on windows-2025
+condition 4, the jobs of the checks: judged for the whole run, see the plan
+ALL HOLD
+```
+
+**All conditions hold.** Released in 0.2.135.

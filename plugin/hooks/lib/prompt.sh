@@ -8,7 +8,9 @@ flat_words() {  # flat2 = the request as plain words between blanks. Word by wor
 }
 mode_prompt() {
   read_input
-  local sid cwd prompt extra="" once_clause=""
+  # What Claude Code itself or another session sends arrives here like a message. It is no request, and in ask mode no answer to what was proposed
+  local sid cwd prompt extra="" once_clause="" auto='"prompt"[[:space:]]*:[[:space:]]*"(\\n|[[:space:]])*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message[[:space:]>])'
+  [[ ${INPUT:0:8000} =~ $auto || $INPUT == *'</side-sessions-event>"'* ]] && return 0
   jfield session_id; clean_id "$V"; sid="$ID"
   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
   # The count of failed commands is per turn, so it starts again here.
