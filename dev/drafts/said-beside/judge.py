@@ -1,4 +1,4 @@
-"""Words said with a no or a yes to a tool: python3 judge.py <folder>. Applies the conditions of plan.md to the log files in the folder, one per job and named after it, as GitHub gives them for a whole run ("12_eMNO-words (ubuntu-26.04, bash, 8811).txt").
+"""Words said with a no or a yes to a tool: python3 judge.py <folder>. Applies the conditions of plan.md to the log files in the folder, one per job and named after it, as GitHub gives them for a whole run ("12_e288-words (ubuntu-26.04, bash, 8811).txt").
 The jobs of checks.yml are judged too, so their logs belong in the same folder. For a trial with other seeds: SEEDS="1 2 3"."""
 import itertools, json, os, re, sys
 from pathlib import Path
@@ -16,7 +16,7 @@ def lines(job, n):
 def words(p, arm=None):      # one job per system, shell and seed, with a line per arm, one of comparisons and one of times
     out = []
     for o, sh in RUNS:
-        for s in SEEDS: x = [d for d in lines(f"eMNO-words ({o}, {sh}, {s})", 4) if (d["part"], d["shell"], d["seed"], d.get("arm")) == (p, sh, s, arm)]; assert len(x) == 1, f"{o}, {sh}, {s}, {p}: {len(x)} lines"; out.append((f"{o} {sh} {s}", x[0]))
+        for s in SEEDS: x = [d for d in lines(f"e288-words ({o}, {sh}, {s})", 4) if (d["part"], d["shell"], d["seed"], d.get("arm")) == (p, sh, s, arm)]; assert len(x) == 1, f"{o}, {sh}, {s}, {p}: {len(x)} lines"; out.append((f"{o} {sh} {s}", x[0]))
     return out
 total = lambda x, k: sum(d[k] for _, d in x)
 def of(x, k): a = [tuple(map(int, d["changed, of"][k].split(" of "))) for _, d in x]; return sum(n for n, _ in a), sum(m for _, m in a)
@@ -33,7 +33,7 @@ def record():
     wrong = []
     for name, forms, systems in FORM:
         for o in systems:
-            l = [x for x in LOGS[f"eMNO-record ({o})"].splitlines() if f"RECORD {name} {{" in x and '"isSidechain": false, "type": "user"' in x]
+            l = [x for x in LOGS[f"e288-record ({o})"].splitlines() if f"RECORD {name} {{" in x and '"isSidechain": false, "type": "user"' in x]
             if len(l) != 1 or not all(f in l[0] for f in forms): wrong.append(f"{o}, {name}: {len(l)} rows")
     return "the real app keeps the words in the form of the plan's table", wrong
 def times(): x = [(f"{w}, {k}", m, 300 if w.startswith("windows") else 40) for w, d in words("times") for k, m in d["v less r, ms"].items()]; return f"v less r, from {min(m for _, m, _ in x)} to {max(m for _, m, _ in x)} ms", [f"{w}: {m} ms" for w, m, l in x if m > l] + ([] if len(x) == 3 * len(RUNS) * len(SEEDS) else [f"{len(x)} times"])
@@ -41,7 +41,7 @@ def checks():
     """Every job of checks.yml but the experiments' own: its log is there, ends, and has no error. docs may fail over the changelog alone."""
     s = next(p for p in Path(__file__).resolve().parents if (p / ".github").is_dir()).joinpath(".github/workflows/checks.yml").read_text(encoding="utf-8").split("\njobs:\n")[1]; names, wrong = [], []
     for job, body in re.findall(r"(?ms)^  ([\w-]+):(.*?)(?=^  [\w-]+:|\Z)", s):
-        if re.match(r"e(\d|MNO)", job): continue
+        if re.match(r"e\d", job): continue
         lists = [[x.strip().strip('"') for x in l.split(",")] for l in re.findall(r"(?m)^        \w+: \[(.*?)\]", body)]; names += [f"{job} ({', '.join(c)})" for c in itertools.product(*lists)] if lists else [job]
     for n in names:
         t = LOGS.get(n, ""); bad = [x for x in re.findall(r"(?m)^\S* ?FAIL (.*)", t) if not x.startswith("changelog:")]

@@ -1,9 +1,8 @@
-"""Experiment MNO: words said with a no or a yes to a tool (a command, a file change, a plan). python3 -I probe.py <plugin of r> <plugin of v>, with SEED and SHELL_: bash (default), pwsh or powershell. On GitHub's machines only.
+"""Experiment 288: words said with a no or a yes to a tool (a command, a file change, a plan). python3 -I probe.py <plugin of r> <plugin of v>, with SEED and SHELL_: bash (default), pwsh or powershell.
 Made-up sessions in the form the real app writes (other.py of experiment 277), each answered through the whole note command, with r and with v, each in a made-up home folder of its own. Whether the line may change is known from how the session was made, not asked from the scripts. No model, no account."""
 import json, os, random, shutil, statistics, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-if os.environ.get("GITHUB_ACTIONS") != "true": sys.exit("only on GitHub's machines")
 NT = os.name == "nt"; SEED = int(os.environ.get("SEED", "1")); SH = os.environ.get("SHELL_", "bash"); BASH = "/bin/bash" if not NT else r"C:\Program Files\Git\bin\bash.exe"; ARMS = {a: Path(p).resolve() for a, p in zip("rv", sys.argv[1:3])}; T0 = time.time()
 ROOT = Path(tempfile.mkdtemp(prefix="sb-")).resolve(); SID = "5f0c-probe"; SYL = "ba ke lo mi nu ra so ti ve zu dor fen gal hin jor kel".split()
 def row(kind, content, **k): return {"parentUuid": None, "isSidechain": False, "type": kind, "message": {"role": kind, "content": content}, "uuid": "u", "timestamp": "2026-12-24T10:00:00.000Z", "sessionId": SID, **k}

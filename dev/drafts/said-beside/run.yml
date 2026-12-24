@@ -1,4 +1,4 @@
-  eMNO-words:      # a job per shell, so that none takes long
+  e288-words:      # a job per shell, so that none takes long
     strategy:
       fail-fast: false
       matrix:
@@ -16,7 +16,7 @@
         run: |
           mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/said-beside/probe.py ../r/plugin ../v/plugin
-  eMNO-record:      # the form of the real app's record
+  e288-record:      # the form of the real app's record
     strategy:
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}

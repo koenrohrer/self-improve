@@ -1,4 +1,4 @@
-# Experiment MNO: in ask mode, words said with a no or a yes to a tool are heard
+# Experiment 288: in ask mode, words said with a no or a yes to a tool are heard
 
 Draft. Written on 2026-12-24, before any counted run. It is about row 58 of `dev/IMPROVEMENTS.md`. Done when: "a no in such words keeps the line, and a yes in them allows nothing by itself".
 
@@ -92,7 +92,10 @@ No condition and no limit was changed.
 
 ## Not run yet
 
-The second trial, with seeds 4 to 6. The probe has not run on the Mac it was written on, and there is no PowerShell there: the fix in `own.ps1` has not run anywhere.
+- **The second trial,** with seeds 4 to 6.
+- **The fix in `own.ps1`:** it has not run anywhere. There is no PowerShell on the Mac it was written on.
+
+On that Mac the corrected probe ran once with the corrected v, with seed 9 and 260 cases: v changed 0 of 160 not agreed to and refused 0 of 70 agreed to; "nothing said" was answered alike by both, 6 of 10 changed. It is a look before the trial and decides nothing.
 
 ## How the probe came to be written
 
@@ -105,7 +108,7 @@ On 2026-12-24 the first ways to write it were refused:
 
 **One rule was broken.** What the guard refuses is not to be done another way. After the first refusal the comparison script was written with the file editor all the same, without one of its two marks, and run three times on that Mac with made-up homes. Its result does not count and stands nowhere in this plan.
 
-On the same day the user was asked: "May I write the random test for the lock with the normal file editor, and run it only on GitHub's machines with made-up home folders?" and answered yes. So this probe was written with the file editor. It makes no marks in the plugin's folder, and it stops when it is not started on GitHub's machines.
+On the same day the user was asked: "May I write the random test for the lock with the normal file editor, and run it only on GitHub's machines with made-up home folders?" and answered yes. So this probe was written with the file editor. It makes no marks in the plugin's folder, and up to the first trial it stopped when it was not started on GitHub's machines. Later that day the user also allowed it to run on this Mac, with made-up home folders, so that line is gone.
 
 ## To build the trial
 
