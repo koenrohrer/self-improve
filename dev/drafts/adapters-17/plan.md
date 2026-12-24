@@ -27,7 +27,7 @@ No hook file gives these commands:
 
 ## Counting
 
-The same events for r and v, in the same folders, one arm after the other, compared after every event: output, exit status, and every file in the made-up home.
+The same events for r and v, in the same folders, one arm after the other, compared after every event: output, exit status, and every file in the made-up home. Left out is `AppData/Local/Microsoft`, where PowerShell itself keeps a record of its own start that is never the same twice; the plugin has nothing there.
 
 - **PowerShell part:** Windows Server 2025, in Windows PowerShell 5.1 and PowerShell 7. All hook events of Claude Code's hook file, and both of Copilot's, each with the command in that file.
 - **bash part:** Ubuntu 26.04, macOS 15 and Windows with Git Bash. The same events of Claude Code, and the start hooks of Codex and Copilot, for reading and with saving. Codex has no PowerShell code; on Windows the switch refuses it.
@@ -68,6 +68,16 @@ On 0.2.135 with these checks, [run 51682071032](https://github.com/koenrohrer/se
 - The adapter for Copilot still holds the choice of the notes that a session gets. On the bash side that is in the core (`lib/agents.sh`). The definition does not ask for it, and moving it would be a larger change.
 
 ## Known before the plan
+
+**First trial on GitHub**, seeds 1 to 3 ([run 51685944115](https://github.com/koenrohrer/self-improve/actions/runs/51685944115)). Exit status, output and error texts were the same for all events, 600 in each run and shell. On Ubuntu, macOS and in Windows PowerShell 5.1 the files were too. In 5.1 the times were at most 7.3 ms apart. The trial did not hold, for two faults of the probe:
+
+- PowerShell 7 writes a file about its own start into the made-up home (`StartupProfileData-NonInteractive`). It counted as a difference. Its folder is left out since then.
+- After 5.1 the time part found its folder already there and stopped, so PowerShell 7 was not timed.
+
+One number was changed, before the count: the starts in Copilot with notes were 22 and 24 in two runs, close to the 20 that are asked for, so chance alone could fail the count. The probe now draws more of these starts. The limits and minimum numbers of the conditions stay as they were.
+
+A control with seed 4, with one word changed in Copilot's start text, was noticed: 42 and 51 outputs differed.
+
 
 - The installed plugin's guard refused the shell command that was to write the probe, because its text names the plugin's own scripts. With the owner's yes it was written with the file editor instead.
 - The judge gives the right answer on 26 made-up runs: one in which all is well, and 25 with one thing wrong.

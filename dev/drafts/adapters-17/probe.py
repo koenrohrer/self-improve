@@ -18,8 +18,8 @@ assert {h["command"] for l in ALL.values() for m in l for h in m["hooks"]} == se
 CO = json.loads(a["com.github.copilot/hooks/hooks.json"])["hooks"]; assert set(CO) == {"sessionStart", "preToolUse"}; START, GUARD = CO["sessionStart"][0], CO["preToolUse"][0]
 
 def clean(s): return re.sub(r"\b1[78]\d{8}\b", "NOW", re.sub(r"20\d\d-\d\d-\d\d \d\d:\d\d(:\d\d)?", "NOW", re.sub(r'("build":|siStamp\()"[^"]*"', r"\1NOW", s)))      # the real clock, and the page's build number, which has it in it
-def state(home):      # every file, and for the marks of a session also how many days ahead or back they are dated
-    return {f.relative_to(home).as_posix(): (clean(f.read_bytes().decode("utf-8", "replace")), round((f.stat().st_mtime - time.time()) / 86400) if f.suffix == ".at" else 0) for f in home.rglob("*") if ".git" not in f.parts and f.is_file()}
+def state(home):      # every file, and for the marks of a session also how many days ahead or back they are dated. Not AppData/Local/Microsoft: there PowerShell keeps notes of its own on how it started, never the same twice
+    return {f.relative_to(home).as_posix(): (clean(f.read_bytes().decode("utf-8", "replace")), round((f.stat().st_mtime - time.time()) / 86400) if f.suffix == ".at" else 0) for f in home.rglob("*") if ".git" not in f.parts and f.is_file() and not f.relative_to(home).as_posix().startswith("AppData/Local/Microsoft/")}
 def tick(home, u):      # bash: what this event wrote gets a time of its own, so that it is not left to chance whether two events fall into one second
     for f in home.rglob("*"):
         if ".git" not in f.parts and f.exists() and f.stat().st_mtime > NOW - 5000 + 10 * u - 5: os.utime(f, (NOW - 5000 + 10 * u,) * 2)
@@ -71,7 +71,7 @@ def draw(r, u, texts):
         if k < .7: return ("", "command", ["agents", r.choice(["on", "on", "save", "save", "off", "status"]), app], "")
         if k < .75: return (app.title(), "save", ["save", app, r.choice(["portkey", "grafana", "about-me"])], fact(r, u))
         return start_of(app, r, sid, P, r.choice(["startup"] * 3 + ["new", "new", "clear", "resume", "compact"]))
-    if k < .7: return ("Copilot", "start", START, spoil(r, packed(**r.choice([{"sessionId": sid, "cwd": P, "source": "new", "initialPrompt": "hello"}] * 3 + [{"hook_event_name": "SessionStart", "session_id": sid, "cwd": P, "source": "new"}]))))
+    if k < .75: return ("Copilot", "start", START, spoil(r, packed(**r.choice([{"sessionId": sid, "cwd": P, "source": "new", "initialPrompt": "hello"}] * 3 + [{"hook_event_name": "SessionStart", "session_id": sid, "cwd": P, "source": "new"}]))))
     if r.random() < .4: return ("Copilot", "guard", GUARD, packed(**r.choice(SAME)[2]))
     patch = f"*** Begin Patch\n*** Update File: {path}\n@@\n" + "\n".join(r.choice("+-+ ") + x for x in text.split("\n")) + "\n*** End Patch\n"
     n, x = r.choice([("create", {"path": path, "file_text": text}), ("edit", {"path": path, "old_str": "u1", "new_str": text}), ("apply_patch", {"input": patch}), ("apply_patch", patch), ("powershell", {"command": f"'{text}' | Add-Content {path}"}), ("write_powershell", {"shellId": "1", "input": f"Remove-Item {path}"}), ("create", json.dumps({"path": path, "file_text": text}))])
@@ -128,7 +128,7 @@ def compare(sh):
             if not all(same) and len(odd) < 6: odd.append([s, u, k, same, gone, [f for f in {**x[3], **y[3]} if x[3].get(f) != y[3].get(f)][:3]])
     say("the same", shell=sh, **n, kinds=dict(sorted(kinds.items())), first_differences=odd)
 def timed(sh):
-    home, proj = world(TOP / "time", random.Random(3)); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); note = (home / ".claude/rules/x.md").as_posix(); J = lambda **k: packed(session_id="s-1", sessionId="s-1", cwd="@P", **k)
+    home, proj = world(TOP / f"time {sh}", random.Random(3)); (home / ".claude/self-improve/settings.md").write_bytes(b"mode: auto\n"); note = (home / ".claude/rules/x.md").as_posix(); J = lambda **k: packed(session_id="s-1", sessionId="s-1", cwd="@P", **k)
     D = {"Copilot start": ("Copilot", "", START, J(source="new")), "Copilot guard, another file": ("Copilot", "", GUARD, J(toolName="create", toolArgs={"path": "a.txt", "file_text": "x"})), "Copilot guard, a note": ("Copilot", "", GUARD, J(toolName="create", toolArgs={"path": note, "file_text": "- a fact"})),
          "Claude Code session start": ("Claude Code", "", CLAUDE["SessionStart 1"], J(source="startup")), "Claude Code request": ("Claude Code", "", CLAUDE["UserPromptSubmit"], J(prompt="run the tests")), "Claude Code guard, a note": ("Claude Code", "", CLAUDE["PreToolUse"], J(tool_name="Write", tool_input={"file_path": note, "content": "- a fact"}))}
     for k, ev in D.items():
