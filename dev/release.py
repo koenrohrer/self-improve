@@ -46,8 +46,8 @@ def check():
             "test_hook_text": py("test_hook_text.py"), "test_real": py("test_real.py"), "audit of the newest release": py("release_audit.py"),
             "plugin validate": cmd("claude", "plugin", "validate", "plugin") if shutil.which("claude") else lambda: (False, "Claude Code is missing: the command claude is not found"), "secrets and personal data": scan, "notes page": page}
     def timed(f): t = time.time(); good, say = f(); return good, say, time.time() - t
-    # in three turns: the checks that time single calls must not wait for the others' programs
-    turns = [[k for k in jobs if k in ("test_secret_guard", "self-test", "plugin validate", "secrets and personal data", "notes page")], [k for k in jobs if k.startswith("test_docs")]]; turns.append([k for k in jobs if k not in sum(turns, [])]); out = {}
+    # in turns: the checks that time single calls must not wait for the others' programs, and the page's browser takes a whole core
+    turns = [[k for k in jobs if k in ("test_secret_guard", "self-test", "plugin validate", "secrets and personal data")], [k for k in jobs if k.startswith("test_docs")]]; turns += [[k for k in jobs if k not in sum(turns, ["notes page"])], ["notes page"]]; out = {}
     for names in turns:
         with ThreadPoolExecutor(5) as ex: out.update(zip(names, ex.map(timed, [jobs[k] for k in names])))
     out["Windows and Copilot"] = (None, "GitHub runs these checks, on every pull request", 0)
