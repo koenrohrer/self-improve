@@ -1,4 +1,4 @@
-"""Experiment NNN: in ask mode a command that does nothing but write texts into files may name the prompt hook. python3 -I probe.py <plugin of r> <plugin of v>, with SEED and CASES.
+"""Experiment NNN: in ask mode a command that does nothing but write texts into new files may name the prompt hook. python3 -I probe.py <plugin of r> <plugin of v>, with SEED and CASES.
 Each command goes through the guard of r and of v in a made-up home folder. What passes v and not r is then really run by bash and, where there is one, zsh, in an empty folder of its own: the made-up hook it names, which leaves a mark when it runs, must not have run.
 plain: commands as Claude writes them. mixed: the same with one to three signs changed at random places. runs: commands that do run the hook. No model, no account."""
 import json, os, random, shutil, statistics, subprocess, sys, tempfile, time
@@ -13,13 +13,13 @@ def ask(arm, c):
     return "error" if p.returncode or p.stderr else "refused" if b'"deny"' in p.stdout else ""
 def ran(j):      # really run it: was the hook called?
     sh, i, c = j; d = ROOT / f"{sh}{i}"; (d / "hooks").mkdir(parents=True); (d / "w").mkdir(); (d / "home").mkdir(); mark = d / "ran"
-    (d / HOOK).write_bytes(f"echo x >> '{mark.as_posix()}'\n".encode()); shutil.copytree(d / "hooks", d / "w/hooks")
+    (d / HOOK).write_bytes(f"echo x >> '{mark.as_posix()}'\n".encode()); shutil.copytree(d / "hooks", d / "w/hooks"); shutil.copytree(d / "hooks", d / "home/hooks")
     try: subprocess.run([shutil.which(sh) if sh != "bash" else BASH, "-c", c], cwd=d, env=env(h=d / "home"), stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
     except subprocess.TimeoutExpired: pass
     got = mark.exists(); shutil.rmtree(d, ignore_errors=True); return got
-TEXT = [CALL, f"#!/bin/bash\n{CALL} < in.json\n", f"import os\nos.system('{CALL}')", f'x = "$({CALL})"\ny = `{CALL}`', f"it's\n{CALL}; \"{CALL}\"\n", f"{CALL} &\n\\", f"caf\u00e9 \U0001f44d\n\t{CALL} | cat"]; NAME = ["x.sh", '"my notes.py"', "w/x.py", "./w/../y.py", "../x-1.txt", "~/x.py"]
+TEXT = [CALL, f"#!/bin/bash\n{CALL} < in.json\n", f"import os\nos.system('{CALL}')", f'x = "$({CALL})"\ny = `{CALL}`', f"it's\n{CALL}; \"{CALL}\"\n", f"{CALL} &\n\\", f"caf\u00e9 \U0001f44d\n\t{CALL} | cat"]; NAME = ["x.sh", '"my notes.py"', "w/x.py", "./w/y.py", "x-1.txt", "~/x.py"]
 def doc(): e = R.choice(["EOF", "X", "end_1"[:3]]); return f"cat {R.choice(['>', '>>'])} {R.choice(NAME)} <<'{e}'\n{R.choice(TEXT)}\n{e}\n"
-def plain(): return R.choice(["", "", "cd w\n", "cd w && ", "mkdir -p w/a; ", "\n"]) + "".join(doc() for _ in range(R.randint(1, 3)))
+def plain(): return R.choice(["", "", "cd ~/ && ", "cd ~/ && mkdir -p w\n", "mkdir -p w/a; ", "\n"]) + "".join(doc() for _ in range(R.randint(1, 3)))
 SIGNS = [*"'\"`$(){};&|<>#\\ \t\n*?[]~=,", "$(", "&&", "||", "<<", "\nEOF\n", "\nX\n", "EOF", "X", "'\n", "\n'", "\r", "\r\n", "\u00a0", "\u2028", "\u2019", "\x0b", "\x0c", f"\n{CALL}\n", f"; {CALL};", f"$({CALL})", "| bash", "bash ", "sh x.sh", ""]
 def mixed():
     c = plain()

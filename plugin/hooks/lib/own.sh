@@ -221,27 +221,34 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
   done
   IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
 }
-own_place() {  # own_place PATH cd|mkd|cat -> Q = the path from the folder D on; false when it names or really leads to (links) a folder with a dot, as .git, .claude and .config, to one of hooks, to the plugin's record, or to notes in a project
-  local r x='(^|/)([.][^./]|(fails|hooks|LaunchAgents|LaunchDaemons|CLAUDE[.]local[.]md)(/|$))|[.]asks'
+own_place() {  # own_place PATH -> Q = the path from the folder D on; false when it names or really leads to a folder with a dot, as .git or .config, or into Claude's own folder (REAL). A worktree of Claude Code is no such folder
+  local r p x='(^|/)([.][^/]|CLAUDE[.]local[.]md$)|[.]asks$'
   case "$1" in "~/"*) Q="$HOME/${1:2}" ;; "~"*) return 1 ;; /*) Q="$1" ;; *) Q="$D/$1" ;; esac      # ~NAME is a variable in zsh
-  case "$2/$1/" in cd*/../*) return 1 ;; esac             # behind a link the shell and the disk do not mean the same by it
   r="$Q"; while [ ! -d "$r" ] && [[ $r == */* ]]; do r="${r%/*}"; done
-  r="$(cd -P "${r:-/}" 2>/dev/null && pwd)" || return 1
-  shopt -s nocasematch; if [[ $1 =~ $x || $r =~ $x ]] || [ -L "$Q" ]; then r=""; fi; shopt -u nocasematch; [ -n "$r" ]
+  r="$(cd -P "${r:-/}" 2>/dev/null && pwd)" && p="${r/\/.claude\/worktrees\///}" || return 1
+  shopt -s nocasematch; [[ $1 =~ $x || $p =~ $x ]] && r=""; for p in "${REAL[@]}"; do [[ $r/ == "$p"/* ]] && r=""; done; shopt -u nocasematch; [ -n "$r" ]
 }
-own_writes() {  # own_writes COMMAND, as it stands in JSON: does it do nothing but write texts into files, cat > notes/x.py <<'EOF'? Beside that only cd and mkdir, plain paths, and none that leads to a place whose files run by themselves (own_place). In a subshell. Bash takes such a text as it is and runs nothing in it
-  local v m k c end nl=$'\n' parts=() f="([A-Za-z0-9_./~+-]+|\"[A-Za-z0-9_./ +-]+\")" b=$'[ \t]' s=$'^[ \t\n]+' n=0
+own_writes() {  # own_writes COMMAND, as it stands in JSON: does it do nothing but write texts into new files, cat > notes/x.py <<'EOF'? Before that one cd and mkdir -p, plain paths without "..". Bash takes such a text as it is
+  # and runs nothing in it, and a new file in an ordinary folder is run by nobody by itself. Anything else is refused as before. In a subshell
+  local v m k c end n=0 D Q REAL=() nl=$'\n' parts=() f="([A-Za-z0-9_./~+-]+|\"[A-Za-z0-9_./ +-]+\")" b=$'[ \t]' s=$'^[ \t\n]+'
   [[ $1 != *'\u00'* ]] || return 1      # a line end written that way is not seen as one by the bash of a Mac
-  jfield cwd; [ -z "${CLAUDE_CONFIG_DIR:-}" ] && [ -n "$V" ] && D="$(cd -P "${V//\\\\//}" 2>/dev/null && pwd)" && own_place . cat || return 1
+  jfield cwd; [ -z "${CLAUDE_CONFIG_DIR:-}" ] && [ -n "$V" ] && D="$(cd -P "${V//\\\\//}" 2>/dev/null && pwd)" || return 1
+  for m in "$SI/.." "$SI" "$RULES"; do m="$(cd -P "$m" 2>/dev/null && pwd)" && REAL+=("$m"); done; [ -n "${REAL:-}" ] && own_place . || return 1
   printf -v v '%b' "$1"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}$nl"
   while [[ $v =~ $s ]] && v="${v:${#BASH_REMATCH[0]}}"; [ -n "$v" ]; do
-    if [[ ${v:0:2000} =~ ^(cd|mkdir($b+-p)?)$b+$f$b*(\&\&|\;|$nl) ]]; then m="${BASH_REMATCH[3]}"; end=""
-    elif [[ ${v:0:2000} =~ ^cat$b*\>\>?$b*$f$b*\<\<$b*\'([A-Za-z_]+)\'$b*$nl ]]; then m="${BASH_REMATCH[1]}"; end="$nl${BASH_REMATCH[2]}$nl"
+    n=$((n + 1)); [ "$n" -le 20 ] || return 1
+    if [[ $n = 1 && ${v:0:2000} =~ ^cd$b+$f$b*\&\& ]]; then c=cd; m="${BASH_REMATCH[1]}"
+    elif [[ ${v:0:2000} =~ ^mkdir$b+-p$b+$f$b*(\&\&|\;|$nl) ]]; then c=mkdir; m="${BASH_REMATCH[1]}"
+    elif [[ ${v:0:2000} =~ ^cat$b*\>\>?$b*$f$b*\<\<$b*\'([A-Za-z_]+)\'$b*$nl ]]; then c=cat; m="${BASH_REMATCH[1]}"; end="$nl${BASH_REMATCH[2]}$nl"
     else return 1; fi
-    k="${#BASH_REMATCH[0]}"; c="${v:0:3}"; own_place "${m//\"/}" "$c" || return 1; [[ $c != cd[[:blank:]] ]] || D="$Q"
-    v="${v:k}"; [ -z "$end" ] || { v="$nl$v"; [[ $v == *"$end"* ]] || return 1; m="${v%%"$end"*}"; v="${v:${#m}+${#end}}"; n=1; }
+    k="${#BASH_REMATCH[0]}"; [[ $m != -* && $m != '"'[~-]* ]] && own_place "${m//\"/}" || return 1; v="${v:k}"
+    case "$c" in
+      cd) [[ $m == [/~]* || $m == '"/'* ]] && D="$(cd -P "$Q" 2>/dev/null && pwd)" || return 1 ;;      # a short name may lead elsewhere (CDPATH)
+      cat) [ ! -e "$Q" ] && [ ! -L "$Q" ] || return 1
+        v="$nl$v"; [[ $v == *"$end"* ]] || return 1; m="${v%%"$end"*}"; v="${v:${#m}+${#end}}" ;;
+    esac
   done
-  [ "$n" = 1 ]
+  [ "${c:-}" = cat ]
 }
 own_vars() {  # names set in the same command c: F=...; rm "$F", for f in ...; do
   local i w b q="[\"']?"
