@@ -1,0 +1,182 @@
+{
+  "uv": [
+    "Our uv projects resolve packages only through the internal index called wheelhouse, never the public one.",
+    "The platform guild owns the shared uv lockfile settings, so ask in #python-paving before changing them.",
+    "Run uv sync with the dev group before the tidepool repo tests, or the fixtures package is missing.",
+    "We pin the uv version in the tidepool repo's tool config, and upgrades happen only on the first Monday monthly."
+  ],
+  "vitest": [
+    "Vitest snapshot files in the lantern-web repo are reviewed by hand, never regenerated wholesale with the update flag.",
+    "Our Vitest setup forces the timezone to Pacific/Auckland so date bugs show up early in tests.",
+    "Vitest browser mode is only allowed for the charting package, because it doubled pipeline time elsewhere.",
+    "Name Vitest files after the module with a spec suffix; the pipeline silently skips files ending in test."
+  ],
+  "turborepo": [
+    "Turborepo remote caching points at our own cache server, nicknamed pantry, which the build enablement team runs.",
+    "Any new environment variable must be declared in the Turborepo config, or stale cached builds get served.",
+    "The Turborepo pipeline in the harbor monorepo must run codegen before typecheck, never in parallel.",
+    "When a Turborepo cache looks poisoned, post in #build-cache before purging, since other squads depend on it."
+  ],
+  "ktlint": [
+    "Our ktlint baseline file in the courier-android repo may only shrink, never gain new entries.",
+    "We disable the ktlint trailing comma rule because it fights with the code generator used by mobile.",
+    "Run ktlint format on only the files you touched, since repo-wide formatting breaks blame for the payments team.",
+    "Custom ktlint rules live in the lint-kit module, and Team Osprey approves any additions to it."
+  ],
+  "sqlc": [
+    "Our sqlc query files are grouped by business domain, not by table, inside the store folder.",
+    "Commit the generated sqlc code in the ledger service; the pipeline fails if regeneration produces a diff.",
+    "Every sqlc query returning a list needs an explicit limit, a rule the storage guild enforces.",
+    "The sqlc schema input comes from a dumped snapshot file, so refresh that snapshot before adding columns."
+  ],
+  "fastlane": [
+    "Fastlane signing certificates sit in a private repo called keyring-mobile, managed only by the app platform team.",
+    "Only the mac mini labelled orchard-02 is allowed to run our fastlane production lane.",
+    "Always run the fastlane screenshots lane in French first, because long strings break the layout there.",
+    "Our fastlane beta lane posts the build number to #mobile-testers, so testers ignore manual announcements."
+  ],
+  "artifactory": [
+    "Artifactory snapshot builds are wiped after 21 days, so tag anything you need to keep as a candidate.",
+    "Publish internal libraries to the Artifactory repository named forge-local, never to the virtual one.",
+    "New third-party packages blocked by Artifactory need an exception filed with the supply chain desk.",
+    "The Artifactory mirror lags upstream by about a day, so fresh upstream versions may appear missing."
+  ],
+  "bruno": [
+    "Our Bruno collections live beside each service in an api-checks folder and are committed with the code.",
+    "Bruno environment files for the staging cluster called juniper must use variables, with values kept out of git.",
+    "Add a Bruno request for every new endpoint before asking the integrations squad to try it.",
+    "Run the Bruno smoke folder against juniper after each deploy, starting with the health and login requests."
+  ],
+  "just": [
+    "Every repo's justfile must offer the same three recipes named setup, check and serve.",
+    "Never put deploy commands in a justfile; the release crew keeps those in the pipeline only.",
+    "The just recipe called reset-local drops your seeded data, so export anything useful first.",
+    "Shared just recipes come from the toolshed repo and are imported, never copied into projects."
+  ],
+  "sourcegraph": [
+    "Before renaming a shared function, search Sourcegraph across all repos, because the finance services live elsewhere.",
+    "Our Sourcegraph instance does not index the archived-attic group, so clone those repos to search them.",
+    "Use the saved Sourcegraph search called orphan-configs to find settings no service reads any more.",
+    "Sourcegraph batch changes need sign-off from the developer experience lead before touching more than ten repos."
+  ],
+  "swiftlint": [
+    "Our SwiftLint config is inherited from the shared style repo, so local overrides get rejected.",
+    "SwiftLint force unwrap warnings are treated as errors in the checkout module of the iOS app.",
+    "Exclude the generated Networking folder from SwiftLint, otherwise builds spew thousands of warnings.",
+    "Disabling a SwiftLint rule inline requires a comment naming the reason and the ticket number."
+  ],
+  "yarn": [
+    "The legacy admin portal still uses classic Yarn, so do not upgrade it without the backoffice team.",
+    "We commit the Yarn binary into each newer repo, so never install a different version globally.",
+    "Yarn workspaces in the mosaic repo must use the workspace protocol for internal packages.",
+    "Lockfile conflicts in Yarn get resolved by rerunning install, never by editing the file manually."
+  ],
+  "clickhouse": [
+    "Our ClickHouse events cluster is named firefly, and only the telemetry squad may create tables there.",
+    "Always filter ClickHouse event queries by event date, or the shared cluster throttles everyone.",
+    "Raw ClickHouse data is kept 90 days; older analysis must use the daily rollup tables.",
+    "New ClickHouse materialized views do not backfill themselves, so ask the telemetry squad to load history."
+  ],
+  "databricks": [
+    "Databricks notebooks in the shared workspace are throwaway; anything scheduled must live in the lakehouse-jobs repo.",
+    "Use the small Databricks cluster policy named sparrow for exploration, since larger ones bill the data team.",
+    "Databricks production tables sit in the gold catalog, and only pipeline service accounts write there.",
+    "Scheduled Databricks jobs must tag a cost centre, or the nightly sweeper pauses them."
+  ],
+  "consul": [
+    "Services register in Consul under the pattern team name, service name, then environment, all hyphenated.",
+    "Changing a Consul key in the quartz datacentre takes effect immediately, so announce it in #infra-live first.",
+    "The Consul key-value store holds feature configuration only; the network team forbids storing credentials there.",
+    "A service failing its Consul health check for ten minutes gets deregistered and needs a restart."
+  ],
+  "segment": [
+    "New Segment events need an entry in the tracking plan sheet approved by the growth analytics owner.",
+    "Our Segment event names use past-tense verbs with the object first, such as Order Placed.",
+    "Never send email addresses as Segment properties; use the internal account reference instead.",
+    "The Segment staging source is called sandbox-echo, and events sent there never reach dashboards."
+  ],
+  "sidekiq": [
+    "Our Sidekiq queues are named by latency promise, such as within-a-minute, not by feature.",
+    "Sidekiq jobs on the billing app must be safe to run twice, because retries are aggressive.",
+    "Check the Sidekiq dead set every Monday; the support engineering rota owns clearing it.",
+    "Pause the Sidekiq mailers queue before running bulk account edits, or customers get hundreds of emails."
+  ],
+  "influxdb": [
+    "Our InfluxDB instance stores only factory sensor readings, and the plant systems team administers it.",
+    "Never add a device serial as an InfluxDB tag on the trial bucket, since cardinality exploded before.",
+    "InfluxDB retention for the pressline bucket is 14 days, with hourly averages kept for two years.",
+    "Timestamps written to InfluxDB must be in UTC seconds, because the old gateways default to milliseconds."
+  ],
+  "servicenow": [
+    "Production changes need a ServiceNow change record raised two working days before the change board meets.",
+    "Pick the ServiceNow category called platform shared for database requests, or they bounce between queues.",
+    "ServiceNow emergency changes can be raised afterwards, but the duty manager must approve by phone first.",
+    "Laptop replacements go through the ServiceNow catalogue and need your line manager's approval first."
+  ],
+  "sftp-transfers": [
+    "Partner files arrive over SFTP in the inbound folder and are moved to processed only after validation.",
+    "The overnight SFTP pickup runs at 02:30, so late supplier files wait a full day.",
+    "New SFTP partners send their public key to the integration desk, which creates the account.",
+    "SFTP uploads must use a temporary part suffix and be renamed when complete, or half files get read."
+  ],
+  "certificate-renewals": [
+    "Certificate renewals are tracked in the lighthouse calendar, with a reminder set 30 days before expiry.",
+    "The network team renews public certificates, while each squad renews its own internal service certificates.",
+    "After a certificate renewal, restart the legacy gateway named bramble, since it caches the old one.",
+    "Test every renewed certificate on the preprod environment called willow before touching production."
+  ],
+  "log-message-conventions": [
+    "Every log message must include the request trace field so support can follow one order across services.",
+    "We log amounts in minor units with the currency code, never as formatted strings.",
+    "Error level logs are only for things someone must act on, because they feed the morning triage digest.",
+    "Log event names start with the service nickname, like otter.payment.failed, to make searching easy."
+  ],
+  "maintenance-windows": [
+    "Our standard maintenance window is Sunday 05:00 to 07:00 UTC, agreed with the overseas sales team.",
+    "No maintenance windows during the last three business days of a month, because finance is closing.",
+    "Announce each maintenance window in #service-notices five days ahead and again one hour before.",
+    "The operations lead can cancel a maintenance window right up to start time, so wait for their go."
+  ],
+  "test-data-setup": [
+    "Seed test data with the sandpit script, which creates a fake retailer named Plumtree Goods.",
+    "Test data must never be copied from production, even anonymised, per our privacy lead's ruling.",
+    "Shared staging test accounts are reset every Friday night, so recreate custom orders on Monday.",
+    "Use the test postcode range starting ZZ so the courier simulator accepts generated addresses."
+  ],
+  "prototype-spikes": [
+    "Spikes are timeboxed to three days and end with a short demo to the architecture circle.",
+    "Spike code lives on branches prefixed trial and is deleted afterwards, never merged.",
+    "A spike may use a new library freely, but adopting it needs the principal engineer's agreement.",
+    "Record each spike outcome on the team's decision board, including what we chose not to do."
+  ],
+  "demo-day-prep": [
+    "Demo day slots are five minutes each, and you claim one in #show-and-tell by Wednesday noon.",
+    "Run demos from the environment named stage-lights, which is frozen from the evening before.",
+    "Always record a backup video of your demo, since the room's screen sharing often drops.",
+    "Demo day starts with customer-facing work, then internal tooling, ordered by the product operations coordinator."
+  ],
+  "visitor-sign-in": [
+    "Visitors sign in at the ground floor desk and need a host to collect them in person.",
+    "Register visitors on the front-desk form by 4pm the day before, or no badge gets printed.",
+    "Contractors visiting the server room also need an escort from the facilities team at all times.",
+    "Visitor badges are returned to the blue drop box by the lifts, not left on desks."
+  ],
+  "equipment-loans": [
+    "Spare monitors and test phones are borrowed from the cabinet on the third floor, kept by office services.",
+    "Equipment loans longer than two weeks need your team lead to reply to the loan ticket.",
+    "Loaned test devices must be wiped and charged before return, or the next borrower is stuck.",
+    "Write your name and return date on the loan whiteboard as well as in the tracker."
+  ],
+  "parcel-handling": [
+    "Personal parcels cannot be delivered to the office, a rule the facilities manager enforces strictly.",
+    "Outgoing parcels go to the post room before 2pm to catch the same day courier collection.",
+    "Hardware being returned to suppliers needs the return reference written on two sides of the box.",
+    "The post room announces arrivals in #parcels-in, and unclaimed items go back after ten days."
+  ],
+  "training-course-booking": [
+    "Book training courses through the learning request form, after your manager confirms the team budget.",
+    "Each person gets four training days a year, and unused days do not carry over.",
+    "Conference tickets count as training and must be requested at least six weeks in advance.",
+    "After a course, share a short summary at the Thursday lunch session run by the people team."
+  ]
+}
