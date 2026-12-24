@@ -1513,6 +1513,14 @@ Experiment 268 (`experiments/200-299/E268-a-notes-file-in-use-again.md`): Sessio
 
 Experiment 269 (`experiments/200-299/E269-remember-that-checked.md`): In ask mode "remember that ..." is the yes, and the note command checks it: saved at once in 20 of 20, and in none of 80 messages was anything saved that nobody had asked for.
 
+Experiment 270 (`experiments/200-299/E270-a-folder-with-any-letter.md`): In ask mode a save from a folder with any letter in its name: 0 of 8,156 harmless saves refused, 6,936 before, and no command more that loses a line passed; not released, because one check job failed on its time limit.
+
+Experiment 271 (`experiments/200-299/E271-each-answer-to-its-question.md`): In ask mode each answer of a dialog belongs to its question: 0 of 6,444 changes made without agreement, 3,148 before, and 0 of 2,184 agreed ones refused, 1,092 before; not released, because the check job that failed 270 belongs to this run too.
+
+Experiment 272 (`experiments/200-299/E272-twelve-example-requests.md`): Twelve example requests for each note and a new weighing of their words: 76 and 72 of 100 found, 69 and 68 with 0.2.134, but wrong notes rose from 13 to 14 and one Windows check was over its time limit; not released.
+
+Experiment 273 (`experiments/200-299/E273-twelve-example-requests-second.md`): Twelve example requests, second count on a new set: 72 and 63 of 100 found, 73 and 67 with 0.2.134, and wrong notes 3 instead of 9; it is quieter and does not find more; not released.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
