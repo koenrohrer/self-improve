@@ -43,7 +43,7 @@ own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the lat
     case "$INPUT" in      # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
       '"refused"'*) TK_NOTE+=" no"; continue ;;
       '"allowed"'*) a="$INPUT"; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; V="${BASH_REMATCH[1]}"; [[ $V =~ ^\<[a-z]+[-_][a-z_-]*\> ]] || TK_NOTE+=" $V"; done      # not what the app adds ("<system-reminder>...")
-        [[ $INPUT == *'}]}"' ]] || TK_NOTE+=" no"; continue ;;      # one that is cut may go on with a no
+        [[ $a == '}]}'* ]] || TK_NOTE+=" no"; continue ;;      # not closed behind the last one: it is cut, and may go on with a no
     esac
     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
     q=(); w=(); o=""; p=""; n=""

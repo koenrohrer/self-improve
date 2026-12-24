@@ -51,8 +51,8 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
     if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
     if ($l.StartsWith('"allowed"', [StringComparison]::Ordinal)) {
-      foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>') { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
-      if (-not $l.EndsWith('}]}"', [StringComparison]::Ordinal)) { $script:TkNote += ' no' }; continue      # one that is cut may go on with a no
+      $e = 0; foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { $e = $m.Index + $m.Length; if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>') { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
+      if (-not $l.Substring($e).StartsWith('}]}', [StringComparison]::Ordinal)) { $script:TkNote += ' no' }; continue      # not closed behind the last one: it is cut, and may go on with a no
     }
     if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
     if ($k -ge 0) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
