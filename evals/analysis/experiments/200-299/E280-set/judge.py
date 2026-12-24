@@ -70,8 +70,16 @@ def ten():
 def good_log(t):
     passed = t and re.findall(r"\b(\d+)/(\d+) passed|\b\d+ passed, (\d+) failed|\"failed\": ?(\d+)", t)
     return bool(passed) and "##[error]" not in t and "Cleaning up orphan processes" in t and all(a == b and (c or d or "0") == "0" for a, b, c, d in passed)
+PAGE = "page: nine full files and a 1,500-line log build in under a second"      # the one limit on time of test_si in code that this change does not touch. The check writes what it took, in ms, on the line below
+def page_time(name, t):
+    """For a failed test_si, which windows (check) runs too: its FAIL lines with what stands below each, and whether the only ones are PAGE with a second or more. A line that just names a time, as "within 5 seconds", is not enough."""
+    rows = [re.sub(r"^\ufeff?\S+Z ", "", x) for x in t.splitlines()]; got = [(x, (rows[i + 1:] or [""])[0].strip()) for i, x in enumerate(rows) if x.startswith("FAIL")]
+    long = lambda below: bool(re.fullmatch(r"\d+ ms", below)) and int(below.split()[0]) >= 1000; own = lambda x, below: x[5:].strip() == PAGE and long(below)
+    if "test_si" in name: n = re.findall(r"\b(\d+)/(\d+) passed", t); return [f"{x.strip()[:300]} {b[:80]}" for x, b in got], len(n) == 1 and int(n[0][1]) - int(n[0][0]) == len(got) == 1 and own(*got[0])
+    return [f"{x.strip()[:300]} {b[:80]}" for x, b in got], bool(got) and all(own(x, b) or re.search(r"\d\.\d+ ?s\b", x) for x, b in got)
 def only_time(name, t):
     """The lines a failed check gives, and whether each names a time. Whether they are limits on time in code that this change does not touch has to be read: they are printed."""
+    if "test_si" in name or name == "windows (check)" and "maximum execution time" not in t: return page_time(name, t)
     lines = [x.strip()[:300] for x in re.findall(r"(?m)^(?:\S+Z)? *(FAIL.*|.*exceeded the maximum execution time.*)", t)]
     return lines, bool(lines) and "test_meaning" not in name and all(re.search(r"\d ?(?:s|ms|seconds)\b|maximum execution time", x) for x in lines)
 def eleven():

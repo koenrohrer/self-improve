@@ -1,4 +1,4 @@
-"""Tries the judges on made-up logs: python3 dev/drafts/joint-274/try_judges.py <folder of count.py>. Nothing is counted, no run is started.
+"""Tries the judges on made-up logs: python3 dev/drafts/joint-274/try_judges.py <folder of count.py> [the real log of a test_si that failed on its limit on time]. Nothing is counted, no run is started.
 Good logs have to hold. Then one fault at a time goes in, and the experiment it belongs to has to say NO, for the condition it breaks. Seeds 1 to 3."""
 import copy, itertools, json, os, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
@@ -81,10 +81,15 @@ def all_of(name, change, no):
 all_of("a check job failed", lambda x: x[si].insert(0, ERR), set(PIECES)); all_of("page without its end", lambda x: x["page"].pop(), own); all_of("docs failed over something else", lambda x: x["docs"].insert(0, "FAIL README: a count"), own)
 for part, limit in (("time", {"ms more": 1.1}), ("long later", {"s t": 1.2}), ("time to save", {"ms more": 61})):
     if "280" in PIECES: all_of(f"280, {part}: too long with two of three seeds", lambda x: [put(part, k, v)(x[f"e280-meaning ({U}, {s})"]) for s in (1, 2) for k, v in limit.items()], {"280"})
-def again(name, lines, still):
+def again(name, lines, still, job=None, second=None, total=None):
     """A job that failed was started again and passes: the first result stays a NO, the second counts, but for those in "still"."""
     global wrong
-    x = copy.deepcopy(J); x[si][:0] = [*lines, ERR]; (a, ra, _), (b, rb, w) = judged(x, {si: J[si]}); no = {k for k, v in b.items() if v.startswith("DOES NOT HOLD")}; good = ra == 1 and all(v.startswith("DOES NOT HOLD") for v in a.values()) and no == still and rb == bool(still) and f"other logs in the second attempt: {si}\n" in w; wrong += not good; print(f"{'ok  ' if good else 'FAIL'} started again, {name}: first no for all, then no for {', '.join(no) or 'none'}")
-again("the time stands in the line of the check", ["FAIL a start takes no longer than without (3.42 s, 1.04 s)"], set())
-again("the time stands in the line below, as test_si prints it", ["FAIL page: nine full files and a 1,500-line log build in under a second", "     1140 ms"], {"280"} & set(PIECES))
+    job = job or si; x = copy.deepcopy(J); x[job] = [*lines, *([total] if total else []), ERR, END]; (a, ra, _), (b, rb, w) = judged(x, {job: second or J[job]}); no = {k for k, v in b.items() if v.startswith("DOES NOT HOLD")}; good = ra == 1 and all(v.startswith("DOES NOT HOLD") for v in a.values()) and no == still and rb == bool(still) and f"other logs in the second attempt: {job}\n" in w; wrong += not good; print(f"{'ok  ' if good else 'FAIL'} started again, {name}: first no for all, then no for {', '.join(no) or 'none'}")
+PAGE = "FAIL page: nine full files and a 1,500-line log build in under a second "; ONE = "1281/1282 passed, prompt hook about 40 ms per call"; TWO = ONE.replace("1281/", "1280/"); no = {"280"} & set(PIECES); check = "windows (check)"; KEYS = ["FAIL keys: a request of 19,000 letters is answered well within the hook's 5 seconds, and names the file ", "     0.4 s x"]
+again("the notes page took 1140 ms", [PAGE, "     1140 ms"], set(), total=ONE); again("the same in windows (check)", [PAGE, "     1140 ms", "1281/1282 passed in 9 of 9 sections, 60 s"], set(), check)
+again("a limit of test_team in windows (check)", ["FAIL a remote that never answers: the start takes no longer than without (3.42 s, 1.04 s) ", "     x", "101/102 passed"], set(), check)
+again("the notes page was built in time and is wrong", [PAGE, "     640 ms"], no, total=ONE); again("the notes page, and one more failed", [PAGE, "     1140 ms", "FAIL prompt: another ", "     x"], no, total=TWO); again("one more failed than is named", [PAGE, "     1140 ms"], no, total=TWO)
+again("a check that only names a time", KEYS, no, total=ONE); again("the same in windows (check)", KEYS, no, check, total=ONE)
+again("the notes page is too slow again", [PAGE, "     1140 ms"], set(PIECES), total=ONE, second=[PAGE, "     1100 ms", ONE, ERR, END])
+if sys.argv[2:]: again("the real log", [re.sub(r"^\ufeff?\S+Z ", "", l) for l in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines()], set())
 print(f"{wrong} wrong"); sys.exit(bool(wrong))
