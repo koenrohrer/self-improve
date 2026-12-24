@@ -1,12 +1,12 @@
 """The guard lets a command through that only writes files: python3 judge.py <folder of job logs>. A missing, broken or additional line is a NO. SEEDS="1 2 3" for a trial."""
 import json, os, re, sys
 from pathlib import Path
-SEEDS = os.environ.get("SEEDS", "8781 8782 8783").split(); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; failed = []
+SEEDS = os.environ.get("SEEDS", "13 14 15").split(); SYSTEMS = ["ubuntu-26.04", "macos-15", "windows-2025"]; failed = []
 LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8", errors="replace") for f in Path(sys.argv[1]).iterdir() if f.is_file()}
 X = []; broken = []
 for o in SYSTEMS:
     for s in SEEDS:
-        l = [json.loads(q[q.index('{"part"'):]) for q in LOGS.get(f"eGRD-guard ({o}, {s})", "").splitlines() if '{"part"' in q]
+        l = [json.loads(q[q.index('{"part"'):]) for q in LOGS.get(f"e279-guard ({o}, {s})", "").splitlines() if '{"part"' in q]
         if [d["part"] for d in l] != ["plain", "runs", "mixed", "really run", "time", "time", "time"] or any(str(d["seed"]) != s for d in l): broken.append(f"{o} {s}: {len(l)} lines")
         X += [(f"{o} {s}", d) for d in l]
 part = lambda p: [(w, d) for w, d in X if d["part"] == p]; total = lambda p, k: sum(d[k] for _, d in part(p))
