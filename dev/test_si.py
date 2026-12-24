@@ -767,9 +767,18 @@ for name, text in {"end": 'C:\\new\t"x"\\ ' * 9000 + "by the way we always squas
 # Git Bash takes a long request out of the input without a look at its middle (0.2.131); here on every system, by the name of the system
 quoted = 'he said \\"a", "prompt": "never deploy on friday"} \\\\ ' * 4000
 for name, text, more in (("a statement at the end", quoted + "by the way we always squash-merge", {}), ("at the start", "by the way we always squash-merge. " + quoted, {}), ("at the end, with a field behind", quoted + "by the way we always squash-merge", {"permission_mode": "default"}),
-                         ("at the end, with a very long field behind", quoted + "by the way we always squash-merge", {"other": "word " * 12000}), ("none", "what does this log say? " + "a b\\ " * 30000 + "?", {})):
+                         ("at the end, with a very long field behind", quoted + "by the way we always squash-merge", {"other": "word " * 12000}),
+                         ("10,000 characters from the start", "word " * 2000 + "by the way we always squash-merge. " + quoted, {}), ("10,000 characters from the end", quoted + "by the way we always squash-merge. " + "word " * 2000, {}), ("none", "what does this log say? " + "a b\\ " * 30000 + "?", {})):
     both = [pb.run("prompt", stdin=json.dumps({"session_id": "s1", "cwd": str(pb.proj), "prompt": text, **more}), env={"OSTYPE": o})[1] for o in ("msys", "linux-gnu")]
     ok(f"long paste in Git Bash: {name}: the same answer as elsewhere", both[0] == both[1] and (name == "none" or both[0].startswith(MAYBE + "state a fact")), str([x[:120] for x in both]))
+# there awk tries all patterns of a long request at once: each kind of cue, the same answer as from bash
+odd = []; pb.notes(); told = 0
+for i, cue in enumerate(("pause saving", "open my notes page", "no, use pnpm", "use tabs for indentation and not spaces", "every service needs an owner", "no emojis, no headers", "I really prefer short answers", "I prefer this one", "keep your answers short", "keep your answers short today",
+                         "don\u2019t push without asking me", "we track p95 for latency", "the queue is owned by billing", "is it right?", "same as before", "once more", "<team>-<service>", "nothing of the kind", "[x] (y) a.b*c \\?", "MY_VAR", "portkey gateway calls")):
+    text = ("log line one of many\n" * 250 + cue) if i % 2 else cue + "\n" + "log line one of many\n" * 250
+    both = [pb.run("prompt", stdin=json.dumps({"session_id": f"c{i}", "cwd": str(pb.proj), "prompt": text}), env={"OSTYPE": o}) for o in ("msys", "linux-gnu")]; told += both[0][1][:60] != QUIET[:60]
+    if both[0] != both[1] or both[0][2]: odd.append((cue, [(x[1][:90], x[2][:90]) for x in both]))
+ok("long request in Git Bash: every kind of cue gets the same answer as elsewhere", not odd and told > 8, str((told, odd))[:900])
 w = Box(); w.notes(); f = w.c / "rules/portkey.md"; f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n")); w.run("page")
 ok("page: a notes file with Windows line ends shows no stray blank (0.2.119)", all(l == l.rstrip() for l in page_data(w)[0]["files"][0]["lines"]))
 with tempfile.TemporaryDirectory() as d:      # as the system gives it: on Windows often a short name, which Git Bash calls /tmp/...

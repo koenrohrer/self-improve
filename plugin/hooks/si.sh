@@ -152,7 +152,7 @@ long_prompt() {  # for mode_prompt: sets prompt for a long paste, without a look
   # the first bare quote behind one, in the last part of the input, is where a string ends. It is the request if no other
   # string began before: inside a string a quote never follows a comma or a space, it has a backslash in front.
   local rest end re='^([^"\\]|\\.)*'
-  [ "$part" = 6000 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] || return 1
+  [ "$slow" = 1 ] && [ "${#INPUT}" -gt 100000 ] && [[ ${INPUT:0:8000} =~ \"prompt\"[[:space:]]*:[[:space:]]*\" ]] || return 1
   rest="${INPUT#*"${BASH_REMATCH[0]}"}"
   [ "${#rest}" -gt 90000 ] || return 1
   end="${rest:$((${#rest} - 20000))}"; end="${end#* }"
@@ -500,7 +500,7 @@ sync_kick() {  # sync_kick [start]: notes in step with the user's other computer
   ( trap '' HUP; bash "$SRC" sync auto < /dev/null > /dev/null 2>&1 & )
 }
 case "${1:-}" in
-  prompt)                          load rules prompt related track ;;
+  prompt)                          load rules prompt related ;;
   session-start)                   load session-start team layers related note page memory agents track ;;
   rules)                           load rules ;;
   subagent)                        load rules ;;
@@ -533,7 +533,7 @@ case "${1:-}" in
 esac || { return 3 2>/dev/null || exit 3; }
 case "${1:-}" in
   prompt)        read_input
-                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches own && mode_page_paste && exit 0
+                 [[ ${INPUT:0:4000} == *"$EDITS_HEAD"* ]] && load page-edit page memory note history layers related switches track own && mode_page_paste && exit 0
                  mode_prompt; exit 0 ;;
   session-start) mode_session_start; sync_kick start; exit 0 ;;
   rules)         mode_rules; exit $? ;;
