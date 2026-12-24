@@ -13,7 +13,8 @@ For every release (a commit whose subject starts with a version) it checks the s
 and, across the history, that nothing under plugin/ changed in a commit that is not a release.
 
 `--since VERSION` looks only at releases from that version on. The exit code is 1 when the newest release breaks a
-step; older breaches are history and are listed, not rewritten."""
+step; older breaches are history and are listed, not rewritten.
+A breach in EXCUSED does not stop the release it stands for; it is listed all the same. Only the owner adds one."""
 import json, re, subprocess, sys
 from pathlib import Path
 
@@ -45,8 +46,9 @@ def first_commit(glob):
     hs = git("log", "--first-parent", "--reverse", "--diff-filter=A", "--format=%H", "--", glob, glob.replace("experiments/", "experiments/*/")).split()      # in a folder by hundred since item 30
     return hs[0] if hs else None
 
+EXCUSED = {("0.2.135", k): "its plan was on a public side branch before the run and came to main with the result; it failed and nothing of it is released (the owner, 2026-12-24)" for k in (272, 273)}
 checks = ["version", "docs", "plan", "patch", "commit"]
-tally = {c: [0, 0] for c in checks}; breaches = []; forward = []; newest_bad = []
+tally = {c: [0, 0] for c in checks}; breaches = []; forward = []; excused = []; newest_bad = []
 prev = None
 for h, subject, v in releases:
     in_scope = since is None or ver(v) >= since
@@ -82,6 +84,7 @@ for h, subject, v in releases:
             path = [p for p in files(plan) if re.search(rf"experiments/(?:[^/]+/)?E{k}-[^/]*\.md$", p)]
             if order[plan] >= order[h]: bad.setdefault("plan", f"E{k}: plan first committed with or after the release")
             elif not path: bad.setdefault("plan", f"E{k}: its plan is not found in the commit that brought it")
+            elif "## Result" in show(plan, path[0]) and (v, k) in EXCUSED: excused.append((v, k))
             elif "## Result" in show(plan, path[0]): bad.setdefault("plan", f"E{k}: the plan's first commit already holds a result")
         if exps:
             got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"))]
@@ -109,6 +112,7 @@ print(f"releases audited ({scope}): {sum(1 for _, _, v in releases if since is N
 for c in checks: print(f"  {c:8} {tally[c][0]} of {tally[c][1]}")
 print(f"  commits that changed plugin/ without being a release: {len(stray)}")
 for v, c, why in breaches: print(f"  BREACH {v} {c}: {why}")
+for v, k in excused: print(f"  EXCUSED {v} plan: E{k}: {EXCUSED[v, k]}")
 for v, k in forward: print(f"  note {v}: its entry names E{k}, which had not run at the release; not counted as its evidence")
 for h, s, k in stray: print(f"  STRAY {h} {s} ({k} files)")
 print("newest release:", releases[-1][2] if releases else None, "ok" if not newest_bad else f"breaks {newest_bad}")
