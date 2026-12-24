@@ -73,9 +73,10 @@ That three reviews found something does not show that a fourth would find nothin
 |---|---|---|---|
 | [1](https://github.com/koenrohrer/self-improve/actions/runs/51648989034) | 1 to 3 | `7f3720a7` | conditions 1 to 3 held; **condition 4 failed**: 40 KB took up to 1,009 ms more on Windows (612 to 1,009), up to 537 on macOS |
 | [2](https://github.com/koenrohrer/self-improve/actions/runs/51650606371) | 4 to 6 | `2814a239` | conditions 1 to 4 held; 40 KB took up to 328 ms more on Windows, up to 133 on macOS |
-| [3](https://github.com/koenrohrer/self-improve/actions/runs/51653001726) | 7 to 9 | `28637ca8`, with the v of this plan | still running when this was written |
+| [3](https://github.com/koenrohrer/self-improve/actions/runs/51653001726) | 7 to 9 | `28637ca8`, with the v of this plan | conditions 1 to 3 held; **condition 4 failed** with all three seeds on Windows: a command that names the hook and is refused took 64, 99 and 99 ms more (the limit is 60), and 40 KB took 315, 600.4 and 583 ms more (600). On Ubuntu and macOS it held, 40 KB with up to 133 ms. **Condition 5 did not hold either:** `test_first_note` failed on Ubuntu 24.04 and 26.04, in one check of the rule on places (`~/x.py`) |
 
-- **The limit of 600 ms stayed as it was after trial 1; the code was made faster** (`2814a239`). The rule on places has grown since trial 2, so only trial 3 shows the times of this v.
+- **The limit of 600 ms stayed as it was after trial 1; the code was made faster** (`2814a239`). The rule on places has grown since trial 2, so only trial 3 shows the times of this v, and with them it would not hold.
+- **The check that failed in trial 3** takes for granted that the made-up home folder does not lie in the folder for temporary files. On Ubuntu it does, so the file may be written there by the rule, and the check has to be put right. On a Mac it fails too when its folders are made there (tried on 2026-12-24).
 - **Before the first trial on GitHub the limits had been set anew,** after one on a Mac: the first draft had 100 ms for 40 KB (300 on Windows) and 30 ms for the others on Windows.
 
 ## Not covered
