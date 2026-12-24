@@ -486,7 +486,7 @@ def alone():
         COUNT[P + "ms"] = {"guard": round(ts[2] * 1000), "prompt": round(tp[2] * 1000), "longest text": max(slow.values())}
         print(P + f"guard {ts[2] * 1000:.0f} ms, prompt {tp[2] * 1000:.0f} ms (median of 5, with the start of PowerShell); long texts, seconds: {slow}", flush=True)
         # a command that runs in the notes' own folders and names none of them: one program looks at the folder, and starts the guard only there
-        look = next(x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x); ms = []
+        look = next((x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x), {"command": "cmd.exe", "args": ["/c", "rem"]}); ms = []
         for name, want in ((".claude/rules", 2), (".Claude/Rules/deep er", 2), (".claude/skills/x", 2), (".claude/self-improve", 2), (".claude/projects/C--x/memory", 2), (".claude", 0), (".claude/worktrees/a", 0), ("rules", 0), ("a & echo hacked", 0), ("a & b (1)/.claude/rules", 2), ("x!y%PATH%z^/.claude/rules", 2), ("x!y%PATH%z^", 0)):
             d = home / "look" / name; d.mkdir(parents=True, exist_ok=True); seen = []
             for text in (f"'{tg.FAKE['github token']}' > a.md", "'a plain note' > a.md"):

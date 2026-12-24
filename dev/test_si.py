@@ -1143,7 +1143,9 @@ ok("hooks.json: only hook events that older Claude Code versions know", set(HOOK
 FILTERS = [x["if"][12:-2].lower() for m in HOOKS["PreToolUse"] if m["matcher"] == "PowerShell" for x in m["hooks"] if "if" in x]      # "PowerShell(*rules*)": the app starts the guard only for a command with one of these words, in any capitals
 ok("hooks.json: a PowerShell command that names a folder of the notes gets to the guard, also one that runs in .claude and does not name that", all(any(w in c.lower() for w in FILTERS) for c in ("'x' > ~\\.Claude\\a", "'x' > rules\\a.md", "ac Skills\\x\\SKILL.md x", "'x' > self-improve\\log.md", "'x' >> memory\\MEMORY.md", "ac claude.local.md x")), FILTERS)
 DIRECT = [x for m in HOOKS["PreToolUse"] for x in m["hooks"] if "args" in x]      # one entry is a program and not a text for a shell: it looks at the folder, see dev/test_windows.py
-ok("hooks.json: every PowerShell command starts the look at the folder it runs in", [(x["command"], "if" in x, x["args"][-1]) for x in DIRECT] == [("cmd.exe", False, "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1")], DIRECT)
+ok("hooks.json: every PowerShell command starts the look at the folder it runs in", len(DIRECT) == 1 and [(x["command"], "if" in x, x["args"][-1]) for x in DIRECT] == [(DIRECT[0]["command"], False, "$env:CLAUDE_PLUGIN_ROOT/hooks/win/secret-guard.ps1")] and DIRECT[0]["command"].endswith("\\System32\\cmd.exe"), str(DIRECT))
+# Claude Code before 2.1.139 does not know "args" and gives the program's name to a shell as a command. A cmd.exe with no arguments reads its input as commands, and that is what the session is about to run (seen on 2.1.138). So no shell may find the program under this name
+ok("hooks.json: a Claude Code that does not know args starts nothing", all(re.match(r"C:\\Windows\\[a-z]+ [^\\]*\\\.\.\\", x["command"]) for x in DIRECT), str(DIRECT))
 def hook_cmd(event, i=0, j=0):
     return HOOKS[event][i]["hooks"][j]["command"]
 def run_cmd_in(shell, command, stdin, home, extra=None):

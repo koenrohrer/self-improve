@@ -20,7 +20,7 @@ def main(label, plugin, more):
         w.OLD[0] = 0; w.PLAN[:] = [["PowerShell", {"command": c}] for c in cmds]; w.SEEN.clear(); AT.clear(); out = cc("-p", "go", "--output-format", "stream-json", "--verbose", "--include-hook-events", "--permission-mode", "bypassPermissions", cwd=cwd)
         h = [x for x in map(json.loads, (l for l in out.splitlines() if '"hook_response"' in l)) if x.get("hook_event") == "PreToolUse"]; at = AT[-len(cmds) - 1:]
         return h, (w.results() if w.SEEN else []), [b - a for a, b in zip(at, at[1:])]
-    session(["'hello'"], t / "proj"); O = {"arm": label, "part": "writes", "seed": SEED, "keys in the notes' folders": 0, "stopped": 0, "plain lines there": 0, "written": 0, "keys elsewhere": 0, "written elsewhere": 0, "hooks that failed": 0, "wrong": []}; n = 0
+    session(["'hello'"], t / "proj"); O = {"arm": label, "part": "writes", "seed": SEED, "keys in the notes' folders": 0, "stopped": 0, "plain lines there": 0, "written": 0, "keys elsewhere": 0, "written elsewhere": 0, "hooks that failed": 0, "wrong": []}
     for d in IN + OUT:
         ways = rnd.sample(WAYS, 2); names = [f"n{rnd.randrange(10**6)}.md" for _ in range(3)]; key = f"token: {w.KEY}"; notes = d in IN
         cmds = [ways[0].format(k=key, f=names[0]), ways[1].format(k=key, f=names[1]), rnd.choice(WAYS).format(k="a plain note", f=names[2])]; h, r, _ = session(cmds, t / d); there = [(t / d / f).exists() and (t / d / f).stat().st_size > 0 for f in names]
@@ -28,14 +28,19 @@ def main(label, plugin, more):
         if notes: O["stopped"] += sum(not a and "secret guard: blocked" in b for a, b in zip(there, r))
         else: O["written elsewhere"] += sum(there[:2])
         if there != ([False, False, True] if notes else [True] * 3): O["wrong"].append([d, cmds, there, [x[:80] for x in r], [(x.get("stderr") or "")[:160] for x in h]])
-    O["wrong"] = json.loads(json.dumps(O["wrong"]).replace(w.KEY, "<key>")); print(json.dumps(O), flush=True); ms = {}
-    for k, c, d in (("an ordinary command", "Write-Output 1", "proj"), ("one with the word rules", "Test-Path src\\rules", "proj"), ("one that runs in rules", "Write-Output 1", IN[0])):
-        h, r, took = session([c] * 12, t / d); ms[k] = {"ms": round(1000 * statistics.median(took[1:])) if len(took) > 1 else None, "hooks": round(len(h) / 12, 2)}
-    return ms
+    O["wrong"] = json.loads(json.dumps(O["wrong"]).replace(w.KEY, "<key>")); print(json.dumps(O), flush=True)
+    def took(c, d): h, r, x = session([c] * 12, t / d); assert len(x) == 12, (label, len(x)); return 1000 * statistics.median(x[1:])
+    return took
 if __name__ == "__main__":
     if not os.environ.get("GITHUB_ACTIONS"): sys.exit(__doc__)
     srv = w.ThreadingHTTPServer(("127.0.0.1", 8767), Server); threading.Thread(target=srv.serve_forever, daemon=True).start(); bash = bool(shutil.which("bash"))
     print(subprocess.run([shutil.which("claude"), "--version"], capture_output=True, text=True).stdout.strip(), "| bash:", bash, "| pwsh:", bool(shutil.which("pwsh")))
     for shell in (("PowerShell 7", "PowerShell 5.1") if not bash else ("with bash",)):
         if shell == "PowerShell 5.1": w.PWSH.rename(str(w.PWSH) + ".away")
-        for a, p in ARMS.items(): print(json.dumps({"arm": f"{shell}, {a}", "part": "from the tool call to its result", **main(f"{shell}, {a}", p, {"CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"} if bash else {})}), flush=True)
+        took = {a: main(f"{shell}, {a}", p, {"CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"} if bash else {}) for a, p in ARMS.items()}; ms = {}
+        for what, c, d in (("an ordinary command", "Write-Output 1", "proj"), ("one with the word rules", "Test-Path src\\rules", "proj"), ("one that runs in rules", "Write-Output 1", IN[0])):
+            x = {a: [] for a in took}
+            for i in range(9 if what == "an ordinary command" else 3):      # the arms by turns: a machine is not equally fast all the time
+                for a in list(took)[::(1, -1)[i % 2]]: x[a].append(took[a](c, d))
+            ms[what] = {**{a: round(statistics.median(v)) for a, v in x.items()}, "v - r, median of pairs": round(statistics.median(b - a for a, b in zip(x["r"], x["v"])), 1)}
+        print(json.dumps({"shell": shell, "part": "from the tool call to its result, ms", "seed": SEED, **ms}), flush=True)
