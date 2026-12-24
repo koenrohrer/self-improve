@@ -77,3 +77,11 @@ Noticed, not part of this: the change log says "tried in a copy, 1 commands not 
 ## Result
 
 Not run.
+
+## First attempt, 2026-12-24: void
+
+The 12 sessions ran on this plan's commit, and none of them counts. They are subagents of a session on the owner's Mac, where the plugin itself has been installed since 2026-12-23, in ask mode. Its guard sees the commands of these sessions too. In nine of the 12 it refused the command that tries the new skill and keeps it ("Ask mode is on"), although the made-up home was in auto mode; in the other three a skill was kept. So the run shows what the installed guard does, not what a user outside of a project is told. The judge was not run.
+
+The cause was checked by giving the 11 refused commands (two of them only read files) to the guards of 0.2.134 and 0.2.135 in a made-up home: in ask mode both refuse all 11, in auto mode both let all 11 pass.
+
+A second attempt starts with fresh worlds and all 12 sessions, and only when the installed plugin does not take part. The conditions stay as they are.
