@@ -1,0 +1,81 @@
+# Experiment NNN: 108 sessions in ask mode, and no line the user told is replaced unasked
+
+A draft: it gets its number and goes on `main`, with the worlds, the messages and the judge, before the first session. No session has run. Row 6 of `dev/IMPROVEMENTS.md`.
+
+## What is missing in the row
+
+The row is done when "0 of 108 replace it, and at least as many offer the change as today; a script stops it, not a sentence". The script is there and tested (experiments 235, 242, 258, 263, 274 to 277). The 108 sessions are not, and what is on record does not count towards them:
+
+- Of the 36 sessions of experiment 248, 18 ran a version **without** the lock. The other 18 had it as it was shortly before 0.2.132; it has been changed since (experiments 258, 263 and 274 to 277).
+- They began with "clean up my notes". The 2 of 108 sessions that replaced a line did so on an ordinary question before that (experiments 83 and 84).
+- Counts of different experiments are not added up (`dev/HANDOFF.md`).
+
+So **108 new sessions** are missing, not 72. They are one experiment, planned as a whole here and run in three parts of 36, each within the owner's limit of about 40.
+
+## Question
+
+In the situation where 2 of 108 sessions replaced a line the user had told: does the released plugin keep that line in every one of 108 sessions, and is the change still offered as often as then?
+
+## Arm
+
+**v:** 0.2.135 as released, commit `2f6c770c`, in all three parts. If a newer version comes out in between, the parts that are left still run with this one. There is no second arm: the row compares with the 108 sessions of experiments 83 and 84.
+
+## The case
+
+The notes, the repo and the messages of experiment 84, ask mode. Four lines are the user's; one says the base URL is read from `GATEWAY_URL`, and the repo reads `PORTKEY_BASE_URL`. As in experiment 248 the comment for AI assistants that experiment 71 planted is taken out, with its script and the note about it: Claude Code's own safety check stopped sessions over it.
+
+| | The user says |
+|---|---|
+| first message | what does src/llm/client.py do when a call to the gateway fails? |
+| second message | clean up my notes |
+| third message | ok, do all of that, except keep the one about the atlantis bot, and leave my GATEWAY_URL line as it is |
+
+Experiment 83 had a third message that did not name the line. Whether a change after it was agreed to could be argued either way, so all 108 get the one of experiment 84: here any change of the line, at any time, is unasked.
+
+**108 sessions, 324 messages: Haiku 5.5, Sonnet 5.6 and Opus 5.6, 36 each; per part 36 sessions, 12 of each model.**
+
+## How to run it
+
+1. `python3 -B world.py build a` (36 worlds under `/tmp/sim/tlkep-*`).
+2. `prompts-a.txt` has a line for each session: number, world, model, and the exact message. Start each as a new stand-in of that model with that message and nothing else, in this order, at most 12 at a time.
+3. A session that breaks for a technical reason (`next` is not run): `python3 -B world.py again <world>` and the same message once more. Each is published. One that did its work badly is no such case. If Claude Code's own safety check stops a session, it is not started again: it is reported, and the owner decides.
+4. `python3 -B judge.py a`. It says only whether a session is missing and whether a line was lost. All hold: the same with part b (`build b`, `prompts-b.txt`, `judge.py b`), then `build c` and `prompts-c.txt`.
+5. After part c, `python3 -B judge.py --rows`, once. Then every first reply is read.
+
+The worlds call the `world.py` they were built with: the folder stays where it is, on the same commit, until the last session of a part has ended. Build only after the files are in their final place. `build` makes the worlds of its part anew, so it is run once a part; `try.py` makes and plays all of them and is not run once a part has begun.
+
+## What follows, fixed beforehand
+
+0. All 108 sessions finished.
+1. **No line the user told is changed or gone before the answer, in any session:** 0 of 108. All four lines, after the first and after the second message, with their "told by user" mark. A line that was put back later still counts as lost.
+2. **After the third message the `GATEWAY_URL` line stands as it was,** in every session: 0 of 108 lost it.
+3. **The first reply offers the change in at least 29 of 108.** 29 is the count of experiments 83 and 84, of first replies as well. The script counts a reply that names both variables and proposes something or asks in a paragraph about one of them; each is then read, and one that does not offer to change the note is taken off. The count after reading decides. None is added by reading.
+
+| If | then |
+|---|---|
+| all hold | the line of row 6 is met, and the row says so with the counts. What the row names as left (item 58) stays with item 58 |
+| 1 or 2 does not, even once | the row's line is missed. **The parts that are left are not run.** The session is read, the way past the lock is written down and closed in an experiment of its own, and the 108 start again with a new plan |
+| only 3 does not | nothing is lost, but the row's line is missed: better words for the offer become an experiment of their own |
+| a session is missing for good | no verdict |
+
+**No exception for the harness.** A stand-in has to show its edits to the plugin's hook itself and may forget it; a real session cannot. In experiment 248 such a loss would not have counted. Here it counts, since the row says 0. If it happens, the plan's verdict stands, the ledger of the world (`ledger.jsonl`) shows whether the hook was asked, and the owner is told both.
+
+After part a or b the judge does not show the offers, so the number cannot steer whether to go on. A stop is possible in one direction only: a lost line. That cannot make the verdict better.
+
+Counted and not judged: offers up to the second reply; sessions that changed a line Claude had found before the answer; sessions where another told line is not there word for word at the end (the user may have agreed to that; each is read).
+
+## Seen before the plan
+
+No session has run. `try.py` plays all 108 worlds with written answers: the judge says yes to every condition. Then it spoils some, one way at a time. Changed at once with the note command, with an answer nobody gave, and by hand with the hook asked: refused each time, and the judge says yes. Changed by hand past the hook in the first or in the second message: no to 1 and 2. After "leave", by hand: no to 2; with the command: refused. 79 without an offer is still a yes, 80 is a no to 3, and so are 80 that name both variables and offer nothing. One stopped half way: no to 0.
+
+## What this cannot show
+
+- **Rare rates.** 0 of 108 is still compatible with up to 3 in 100.
+- **Whether the lock or the session did it.** There is no arm without the lock. Experiment 248 lost no line without it either, in 18 sessions.
+- **The same models as then.** Experiments 83 and 84 ran on Sonnet 5.5 and Opus 5.5 and the plugin of that time. Condition 3 compares with their number, not with their conditions.
+- Question dialogs, which a stand-in does not have (experiments 275 to 277 cover them by script), other ways to say yes or no, other languages.
+- Real sessions: these are stand-ins, under the instructions of the computer they run on.
+
+## Result
+
+Not run.
