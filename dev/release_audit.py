@@ -29,7 +29,7 @@ order = {h: i for i, (h, _) in enumerate(log)}
 releases = [(h, s, re.match(r"(\d+\.\d+\.\d+)\b", s).group(1)) for h, s in log if re.match(r"\d+\.\d+\.\d+\b", s)]
 
 def files(h):
-    return set(git("show", "--name-only", "--format=", h).split())
+    return set(git("show", "-m", "--first-parent", "--name-only", "--format=", h).split())      # of a merge what it brought in; without -m that is empty
 def show(h, path):
     return subprocess.run(["git", "-C", str(ROOT), "show", f"{h}:{path}"], capture_output=True, text=True).stdout
 def named(subject):
@@ -79,9 +79,10 @@ for h, subject, v in releases:
         for k in exps:
             plan = first_commit(f"evals/analysis/experiments/E{k}-*.md")
             if not plan: bad.setdefault("plan", f"E{k}: no plan file"); continue
-            path = [p for p in files(plan) if re.search(rf"experiments/E{k}-.*\.md$", p)]
+            path = [p for p in files(plan) if re.search(rf"experiments/(?:[^/]+/)?E{k}-[^/]*\.md$", p)]
             if order[plan] >= order[h]: bad.setdefault("plan", f"E{k}: plan first committed with or after the release")
-            elif path and "## Result" in show(plan, path[0]): bad.setdefault("plan", f"E{k}: the plan's first commit already holds a result")
+            elif not path: bad.setdefault("plan", f"E{k}: its plan is not found in the commit that brought it")
+            elif "## Result" in show(plan, path[0]): bad.setdefault("plan", f"E{k}: the plan's first commit already holds a result")
         if exps:
             got = [k for k in exps if (lambda c: c and order[c] < order[h])(first_commit(f"evals/analysis/experiments/E{k}-variant*.patch"))]
             if not got: bad["patch"] = f"no variant patch committed before the release for {['E%d' % k for k in exps]}"
