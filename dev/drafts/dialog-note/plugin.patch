@@ -1,0 +1,161 @@
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index 3bc717cd..696806b9 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -18,29 +18,30 @@ own_shown() {  # own_shown LINE -> FT = its fact for a refusal; one that looks l
+   fact_text "$1"; if unproven "$FT"; then FT="(not repeated: it looks like it holds a secret, or could not be checked)"; fi
+ }
+ own_plain() { N=" $(printf '%s' "$1" | LC_ALL=C sed 's/\\[nrt]/ /g' | LC_ALL=C tr 'A-Z' 'a-z' | LC_ALL=C tr -s '[:punct:][:space:]' ' ') "; while [[ $N == "  "* ]]; do N="${N# }"; done; while [[ $N == *"  " ]]; do N="${N% }"; done; }      # N = its words, one space around each: a quote may differ in its commas
+-own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own; fails without a record
+-  local f INPUT V said="" a q w o p r re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+-  TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""
++own_talk() {  # own_talk SESSION -> TK_N messages of the user's, TK_LAST the latest, TK_SAID what was replied between the last two; TK_Q and TK_A the questions and answers when it came from the question dialog, TK_ASK what was offered there, TK_PICK what was picked beside a reply of their own, TK_NOTE the notes they added to their answers; fails without a record
++  local f INPUT V said="" a q w o p r n t re='"content"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"' qa='^,?("([^"\\]|\\.)*"):("([^"\\]|\\.)*"|\[("([^"\\]|\\.)*"(,"([^"\\]|\\.)*")*)?\])' qu='"question":("([^"\\]|\\.)*")' rp=',"response":"(([^"\\]|\\.)*)"' nt='[{,]"notes":"(([^"\\]|\\.)+)"' tx='"text"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
++  TK_N=0; TK_LAST=""; TK_SAID=""; TK_Q=(); TK_A=(); TK_ASK=""; TK_PICK=""; TK_NOTE=""
+   for f in "$D"/projects/*/"$1".jsonl; do [ -f "$f" ] && break; done
+   [ -f "$f" ] || return 1
+   # api-request-blob: newer records keep copies of earlier messages in between; an old reply would pass for the latest one
+   while IFS= read -r INPUT; do
+     if [[ $INPUT == *'"role":"assistant"'* ]]; then jfield text; said+=" $V"; continue; fi
+-    q=(); w=(); o=""; p=""
++    q=(); w=(); o=""; p=""; n=""
+     if [[ $INPUT == *'"toolUseResult":{"questions"'* ]]; then      # answered in Claude Code's question dialog: only what was picked or typed, not the question
+       a="${INPUT##*\"toolUseResult\":\{\"questions\"}"; o="${a%%\"answers\":\{*}"; r=""
+       # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
+       [[ $a =~ $rp ]] && r=" ${BASH_REMATCH[1]}"; [[ $a == *'}"' ]] || r+=" no"
+-      if [ -z "$r" ]; then said+=" $a"; else said+=" $o"; fi; a="${a#*\"answers\":\{}"; V=""
++      t="$a"; while [[ $t =~ $nt ]]; do n+=" ${BASH_REMATCH[1]}"; t="${t#*"${BASH_REMATCH[0]}"}"; done      # a note can only stop it as well, also one where nothing was picked
++      if [ -z "$r$n" ]; then said+=" $a"; else said+=" $o"; fi; a="${a#*\"answers\":\{}"; V=""
+       while [[ $a =~ $qa ]]; do V+=" ${BASH_REMATCH[3]}"; q+=("${BASH_REMATCH[1]}"); w+=("${BASH_REMATCH[3]}"); a="${a:${#BASH_REMATCH[0]}}"; done
+       a="$o"; while [[ $a =~ $qu ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; [[ ${q[*]} == *"${BASH_REMATCH[1]}"* ]] || { q+=("${BASH_REMATCH[1]}"); w+=('""'); }; done      # one left open has no answer there
+-      V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }
++      V="${V//[\[\]]/ }"; [ -z "$r" ] || { p="$V "; V="$r"; q=(); w=(); }; V="${V:-${n:+ }}"
+     elif [[ $INPUT =~ $re ]]; then V="${BASH_REMATCH[1]}"
+     else                                                     # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
+       a="$INPUT"; V=""; while [[ $a =~ $tx ]]; do a="${a#*"${BASH_REMATCH[0]}"}"; case "${BASH_REMATCH[1]}" in "<command-"*) V+="${BASH_REMATCH[1]}" ;; "<"*) ;; *) V+="${V:+ }${BASH_REMATCH[1]}" ;; esac; done
+     fi
+     case "$V" in "<command-"*) ;; ""|"<"*|"[Request interrupted"*|"Caveat:"*|"This session is being continued"*) continue ;; esac
+-    TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"
++    TK_N=$((TK_N + 1)); TK_LAST="$V"; TK_SAID="$said"; said=""; TK_Q=("${q[@]}"); TK_A=("${w[@]}"); TK_ASK="$o"; TK_PICK="$p"; TK_NOTE="$n"
+   done < <(grep -h -e '"type":"user"' -e '"role":"assistant".*"type":"text"' -- "$f" 2>/dev/null | grep -v -e '"isSidechain":true' -e '"isMeta":true' -e '"isCompactSummary":true' -e '"type":"api-request-blob"' | sed -e '/"toolUseResult":{"questions"/{s/.*\("toolUseResult":{"questions"\)/\1/;b' -e '}' -e '/"tool_use_id"/d' | tail -n 300 | LC_ALL=C cut -c1-20000 | sed 's/$/"/')      # a long one is cut, and closed again
+   return 0
+ }
+@@ -57,6 +58,7 @@ own_uses() {  # own_uses TEXT N, after own_kw: does TEXT (from own_plain) use N
+ own_names() { local KW=() N; own_kw "$2" "$3"; own_plain "$1"; own_uses "$N" "${4:-1}"; }      # own_names TEXT LINE FILE [N]
+ own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest message itself ask for LINE to be changed, removed or taken back?
+   local m="${TK_LAST:0:2000}" bare=1 r=1 l id="" last=""
++  [ -z "$TK_NOTE" ] || return 1      # with a note beside it, it is judged as an answer
+   local verb='(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)' no='(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
+   local ask='^[[:space:]]*((and|but|so|hey|wait)[,[:space:]]+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)[[:space:]]'
+   shopt -s nocasematch
+@@ -79,7 +81,7 @@ own_request() {  # own_request LINE FILE [undo [ID]]: does the user's latest mes
+ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the answer to the one that names the line best (nothing, when two do and were answered differently; all, when none does), and TIE_NO = those where a no counts.
+   # A no is left out there only when one question quotes the whole line, of three words or more, and the no was picked for one that quotes another saved note and has nothing else that may mean the line. All others count, as in a message
+   local i k t q x N FT KW=() p=() o=() no="" at=0 tie="" best=2 USED more='them|they|these|those|both|either|neither|all|any|every|everything|anything|nothing|none|rest|other|others|first|second|third|last|previous|above|notes|lines|changes'
+-  TIE="$TK_LAST"; TIE_NO="$TK_PICK$TK_LAST"; [ "${#TK_Q[@]}" -gt 1 ] || return 0
++  TIE="$TK_LAST"; TIE_NO="$TK_PICK$TK_LAST$TK_NOTE"; [ "${#TK_Q[@]}" -gt 1 ] || return 0
+   own_kw "$1" "$2"; fact_text "$1"; t="${FT//$'\36'/ }"; for i in "${!TK_Q[@]}"; do t+=$'\36'"${TK_Q[i]}"$'\36'"${TK_A[i]}"; done
+   t+="$(LC_ALL=C sed -n -E 's/^- (.*'"${INK/$'\n'/}"')[[:space:]]*\(20[0-9][0-9]-[0-9][0-9], (told by user|found by Claude)[^)]*\)[[:space:]]*$/'$'\36'' \1/p' "$RULES"/*.md "$COLD"/*.md 2>/dev/null)"      # and the saved notes; sed takes no line feed in a set
+   own_plain "$t"; IFS=$'\36' read -r -d '' -a p <<< "$N"; o=("${p[@]:2*${#TK_Q[@]}+1}")      # all at once: each own_plain starts four programs
+@@ -91,7 +93,7 @@ own_tie() {  # own_tie LINE FILE: of a dialog with several questions, TIE = the
+     [ "$USED" = 10 ] || for k in "${o[@]}"; do k="${k%$'\n'}"; [[ $k == " "*" "*" "*" " && $q == *"$k"* ]] && { q="${q/"$k"/ }"; x=1; }; done
+     if [ -z "$x" ] || [[ $q =~ \ (it|its|that|this|same|one|ones|sure|really|$more)\  || $N =~ \ ($more)\  || $TK_ASK != *"\"label\":${TK_A[i]}"* ]] || own_uses "$q $N" 1; then no+=" ${TK_A[i]}"; fi
+   done
+-  [ -z "$tie" ] || TIE="${tie//[\[\]]/ }"; [ "$at" = 0 ] || TIE_NO="${no//[\[\]]/ }"
++  [ -z "$tie" ] || TIE="${tie//[\[\]]/ }"; [ "$at" = 0 ] || [ -n "$TK_NOTE" ] || TIE_NO="${no//[\[\]]/ }"
+ }
+ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the user has agreed to a change of LINE; otherwise WHY says what is missing
+   local said N last no all TIE TIE_NO w aye='(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))' sid="${CLAUDE_CODE_SESSION_ID:-$2}" ask='End your reply with a Proposed: line that gives the old text and the new one, say what speaks for it, and wait. After their yes run the command again with --answer "<their words>".'
+@@ -118,9 +120,9 @@ own_asked() {  # own_asked ANSWER SESSION LINE FILE [undo ID] -> true when the u
+     own_names "$all" "$3" "$4" && return 1
+     [ "$said" = "$all" ] || { [ "$last" = "$all" ] && WHY="Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer."; return 1; }
+   fi
+-  if [[ $TIE == *'?'* && ! $last =~ ^\ $aye\  ]]; then      # a question is no yes, unless one stands beside it
++  if [[ $TIE$TK_NOTE == *'?'* && ! $last =~ ^\ $aye\  ]]; then      # a question is no yes, unless one stands beside it
+     own_plain "${TIE##*'?'}"
+-    [[ $N =~ ^\ $aye\  ]] || { WHY="Their latest message is a question, not an answer. Answer it, ask about this line again, and wait."; return 1; }
++    [[ $TK_NOTE != *'?'* && $N =~ ^\ $aye\  ]] || { WHY="Their latest message is a question, not an answer. Answer it, ask about this line again, and wait."; return 1; }
+   fi
+   own_names "$TK_SAID" "$3" "$4" 2 && return 0
+   # or they name it themselves, and say what is to happen: "yes, and change my GATEWAY_URL line too"
+diff --git a/plugin/hooks/win/own.ps1 b/plugin/hooks/win/own.ps1
+index b9c4f454..a311026e 100644
+--- a/plugin/hooks/win/own.ps1
++++ b/plugin/hooks/win/own.ps1
+@@ -20,8 +20,8 @@ function Told-Words([string]$t) {      # the words worth looking for (told_words
+   }
+   return $kw
+ }
+-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own; false without a record
+-  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $said = New-Object Text.StringBuilder; $f = ''
++function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers; false without a record
++  $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
+   if ([IO.Directory]::Exists("$H/.claude/projects")) {
+     $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
+     foreach ($d in $dirs) { if ([IO.File]::Exists("$d/$sid.jsonl")) { $f = "$d/$sid.jsonl"; break } }
+@@ -40,17 +40,18 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+   foreach ($l in $rows) {
+     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
+     if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
+-    $q = @(); $w = @(); $o = ''; $p = ''; $l += '"'      # a long one is cut, and closed again
++    $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $l += '"'      # a long one is cut, and closed again
+     if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
+     if ($k -ge 0) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
+       $a = $l.Substring(28); $all = $a; $v = ''
+       $k = $a.IndexOf('"answers":{', [StringComparison]::Ordinal); if ($k -ge 0) { $o = $a.Substring(0, $k); $a = $a.Substring($k + 11) } else { $o = $a }
+       # closed with a reply of the user's own: that is the message, like a typed one, and what they had picked can only stop it. One that is cut may go on with a no
+       $m = [regex]::Match($all, ",`"response`":$O_STR", 'Singleline'); $r = if ($m.Success) { ' ' + $m.Groups[1].Value } else { '' }; if (-not $all.EndsWith('}"', [StringComparison]::Ordinal)) { $r += ' no' }
+-      [void]$said.Append($(if ($r) { " $o" } else { " $all" }))
++      foreach ($m in [regex]::Matches($all, "[{,]`"notes`":$O_STR", 'Singleline')) { if ($m.Groups[1].Length) { $n += ' ' + $m.Groups[1].Value } }      # a note can only stop it as well, also one where nothing was picked
++      [void]$said.Append($(if ($r -or $n) { " $o" } else { " $all" }))
+       while (($m = [regex]::Match($a, "\A,?$O_STR`:($O_STR|\[(?:$O_STR(?:,$O_STR)*)?\])", 'Singleline')).Success) { $v += " $($m.Groups[2].Value)"; $q += '"' + $m.Groups[1].Value + '"'; $w += $m.Groups[2].Value; $a = $a.Substring($m.Length) }
+       foreach ($m in [regex]::Matches($o, "`"question`":$O_STR", 'Singleline')) { $a = '"' + $m.Groups[1].Value + '"'; if ($q -cnotcontains $a) { $q += $a; $w += '""' } }      # one left open has no answer there
+-      $v = $v.Replace('[', ' ').Replace(']', ' '); if ($r) { $p = "$v "; $v = $r; $q = @(); $w = @() }
++      $v = $v.Replace('[', ' ').Replace(']', ' '); if ($r) { $p = "$v "; $v = $r; $q = @(); $w = @() }; if ($n -and -not $v) { $v = ' ' }
+     } else {
+       $m = [regex]::Match($l, "`"content`"$O_S*:$O_S*$O_STR", 'Singleline'); $v = $m.Groups[1].Value
+       if (-not $m.Success) {      # in parts: what an editor adds ("<ide_opened_file>...") stands in front of the user's words
+@@ -58,7 +59,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the
+       }
+     }
+     if ($v -eq '' -or ($v -cnotmatch '\A<command-' -and $v -cmatch '\A(<|\[Request interrupted|Caveat:|This session is being continued)')) { continue }
+-    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p
++    $script:TkN++; $script:TkLast = $v; $script:TkSaid = $said.ToString(); [void]$said.Clear(); $script:TkQ = $q; $script:TkA = $w; $script:TkAsk = $o; $script:TkPick = $p; $script:TkNote = $n
+   }
+   return $true
+ }
+@@ -69,6 +70,7 @@ function Own-Uses([string]$t, [string]$l, [string]$file) {      # how many it us
+   if ($n -eq $kw.Count) { return 9 }; return $n
+ }
+ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # does the user's latest message itself ask for the line to be changed, removed or taken back?
++  if ($script:TkNote) { return $false }      # with a note beside it, it is judged as an answer
+   $m = $script:TkLast; if ($m.Length -gt 2000) { $m = $m.Substring(0, 2000) }
+   $verb = '(remove|delete|drop|correct|update|change|replace|reword|fix|forget|undo|revert)'; $no = '(not|never|cannot|without|if|unless|whether|why|how|what|explain|nobody|stop|avoid|(do|does|did|wo|would|should|could|ca|is|was)n[^a-z ]{0,3}t)'
+   $ask = "\A$O_S*((and|but|so|hey|wait)(,|$O_S)+)?(why|when|who|how|what|which|where|did|do|does|have|has|had|was|were|is|are|should|shall)$O_S"
+@@ -90,7 +92,7 @@ function Own-Request([string]$l, [string]$file, [bool]$undo = $false, [string]$i
+   return $false
+ }
+ function Own-Tie([string]$l, [string]$file) {      # of a dialog with several questions, the answer to the one that names the line best, and those where a no counts: see own_tie
+-  $all = $script:TkLast; if ($script:TkQ.Count -lt 2) { return $all, ($script:TkPick + $all) }
++  $all = $script:TkLast; $every = $script:TkPick + $all + $script:TkNote; if ($script:TkQ.Count -lt 2) { return $all, $every }
+   $f = Own-Plain (Fact $l); $tie = ''; $no = ''; $best = 2; $o = @(); $more = 'them|they|these|those|both|either|neither|all|any|every|everything|anything|nothing|none|rest|other|others|first|second|third|last|previous|above|notes|lines|changes'
+   $at = $f.Trim(' ').Split(' ').Count -ge 3 -and @($script:TkQ | Where-Object { (Own-Plain $_).Contains($f) }).Count -gt 0
+   if ($at) { foreach ($d in $RULES, $COLD) { if ([IO.Directory]::Exists($d)) { $names = [IO.Directory]::GetFiles($d, '*.md'); [Array]::Sort($names, [StringComparer]::Ordinal); foreach ($n in $names) { foreach ($x in (Lines $n)) { if ($x.StartsWith('- ', [StringComparison]::Ordinal) -and (Fact $x) -cne $x.Substring(2)) { $o += Own-Plain (Fact $x) } } } } } }      # the saved notes
+@@ -101,7 +103,7 @@ function Own-Tie([string]$l, [string]$file) {      # of a dialog with several qu
+     if ($u -ne 10) { foreach ($k in $o) { if ($k.Trim(' ').Split(' ').Count -ge 3 -and ($j = $q.IndexOf($k, [StringComparison]::Ordinal)) -ge 0) { $q = $q.Substring(0, $j) + ' ' + $q.Substring($j + $k.Length); $x = $true } } }
+     if (-not $x -or $q -cmatch " (it|its|that|this|same|one|ones|sure|really|$more) " -or $n -cmatch " ($more) " -or -not $script:TkAsk.Contains("`"label`":$a") -or (Own-Names "$q $n" $l $file)) { $no += " $a" }
+   }
+-  return $(if ($tie) { $tie.Replace('[', ' ').Replace(']', ' ') } else { $all }), $(if ($at) { $no.Replace('[', ' ').Replace(']', ' ') } else { $all })
++  return $(if ($tie) { $tie.Replace('[', ' ').Replace(']', ' ') } else { $all }), $(if ($at -and -not $script:TkNote) { $no.Replace('[', ' ').Replace(']', ' ') } else { $every })
+ }
+ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bool]$undo = $false, [string]$id = '') {      # has the user agreed to a change of the line? If not, WHY says what is missing
+   $aye = '(yes|yep|yeah|yup|ok|okay|sure|ja|oui|si|agreed|go ahead|do it|do that|please (do|change|replace|remove|delete|update))'; $said = Own-Plain $answer
+@@ -130,7 +132,7 @@ function Own-Asked([string]$answer, [string]$sid, [string]$l, [string]$file, [bo
+     if (Own-Names $all $l $file) { return $false }
+     if ($said -cne $all) { if ($last -ceq $all) { $script:WHY = 'Their latest message also says no to something. Read it again: only if it agrees to this very change, run the command again with the whole message as --answer.' }; return $false }
+   }
+-  if ($tie.Contains('?') -and -not (Has $last "\A $aye ") -and -not (Has (Own-Plain $tie.Substring($tie.LastIndexOf('?') + 1)) "\A $aye ")) {      # a question is no yes, unless one stands beside it
++  if (-not (Has $last "\A $aye ") -and ($script:TkNote.Contains('?') -or ($tie.Contains('?') -and -not (Has (Own-Plain $tie.Substring($tie.LastIndexOf('?') + 1)) "\A $aye ")))) {      # a question is no yes, unless one stands beside it
+     $script:WHY = 'Their latest message is a question, not an answer. Answer it, ask about this line again, and wait.'; return $false
+   }
+   if (Own-Names $script:TkSaid $l $file 2) { return $true }
