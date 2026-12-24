@@ -20,7 +20,14 @@ function Told-Words([string]$t) {      # the words worth looking for (told_words
   }
   return $kw
 }
-function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers; false without a record
+function Own-Said([string]$l) {      # of a tool's result only what the user said with their no or their yes, as OWN_SAID in own.sh
+  if ($l.Contains('"holdsPersonsWords":true')) { return '"refused"' }
+  $x = '},{"type":"text","text":"'; if (-not $l.Contains($x)) { return '' }
+  $k = $l.IndexOf(',"toolUseResult":', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring(0, $k) }
+  $k = if ($l.Contains('"type":"tool_result","content":"')) { $l.IndexOf($x, [StringComparison]::Ordinal) } else { $m = [regex]::Match($l, '(\]|"is_error":[a-z]*|"tool_use_id":"[^"]*")(?=' + [regex]::Escape($x) + ')'); if ($m.Success) { $m.Index + $m.Length } else { -1 } }
+  if ($k -lt 0) { return '' }; return '"allowed","text":"' + $l.Substring($k + $x.Length)
+}
+function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the latest, TkSaid what was replied between the last two; TkQ and TkA the questions and answers when it came from the question dialog, TkAsk what was offered there, TkPick what was picked beside a reply of their own, TkNote the notes they added to their answers, and what they said since when they refused or allowed a tool; false without a record
   $script:TkN = 0; $script:TkLast = ''; $script:TkSaid = ''; $script:TkQ = @(); $script:TkA = @(); $script:TkAsk = ''; $script:TkPick = ''; $script:TkNote = ''; $said = New-Object Text.StringBuilder; $f = ''
   if ([IO.Directory]::Exists("$H/.claude/projects")) {
     $dirs = [IO.Directory]::GetDirectories("$H/.claude/projects"); [Array]::Sort($dirs, [StringComparer]::Ordinal)
@@ -33,7 +40,7 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
       $k = if ($l.Contains('"type":"user"')) { 0 } else { $l.IndexOf('"role":"assistant"', [StringComparison]::Ordinal) }
       if ($k -lt 0 -or ($k -gt 0 -and $l.IndexOf('"type":"text"', $k, [StringComparison]::Ordinal) -lt 0)) { continue }
       if ($l.Contains('"isSidechain":true') -or $l.Contains('"isMeta":true') -or $l.Contains('"isCompactSummary":true') -or $l.Contains('"type":"api-request-blob"')) { continue }      # the last one: newer records keep copies of earlier messages in between
-      if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"')) { continue }
+      if ($l.Contains('"tool_use_id"') -and -not $l.Contains('"toolUseResult":{"questions"')) { $l = Own-Said $l; if (-not $l) { continue } }
       $rows.Enqueue($l); if ($rows.Count -gt 300) { [void]$rows.Dequeue() }
     }
   } finally { $r.Close() }
@@ -41,6 +48,12 @@ function Own-Talk([string]$sid) {      # TkN messages of the user's, TkLast the 
     $k = $l.LastIndexOf('"toolUseResult":{"questions"', [StringComparison]::Ordinal); if ($k -ge 0) { $l = $l.Substring($k) }
     if ($l.Length -gt 6000) { $b = [Text.Encoding]::UTF8.GetBytes($l); if ($b.Length -gt 20000) { $l = [Text.Encoding]::UTF8.GetString($b, 0, 20000) } }
     $q = @(); $w = @(); $o = ''; $p = ''; $n = ''; $l += '"'      # a long one is cut, and closed again
+    # said with a no or a yes to a command, a file change or a plan: no message of its own, and like a note it can only stop
+    if ($l.StartsWith('"refused"', [StringComparison]::Ordinal)) { $script:TkNote += ' no'; continue }
+    if ($l.StartsWith('"allowed"', [StringComparison]::Ordinal)) {
+      foreach ($m in [regex]::Matches($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline')) { if ($m.Groups[1].Value -cnotmatch '\A<[a-z]+[-_][a-z_-]*>') { $script:TkNote += ' ' + $m.Groups[1].Value } }      # not what the app adds ("<system-reminder>...")
+      if (-not $l.EndsWith('}]}"', [StringComparison]::Ordinal)) { $script:TkNote += ' no' }; continue      # one that is cut may go on with a no
+    }
     if ($l.Contains('"role":"assistant"')) { [void]$said.Append(' ' + [regex]::Match($l, "`"text`"$O_S*:$O_S*$O_STR", 'Singleline').Groups[1].Value); continue }
     if ($k -ge 0) {      # answered in Claude Code's question dialog: only what was picked or typed, not the question
       $a = $l.Substring(28); $all = $a; $v = ''
