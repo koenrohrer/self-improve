@@ -48,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n<#\nPS\n#>",
+            "command": "echo \"\\\" <# \" >/dev/null\nf=\"${CLAUDE_PLUGIN_ROOT}/hooks/si.sh\"; case \"${SELF_IMPROVE_OS:-$OSTYPE}\" in msys*|cygwin*) . \"$f\" page-refresh ;; *) bash \"$f\" page-refresh ;; esac || true\nexit\n: <<'PS'\n#> > $null\n& \"${CLAUDE_PLUGIN_ROOT}/hooks/win/si.ps1\" page-refresh\n<#\nPS\n#>",
             "timeout": 20,
             "async": true,
             "onFailure": "continue"

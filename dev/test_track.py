@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N] [--first SEED]
+"""Tests for hooks/lib/track.sh, the track record of each note. Run: python3 dev/test_track.py [--seeds N] [--first SEED] [--powershell 5.1|7]
+With --powershell, on Windows only, the same for hooks/win/track.ps1, which counts where there is no Git Bash; no topic moves out of the session there.
 
 The core is a replay: 200 random events (requests, saves, corrections, removals, undos, re-checks, files renamed by hand, topics that move
 out of the session and back, new sessions) are sent to the real script and, beside it, to a small model in Python that knows only what the
@@ -41,11 +42,22 @@ class Box:
                 got[m[1]] = (n("came up"), n("corrected"), n("re-checked"))
         return got
 
+class PsBox(Box):
+    """The same, with the PowerShell script in place of the bash one."""
+    shell = ""
+    def call(self, *args, stdin="", env=None):
+        import test_windows as tw
+        e = tw.env_for(self.root / "home", self.plugin, SELF_IMPROVE_TODAY=self.day, **(env or {})); si = self.plugin / "hooks/win/si.ps1"
+        if args[0] in ("prompt", "page-refresh", "session-start"): rc, out, err = tw.hook(self.shell, f'& "{si}" {args[0]}', stdin, e, self.proj)
+        else: rc, out, err = tw.si(self.shell, self.plugin, e, self.proj, *args, facts=stdin.rstrip("\n") if stdin else None)
+        if err or rc: ok("no error: " + " ".join(args)[:60], False, (rc, err))
+        return out
+
 # ---- 200 events, replayed
 TOPICS = ["portkey", "warehouse", "releases", "grafana", "onboarding", "invoices", "terraform", "working-style"]
 WORDS = [a + b for a in ("bal", "cor", "dun", "fex", "gim", "hob", "jat", "kel", "lum", "nor", "pil", "rav", "sot", "tun", "vek", "wib") for b in ("ando", "erik", "ossa", "umin", "yple", "arto", "izen", "ulfo")]
 def replay(seed, events=200):
-    rnd = random.Random(seed); b = Box(); words = iter(rnd.sample(WORDS * 9, len(WORDS) * 9)); b.start()
+    rnd = random.Random(seed); ps = bool(PsBox.shell); b = PsBox() if ps else Box(); words = iter(rnd.sample(WORDS * 9, len(WORDS) * 9)); b.start()
     files = {}            # topic -> its notes, in order
     rec = {}              # a note's words -> [came up, corrected, re-checked]
     past = []             # changes that still stand or are undos: [id, kind, topic, old, new, sign]
@@ -65,6 +77,7 @@ def replay(seed, events=200):
         notes = all_notes()
         if e < 4 or (not notes and kind not in ("start", "day", "budget")): kind = "add"
         kind = {4: "ask", 5: "replace", 6: "check", 7: "undo", 8: "budget"}.get(e, kind)          # so that every seed tries each of them
+        if ps and kind == "budget": kind = "start"          # no topic moves out of the session there
         done[kind] = done.get(kind, 0) + 1
         if kind == "ask":                     # names one or two topics, or one that has no notes
             named = rnd.sample(sorted(set(TOPICS) - {"working-style"}), rnd.choice([1, 1, 2]))
@@ -158,6 +171,28 @@ def cases():
     t = time.time(); out = b.ask("what went wrong? " + "2026-12-09 12:00:01 ERROR module x, status 7: failed (again) " * 200 + " in the ledger"); t = time.time() - t
     ok("a request of 12 KB with notes that wait is answered within the hook's 5 seconds", t < 5 and "notes on ledger" in out, f"{t:.1f} s")
 
+def cases_ps():
+    b = PsBox(); b.start(); K, L = "Every virtual key needs a budget", "The nightly ledger lands in the bucket finance-raw"; one = lambda t: b.shown().get(t, (0, 0, 0))
+    b.save("gateway", K); b.save("exports", L, "--found", "ls x"); b.save("on-call", "Alarms page the platform team first")
+    b.ask("what is the budget here"); b.ask("write a haiku on the sea"); ok("one telling word of a topic is not a request about it", one(K)[0] == 0 and not b.read("self-improve/track.new"), b.read("self-improve/track.new"))
+    b.ask("give the new virtual key a budget"); ok("two telling words are", one(K)[0] == 1, b.read("self-improve/track.keys"))
+    b.ask("GATEWAYS: which ones are down"); b.ask("who is on call\nthis week"); ok("so is the topic's name, in capitals, in the plural and as two words", (one(K)[0], one("Alarms page the platform team first")[0]) == (2, 1))
+    b.ask("remove the note about the gateway"); b.ask("/self-improve:notes-show gateway"); b.ask("Remove this note from rules/gateway.md: x"); ok("a request to the plugin itself is not counted", one(K)[0] == 2)
+    ok("track shows one topic and its record", f"- {K} (2026-12, told by user) [came up 2 times, last 2026-12-01]" in b.run("track", "gateway") and L not in b.run("track", "gateway"), b.run("track", "gateway"))
+    b.put(b.c / "self-improve/settings.md", f"mode: auto\nno_save: {b.proj.as_posix()}\n"); b.ask("gateway again"); b.put(b.c / "self-improve/settings.md", "mode: auto\n"); ok("nothing is counted where saving is off", one(K)[0] == 2)
+    b.turn_ends(); ok("the end of a turn moves the counts into the record", "2\t2026-12-01\t0\t0\t\t" + K in b.read("self-improve/track.tsv") and not b.read("self-improve/track.new"), b.read("self-improve/track.tsv"))
+    b.day = "2027-02-03"; out = b.run("checked", stdin=f"- {L} (2026-12, found by Claude, check: `ls x`)\n{K}\n- {K} (2026-12, told by user)\nno such note\n")
+    ok("checked: counted, the month of the found note is new, that of the told one stays", one(K)[2] == one(L)[2] == 1 and L + " (2027-02, found by Claude, check: `ls x`)" in b.read("rules/exports.md") and K + " (2026-12, told by user)" in b.read("rules/gateway.md"), b.read("rules/exports.md"))
+    ok("checked: says how many, and names a line that is no note", "Noted as re-checked: 2 of 3." in out and "Not in the notes in these words: no such note" in out and "words: " + K not in out, out)
+    win = "\ufeff" + MARK.replace("\n", "\r\n") + "# Win\r\n- Paths take a slash (%s, found by Claude, check: `x`)\r\n- A caf\u00e9 note (2026-01, told by user)"
+    p = b.put(b.c / "rules/win.md", win % "2026-01"); b.run("checked", stdin="Paths take a slash\nA caf\u00e9 note\n"); ok("checked: a file with Windows line ends and a byte-order mark keeps its form", p.read_bytes().decode() == win % "2027-02" and one("A caf\u00e9 note")[2] == 1, p.read_bytes())
+    F = "The fixture loader wants port 7001"; b.put(b.proj / "CLAUDE.local.md", f"- {F} (2026-12, told by user)\n"); b.start(); other = b.root / "other"; other.mkdir()
+    b.ask("the fixture loader hangs", cwd=other.as_posix()); a = one(F)[0]; b.ask("the fixture loader hangs"); ok("a repo's own notes come up in that repo only", (a, one(F)[0]) == (0, 1), (a, one(F)))
+    word = "hunter" + "2Zq9xKp42LmW8"; b.put(b.c / "rules/vault.md", MARK + f"# Vault\n- The admin password is {word} (2026-12, told by user)\n- The vault is read by the platform team (2026-12, told by user)\n")
+    b.start(); b.ask("who reads the vault"); b.turn_ends(); was = word in b.read("self-improve/track.tsv"); b.run("note", "vault", "--remove", "admin password", "--ok")
+    ok("a removed line that held a secret leaves no trace in the record", was and not [p for p in (b.c / "self-improve").glob("track*") if word in p.read_text(errors="replace")], b.read("self-improve/track.tsv"))
+    b.start(); said = b.ask("look at the gateway"); (b.c / "self-improve/track.keys").unlink(); ok("the record adds no text to a session", said == b.ask("look at the gateway") and said, said)
+
 def report():
     bad = [r for r in results if not r[1]]
     for n, _, d in bad: print("FAIL", n, "\n    ", d)
@@ -165,11 +200,12 @@ def report():
 if __name__ == "__main__":
     arg = lambda name, other: int(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else other
     seeds, first = arg("--seeds", 1 if NT else 2), arg("--first", 1)
-    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex: played = ex.map(replay, range(first, first + seeds)); ex.submit(cases).result()
+    if "--powershell" in sys.argv: PsBox.shell = sys.argv[sys.argv.index("--powershell") + 1]
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as ex: played = ex.map(replay, range(first, first + seeds)); ex.submit(cases_ps if PsBox.shell else cases).result()
     for seed, (bad, done, got) in enumerate(played, first):
         total = [sum(x[i] for x in got.values()) for i in range(3)]
         ok(f"replay {seed}: 200 events, every count is the model's", not bad, bad)
-        ok(f"replay {seed}: there was something to count", any(total) and done["undo"] > done.get("undo refused", 0) and done["cold"], f"{total} {done}")
+        ok(f"replay {seed}: there was something to count", any(total) and done["undo"] > done.get("undo refused", 0) and (done.get("cold") or PsBox.shell), f"{total} {done}")
         print(f"replay {seed}: {done}; came up, corrected, re-checked in all: {total}")
     skill = lambda name: (PLUGIN / f"skills/{name}/SKILL.md").read_text(encoding="utf-8")
     ok("notes-show skill: shows the record", 'hooks/si.sh" track <topic>`' in skill("notes-show")); ok("notes-cleanup skill: gives what still holds to checked", 'hooks/si.sh" checked`' in skill("notes-cleanup"))
