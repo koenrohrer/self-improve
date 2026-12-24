@@ -65,7 +65,7 @@ def nine():
     kinds = ("time", "time opus", "time sonnet"); ms = {s: [median(s, lambda p: p[k]["ms more"]) for k in kinds] for s in SYSTEMS}; longer = sum(p[k]["longer texts"] for p in runs.values() for k in kinds)
     return all(m <= (3 if "windows" in s else 1) for s in SYSTEMS for m in ms[s]) and longer == 0, f"ms more without words, opus, sonnet: {ms}, longer texts {longer}"
 def ten():
-    more = {s: [round(median(s, lambda p: p[f"long {k}"]["s t"] - p[f"long {k}"]["s r"]), 2) for k in ("first", "later")] for s in SYSTEMS}; save = {s: median(s, lambda p: p["time to save"]["ms t"] - p["time to save"]["ms r"]) for s in SYSTEMS}
+    more = {s: [round(median(s, lambda p: p[f"long {k}"]["s t"] - p[f"long {k}"]["s r"]), 2) for k in ("first", "later")] for s in SYSTEMS}; save = {s: median(s, lambda p: p["time to save"]["ms more"]) for s in SYSTEMS}
     return all(m <= .1 for s in SYSTEMS for m in more[s]) and all(m <= (200 if "windows" in s else 60) for s, m in save.items()), f"s more for 40,000 letters, first and later: {more}; ms more to save a note: {save}"
 def good_log(t):
     passed = t and re.findall(r"\b(\d+)/(\d+) passed|\b\d+ passed, (\d+) failed|\"failed\": ?(\d+)", t)

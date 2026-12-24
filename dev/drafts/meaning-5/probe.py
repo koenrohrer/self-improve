@@ -35,9 +35,9 @@ for i in range(3):          # a session's first request takes longer than its la
     for kind in ("first", "later"):
         for arm, h in (("r", a), ("t", b)): s = time.perf_counter(); h.ask(long, f"long-{i}", LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8"); q.setdefault((kind, arm), []).append(time.perf_counter() - s)
 for kind in ("first", "later"): say(f"long {kind}", letters=len(long), **{f"s {arm}": round(min(q[kind, arm]), 2) for arm in "rt"})
-topic = sorted(notes)[0]; ms = {"r": [], "t": []}          # saving a note beside the 120 others, which writes the index anew
-for i in range(8):
-    for arm, h in (("r", a), ("t", b)):
+topic = sorted(notes)[0]; ms = {"r": [], "t": []}          # saving a note beside the 120 others, which writes the index anew: 24 pairs, each version first in half of them
+for i in range(24):
+    for arm, h in ((("r", a), ("t", b)), (("t", b), ("r", a)))[i % 2]:
         s = time.perf_counter(); out = h.note(topic, f"Made-up fact number {i} for the clock", "--with", t.read("eight-opus.json")[topic][i % 4]); ms[arm].append((time.perf_counter() - s) * 1000); assert out.startswith("Saved:"), out[:200]
-say("time to save", **{f"ms {arm}": round(statistics.median(v)) for arm, v in ms.items()})
+say("time to save", **{f"ms {arm}": round(statistics.median(v)) for arm, v in ms.items()}, **{"ms more": round(statistics.median(y - x for x, y in zip(ms["r"], ms["t"])))})
 shutil.rmtree(TMP, ignore_errors=True)
