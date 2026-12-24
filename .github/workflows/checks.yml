@@ -115,3 +115,18 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e279-guard:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [4, 5, 6]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", CASES: "${{ matrix.os == 'windows-2025' && '700' || '4000' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          command -v zsh > /dev/null || [ "$RUNNER_OS" != Linux ] || { sudo apt-get update -q > /dev/null; sudo apt-get install -qy zsh > /dev/null; }
+          mkdir ../r ../v && git archive 0a6f7da8 plugin | tar -x -C ../r && git archive 2814a239 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/guard-writes/probe.py ../r/plugin ../v/plugin
