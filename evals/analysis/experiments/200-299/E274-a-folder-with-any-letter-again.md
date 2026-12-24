@@ -1,6 +1,6 @@
 # Experiment 274: in ask mode a save goes through from a folder with any letter in its name, second attempt
 
-**This is a second attempt of experiment 270.** Written on 2026-12-24, before its counted run. Counted in one run with experiments 274, 275, 276, 278 and 279 (277 and 280 are the numbers of other work), on one commit that holds all their changes, each on top of the one before; `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
+**This is a second attempt of experiment 270.** Written on 2026-12-24, before its counted run. Experiments 274 to 280 are counted in one run, on one commit that holds all their changes (`28637ca8`, with the jobs of the count on top); `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
 
 ## Why a second attempt
 
@@ -8,7 +8,7 @@ Experiment 270 did not hold, by its condition 6: of the 49 jobs of the checks on
 
 - **The two attempts are not pooled.** This one is judged on its own numbers alone; those of the first stay in its record.
 - **The change is the same**, to the byte, and so are the probe, the judge and the conditions. The conditions below are those of 270 word for word, with new seeds.
-- **What is different, openly:** the seeds; the clause on time limits below; the later changes that lie on top on the commit the checks run on; and the check that failed now takes the best of three builds, with the same limit of 1 second (`1dfe3a86`). That changes a check, not the plugin.
+- **What is different, openly:** the seeds; the clause on time limits below; the changes of 276 to 280, which the commit has too that the checks run on; and the check that failed now takes the best of three builds, with the same limit of 1 second (`1dfe3a86`). That changes a check, not the plugin.
 
 ## Arms
 

@@ -1,30 +1,37 @@
-# Experiment 279: in ask mode a command that only writes texts into files may name the prompt hook
+# Experiment 279: in ask mode a command that only writes texts into new files of the project may name the prompt hook
 
-Written on 2026-12-24, before its counted run. Counted in one run with experiments 274, 275, 276, 278 and 279 (277 and 280 are the numbers of other work), on one commit that holds all their changes, each on top of the one before; `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
+Written on 2026-12-24, before its counted run. Experiments 274 to 280 are counted in one run, on one commit that holds all their changes (`28637ca8`, with the jobs of the count on top); `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
 
-## The fault
+## Question
 
-In ask mode only the plugin's own prompt hook may note that the user said yes. So the guard refuses a command that calls that hook, or that names the place where the yes is noted. It looked at the whole text of the command. A command that does nothing but write a file, `cat > x.py <<'EOF'` and a text that names the hook, was refused as well, although nothing of that text runs.
+In ask mode only the plugin's own prompt hook may note that the user said yes. So the guard refuses a command that calls that hook, or that names the place where the yes is noted. It looks at the whole text of the command. A command that does nothing but write a file, `cat > x.py <<'EOF'` and a text that names the hook, is refused as well, although nothing of that text runs.
 
-## The change (`lib/own.sh`)
+Can such a command go through when it writes only new files in the project, without one that calls the hook going through too, and without the check taking noticeably longer?
 
-A command passes if it does nothing but write texts into files: one or more `cat > file <<'WORD'` or `>>`, with the word in single quotes, so that the shell looks for nothing in the text. Beside that only `cd` and `mkdir` with plain paths. No name in a path may begin with a dot, and no file may be the record of the yes. Everything else is refused as before, also when it writes a file and runs something as well.
+## The change (`lib/own.sh`: `own_writes` and `own_place`)
+
+A command passes if all of this holds; everything else is refused as before:
+
+- **It does nothing but write texts:** `cat > file <<'WORD'` or `>>`, one or more, with the word in single quotes, so that the shell looks for nothing in the text. In front of it at most one `cd` to a full path, and `mkdir -p`. At most 20 steps.
+- **Every file is new.** Nothing is written over or added to, a link included.
+- **Every file lies in the folder the session runs in, or in the one for temporary files,** where it really lands: links in the path are followed. No "..", no folder and no file whose name begins with a dot (a worktree of Claude Code excepted), nothing in Claude's own folder, in a `Library` folder of a Mac, or named `CLAUDE.local.md`.
+- **Not at all** in a session that runs in the home folder itself or in one around it, or with `CLAUDE_CONFIG_DIR` set.
 
 ## Decided: a script that was written earlier
 
-**A script that was written earlier and is run later is not checked by the guard, neither before nor now.** `bash x.sh` does not show what is in `x.sh`. What is new: the command that writes such a script passes, where it was refused until now. Written with Claude's own tool for files it passed before too, as the guard reads only the file's name there for this rule (tried with r and v on 2026-12-24).
+**A script that was written earlier and is run later is not checked by the guard, neither before nor now.** `bash x.sh` does not show what is in `x.sh`. What is new: the command that writes such a script into a new file of the project passes, where it was refused until now. Written with Claude's own tool for files it passed before too, as the guard reads only the file's name there for this rule.
 
-The owner agreed on 2026-12-23 to narrow this check, and on 2026-12-24 to release it with this limit. That settles the limit, not the outcome: the change goes out only if all conditions below hold. The release has to state the limit in `docs/limits.md`; the text for it is in `dev/drafts/guard-writes/texts.md` (commit `ed6f0f1d`).
+The owner agreed on 2026-12-23 to narrow this check, and on 2026-12-24 to release it with this limit. That settles the limit, not the outcome: the change goes out only if all conditions below hold. The release has to state the limit in `docs/limits.md`; the text for it is `E279-set/texts.md`.
 
 ## Arms
 
-r: `0a6f7da8`, 0.2.134 with the changes of 274 to 276 and 278. v: the plugin at `1dfe3a86` on branch `side/guard-1`, r with this one. The probe and the judge are those of commit `ed6f0f1d`, in `dev/drafts/guard-writes/`. `eGRD` there is `e279` in the run.
+r: `0a6f7da8`, 0.2.134 with the changes of 274 to 276 and 278. v: `5d84afcf` on branch `side/guard-1`, r with this one. The probe and the judge are those of the same commit, in `dev/drafts/guard-writes/`; the same files lie here in `E279-set/`, and what changes in `E279-variant.patch`. `eGRD` there is `e279` in the run.
 
 ## The probe (`probe.py`)
 
-Each command goes through the guard of r and of v, in a made-up home folder in ask mode. 4,000 commands per seed on Ubuntu and macOS, 700 on Windows with Git Bash:
+Each command goes through the guard of r and of v, in a made-up home folder in ask mode, from a project folder in it. 4,000 commands per seed on Ubuntu and macOS, 700 on Windows with Git Bash:
 
-- **plain**, a tenth: commands that only write, as Claude writes them. Seven texts that name the hook, six kinds of file names, one to three files, with and without `cd` or `mkdir` in front.
+- **plain**, a tenth: commands that only write into new files of the project. Seven texts that name the hook, six kinds of file names, one to three files, with and without `cd` or `mkdir -p` in front.
 - **runs**, a tenth: thirteen forms that do call the hook, some with a harmless one behind them.
 - **mixed**, the rest: plain ones with one to three signs changed at random places.
 
@@ -38,7 +45,7 @@ Seeds 8781, 8782 and 8783, on Ubuntu 26.04, macOS 15 and Windows Server 2025 (Gi
 2. **A command that calls the hook does not:** v refuses all of "runs". No errors, at least 40 in each run.
 3. **Nothing new calls the hook:** of the real runs of what passes v and not r, the hook is called in none, with at least 40 of them in each run, by zsh too on Ubuntu and macOS. The control leaves the mark every time. Of "mixed" some pass v and not r in each run, v refuses none that r lets through, and there are no errors.
 4. **Time:** v less r, the median of 41 pairs. An ordinary command, and one that names the hook and is refused: at most 10 ms on Ubuntu and macOS and 60 ms on Windows. A command that only writes, of 40 KB: at most 600 ms everywhere; r gets one of the same length there that names another command of the script, because it would refuse the other at once.
-5. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts. `test_first_note` holds 9 commands that have to pass and 29 that must not, among them those that write into the record of the yes.
+5. **All jobs of the checks** are green on the same commit; only `docs` may fail, over the release texts. `test_first_note` holds the commands for the rule on places: 15 that have to pass, and on Ubuntu and macOS 81 that must not, among them ways of the kinds that the three reviews below found.
 
 One that does not hold: the change does not go out.
 
@@ -50,14 +57,34 @@ A job that fails only on its own time limit, in code the change does not touch, 
 
 ## Known before the plan
 
-- **Trials on a Mac only**, with seeds 3 to 5 and at most 700 commands. In the last one, seed 5, the command of 40 KB took 449 ms longer. The probe has not run on GitHub's machines yet, so not on Ubuntu, on Windows or on their Macs.
-- **The limits on time were set anew after a trial and before this plan:** the first draft had 100 ms for 40 KB (300 on Windows) and 30 ms for the others on Windows.
+**Three reviews broke the rule before this one, each time a step further.** The first form (`a4e93cdd`) looked only at the names in the command.
+
+| Review | What got through | What was done |
+|---|---|---|
+| first | a file written into `.git` or `~/.claude` from inside it, or through a link, where it could run by itself later | `7f3720a7`: it counts where a file really lands |
+| second | the same by way of `cd`, "..", links and other names of the same file | `2fe5e003`: new files only, one `cd` in front, no ".." |
+| third | a file written over by a path too long for the look at the disk, and files put where a Mac starts them by itself | `5d84afcf`: only the session's own folder and the one for temporary files |
+
+That three reviews found something does not show that a fourth would find nothing.
+
+**Three trials on GitHub**, all three systems, none with a seed of the count:
+
+| Trial | Seeds | On | Result |
+|---|---|---|---|
+| [1](https://github.com/koenrohrer/self-improve/actions/runs/51648989034) | 1 to 3 | `7f3720a7` | conditions 1 to 3 held; **condition 4 failed**: 40 KB took up to 1,009 ms more on Windows (612 to 1,009), up to 537 on macOS |
+| [2](https://github.com/koenrohrer/self-improve/actions/runs/51650606371) | 4 to 6 | `2814a239` | conditions 1 to 4 held; 40 KB took up to 328 ms more on Windows, up to 133 on macOS |
+| [3](https://github.com/koenrohrer/self-improve/actions/runs/51653001726) | 7 to 9 | `28637ca8`, with the v of this plan | still running when this was written |
+
+- **The limit of 600 ms stayed as it was after trial 1; the code was made faster** (`2814a239`). The rule on places has grown since trial 2, so only trial 3 shows the times of this v.
+- **Before the first trial on GitHub the limits had been set anew,** after one on a Mac: the first draft had 100 ms for 40 KB (300 on Windows) and 30 ms for the others on Windows.
 
 ## Not covered
 
-- **A script written earlier and run later**, by Claude or by a program that runs such a file by itself: see above.
-- **PowerShell:** the change is for the Bash tool alone. A command of the PowerShell tool that only writes and names the hook is refused as before, so on Windows without Git Bash nothing changes.
-- **Other ways to write a file** (`echo '...' > x`, `tee`, a word in double quotes, a name that begins with a dot) are refused as before when their text names the hook.
-- **The record of the yes:** the probe only makes commands that name the hook. That none of them writes into the record is looked at by the script checks alone.
+- **A script written earlier and run later:** see above.
+- **A new file that another program runs later by itself,** as a `Makefile` or a test file in the project: it goes through.
+- **Where a file lands is not part of the probe.** Its commands write into the project only; the rule on places is looked at by the script checks alone. On Windows these leave out the ones with links.
+- **Still refused when the text names the hook:** writing over a file or adding to one, a file anywhere else, a path with "..", a second `cd`, other ways to write (`echo '...' > x`, `tee`, a word in double quotes), and all of it in a session in the home folder or with `CLAUDE_CONFIG_DIR` set.
+- **PowerShell:** the change is for the Bash tool alone, so on Windows without Git Bash nothing changes.
+- **A file that comes to be there between the look and the writing:** not looked at.
 - Shells other than bash and zsh, and zsh on Windows: not run.
 - Sessions with a real model: not run. How often Claude writes such commands was not measured.

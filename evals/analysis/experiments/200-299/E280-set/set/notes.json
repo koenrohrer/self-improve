@@ -1,0 +1,182 @@
+{
+  "gerrit": [
+    "In Gerrit, changes under the billing-core repo need a Code-Review vote from the Ledger team before submit.",
+    "Set the Gerrit topic to the ticket number so related changes across repos get submitted together.",
+    "Our Gerrit server rejects pushes whose commit subject is longer than seventy-two characters.",
+    "Abandon Gerrit changes untouched for three weeks; Priority-labelled ones are exempt from that sweep."
+  ],
+  "gitlab-ci": [
+    "GitLab CI shared templates live in the pipeline-kit repo, so never copy job definitions into service repos.",
+    "Only GitLab CI runners tagged heron-large have enough memory for the search indexer integration stage.",
+    "GitLab CI deploy jobs to the amber environment stay manual on Fridays after two in the afternoon.",
+    "When a GitLab CI cache looks stale, bump CACHE_EPOCH in the project variables instead of clearing runners."
+  ],
+  "pulumi": [
+    "Pulumi stacks are named region-then-stage, for example north-staging, and never after individual developers.",
+    "Run pulumi preview and paste the summary into the merge request before asking the Foundry team to approve.",
+    "Never run pulumi refresh on the payments stack, because it drops the manually pinned gateway settings.",
+    "Our Pulumi component library is called brickyard, and new buckets must be created through its storage component."
+  ],
+  "jest": [
+    "Jest tests in the checkout-web repo must use the shared renderWithStore helper from the testing-utils folder.",
+    "We forbid Jest snapshot tests for anything containing dates, since the build machines run in another timezone.",
+    "The Jest coverage floor for the pricing package is eighty-five percent, set by the Ledger team lead.",
+    "Run Jest with the runInBand flag for the sync module, otherwise its local port bindings collide."
+  ],
+  "bun": [
+    "Bun is only approved for internal scripts here; customer-facing services still run on Node in production.",
+    "Commit the Bun lockfile in the tools-shed repo, and regenerate it only from a clean checkout.",
+    "Bun install fails behind the office proxy unless the registry points at our internal mirror, depot.",
+    "The nightly report generator runs on Bun, and the Insights team owns it, not Platform."
+  ],
+  "mise": [
+    "Our mise config pins tool versions per repo, so do not rely on anything installed globally.",
+    "After changing a mise file, run mise trust again or the pre-push checks silently use old versions.",
+    "New laptops get mise set up by the bootstrap task in the welcome-kit repo before cloning anything else.",
+    "The Foundry team reviews every change to the shared mise task definitions, even one-line fixes."
+  ],
+  "postman": [
+    "The team Postman workspace is called Harbour, and personal workspaces must not hold shared collections.",
+    "Store Postman environment tokens as current values only, so they are never synced to teammates.",
+    "Every new endpoint needs a Postman example response before the Mobile team will start integrating against it.",
+    "Postman monitors for partner sandboxes post failures into the channel named api-canaries."
+  ],
+  "kustomize": [
+    "Kustomize overlays are named after environments: sandpit, amber and live, with no per-developer overlays.",
+    "Put resource limit changes in the Kustomize overlay, never in the base, or sandpit runs out of capacity.",
+    "Our Kustomize manifests live in the deploy-shelf repo, separate from application source code.",
+    "Build the live Kustomize overlay locally and diff it before merging, because pipelines do not show deletions."
+  ],
+  "cocoapods": [
+    "Run CocoaPods through Bundler in the rider app, since a globally installed version rewrites the lockfile.",
+    "Private CocoaPods specs are published to the pod-pantry repo by the Mobile team only.",
+    "Delete the Pods folder after switching release branches, or CocoaPods keeps stale headers from the map library.",
+    "We are not adding new CocoaPods dependencies to the driver app; use Swift packages for anything new."
+  ],
+  "homebrew": [
+    "Internal command line tools are distributed through our private Homebrew tap, named lantern.",
+    "Do not run a blanket Homebrew upgrade before a demo, because it breaks the pinned local database version.",
+    "The Brewfile in welcome-kit is the source of truth for what Homebrew installs on developer laptops.",
+    "Formula changes in the Homebrew tap need a test install on an older Intel machine before merging."
+  ],
+  "tox": [
+    "The pricing library uses tox to test against the two Python versions our customers still run.",
+    "Run tox with the recreate flag after editing constraint files, otherwise old packages linger in environments.",
+    "The tox environment called contract needs the VPN because it calls the partner sandbox.",
+    "Only the fast tox environments block merges; the slow compatibility matrix runs overnight on the Heron runners."
+  ],
+  "rspec": [
+    "RSpec tests in the admin portal must use factory traits, never fixtures copied from production records.",
+    "Tag slow RSpec examples as nightly so the merge pipeline stays under ten minutes.",
+    "The RSpec seed is printed in every build log; rerun with it before calling a failure random.",
+    "Shared RSpec examples for permissions live in spec support, and the Trust team owns them."
+  ],
+  "dynamodb": [
+    "DynamoDB tables for the courier service use a single-table layout documented in the atlas design notes.",
+    "Never scan the DynamoDB shipments table during business hours, because it throttles the tracking page.",
+    "New DynamoDB tables must enable point-in-time recovery, or the Platform team rejects the change.",
+    "DynamoDB expiry on session records is set by the expires_at attribute, stored in seconds, not milliseconds."
+  ],
+  "nats": [
+    "NATS subjects are named domain, entity, then past-tense verb, for example orders.parcel.dispatched.",
+    "The NATS cluster in amber is shared with demos, so prefix test subjects with your team name.",
+    "Consumers on NATS must be durable for anything touching invoices, as agreed with the Ledger team.",
+    "Ask in the pipes-help channel before creating a new NATS stream, because storage limits are manual."
+  ],
+  "kong": [
+    "Kong routes are declared in the gatehouse repo, and manual edits through the admin interface get overwritten.",
+    "Any new public route in Kong needs the request-size plugin, a rule from the Trust team.",
+    "Kong strips the version prefix on legacy routes, so the old quoting service never sees it.",
+    "Reload Kong in sandpit first and watch the gatehouse dashboard for ten minutes before promoting."
+  ],
+  "rundeck": [
+    "Restarting the label printer service is done through the Rundeck job called unjam, not by logging in.",
+    "Rundeck jobs that change live data require a second person named in the run reason field.",
+    "Night-shift staff have run-only access in Rundeck; job edits go through the Foundry team.",
+    "Rundeck job definitions are exported weekly into the runbook-vault folder of the operations repo."
+  ],
+  "algolia": [
+    "Algolia index names include the environment as a suffix, and live ones are never edited by hand.",
+    "The Discovery team owns Algolia ranking rules, so send synonym requests to their search-tuning channel.",
+    "A full Algolia reindex must run after midnight, because it doubles our record count temporarily.",
+    "Never send customer home addresses into Algolia records; only the town field is allowed."
+  ],
+  "opentelemetry": [
+    "OpenTelemetry service names must match the repo name exactly, or the ownership lookup shows nothing.",
+    "We sample one in twenty OpenTelemetry traces in live, but keep every trace that contains an error.",
+    "Add the parcel identifier as an OpenTelemetry span attribute, since support searches traces by it.",
+    "The OpenTelemetry collector configuration belongs to the Signals team and changes only on Tuesdays."
+  ],
+  "twilio": [
+    "Twilio delivery texts are sent from separate sender numbers per country, listed in the courier-comms readme.",
+    "Do not test Twilio from amber with real phones; use the simulator numbers in the shared notes.",
+    "Changing any Twilio message template needs sign-off from Legal because of opt-out wording.",
+    "Twilio spend alerts go to Priority Support, who can pause the marketing subaccount without asking."
+  ],
+  "amplitude": [
+    "Amplitude event names are written as object then action in title case, like Parcel Booked.",
+    "New Amplitude events must be added to the tracking plan sheet before the code is merged.",
+    "Exclude the office network from Amplitude funnels, or internal testing inflates the signup numbers.",
+    "The Insights team is the only group allowed to delete or merge events in Amplitude."
+  ],
+  "dead-code-removal": [
+    "Before dead code removal, log calls to the suspect path for two full billing cycles.",
+    "Dead code removal in the billing repo goes in its own change, never bundled with a feature.",
+    "Check the partner-facing routes list during dead code removal, since some are called only once a year.",
+    "Announce large dead code removal in the eng-sweep channel so long-running branches can rebase first."
+  ],
+  "rate-limit-changes": [
+    "Rate limit changes for partners need written agreement from the account owner before anyone edits config.",
+    "Test rate limit changes in sandpit with the replay script from the traffic-mimic repo.",
+    "Never lower a rate limit during the December peak; the freeze runs until the second week of January.",
+    "Record every rate limit change in the limits ledger page, with old value, new value and reason."
+  ],
+  "dns-changes": [
+    "DNS changes are requested in the netops-desk channel and applied only by the Signals team.",
+    "Lower the record lifetime to five minutes a day before any DNS changes that move traffic.",
+    "The old marketing domain is managed outside our DNS repo, so ask the Brand team for changes.",
+    "DNS changes touching mail records must be checked by IT first, or invoices land in spam."
+  ],
+  "license-compliance-checks": [
+    "License compliance checks block any copyleft library in the mobile apps unless Legal grants a written exception.",
+    "The license compliance report is generated monthly and filed in the Legal shared drive under Attribution.",
+    "Fonts and icon packs also go through license compliance checks, not just code libraries.",
+    "If license compliance checks flag an unknown licence, open a ticket in the open-source-desk queue."
+  ],
+  "error-code-assignment": [
+    "Error code assignment uses a three-letter service prefix followed by four digits, such as CRR-0142.",
+    "Reserve numbers in the error-atlas file before error code assignment, to avoid two teams colliding.",
+    "Retired error codes are never reused, because the support scripts still explain the old meaning.",
+    "Every newly assigned error code needs a plain-language customer message approved by the Support writers."
+  ],
+  "cron-job-scheduling": [
+    "Cron job scheduling avoids the two o'clock hour, when the finance export saturates the database.",
+    "All cron job scheduling is written in UTC, even for jobs that serve a single country.",
+    "Each new cron job needs a named owner and a heartbeat check on the pulse board.",
+    "Do not schedule cron jobs on the first of the month morning; month-end invoicing has priority."
+  ],
+  "catering-orders": [
+    "Catering orders for more than fifteen people need four working days' notice to the front desk.",
+    "Always include two vegan and one nut-free option in catering orders for all-hands lunches.",
+    "Charge catering orders for client visits to the Sales budget code, not the office one.",
+    "Catering orders are delivered to the loading door on Fenwick Lane because reception has no lift."
+  ],
+  "desk-moves": [
+    "Desk moves happen only on Friday afternoons so IT can recable before Monday.",
+    "Request desk moves in the facilities-hub channel at least a week ahead, naming both desk numbers.",
+    "Anyone needing a sit-stand desk keeps it during desk moves; the furniture follows the person.",
+    "The window bank on the second floor is reserved for Support and is excluded from desk moves."
+  ],
+  "swag-requests": [
+    "Swag requests for conferences go to the Brand team three weeks before the shipping date.",
+    "Hoodie swag requests are only approved for new starters and five-year anniversaries.",
+    "Leftover swag from events returns to cupboard C on the ground floor, logged on the clipboard.",
+    "Swag requests that ship abroad need customs values filled in, or parcels sit at the border."
+  ],
+  "press-enquiries": [
+    "Forward all press enquiries to the Comms inbox without replying, even to confirm receipt.",
+    "Only the chief operating officer or head of Comms may be quoted when handling press enquiries.",
+    "Log press enquiries in the media tracker with the journalist's deadline in the first column.",
+    "Press enquiries about delivery delays during peak season use the holding statement in the Comms folder."
+  ]
+}

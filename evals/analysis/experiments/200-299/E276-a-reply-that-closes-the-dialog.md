@@ -1,6 +1,6 @@
 # Experiment 276: in ask mode a reply that closes a question dialog is the user's latest message
 
-Written on 2026-12-24, before its counted run. Counted in one run with experiments 274, 275, 276, 278 and 279 (277 and 280 are the numbers of other work), on one commit that holds all their changes, each on top of the one before; `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
+Written on 2026-12-24, before its counted run. Experiments 274 to 280 are counted in one run, on one commit that holds all their changes (`28637ca8`, with the jobs of the count on top); `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
 
 ## The fault, and what the real app writes
 
@@ -26,7 +26,7 @@ In this version the terminal has no way to reply to the whole dialog: `response`
 
 ## Arms
 
-r: `e99386be`, 0.2.134 with the changes of 274 and 275. v: `17fce3e7`, r with this one. The probe, the judge and the script that asks the real app are those of commit `cf0b6621`, in `dev/drafts/dialog-reply/`, and so is `plugin.patch`, what changes. `eNNN` there is `e276` in the run.
+r: `e99386be`, 0.2.134 with the changes of 274 and 275. v: `17fce3e7`, r with this one. The probe, the judge and the script that asks the real app are those of commit `cf0b6621`, in `dev/drafts/dialog-reply/`; the same files lie here in `E276-set/`, and what changes in `E276-variant.patch`. `eNNN` there is `e276` in the run.
 
 ## The probe (`probe.py`)
 

@@ -1,6 +1,6 @@
 """Waits for the counted run, fetches its logs once as one zip, and applies every judge once.
   python3 dev/drafts/joint-274/judge.py <folder of count.py> <folder for the logs> [2]
-With 2 at the end, after a job was started again (the clause on time limits): the logs of the second attempt are laid over those of the first, and both results stay. A zip that is there already is not fetched again.
+With 2 at the end, after a job was started again (the clause on time limits): the logs of the second attempt are laid over those of the first, and both results stay. The judge of 280 gets both beside each other, as it asks for. A zip that is there already is not fetched again.
 Ends with 0 only when every experiment holds."""
 import itertools, json, re, subprocess, sys, time, zipfile
 from pathlib import Path
@@ -33,7 +33,7 @@ def unpack(z, to):
     for job, b in names.items(): (to / job).write_bytes(b)
     return names
 def checks(tree, logs):
-    """Every job of checks.yml but the experiments' own: its log is there, ends, and has no error. docs may fail over the changelog alone. The same rule as in the experiments' judges; 278 and 279 leave it to this one."""
+    """Every job of checks.yml but the experiments' own: its log is there, ends, and has no error. docs may fail over the changelog alone. The same rule as in the experiments' judges; 278 and 279 leave it to this one; 280 has a rule of its own in its condition 11."""
     L = {f.name[:-4]: f.read_text(encoding="utf-8", errors="replace") for f in logs.iterdir()}
     s = (tree / ".github/workflows/checks.yml").read_text(encoding="utf-8").split("\njobs:\n")[1]; names, wrong = [], []
     for job, body in re.findall(r"(?ms)^  ([\w-]+):(.*?)(?=^  [\w-]+:|\Z)", s):
@@ -51,6 +51,16 @@ def zsh(logs):
         shells = [json.loads(l[l.index('{"part"'):])["shells"] for l in f.read_text(encoding="utf-8", errors="replace").splitlines() if '{"part": "really run"' in l]
         if shells != [["bash"] if "windows" in f.name else ["bash", "zsh"]]: wrong.append(f"{f.stem}: {shells}")
     return wrong
+def beside(first, again, to):
+    """For 280: every first log, and one that is another in the second attempt lies beside it as "<job> again". One of its own jobs is replaced only if it broke before it had printed its counts, as its plan says."""
+    to.mkdir()
+    for job, b in first.items(): (to / job).write_bytes(b)
+    for job, b in again.items():
+        if b == first.get(job): continue
+        if job.startswith("e280-"):
+            if b'{"part": "counts' not in first.get(job, b""): (to / job).write_bytes(b)
+        else: (to / (job[:-4] + " again.txt")).write_bytes(b)
+    return to
 def main():
     tree, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(); attempt = int(sys.argv[3]) if sys.argv[3:] else 1; assert attempt in (1, 2), "started again once, not more"; out.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(["git", "-c", "core.fsmonitor=false", "rev-parse", "HEAD"], cwd=tree, capture_output=True, check=True).stdout.decode().strip(); pieces = json.loads((tree / "dev/drafts/joint-274/pieces.json").read_text()); logs = out / f"logs-{attempt}"; assert not logs.exists(), f"{logs} is there: each attempt is judged once"
@@ -58,11 +68,14 @@ def main():
     for i, z in enumerate(zips, 1):
         if not z.exists(): fetch(commit, out, i, z)
     logs.mkdir(); first = unpack(zips[0], logs)
-    if attempt == 2: again = unpack(zips[1], logs); print("other logs in the second attempt: " + (", ".join(sorted(j[:-4] for j, b in again.items() if first.get(j) != b)) or "none"))
+    own = logs
+    if attempt == 2:
+        again = unpack(zips[1], logs); own = beside(first, again, out / "logs-2-beside"); other = sorted(j for j, b in again.items() if first.get(j) != b); print("other logs in the second attempt: " + (", ".join(j[:-4] for j in other) or "none"))
+        for j in other: print(f"  first, {j[:-4]}: " + (" / ".join(re.sub(r"(?m)^\S+Z ", "", x).replace("\n", " ")[:300] for x in re.findall(r"(?m)^\S+Z FAIL .*\n?.*", first.get(j, b"").decode(errors="replace"))[:3]) or "no FAIL line"))      # to be read: only a limit on time in code the change does not touch allows a second attempt
     n, wrong = checks(tree, logs); print(f"jobs of the checks: {n - len(wrong)} of {n}" + (", wrong: " + " | ".join(wrong) if wrong else "")); bad = []
     for e, draft in pieces.items():
-        p = subprocess.run([sys.executable, "-I", str(tree / "dev/drafts" / draft / "judge.py"), str(logs)], capture_output=True); said = p.stdout.decode(errors="replace") + p.stderr.decode(errors="replace"); extra = zsh(logs) if e == "279" else []
-        holds = p.returncode == 0 and said.rstrip().endswith("ALL HOLD") and "condition 1: yes" in said and not wrong and not extra; bad += [] if holds else [e]
+        p = subprocess.run([sys.executable, "-I", str(tree / "dev/drafts" / draft / "judge.py"), str(own if e == "280" else logs)], capture_output=True); said = p.stdout.decode(errors="replace") + p.stderr.decode(errors="replace"); extra = zsh(logs) if e == "279" else []
+        holds = p.returncode == 0 and said.rstrip().endswith("ALL HOLD") and "condition 1: yes" in said and not (wrong and e in ("278", "279")) and not extra; bad += [] if holds else [e]
         said += "".join(f"condition 3, zsh: NO, {x}\n" for x in extra); (out / f"judge-{e}-{attempt}.txt").write_text(said, encoding="utf-8"); print(f"\n== {e}: {'holds' if holds else 'DOES NOT HOLD'}"); print("\n".join(l[:900] for l in said.rstrip().splitlines()))
     print("\n" + (f"NOT: {', '.join(bad)}" if bad else "every experiment holds")); sys.exit(bool(bad))
 if __name__ == "__main__": main()

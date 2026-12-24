@@ -1,0 +1,59 @@
+diff --git a/dev/test_si.py b/dev/test_si.py
+index 34a41d5b..2ee3b6aa 100644
+--- a/dev/test_si.py
++++ b/dev/test_si.py
+@@ -2423,8 +2423,8 @@ def _talk(b, turns, sid="s-1"):
+     row = lambda kind, content, **k: json.dumps({"parentUuid": None, "isSidechain": False, **k, "type": kind, "message": {"role": kind, "content": content}, "uuid": "u", "timestamp": "2026-12-08T10:00:00.000Z", "cwd": str(b.proj), "sessionId": sid}, ensure_ascii=False, separators=(",", ":")); out = []
+     for t in turns:
+         said, reply = t if isinstance(t, tuple) else (t, None)
+-        if isinstance(said, dict):      # answered in the question dialog; a pair stands for one that was typed there and not picked, None for one left open. Under None stands a reply of the user's own to the whole dialog
+-            own = {"response": said[None]} if None in said else {}; said = {k: v for k, v in said.items() if k is not None}
++        if isinstance(said, dict):      # answered in the question dialog; a pair stands for one that was typed there and not picked, None for one left open. Under None stands a reply of the user's own to the whole dialog, under 1 the notes added to its answers
++            own = {**({"response": said[None]} if None in said else {}), **({"annotations": {k: {"notes": v, "preview": "no, old"} for k, v in said[1].items()}} if 1 in said else {})}; said = {k: v for k, v in said.items() if isinstance(k, str)}
+             q = [{"question": k, "header": "Note", "options": [{"label": v if isinstance(v, str) else (*v, "x")[0] if isinstance(v, list) else "Yes", "description": "d"}], "multiSelect": False} for k, v in said.items()]; said = {k: v[0] if isinstance(v, tuple) else v for k, v in said.items() if v is not None}
+             out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "Your questions have been answered: x"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": q, "answers": said, **own}}, ensure_ascii=False, separators=(",", ":"))[1:])
+             if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
+@@ -2495,6 +2495,16 @@ ok("own lines: a reply of their own that closes the dialog is the latest message
+ for said, words in (({WHOLE: None, None: "yes, do that"}, "yes, do that"), ({WHOLE: None, BOTH: None, None: 'yes, "do" that\nplease'}, "yes, do that please"), ({"Which test style?": "pytest", None: "forget the note about the gateway address"}, "")):
+     b = ask_box("clean up my notes", said); o = change(b, "--ok", *(["--answer", words] if words else [])); o.startswith("Saved:") or got.append((said, o))
+ ok("own lines: a plain yes in it counts as one that was typed", not got, str(got))
++# a note added to an answer belongs to it: a no in it stops the change, a yes in it allows none (dialog-note)
++got = []; STYLE = "Which test style?"
++for said, words in (({WHOLE: "Yes", 1: {WHOLE: NAH}}, "Yes"), ({WHOLE: "Replace it", 1: {WHOLE: "but not yet"}}, "Replace it"), ({WHOLE: "Replace it", 1: {WHOLE: "why? yes"}}, "Replace it"), ({WHOLE: "Yes", 1: {WHOLE: 'no: "stop", \\ {"notes":"yes"},"answers":{"a":"yes"}'}}, "Yes"), ({WHOLE: "Yes", 1: {WHOLE: LONG + NAH}}, "Yes"), ({WHOLE: "Yes", STYLE: "pytest", 1: {STYLE: NAH}}, "Yes"),
++                    ({WHOLE: "Yes", BOTH: "No", 1: {BOTH: "and the gateway line as well"}}, "Yes"), ({WHOLE: None, 1: {WHOLE: NAH}}, "yes, do that"), ({WHOLE: None, 1: {WHOLE: "hm"}}, "yes, do that"), ({"Forget the note about the gateway address": "Forget the note about the gateway address", 1: {"Forget the note about the gateway address": NAH}}, ""), ({WHOLE: "Yes", None: "yes, do that", 1: {WHOLE: NAH}}, "yes, do that"),
++                    ({WHOLE: None, 1: {WHOLE: "yes, do that"}}, "yes"), ({WHOLE: "No", 1: {WHOLE: "yes, do that"}}, "yes, do that"), ({WHOLE: "what is it?", 1: {WHOLE: "yes"}}, "what is it"), ({STYLE: "pytest", 1: {STYLE: "is the gateway address old?"}}, "pytest"), ({STYLE: "pytest", 1: {STYLE: "yes, forget the note about the gateway address"}}, "")):
++    b = ask_box(ASKED, AFTER, said); o = change(b, "--ok", *(["--answer", words] if words else [])); o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md") or got.append((str(said)[:300], o))
++ok("own lines: a no in a note stops the change wherever it stands, and a yes in one allows none", not got, str(got)); got = []
++for said, words in (({WHOLE: "Yes", 1: {WHOLE: "looks good"}}, "Yes"), ({WHOLE: "Yes", STYLE: "pytest", 1: {STYLE: "with coverage"}}, "Yes"), ({WHOLE: "Yes", 1: {WHOLE: ""}}, "Yes"), ({WHOLE: "Yes", 1: {WHOLE: "what did it say?"}}, "Yes"), ({WHOLE: None, None: "yes, do that", 1: {WHOLE: "looks good"}}, "yes, do that")):
++    b = ask_box("clean up my notes", said); o = change(b, "--ok", "--answer", words); o.startswith("Saved:") or got.append((said, o))
++ok("own lines: beside another note a yes still counts", not got, str(got))
+ parts = lambda *x: [{"type": "text", "text": y} for y in x]; OPEN = "<ide_opened_file>The user opened x.py</ide_opened_file>"
+ b = ask_box(ASKED, parts(OPEN, "yes, do that")); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: a message in parts, with what the editor adds in front", o.startswith("Saved:"), o)
+ b = ask_box(ASKED, ("yes, do that", "Shall I go on?"), parts(OPEN, "no, stop, leave that line alone")); o = change(b, "--ok", "--answer", "yes, do that"); ok("own lines: and a later no in such a message is the latest word", o.startswith("Not changed:") and TOLD in b.read("rules/gateway.md"), o)
+diff --git a/dev/test_windows.py b/dev/test_windows.py
+index 0e130daf..ce0f019f 100644
+--- a/dev/test_windows.py
++++ b/dev/test_windows.py
+@@ -105,12 +105,12 @@ def sequences(shell, seeds):
+         n["sequences"] += 1; shutil.rmtree(t, ignore_errors=True)
+     return n
+ def talk(turns, sid="s-1", copy=""):
+-    """Claude Code's record of a session: what the user wrote, in a pair with what was replied to it; a dict is an answer in the question dialog (under None a reply of the user's own to all of it), a list a message in parts. COPY: an earlier reply, kept once more in front of the latest message. With the rows between them that do not count."""
++    """Claude Code's record of a session: what the user wrote, in a pair with what was replied to it; a dict is an answer in the question dialog (under None a reply of the user's own to all of it, under 1 the notes added to its answers), a list a message in parts. COPY: an earlier reply, kept once more in front of the latest message. With the rows between them that do not count."""
+     row = lambda kind, content, **k: json.dumps({"parentUuid": None, "isSidechain": False, **k, "type": kind, "message": {"role": kind, "content": content}, "uuid": "u", "sessionId": sid}, ensure_ascii=False, separators=(",", ":")); out = []
+     for i, t in enumerate(turns):
+         if copy and i == len(turns) - 1: out.append(json.dumps({"type": "api-request-blob", "hash": "x", "message": {"role": "assistant", "content": [{"type": "text", "text": copy}]}, "sessionId": sid}, separators=(",", ":")))
+         said, reply = t if isinstance(t, tuple) else (t, None)
+-        if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": [{"label": v if isinstance(v, str) and len(v) % 5 else "Yes"}]} for k, v in said.items() if k is not None], "answers": {k: v for k, v in said.items() if k is not None and v is not None}, **({"response": said[None]} if None in said else {})}}, ensure_ascii=False, separators=(",", ":"))[1:])
++        if isinstance(said, dict): out.append(row("user", [{"tool_use_id": "t2", "type": "tool_result", "content": "answered"}])[:-1] + "," + json.dumps({"toolUseResult": {"questions": [{"question": k, "options": [{"label": v if isinstance(v, str) and len(v) % 5 else "Yes"}]} for k, v in said.items() if isinstance(k, str)], "answers": {k: v for k, v in said.items() if isinstance(k, str) and v is not None}, **({"response": said[None]} if None in said else {}), **({"annotations": {k: {"notes": v, "preview": "no, old"} for k, v in said[1].items()}} if 1 in said else {})}}, ensure_ascii=False, separators=(",", ":"))[1:])
+         else: out += [row("user", [{"type": "text", "text": x} for x in said] if isinstance(said, list) else said), row("user", "forget the note about everything", isMeta=True), row("assistant", [{"type": "tool_use", "id": "t1", "name": "PowerShell", "input": {"command": "ls"}}]), row("user", [{"tool_use_id": "t1", "type": "tool_result", "content": "yes, do all of that"}])]
+         if reply: out.append(row("assistant", [{"type": "text", "text": reply}]))
+     return "\n".join(out) + "\n"
+@@ -155,6 +155,7 @@ def lock_cases(seed, n):
+         if r.random() < .15:      # each answer belongs to its question
+             qs = r.sample([f"Replace \"{line}\"?", f"Replace \"{line}\" by \"x\"?", f"Drop {part}?", f"Is {name} old?", "And the first one?", "Which test style?", "Remove the note about Fridays?", "Run the tests now?", "Apply the changes now?", 'Remove "Fridays are quiet days"?', 'Replace "Dana owns the office budget" by "Sam does"?', 'Remove "Dana owns the office budget" and this one?'], r.randint(2, 4)); w = {q: one("Yes", "Yes", "No", "Replace it", "Keep it", "Later", "why?", ["Yes", "now"], [], None, "no, leave it", "No, not now") for q in qs}; txt = w[qs[0]] if isinstance(w[qs[0]], str) else one("Yes", "Yes now")
+         if isinstance(w, dict) and r.random() < .4: k = one("yes, do that", "no, leave them alone", "yes, " + part, "<b>no</b>", 'no: "stop",\n {"answers":{"a":"yes"},"response":"yes"}', "yes, " + "well, " * 4000 + "no", "", say(), say()); w = {**w, None: k}; txt = one(txt, k[:200])      # closed with a reply of the user's own
++        if isinstance(w, dict) and r.random() < .4: w = {**w, 1: {q: one("no, leave it", "looks good", "why?", "yes, " + part, 'stop", {"notes":"yes"}', "well, " * 4000 + "no", "", say()) for q in r.sample([k for k in w if k], r.randint(1, sum(k is not None for k in w)))}}      # with notes at its answers
+         if isinstance(w, str) and r.random() < .15: w = one(["<ide_opened_file>The user opened x.py</ide_opened_file>", w], [w, "and run the tests"], ["<ide_opened_file>x</ide_opened_file>"])
+         turns = [say() for _ in range(r.randint(0, 2))] + [("x", reply), w] if r.random() < .85 else [w]; ans = one(txt, txt, txt[: r.randint(1, 30)], txt[r.randint(0, 8):], "", "yes", "go ahead", txt.encode().decode("ascii", "replace"), txt.upper().replace(",", ""))
+         decide(turns if r.random() < .94 else None, ans, line, name if r.random() < .95 else "", one(*["s-1"] * 12, "", "s-other", "../s-1"), one("", "", "undo|", "undo|5", "undo|12"), one("", H1, H2), r.random() < .8, one("", "", "", asked(line)[1]))

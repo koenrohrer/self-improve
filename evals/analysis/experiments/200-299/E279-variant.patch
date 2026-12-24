@@ -1,0 +1,56 @@
+diff --git a/plugin/hooks/lib/own.sh b/plugin/hooks/lib/own.sh
+index 3bc717cd..233ecad6 100644
+--- a/plugin/hooks/lib/own.sh
++++ b/plugin/hooks/lib/own.sh
+@@ -221,6 +221,38 @@ own_bare() {  # own_bare COMMAND TOOL, the command as it stands in JSON -> N = t
+   done
+   IFS="$nl" read -r -d '' -a parts <<< "$out$v"; printf -v N '%s;' "${parts[@]}"
+ }
++own_place() {  # own_place PATH -> Q = the path from the folder D on; true only when its real place is in the session's folder (ROOT) or the one for temporary files, and there not in a folder with a dot, as .git, nor in Claude's own (REAL) or a Library of a Mac, from where programs start. A worktree of Claude Code is no such folder
++  local r p x='(^|/)([.][^/]|CLAUDE[.]local[.]md$)|[.]asks$' w='/.claude/worktrees/'
++  case "$1" in "~/"*) Q="$HOME/${1:2}" ;; "~"*) return 1 ;; /*) Q="$1" ;; *) Q="$D/$1" ;; esac      # ~NAME is a variable in zsh
++  [ "${#Q}" -lt 900 ] || return 1                         # of a path that is too long the disk says that nothing is there
++  r="$Q"; while [ ! -d "$r" ] && [[ $r == */* ]]; do [ ! -L "$r" ] || return 1; r="${r%/*}"; done
++  r="$(cd -P "${r:-/}" 2>/dev/null && pwd)" && [[ $r/ == "$ROOT"/* || $r/ == "$TEMP"/* ]] || return 1
++  p="${r/$w//}"; shopt -s nocasematch; [[ ${1/$w//} =~ $x || $p =~ $x || ( $r/ == */Library/* && $r/ != */Library/Application\ Support/Claude/scratch-workspaces/* ) ]] && r=""; for p in "${REAL[@]}"; do [[ $r/ == "$p"/* ]] && r=""; done; shopt -u nocasematch; [ -n "$r" ]
++}
++own_writes() {  # own_writes COMMAND, as it stands in JSON: does it do nothing but write texts into new files of the project, cat > notes/x.py <<'EOF'? Before that one cd and mkdir -p, plain paths without "..". Bash takes such a text as it is
++  # and runs nothing in it, and no new file there is run by the computer by itself. Anything else is refused as before. In a subshell
++  local v m k c end n=0 D Q ROOT TEMP REAL=() nl=$'\n' parts=() f="([A-Za-z0-9_./~+-]+|\"[A-Za-z0-9_./ +-]+\")" b=$'[ \t]' s=$'^[ \t\n]+'
++  [[ $1 != *'\u00'* ]] || return 1      # a line end written that way is not seen as one by the bash of a Mac
++  jfield cwd; [ -z "${CLAUDE_CONFIG_DIR:-}" ] && [ -n "$V" ] && D="$(cd -P "${V//\\\\//}" 2>/dev/null && pwd)" || return 1
++  ROOT="$D"; m="$(cd -P "$HOME" && pwd)" && TEMP="$(cd -P /tmp 2>/dev/null && pwd || echo /tmp)" && [[ $D != / && $m/ != "$D"/* && $D/ != /System/* ]] || return 1      # not the home folder itself, nor one around it
++  for m in "$SI/.." "$SI" "$RULES" "$SI"/../* "$SI"/* "$RULES"/* "$D/.claude"; do case "$m" in "$SI/.."|"$SI"|"$RULES") ;; *) [ -L "$m" ] || continue ;; esac; m="$(cd -P "$m" 2>/dev/null && pwd)" && REAL+=("$m"); done
++  [ -n "${REAL:-}" ] && own_place . || return 1
++  printf -v v '%b' "$1"; IFS='"' read -r -d '' -a parts <<< "$v"; printf -v v '%s"' "${parts[@]%\\}"; v="${v%?}$nl"
++  while [[ $v =~ $s ]] && v="${v:${#BASH_REMATCH[0]}}"; [ -n "$v" ]; do
++    n=$((n + 1)); [ "$n" -le 20 ] || return 1
++    if [[ $n = 1 && ${v:0:2000} =~ ^cd$b+$f$b*\&\& ]]; then c=cd; m="${BASH_REMATCH[1]}"
++    elif [[ ${v:0:2000} =~ ^mkdir$b+-p$b+$f$b*(\&\&|\;|$nl) ]]; then c=mkdir; m="${BASH_REMATCH[1]}"
++    elif [[ ${v:0:2000} =~ ^cat$b*\>\>?$b*$f$b*\<\<$b*\'([A-Za-z_]+)\'$b*$nl ]]; then c=cat; m="${BASH_REMATCH[1]}"; end="$nl${BASH_REMATCH[2]}$nl"
++    else return 1; fi
++    k="${#BASH_REMATCH[0]}"; [[ $m != -* && $m != '"'[~-]* ]] && own_place "${m//\"/}" || return 1; v="${v:k}"
++    case "$c" in
++      cd) [[ $m == [/~]* || $m == '"/'* ]] && D="$(cd -P "$Q" 2>/dev/null && pwd)" || return 1 ;;      # a short name may lead elsewhere (CDPATH)
++      cat) [ ! -e "$Q" ] && [ ! -L "$Q" ] || return 1
++        v="$nl$v"; [[ $v == *"$end"* ]] || return 1; m="${v%%"$end"*}"; v="${v:${#m}+${#end}}" ;;
++    esac
++  done
++  [ "${c:-}" = cat ]
++}
+ own_vars() {  # names set in the same command c: F=...; rm "$F", for f in ...; do
+   local i w b q="[\"']?"
+   for (( i = 0; i < 8; i++ )); do
+@@ -278,9 +310,10 @@ mode_own_edit() {  # mode_own_edit SECONDS-GONE, the hook's JSON in INPUT: print
+   case "$tool" in Bash|PowerShell) jfield command ;; *) jfield file_path ;; esac
+   shopt -s nocasematch; [[ $V == *page-edits.md* || $V == *page.key* ]]; i=$?; shopt -u nocasematch
+   [ "$i" = 0 ] && { own_deny "not run. Ask mode is on, and edits from the notes page come from the user alone: they copy them there and paste them. For edits that wait, run \"si.sh page-edit\"."; return 0; }
+-  # nor does it write down itself that the user said yes: the prompt hook does (ok_given)
++  # nor does it write down itself that the user said yes: the prompt hook does (ok_given). own_writes looks byte by byte: with UTF-8 the bash of a Mac needs ten times as long
+   shopt -s nocasematch; [[ $V =~ self-improve[^[:space:]]*fails|\.asks || ( $tool =~ ^(Bash|PowerShell)$ && $V =~ si\.(sh|ps1)[^[:alnum:][:space:]]*[[:space:]]+[^[:alnum:][:space:]]*prompt ) ]]; i=$?; shopt -u nocasematch
+-  [ "$i" = 0 ] && { own_deny "not run. Ask mode is on, and whether the user said yes is noted by the plugin's own hook alone. To save something, use the note command: it says what is missing."; return 0; }
++  [ "$i" = 0 ] && { [ "$tool" = Bash ] && ( LC_ALL=C; own_writes "$V" ) && return 0      # nothing in it is run, and no notes are where it writes
++    own_deny "not run. Ask mode is on, and whether the user said yes is noted by the plugin's own hook alone. To save something, use the note command: it says what is missing."; return 0; }
+   case "$tool" in
+     Bash|PowerShell)
+       # the note command is told by Claude Code itself which session it runs in; that is not to be changed on the way, nor is it for other apps here

@@ -1,0 +1,27 @@
+diff --git a/plugin/hooks/lib/prompt.sh b/plugin/hooks/lib/prompt.sh
+index 3a785819..cb6a581a 100644
+--- a/plugin/hooks/lib/prompt.sh
++++ b/plugin/hooks/lib/prompt.sh
+@@ -8,7 +8,9 @@ flat_words() {  # flat2 = the request as plain words between blanks. Word by wor
+ }
+ mode_prompt() {
+   read_input
+-  local sid cwd prompt extra="" once_clause=""
++  # What Claude Code itself or another session sends arrives here like a message. It is no request, and in ask mode no answer to what was proposed
++  local sid cwd prompt extra="" once_clause="" auto='"prompt"[[:space:]]*:[[:space:]]*"(\\n|[[:space:]])*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message[[:space:]>])'
++  [[ ${INPUT:0:8000} =~ $auto || $INPUT == *'</side-sessions-event>"'* ]] && return 0
+   jfield session_id; clean_id "$V"; sid="$ID"
+   # Second chance: last turn a command failed and nothing was saved after it, or the reply read like a gotcha.
+   # The count of failed commands is per turn, so it starts again here.
+diff --git a/plugin/hooks/win/si.ps1 b/plugin/hooks/win/si.ps1
+index 6c5cbf99..10aaed78 100644
+--- a/plugin/hooks/win/si.ps1
++++ b/plugin/hooks/win/si.ps1
+@@ -452,6 +452,7 @@ Only note, history, undo, pause and resume are there. For another command do wha
+ }
+ function Invoke-Prompt {      # the fixed reminder: what the bash script finds out about a request is not known here
+   Read-Hook; $repo = Off-Repo (Field 'cwd'); $sid = Clean-Id (Field 'session_id')
++  if ($script:HOOK -cmatch '"prompt"\s*:\s*"(\\n|\s)*(<task-notification>|\[SYSTEM NOTIFICATION - NOT USER INPUT\]|<cross-session-message[\s>])' -or $script:HOOK.Contains('</side-sessions-event>"')) { return }      # sent by Claude Code or another session: no request, and no answer to what was proposed
+   Mark-Session $sid 0; $yes = ''
+   if ($sid -and [IO.Directory]::Exists("$SI/fails")) {      # for Ok-Given in own.ps1: a new message, and whether it is itself a yes ("remember that ..."; the same patterns as in lib/prompt.sh)
+     $m = [regex]::Match($script:HOOK, '"prompt"\s*:\s*"((?>[^"\\]+|\\.)*)"').Groups[1].Value.Replace('\n', '\n ').Replace([string][char]0x2019, "'"); $s = '[ \t\n\r\f\v]'
