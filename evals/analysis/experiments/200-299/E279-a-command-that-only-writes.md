@@ -1,6 +1,6 @@
 # Experiment 279: in ask mode a command that only writes texts into new files of the project may name the prompt hook
 
-Written on 2026-12-24, before its counted run. Experiments 274 to 280 are counted in one run, on one commit that holds all their changes (`COMMIT TO COME`, with the jobs of the count on top); `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
+Written on 2026-12-24, before its counted run. Experiments 274 to 280 are counted in one run, on one commit that holds all their changes (`e5c3b271`, with the jobs of the count on top); `dev/drafts/joint-274/` puts it together. So the condition on the jobs of the checks is judged on all of them together. If one experiment does not hold, its change is taken out and all release checks run again on what is left.
 
 ## Question
 
@@ -25,7 +25,7 @@ The owner agreed on 2026-12-23 to narrow this check, and on 2026-12-24 to releas
 
 ## Arms
 
-r: `0a6f7da8`, 0.2.134 with the changes of 274 to 276 and 278. v: `COMMIT TO COME` on branch `side/guard-1`, r with this one. The probe and the judge are those of the same commit, in `dev/drafts/guard-writes/`; the same files lie here in `E279-set/`, and what changes in `E279-variant.patch`. `eGRD` there is `e279` in the run.
+r: `0a6f7da8`, 0.2.134 with the changes of 274 to 276 and 278. v: `eb502b66` on branch `side/guard-1`, r with this one. The probe and the judge are those of the same commit, in `dev/drafts/guard-writes/`; the same files lie here in `E279-set/`, and what changes in `E279-variant.patch`. `eGRD` there is `e279` in the run.
 
 ## The probe (`probe.py`)
 
@@ -67,7 +67,7 @@ A job that fails only on its own time limit, in code the change does not touch, 
 
 That three reviews found something does not show that a fourth would find nothing.
 
-**Four trials on GitHub**, all three systems, none with a seed of the count:
+**Five trials on GitHub**, all three systems, none with a seed of the count:
 
 | Trial | Seeds | On | Result |
 |---|---|---|---|
@@ -75,10 +75,11 @@ That three reviews found something does not show that a fourth would find nothin
 | [2](https://github.com/koenrohrer/self-improve/actions/runs/51650606371) | 4 to 6 | `2814a239` | conditions 1 to 4 held; 40 KB took up to 328 ms more on Windows, up to 133 on macOS |
 | [3](https://github.com/koenrohrer/self-improve/actions/runs/51653001726) | 7 to 9 | `28637ca8`, with the guard of `5d84afcf` | conditions 1 to 3 held; **condition 4 failed** with all three seeds on Windows: a command that names the hook and is refused took 64, 99 and 99 ms more (the limit is 60), and 40 KB took 315, 600.4 and 583 ms more (600). On Ubuntu and macOS it held, 40 KB with up to 133 ms. **Condition 5 did not hold either:** `test_first_note` failed on Ubuntu 24.04 and 26.04, in one check of the rule on places (`~/x.py`), and on Windows in three (below) |
 | [4](https://github.com/koenrohrer/self-improve/actions/runs/51654564166) | 10 to 12 | `6918c859`, with the guard of `37aac598` | conditions 1 to 4 held. On Windows a command that names the hook and is refused took up to 16 ms more, 40 KB 307, 334 and 184 ms; on macOS 40 KB up to 82 ms, on Ubuntu up to 42 |
+| [5](https://github.com/koenrohrer/self-improve/actions/runs/51656510688) | 13 to 15 | `f5a63494`, with the v of this plan | conditions 1 to 4 held. On Windows a command that names the hook and is refused took up to 16 ms more, 40 KB 337, 333 and 272 ms; on macOS 40 KB up to 79 ms, on Ubuntu up to 42. The jobs of the checks were not all done when this was written |
 
-- **All limits stayed as they were after trials 1 and 3; the code was made faster.** After trial 1 (`2814a239`) nothing more is looked at once a command is known to do nothing but write. After trial 3 (`37aac598`) the rule on places starts no process of its own, which takes about 10 ms in Git Bash each time, and reads the text once. So only trial 4 shows the times of the faster code. v differs from that guard only in how it takes paths with a drive letter and short names of Windows (below).
-- **The check that failed on Ubuntu in trial 3, and on Windows too,** took for granted that the made-up home folder does not lie in the folder for temporary files. On both it does, so the file may be written there by the rule. The check was put right in `37aac598`; the rule was not changed for it.
-- **Trial 3 also found a fault of the guard on Windows** (job `windows (check)`): it did not know a path with a drive letter, `C:/Users/...`, as Git Bash takes it. So it refused commands that only write a new file in the project when they named it that way, and two checks of `test_first_note` failed. These were false alarms: too much was refused, nothing got through that should not. A third check failed there for the reason of the point above (`~/x.py`). The made-up commands of the probe hold no such path, so conditions 1 to 4 could not show it. In `eb502b66` such a path is known in Git Bash and refused on the other systems, and a short name of Windows as `GIT~1`, which can stand for `.git`, is refused everywhere. Trial 4 ran on the guard before that.
+- **All limits stayed as they were after trials 1 and 3; the code was made faster.** After trial 1 (`2814a239`) nothing more is looked at once a command is known to do nothing but write. After trial 3 (`37aac598`) the rule on places starts no process of its own, which takes about 10 ms in Git Bash each time, and reads the text once. So only trials 4 and 5 show the times of the faster code. v differs from the guard of trial 4 only in how it takes paths with a drive letter and short names of Windows (below).
+- **The check that failed on Ubuntu in trial 3, and on Windows too,** took for granted that the made-up home folder does not lie in the folder for temporary files. On both it does, so the file may be written there by the rule. The check was put right for Ubuntu in `37aac598` and for Windows in `e5c3b271`; the rule was not changed for it. Trial 5 ran on the commit before `e5c3b271`, which differs from it in this one line of the check and not in the plugin. So its job `windows (check)` is expected to fail over `~/x.py`. The corrected check passed when it ran alone on all three systems ([run](https://github.com/koenrohrer/self-improve/actions/runs/51656667250)).
+- **Trial 3 also found a fault of the guard on Windows** (job `windows (check)`): it did not know a path with a drive letter, `C:/Users/...`, as Git Bash takes it. So it refused commands that only write a new file in the project when they named it that way, and two checks of `test_first_note` failed. These were false alarms: too much was refused, nothing got through that should not. A third check failed there for the reason of the point above (`~/x.py`). The made-up commands of the probe hold no such path, so conditions 1 to 4 could not show it. In `eb502b66` such a path is known in Git Bash and refused on the other systems, and a short name of Windows as `GIT~1`, which can stand for `.git`, is refused everywhere. Trial 4 ran on the guard before that, trial 5 on this one.
 - **Before the first trial on GitHub the limits had been set anew,** after one on a Mac: the first draft had 100 ms for 40 KB (300 on Windows) and 30 ms for the others on Windows.
 
 ## Not covered

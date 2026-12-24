@@ -4,9 +4,9 @@ The folder becomes a worktree at BASE with one commit on top: the drafts' files 
 import json, re, subprocess, sys
 from pathlib import Path
 # the three commits that can still change; the plans, the patches and the sets are made from them
-GUARD = ""             # 279: the plugin with the narrowed guard, side/guard-1
-BEFORE = ""            # 280: the stack without its change
-BASE = ""              # side/stack-135: BEFORE and 280's change, so main and every change; the jobs of the checks run on it
+GUARD = "eb502b66"     # 279: the plugin with the narrowed guard, side/guard-1
+BEFORE = "c3a62280"    # 280: the stack without its change
+BASE = "e5c3b271"      # side/stack-135c: BEFORE and 280's change, so main and every change; the jobs of the checks run on it
 OLD = "17fce3e7"       # 278: the two scripts of its control
 PIECES = {      # draft: its folder in dev/drafts at the commit "at"; None: the folder notice/ beside this script. names: what stands in for the number there
     274: dict(draft="lock-cd", at="1ebb7eb2", r="ddf8f833", v="cf6ccfc0", seeds="8714 8715 8716", names=["e53-"], default="8711 8712 8713"),
