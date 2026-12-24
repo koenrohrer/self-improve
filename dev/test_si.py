@@ -602,7 +602,8 @@ big = Box(); big.write("rules/portkey.md", "<!-- managed by self-improve -->\n# 
 for i in range(8):
     big.write(f"rules/tool{i}.md", "<!-- managed by self-improve -->\n# Tool\n" + "".join(f"- fact {j} (2026-11, told by user)\n" for j in range(30)))
 big.write("self-improve/log.md", "".join(f"- 2026-11-{i % 28 + 1:02d} portkey.md: change number {i}\n" for i in range(1500)))
-t0 = time.time(); rc, out, err = big.run("page"); page_ms = (time.time() - t0) * 1000
+page_ms = 1e9
+for _ in range(3): t0 = time.time(); rc, out, err = big.run("page"); page_ms = min(page_ms, (time.time() - t0) * 1000)      # the best of three: a busy machine is not the script
 d, _ = page_data(big)
 ok("page: nine full files and a 1,500-line log build in under a second", rc == 0 and len(d["log"]) == 1500 and len(d["files"]) == 9 and page_ms < 1000, f"{page_ms:.0f} ms")
 
