@@ -115,3 +115,40 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e287:
+    name: e287 (${{ matrix.at.part }}, ${{ matrix.at.os }}, ${{ matrix.seed }})
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3]
+        at: [{part: ps, os: windows-2025}, {part: bash, os: ubuntu-26.04}, {part: bash, os: macos-15}, {part: bash, os: windows-2025}]
+    runs-on: ${{ matrix.at.os }}
+    timeout-minutes: 60
+    env: {R: 2f6c770c, V: b3473916, PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PART: "${{ matrix.at.part }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R plugin | tar -x -C ../r && git archive $V plugin | tar -x -C ../v
+          ${{ matrix.at.os == 'windows-2025' && 'python' || 'python3' }} -I -X utf8 dev/drafts/adapters-17/probe.py ../r/plugin ../v/plugin
+  control:      # v with one word changed in the adapter: the probe has to notice
+    name: control (${{ matrix.at.part }}, ${{ matrix.at.os }}, ${{ matrix.seed }})
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [4]
+        at: [{part: ps, os: windows-2025}]
+    runs-on: ${{ matrix.at.os }}
+    timeout-minutes: 60
+    env: {R: 2f6c770c, V: b3473916, PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PART: "${{ matrix.at.part }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R plugin | tar -x -C ../r && git archive $V plugin | tar -x -C ../v
+          sed -i 's/what the user said; follow it/what the user says; follow it/; s/Not readable/&/' ../v/plugin/hooks/win/apps/copilot.ps1
+          sed -i "s/return As-Claude 'Write' /return As-Claude 'Read' /" ../v/plugin/hooks/win/apps/copilot.ps1
+          ! cmp ../r/plugin/hooks/win/copilot.ps1 ../v/plugin/hooks/win/apps/copilot.ps1
+          ${{ matrix.at.os == 'windows-2025' && 'python' || 'python3' }} -I -X utf8 dev/drafts/adapters-17/probe.py ../r/plugin ../v/plugin
