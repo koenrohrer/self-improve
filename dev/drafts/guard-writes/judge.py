@@ -6,7 +6,7 @@ LOGS = {re.sub(r"^-?\d+_|\.(txt|log)$", "", f.name): f.read_text(encoding="utf-8
 X = []; broken = []
 for o in SYSTEMS:
     for s in SEEDS:
-        l = [json.loads(q[q.index('{"part"'):]) for q in LOGS.get(f"eGRD-guard ({o}, {s})", "").splitlines() if '{"part"' in q]
+        l = [json.loads(q[q.index('{"part"'):]) for q in LOGS.get(f"e279-guard ({o}, {s})", "").splitlines() if '{"part"' in q]
         if [d["part"] for d in l] != ["plain", "runs", "mixed", "really run", "time", "time", "time"] or any(str(d["seed"]) != s for d in l): broken.append(f"{o} {s}: {len(l)} lines")
         X += [(f"{o} {s}", d) for d in l]
 part = lambda p: [(w, d) for w, d in X if d["part"] == p]; total = lambda p, k: sum(d[k] for _, d in part(p))

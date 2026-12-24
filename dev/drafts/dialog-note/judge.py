@@ -27,7 +27,7 @@ def checks():
 def notes(p, arm=None):      # one job per system, shell and seed, with a line per arm, one of comparisons and one of times
     out = []
     for o, sh in RUNS:
-        for s in SEEDS: x = [d for d in lines(f"eMNO-notes ({o}, {sh}, {s})", 4) if (d["part"], d["shell"], d["seed"], d.get("arm")) == (p, sh, s, arm)]; assert len(x) == 1, f"{o}, {sh}, {s}, {p}: {len(x)} lines"; out.append((f"{o} {sh} {s}", x[0]))
+        for s in SEEDS: x = [d for d in lines(f"e277-notes ({o}, {sh}, {s})", 4) if (d["part"], d["shell"], d["seed"], d.get("arm")) == (p, sh, s, arm)]; assert len(x) == 1, f"{o}, {sh}, {s}, {p}: {len(x)} lines"; out.append((f"{o} {sh} {s}", x[0]))
     return out
 total = lambda x, k: sum(d[k] for _, d in x)
 def of(x, k): a = [tuple(map(int, d["changed, of"][k].split(" of "))) for _, d in x]; return sum(n for n, _ in a), sum(m for _, m in a)
@@ -44,7 +44,7 @@ FORM = {"beside a picked one": f'"answers":{Q1}"Yes, replace it"}},"annotations"
 def record():
     wrong = []
     for o in SYSTEMS:
-        t = LOGS[f"eMNO-record ({o})"].splitlines()
+        t = LOGS[f"e277-record ({o})"].splitlines()
         for name, form in FORM.items():
             l = [x for x in t if f"RECORD {name} {{" in x and '"toolUseResult":{"questions":[{"question":' in x]; wrong += [] if len(l) == 1 and form in l[0] else [f"{o}, {name}: {len(l)} rows"]
     return "the real app keeps a note as \"notes\" under its question", wrong

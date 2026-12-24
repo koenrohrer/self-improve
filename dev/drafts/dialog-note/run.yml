@@ -1,10 +1,10 @@
-  eMNO-notes:      # a job per shell, so that none takes long
+  e277-notes:      # a job per shell, so that none takes long
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, macos-15, windows-2025]
         shell: [bash, pwsh, powershell]
-        seed: [SEEDS]
+        seed: [8761, 8762, 8763]
         exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -14,9 +14,9 @@
         with: {fetch-depth: 0}
       - shell: bash
         run: |
-          mkdir ../r ../v && git archive R_COMMIT plugin | tar -x -C ../r && git archive V_COMMIT plugin | tar -x -C ../v
+          mkdir ../r ../v && git archive 17fce3e7 plugin | tar -x -C ../r && git archive 4bb8c8f9 plugin | tar -x -C ../v
           ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/dialog-note/probe.py ../r/plugin ../v/plugin
-  eMNO-record:      # the form of the real app's record
+  e277-record:      # the form of the real app's record
     strategy:
       fail-fast: false
       matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
