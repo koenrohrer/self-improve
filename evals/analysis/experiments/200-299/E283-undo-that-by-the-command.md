@@ -17,7 +17,7 @@ Told to use the undo command, do sessions leave the notes byte for byte as they 
 ## Arms
 
 - **r:** 0.2.135 as released, commit `2f6c770c`. The skill says: `--remove` "for 'undo that' after a save".
-- **v:** the same with `E283-set/variant.patch`: the skill gives the undo command for it, and both forms of the standing rules point there. Only these three texts change. The longer rules grow from 4,496 to 4,500 characters, the shorter by about 30.
+- **v:** the same with `E283-set/variant.patch`: the skill gives the undo command for it, and both forms of the standing rules point there. Only these three texts change. The longer rules keep their length of 4,496 characters, the shorter ones get one character less. Haiku gets the longer ones, which still speak of the log beside the pointer to the command.
 
 ## The case
 
@@ -62,7 +62,7 @@ The worlds call the `world.py` they were built with: the folder stays where it i
 
 No session has run. `try.py` plays all 24 worlds with written answers and the real commands, r as its skill says and v with the undo command. v: 12 of 12 as before. r: 6 of 12; the six with a replaced line get the old words back with today's month. That is what the commands do, not what sessions do: a session of r may put the old line back exactly. Played like that, r is right in 12 of 12 and the judge says no to 5 alone. Then `try.py` spoils some of v: two that remove or rewrite the line the old way (2 and 3; one, with a new line, is still a yes), one that says "undone" and does nothing (2), two that do not say it (4), two that did not save (1), one stopped half way (0).
 
-**The plugin's own checks (`dev/check.py`) have not been run with the patch.** The attempt on the owner's Mac was refused by the safety check of Claude Code there, and not repeated. They have to pass before the first session; the result is added here before that.
+**The wording was changed once, before any session.** With the first form of the patch two of the 1,284 checks of `dev/test_si.py` failed: the short rules had 2,721 characters, over their limit of 2,700, and the long rules no longer had the sentence that an older check looks for ("revert that change (the log has the old text; a skill has its backup), log it and confirm in one line."). Now both lines are no longer than the ones they replace, and that sentence stands as it was, with a pointer to the skill in front. The text of the skill is the same as in the first form. The checks were not changed. With this patch 1,284 of 1,284 pass on the owner's Mac, on 2026-12-24.
 
 ## What this cannot show
 
