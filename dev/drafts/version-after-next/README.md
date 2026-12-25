@@ -5,7 +5,7 @@ Begun on 2026-12-25 on `koen/project-thread-gzlx75`. It stands on `side/next-joi
 | Experiment | What | Files under `plugin/` | State |
 |---|---|---|---|
 | 313 (row 70) | a value taken out of a note by hand leaves the track record | `hooks/lib/track.sh`, `hooks/lib/turn.sh`, `hooks/win/track.ps1` | passed, joined. Texts: `dev/drafts/by-hand-2/README.md` |
-| 312 | a small model is asked about every task with a second sentence | `hooks/lib/prompt.sh` | conditions 1 to 3 passed, joined (`5491d99e`). Condition 4 waits for Mac and Windows; if it fails, it is taken out |
+| 312 | a small model is asked about every task with a second sentence | `hooks/lib/prompt.sh` | passed, joined (`5491d99e`). Condition 4: 56 of 57 jobs on Linux, Mac and Windows; `docs` fails only over the number of checks in the changelog, written at the release |
 | 308 (rows 74, 75) | a faster secret check on text full of quotes; a trial that was cut off says so | `hooks/secret-guard.sh`, `hooks/si.sh`, `hooks/lib/try.sh`, `skills/skill-upkeep/SKILL.md` | not counted, not joined (`24905558`) |
 | 314 | the trial of a new skill keeps right skills | `hooks/lib/try.sh`, `hooks/lib/try-commit.sh`, `hooks/win/try.ps1`, `hooks/si.sh` | not counted, not joined (`cc52b5de`) |
 
