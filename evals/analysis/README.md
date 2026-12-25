@@ -1569,6 +1569,8 @@ Experiment 310 (`experiments/300-399/E310-second-sentence.md`): With the hook's 
 
 Experiment 311 (`experiments/300-399/E311-is-a-repeat-still-a-skill.md`): With the trial of new skills a repeated release became a skill in 9 of 18 sessions (8 after reading), without it in 16 of 18 (p = 0.014). In six of the nine losses the draft was right and the script refused it, because it compares commands word for word: the session's commit had Claude's co-author lines, a `-q`, or stood in one call with a longer text. Nothing changed yet.
 
+Experiment 315 (`experiments/300-399/E315-many-topics.md`): With more topics the hook names the right one a little less often: 1,004 of 1,600 with thirty, 953 with sixty, 866 with 180, by script. Where it names nothing with sixty, the right one is among the three nearest in 438 of 560.
+
 **What the correction changes in how this is done.** A check that looks for key words anywhere in the notes can be
 satisfied by another note. From experiment 7 on, every "saved" whose reply has no `Saved:` line is read by hand, as
 every "not saved" already was, and the analysis scripts list them.
