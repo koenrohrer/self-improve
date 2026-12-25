@@ -5,17 +5,17 @@ With --powershell, on Windows only, the same for hooks/win/track.ps1, which coun
 The core is a replay: 200 random events (requests, saves, corrections, removals, undos, re-checks, files renamed by hand, topics that move
 out of the session and back, new sessions) are sent to the real script and, beside it, to a small model in Python that knows only what the
 events mean. Every 20 events and at the end the counts the script shows for every note have to be the model's."""
-import json, os, random, re, subprocess, sys, tempfile, time
+import atexit, json, os, random, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 NT = os.name == "nt"; BASH = os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe" if NT else "/bin/bash")
-PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; results = []
+PLUGIN = Path(__file__).resolve().parent.parent / "plugin"; TOP = tempfile.mkdtemp(prefix="trk-"); atexit.register(shutil.rmtree, TOP, True); results = []
 def ok(name, cond, detail=""): results.append((name, bool(cond), str(detail)))
 
 class Box:
     """A throwaway home folder and repo."""
     def __init__(self, plugin=PLUGIN):
-        self.root = Path(tempfile.mkdtemp(prefix="trk-")).resolve(); self.c = self.root / "home/.claude"; self.proj = self.root / "proj"; self.plugin = plugin
+        self.root = Path(tempfile.mkdtemp(dir=TOP)).resolve(); self.c = self.root / "home/.claude"; self.proj = self.root / "proj"; self.plugin = plugin
         self.day = "2026-12-01"; self.proj.mkdir(parents=True); self.put(self.c / "self-improve/settings.md", "mode: auto\n")
     def put(self, p, text): p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text.encode()); return p
     def read(self, rel): p = self.c / rel; return p.read_bytes().decode() if p.exists() else ""

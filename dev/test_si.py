@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for hooks/si.sh, the plugin's bookkeeping script. Run: python3 dev/test_si.py"""
-import json, os, re, shutil, subprocess, sys, tempfile, time
+import atexit, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 BASH = "/bin/bash" if os.name != "nt" else os.environ.get("TEST_BASH", r"C:\Program Files\Git\bin\bash.exe")      # on Windows the bash Claude Code uses: Git's
 PBASH = "bash" if os.name != "nt" else BASH                  # the one on the PATH; on Windows that would be the starter of its Linux
@@ -18,6 +18,7 @@ SI = PLUGIN / "hooks" / "si.sh"
 TODAY = "2026-12-08"
 results = []
 NT = os.name == "nt"
+tempfile.tempdir = tempfile.mkdtemp(prefix="si-"); atexit.register(shutil.rmtree, tempfile.tempdir, True)      # every made-up home folder lies in this one, which goes at the end
 NOT_NT = {"SELF_IMPROVE_OS": "linux-gnu"} if NT else {}      # for the checks of how the script behaves elsewhere
 OLD_BASH = int(subprocess.run([BASH, "-c", "echo $BASH_VERSINFO"], capture_output=True, text=True).stdout) < 4      # macOS: 3.2, which compares file times in whole seconds
 
