@@ -1,0 +1,79 @@
+{
+ "branch": "ci/count-136",
+ "kind": "count",
+ "pieces": {
+  "287": {
+   "draft": "adapters-17",
+   "seeds": "8841 8842 8843",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "288": {
+   "draft": "said-beside",
+   "seeds": "8811 8812 8813",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "289": {
+   "draft": "own-messages",
+   "seeds": "8891 8892 8893",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "290": {
+   "draft": "secret-brackets",
+   "seeds": "8290 8291 8292",
+   "args": [],
+   "env": {},
+   "ends": "1 TO 5, 8 AND 9 HOLD"
+  },
+  "291": {
+   "draft": "silent-guard",
+   "seeds": "9401 9402 9403",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "292": {
+   "draft": "win-speed",
+   "seeds": "6451 6452 6453",
+   "args": [
+    "6451",
+    "6452",
+    "6453"
+   ],
+   "env": {
+    "JOBS": "e292"
+   },
+   "ends": "ALL HOLD"
+  },
+  "293": {
+   "draft": "id-in-path",
+   "seeds": "8293 8294 8295",
+   "args": [],
+   "env": {},
+   "ends": "1 TO 5 HOLD"
+  },
+  "294": {
+   "draft": "record-read",
+   "seeds": "8941 8942 8943",
+   "args": [],
+   "env": {},
+   "ends": "ALL HOLD"
+  },
+  "298": {
+   "draft": "try-home",
+   "seeds": "7411 7412 7413",
+   "args": [
+    "7411",
+    "7412",
+    "7413"
+   ],
+   "env": {},
+   "ends": "1 TO 5 HOLD"
+  }
+ }
+}

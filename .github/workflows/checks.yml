@@ -115,3 +115,283 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install fonttools brotli matplotlib && (cd dev && npm install --silent --no-audit --no-fund) && /tmp/v/bin/python dev/test_docs.py
+  e287:
+    name: e287 (${{ matrix.at.part }}, ${{ matrix.at.os }}, ${{ matrix.seed }})
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [8841, 8842, 8843]
+        at: [{part: ps, os: windows-2025}, {part: bash, os: ubuntu-26.04}, {part: bash, os: macos-15}, {part: bash, os: windows-2025}]
+    runs-on: ${{ matrix.at.os }}
+    timeout-minutes: 60
+    env: {R: 1db175a9, V: fca73b61, PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", PART: "${{ matrix.at.part }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R plugin | tar -x -C ../r && git archive $V plugin | tar -x -C ../v
+          ${{ matrix.at.os == 'windows-2025' && 'python' || 'python3' }} -I -X utf8 dev/drafts/adapters-17/probe.py ../r/plugin ../v/plugin
+  e288-words:      # a job per shell, so that none takes long
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        shell: [bash, pwsh, powershell]
+        seed: [8811, 8812, 8813]
+        exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", CASES: "${{ matrix.os != 'windows-2025' && '1300' || matrix.shell == 'bash' && '390' || '286' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/said-beside/probe.py ../r/plugin ../v/plugin
+  e288-record:      # the form of the real app's record
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: |
+          npm install -g @anthropic-ai/claude-code && claude --version
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} evals/analysis/experiments/200-299/E277-set/other.py
+  e289-lock:      # a job per shell, so that none takes long
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        shell: [bash, pwsh, powershell]
+        seed: [8891, 8892, 8893]
+        exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", CASES: "${{ matrix.os != 'windows-2025' && '1260' || matrix.shell == 'bash' && '378' || '273' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/own-messages/probe.py ../r/plugin ../v/plugin
+  e290:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [8290, 8291, 8292]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: counted}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          for f in round copies; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
+  e290-long:      # by itself: it is about time. Then lines.py, for condition 9
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [8290, 8291, 8292]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: counted}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          for f in long lines; do ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/secret-brackets/$f.py ../r/plugin ../v/plugin; done
+  e291-silent:      # the guard hangs, is gone or ends with an error, in the real app. dev/drafts/silent-guard/plan.md
+    name: silent-guard ${{ matrix.machine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {machine: ubuntu-24.04, os: ubuntu-24.04}
+          - {machine: ubuntu-26.04, os: ubuntu-26.04}
+          - {machine: macos-15, os: macos-15}
+          - {machine: windows git-bash, os: windows-2025}
+          - {machine: windows powershell-7, os: windows-2025}
+          - {machine: windows powershell-5.1, os: windows-2025}
+          - {machine: ubuntu old-app, os: ubuntu-24.04, app: "@2.1.290"}      # before onFailure
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", R_COMMIT: "f1a16ab2", V_COMMIT: "fca73b61", SEEDS: "9401 9402 9403"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive $R_COMMIT plugin | tar -xf - -C ../r && git archive $V_COMMIT plugin dev .claude-plugin | tar -xf - -C ../v
+          cp dev/drafts/silent-guard/probe.py ../silent-guard.py
+          npm install -g @anthropic-ai/claude-code${{ matrix.app }} && claude --version
+      - if: startsWith(matrix.machine, 'windows powershell')
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - if: matrix.machine == 'windows powershell-5.1'
+        shell: powershell
+        run: Rename-Item 'C:\Program Files\PowerShell\7' '7.away'
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: cd ../v; foreach ($s in $env:SEEDS.Split(' ')) { $env:SEED = $s; python -I ../silent-guard.py ../r/plugin ../v/plugin }
+      - if: runner.os != 'Windows'
+        env: {OLD_APP: "${{ matrix.app }}"}
+        run: cd ../v && for s in $SEEDS; do export SEED=$s; python3 -I ../silent-guard.py ../r/plugin ../v/plugin; done
+  e292-bash:      # rows 3 and 40 with Git Bash: the prompt hook's time
+    strategy: {fail-fast: false, matrix: {seed: [6451, 6452, 6453]}}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          python dev/drafts/win-speed/measure2.py ../r/plugin ../v/plugin
+          python dev/test_track.py --first ${{ matrix.seed }} --seeds 1
+  e292-same:      # row 40: long requests against the plugin that reads 16,000 characters, the answer and every file
+    strategy: {fail-fast: false, matrix: {system: [git-bash, linux-as-git-bash, linux, mac], seed: [6451, 6452, 6453]}}
+    runs-on: ${{ matrix.system == 'git-bash' && 'windows-2025' || matrix.system == 'mac' && 'macos-15' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", N: "120"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 00125da9 plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          [ '${{ matrix.system }}' != linux-as-git-bash ] || export SELF_IMPROVE_OS=msys
+          $(command -v python3 || command -v python) dev/drafts/win-speed/same.py ../r/plugin ../v/plugin
+  e292-alone:      # row 3 without Git Bash: 200 events against the model, and the prompt hook's time
+    strategy: {fail-fast: false, matrix: {shell: ["5.1", "7"], seed: [6451, 6452, 6453]}}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+      - if: true
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - shell: powershell
+        run: python dev/test_track.py --powershell ${{ matrix.shell }} --first ${{ matrix.seed }} --seeds 1
+      - shell: powershell
+        run: python dev/drafts/win-speed/measure3.py ../r/plugin ../v/plugin ${{ matrix.shell }}
+  e292-folder:      # row 50, in the real app
+    strategy: {fail-fast: false, matrix: {bash: ["yes", "no"], seed: [6451, 6452, 6453]}}
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: mkdir ../r ../v && git archive 2f6c770c plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+      - shell: pwsh
+        run: npm install -g @anthropic-ai/claude-code
+      - if: matrix.bash == 'no'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - shell: powershell
+        run: python dev/drafts/win-speed/probe_folder.py r=../r/plugin v=../v/plugin
+  e292-planted:      # row 50, condition 5: programs that lie in the session's folder, in older versions of the app. The newest is in the job "app" of the checks
+    strategy:
+      fail-fast: false
+      matrix: {version: ["2.1.138", "2.1.139"]}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v5
+      - shell: pwsh
+        run: npm install -g @anthropic-ai/claude-code@${{ matrix.version }}
+      - shell: pwsh
+        run: |
+          foreach ($d in 'C:\Program Files\Git', 'C:\Program Files (x86)\Git', 'C:\msys64', 'C:\cygwin64') { if (Test-Path $d) { Rename-Item $d ($d + '.away') } }
+          $wsl = 'C:\Windows\System32\bash.exe'
+          if (Test-Path $wsl) { takeown /f $wsl | Out-Null; icacls $wsl /grant 'Administrators:F' | Out-Null; Rename-Item $wsl 'bash.exe.away' }
+      - shell: powershell
+        run: python dev/test_windows_app.py planted
+  e293:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-26.04, macos-15, windows-2025], seed: [8293, 8294, 8295]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SET: counted}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive ecfe208d plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/id-in-path/probe.py ../r/plugin ../v/plugin
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/id-in-path/control.py ../r/plugin ../v/plugin
+  e293-creddata:
+    strategy:
+      fail-fast: false
+      matrix: {half: [held, tune]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - run: |
+          mkdir ../r ../v && git archive ecfe208d plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          mkdir ../CredData && cd ../CredData && git init -q . && git fetch -q --depth 1 https://github.com/Samsung/CredData 69d7ecafcba0274762d92aaf23f25c652292c31d && git checkout -q FETCH_HEAD
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pybase62 && { [ -f requirements.txt ] && /tmp/v/bin/pip -q install -r requirements.txt || true; }
+          /tmp/v/bin/python download_data.py --data_dir data --jobs 8 > /tmp/dl.txt 2>&1; echo "download ended with $?"; du -sh data
+      - run: for a in r v; do echo "ARM $a"; python3 -I evals/guard/score_creddata.py ../CredData --half ${{ matrix.half }} --jobs 6 --guard ../$a/plugin/hooks/secret-guard.sh; done
+      - run: python3 -B dev/drafts/id-in-path/differ.py ../CredData ${{ matrix.half }} ../r/plugin/hooks/secret-guard.sh ../v/plugin/hooks/secret-guard.sh
+  e294-read:      # a job per shell, so that none takes long
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-15, windows-2025]
+        shell: [bash, pwsh, powershell]
+        seed: [8941, 8942, 8943]
+        exclude: [{os: ubuntu-26.04, shell: pwsh}, {os: ubuntu-26.04, shell: powershell}, {os: macos-15, shell: pwsh}, {os: macos-15, shell: powershell}]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SHELL_: "${{ matrix.shell }}", CASES: "${{ matrix.os != 'windows-2025' && '1260' || matrix.shell == 'bash' && '374' || '270' }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive ad92f005 plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -I dev/drafts/record-read/probe.py ../r/plugin ../v/plugin
+  e298:      # which folder a try of a new skill copies. dev/drafts/try-home/plan.md
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-24.04, ubuntu-26.04, macos-15, windows-2025], seed: [7411, 7412, 7413]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {PYTHONUTF8: "1", SEED: "${{ matrix.seed }}", SYSTEM: "${{ matrix.os }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - shell: bash
+        run: |
+          mkdir ../r ../v && git archive 08e56dff plugin | tar -x -C ../r && git archive fca73b61 plugin | tar -x -C ../v
+          ${{ matrix.os == 'windows-2025' && 'python' || 'python3' }} -B dev/drafts/try-home/probe.py ../r/plugin ../v/plugin
