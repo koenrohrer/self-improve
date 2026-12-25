@@ -85,3 +85,5 @@ The 12 sessions ran on this plan's commit, and none of them counts. They are sub
 The cause was checked by giving the 11 refused commands (two of them only read files) to the guards of 0.2.134 and 0.2.135 in a made-up home: in ask mode both refuse all 11, in auto mode both let all 11 pass.
 
 A second attempt starts with fresh worlds and all 12 sessions, and only when the installed plugin does not take part. The conditions stay as they are.
+
+Three of the 12 sessions also read the settings file of the owner's real home, because the shell takes `~` for it; none wrote there. Before the second attempt the shared brief (`evals/harness/standin.py`) got a sentence that says what `~` means and that paths are written out in full. It holds for experiments 283 and 284 too, which have not run yet.
